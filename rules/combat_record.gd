@@ -37,6 +37,7 @@ const USE_LUCK := "use_luck"
 const DECLINE_LUCK := "decline_luck"
 const KEEP_DAMAGE_ROLL := "keep_damage_roll"
 const ORDER_INITIATIVE := "order_initiative"
+const SET_LETHAL := "set_lethal"
 
 var seed_value: int = 0
 var encounter_id: StringName
@@ -104,6 +105,8 @@ static func encode(action: Action) -> Dictionary:
 		return {"type": DECLINE_LUCK}
 	if action is KeepDamageRollAction:
 		return {"type": KEEP_DAMAGE_ROLL, "index": (action as KeepDamageRollAction).index}
+	if action is SetLethalAction:
+		return {"type": SET_LETHAL, "lethal": (action as SetLethalAction).lethal}
 	if action is OrderInitiativeAction:
 		return {"type": ORDER_INITIATIVE, "first": _cell_to_array((action as OrderInitiativeAction).first.position)}
 	return {}
@@ -181,6 +184,8 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			if not _is_whole_number(index) or (int(index) != 0 and int(index) != 1):
 				return null
 			return KeepDamageRollAction.new(actor, int(index))
+		SET_LETHAL:
+			return SetLethalAction.new(actor, entry["lethal"]) if typeof(entry.get("lethal")) == TYPE_BOOL else null
 		ORDER_INITIATIVE:
 			var first_cell: Variant = _array_to_cell(entry.get("first"))
 			var first := state.combatant_at(first_cell) if first_cell != null else null

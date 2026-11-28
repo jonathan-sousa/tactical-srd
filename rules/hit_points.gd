@@ -25,9 +25,10 @@ static func apply_damage(
 	type: DamageType.Type,
 	is_graze: bool = false,
 	is_critical: bool = false,
+	knock_out: bool = false,
 ) -> Array[CombatEvent]:
 	var max_hp := target.definition.max_hp
-	if target.is_down():
+	if target.is_dead or target.hp <= 0:
 		var at_zero: Array[CombatEvent] = [DamageDealtEvent.new(target, amount, type, 0, is_graze)]
 		if target.is_dead:
 			return at_zero
@@ -42,7 +43,19 @@ static func apply_damage(
 		return at_zero
 
 	var hp_before := target.hp
+	# Assommer (SRD « Knocking Out a Creature ») : une attaque au corps à
+	# corps qui ferait tomber la cible à 0 PV la laisse à 1 PV, inconsciente.
+	if knock_out and amount >= hp_before:
+		target.take_damage(hp_before - 1)
+		var knocked: Array[CombatEvent] = [DamageDealtEvent.new(target, amount, type, target.hp, is_graze)]
+		target.knocked_out = true
+		state.add_effect(Effect.new(Effect.PRONE, target, target, Effect.Expiry.UNTIL_REMOVED))
+		state.remove_effect(target, Effect.HIDDEN)
+		knocked.append(CombatantKnockedOutEvent.new(target))
+		knocked.append_array(state.check_end())
+		return knocked
 	target.take_damage(amount)
+	target.knocked_out = false
 	var events: Array[CombatEvent] = [DamageDealtEvent.new(target, amount, type, target.hp, is_graze)]
 	if target.hp > 0:
 		return events
@@ -83,7 +96,10 @@ static func resolve_death_save(state: CombatState, combatant: Combatant, natural
 		# Debout ou presque : il joue ce tour-ci, mais reste à terre.
 		if combatant == state.active():
 			state.movement_left = state.speed_in_squares(combatant)
-		return [DeathSaveEvent.new(combatant, natural, false, true)]
+		var revived: Array[CombatEvent] = [DeathSaveEvent.new(combatant, natural, false, true)]
+		# Après le combat, le dernier mourant relevé : c'est fini.
+		revived.append_array(state.check_end())
+		return revived
 
 	if natural >= DEATH_SAVE_DC:
 		combatant.death_save_successes += 1

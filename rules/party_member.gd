@@ -19,6 +19,8 @@ var ammunition: Dictionary[StringName, int] = {}
 ## Dés de vie restants (un par niveau ; ils reviennent au repos long, absent
 ## du jeu). -1 : pas encore connu, la fiche donne le compte (`clamp_to`).
 var hit_dice: int = -1
+## Attaque létale (réglage du joueur, voir Combatant.lethal).
+var lethal: bool = true
 
 
 ## Personnage frais : PV et ressources de sa fiche.
@@ -40,6 +42,7 @@ static func of(combatant: Combatant) -> PartyMember:
 	member.second_wind_uses = combatant.second_wind_uses
 	member.heroic_inspiration = combatant.heroic_inspiration
 	member.hit_dice = combatant.hit_dice
+	member.lethal = combatant.lethal
 	for id in _ammunition_ids(combatant.definition):
 		member.ammunition[id] = combatant.quantity_of(id)
 	return member
@@ -86,6 +89,7 @@ func apply_to(combatant: Combatant) -> void:
 	combatant.heroic_inspiration = heroic_inspiration
 	if hit_dice >= 0:
 		combatant.hit_dice = hit_dice
+	combatant.lethal = lethal
 	for id in ammunition:
 		if combatant.quantities.has(id):
 			combatant.quantities[id] = mini(ammunition[id], combatant.definition.weapon_quantities[id])
@@ -99,6 +103,7 @@ func to_dict() -> Dictionary:
 		"heroic_inspiration": heroic_inspiration,
 		"ammunition": _ammunition_to_dict(),
 		"hit_dice": hit_dice,
+		"lethal": lethal,
 	}
 
 
@@ -134,6 +139,11 @@ static func from_dict(raw: Variant) -> PartyMember:
 	if not _is_whole_number(dice_left) or int(dice_left) < -1:
 		return null
 	member.hit_dice = int(dice_left)
+	# `lethal` : absent des fichiers d'avant le réglage (létal).
+	var lethal_value: Variant = dict.get("lethal", true)
+	if typeof(lethal_value) != TYPE_BOOL:
+		return null
+	member.lethal = lethal_value
 	var ammunition: Variant = dict.get("ammunition", {})
 	if typeof(ammunition) != TYPE_DICTIONARY:
 		return null

@@ -57,6 +57,11 @@ var inspiration_offer := InspirationOffer.ON_FAILURE
 var _initiative_tests: Array[D20Test] = []
 
 var is_over: bool = false
+## Plus d'ennemi debout, mais des personnages encore mourants : le combat
+## continue le temps de les stabiliser (voir `check_end`).
+var aftermath: bool = false
+## Dés de l'action en cours (voir Action.execute), pour la fin du combat.
+var current_dice: Dice
 ## Camp vainqueur, valable seulement quand `is_over` est vrai.
 var winner: Combatant.Side = Combatant.Side.PLAYER
 
@@ -132,6 +137,7 @@ const HIDE_DC := 15
 ## Invisible) ; un adversaire dont il est caché est surpris et a le
 ## désavantage (SRD « Surprise »).
 func start(dice: Dice) -> Array[CombatEvent]:
+	current_dice = dice
 	var events: Array[CombatEvent] = []
 	if encounter.ambush:
 		for combatant in combatants:
@@ -592,7 +598,8 @@ func living_enemies_of(combatant: Combatant) -> Array[Combatant]:
 ## début de l'initiative. Un combattant mourant fait son jet contre la mort
 ## au début de son tour : il faut alors des dés.
 func advance_turn(dice: Dice = null) -> Array[CombatEvent]:
-	var events := _expire_effects(active(), Effect.Expiry.END_OF_SOURCE_TURN)
+	var events := _squeezed(active())
+	events.append_array(_expire_effects(active(), Effect.Expiry.END_OF_SOURCE_TURN))
 	# Ce qui dure jusqu'à la fin du prochain tour de ce combattant finira au
 	# bout de celui-là.
 	for effect in effects:
@@ -639,11 +646,9 @@ func apply_effect(effect: Effect) -> Array[CombatEvent]:
 ##
 ## Chaque pas coûte 1 case, 2 en terrain difficile (voir GridPathfinder).
 ## On traverse la case d'un allié ou d'un ennemi neutralisé sans pouvoir s'y
-## arrêter. Arrêté de force dans une telle case (heurt, mise à terre en
-## chemin), le combattant revient sur la dernière case libre de son trajet
-## (docs/rules-deviations.md).
-## `shared` : cases d'alliés traversées depuis cette case libre, la case libre
-## en premier, quand un déplacement reprend.
+## arrêter volontairement. Arrêté de force dans une telle case (heurt, mise
+## à terre en chemin), il y reste ; s'il y est encore à la fin de son tour,
+## il tombe à terre (voir `advance_turn`).
 ##
 ## Règles de MJ sur les cachés (docs/rules-deviations.md) :
 ## - entrer dans la case d'un ennemi caché le heurte : le déplacement
@@ -651,20 +656,17 @@ func apply_effect(effect: Effect) -> Array[CombatEvent]:
 ## - un caché qui passe en vue d'un ennemi à la Perception passive
 ##   suffisante est remarqué sur cette case, et la suite du trajet est vue ;
 ## - à la fin du déplacement, les cachés que `mover` voit sont trouvés.
-func walk(mover: Combatant, path: Array[Vector2i], already_asked: Array[Combatant] = [], shared: Array[Vector2i] = []) -> Array[CombatEvent]:
+func walk(mover: Combatant, path: Array[Vector2i], already_asked: Array[Combatant] = []) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
 	var from := mover.position
 	var walked: Array[Vector2i] = []
 	var unseen := is_hidden(mover)
-	# Cases quittées depuis la dernière case libre, celle-ci en premier.
-	var since_free: Array[Vector2i] = shared.duplicate()
 	var difficult := creature_difficult_cells(mover)
 	for i in path.size():
 		var blocker := _hidden_enemy_at(mover, path[i])
 		if blocker != null:
 			if not walked.is_empty():
 				events.append(MovedEvent.new(mover, from, walked, unseen))
-			events.append_array(_step_back(mover, since_free, unseen))
 			events.append_array(reveal(blocker, RevealedEvent.BUMPED, mover))
 			events.append_array(reveal_exposed(mover))
 			return events
@@ -677,15 +679,12 @@ func walk(mover: Combatant, path: Array[Vector2i], already_asked: Array[Combatan
 				events.append(MovedEvent.new(mover, from, walked, unseen))
 			var asked := skip.duplicate()
 			asked.append(reactor)
-			pending = ReactionWindow.new(reactor, mover, path.slice(i), asked, since_free)
+			pending = ReactionWindow.new(reactor, mover, path.slice(i), asked)
 			events.append(ReactionTriggeredEvent.new(reactor, mover))
 			return events
-		since_free.append(mover.position)
 		mover.position = path[i]
 		movement_left -= pathfinder.step_cost(path[i], difficult, is_crawling(mover))
 		walked.append(path[i])
-		if not _shares_cell(mover):
-			since_free.clear()
 		if unseen:
 			var noticer := _noticer(mover, path[i])
 			if noticer != null:
@@ -701,16 +700,12 @@ func walk(mover: Combatant, path: Array[Vector2i], already_asked: Array[Combatan
 
 
 ## Reprend le déplacement suspendu par `window` une fois la réaction jouée,
-## si celui qui se déplaçait tient encore debout. Mis à terre dans la case
-## d'un allié, il retombe sur la dernière case libre de son trajet.
+## si celui qui se déplaçait tient encore debout. Mis à terre, il reste où il
+## est, même dans la case d'un allié.
 func resume_movement(window: ReactionWindow) -> Array[CombatEvent]:
-	if window == null or window.mover.is_dead:
+	if window == null or window.mover.is_down() or is_over:
 		return []
-	if window.mover.is_down():
-		return _step_back(window.mover, window.shared, false, false)
-	if is_over:
-		return []
-	return walk(window.mover, window.remaining_path, window.asked, window.shared)
+	return walk(window.mover, window.remaining_path, window.asked)
 
 
 ## Ennemi caché de `mover` sur cette case, ou `null`.
@@ -721,32 +716,25 @@ func _hidden_enemy_at(mover: Combatant, cell: Vector2i) -> Combatant:
 	return null
 
 
-## Un autre combattant vivant occupe-t-il la case de `combatant` ?
-func _shares_cell(combatant: Combatant) -> bool:
+## Autres combattants vivants sur la case de `combatant`.
+func sharing_cell(combatant: Combatant) -> Array[Combatant]:
+	var found: Array[Combatant] = []
 	for other in combatants:
 		if other != combatant and not other.is_dead and other.position == combatant.position:
-			return true
-	return false
+			found.append(other)
+	return found
 
 
-## Arrêté de force dans la case d'un allié, `mover` revient sur ses pas
-## jusqu'à la dernière case libre. `since_free` : les cases quittées depuis
-## cette case libre, celle-ci en premier. Le déplacement non fait lui est
-## rendu si `refund`.
-func _step_back(mover: Combatant, since_free: Array[Vector2i], unseen: bool, refund: bool = true) -> Array[CombatEvent]:
-	if since_free.is_empty() or not _shares_cell(mover):
+## Fin de tour dans l'espace d'une autre créature (SRD « Moving Around Other
+## Creatures ») : « you have the Prone condition unless you are Tiny or are
+## of a larger size than the other creature ».
+func _squeezed(combatant: Combatant) -> Array[CombatEvent]:
+	if combatant == null or combatant.is_dead or has_effect(combatant, Effect.PRONE):
 		return []
-	var back: Array[Vector2i] = since_free.duplicate()
-	back.reverse()
-	var from := mover.position
-	if refund:
-		# Cases payées depuis la case libre : celles quittées après elle, et
-		# celle où l'on est.
-		var entered: Array[Vector2i] = since_free.slice(1)
-		entered.append(from)
-		movement_left += pathfinder.path_cost(entered, creature_difficult_cells(mover), is_crawling(mover))
-	mover.position = back.back()
-	return [MovedEvent.new(mover, from, back, unseen)]
+	for other in sharing_cell(combatant):
+		if combatant.definition.size <= other.definition.size and combatant.definition.size != CharacterDef.Size.TINY:
+			return apply_effect(Effect.new(Effect.PRONE, combatant, combatant, Effect.Expiry.UNTIL_REMOVED))
+	return []
 
 
 ## Ennemis qui auraient droit à une attaque d'opportunité si `mover`
@@ -919,28 +907,48 @@ func _expire_effects(source: Combatant, expiry: Effect.Expiry) -> Array[CombatEv
 func check_end() -> Array[CombatEvent]:
 	if is_over:
 		return []
-	var player_in_fight := false
-	var enemy_in_fight := false
+	# Un compagnon mort : l'aventure s'arrête (décision de MJ, voir
+	# docs/rules-deviations.md).
+	for member in party():
+		if member.is_dead:
+			return _end(Combatant.Side.ENEMY)
+	var enemy_standing := false
 	for combatant in combatants:
-		if combatant.is_dead or combatant.is_stable:
-			continue
-		if combatant.side == Combatant.Side.PLAYER:
+		if combatant.side == Combatant.Side.ENEMY and not combatant.is_down():
+			enemy_standing = true
+	var dying: Array[Combatant] = []
+	var player_in_fight := false
+	for member in party():
+		if member.is_dying():
+			dying.append(member)
+		if not member.is_stable and not member.knocked_out:
 			player_in_fight = true
-		else:
-			enemy_in_fight = true
 
-	if player_in_fight and enemy_in_fight:
-		return []
-	is_over = true
-	winner = Combatant.Side.PLAYER if player_in_fight else Combatant.Side.ENEMY
+	if enemy_standing:
+		# Tous les personnages stabilisés ou assommés : défaite (décision de MJ).
+		return [] if player_in_fight else _end(Combatant.Side.ENEMY)
+	if not dying.is_empty():
+		# Plus d'ennemi debout : on stabilise les mourants (Aider, Médecine),
+		# pendant qu'ils font leurs jets contre la mort.
+		if aftermath:
+			return []
+		aftermath = true
+		return [AftermathStartedEvent.new(dying)]
 	var events: Array[CombatEvent] = []
-	if winner == Combatant.Side.PLAYER:
-		for member in party():
-			if member.is_down() and not member.is_dead:
-				member.heal(1)
-				events.append(CombatantRecoveredEvent.new(member))
-	events.append(CombatEndedEvent.new(winner))
+	# Un personnage stabilisé regagne 1 PV au bout de 1d4 heures.
+	for member in party():
+		if member.is_stable and member.hp <= 0:
+			var hours := current_dice.roll_die(4) if current_dice != null else 1
+			member.heal(1)
+			events.append(CombatantRecoveredEvent.new(member, hours))
+	events.append_array(_end(Combatant.Side.PLAYER))
 	return events
+
+
+func _end(side: Combatant.Side) -> Array[CombatEvent]:
+	is_over = true
+	winner = side
+	return [CombatEndedEvent.new(winner)]
 
 
 func _reset_turn_budget() -> void:
