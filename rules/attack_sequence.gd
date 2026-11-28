@@ -82,7 +82,7 @@ static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Arra
 		var graze := attacker.damage_modifier(weapon)
 		if mastery == WeaponDef.GRAZE and graze > 0:
 			result.graze_damage = graze
-			events.append_array(HitPoints.apply_damage(state, target, graze, result.damage_type, true))
+			events.append_array(HitPoints.apply_damage(state, target, graze, result.damage_type, true, false, knocks_out(result)))
 		return events
 
 	var great_weapon_fighting := uses_great_weapon_fighting(attacker, weapon, result.is_ranged)
@@ -121,7 +121,7 @@ static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> 
 		attacker.sneak_attack_turn = state.turn_count
 		AttackResolver.roll_sneak_attack(result, dice)
 	var events: Array[CombatEvent] = [AttackRolledEvent.new(result)]
-	events.append_array(HitPoints.apply_damage(state, target, result.damage, result.damage_type, false, result.is_critical))
+	events.append_array(HitPoints.apply_damage(state, target, result.damage, result.damage_type, false, result.is_critical, knocks_out(result)))
 	if target.is_down():
 		return events
 
@@ -135,6 +135,12 @@ static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> 
 			if result.damage > 0:
 				events.append_array(state.apply_effect(Effect.new(Effect.VEXED, target, attacker, Effect.Expiry.END_OF_SOURCE_NEXT_TURN)))
 	return events
+
+
+## L'attaque assomme-t-elle au lieu de tuer ? Attaquant non létal, et une
+## attaque au corps à corps (SRD : « with a melee attack »).
+static func knocks_out(result: AttackResult) -> bool:
+	return not result.attacker.lethal and not result.is_ranged
 
 
 ## Attaque sournoise (Roublard), une fois par tour : arme Finesse ou à

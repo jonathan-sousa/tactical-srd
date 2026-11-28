@@ -243,6 +243,7 @@ func _ready() -> void:
 	_board.cell_clicked.connect(_on_cell_clicked)
 	_board.cell_hovered.connect(_on_cell_hovered)
 	_board.cell_right_clicked.connect(_on_cell_right_clicked)
+	_panel.lethal_toggled.connect(_on_lethal_toggled)
 	_end_turn_button.text = Texts.END_TURN_WITH_KEY
 	_end_turn_button.pressed.connect(_on_end_turn_pressed)
 	_replay_button.text = Texts.REPLAY
@@ -614,6 +615,8 @@ func _register_event_handlers() -> void:
 		DeathSaveEvent: _on_death_save,
 		CombatantStabilizedEvent: _on_combatant_stabilized,
 		CombatantRecoveredEvent: _on_combatant_recovered,
+		CombatantKnockedOutEvent: _on_combatant_knocked_out,
+		AftermathStartedEvent: _on_aftermath_started,
 		CombatantDiedEvent: _on_combatant_died,
 		StabilizeAttemptedEvent: _on_stabilize_attempted,
 		InitiativeSwappedEvent: _on_initiative_swapped,
@@ -741,6 +744,22 @@ func _on_combatant_died(event: CombatantDiedEvent) -> void:
 func _on_combatant_stabilized(event: CombatantStabilizedEvent) -> void:
 	_log.add_line(Texts.stabilized_line(event), LOG_MUTED_COLOR)
 	_refresh()
+
+
+## Case « Attaque létale » : une intention, enregistrée comme un choix.
+func _on_lethal_toggled(enabled: bool) -> void:
+	if _is_player_turn():
+		_perform(SetLethalAction.new(_player, enabled))
+
+
+func _on_combatant_knocked_out(event: CombatantKnockedOutEvent) -> void:
+	_log.add_line(Texts.knocked_out_line(event), LOG_DOWN_COLOR)
+	_tokens[event.combatant].refresh()
+	await _tokens[event.combatant].fall()
+
+
+func _on_aftermath_started(event: AftermathStartedEvent) -> void:
+	_log.add_line(Texts.aftermath_line(event), LOG_TURN_COLOR)
 
 
 func _on_combatant_recovered(event: CombatantRecoveredEvent) -> void:
@@ -974,7 +993,7 @@ func _clear_hover(clear_hint: bool = true) -> void:
 	_board.aim = []
 	_board.cover_marks = []
 	if clear_hint:
-		_hint_label.text = Texts.TACTICAL_HINT if _is_player_turn() else ""
+		_hint_label.text = (Texts.AFTERMATH_HINT if state.aftermath else Texts.TACTICAL_HINT) if _is_player_turn() else ""
 
 
 ## Survol d'un ennemi (ou de sa dernière position connue s'il est caché) :
@@ -1464,6 +1483,7 @@ func _refresh() -> void:
 	_initiative_bar.refresh(state.active())
 	for combatant: Combatant in _tokens:
 		_tokens[combatant].conditions = state.effects_on(combatant)
+	_spread_shared_tokens()
 
 	var player_turn := _is_player_turn()
 	var reachable: Dictionary[Vector2i, int] = {}
@@ -1516,6 +1536,23 @@ func _refresh() -> void:
 	_set_pulse(nothing_left)
 	if nothing_left:
 		_hint_label.text = Texts.NOTHING_LEFT
+
+
+## Deux combattants sur la même case (l'un arrêté dans la case de l'autre) :
+## leurs pions sont décalés de part et d'autre du centre.
+func _spread_shared_tokens() -> void:
+	for combatant: Combatant in _tokens:
+		var token := _tokens[combatant]
+		if combatant.is_dead or token.cell != combatant.position:
+			continue
+		var center := _board.cell_center(token.cell)
+		var sharing := state.sharing_cell(combatant)
+		if sharing.is_empty():
+			if token.position.distance_to(center) < BoardView.CELL_SIZE / 2.0:
+				token.position = center
+			continue
+		var side := -1.0 if state.combatants.find(combatant) < state.combatants.find(sharing[0]) else 1.0
+		token.position = center + Vector2(side * BoardView.CELL_SIZE * 0.22, 0)
 
 
 func _place_board() -> void:

@@ -86,6 +86,9 @@ func usable_while_incapacitated() -> bool:
 ## Applique l'action. À n'appeler qu'après un `validate` vide.
 func execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	assert(validate(state).is_empty(), "Action invalide : %s" % validate(state))
+	# La fin du combat peut lancer des dés (heures avant le réveil d'un
+	# personnage stabilisé) : ceux de l'action qui la provoque.
+	state.current_dice = dice
 	return _execute(state, dice)
 
 

@@ -46,7 +46,8 @@ Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officie
 - **Repos court** entre les deux combats : chaque personnage blessé dépense son dé de vie s'il le veut (une question), et Second Wind récupère une utilisation.
 - **Choix du joueur** : Chance du Halfelin, Savage Attacker (le jet gardé), Inspiration héroïque sur n'importe quel d20 ou dé de dégâts, arme de l'attaque d'opportunité, ordre des personnages à égalité d'initiative. Le jeu pose la question ; chaque choix peut être réglé sur « toujours » ou « jamais » dans les Options.
 - **Se cacher et chercher** : condition Invisible, attaque à l'aveugle d'une case, embuscade et surprise au début du combat. Un caché est trouvé par l'action Chercher, s'il finit son tour en vue d'un ennemi, si un ennemi finit son déplacement en vue de lui, par une Perception passive suffisante ou si on le heurte (règles de MJ, voir `docs/rules-deviations.md`).
-- **0 PV** : mort du monstre, Guerrier inconscient et à terre, jets contre la mort, dégâts massifs, critique automatique au contact.
+- **0 PV** : mort du monstre, personnage inconscient et à terre, jets contre la mort, dégâts massifs, critique automatique au contact. Case « Attaque létale » sur la fiche : décochée, une attaque au corps à corps assomme au lieu de tuer (1 PV, inconscient). Plus d'ennemi debout mais un compagnon mourant : le combat continue le temps de le stabiliser ; un stabilisé reprend connaissance au bout de 1d4 heures. La mort d'un compagnon met fin à l'aventure.
+- **Espace partagé** : arrêté de force dans la case d'un allié (heurt d'un caché, mise à terre), on y reste ; finir son tour dans l'espace d'une autre créature fait tomber à terre, sauf si l'on est plus grand qu'elle.
 - **IA** : une action à la fois ; elle se cache, tire de loin, se désengage avant de reculer à l'abri, vise le personnage debout le plus proche en chemin et n'achève un personnage à terre que faute de mieux.
 
 ## Prérequis

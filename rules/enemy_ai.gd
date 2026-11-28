@@ -257,7 +257,10 @@ static func _first_aid_step(state: CombatState, actor: Combatant) -> Action:
 	if actor.definition.is_monster or state.action_used:
 		return null
 	for ally in state.combatants:
-		if ally.side != actor.side or ally == actor or not ally.is_dying() 				or ally.death_save_failures < HitPoints.DEATH_SAVES_NEEDED - 1:
+		if ally.side != actor.side or ally == actor or not ally.is_dying():
+			continue
+		# Pendant le combat, seulement au bord de la mort ; après, toujours.
+		if not state.aftermath and ally.death_save_failures < HitPoints.DEATH_SAVES_NEEDED - 1:
 			continue
 		var help := HelpAction.new(actor, ally)
 		if help.validate(state).is_empty():

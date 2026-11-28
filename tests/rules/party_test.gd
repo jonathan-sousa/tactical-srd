@@ -97,30 +97,54 @@ func test_enemies_move_through_each_other() -> void:
 	assert_array(state.find_path(back_goblin, Vector2i(4, 0))).contains_exactly([Vector2i(5, 0), Vector2i(4, 0)])
 
 
-func test_bumping_a_hidden_enemy_from_an_ally_cell_steps_back_to_the_last_free_cell() -> void:
+func test_bumping_a_hidden_enemy_from_an_ally_cell_stops_there() -> void:
 	# Le Guerrier traverse la Guerrière et heurte le gobelin caché juste
-	# derrière : il ne peut pas rester dans la case de son alliée, il revient
-	# sur sa dernière case libre, et le déplacement non fait lui est rendu.
+	# derrière : il s'arrête dans la case de son alliée (SRD : « If you
+	# somehow end a turn in a space with another creature… »).
 	var state := _party_state([Vector2i(0, 0), Vector2i(1, 0)], [Vector2i(2, 0)])
 	var fighter := state.party()[0]
 	var goblin := state.combatants[2]
 	state.add_effect(Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 20))
 	var events := _run(state, MoveAction.new(fighter, Vector2i(3, 0)))
-	assert_that(fighter.position).is_equal(Vector2i(0, 0))
-	assert_int(state.movement_left).is_equal(6)
-	var moves := _moves(events)
-	assert_int(moves.size()).is_equal(2)
-	assert_array(moves[0].path).contains_exactly([Vector2i(1, 0)])
-	assert_array(moves[1].path).contains_exactly([Vector2i(0, 0)])
+	assert_that(fighter.position).is_equal(Vector2i(1, 0))
+	assert_int(state.movement_left).is_equal(5)
 	assert_object(events.back()).is_instanceof(RevealedEvent)
 	assert_str((events.back() as RevealedEvent).reason).is_equal(RevealedEvent.BUMPED)
+	assert_array(state.sharing_cell(fighter)).contains_exactly([state.party()[1]])
 
 
-func test_downed_on_an_ally_cell_falls_back_to_the_last_free_cell() -> void:
+func test_ending_a_turn_in_an_ally_space_knocks_prone() -> void:
+	var state := _party_state([Vector2i(0, 0), Vector2i(1, 0)], [Vector2i(2, 0)])
+	var fighter := state.party()[0]
+	var goblin := state.combatants[2]
+	state.add_effect(Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 20))
+	_run(state, MoveAction.new(fighter, Vector2i(3, 0)))
+	# Même taille que la Guerrière : à la fin de son tour, il est à terre.
+	var events := _run(state, EndTurnAction.new(fighter))
+	assert_bool(state.has_effect(fighter, Effect.PRONE)).is_true()
+	var applied := false
+	for event: CombatEvent in events:
+		if event is EffectAppliedEvent and (event as EffectAppliedEvent).effect_id == Effect.PRONE:
+			applied = true
+	assert_bool(applied).is_true()
+
+
+func test_leaving_the_shared_space_before_the_end_of_turn_avoids_falling() -> void:
+	var state := _party_state([Vector2i(0, 0), Vector2i(1, 0)], [Vector2i(2, 0)], [], Vector2i(7, 2))
+	var fighter := state.party()[0]
+	var goblin := state.combatants[2]
+	state.add_effect(Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 20))
+	_run(state, MoveAction.new(fighter, Vector2i(3, 0)))
+	# Il ressort par la case libre du dessous.
+	_run(state, MoveAction.new(fighter, Vector2i(1, 1)))
+	_run(state, EndTurnAction.new(fighter))
+	assert_bool(state.has_effect(fighter, Effect.PRONE)).is_false()
+
+
+func test_downed_on_an_ally_cell_stays_there() -> void:
 	# Seul chemin vers (1, 2) : par la case de la Guerrière, en (1, 1), dans
 	# l'allonge du gobelin. En la quittant, le Guerrier subit une attaque
-	# d'opportunité qui le met à terre : il ne reste pas dans la case de son
-	# alliée et retombe sur sa case de départ.
+	# d'opportunité qui le met à terre : il reste dans la case de son alliée.
 	var blocked: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
 	var state := _party_state([Vector2i(0, 1), Vector2i(1, 1)], [Vector2i(2, 0)], blocked, Vector2i(4, 3))
 	var fighter := state.party()[0]
@@ -130,12 +154,9 @@ func test_downed_on_an_ally_cell_falls_back_to_the_last_free_cell() -> void:
 	assert_that(fighter.position).is_equal(Vector2i(1, 1))
 	assert_object(state.pending).is_instanceof(ReactionWindow)
 	# Attaque d'opportunité : 15 + 4 touche, 3 + 2 = 5 dégâts.
-	var events := _run(state, OpportunityAttackAction.new(goblin), FixedDice.new([15, 3]))
+	_run(state, OpportunityAttackAction.new(goblin), FixedDice.new([15, 3]))
 	assert_bool(fighter.is_dying()).is_true()
-	assert_that(fighter.position).is_equal(Vector2i(0, 1))
-	var moves := _moves(events)
-	assert_int(moves.size()).is_equal(1)
-	assert_array(moves[0].path).contains_exactly([Vector2i(0, 1)])
+	assert_that(fighter.position).is_equal(Vector2i(1, 1))
 
 
 # --- Fin du combat -----------------------------------------------------------
@@ -145,28 +166,37 @@ func test_fight_goes_on_while_one_party_member_stands() -> void:
 	var state := _party_state([Vector2i(0, 0), Vector2i(2, 0)], [Vector2i(6, 0)])
 	var second := state.party()[1]
 	second.hp = 0
-	second.is_dead = true
+	second.is_stable = true
 	assert_array(state.check_end()).is_empty()
 	assert_bool(state.is_over).is_false()
 
 
-func test_defeat_when_every_party_member_is_dead_or_stable() -> void:
+func test_a_dead_companion_ends_the_adventure() -> void:
+	# Décision de MJ : la mort d'un compagnon met fin à l'aventure.
+	var state := _party_state([Vector2i(0, 0), Vector2i(2, 0)], [Vector2i(6, 0)])
+	var second := state.party()[1]
+	second.hp = 0
+	second.is_dead = true
+	state.check_end()
+	assert_bool(state.is_over).is_true()
+	assert_int(state.winner).is_equal(Combatant.Side.ENEMY)
+
+
+func test_defeat_when_every_party_member_is_stable() -> void:
 	var state := _party_state([Vector2i(0, 0), Vector2i(2, 0)], [Vector2i(6, 0)])
 	var party := state.party()
-	party[0].hp = 0
-	party[0].is_stable = true
-	party[1].hp = 0
-	party[1].is_dead = true
+	for member in party:
+		member.hp = 0
+		member.is_stable = true
 	var events := state.check_end()
 	assert_bool(state.is_over).is_true()
 	assert_int(state.winner).is_equal(Combatant.Side.ENEMY)
 	assert_object(events.back()).is_instanceof(CombatEndedEvent)
 
 
-func test_victory_gets_downed_party_members_back_up_at_one_hit_point() -> void:
-	# La Guerrière est à terre, mourante, avec un échec. Le Guerrier abat le
-	# dernier gobelin : après le combat, elle est stabilisée et se relève à
-	# 1 PV (docs/rules-deviations.md).
+func test_no_enemy_left_but_a_dying_companion_keeps_the_fight_going() -> void:
+	# La Guerrière est mourante. Le Guerrier abat le dernier gobelin : le
+	# combat continue, le temps de la stabiliser.
 	var state := _party_state([Vector2i(0, 0), Vector2i(2, 0)], [Vector2i(1, 0)])
 	var party := state.party()
 	var goblin := state.combatants[2]
@@ -176,27 +206,48 @@ func test_victory_gets_downed_party_members_back_up_at_one_hit_point() -> void:
 	goblin.hp = 1
 	# 15 + 5 touche ; 1 + 1 + 3 = 5 dégâts.
 	var events := _run(state, AttackAction.new(party[0], goblin, party[0].definition.weapons[0]), FixedDice.new([15, 1, 1]))
+	assert_bool(state.is_over).is_false()
+	assert_bool(state.aftermath).is_true()
+	var started := false
+	for event: CombatEvent in events:
+		if event is AftermathStartedEvent:
+			started = true
+			assert_array((event as AftermathStartedEvent).dying).contains_exactly([party[1]])
+	assert_bool(started).is_true()
+	assert_int(party[1].hp).is_equal(0)
+
+
+func test_stabilizing_the_last_dying_ends_in_victory_and_waking_later() -> void:
+	var state := _party_state([Vector2i(0, 0), Vector2i(1, 0)], [Vector2i(6, 0)])
+	var party := state.party()
+	var goblin := state.combatants[2]
+	goblin.hp = 0
+	goblin.is_dead = true
+	party[1].hp = 0
+	state.add_effect(Effect.new(Effect.PRONE, party[1], party[1], Effect.Expiry.UNTIL_REMOVED))
+	state.check_end()
+	assert_bool(state.aftermath).is_true()
+	# Aider : Médecine 15 + 1, réussi ; puis 1d4 heures : 3.
+	var events := _run(state, HelpAction.new(party[0], party[1]), FixedDice.new([15, 3]))
 	assert_bool(state.is_over).is_true()
 	assert_int(state.winner).is_equal(Combatant.Side.PLAYER)
 	assert_int(party[1].hp).is_equal(1)
-	assert_bool(party[1].is_stable).is_false()
-	assert_int(party[1].death_save_failures).is_equal(0)
-	var recovered: Array[CombatantRecoveredEvent] = []
+	var woke: CombatantRecoveredEvent = null
 	for event: CombatEvent in events:
 		if event is CombatantRecoveredEvent:
-			recovered.append(event as CombatantRecoveredEvent)
-	assert_int(recovered.size()).is_equal(1)
-	assert_object(recovered[0].combatant).is_same(party[1])
-	assert_object(events.back()).is_instanceof(CombatEndedEvent)
+			woke = event
+	assert_object(woke).is_not_null()
+	assert_int(woke.hours).is_equal(3)
 
 
-func test_victory_also_gets_a_stable_party_member_back_up() -> void:
+func test_victory_wakes_a_stable_party_member_after_hours() -> void:
 	var state := _party_state([Vector2i(0, 0), Vector2i(2, 0)], [Vector2i(6, 0)])
 	var party := state.party()
 	party[1].hp = 0
 	party[1].is_stable = true
 	state.combatants[2].hp = 0
 	state.combatants[2].is_dead = true
+	state.current_dice = FixedDice.new([2])
 	state.check_end()
 	assert_int(state.winner).is_equal(Combatant.Side.PLAYER)
 	assert_int(party[1].hp).is_equal(1)

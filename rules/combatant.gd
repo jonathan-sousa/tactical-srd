@@ -53,10 +53,19 @@ func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_position: Vecto
 	quantities.assign(p_definition.weapon_quantities)
 
 
-## Hors de combat : mort, ou à 0 PV et inconscient (condition
+## Attaque létale (réglage du joueur, coché par défaut). Décochée, une
+## attaque au corps à corps qui ferait tomber une créature à 0 PV la laisse
+## à 1 PV, assommée (SRD « Knocking Out a Creature »).
+var lethal := true
+## Assommé : à 1 PV, inconscient (condition Unconscious), sans jet contre
+## la mort. Se réveille s'il regagne des PV (ou après un repos court).
+var knocked_out := false
+
+
+## Hors de combat : mort, à 0 PV et inconscient, ou assommé (condition
 ## Unconscious : Incapacitated, à terre, vitesse 0).
 func is_down() -> bool:
-	return hp <= 0 or is_dead
+	return hp <= 0 or is_dead or knocked_out
 
 
 ## À 0 PV, vivant et pas stabilisé : jets contre la mort à chaque tour.
@@ -110,6 +119,7 @@ func heal(amount: int) -> int:
 	if gained > 0:
 		reset_death_saves()
 		is_stable = false
+		knocked_out = false
 	return gained
 
 

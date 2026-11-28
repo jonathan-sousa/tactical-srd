@@ -522,6 +522,8 @@ static func colored(text: String, color: Color) -> String:
 static func health_text(combatant: Combatant, exact: bool) -> String:
 	if combatant.is_dead:
 		return "mort"
+	if combatant.knocked_out:
+		return "assommé"
 	if not exact:
 		return HEALTH_STATUS_NAMES[HealthStatus.of_combatant(combatant)]
 	var line := "%s %d / %d" % [HIT_POINTS, combatant.hp, combatant.definition.max_hp]
@@ -695,6 +697,10 @@ const SHEET_RESOURCES := "Ressources"
 const SHEET_ENEMY := "ennemi"
 const SHEET_ALLY := "allié"
 const SHEET_DOWN := "Inconscient : vitesse 0, ne peut pas agir ; au contact, toute touche contre lui est critique."
+const SHEET_KNOCKED_OUT := "Assommé : à 1 PV et inconscient, sans jet contre la mort ; il se réveille s'il regagne des PV, ou après un repos court."
+const LETHAL := "Attaque létale"
+const LETHAL_TOOLTIP := "Décochée : une attaque au corps à corps qui ferait tomber la cible à 0 PV la laisse à 1 PV, assommée (SRD « Knocking Out a Creature »)."
+const AFTERMATH_HINT := "Plus d'ennemi debout : stabilisez le mourant (Aider au contact, Médecine DD 10)."
 const TACTICAL_LEGEND := "Vue tactique : sombre = arbre (bloque passage et vue), « +2 » = palissade (abri partiel), « x2 » = broussailles (2 cases), rouge = zone de menace."
 const TACTICAL_HINT := "Clic droit sur un pion : sa fiche. Alt maintenu : vue tactique."
 
@@ -790,7 +796,9 @@ static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: 
 	if not effects.is_empty() or (combatant.is_down() and not combatant.is_dead):
 		lines.append("")
 		lines.append(colored("[b]%s[/b]" % SHEET_EFFECTS, Palette.GOLD))
-		if combatant.is_down() and not combatant.is_dead:
+		if combatant.knocked_out:
+			lines.append("• " + SHEET_KNOCKED_OUT)
+		elif combatant.is_down() and not combatant.is_dead:
 			lines.append("• " + SHEET_DOWN)
 		for id in effects:
 			lines.append("• %s : %s" % [colored(effect_name(id), Palette.EFFECT), EFFECT_DESCRIPTIONS.get(id, "")])
@@ -1037,7 +1045,21 @@ static func short_rest_line(name: String, result: ShortRestResult) -> String:
 
 
 static func recovered_line(event: CombatantRecoveredEvent) -> String:
-	return "Le combat terminé, ses compagnons stabilisent %s : il se relève avec 1 PV." % event.combatant.display_name
+	return "%s, stabilisé, reprend connaissance au bout de %d heure%s, à 1 PV." % [
+		event.combatant.display_name, event.hours, "s" if event.hours > 1 else "",
+	]
+
+
+static func knocked_out_line(event: CombatantKnockedOutEvent) -> String:
+	return "%s est assommé : à 1 PV, inconscient, il ne se relèvera pas avant la fin du combat." % event.combatant.display_name
+
+
+## Plus d'ennemi debout, des mourants à stabiliser.
+static func aftermath_line(event: AftermathStartedEvent) -> String:
+	var names: PackedStringArray = []
+	for member in event.dying:
+		names.append(member.display_name)
+	return "Plus d'ennemi debout, mais %s se meurt : stabilisez-le (Aider, Médecine DD 10) avant ses trois échecs." % ", ".join(names)
 
 
 static func died_line(event: CombatantDiedEvent) -> String:
