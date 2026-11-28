@@ -27,13 +27,28 @@ static func resolve(
 
 ## Jet d'attaque seul : d20, total, touché ou raté. Pas de dégâts.
 ## `critical_on_hit` : toute touche est un coup critique. `cover_bonus` :
-## abri de la cible, ajouté à sa CA.
+## abri de la cible, ajouté à sa CA. La Chance du Halfelin n'y est pas : elle
+## se décide (voir D20Test).
 static func roll_attack(
 	attacker: Combatant,
 	target: Combatant,
 	weapon: WeaponDef,
 	dice: Dice,
 	mode: Dice.RollMode = Dice.RollMode.NORMAL,
+	critical_on_hit: bool = false,
+	cover_bonus: int = 0,
+) -> AttackResult:
+	var result := prepare_attack(attacker, target, weapon, critical_on_hit, cover_bonus)
+	_apply_d20(result, dice.roll_d20(mode))
+	return result
+
+
+## Attaque prête à recevoir son d20 (voir `with_d20`) : bonus d'attaque, CA
+## de la cible, abri.
+static func prepare_attack(
+	attacker: Combatant,
+	target: Combatant,
+	weapon: WeaponDef,
 	critical_on_hit: bool = false,
 	cover_bonus: int = 0,
 ) -> AttackResult:
@@ -47,7 +62,6 @@ static func roll_attack(
 	result.attack_bonus = attacker.attack_bonus(weapon)
 	result.cover_bonus = cover_bonus
 	result.target_armor_class = target.armor_class() + cover_bonus
-	_apply_d20(result, dice.roll_d20(mode, attacker.is_lucky()))
 	return result
 
 
@@ -76,28 +90,55 @@ static func with_d20(previous: AttackResult, d20: D20Roll) -> AttackResult:
 ## d'attaque avait l'avantage, les dés de `advantage_damage_dice` de
 ## l'attaquant s'ajoutent (doublés eux aussi au critique).
 static func roll_damage(result: AttackResult, dice: Dice, great_weapon_fighting: bool = false, savage_attacker: bool = false) -> void:
-	var weapon_dice := DiceExpression.parse(result.weapon.damage_dice)
-	assert(weapon_dice != null, "Dés de dégâts invalides pour %s : %s" % [result.weapon.id, result.weapon.damage_dice])
-	var modifier := result.attacker.damage_modifier(result.weapon)
-	# Main libre : pas de modificateur, sauf s'il est négatif.
-	if result.off_hand:
-		modifier = mini(modifier, 0)
-	var expression := weapon_dice.with_modifier(modifier)
-	if result.is_critical:
-		expression = expression.with_doubled_dice()
-
-	result.great_weapon_fighting = great_weapon_fighting
-	var roll := _roll_weapon_dice(expression, dice, great_weapon_fighting)
+	var roll := roll_weapon_damage(result, dice, great_weapon_fighting)
 	if savage_attacker:
-		var second := _roll_weapon_dice(expression, dice, great_weapon_fighting)
+		var second := roll_weapon_damage(result, dice, great_weapon_fighting)
 		if second.total > roll.total:
 			result.discarded_damage_roll = roll
 			roll = second
 		else:
 			result.discarded_damage_roll = second
+	set_weapon_damage(result, roll)
+	roll_advantage_damage(result, dice)
+
+
+## Lance les dés de l'arme d'une touche, modificateur compris (doublés au
+## critique, Great Weapon Fighting appliqué). Ne touche pas aux dégâts.
+static func roll_weapon_damage(result: AttackResult, dice: Dice, great_weapon_fighting: bool) -> DiceRoll:
+	result.great_weapon_fighting = great_weapon_fighting
+	return _roll_weapon_dice(_weapon_damage_expression(result), dice, great_weapon_fighting)
+
+
+## Le jet des dés de l'arme gardé fixe les dégâts de la touche.
+static func set_weapon_damage(result: AttackResult, roll: DiceRoll) -> void:
 	result.damage_roll = roll
 	result.damage = maxi(roll.total, 0)
 
+
+## Inspiration héroïque sur les dégâts : relance le plus bas des dés de
+## l'arme (Great Weapon Fighting s'applique au nouveau dé). Renvoie
+## [ancien dé, nouveau dé].
+static func reroll_lowest_damage_die(result: AttackResult, dice: Dice) -> Array[int]:
+	var roll := result.damage_roll
+	var lowest := 0
+	for i in roll.rolls.size():
+		if roll.rolls[i] < roll.rolls[lowest]:
+			lowest = i
+	var naturals: Array[int] = []
+	naturals.assign(roll.natural_rolls)
+	var adjusted: Array[int] = []
+	adjusted.assign(roll.rolls)
+	var old := naturals[lowest]
+	var new_value := dice.roll_die(roll.expression.sides)
+	naturals[lowest] = new_value
+	adjusted[lowest] = maxi(new_value, GREAT_WEAPON_FIGHTING_MINIMUM) if result.great_weapon_fighting else new_value
+	set_weapon_damage(result, DiceRoll.new(roll.expression, adjusted, naturals))
+	return [old, new_value]
+
+
+## Si le jet d'attaque avait l'avantage, les dés de `advantage_damage_dice`
+## de l'attaquant s'ajoutent (doublés eux aussi au critique).
+static func roll_advantage_damage(result: AttackResult, dice: Dice) -> void:
 	var extra_text := result.attacker.definition.advantage_damage_dice
 	if not extra_text.is_empty() and result.d20.mode == Dice.RollMode.ADVANTAGE:
 		var extra := DiceExpression.parse(extra_text)
@@ -131,6 +172,19 @@ static func _apply_d20(result: AttackResult, d20: D20Roll) -> void:
 	else:
 		result.is_hit = result.attack_total >= result.target_armor_class
 	result.is_critical = d20.is_natural_20() or (result.is_hit and result.critical_on_hit)
+
+
+static func _weapon_damage_expression(result: AttackResult) -> DiceExpression:
+	var weapon_dice := DiceExpression.parse(result.weapon.damage_dice)
+	assert(weapon_dice != null, "Dés de dégâts invalides pour %s : %s" % [result.weapon.id, result.weapon.damage_dice])
+	var modifier := result.attacker.damage_modifier(result.weapon)
+	# Main libre : pas de modificateur, sauf s'il est négatif.
+	if result.off_hand:
+		modifier = mini(modifier, 0)
+	var expression := weapon_dice.with_modifier(modifier)
+	if result.is_critical:
+		expression = expression.with_doubled_dice()
+	return expression
 
 
 static func _roll_weapon_dice(expression: DiceExpression, dice: Dice, great_weapon_fighting: bool) -> DiceRoll:

@@ -20,6 +20,11 @@ signal closed
 @onready var _exact_enemy_hp_check: CheckButton = %ExactEnemyHpCheck
 @onready var _back_button: Button = %OptionsBackButton
 
+## Clé du réglage de l'Inspiration héroïque (une proposition, pas un Choice).
+const INSPIRATION_KEY := "heroic_inspiration"
+## Listes de la section « Choix en combat », par clé.
+var _choice_pickers: Dictionary[String, OptionButton] = {}
+
 
 func _ready() -> void:
 	_title_label.text = Texts.OPTIONS
@@ -31,6 +36,7 @@ func _ready() -> void:
 	_exact_enemy_hp_check.text = Texts.EXACT_ENEMY_HP
 	_exact_enemy_hp_check.tooltip_text = Texts.EXACT_ENEMY_HP_TOOLTIP
 	_back_button.text = Texts.BACK
+	_build_choices()
 	sync_from_settings()
 	_volume_slider.value_changed.connect(_on_volume_changed)
 	_music_slider.value_changed.connect(_on_music_changed)
@@ -51,6 +57,7 @@ func sync_from_settings() -> void:
 	_fullscreen_check.set_pressed_no_signal(Settings.fullscreen)
 	_large_text_check.set_pressed_no_signal(Settings.large_text)
 	_exact_enemy_hp_check.set_pressed_no_signal(Settings.exact_enemy_hp)
+	_sync_choices()
 	_update_volume_label()
 	if is_visible_in_tree():
 		_volume_slider.grab_focus()
@@ -83,3 +90,56 @@ func _update_volume_label() -> void:
 	_volume_value.text = "%d %%" % int(_volume_slider.value)
 	_music_value.text = "%d %%" % int(_music_slider.value)
 	_sfx_value.text = "%d %%" % int(_sfx_slider.value)
+
+
+## Section « Choix en combat » : une liste par choix (demander, toujours,
+## jamais ; pour l'Inspiration, quand la proposer). Construite en code : les
+## lignes suivent Settings.CHOICE_KEYS.
+func _build_choices() -> void:
+	var content := _back_button.get_parent()
+	var header := Label.new()
+	header.text = Texts.COMBAT_CHOICES
+	header.theme_type_variation = &"AccentLabel"
+	content.add_child(header)
+	content.move_child(header, _back_button.get_index())
+	var rows: Array = [
+		[Settings.HALFLING_LUCK, [[Texts.CHOICE_ASK, Settings.Choice.ASK], [Texts.CHOICE_ALWAYS, Settings.Choice.ALWAYS], [Texts.CHOICE_NEVER, Settings.Choice.NEVER]]],
+		[Settings.SAVAGE_ATTACKER, [[Texts.CHOICE_ASK, Settings.Choice.ASK], [Texts.CHOICE_KEEP_BEST, Settings.Choice.ALWAYS]]],
+		[Settings.OPPORTUNITY_ATTACK, [[Texts.CHOICE_ASK, Settings.Choice.ASK], [Texts.CHOICE_ALWAYS, Settings.Choice.ALWAYS], [Texts.CHOICE_NEVER, Settings.Choice.NEVER]]],
+		[INSPIRATION_KEY, [[Texts.INSPIRATION_ON_FAILURE, CombatState.InspirationOffer.ON_FAILURE], [Texts.INSPIRATION_ON_EVERY_DIE, CombatState.InspirationOffer.ON_EVERY_DIE], [Texts.CHOICE_NEVER, CombatState.InspirationOffer.NEVER]]],
+	]
+	for row: Array in rows:
+		var key: String = row[0]
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override(&"separation", 16)
+		var label := Label.new()
+		label.text = Texts.CHOICE_LABELS[key]
+		label.custom_minimum_size = Vector2(230, 0)
+		label.tooltip_text = Texts.CHOICE_TOOLTIPS[key]
+		label.mouse_filter = Control.MOUSE_FILTER_PASS
+		line.add_child(label)
+		var picker := OptionButton.new()
+		picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		picker.tooltip_text = Texts.CHOICE_TOOLTIPS[key]
+		for option: Array in row[1]:
+			picker.add_item(option[0], option[1])
+		picker.item_selected.connect(_on_choice_selected.bind(key, picker))
+		line.add_child(picker)
+		content.add_child(line)
+		content.move_child(line, _back_button.get_index())
+		_choice_pickers[key] = picker
+
+
+func _on_choice_selected(index: int, key: String, picker: OptionButton) -> void:
+	var value := picker.get_item_id(index)
+	if key == INSPIRATION_KEY:
+		Settings.set_inspiration_offer(value as CombatState.InspirationOffer)
+	else:
+		Settings.set_choice(key, value as Settings.Choice)
+
+
+func _sync_choices() -> void:
+	for key: String in _choice_pickers:
+		var picker := _choice_pickers[key]
+		var value := int(Settings.inspiration_offer) if key == INSPIRATION_KEY else int(Settings.choice(key))
+		picker.select(picker.get_item_index(value))

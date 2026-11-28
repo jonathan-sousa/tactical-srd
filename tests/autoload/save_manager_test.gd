@@ -34,7 +34,8 @@ func _write_raw(text: String) -> void:
 
 func _valid_save(overrides: Dictionary = {}) -> Dictionary:
 	var save := {
-		"version": 4,
+		"version": 5,
+		"pending_rest": false,
 		"saved_at": "2026-11-17T09:30:00Z",
 		"story_step": "goblin_ambush",
 		"story_completed": false,
@@ -172,7 +173,7 @@ func test_version_1_save_is_migrated_with_full_resources() -> void:
 		"player": {"def_id": "fighter_lvl1", "hp_current": 9},
 	}))
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(4)
+	assert_int(_saves.data["version"]).is_equal(5)
 	assert_int(_saves.data["party"][0]["hp_current"]).is_equal(9)
 	assert_int(_saves.data["party"][0]["second_wind_uses"]).is_equal(2)
 	assert_bool(_saves.data["party"][0]["heroic_inspiration"]).is_true()
@@ -187,7 +188,7 @@ func test_version_2_save_becomes_the_fighter_and_a_fresh_rogue() -> void:
 		"player": {"def_id": "fighter_lvl1", "hp_current": 7, "second_wind_uses": 1, "heroic_inspiration": false},
 	}))
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(4)
+	assert_int(_saves.data["version"]).is_equal(5)
 	assert_bool(_saves.data.has("player")).is_false()
 	assert_int(_saves.data["party"].size()).is_equal(2)
 	assert_str(_saves.data["party"][1]["def_id"]).is_equal("rogue_lvl1")
@@ -238,7 +239,7 @@ func test_version_3_save_gets_the_rogue_and_the_new_story() -> void:
 		"party": [{"def_id": "fighter_lvl1", "hp_current": 5, "second_wind_uses": 0, "heroic_inspiration": false}],
 	}))
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(4)
+	assert_int(_saves.data["version"]).is_equal(5)
 	# L'ancienne fin, juste après l'embuscade, mène maintenant à la bande.
 	assert_str(_saves.data["story_step"]).is_equal("after_ambush")
 	var game: Node = auto_free(GameStateScript.new())
@@ -249,3 +250,24 @@ func test_version_3_save_gets_the_rogue_and_the_new_story() -> void:
 	assert_int(game.party[1].hp).is_equal(10)
 	assert_int(game.party[1].ammunition[&"shortbow"]).is_equal(20)
 	assert_int(game.party[1].hit_dice).is_equal(1)
+
+
+func test_v4_save_is_migrated_without_a_pending_rest() -> void:
+	var v4 := _valid_save({"version": 4, "story_step": "after_ambush"})
+	v4.erase("pending_rest")
+	_write_raw(JSON.stringify(v4))
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
+	assert_int(_saves.data["version"]).is_equal(5)
+	assert_bool(_saves.data["pending_rest"]).is_false()
+
+
+func test_pending_rest_is_saved_and_read_back() -> void:
+	var save := _valid_save({"version": 5, "story_step": "after_ambush", "pending_rest": true})
+	_write_raw(JSON.stringify(save))
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
+	assert_bool(_saves.data["pending_rest"]).is_true()
+
+
+func test_invalid_pending_rest_is_corrupt() -> void:
+	_write_raw(JSON.stringify(_valid_save({"version": 5, "pending_rest": "oui"})))
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.CORRUPT)

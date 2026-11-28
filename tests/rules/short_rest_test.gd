@@ -95,3 +95,14 @@ func test_hit_dice_survive_a_fight() -> void:
 	var rogue := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
 	before.apply_to(rogue)
 	assert_int(PartyMember.after_combat(before, rogue).hit_dice).is_equal(0)
+
+
+func test_the_player_may_keep_the_hit_die() -> void:
+	var fighter := Fixtures.full_fighter()
+	var member := PartyMember.fresh(fighter)
+	member.hp = 3
+	assert_bool(ShortRest.can_spend_hit_die(member, fighter)).is_true()
+	var result := ShortRest.take(member, fighter, _dice([]), false)
+	assert_int(result.hit_die_roll).is_equal(0)
+	assert_int(member.hp).is_equal(3)
+	assert_int(member.hit_dice).is_equal(1)

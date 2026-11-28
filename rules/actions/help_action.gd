@@ -47,14 +47,16 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 
 
 func _stabilize(state: CombatState, dice: Dice) -> Array[CombatEvent]:
-	var roll := dice.roll_d20(Dice.RollMode.NORMAL, actor.is_lucky())
 	var bonus := actor.definition.skill_bonus(CharacterDef.MEDICINE)
-	var success := roll.natural + bonus >= STABILIZE_DC
-	var event := StabilizeAttemptedEvent.new(actor, target, roll.natural, bonus, success)
-	event.lucky = roll.luck_rerolls > 0
-	var events: Array[CombatEvent] = [event]
-	if success:
-		target.is_stable = true
-		target.reset_death_saves()
-		events.append_array(state.check_end())
-	return events
+	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, D20Test.MEDICINE, Dice.RollMode.NORMAL, bonus, STABILIZE_DC)
+	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
+		var success := roll.natural + bonus >= STABILIZE_DC
+		var event := StabilizeAttemptedEvent.new(actor, target, roll.natural, bonus, success)
+		event.lucky = roll.luck_rerolls > 0
+		var events: Array[CombatEvent] = [event]
+		if success:
+			target.is_stable = true
+			target.reset_death_saves()
+			events.append_array(state.check_end())
+		return events
+	return state.roll_test(test, dice)

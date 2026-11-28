@@ -181,9 +181,23 @@ func test_no_vex_without_damage() -> void:
 # --- Chance halfeline --------------------------------------------------------------------
 
 
-func test_luck_rerolls_a_natural_one_on_an_attack() -> void:
+## Premier événement de ce type, ou `null`.
+static func _first(events: Array[CombatEvent], script: Script) -> CombatEvent:
+	for event in events:
+		if event.get_script() == script:
+			return event
+	return null
+
+
+func test_a_one_on_an_attack_asks_for_luck() -> void:
 	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
-	var result := _attack(_goblin(), &"shortsword", [1, 15, 4])
+	var events := AttackAction.new(_rogue, _goblin(), _weapon(&"shortsword")).execute(_state, _dice([1]))
+	# L'attaque attend la décision : pas encore de jet d'attaque au journal.
+	assert_object(_first(events, AttackRolledEvent)).is_null()
+	assert_object(_state.pending).is_instanceof(LuckWindow)
+	assert_object(_state.pending.decider).is_same(_rogue)
+	var answered := UseLuckAction.new(_rogue).execute(_state, _dice([15, 4]))
+	var result := (_first(answered, AttackRolledEvent) as AttackRolledEvent).result
 	assert_int(result.d20.natural).is_equal(15)
 	assert_int(result.d20.luck_rerolls).is_equal(1)
 	assert_bool(result.is_hit).is_true()
@@ -191,22 +205,59 @@ func test_luck_rerolls_a_natural_one_on_an_attack() -> void:
 
 func test_luck_must_keep_the_new_roll() -> void:
 	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
-	var result := _attack(_goblin(), &"shortsword", [1, 1])
+	AttackAction.new(_rogue, _goblin(), _weapon(&"shortsword")).execute(_state, _dice([1]))
+	var answered := UseLuckAction.new(_rogue).execute(_state, _dice([1]))
+	var result := (_first(answered, AttackRolledEvent) as AttackRolledEvent).result
 	assert_int(result.d20.natural).is_equal(1)
 	assert_bool(result.is_hit).is_false()
+	# Un seul recours à la Chance par dé : pas de nouvelle question.
+	assert_object(_state.pending).is_null()
+
+
+func test_declining_luck_keeps_the_one() -> void:
+	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
+	AttackAction.new(_rogue, _goblin(), _weapon(&"shortsword")).execute(_state, _dice([1]))
+	var answered := DeclineLuckAction.new(_rogue).execute(_state, _dice([]))
+	var result := (_first(answered, AttackRolledEvent) as AttackRolledEvent).result
+	assert_int(result.d20.natural).is_equal(1)
+	assert_int(result.d20.luck_rerolls).is_equal(0)
 
 
 func test_luck_on_hide_and_death_saves_but_not_for_the_fighter() -> void:
 	var wall: Array[Vector2i] = [Vector2i(5, 3), Vector2i(5, 4), Vector2i(5, 5)]
 	_fight(Vector2i(0, 7), Vector2i(4, 4), [Vector2i(8, 4)], wall)
-	var hide := _state.roll_hide(_rogue, _dice([1, 10]), false)
+	assert_array(_state.roll_hide(_rogue, _dice([1]), false)).is_empty()
+	var hide := _first(UseLuckAction.new(_rogue).execute(_state, _dice([10])), HideAttemptedEvent) as HideAttemptedEvent
 	assert_int(hide.d20).is_equal(10)
 	assert_bool(hide.lucky).is_true()
-	var save := HitPoints.roll_death_save(_state, _rogue, _dice([1, 12]))
-	assert_int((save[0] as DeathSaveEvent).natural).is_equal(12)
-	assert_bool((save[0] as DeathSaveEvent).lucky).is_true()
+	assert_array(HitPoints.roll_death_save(_state, _rogue, _dice([1]))).is_empty()
+	var save := _first(UseLuckAction.new(_rogue).execute(_state, _dice([12])), DeathSaveEvent) as DeathSaveEvent
+	assert_int(save.natural).is_equal(12)
+	assert_bool(save.lucky).is_true()
+	# Le Guerrier n'est pas halfelin : pas de question sur un 1.
 	var fighter_roll := AttackResolver.roll_attack(_fighter, _goblin(), _fighter.definition.weapons[0], _dice([1]))
 	assert_int(fighter_roll.d20.natural).is_equal(1)
+
+
+func test_luck_on_initiative_before_the_order_is_set() -> void:
+	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(4, 4)]
+	var encounter := Fixtures.party_encounter(Vector2i(12, 8), starts, [Vector2i(8, 4)] as Array[Vector2i])
+	var party: Array[CharacterDef] = [Fixtures.fighter(), Fixtures.rogue()]
+	_state = CombatState.create_party(encounter, party)
+	# Guerrier 10, Roublard 1 (Chance), Gobelin 5.
+	var events := _state.start(_dice([10, 1, 5]))
+	assert_object(_state.pending).is_instanceof(LuckWindow)
+	assert_object(_state.active()).is_null()
+	assert_object(_first(events, InitiativeRolledEvent)).is_null()
+	events = UseLuckAction.new(_state.combatants[1]).execute(_state, _dice([19]))
+	assert_object(_first(events, InitiativeRolledEvent)).is_not_null()
+	assert_object(_state.initiative[0].combatant).is_same(_state.combatants[1])
+
+
+func test_ai_always_uses_luck() -> void:
+	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
+	AttackAction.new(_rogue, _goblin(), _weapon(&"shortsword")).execute(_state, _dice([1]))
+	assert_object(EnemyAI.decide(_state)).is_instanceof(UseLuckAction)
 
 
 # --- Discrétion naturelle ----------------------------------------------------------------

@@ -1,37 +1,39 @@
-## Un d20 raté d'un combattant qui a l'Inspiration héroïque : il peut le
-## relancer (SRD « Heroic Inspiration ») avant que la suite ne se joue.
+## Inspiration héroïque (SRD « Heroic Inspiration ») : son détenteur peut
+## relancer un dé qu'il vient de lancer. Deux cas :
+## - un d20 (`test`) : attaque, test, jet contre la mort, initiative ;
+## - un dé de dégâts d'une attaque qui touche (`damage`), avec la suite de
+##   l'attaque (`resume_damage`).
 ##
-## Deux cas dans le jeu : une attaque ratée (`result`), et un jet contre la
-## mort raté (`death_save`). Si l'attaque était une attaque d'opportunité,
-## le déplacement de la cible reprend ensuite (`resume`).
+## Quand la proposer dépend de CombatState.inspiration_offer (après un échec,
+## après chaque dé, jamais) : un réglage du joueur.
 class_name InspirationWindow
 extends PendingDecision
 
-## Attaque ratée, ou `null` pour un jet contre la mort.
-var result: AttackResult
-## d20 du jet contre la mort raté, ou 0 pour une attaque.
-var death_save: int = 0
-## Déplacement à reprendre après l'attaque, ou `null`.
-var resume: ReactionWindow
+## Test d20 à relancer, ou `null` pour des dégâts.
+var test: D20Test
+## Attaque dont on peut relancer un dé de dégâts, ou `null`.
+var damage: AttackResult
+## Suite de l'attaque après les dégâts : Callable(dice: Dice) -> Array[CombatEvent].
+var resume_damage: Callable
 
 
 func _init(p_decider: Combatant) -> void:
 	decider = p_decider
 
 
-static func for_attack(p_result: AttackResult, p_resume: ReactionWindow) -> InspirationWindow:
-	var window := InspirationWindow.new(p_result.attacker)
-	window.result = p_result
-	window.resume = p_resume
+static func for_test(p_test: D20Test) -> InspirationWindow:
+	var window := InspirationWindow.new(p_test.combatant)
+	window.test = p_test
 	return window
 
 
-static func for_death_save(p_decider: Combatant, natural: int) -> InspirationWindow:
-	var window := InspirationWindow.new(p_decider)
-	window.death_save = natural
+static func for_damage(result: AttackResult, resume: Callable) -> InspirationWindow:
+	var window := InspirationWindow.new(result.attacker)
+	window.damage = result
+	window.resume_damage = resume
 	return window
 
 
-## d20 qu'on peut relancer.
+## d20 qu'on peut relancer (0 pour des dégâts).
 func failed_roll() -> int:
-	return death_save if result == null else result.d20.natural
+	return test.roll.natural if test != null else 0

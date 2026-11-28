@@ -138,3 +138,32 @@ func test_invalid_exact_enemy_hit_points_falls_back_to_default() -> void:
 	file.close()
 	_settings.load_settings()
 	assert_bool(_settings.exact_enemy_hp).is_false()
+
+
+func test_combat_choices_ask_by_default() -> void:
+	_settings.load_settings()
+	for key: String in SettingsScript.CHOICE_KEYS:
+		assert_int(_settings.choice(key)).is_equal(SettingsScript.Choice.ASK)
+	assert_int(_settings.inspiration_offer).is_equal(CombatState.InspirationOffer.ON_FAILURE)
+
+
+func test_combat_choices_round_trip() -> void:
+	_settings.set_choice(SettingsScript.HALFLING_LUCK, SettingsScript.Choice.ALWAYS)
+	_settings.set_choice(SettingsScript.OPPORTUNITY_ATTACK, SettingsScript.Choice.NEVER)
+	_settings.set_inspiration_offer(CombatState.InspirationOffer.ON_EVERY_DIE)
+	var other: Node = auto_free(SettingsScript.new())
+	other.path = TEST_PATH
+	other.load_settings()
+	assert_int(other.choice(SettingsScript.HALFLING_LUCK)).is_equal(SettingsScript.Choice.ALWAYS)
+	assert_int(other.choice(SettingsScript.OPPORTUNITY_ATTACK)).is_equal(SettingsScript.Choice.NEVER)
+	assert_int(other.choice(SettingsScript.SAVAGE_ATTACKER)).is_equal(SettingsScript.Choice.ASK)
+	assert_int(other.inspiration_offer).is_equal(CombatState.InspirationOffer.ON_EVERY_DIE)
+
+
+func test_invalid_combat_choice_falls_back_to_ask() -> void:
+	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	file.store_string("[choices]\nhalfling_luck=9\nheroic_inspiration=\"souvent\"\n")
+	file.close()
+	_settings.load_settings()
+	assert_int(_settings.choice(SettingsScript.HALFLING_LUCK)).is_equal(SettingsScript.Choice.ASK)
+	assert_int(_settings.inspiration_offer).is_equal(CombatState.InspirationOffer.ON_FAILURE)

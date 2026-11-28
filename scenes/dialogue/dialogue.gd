@@ -6,9 +6,14 @@
 ##
 ## « Passer » (Tab) saute tout le dialogue ; « Historique » (H) montre les
 ## répliques déjà lues.
+##
+## Après un repos court, le joueur dit d'abord qui dépense son dé de vie
+## (une question par personnage blessé), puis le narrateur raconte le repos.
 extends Control
 
 signal finished
+## Réponse à la question du dé de vie.
+signal rest_answered(spend: bool)
 
 const CHARACTERS_PER_SECOND := 45.0
 
@@ -49,11 +54,66 @@ func _ready() -> void:
 		if step != null and step.kind == StoryStep.Kind.DIALOGUE:
 			dialogue = step.dialogue
 			_story_mode = true
+			if GameState.pending_rest:
+				await _ask_short_rest()
 			dialogue = _with_rest_report(dialogue)
 	if dialogue == null or dialogue.lines.is_empty():
 		push_error("Dialogue : aucune réplique à afficher.")
 		return
 	_show_line(0)
+
+
+## Repos court : pour chaque personnage blessé qui a encore un dé de vie, le
+## joueur choisit de le dépenser ou non (en mode démo : oui). Puis le repos
+## est pris (GameState.take_short_rest).
+func _ask_short_rest() -> void:
+	var definitions := GameState.party_definitions()
+	var spend: Array[bool] = []
+	for i in GameState.party.size():
+		spend.append(false)
+	for i in GameState.rest_candidates():
+		if Autoplay.enabled:
+			spend[i] = true
+			continue
+		spend[i] = await _ask_rest_question(Texts.hit_die_prompt(definitions[i], GameState.party[i]))
+	GameState.take_short_rest(spend)
+
+
+## Panneau Oui / Non posé au-dessus du dialogue, le temps de la réponse.
+func _ask_rest_question(question: String) -> bool:
+	var panel := PanelContainer.new()
+	panel.name = "RestQuestion"
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 12)
+	panel.add_child(box)
+	var label := Label.new()
+	label.text = question
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.custom_minimum_size = Vector2(520, 0)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(label)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override(&"separation", 16)
+	box.add_child(buttons)
+	for answer: bool in [true, false]:
+		var button := Button.new()
+		button.name = "Yes" if answer else "No"
+		button.text = "%s (%s)" % [Texts.YES if answer else Texts.NO, "O" if answer else "N"]
+		button.custom_minimum_size = Vector2(120, 44)
+		button.shortcut = _key_shortcut(KEY_O if answer else KEY_N)
+		button.pressed.connect(func() -> void: rest_answered.emit(answer))
+		buttons.add_child(button)
+	add_child(panel)
+	# Note Godot : la taille d'un conteneur n'est connue qu'une fois rempli ;
+	# on le recentre alors sur l'écran.
+	panel.reset_size()
+	panel.position = (size - panel.size) / 2.0
+	(buttons.get_child(0) as Button).grab_focus()
+	var spend: bool = await rest_answered
+	panel.queue_free()
+	return spend
 
 
 ## Après un repos court, le narrateur dit ce que chacun a récupéré, après

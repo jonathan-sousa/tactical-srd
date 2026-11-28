@@ -40,4 +40,4 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		state.bonus_action_used = true
 	else:
 		state.action_used = true
-	return [state.roll_hide(actor, dice, bonus_action)]
+	return state.roll_hide(actor, dice, bonus_action)

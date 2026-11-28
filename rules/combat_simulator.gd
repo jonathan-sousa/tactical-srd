@@ -71,6 +71,12 @@ func _play(action: Action, actor: Combatant) -> Array[CombatEvent]:
 			action = DeclineReactionAction.new(actor)
 		elif state.pending is InspirationWindow:
 			action = DeclineInspirationAction.new(actor)
+		elif state.pending is LuckWindow:
+			action = DeclineLuckAction.new(actor)
+		elif state.pending is SavageAttackerWindow:
+			action = KeepDamageRollAction.new(actor, 0)
+		elif state.pending is InitiativeTieWindow:
+			action = OrderInitiativeAction.new(actor, (state.pending as InitiativeTieWindow).tied[0])
 		elif state.pending is InitiativeSwapWindow:
 			action = DeclineSwapAction.new(actor)
 		else:

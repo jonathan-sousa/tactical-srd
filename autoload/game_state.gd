@@ -32,6 +32,9 @@ var party: Array[PartyMember] = []
 ## Ce qu'a rapporté le dernier repos court, pour le raconter au début du
 ## dialogue de l'étape. Vidé une fois lu (`take_rest_report`).
 var rest_report: Array[ShortRestResult] = []
+## Repos court en attente : le joueur doit encore dire qui dépense son dé de
+## vie (question posée au début du dialogue). Sauvegardé.
+var pending_rest := false
 ## Dés du repos court. Aléatoires, sauf en mode démo (graine) et en test.
 var rest_dice: Dice
 
@@ -76,6 +79,7 @@ func current_step() -> StoryStep:
 func new_game() -> void:
 	current_step_id = story.first_step
 	story_completed = false
+	pending_rest = false
 	party.clear()
 	for definition in party_definitions():
 		party.append(PartyMember.fresh(definition))
@@ -85,7 +89,7 @@ func new_game() -> void:
 ## Reprend une partie sauvegardée. Renvoie faux si l'étape n'existe plus ou
 ## si le groupe sauvegardé n'est pas celui du jeu (mêmes fiches, même ordre).
 ## Les valeurs sont ramenées dans ce que permettent les fiches.
-func restore(step_id: StringName, members: Array[PartyMember], completed: bool) -> bool:
+func restore(step_id: StringName, members: Array[PartyMember], completed: bool, rest_waiting: bool = false) -> bool:
 	if not step_id.is_empty() and story.get_step(step_id) == null:
 		return false
 	var definitions := party_definitions()
@@ -99,6 +103,7 @@ func restore(step_id: StringName, members: Array[PartyMember], completed: bool) 
 	current_step_id = step_id
 	party = members
 	story_completed = completed
+	pending_rest = rest_waiting
 	return true
 
 
@@ -132,20 +137,35 @@ func complete_step(outcome: Outcome, survivors: Array[Combatant] = []) -> Next:
 	current_step_id = step.next_step
 	var next_step := current_step()
 	if next_step != null and next_step.short_rest:
-		_take_short_rest()
+		pending_rest = true
 	progress_changed.emit()
 	return Next.STEP
 
 
-## Repos court du groupe : chacun dépense son dé de vie s'il est blessé, et
-## Second Wind revient (voir ShortRest).
-func _take_short_rest() -> void:
+## Personnages qui peuvent dépenser un dé de vie au repos court en attente
+## (indices dans le groupe).
+func rest_candidates() -> Array[int]:
+	var found: Array[int] = []
+	var definitions := party_definitions()
+	for i in party.size():
+		if ShortRest.can_spend_hit_die(party[i], definitions[i]):
+			found.append(i)
+	return found
+
+
+## Repos court du groupe : `spend[i]` vrai si le personnage i dépense son dé
+## de vie ; Second Wind revient (voir ShortRest). Le compte rendu attend
+## d'être lu (`take_rest_report`), et la partie est sauvegardée.
+func take_short_rest(spend: Array[bool]) -> void:
 	if rest_dice == null:
 		rest_dice = Dice.seeded(Autoplay.seed_value) if Autoplay.enabled else Dice.new()
 	rest_report.clear()
 	var definitions := party_definitions()
 	for i in party.size():
-		rest_report.append(ShortRest.take(party[i], definitions[i], rest_dice))
+		var spends := spend[i] if i < spend.size() else false
+		rest_report.append(ShortRest.take(party[i], definitions[i], rest_dice, spends))
+	pending_rest = false
+	progress_changed.emit()
 
 
 ## Compte rendu du dernier repos court, une seule fois.

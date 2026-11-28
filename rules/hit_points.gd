@@ -65,17 +65,15 @@ static func apply_damage(
 ## Jet contre la mort au début du tour d'un combattant mourant. Avec
 ## l'Inspiration héroïque, un échec ouvre une décision : relancer ou non.
 static func roll_death_save(state: CombatState, combatant: Combatant, dice: Dice) -> Array[CombatEvent]:
-	var roll := dice.roll_d20(Dice.RollMode.NORMAL, combatant.is_lucky())
-	var natural := roll.natural
-	if natural < DEATH_SAVE_DC and combatant.heroic_inspiration:
-		state.pending = InspirationWindow.for_death_save(combatant, natural)
-		return []
-	var events := resolve_death_save(state, combatant, natural)
-	if roll.luck_rerolls > 0:
-		for event in events:
-			if event is DeathSaveEvent:
-				(event as DeathSaveEvent).lucky = true
-	return events
+	var test := D20Test.new(combatant, D20Test.Kind.SAVING_THROW, D20Test.DEATH_SAVE, Dice.RollMode.NORMAL, 0, DEATH_SAVE_DC)
+	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
+		var events := resolve_death_save(state, combatant, roll.natural)
+		if roll.luck_rerolls > 0:
+			for event in events:
+				if event is DeathSaveEvent:
+					(event as DeathSaveEvent).lucky = true
+		return events
+	return state.roll_test(test, dice)
 
 
 ## Applique le résultat définitif d'un jet contre la mort.

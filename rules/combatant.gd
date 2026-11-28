@@ -131,6 +131,16 @@ func quantity_of(id: StringName) -> int:
 ## Arme de corps à corps par défaut, pour attaquer comme pour les attaques
 ## d'opportunité : la première arme de corps à corps de la fiche. `null`
 ## sans arme de corps à corps.
+## Armes de corps à corps disponibles, dans l'ordre de la fiche (celles
+## qu'on peut lancer comptent, tant qu'il en reste).
+func melee_weapons() -> Array[WeaponDef]:
+	var found: Array[WeaponDef] = []
+	for weapon in definition.weapons:
+		if weapon.kind == WeaponDef.Kind.MELEE and quantity(weapon) > 0:
+			found.append(weapon)
+	return found
+
+
 func melee_weapon() -> WeaponDef:
 	for weapon in definition.weapons:
 		if weapon.kind == WeaponDef.Kind.MELEE and quantity(weapon) > 0:

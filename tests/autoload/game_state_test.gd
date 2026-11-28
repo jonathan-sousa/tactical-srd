@@ -67,8 +67,15 @@ func test_victory_keeps_remaining_hp_then_a_short_rest() -> void:
 	_game.complete_step(GameStateScript.Outcome.DONE)
 	assert_int(_game.complete_step(GameStateScript.Outcome.VICTORY, _survivors(_survivor(3, 0, false)))).is_equal(GameStateScript.Next.STEP)
 	assert_str(_game.current_step_id).is_equal("after_ambush")
-	# Repos court avant le dialogue : dé de vie 6 + CON 2, et un Second
-	# souffle revient. L'Inspiration héroïque, elle, attend un repos long.
+	# Repos court avant le dialogue : il attend le choix du joueur. Seul le
+	# Guerrier, blessé, peut dépenser son dé de vie.
+	assert_bool(_game.pending_rest).is_true()
+	assert_array(_game.rest_candidates()).contains_exactly([0])
+	assert_int(_game.party[0].hp).is_equal(3)
+	_game.take_short_rest([true, false] as Array[bool])
+	assert_bool(_game.pending_rest).is_false()
+	# Dé de vie 6 + CON 2, et un Second souffle revient. L'Inspiration
+	# héroïque, elle, attend un repos long.
 	assert_int(_game.party[0].hp).is_equal(11)
 	assert_int(_game.party[0].hit_dice).is_equal(0)
 	assert_int(_game.party[0].second_wind_uses).is_equal(1)
@@ -125,3 +132,14 @@ func test_restore_refuses_a_party_that_is_not_the_game_party() -> void:
 	var empty: Array[PartyMember] = []
 	assert_bool(_game.restore(&"goblin_ambush", empty, false)).is_false()
 
+
+func test_short_rest_without_spending_the_hit_die() -> void:
+	_game.new_game()
+	_game.complete_step(GameStateScript.Outcome.DONE)
+	_game.complete_step(GameStateScript.Outcome.VICTORY, _survivors(_survivor(3, 0, false)))
+	_game.take_short_rest([false, false] as Array[bool])
+	# Il garde son dé de vie pour plus tard ; Second souffle revient quand même.
+	assert_int(_game.party[0].hp).is_equal(3)
+	assert_int(_game.party[0].hit_dice).is_equal(1)
+	assert_int(_game.party[0].second_wind_uses).is_equal(1)
+	assert_int(_game.take_rest_report()[0].hit_die_roll).is_equal(0)

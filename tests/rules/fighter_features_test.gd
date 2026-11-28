@@ -55,9 +55,22 @@ func _run(action: Action, values: Array = []) -> Array[CombatEvent]:
 	return events
 
 
-func _attack(weapon_id: StringName, values: Array) -> AttackResult:
+## Attaque du Guerrier ; avec Savage Attacker, il garde le meilleur jet
+## (`kept` : l'indice choisi, -1 pour le meilleur).
+func _attack(weapon_id: StringName, values: Array, kept: int = -1) -> AttackResult:
 	var events := _run(AttackAction.new(_fighter, _goblin, _weapon(weapon_id)), values)
-	return (events[0] as AttackRolledEvent).result
+	if _state.pending is SavageAttackerWindow:
+		var window := _state.pending as SavageAttackerWindow
+		events = _run(KeepDamageRollAction.new(_fighter, window.best_index() if kept < 0 else kept))
+	return _rolled(events).result
+
+
+## Événement du jet d'attaque, émis une fois l'attaque définitive.
+static func _rolled(events: Array[CombatEvent]) -> AttackRolledEvent:
+	for event in events:
+		if event is AttackRolledEvent:
+			return event
+	return null
 
 
 func _end_turns(count: int) -> void:
@@ -97,14 +110,41 @@ func test_great_weapon_fighting_needs_the_style() -> void:
 # --- Savage Attacker ----------------------------------------------------------------
 
 
-func test_savage_attacker_keeps_the_best_of_two_damage_rolls() -> void:
+func test_savage_attacker_lets_the_attacker_pick_a_roll() -> void:
 	_definition.feats = [CharacterDef.SAVAGE_ATTACKER]
 	_start_next_to_goblin()
 	_goblin.hp = 50
-	# Premier jet 3 + 3 + 3 = 9 (GWF), second 5 + 6 + 3 = 14 : on garde 14.
+	# Premier jet 3 + 3 + 3 = 9 (GWF), second 5 + 6 + 3 = 14.
+	var events := _run(AttackAction.new(_fighter, _goblin, _weapon(&"greatsword")), [15, 1, 1, 5, 6])
+	assert_object(_rolled(events)).is_null()
+	var window := _state.pending as SavageAttackerWindow
+	assert_object(window).is_not_null()
+	assert_int(window.rolls[0].total).is_equal(9)
+	assert_int(window.rolls[1].total).is_equal(14)
+	assert_int(window.best_index()).is_equal(1)
+	assert_int(_goblin.hp).is_equal(50)
+	# « use either roll » : il peut garder le plus faible.
+	var result := _rolled(_run(KeepDamageRollAction.new(_fighter, 0))).result
+	assert_int(result.damage).is_equal(9)
+	assert_int(result.discarded_damage_roll.total).is_equal(14)
+	assert_int(_goblin.hp).is_equal(41)
+
+
+func test_savage_attacker_keeps_the_chosen_best_roll() -> void:
+	_definition.feats = [CharacterDef.SAVAGE_ATTACKER]
+	_start_next_to_goblin()
+	_goblin.hp = 50
 	var result := _attack(&"greatsword", [15, 1, 1, 5, 6])
 	assert_int(result.damage).is_equal(14)
 	assert_int(result.discarded_damage_roll.total).is_equal(9)
+
+
+func test_ai_keeps_the_best_savage_attacker_roll() -> void:
+	_definition.feats = [CharacterDef.SAVAGE_ATTACKER]
+	_start_next_to_goblin()
+	_run(AttackAction.new(_fighter, _goblin, _weapon(&"greatsword")), [15, 1, 1, 5, 6])
+	var answer := EnemyAI.decide(_state) as KeepDamageRollAction
+	assert_int(answer.index).is_equal(1)
 
 
 func test_savage_attacker_works_once_per_turn() -> void:
@@ -155,7 +195,7 @@ func test_sap_gives_disadvantage_on_the_next_attack_only() -> void:
 
 	# Désavantage : 18 et 2, on garde 2. 2 + 4 = 6, raté.
 	var events := _run(AttackAction.new(_goblin, _fighter), [18, 2])
-	var result := (events[0] as AttackRolledEvent).result
+	var result := _rolled(events).result
 	assert_int(result.d20.mode).is_equal(Dice.RollMode.DISADVANTAGE)
 	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.ATTACKER_SAPPED])
 	assert_bool(_state.has_effect(_goblin, Effect.SAPPED)).is_false()
@@ -290,7 +330,8 @@ func test_a_miss_with_inspiration_waits_for_a_decision() -> void:
 	_definition.heroic_inspiration = true
 	_start_next_to_goblin()
 	var events := _run(AttackAction.new(_fighter, _goblin, _weapon(&"greatsword")), [5])
-	assert_int(events.size()).is_equal(1)
+	# Le jet attend la décision : rien au journal encore.
+	assert_int(events.size()).is_equal(0)
 	assert_object(_state.pending).is_instanceof(InspirationWindow)
 	assert_object(_state.pending.decider).is_same(_fighter)
 	# Ni Graze ni autre action tant que le joueur n'a pas décidé.

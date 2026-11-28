@@ -15,13 +15,13 @@ const SEEDS: Dictionary[StringName, int] = {
 	&"embuscade_tir_cache": 1,
 	&"desengagement_nimble_escape": 876,
 	&"second_souffle": 1,
-	&"inspiration_heroique": 2,
+	&"inspiration_heroique": 1,
 	&"graze": 531,
 	&"chercher_trouve": 1,
-	&"releve_sur_20": 42,
+	&"releve_sur_20": 86,
 	&"stabilise": 4,
-	&"guerrier_meurt": 2,
-	&"victoire": 1,
+	&"guerrier_meurt": 1,
+	&"victoire": 3,
 }
 
 

@@ -23,6 +23,8 @@ var _runner: GdUnitSceneRunner
 var _scene: Node
 var _saved_step: StringName
 var _saved_party: Array[PartyMember]
+var _saved_choices: Dictionary
+var _saved_offer: CombatState.InspirationOffer
 
 
 func before_test() -> void:
@@ -30,6 +32,15 @@ func before_test() -> void:
 	_saved_step = GameState.current_step_id
 	_saved_party = GameState.party
 	GameState.current_step_id = &""
+	# Réglages connus, quels que soient ceux du joueur : le jeu demande, sauf
+	# pour Savage Attacker (meilleur jet gardé, pour ne pas brouiller les
+	# tests de dégâts ; un test dédié vérifie la question).
+	_saved_choices = Settings.choices.duplicate()
+	_saved_offer = Settings.inspiration_offer
+	for key: String in Settings.CHOICE_KEYS:
+		Settings.choices[key] = Settings.Choice.ASK
+	Settings.choices[Settings.SAVAGE_ATTACKER] = Settings.Choice.ALWAYS
+	Settings.inspiration_offer = CombatState.InspirationOffer.ON_FAILURE
 
 
 func after_test() -> void:
@@ -40,6 +51,8 @@ func after_test() -> void:
 		DirAccess.remove_absolute(TEST_RECORD_PATH)
 	GameState.current_step_id = _saved_step
 	GameState.party = _saved_party
+	Settings.choices.assign(_saved_choices)
+	Settings.inspiration_offer = _saved_offer
 
 
 ## Instancie la scène avec ces dés, sans délais, et attend la main du joueur
@@ -169,9 +182,10 @@ func test_story_victory_reports_remaining_hp_without_result_panel() -> void:
 	GameState.party = party
 	var reported: Array = []
 	_scene = auto_free(load(COMBAT_SCENE).instantiate())
-	# Embuscade : le gobelin rate sa Discrétion (1). Initiative : Guerrier 20,
-	# Roublard 2, gobelin 1. Puis un 20 naturel et des dégâts.
-	_scene.set("dice", _fixed_dice([1, 20, 2, 1, 20, 6, 6, 6, 6, 6, 6, 6, 6]))
+	# Embuscade : le gobelin, en vue du Roublard, ne peut pas se cacher.
+	# Initiative : Guerrier 20, Roublard 2, gobelin 1. Puis un 20 naturel du
+	# Guerrier et des dégâts (4d6+3 deux fois, Savage Attacker).
+	_scene.set("dice", _fixed_dice([20, 2, 1, 20, 6, 6, 6, 6, 6, 6, 6, 6]))
 	_scene.set("end_delay", 0.0)
 	_scene.set("on_story_end", func(outcome: int, survivors: Array[Combatant]) -> void: reported.append([outcome, survivors[0].hp, survivors.size()]))
 	_runner = scene_runner(_scene)
@@ -279,9 +293,10 @@ func test_player_is_asked_and_accepts_the_opportunity_attack() -> void:
 	await _goblin_walks_away_from_fighter([15, 1, 1, 1, 1])
 	assert_bool(_reaction_panel().visible).is_true()
 	var question: Label = _scene.get_node("%DecisionQuestionLabel")
-	assert_str(question.text).is_equal(Texts.reaction_prompt(_goblin()))
+	# Trois armes de corps à corps (épée, fléau, javelot) : il choisit.
+	assert_str(question.text).is_equal(Texts.reaction_weapon_prompt(_goblin()))
 
-	_runner.simulate_key_pressed(KEY_O)
+	_runner.simulate_key_pressed(KEY_1)
 	await _runner.simulate_frames(40, 50)
 	assert_bool(_reaction_panel().visible).is_false()
 	assert_int(_goblin().hp).is_equal(1)
@@ -297,6 +312,31 @@ func test_player_can_decline_the_opportunity_attack() -> void:
 	assert_int(_goblin().hp).is_equal(10)
 	assert_bool(_fighter().reaction_available).is_true()
 	assert_object(_state().pending).is_null()
+
+
+func test_opportunity_attack_set_to_never_is_declined_without_asking() -> void:
+	Settings.choices[Settings.OPPORTUNITY_ATTACK] = Settings.Choice.NEVER
+	await _goblin_walks_away_from_fighter([])
+	await _runner.simulate_frames(5, 50)
+	assert_bool(_reaction_panel().visible).is_false()
+	assert_bool(_fighter().reaction_available).is_true()
+	assert_object(_state().pending).is_null()
+
+
+func test_savage_attacker_asks_which_roll_to_keep() -> void:
+	Settings.choices[Settings.SAVAGE_ATTACKER] = Settings.Choice.ASK
+	# 15 + 5 = 20 : touché. Jets : 4 + 4 + 3 = 11, puis 6 + 6 + 3 = 15.
+	await _start(FIGHTER_FIRST + [15, 4, 4, 6, 6])
+	_put_goblin_next_to_fighter()
+	_goblin().hp = 30
+	_scene.call("_on_cell_clicked", _goblin().position)
+	await _settle()
+	assert_bool(_reaction_panel().visible).is_true()
+	assert_object(_state().pending).is_instanceof(SavageAttackerWindow)
+	# Il garde le premier jet, le plus faible : c'est son choix.
+	_runner.simulate_key_pressed(KEY_1)
+	await _settle()
+	assert_int(_goblin().hp).is_equal(19)
 
 
 func test_second_wind_key_heals_the_fighter() -> void:

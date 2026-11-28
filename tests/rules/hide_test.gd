@@ -324,6 +324,9 @@ func test_search_below_the_stealth_total_finds_nothing() -> void:
 	_goblin_hides(9)
 	_end_turn()
 	var events := _run(SearchAction.new(_fighter), [11])
+	# Test raté : le Guerrier peut relancer grâce à l'Inspiration héroïque.
+	assert_object(_state.pending).is_instanceof(InspirationWindow)
+	events = _run(DeclineInspirationAction.new(_fighter))
 	assert_array((events[0] as SearchedEvent).found).is_empty()
 	assert_bool(_state.is_hidden(_goblin)).is_true()
 
@@ -351,7 +354,9 @@ func test_blind_attack_on_the_right_cell_has_disadvantage() -> void:
 	var javelin: WeaponDef = _fighter.definition.weapons[2]
 	# Désavantage : 17 et 12, on garde 12 ; 12 + 5 = 17 contre CA 15 :
 	# touché. 1d6 + 3, deux fois (Savage Attacker) : 4 et 2, on garde 4.
-	var events := _run(AttackAction.at_cell(_fighter, Vector2i(3, 2), javelin), [17, 12, 4, 2])
+	_run(AttackAction.at_cell(_fighter, Vector2i(3, 2), javelin), [17, 12, 4, 2])
+	var savage := _state.pending as SavageAttackerWindow
+	var events := _run(KeepDamageRollAction.new(_fighter, savage.best_index()))
 	var result := (events[0] as AttackRolledEvent).result
 	assert_object(result.target).is_same(_goblin)
 	assert_int(result.d20.mode).is_equal(Dice.RollMode.DISADVANTAGE)
@@ -429,6 +434,8 @@ func test_chain_mail_gives_disadvantage_on_stealth() -> void:
 	var fighter := Combatant.new(DataRegistry.load_from().character(&"fighter_lvl1"), Combatant.Side.PLAYER)
 	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), [Vector2i(11, 7)] as Array[Vector2i]), fighter.definition)
 	# Désavantage : 18 et 3, on garde 3.
-	var event := state.roll_hide(state.combatants[0], FixedDice.new([18, 3] as Array[int]), false)
+	# Raté : l'Inspiration héroïque est proposée ; il la refuse.
+	assert_array(state.roll_hide(state.combatants[0], FixedDice.new([18, 3] as Array[int]), false)).is_empty()
+	var event := DeclineInspirationAction.new(state.combatants[0]).execute(state, FixedDice.new([] as Array[int]))[0] as HideAttemptedEvent
 	assert_int(event.d20).is_equal(3)
 	assert_bool(event.success).is_false()

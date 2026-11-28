@@ -30,6 +30,9 @@ func _fight(grid: Vector2i, starts: Array[Vector2i], enemies: Array[Array], bloc
 		rolls.append(1)
 	rolls[starts.size()] = 20
 	_state.start(_dice(rolls))
+	# Personnages à égalité : l'ordre se décide (l'IA garde celui de la liste).
+	while _state.pending != null:
+		EnemyAI.decide(_state).execute(_state, _dice([]))
 	assert_object(_state.active()).is_same(_state.combatants[starts.size()])
 
 
