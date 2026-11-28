@@ -95,3 +95,41 @@ func test_after_a_short_rest_the_narrator_tells_what_each_one_recovered() -> voi
 	# Le dialogue de l'histoire n'est pas modifié, et le compte rendu est lu.
 	assert_int(written.lines.size()).is_equal(4)
 	assert_array(GameState.rest_report).is_empty()
+
+
+func test_a_pending_short_rest_asks_who_spends_a_hit_die() -> void:
+	var saved_step := GameState.current_step_id
+	var saved_party := GameState.party
+	var saved_pending := GameState.pending_rest
+	# Le repos sauvegarde la partie : jamais dans la vraie sauvegarde.
+	var real_save_path := SaveManager.path
+	SaveManager.path = "user://test_dialogue_rest_save.json"
+	GameState.current_step_id = &"after_ambush"
+	var definitions := GameState.party_definitions()
+	var wounded := PartyMember.fresh(definitions[0])
+	wounded.hp = 3
+	var party: Array[PartyMember] = [wounded, PartyMember.fresh(definitions[1])]
+	GameState.party = party
+	GameState.pending_rest = true
+	GameState.rest_dice = Dice.seeded(1)
+	var story_scene: Control = auto_free(load("res://scenes/dialogue/dialogue.tscn").instantiate())
+	var runner := scene_runner(story_scene)
+	await runner.simulate_frames(2)
+	# Une seule question : le Roublard n'est pas blessé.
+	var question := story_scene.get_node("RestQuestion") as PanelContainer
+	assert_object(question).is_not_null()
+	runner.simulate_key_pressed(KEY_N)
+	await runner.simulate_frames(2)
+	assert_bool(GameState.pending_rest).is_false()
+	assert_int(GameState.party[0].hp).is_equal(3)
+	assert_int(GameState.party[0].hit_dice).is_equal(1)
+	var told: DialogueDef = story_scene.get("dialogue")
+	assert_str(told.lines[-2].text).contains("Guerrier")
+	GameState.current_step_id = saved_step
+	GameState.party = saved_party
+	GameState.pending_rest = saved_pending
+	GameState.rest_dice = null
+	if FileAccess.file_exists(SaveManager.path):
+		DirAccess.remove_absolute(SaveManager.path)
+	SaveManager.path = real_save_path
+	SaveManager.reload()

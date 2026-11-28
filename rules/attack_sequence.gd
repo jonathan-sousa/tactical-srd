@@ -2,11 +2,15 @@
 ## d'opportunité :
 ##
 ## 1. `begin` : munition dépensée, avantage ou désavantage, jet d'attaque.
-##    Un attaquant caché est révélé par son jet. Si le jet rate et que
-##    l'attaquant a l'Inspiration héroïque, l'attaque s'arrête sur une
-##    décision (InspirationWindow).
-## 2. `finish` : dégâts (Great Weapon Fighting, Savage Attacker), maîtrises
-##    (Graze sur un échec, Sap et Slow sur une touche), chute de la cible.
+##    Un attaquant caché est révélé par son jet. Le jet est un test d20
+##    (D20Test) : Chance du Halfelin et Inspiration héroïque peuvent
+##    suspendre l'attaque sur une décision.
+## 2. `finish` : dégâts (Great Weapon Fighting, Savage Attacker, qui attend
+##    le choix du jet gardé), maîtrises (Graze sur un échec, Sap et Slow sur
+##    une touche), chute de la cible.
+##
+## L'événement du jet d'attaque n'est émis qu'une fois les dégâts connus :
+## le journal décrit l'attaque définitive.
 class_name AttackSequence
 extends RefCounted
 
@@ -26,16 +30,15 @@ static func begin(
 	_spend_thrown_weapon(attacker, weapon, kind)
 
 	var advantage := AdvantageResolver.for_attack(state, attacker, target, weapon)
-	var result := AttackResolver.roll_attack(attacker, target, weapon, dice, advantage.mode, critical_on_hit(state, attacker, target), state.cover_bonus(attacker, target))
-	result.advantage = advantage
-	result.is_opportunity = is_opportunity
-	result.is_ranged = kind == CombatState.AttackKind.RANGED
-	result.off_hand = off_hand
+	var prepared := AttackResolver.prepare_attack(attacker, target, weapon, critical_on_hit(state, attacker, target), state.cover_bonus(attacker, target))
+	prepared.advantage = advantage
+	prepared.is_opportunity = is_opportunity
+	prepared.is_ranged = kind == CombatState.AttackKind.RANGED
+	prepared.off_hand = off_hand
 
 	# Un attaquant caché trahit sa position par son jet, qu'il touche ou
 	# non (SRD « Unseen Attackers and Targets ») : on l'annonce d'abord.
 	var events := state.reveal(attacker, RevealedEvent.ATTACKED)
-	events.append(AttackRolledEvent.new(result))
 
 	# Sap : le désavantage ne vaut que pour une attaque. Vex : l'avantage non
 	# plus, et seulement pour celui qui a touché.
@@ -47,11 +50,13 @@ static func begin(
 	if advantage.advantages.has(AdvantageResolver.TARGET_DISTRACTED) and state.remove_effect(target, Effect.HELPED):
 		events.append(EffectEndedEvent.new(target, Effect.HELPED))
 
-	if not result.is_hit and attacker.heroic_inspiration:
-		state.pending = InspirationWindow.for_attack(result, resume)
-		return events
-	events.append_array(finish(state, result, dice))
-	events.append_array(state.resume_movement(resume))
+	var test := D20Test.new(attacker, D20Test.Kind.ATTACK, D20Test.ATTACK, advantage.mode, prepared.attack_bonus, prepared.target_armor_class)
+	test.finish = func(roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
+		var result := AttackResolver.with_d20(prepared, roll)
+		var rest := finish(state, result, next_dice)
+		rest.append_array(state.resume_movement(resume))
+		return rest
+	events.append_array(state.roll_test(test, dice))
 	return events
 
 
@@ -63,15 +68,16 @@ static func strike_empty_cell(state: CombatState, attacker: Combatant, cell: Vec
 	return [AttackedEmptyCellEvent.new(attacker, cell, weapon)]
 
 
-## Fin de l'attaque, une fois le jet d'attaque définitif.
+## Fin de l'attaque, une fois le jet d'attaque définitif. Émet le jet
+## d'attaque (dégâts compris), puis les dégâts et leurs suites.
 static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Array[CombatEvent]:
 	var attacker := result.attacker
 	var target := result.target
 	var weapon := result.weapon
 	var mastery := weapon.mastery if attacker.definition.masters(weapon) else &""
-	var events: Array[CombatEvent] = []
 
 	if not result.is_hit:
+		var events: Array[CombatEvent] = [AttackRolledEvent.new(result)]
 		# Graze : le modificateur de caractéristique, même en cas d'échec.
 		var graze := attacker.damage_modifier(weapon)
 		if mastery == WeaponDef.GRAZE and graze > 0:
@@ -80,14 +86,41 @@ static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Arra
 		return events
 
 	var great_weapon_fighting := uses_great_weapon_fighting(attacker, weapon, result.is_ranged)
+	var first := AttackResolver.roll_weapon_damage(result, dice, great_weapon_fighting)
 	var savage_attacker := attacker.definition.has_feat(CharacterDef.SAVAGE_ATTACKER) \
 		and attacker.savage_attacker_turn != state.turn_count
 	if savage_attacker:
+		# Savage Attacker : deux jets, l'attaquant choisit celui qu'il garde.
 		attacker.savage_attacker_turn = state.turn_count
-	AttackResolver.roll_damage(result, dice, great_weapon_fighting, savage_attacker)
+		var second := AttackResolver.roll_weapon_damage(result, dice, great_weapon_fighting)
+		var resume := func(kept: DiceRoll, next_dice: Dice) -> Array[CombatEvent]: return _after_weapon_damage(state, result, kept, next_dice)
+		state.pending = SavageAttackerWindow.new(result, first, second, resume)
+		return []
+	return _after_weapon_damage(state, result, first, dice)
+
+
+# Le jet des dés de l'arme est choisi : Inspiration héroïque possible sur un
+# dé de dégâts (réglage « après chaque dé »), puis le reste de la touche.
+static func _after_weapon_damage(state: CombatState, result: AttackResult, roll: DiceRoll, dice: Dice) -> Array[CombatEvent]:
+	AttackResolver.set_weapon_damage(result, roll)
+	if state.offers_damage_inspiration(result.attacker):
+		var resume := func(next_dice: Dice) -> Array[CombatEvent]: return _apply_hit(state, result, next_dice)
+		state.pending = InspirationWindow.for_damage(result, resume)
+		return []
+	return _apply_hit(state, result, dice)
+
+
+# Dés en plus (avantage, Attaque sournoise), dégâts appliqués, maîtrises.
+static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> Array[CombatEvent]:
+	var attacker := result.attacker
+	var target := result.target
+	var weapon := result.weapon
+	var mastery := weapon.mastery if attacker.definition.masters(weapon) else &""
+	AttackResolver.roll_advantage_damage(result, dice)
 	if sneak_attack_applies(state, attacker, target, weapon, result.d20.mode):
 		attacker.sneak_attack_turn = state.turn_count
 		AttackResolver.roll_sneak_attack(result, dice)
+	var events: Array[CombatEvent] = [AttackRolledEvent.new(result)]
 	events.append_array(HitPoints.apply_damage(state, target, result.damage, result.damage_type, false, result.is_critical))
 	if target.is_down():
 		return events

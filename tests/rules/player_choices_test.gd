@@ -1,0 +1,202 @@
+## Choix laissés au joueur par les règles : ordre des personnages à égalité
+## d'initiative, arme de l'attaque d'opportunité, Inspiration héroïque selon
+## le réglage (après un échec, après chaque dé, jamais), et leur
+## enregistrement pour le rejeu.
+extends GdUnitTestSuite
+
+const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
+const Fixtures := preload("res://tests/helpers/fixtures.gd")
+
+
+func _dice(values: Array) -> Dice:
+	var typed: Array[int] = []
+	typed.assign(values)
+	return FixedDice.new(typed)
+
+
+static func _first(events: Array[CombatEvent], script: Script) -> CombatEvent:
+	for event in events:
+		if event.get_script() == script:
+			return event
+	return null
+
+
+## Deux Guerriers et un gobelin ; `rolls` : initiative dans l'ordre.
+func _party_state(rolls: Array, grid := Vector2i(12, 8)) -> CombatState:
+	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
+	var encounter := Fixtures.party_encounter(grid, starts, [Vector2i(11, 7)] as Array[Vector2i])
+	var second := Fixtures.fighter()
+	second.id = &"fighter_b"
+	second.display_name = "Guerrière"
+	var party: Array[CharacterDef] = [Fixtures.fighter(), second]
+	var state := CombatState.create_party(encounter, party)
+	state.start(_dice(rolls))
+	return state
+
+
+# --- Égalité d'initiative (SRD « Ties ») --------------------------------------------
+
+
+func test_tied_characters_let_the_player_choose_the_order() -> void:
+	# Les deux personnages font 10 + 1 ; le gobelin 1 + 2.
+	var state := _party_state([10, 10, 1])
+	var window := state.pending as InitiativeTieWindow
+	assert_object(window).is_not_null()
+	assert_int(window.tied.size()).is_equal(2)
+	var second := state.combatants[1]
+	var events := OrderInitiativeAction.new(window.decider, second).execute(state, _dice([]))
+	assert_object(_first(events, InitiativeRolledEvent)).is_not_null()
+	assert_object(state.initiative[0].combatant).is_same(second)
+	assert_object(state.active()).is_same(second)
+
+
+func test_no_tie_question_between_a_monster_and_a_character() -> void:
+	# Guerrier 10 + 1 = 11, Guerrière 5 + 1 = 6, gobelin 9 + 2 = 11 : le MJ
+	# fait passer le personnage d'abord, sans question.
+	var state := _party_state([10, 5, 9])
+	assert_object(state.pending).is_null()
+	assert_object(state.initiative[0].combatant).is_same(state.combatants[0])
+
+
+func test_ai_keeps_the_tied_order() -> void:
+	var state := _party_state([10, 10, 1])
+	var answer := EnemyAI.decide(state) as OrderInitiativeAction
+	assert_object(answer.first).is_same(state.combatants[0])
+
+
+# --- Arme de l'attaque d'opportunité --------------------------------------------------
+
+
+func _goblin_leaves_full_fighter() -> CombatState:
+	var definition := Fixtures.full_fighter()
+	definition.feats = []
+	definition.heroic_inspiration = false
+	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), [Vector2i(4, 3)] as Array[Vector2i]), definition)
+	state.start(_dice([1, 20]))
+	MoveAction.new(state.combatants[1], Vector2i(6, 3)).execute(state, _dice([]))
+	assert_object(state.pending).is_instanceof(ReactionWindow)
+	return state
+
+
+func test_opportunity_attack_with_the_chosen_melee_weapon() -> void:
+	var state := _goblin_leaves_full_fighter()
+	var fighter := state.combatants[0]
+	var flail: WeaponDef = fighter.definition.weapons[1]
+	assert_array(fighter.melee_weapons()).contains([flail])
+	# 15 + 5 = 20 : touché, Fléau 1d8 + 3.
+	var events := OpportunityAttackAction.new(fighter, flail).execute(state, _dice([15, 4]))
+	var result := (_first(events, AttackRolledEvent) as AttackRolledEvent).result
+	assert_object(result.weapon).is_same(flail)
+	assert_bool(result.is_opportunity).is_true()
+
+
+func test_opportunity_attack_refuses_a_weapon_that_is_not_melee() -> void:
+	var state := _goblin_leaves_full_fighter()
+	var fighter := state.combatants[0]
+	var bow := Fixtures.shortbow()
+	assert_str(OpportunityAttackAction.new(fighter, bow).validate(state)).is_equal(Action.NO_WEAPON)
+
+
+# --- Inspiration héroïque selon le réglage ------------------------------------------
+
+
+func _inspired_fighter_state(offer: CombatState.InspirationOffer) -> CombatState:
+	var definition := Fixtures.full_fighter()
+	definition.feats = []
+	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 1), [Vector2i(1, 1)] as Array[Vector2i]), definition)
+	state.inspiration_offer = offer
+	state.start(_dice([10, 5]))
+	# Après chaque dé : même l'initiative propose l'Inspiration. Il la garde.
+	if state.pending is InspirationWindow:
+		assert_str((state.pending as InspirationWindow).test.label).is_equal(D20Test.INITIATIVE)
+		DeclineInspirationAction.new(state.combatants[0]).execute(state, _dice([]))
+	return state
+
+
+func test_inspiration_after_a_failure_only_by_default() -> void:
+	var state := _inspired_fighter_state(CombatState.InspirationOffer.ON_FAILURE)
+	var fighter := state.combatants[0]
+	# 15 + 5 = 20 : touché, pas de question ; 2d6 + 3.
+	var events := AttackAction.new(fighter, state.combatants[1], fighter.definition.weapons[0]).execute(state, _dice([15, 4, 4]))
+	assert_object(state.pending).is_null()
+	assert_object(_first(events, AttackRolledEvent)).is_not_null()
+
+
+func test_inspiration_after_every_die_is_offered_on_a_hit_and_on_damage() -> void:
+	var state := _inspired_fighter_state(CombatState.InspirationOffer.ON_EVERY_DIE)
+	var fighter := state.combatants[0]
+	var goblin := state.combatants[1]
+	goblin.hp = 50
+	AttackAction.new(fighter, goblin, fighter.definition.weapons[0]).execute(state, _dice([15]))
+	# Touché, mais l'Inspiration est proposée quand même.
+	assert_object(state.pending).is_instanceof(InspirationWindow)
+	DeclineInspirationAction.new(fighter).execute(state, _dice([4, 5]))
+	# Dégâts 4 + 5 + 3 : la relance d'un dé de dégâts est proposée.
+	var damage_window := state.pending as InspirationWindow
+	assert_object(damage_window).is_not_null()
+	assert_object(damage_window.damage).is_not_null()
+	# Le plus bas (4) est relancé : 6. 6 + 5 + 3 = 14.
+	var events := UseInspirationAction.new(fighter).execute(state, _dice([6]))
+	var used := _first(events, InspirationUsedEvent) as InspirationUsedEvent
+	assert_int(used.old_value).is_equal(4)
+	assert_int(used.new_value).is_equal(6)
+	assert_int((_first(events, AttackRolledEvent) as AttackRolledEvent).result.damage).is_equal(14)
+	assert_int(goblin.hp).is_equal(36)
+	assert_bool(fighter.heroic_inspiration).is_false()
+
+
+func test_inspiration_never_offered() -> void:
+	var state := _inspired_fighter_state(CombatState.InspirationOffer.NEVER)
+	var fighter := state.combatants[0]
+	AttackAction.new(fighter, state.combatants[1], fighter.definition.weapons[0]).execute(state, _dice([2]))
+	assert_object(state.pending).is_null()
+	assert_bool(fighter.heroic_inspiration).is_true()
+
+
+func test_inspiration_on_a_failed_ability_check() -> void:
+	# Chercher raté : l'Inspiration est proposée (un test raté, pas seulement
+	# une attaque).
+	var state := _inspired_fighter_state(CombatState.InspirationOffer.ON_FAILURE)
+	var fighter := state.combatants[0]
+	var goblin := state.combatants[1]
+	state.add_effect(Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 18))
+	SearchAction.new(fighter).execute(state, _dice([3]))
+	var window := state.pending as InspirationWindow
+	assert_object(window).is_not_null()
+	assert_str(window.test.label).is_equal(D20Test.PERCEPTION)
+	var events := UseInspirationAction.new(fighter).execute(state, _dice([19]))
+	var searched := _first(events, SearchedEvent) as SearchedEvent
+	assert_int(searched.d20).is_equal(19)
+	assert_array(searched.found).contains([goblin])
+
+
+# --- Enregistrement -------------------------------------------------------------------
+
+
+func test_new_choices_are_recorded_and_read_back() -> void:
+	var state := _party_state([10, 10, 1])
+	var fighter := state.combatants[0]
+	var second := state.combatants[1]
+	var luck := CombatRecord.decode(CombatRecord.encode(UseLuckAction.new(fighter)), fighter, state)
+	assert_object(luck).is_instanceof(UseLuckAction)
+	assert_object(CombatRecord.decode(CombatRecord.encode(DeclineLuckAction.new(fighter)), fighter, state)).is_instanceof(DeclineLuckAction)
+	var kept := CombatRecord.decode(CombatRecord.encode(KeepDamageRollAction.new(fighter, 1)), fighter, state) as KeepDamageRollAction
+	assert_int(kept.index).is_equal(1)
+	var order := CombatRecord.decode(CombatRecord.encode(OrderInitiativeAction.new(fighter, second)), fighter, state) as OrderInitiativeAction
+	assert_object(order.first).is_same(second)
+	var reaction := CombatRecord.decode(CombatRecord.encode(OpportunityAttackAction.new(fighter)), fighter, state) as OpportunityAttackAction
+	assert_object(reaction.weapon).is_same(fighter.melee_weapon())
+	# Une arme que ce personnage n'a pas : entrée invalide.
+	assert_object(CombatRecord.decode({"type": CombatRecord.OPPORTUNITY_ATTACK, "weapon": "flail"}, fighter, state)).is_null()
+	# Sans arme dans l'entrée (enregistrement d'avant la v3) : la première.
+	var old := CombatRecord.decode({"type": CombatRecord.OPPORTUNITY_ATTACK}, fighter, state) as OpportunityAttackAction
+	assert_object(old.weapon).is_same(fighter.melee_weapon())
+
+
+func test_record_keeps_the_inspiration_setting() -> void:
+	var record := CombatRecord.new()
+	record.encounter_id = &"goblin_ambush"
+	record.party = [PartyMember.fresh(Fixtures.fighter())]
+	record.inspiration_offer = CombatState.InspirationOffer.ON_EVERY_DIE
+	var read := CombatRecord.from_json(record.to_json())
+	assert_int(read.inspiration_offer).is_equal(CombatState.InspirationOffer.ON_EVERY_DIE)

@@ -80,6 +80,25 @@ const DIALOGUE_HISTORY := "Historique (H)"
 const DIALOGUE_HISTORY_CLOSE := "Fermer l'historique (H)"
 const LARGE_TEXT := "Texte agrandi"
 const EXACT_ENEMY_HP := "PV ennemis exacts"
+const COMBAT_CHOICES := "Choix en combat"
+const CHOICE_ASK := "Demander"
+const CHOICE_ALWAYS := "Toujours"
+const CHOICE_NEVER := "Jamais"
+const CHOICE_KEEP_BEST := "Garder le meilleur"
+const INSPIRATION_ON_FAILURE := "Après un échec"
+const INSPIRATION_ON_EVERY_DIE := "Après chaque dé"
+const CHOICE_LABELS: Dictionary[String, String] = {
+	"halfling_luck": "Chance du Halfelin",
+	"savage_attacker": "Savage Attacker",
+	"opportunity_attack": "Attaque d'opportunité",
+	"heroic_inspiration": "Inspiration héroïque",
+}
+const CHOICE_TOOLTIPS: Dictionary[String, String] = {
+	"halfling_luck": "Sur un 1 au d20 du Roublard : relancer (le nouveau jet s'impose). Toujours : relance sans demander.",
+	"savage_attacker": "Une fois par tour, le Guerrier lance deux fois les dégâts de l'arme et garde l'un des jets.",
+	"opportunity_attack": "Quand un ennemi quitte l'allonge d'un personnage. Toujours : attaque avec la première arme de corps à corps.",
+	"heroic_inspiration": "Quand proposer de relancer un dé grâce à l'Inspiration héroïque du Guerrier.",
+}
 const EXACT_ENEMY_HP_TOOLTIP := "Sinon, on ne voit que l'état des ennemis : indemne, blessé, en sang (la moitié de leurs PV ou moins)."
 ## Textes flottants au-dessus des pions.
 const FLOAT_MISS := "Raté !"
@@ -283,17 +302,81 @@ static func reaction_prompt(mover: Combatant) -> String:
 	return "%s quitte votre allonge.\nAttaque d'opportunité ?" % mover.display_name
 
 
-## Question posée au joueur après une attaque ratée.
-static func inspiration_prompt(result: AttackResult) -> String:
-	return "Attaque ratée : %d contre %s %d.\nRelancer le d20 grâce à l'%s ?" % [
-		result.attack_total, ARMOR_CLASS, result.target_armor_class, HEROIC_INSPIRATION.to_lower(),
+## Même question, quand plusieurs armes de corps à corps sont possibles.
+static func reaction_weapon_prompt(mover: Combatant) -> String:
+	return "%s quitte votre allonge.\nAttaque d'opportunité, avec quelle arme ?" % mover.display_name
+
+
+## Nom de ce qui est testé, dans les questions : « Attaque », « Discrétion »…
+const TEST_NAMES: Dictionary[StringName, String] = {
+	D20Test.ATTACK: "Attaque",
+	D20Test.STEALTH: "Discrétion",
+	D20Test.PERCEPTION: "Perception",
+	D20Test.MEDICINE: "Médecine",
+	D20Test.DEATH_SAVE: "Jet contre la mort",
+	D20Test.INITIATIVE: "Initiative",
+}
+
+
+## « Attaque : 7 contre CA 15, ratée » ; « Discrétion : 12 contre DD 15,
+## réussie » ; « Initiative : 14 » ; « Jet contre la mort : 4, un échec ».
+static func test_summary(test: D20Test) -> String:
+	var name: String = TEST_NAMES.get(test.label, str(test.label))
+	if test.label == D20Test.DEATH_SAVE:
+		var natural := test.roll.natural
+		if natural == 20:
+			return "%s : 20, il se relève" % name
+		if natural >= HitPoints.DEATH_SAVE_DC:
+			return "%s : %d, une réussite" % [name, natural]
+		return "%s : %d, %s" % [name, natural, "deux échecs" if natural == 1 else "un échec"]
+	if test.target_number <= 0:
+		return "%s : %d" % [name, test.total()]
+	var against := ARMOR_CLASS if test.kind == D20Test.Kind.ATTACK else "DD"
+	var outcome := "réussi" if test.is_success() else "raté"
+	if test.kind == D20Test.Kind.ATTACK:
+		outcome = "touché" if test.is_success() else "raté"
+	return "%s : %d contre %s %d, %s" % [name, test.total(), against, test.target_number, outcome]
+
+
+## Chance du Halfelin : un d20 montre un 1.
+static func luck_prompt(test: D20Test) -> String:
+	return "%s.\n%s : relancer le 1 ? (le nouveau jet s'impose)" % [test_summary(test), TRAIT_NAMES[CharacterDef.HALFLING_LUCK]]
+
+
+## Inspiration héroïque sur un d20.
+static func inspiration_prompt(test: D20Test) -> String:
+	return "%s.\nRelancer le d20 grâce à l'%s ?" % [test_summary(test), HEROIC_INSPIRATION.to_lower()]
+
+
+## Inspiration héroïque sur les dégâts : le plus bas des dés de l'arme.
+static func damage_inspiration_prompt(result: AttackResult) -> String:
+	var lowest := result.damage_roll.natural_rolls.min() as int
+	return "Dégâts (%s) : %s.\nRelancer le dé le plus bas (%d) grâce à l'%s ?" % [
+		result.weapon.display_name, _damage_detail(result.damage_roll), lowest, HEROIC_INSPIRATION.to_lower(),
 	]
 
 
-## Question posée au joueur après un jet contre la mort raté.
-static func death_save_inspiration_prompt(natural: int) -> String:
-	var failures := "deux échecs" if natural == 1 else "un échec"
-	return "Jet contre la mort : %d, %s.\nRelancer le d20 grâce à l'%s ?" % [natural, failures, HEROIC_INSPIRATION.to_lower()]
+## Savage Attacker : quel jet de dégâts garder ?
+static func savage_attacker_prompt(window: SavageAttackerWindow) -> String:
+	return "%s (%s) : deux jets de dégâts. Lequel garder ?" % [TRAIT_NAMES[CharacterDef.SAVAGE_ATTACKER], window.result.weapon.display_name]
+
+
+## Réponse possible : « 12 (2d6+3 : 5 + 4 + 3) ».
+static func damage_choice(roll: DiceRoll) -> String:
+	return "%d (%s)" % [roll.total, _damage_detail(roll)]
+
+
+## Repos court : dépenser le dé de vie de ce personnage ?
+static func hit_die_prompt(definition: CharacterDef, member: PartyMember) -> String:
+	var constitution := Abilities.modifier(definition.constitution)
+	return "Repos court : %s (%s %d / %d) dépense-t-il son dé de vie ?\n(d%d %s, au moins 1 PV ; il ne revient qu'au repos long)" % [
+		definition.display_name, HIT_POINTS, member.hp, definition.max_hp, definition.hit_die, signed(constitution).replace(" ", ""),
+	]
+
+
+## Égalité d'initiative entre personnages.
+static func initiative_tie_prompt(window: InitiativeTieWindow, state: CombatState) -> String:
+	return "Égalité d'initiative (%d) : qui joue en premier ?" % _initiative_of(window.tied[0], state)
 
 
 ## « Jets contre la mort : 1 réussite, 2 échecs ».

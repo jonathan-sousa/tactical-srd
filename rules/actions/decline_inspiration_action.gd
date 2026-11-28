@@ -1,6 +1,5 @@
-## Garde le d20 raté sans dépenser l'Inspiration héroïque : l'attaque se
-## termine comme un échec (Graze compris), ou le jet contre la mort compte
-## comme raté.
+## Garde le dé sans dépenser l'Inspiration héroïque. Le test ou l'attaque
+## reprend avec ce dé.
 class_name DeclineInspirationAction
 extends Action
 
@@ -17,8 +16,7 @@ func usable_while_incapacitated() -> bool:
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var window := state.pending as InspirationWindow
 	state.pending = null
-	if window.result == null:
-		return HitPoints.resolve_death_save(state, actor, window.death_save)
-	var events := AttackSequence.finish(state, window.result, dice)
-	events.append_array(state.resume_movement(window.resume))
-	return events
+	if window.test == null:
+		return window.resume_damage.call(dice)
+	window.test.inspiration_used = true
+	return state.continue_test(window.test, dice)

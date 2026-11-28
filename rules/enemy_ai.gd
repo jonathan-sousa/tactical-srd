@@ -77,15 +77,27 @@ static func next_action(state: CombatState, actor: Combatant) -> Action:
 
 
 ## Réponse de l'IA à une décision en attente : elle saisit toujours
-## l'occasion d'une attaque d'opportunité et relance toujours un jet raté.
+## l'occasion d'une attaque d'opportunité (avec sa première arme de corps à
+## corps), relance toujours un 1 (Chance du Halfelin) et un d20 raté
+## (Inspiration héroïque, jamais une réussite ni des dégâts), garde le
+## meilleur jet de Savage Attacker et laisse l'ordre d'initiative tel quel.
 ## Avec Alert, elle laisse passer devant elle le premier allié qui jouait
 ## après elle : le Guerrier engage, le Roublard frappe ensuite à son côté.
 static func decide(state: CombatState) -> Action:
 	var decision := state.pending
 	if decision is ReactionWindow:
 		return OpportunityAttackAction.new(decision.decider)
+	if decision is LuckWindow:
+		return UseLuckAction.new(decision.decider)
 	if decision is InspirationWindow:
-		return UseInspirationAction.new(decision.decider)
+		var test := (decision as InspirationWindow).test
+		if test != null and not test.is_success():
+			return UseInspirationAction.new(decision.decider)
+		return DeclineInspirationAction.new(decision.decider)
+	if decision is SavageAttackerWindow:
+		return KeepDamageRollAction.new(decision.decider, (decision as SavageAttackerWindow).best_index())
+	if decision is InitiativeTieWindow:
+		return OrderInitiativeAction.new(decision.decider, (decision as InitiativeTieWindow).tied[0])
 	if decision is InitiativeSwapWindow:
 		var rank := _initiative_rank(state, decision.decider)
 		for ally in (decision as InitiativeSwapWindow).allies:

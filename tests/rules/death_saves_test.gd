@@ -218,7 +218,7 @@ func test_failed_death_save_offers_heroic_inspiration() -> void:
 	var window := _state.pending as InspirationWindow
 	assert_object(window).is_not_null()
 	assert_object(window.decider).is_same(_fighter)
-	assert_int(window.death_save).is_equal(4)
+	assert_int(window.test.roll.natural).is_equal(4)
 
 	var reroll := UseInspirationAction.new(_fighter)
 	assert_str(reroll.validate(_state)).is_empty()

@@ -13,6 +13,8 @@ extends Node
 signal combat_finished(winner: Combatant.Side)
 ## Émis quand le joueur répond à une question (réaction, relance).
 signal decision_answered(accepted: bool)
+## Émis quand le joueur choisit une réponse parmi plusieurs (arme, jet…).
+signal choice_made(index: int)
 
 ## Touches de la barre d'actions, dans l'ordre des boutons.
 const ACTION_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8]
@@ -187,6 +189,13 @@ func _ready() -> void:
 	_register_event_handlers()
 
 	state = CombatState.create_party(encounter, definitions, members)
+	# Quand proposer l'Inspiration héroïque : le réglage du joueur, celui de
+	# l'enregistrement en rejeu, le réglage par défaut en mode démo (le
+	# combat doit rester celui du simulateur).
+	if _replay != null:
+		state.inspiration_offer = _replay.inspiration_offer
+	elif not Autoplay.enabled:
+		state.inspiration_offer = Settings.inspiration_offer
 	_player = state.party()[0]
 	if _replay != null:
 		Autoplay.report("rejeu : graine %d, %d choix du joueur." % [_replay.seed_value, _replay.entries.size()])
@@ -196,6 +205,7 @@ func _ready() -> void:
 		_record.encounter_id = encounter.id
 		for member in state.party():
 			_record.party.append(PartyMember.of(member))
+		_record.inspiration_offer = state.inspiration_offer
 		_save_record()
 	for member in state.party():
 		_chosen_weapons[member] = member.melee_weapon()
@@ -411,12 +421,37 @@ func _resolve_decisions() -> void:
 				_stop_replay()
 				return
 		elif players_choice and not Autoplay.enabled:
-			answer = await _ask_player(decision)
+			# Réglage « toujours » ou « jamais » : réponse sans question.
+			answer = _automatic_answer(decision)
+			if answer == null:
+				answer = await _ask_player(decision)
 			_remember(answer)
 		else:
 			await _wait(enemy_action_delay)
 			answer = EnemyAI.decide(state)
 		await _play(answer.execute(state, dice))
+
+
+## Réponse donnée sans question, selon les réglages « Choix en combat »
+## (voir Settings), ou `null` s'il faut demander.
+func _automatic_answer(decision: PendingDecision) -> Action:
+	var decider := decision.decider
+	if decision is LuckWindow:
+		match Settings.choice(Settings.HALFLING_LUCK):
+			Settings.Choice.ALWAYS:
+				return UseLuckAction.new(decider)
+			Settings.Choice.NEVER:
+				return DeclineLuckAction.new(decider)
+	elif decision is SavageAttackerWindow:
+		if Settings.choice(Settings.SAVAGE_ATTACKER) != Settings.Choice.ASK:
+			return KeepDamageRollAction.new(decider, (decision as SavageAttackerWindow).best_index())
+	elif decision is ReactionWindow:
+		match Settings.choice(Settings.OPPORTUNITY_ATTACK):
+			Settings.Choice.ALWAYS:
+				return OpportunityAttackAction.new(decider)
+			Settings.Choice.NEVER:
+				return DeclineReactionAction.new(decider)
+	return null
 
 
 ## Pose au joueur la question qui correspond à la décision, et renvoie
@@ -435,17 +470,75 @@ func _ask_player(decision: PendingDecision) -> Action:
 			if await _ask(prefix + Texts.initiative_swap_prompt(decider, ally, state)):
 				return SwapInitiativeAction.new(decider, ally)
 		return DeclineSwapAction.new(decider)
+	if decision is InitiativeTieWindow:
+		var tie := decision as InitiativeTieWindow
+		var names: PackedStringArray = []
+		for combatant in tie.tied:
+			names.append(combatant.display_name)
+		var first := await _ask_choice(Texts.initiative_tie_prompt(tie, state), names)
+		return OrderInitiativeAction.new(decider, tie.tied[maxi(first, 0)])
+	if decision is LuckWindow:
+		if await _ask(prefix + Texts.luck_prompt((decision as LuckWindow).test)):
+			return UseLuckAction.new(decider)
+		return DeclineLuckAction.new(decider)
 	if decision is InspirationWindow:
 		var window := decision as InspirationWindow
-		var question := Texts.death_save_inspiration_prompt(window.death_save) if window.result == null \
-			else Texts.inspiration_prompt(window.result)
+		var question := Texts.inspiration_prompt(window.test) if window.test != null \
+			else Texts.damage_inspiration_prompt(window.damage)
 		if await _ask(prefix + question):
 			return UseInspirationAction.new(decider)
 		return DeclineInspirationAction.new(decider)
+	if decision is SavageAttackerWindow:
+		var savage := decision as SavageAttackerWindow
+		var rolls: PackedStringArray = [Texts.damage_choice(savage.rolls[0]), Texts.damage_choice(savage.rolls[1])]
+		var kept := await _ask_choice(prefix + Texts.savage_attacker_prompt(savage), rolls)
+		return KeepDamageRollAction.new(decider, maxi(kept, 0))
 	var mover := (decision as ReactionWindow).mover
+	var weapons := decider.melee_weapons()
+	if weapons.size() > 1:
+		# Plusieurs armes : le joueur choisit laquelle, ou de ne pas réagir.
+		var options: PackedStringArray = []
+		for weapon in weapons:
+			options.append(weapon.display_name)
+		var picked := await _ask_choice(prefix + Texts.reaction_weapon_prompt(mover), options, true)
+		if picked < 0:
+			return DeclineReactionAction.new(decider)
+		return OpportunityAttackAction.new(decider, weapons[picked])
 	if await _ask(prefix + Texts.reaction_prompt(mover)):
 		return OpportunityAttackAction.new(decider)
 	return DeclineReactionAction.new(decider)
+
+
+## Affiche une question avec une réponse par option (touches 1, 2…), plus
+## « Non » (N) si `can_decline`. Renvoie l'indice choisi, -1 pour « Non ».
+func _ask_choice(question: String, options: PackedStringArray, can_decline: bool = false) -> int:
+	_decision_question.text = question
+	_decision_yes.hide()
+	_decision_no.visible = can_decline
+	var buttons: Array[Button] = []
+	for i in options.size():
+		var button := Button.new()
+		button.text = "%s (%d)" % [options[i], i + 1]
+		button.custom_minimum_size = Vector2(120, 44)
+		button.shortcut = _key_shortcut(ACTION_KEYS[i])
+		button.pressed.connect(func() -> void: choice_made.emit(i))
+		_decision_yes.get_parent().add_child(button)
+		_decision_yes.get_parent().move_child(button, i)
+		buttons.append(button)
+	var on_no := func(_accepted: bool) -> void: choice_made.emit(-1)
+	if can_decline:
+		decision_answered.connect(on_no)
+	_decision_panel.show()
+	buttons[0].grab_focus()
+	var picked: int = await choice_made
+	if can_decline:
+		decision_answered.disconnect(on_no)
+	for button in buttons:
+		button.queue_free()
+	_decision_yes.show()
+	_decision_no.show()
+	_decision_panel.hide()
+	return picked
 
 
 ## Affiche une question Oui / Non et attend la réponse du joueur.

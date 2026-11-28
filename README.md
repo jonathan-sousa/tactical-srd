@@ -32,7 +32,7 @@ Le sprint 2 a peaufiné le combat 1v1 du départ (règles complètes du Guerrier
 
 ## Règles implémentées
 
-Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officielle en regard, dans `docs/rules-deviations.md`.
+Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officielle en regard, dans `docs/rules-deviations.md`, à côté des décisions de MJ (ce que le SRD laisse au meneur de jeu ou ne définit pas sur une grille).
 
 - **Tour de combat** : déplacement case par case, action, action bonus, réaction ; Foncer, Se désengager, Esquiver, Chercher, Se relever, Se cacher, Aider.
 - **Déplacement** : grille à 8 directions, une diagonale coûte une case, pas de coin coupé le long d'un arbre ou d'un muret ; terrain difficile (broussailles) à deux cases ; à terre, on rampe (deux cases, trois en terrain difficile) ou on se relève ; on traverse la case d'un allié, ou celle d'un ennemi neutralisé en terrain difficile, sans pouvoir s'y arrêter.
@@ -43,7 +43,8 @@ Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officie
 - **Gobelin guerrier** : cimeterre et arc court, +1d4 dégâts avec l'avantage, Nimble Escape (se désengager ou se cacher par une action bonus).
 - **Sbire gobelin** : trois dagues, au corps à corps ou lancées, Nimble Escape.
 - **Aider** : distraire un ennemi au contact (avantage à la prochaine attaque d'un allié), ou stabiliser un allié mourant (Sagesse (Médecine) DD 10).
-- **Repos court** entre les deux combats : un dé de vie dépensé par personnage blessé, et Second Wind récupère une utilisation.
+- **Repos court** entre les deux combats : chaque personnage blessé dépense son dé de vie s'il le veut (une question), et Second Wind récupère une utilisation.
+- **Choix du joueur** : Chance du Halfelin, Savage Attacker (le jet gardé), Inspiration héroïque sur n'importe quel d20 ou dé de dégâts, arme de l'attaque d'opportunité, ordre des personnages à égalité d'initiative. Le jeu pose la question ; chaque choix peut être réglé sur « toujours » ou « jamais » dans les Options.
 - **Se cacher et chercher** : condition Invisible, attaque à l'aveugle d'une case, embuscade et surprise au début du combat. Un caché est trouvé par l'action Chercher, s'il finit son tour en vue d'un ennemi, si un ennemi finit son déplacement en vue de lui, par une Perception passive suffisante ou si on le heurte (règles de MJ, voir `docs/rules-deviations.md`).
 - **0 PV** : mort du monstre, Guerrier inconscient et à terre, jets contre la mort, dégâts massifs, critique automatique au contact.
 - **IA** : une action à la fois ; elle se cache, tire de loin, se désengage avant de reculer à l'abri, vise le personnage debout le plus proche en chemin et n'achève un personnage à terre que faute de mieux.
@@ -72,7 +73,7 @@ Commandes du combat :
 - clic sur un ennemi caché (pion transparent), ou **Maj** + clic sur une case : attaque à l'aveugle ;
 - trois premières lettres de la rangée du haut (**A Z E** en AZERTY) : choisir une arme du personnage commandé ;
 - **1** à **8** : les actions de la barre, dans l'ordre affiché (Foncer, Se désengager, Esquiver, Chercher, Se cacher, Aider, puis Second souffle pour le Guerrier, puis Se relever) ;
-- **O** / **N** : répondre à une question (attaque d'opportunité, relance, échange d'initiative d'Alert) ;
+- **O** / **N** : répondre à une question (attaque d'opportunité, relance, Chance, échange d'initiative d'Alert) ; **1**, **2**… quand il y a plusieurs réponses (arme de l'attaque d'opportunité, jet gardé de Savage Attacker, qui joue en premier) ;
 - **Espace** : finir le tour ;
 - clic droit sur un pion : sa fiche (Échap, clic ou clic droit la ferme) ;
 - **Alt** maintenu : la vue tactique.
@@ -219,7 +220,7 @@ Le combat se rejoue sous les yeux, puis la console dit s'il aboutit au même ré
 - Sauvegarde automatique à chaque étape franchie, dans `user://save_1.json` (sous Windows : `%APPDATA%\Godot\app_userdata\Projet Phénix\`). Pas de sauvegarde en plein combat.
 - Écriture atomique (fichier `.tmp` puis renommage) et champ `version` avec migrations. Un fichier illisible ou d'une version inconnue affiche un message et grise « Continuer ».
 - Seul du JSON validé champ par champ est lu depuis `user://`, jamais une Resource.
-- Les options (volumes général, musique et effets, plein écran, texte agrandi, PV ennemis exacts) sont dans `user://settings.cfg`, indépendamment de la sauvegarde. Un fichier d'options plus ancien garde son volume général ; les nouveaux réglages prennent leur valeur par défaut.
+- Les options (volumes général, musique et effets, plein écran, texte agrandi, PV ennemis exacts, choix en combat) sont dans `user://settings.cfg`, indépendamment de la sauvegarde. Un fichier d'options plus ancien garde son volume général ; les nouveaux réglages prennent leur valeur par défaut.
 
 ## Conventions
 

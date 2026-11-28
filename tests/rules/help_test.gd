@@ -143,7 +143,10 @@ func test_halfling_luck_applies_to_the_medicine_check() -> void:
 	_fight(Vector2i(4, 3), Vector2i(4, 4), [Vector2i(10, 7)])
 	_end_turns_until(_rogue)
 	_fighter.hp = 0
-	var events := HelpAction.new(_rogue, _fighter).execute(_state, _dice([1, 12]))
+	# Un 1 : la Chance du Halfelin se décide d'abord.
+	assert_array(HelpAction.new(_rogue, _fighter).execute(_state, _dice([1]))).is_empty()
+	assert_object(_state.pending).is_instanceof(LuckWindow)
+	var events := UseLuckAction.new(_rogue).execute(_state, _dice([12]))
 	var attempt := events[0] as StabilizeAttemptedEvent
 	assert_int(attempt.d20).is_equal(12)
 	assert_bool(attempt.lucky).is_true()

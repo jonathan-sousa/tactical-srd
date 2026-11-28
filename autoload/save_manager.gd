@@ -15,7 +15,7 @@ extends Node
 
 enum Status { NONE, OK, CORRUPT, UNKNOWN_VERSION }
 
-const CURRENT_VERSION := 4
+const CURRENT_VERSION := 5
 const DEFAULT_PATH := "user://save_1.json"
 
 ## En v1, seul le Guerrier niveau 1 existait, avec 2 utilisations de Second
@@ -32,7 +32,7 @@ var data: Dictionary = {}
 
 ## Fonctions de migration, indexées par la version qu'elles mettent à jour :
 ## _migrations[1] transforme une sauvegarde v1 en v2.
-var _migrations: Dictionary[int, Callable] = {1: _migrate_v1_to_v2, 2: _migrate_v2_to_v3, 3: _migrate_v3_to_v4}
+var _migrations: Dictionary[int, Callable] = {1: _migrate_v1_to_v2, 2: _migrate_v2_to_v3, 3: _migrate_v3_to_v4, 4: _migrate_v4_to_v5}
 
 
 func _ready() -> void:
@@ -154,6 +154,15 @@ func _migrate_v3_to_v4(raw: Dictionary) -> Dictionary:
 	return migrated
 
 
+## v5 : repos court en attente (`pending_rest`). Une sauvegarde v4 a déjà
+## pris son repos au passage d'étape : rien n'attend.
+func _migrate_v4_to_v5(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["pending_rest"] = false
+	migrated["version"] = 5
+	return migrated
+
+
 ## Renvoie une copie propre et typée, ou un dictionnaire vide si un champ
 ## manque ou n'a pas le bon type. Un personnage sauvegardé est toujours
 ## debout : on sauvegarde entre deux étapes (voir PartyMember.from_dict).
@@ -167,12 +176,16 @@ func _validate(raw: Dictionary) -> Dictionary:
 	if members.is_empty():
 		return {}
 	var saved_at: Variant = raw.get("saved_at", "")
+	var pending_rest: Variant = raw.get("pending_rest", false)
+	if typeof(pending_rest) != TYPE_BOOL:
+		return {}
 	return {
 		"version": CURRENT_VERSION,
 		"saved_at": saved_at if typeof(saved_at) == TYPE_STRING else "",
 		"story_step": raw["story_step"],
 		"story_completed": completed,
 		"party": PartyMember.list_to(members),
+		"pending_rest": pending_rest,
 	}
 
 
@@ -193,6 +206,7 @@ func restore_into(game: Node) -> bool:
 		StringName(data["story_step"]),
 		PartyMember.list_from(data["party"]),
 		data["story_completed"],
+		data["pending_rest"],
 	)
 	if not restored:
 		status = Status.CORRUPT
@@ -211,6 +225,7 @@ static func snapshot(game: Node) -> Dictionary:
 		"story_step": str(game.current_step_id),
 		"story_completed": game.story_completed,
 		"party": PartyMember.list_to(game.party),
+		"pending_rest": game.pending_rest,
 	}
 
 

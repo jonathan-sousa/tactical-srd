@@ -12,7 +12,10 @@ extends RefCounted
 
 ## v2 : un groupe de personnages (`party`). Un enregistrement v1, d'avant
 ## les groupes, se lit encore : un groupe d'un seul Guerrier.
-const VERSION := 2
+## v3 : les choix de la Chance du Halfelin, de Savage Attacker, de l'arme de
+## l'attaque d'opportunité et de l'ordre d'initiative. Un enregistrement v2
+## se lit, mais ces choix y étaient automatiques : son rejeu peut diverger.
+const VERSION := 3
 
 # Types de choix enregistrés.
 const MOVE := "move"
@@ -30,6 +33,10 @@ const DECLINE_INSPIRATION := "decline_inspiration"
 const SWAP_INITIATIVE := "swap_initiative"
 const DECLINE_SWAP := "decline_swap"
 const HELP := "help"
+const USE_LUCK := "use_luck"
+const DECLINE_LUCK := "decline_luck"
+const KEEP_DAMAGE_ROLL := "keep_damage_roll"
+const ORDER_INITIATIVE := "order_initiative"
 
 var seed_value: int = 0
 var encounter_id: StringName
@@ -40,6 +47,9 @@ var party: Array[PartyMember] = []
 ## personnage qui joue un choix est celui dont c'est le tour, ou celui qui
 ## doit répondre à une décision : on ne l'écrit pas.
 var entries: Array[Dictionary] = []
+## Quand l'Inspiration héroïque était proposée (réglage du joueur) : le rejeu
+## doit ouvrir les mêmes décisions.
+var inspiration_offer := CombatState.InspirationOffer.ON_FAILURE
 ## Résultat constaté à la fin du combat, vide tant qu'il n'est pas fini :
 ## {"winner": int, "round": int, "hp": [int, …]}.
 var outcome: Dictionary = {}
@@ -75,7 +85,7 @@ static func encode(action: Action) -> Dictionary:
 	if action is EndTurnAction:
 		return {"type": END_TURN}
 	if action is OpportunityAttackAction:
-		return {"type": OPPORTUNITY_ATTACK}
+		return {"type": OPPORTUNITY_ATTACK, "weapon": str((action as OpportunityAttackAction).weapon.id)}
 	if action is DeclineReactionAction:
 		return {"type": DECLINE_REACTION}
 	if action is UseInspirationAction:
@@ -88,6 +98,14 @@ static func encode(action: Action) -> Dictionary:
 		return {"type": DECLINE_SWAP}
 	if action is HelpAction:
 		return {"type": HELP, "cell": _cell_to_array((action as HelpAction).target.position)}
+	if action is UseLuckAction:
+		return {"type": USE_LUCK}
+	if action is DeclineLuckAction:
+		return {"type": DECLINE_LUCK}
+	if action is KeepDamageRollAction:
+		return {"type": KEEP_DAMAGE_ROLL, "index": (action as KeepDamageRollAction).index}
+	if action is OrderInitiativeAction:
+		return {"type": ORDER_INITIATIVE, "first": _cell_to_array((action as OrderInitiativeAction).first.position)}
 	return {}
 
 
@@ -131,7 +149,11 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 		END_TURN:
 			return EndTurnAction.new(actor)
 		OPPORTUNITY_ATTACK:
-			return OpportunityAttackAction.new(actor)
+			# `weapon` : absent avant la v3, la première arme de corps à corps.
+			if not entry.has("weapon"):
+				return OpportunityAttackAction.new(actor)
+			var reaction_weapon := _weapon(actor, entry.get("weapon"))
+			return OpportunityAttackAction.new(actor, reaction_weapon) if reaction_weapon != null else null
 		DECLINE_REACTION:
 			return DeclineReactionAction.new(actor)
 		USE_INSPIRATION:
@@ -150,6 +172,19 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			var help_cell: Variant = _array_to_cell(entry.get("cell"))
 			var helped := state.combatant_at(help_cell) if help_cell != null else null
 			return HelpAction.new(actor, helped) if helped != null else null
+		USE_LUCK:
+			return UseLuckAction.new(actor)
+		DECLINE_LUCK:
+			return DeclineLuckAction.new(actor)
+		KEEP_DAMAGE_ROLL:
+			var index: Variant = entry.get("index")
+			if not _is_whole_number(index) or (int(index) != 0 and int(index) != 1):
+				return null
+			return KeepDamageRollAction.new(actor, int(index))
+		ORDER_INITIATIVE:
+			var first_cell: Variant = _array_to_cell(entry.get("first"))
+			var first := state.combatant_at(first_cell) if first_cell != null else null
+			return OrderInitiativeAction.new(actor, first) if first != null else null
 	return null
 
 
@@ -161,6 +196,7 @@ func to_json() -> String:
 		"party": PartyMember.list_to(party),
 		"entries": entries,
 		"outcome": outcome,
+		"inspiration_offer": int(inspiration_offer),
 	}, "  ")
 
 
@@ -172,7 +208,7 @@ static func from_json(text: String) -> CombatRecord:
 	var data: Dictionary = raw
 	if data.get("version") == 1.0:
 		data = _upgrade_v1(data)
-	elif data.get("version") != float(VERSION):
+	elif data.get("version") != 2.0 and data.get("version") != float(VERSION):
 		return null
 	if not _is_whole_number(data.get("seed")) or typeof(data.get("encounter")) != TYPE_STRING \
 			or typeof(data.get("entries")) != TYPE_ARRAY or typeof(data.get("outcome")) != TYPE_DICTIONARY:
@@ -189,6 +225,11 @@ static func from_json(text: String) -> CombatRecord:
 			return null
 		record.entries.append(entry)
 	record.outcome = _normalize_outcome(data["outcome"])
+	# Absent avant la v3 : la proposition après un échec.
+	var offer: Variant = data.get("inspiration_offer", 0.0)
+	if not _is_whole_number(offer) or int(offer) < 0 or int(offer) > CombatState.InspirationOffer.NEVER:
+		return null
+	record.inspiration_offer = int(offer) as CombatState.InspirationOffer
 	return record
 
 

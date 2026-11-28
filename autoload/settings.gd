@@ -1,5 +1,5 @@
 ## Options du joueur (volumes général, musique et effets, plein écran, texte
-## agrandi, PV ennemis exacts), persistées dans
+## agrandi, PV ennemis exacts, choix en combat), persistées dans
 ## `user://settings.cfg` indépendamment de la sauvegarde, et appliquées au
 ## démarrage du jeu.
 ##
@@ -31,6 +31,22 @@ var large_text := false
 ## En sang : voir HealthStatus), comme à une table de jeu.
 var exact_enemy_hp := false
 
+## Choix en combat, réaction par réaction, comme dans Baldur's Gate 3 :
+## demander à chaque fois, toujours, ou jamais. Savage Attacker n'a pas de
+## « jamais » (il faut garder un des deux jets) : « toujours » y veut dire
+## « garder le meilleur ».
+enum Choice { ASK, ALWAYS, NEVER }
+## Clés des choix réglables, dans l'ordre des options.
+const HALFLING_LUCK := "halfling_luck"
+const SAVAGE_ATTACKER := "savage_attacker"
+const OPPORTUNITY_ATTACK := "opportunity_attack"
+const CHOICE_KEYS: Array[String] = [HALFLING_LUCK, SAVAGE_ATTACKER, OPPORTUNITY_ATTACK]
+## Choix réglés : clé → Choice. Par défaut, le jeu demande.
+var choices: Dictionary[String, Choice] = {}
+## Quand proposer l'Inspiration héroïque (CombatState.InspirationOffer) :
+## après un échec par défaut.
+var inspiration_offer := CombatState.InspirationOffer.ON_FAILURE
+
 
 func _ready() -> void:
 	load_settings()
@@ -44,6 +60,7 @@ func load_settings() -> void:
 	fullscreen = false
 	large_text = false
 	exact_enemy_hp = false
+	_reset_choices()
 	var config := ConfigFile.new()
 	if config.load(path) != OK:
 		return
@@ -59,6 +76,34 @@ func load_settings() -> void:
 	var exact: Variant = config.get_value("gameplay", "exact_enemy_hp", false)
 	if typeof(exact) == TYPE_BOOL:
 		exact_enemy_hp = exact
+	for key in CHOICE_KEYS:
+		var choice: Variant = config.get_value("choices", key, Choice.ASK)
+		if typeof(choice) == TYPE_INT and choice >= Choice.ASK and choice <= Choice.NEVER:
+			choices[key] = choice
+	var offer: Variant = config.get_value("choices", "heroic_inspiration", CombatState.InspirationOffer.ON_FAILURE)
+	if typeof(offer) == TYPE_INT and offer >= CombatState.InspirationOffer.ON_FAILURE and offer <= CombatState.InspirationOffer.NEVER:
+		inspiration_offer = offer
+
+
+func _reset_choices() -> void:
+	for key in CHOICE_KEYS:
+		choices[key] = Choice.ASK
+	inspiration_offer = CombatState.InspirationOffer.ON_FAILURE
+
+
+## Choix réglé pour cette clé (Choice.ASK par défaut).
+func choice(key: String) -> Choice:
+	return choices.get(key, Choice.ASK)
+
+
+func set_choice(key: String, value: Choice) -> void:
+	choices[key] = value
+	save_settings()
+
+
+func set_inspiration_offer(value: CombatState.InspirationOffer) -> void:
+	inspiration_offer = value
+	save_settings()
 
 
 func save_settings() -> Error:
@@ -69,6 +114,9 @@ func save_settings() -> Error:
 	config.set_value("display", "fullscreen", fullscreen)
 	config.set_value("display", "large_text", large_text)
 	config.set_value("gameplay", "exact_enemy_hp", exact_enemy_hp)
+	for key in CHOICE_KEYS:
+		config.set_value("choices", key, int(choice(key)))
+	config.set_value("choices", "heroic_inspiration", int(inspiration_offer))
 	return config.save(path)
 
 
