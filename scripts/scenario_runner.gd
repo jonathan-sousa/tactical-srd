@@ -1,0 +1,388 @@
+extends SceneTree
+## Banc de scénarios : lance la vraie scène de combat avec une carte, des PV
+## et des dés choisis, la pilote comme un joueur (souris, clavier), prend des
+## captures et vérifie l'état et le journal.
+##
+## Sert aux vérifications de fin de jalon : chaque scénario rejoue une
+## situation à vérifier « à la main ». Les scénarios sont jetables ; un
+## exemple commenté est dans scripts/scenarios/.
+##
+## Usage : GODOT_BIN=... scripts/scenario.sh chemin/du/scenario.gd [...]
+## (le script lit SCENARIO et OUT dans l'environnement).
+##
+## Un scénario est un script `extends RefCounted` avec :
+##   func configure(r: Variant) -> void : make_encounter, set_party, dice,
+##       set_choice (avant le lancement de la scène) ;
+##   func run(r: Variant) -> void : la partie pilotée (coroutine : await
+##       r.begin(), r.click(case), r.check(...), r.shot("nom")...).
+## `r` est ce banc ; il est typé Variant parce que ce script n'a pas de
+## class_name (il ne doit pas entrer dans le namespace global du jeu).
+##
+## Note Godot : un script lancé par `-s` remplace la boucle principale
+## (SceneTree) ; _initialize est appelé avant la première image, avant même
+## le _ready des autoloads.
+
+const NO_CELL := Vector2i(-1, -1)
+
+
+## Dés de scénario : la file donnée d'abord, puis le hasard d'une graine.
+class ScriptedDice extends Dice:
+	var queue: Array[int] = []
+	var fallback: Dice
+	var log: Array[String] = []
+
+	func _init(seed_value: int) -> void:
+		super()
+		fallback = Dice.seeded(seed_value)
+
+	func _roll_die(sides: int) -> int:
+		var value: int
+		if not queue.is_empty():
+			value = queue.pop_front()
+			if value < 1 or value > sides:
+				push_error("Scénario : %d impossible sur un d%d." % [value, sides])
+				value = clampi(value, 1, sides)
+			log.append("d%d=%d (imposé)" % [sides, value])
+		else:
+			value = fallback.roll_die(sides)
+			log.append("d%d=%d" % [sides, value])
+		return value
+
+
+var scene: Node
+var registry: DataRegistry
+var encounter: EncounterDef
+var party_ids: Array[StringName] = [&"fighter_lvl1"]
+var scripted: ScriptedDice
+var out := OS.get_environment("OUT")
+var failures: Array[String] = []
+var checks := 0
+var _scenario: RefCounted
+## Réglages des choix, appliqués une fois Settings chargé (son _ready passe
+## après _initialize).
+var _choices: Dictionary[String, int] = {}
+
+
+func _initialize() -> void:
+	var path := OS.get_environment("SCENARIO")
+	var script := GDScript.new()
+	script.source_code = FileAccess.get_file_as_string(path)
+	if script.reload() != OK:
+		push_error("Scénario illisible : " + path)
+		quit(2)
+		return
+	_scenario = script.new()
+	registry = DataRegistry.load_from()
+	scripted = ScriptedDice.new(1)
+	# Rien d'écrit dans les vraies données du joueur.
+	var settings: Node = root.get_node("Settings")
+	settings.set("path", out + "/settings.cfg")
+	for key: String in settings.get("CHOICE_KEYS"):
+		_choices[key] = 0  # Demander
+	root.get_node("SaveManager").set("path", out + "/save.json")
+	root.get_node("GameState").set("current_step_id", &"")
+	Engine.time_scale = 3.0
+	_scenario.configure(self)
+	scene = load("res://scenes/combat/combat.tscn").instantiate()
+	scene.set("encounter_override", encounter)
+	scene.set("party_ids", party_ids)
+	scene.set("dice", scripted)
+	scene.set("record_path", out + "/record.json")
+	root.add_child(scene)
+	_main()
+
+
+func _main() -> void:
+	await frames(1)
+	var choices: Dictionary = root.get_node("Settings").get("choices")
+	for key in _choices:
+		choices[key] = _choices[key]
+	await frames(4)
+	await _scenario.run(self)
+	var text := log_text()
+	# Tout libérer avant de quitter : sinon Godot signale des fuites.
+	scene.queue_free()
+	scene = null
+	_scenario = null
+	encounter = null
+	registry = null
+	await frames(2)
+	_finish(text)
+
+
+func _finish(text: String) -> void:
+	var file := FileAccess.open(out + "/journal.txt", FileAccess.WRITE)
+	file.store_string(text + "\n\n--- dés ---\n" + "\n".join(scripted.log))
+	file.close()
+	print("=== %d vérifications, %d échec(s)" % [checks, failures.size()])
+	for failure in failures:
+		print("ÉCHEC : " + failure)
+	scripted = null
+	quit.call_deferred(0 if failures.is_empty() else 1)
+
+
+# --- Mise en place -------------------------------------------------------------
+
+
+func character(id: StringName) -> CharacterDef:
+	return registry.character(id)
+
+
+## Carte construite dans le scénario. `enemies` : [[id, case], ...].
+func make_encounter(size: Vector2i, starts: Array[Vector2i], enemies: Array, blocked: Array[Vector2i] = [], difficult: Array[Vector2i] = []) -> EncounterDef:
+	var def := EncounterDef.new()
+	def.id = &"scenario"
+	def.grid_size = size
+	def.player_starts = starts
+	def.blocked_cells = blocked
+	def.difficult_cells = difficult
+	for entry: Array in enemies:
+		var placement := EnemyPlacement.new()
+		placement.character = character(entry[0])
+		placement.cell = entry[1]
+		def.enemies.append(placement)
+	encounter = def
+	return def
+
+
+func set_party(ids: Array) -> void:
+	party_ids.assign(ids)
+
+
+## Prochains dés lancés, dans l'ordre (ensuite : le hasard).
+func dice(values: Array) -> void:
+	scripted.queue.assign(values)
+
+
+# --- Accès -------------------------------------------------------------------
+
+
+func state() -> CombatState:
+	return scene.get("state")
+
+
+func player() -> Combatant:
+	return scene.get("_player")
+
+
+func combatant(display_name: String) -> Combatant:
+	for c in state().combatants:
+		if c.display_name == display_name:
+			return c
+	push_error("Scénario : personne nommé " + display_name)
+	return null
+
+
+func log_text() -> String:
+	return (scene.get_node("%CombatLog") as RichTextLabel).get_parsed_text()
+
+
+func hint() -> String:
+	return (scene.get_node("%HintLabel") as Label).text
+
+
+## Redessine pions et panneaux après un changement fait à la main dans l'état.
+func refresh() -> void:
+	scene.call("_refresh")
+	var tokens: Dictionary = scene.get("_tokens")
+	for c: Combatant in tokens:
+		tokens[c].refresh()
+
+
+# --- Attente -----------------------------------------------------------------
+
+
+func frames(count: int = 1) -> void:
+	for i in count:
+		await process_frame
+
+
+## Attend que le joueur ait la main (ou une question), au plus `limit` images.
+func until_player_turn(limit: int = 1500) -> bool:
+	for i in limit:
+		await process_frame
+		if decision_open():
+			return true
+		if state() != null and (state().is_over or scene.call("_is_player_turn")):
+			await frames(3)
+			return true
+	fail("le joueur n'a pas eu la main à temps")
+	return false
+
+
+## Début du combat : attend la main ; décline l'échange d'initiative
+## (Alert) s'il est proposé.
+func begin() -> void:
+	await until_player_turn()
+	while decision_open() and question().contains("initiative"):
+		await answer(false)
+
+
+## Attend la fin de ce qui se joue (animations, tour ennemi), puis la main.
+func settle() -> void:
+	await frames(3)
+	await until_player_turn()
+
+
+func decision_open() -> bool:
+	return (scene.get_node("%DecisionPanel") as Control).visible
+
+
+func question() -> String:
+	return (scene.get_node("%DecisionQuestionLabel") as Label).text
+
+
+# --- Gestes du joueur --------------------------------------------------------
+
+
+func cell_position(cell: Vector2i) -> Vector2:
+	var board: BoardView = scene.get_node("%Board")
+	return board.get_global_transform() * board.cell_center(cell)
+
+
+func _mouse(at: Vector2) -> void:
+	var screen := root.get_final_transform() * at
+	Input.warp_mouse(screen)
+	var motion := InputEventMouseMotion.new()
+	motion.position = screen
+	motion.global_position = screen
+	root.push_input(motion)
+
+
+func _button(at: Vector2, index: MouseButton) -> void:
+	var screen := root.get_final_transform() * at
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = index
+		event.pressed = pressed
+		event.position = screen
+		event.global_position = screen
+		root.push_input(event)
+		await frames(1)
+
+
+## Le plateau lit la souris avec get_local_mouse_position, que le curseur
+## déplacé par warp_mouse ne met pas à jour à temps : on place le curseur
+## (pour l'image) et on émet le signal du plateau, comme le ferait son
+## _unhandled_input. La conversion pixel -> case n'est pas testée ici.
+func _board() -> BoardView:
+	return scene.get_node("%Board")
+
+
+func hover(cell: Vector2i) -> void:
+	_mouse(cell_position(cell))
+	_board().set("_hovered", cell)
+	_board().queue_redraw()
+	_board().cell_hovered.emit(cell)
+	await frames(8)
+
+
+func click(cell: Vector2i) -> void:
+	await hover(cell)
+	_board().cell_clicked.emit(cell)
+	await settle()
+
+
+func right_click(cell: Vector2i) -> void:
+	await hover(cell)
+	_board().cell_right_clicked.emit(cell)
+	await frames(8)
+
+
+func click_control(control: Control) -> void:
+	var at := control.global_position + control.size / 2.0
+	_mouse(at)
+	await frames(4)
+	await _button(at, MOUSE_BUTTON_LEFT)
+	await settle()
+
+
+func key(keycode: Key) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = keycode
+		event.physical_keycode = keycode
+		event.pressed = pressed
+		root.push_input(event)
+		await frames(1)
+	await settle()
+
+
+func end_turn() -> void:
+	await click_control(scene.get_node("%EndTurnButton"))
+
+
+## Répond à la question ouverte (oui / non).
+func answer(yes: bool) -> void:
+	if not decision_open():
+		fail("aucune question ouverte à laquelle répondre")
+		return
+	await key(KEY_O if yes else KEY_N)
+
+
+# --- Captures et vérifications ----------------------------------------------
+
+
+func shot(name: String) -> void:
+	await frames(4)
+	root.get_viewport().get_texture().get_image().save_png(out + "/" + name + ".png")
+	print("capture : " + name)
+
+
+func check(condition: bool, label: String) -> void:
+	checks += 1
+	if condition:
+		print("ok : " + label)
+	else:
+		fail(label)
+
+
+func check_log(fragment: String) -> void:
+	check(log_text().contains(fragment), "journal contient « %s »" % fragment)
+
+
+func fail(label: String) -> void:
+	failures.append(label)
+	print("ÉCHEC : " + label)
+
+
+# --- Raccourcis ----------------------------------------------------------------
+
+
+## Réglage d'un choix en combat : 0 Demander, 1 Toujours, 2 Jamais.
+func set_choice(key: String, value: int) -> void:
+	_choices[key] = value
+	var settings: Node = root.get_node("Settings")
+	if settings.is_node_ready():
+		settings.get("choices")[key] = value
+
+
+func enemies() -> Array[Combatant]:
+	var found: Array[Combatant] = []
+	for c in state().combatants:
+		if c.side == Combatant.Side.ENEMY:
+			found.append(c)
+	return found
+
+
+func party() -> Array[Combatant]:
+	return state().party()
+
+
+## Joue dans la scène des événements produits à la main (dégâts imposés…).
+func play(events: Array[CombatEvent]) -> void:
+	await scene.call("_play", events)
+	refresh()
+	await frames(4)
+
+
+## Répond à une question à choix (1, 2…) par sa touche.
+func choose(index: int) -> void:
+	if not decision_open():
+		fail("aucune question à choix ouverte")
+		return
+	await key([KEY_1, KEY_2, KEY_3, KEY_4][index])
+
+
+func lethal_box() -> CheckBox:
+	return (scene.get_node("%CharacterPanel") as CharacterPanel).lethal_check
