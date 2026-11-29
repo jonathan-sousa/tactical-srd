@@ -3,11 +3,14 @@
 [ext_resource type="Script" path="res://data/defs/enemy_placement.gd" id="1_ldii3"]
 [ext_resource type="Resource" path="res://data/characters/goblin_warrior.tres" id="2_islgy"]
 [ext_resource type="Script" path="res://data/defs/encounter_def.gd" id="3_371xr"]
+[ext_resource type="Resource" path="res://data/weapons/shortbow.tres" id="4_sbow"]
+[ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="5_wdef"]
 
 [sub_resource type="Resource" id="Resource_tun4d"]
 script = ExtResource("1_ldii3")
 character = ExtResource("2_islgy")
 cell = Vector2i(10, 4)
+held = Array[ExtResource("5_wdef")]([ExtResource("4_sbow")])
 
 [resource]
 script = ExtResource("3_371xr")

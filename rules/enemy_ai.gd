@@ -23,7 +23,10 @@
 ## 4. Il recule à l'abri d'un obstacle, puis s'y cache s'il le peut encore.
 ##
 ## Le Sbire lance ses dagues de loin, mais garde la dernière pour le
-## contact.
+## contact. Après son attaque, il ramasse une dague à portée de main.
+##
+## Les armes : celles qu'il peut avoir en main pour attaquer ce tour-ci,
+## gestes compris (sortir, ranger, ramasser : voir Hands).
 class_name EnemyAI
 extends RefCounted
 
@@ -67,6 +70,9 @@ static func next_action(state: CombatState, actor: Combatant) -> Action:
 	var off_hand := _off_hand_step(state, actor, target)
 	if off_hand != null:
 		return off_hand
+	var pick_up := _pick_up_step(state, actor)
+	if pick_up != null:
+		return pick_up
 	var bonus := _bonus_step(state, actor)
 	if bonus != null:
 		return bonus
@@ -116,7 +122,7 @@ static func decide(state: CombatState) -> Action:
 static func _attack_step(state: CombatState, actor: Combatant, target: Combatant) -> Action:
 	# Contre un combattant inconscient (ou sans arme à distance), on va au
 	# contact si on le peut ce tour-ci, plutôt que de tirer de loin.
-	var wants_melee := target.is_down() or _ranged_weapon(actor) == null
+	var wants_melee := target.is_down() or _ranged_weapon(state, actor) == null
 	if wants_melee and state.movement_left > 0 and GridPathfinder.chebyshev(actor.position, target.position) > 1:
 		var melee_cell := _best_attack_cell(state, actor, target, state.reachable_cells())
 		if melee_cell != NO_CELL and GridPathfinder.chebyshev(melee_cell, target.position) <= 1:
@@ -140,26 +146,45 @@ static func _attack_step(state: CombatState, actor: Combatant, target: Combatant
 static func _weapon_here(state: CombatState, actor: Combatant, target: Combatant) -> WeaponDef:
 	var candidates: Array[WeaponDef] = []
 	if GridPathfinder.chebyshev(actor.position, target.position) <= 1:
-		candidates = [actor.melee_weapon(), _ranged_weapon(actor)]
+		candidates = [_melee_weapon(state, actor), _ranged_weapon(state, actor)]
 	else:
-		candidates = [_ranged_weapon(actor), actor.melee_weapon()]
+		candidates = [_ranged_weapon(state, actor), _melee_weapon(state, actor)]
 	for weapon in candidates:
 		if weapon != null and AttackAction.new(actor, target, weapon).validate(state).is_empty():
 			return weapon
 	return null
 
 
-## Arme à distance utilisable (arc, javelots restants), ou `null`. On ne
-## lance pas le dernier exemplaire de son arme de corps à corps (la dernière
-## dague du Sbire) : sans elle, il n'aurait plus de quoi frapper.
-static func _ranged_weapon(actor: Combatant) -> WeaponDef:
+## Arme à distance utilisable ce tour-ci (arc et flèches, javelots), ou
+## `null`. On ne lance pas le dernier exemplaire de son arme de corps à
+## corps (la dernière dague du Sbire) : sans elle, il n'aurait plus de quoi
+## frapper.
+static func _ranged_weapon(state: CombatState, actor: Combatant) -> WeaponDef:
 	for weapon in actor.definition.weapons:
-		if not weapon.has_range() or actor.quantity(weapon) <= 0:
+		if not weapon.has_range():
 			continue
-		if weapon.has_property(WeaponDef.THROWN) and actor.quantity(weapon) == 1 and actor.melee_weapon() == weapon:
+		if weapon.has_property(WeaponDef.AMMUNITION) and actor.quantity(weapon) <= 0:
 			continue
-		return weapon
+		if weapon.has_property(WeaponDef.THROWN) and actor.carried(weapon) == 1 and _melee_weapon(state, actor) == weapon:
+			continue
+		if _can_wield(state, actor, weapon, CombatState.AttackKind.RANGED):
+			return weapon
 	return null
+
+
+## Première arme de corps à corps qu'il peut avoir en main pour attaquer ce
+## tour-ci, ou `null`.
+static func _melee_weapon(state: CombatState, actor: Combatant) -> WeaponDef:
+	for weapon in actor.definition.weapons:
+		if weapon.kind == WeaponDef.Kind.MELEE and _can_wield(state, actor, weapon, CombatState.AttackKind.MELEE):
+			return weapon
+	return null
+
+
+## Peut-il avoir `weapon` en main pour une attaque de l'action Attaque, avec
+## les gestes permis ce tour-ci ?
+static func _can_wield(state: CombatState, actor: Combatant, weapon: WeaponDef, kind: CombatState.AttackKind) -> bool:
+	return Hands.for_attack(state, actor, weapon, kind, true).is_possible()
 
 
 ## Meilleure case parmi `reachable` (case → coût) pour attaquer `target`,
@@ -173,8 +198,8 @@ static func _ranged_weapon(actor: Combatant) -> WeaponDef:
 ## 6. le chemin le plus court, puis la case la plus haute et la plus à gauche
 ##    (choix reproductible).
 static func _best_attack_cell(state: CombatState, actor: Combatant, target: Combatant, reachable: Dictionary[Vector2i, int]) -> Vector2i:
-	var melee := actor.melee_weapon()
-	var ranged := _ranged_weapon(actor)
+	var melee := _melee_weapon(state, actor)
+	var ranged := _ranged_weapon(state, actor)
 	var wants_melee := target.is_down() or ranged == null
 	var best := NO_CELL
 	var best_score: Array[int] = []
@@ -293,6 +318,21 @@ static func _off_hand_step(state: CombatState, actor: Combatant, target: Combata
 	return null
 
 
+## Après l'attaque, l'interaction gratuite : ramasser une arme à portée de
+## main dont il n'a plus aucun exemplaire, ou une arme qu'il lance dont il
+## n'a plus de réserve (les dagues du Sbire). `null` sinon.
+static func _pick_up_step(state: CombatState, actor: Combatant) -> Action:
+	if not state.action_used or state.object_interaction_used or actor.free_hands() <= 0:
+		return null
+	for item in state.items_in_reach(actor):
+		var own := actor.definition.weapon_by_id(item.weapon.id)
+		if actor.carried(own) == 0 or (actor.stacks(own) and actor.stowed(own) == 0):
+			var pick_up := InteractAction.pick_up(actor, own.id, item.cell)
+			if pick_up.validate(state).is_empty():
+				return pick_up
+	return null
+
+
 ## Action bonus après l'attaque : se cacher si on est hors de vue, sinon se
 ## désengager avant de reculer quand un ennemi peut frapper au passage.
 static func _bonus_step(state: CombatState, actor: Combatant) -> Action:
@@ -367,8 +407,8 @@ static func _choose_target(state: CombatState, actor: Combatant) -> Combatant:
 static func _can_attack_this_turn(state: CombatState, actor: Combatant, target: Combatant, reachable: Dictionary[Vector2i, int]) -> bool:
 	if _weapon_here(state, actor, target) != null:
 		return true
-	var melee := actor.melee_weapon()
-	var ranged := _ranged_weapon(actor)
+	var melee := _melee_weapon(state, actor)
+	var ranged := _ranged_weapon(state, actor)
 	for cell: Vector2i in reachable:
 		if melee != null and GridPathfinder.chebyshev(cell, target.position) <= 1:
 			return true
@@ -407,7 +447,7 @@ static func _has_conscious_enemy(state: CombatState, actor: Combatant) -> bool:
 ## Un ennemi peut-il faire une attaque d'opportunité si `actor` s'éloigne ?
 static func _threatened(state: CombatState, actor: Combatant) -> bool:
 	for enemy in state.living_enemies_of(actor):
-		var weapon := enemy.melee_weapon()
+		var weapon := state.opportunity_weapon(enemy)
 		if weapon != null and enemy.reaction_available and state.can_see(enemy, actor) \
 				and state.is_cell_within_reach(enemy, actor.position, weapon):
 			return true

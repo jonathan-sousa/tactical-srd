@@ -37,11 +37,12 @@ Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officie
 - **Tour de combat** : déplacement case par case, action, action bonus, réaction ; Foncer, Se désengager, Esquiver, Chercher, Se relever, Se cacher, Aider.
 - **Déplacement** : grille à 8 directions, une diagonale coûte une case, pas de coin coupé le long d'un arbre ou d'un muret ; terrain difficile (broussailles) à deux cases ; à terre, on rampe (deux cases, trois en terrain difficile) ou on se relève ; on traverse la case d'un allié, ou celle d'un ennemi neutralisé en terrain difficile, sans pouvoir s'y arrêter.
 - **Groupe** : chaque personnage joue à son tour d'initiative ; le combat continue tant qu'un personnage n'est ni mort ni stabilisé.
+- **Mains et objets** : chacun tient ses armes en main (deux mains ; il faut les deux pour attaquer avec une arme à Deux mains ou un arc). Changer d'arme se fait pendant l'attaque (une arme sortie ou rangée) et avec l'interaction gratuite du tour (bouton Interagir) ; une deuxième interaction prend l'action Utiliser. Une arme lancée reste au sol sur la case visée, et se ramasse dans sa case ou une case voisine. Un personnage inconscient lâche ce qu'il tient.
 - **Attaques** : au corps à corps, à distance et lancées, portées normale et longue, désavantage avec un ennemi au contact, ligne de vue (un obstacle est un abri total), abri partiel (+2 CA derrière un muret ou une autre créature), avantage et désavantage qui s'annulent, coups critiques, attaques d'opportunité (le joueur est consulté à chaque fois).
 - **Guerrier humain niveau 1, historique Soldat** : Great Weapon Fighting, Second Wind, Weapon Mastery (épée à deux mains : Graze, fléau : Sap, javelots : Slow), Savage Attacker, Inspiration héroïque.
 - **Roublard halfelin niveau 1, historique Criminel** : Attaque sournoise (1d6), Expertise (Discrétion, Perception), Weapon Mastery (épée courte et arc court : Vex), combat à deux armes, Chance et Discrétion naturelle du Halfelin, don Alert (échange d'initiative), flèches comptées (la moitié se récupère après le combat).
 - **Gobelin guerrier** : cimeterre et arc court, +1d4 dégâts avec l'avantage, Nimble Escape (se désengager ou se cacher par une action bonus).
-- **Sbire gobelin** : trois dagues, au corps à corps ou lancées, Nimble Escape.
+- **Sbire gobelin** : trois dagues, au corps à corps ou lancées (il ramasse celles qui sont à portée de main), Nimble Escape.
 - **Aider** : distraire un ennemi au contact (avantage à la prochaine attaque d'un allié), ou stabiliser un allié mourant (Sagesse (Médecine) DD 10).
 - **Repos court** entre les deux combats : chaque personnage blessé dépense son dé de vie s'il le veut (une question), et Second Wind récupère une utilisation.
 - **Choix du joueur** : Chance du Halfelin, Savage Attacker (le jet gardé), Inspiration héroïque sur n'importe quel d20 ou dé de dégâts, arme de l'attaque d'opportunité, ordre des personnages à égalité d'initiative. Le jeu pose la question ; chaque choix peut être réglé sur « toujours » ou « jamais » dans les Options.
@@ -74,6 +75,7 @@ Commandes du combat :
 - clic sur un ennemi caché (pion transparent), ou **Maj** + clic sur une case : attaque à l'aveugle ;
 - trois premières lettres de la rangée du haut (**A Z E** en AZERTY) : choisir une arme du personnage commandé ;
 - **1** à **8** : les actions de la barre, dans l'ordre affiché (Foncer, Se désengager, Esquiver, Chercher, Se cacher, Aider, puis Second souffle pour le Guerrier, puis Se relever) ;
+- **R** : Interagir (sortir ou ranger une arme, ramasser une arme à portée de main ; une question s'il y a plusieurs gestes possibles) ;
 - **O** / **N** : répondre à une question (attaque d'opportunité, relance, Chance, échange d'initiative d'Alert) ; **1**, **2**… quand il y a plusieurs réponses (arme de l'attaque d'opportunité, jet gardé de Savage Attacker, qui joue en premier) ;
 - **Espace** : finir le tour ;
 - clic droit sur un pion : sa fiche (Échap, clic ou clic droit la ferme) ;
@@ -82,7 +84,8 @@ Commandes du combat :
 
 Ce que montre l'interface :
 
-- **Bulle au survol** : sur un ennemi, son état, sa CA, ses effets, la distance, puis la prévision avec l'arme choisie (chances de toucher, dégâts, abri, avantage ou désavantage et leur raison, Attaque sournoise) ; sur un allié, ses PV et ses jets contre la mort ; sur un arbre, une palissade ou des broussailles, leur règle. Rien sur une case d'herbe libre.
+- **Bulle au survol** : sur un ennemi, son état, sa CA, ses effets, la distance, puis la prévision avec l'arme choisie (chances de toucher, dégâts, abri, avantage ou désavantage et leur raison, Attaque sournoise) ; sur un allié, ses PV et ses jets contre la mort ; sur un arbre, une palissade ou des broussailles, leur règle ; sur une case où une arme est tombée, laquelle. Rien sur une case d'herbe libre. Avant une attaque, la bulle dit aussi les gestes qu'elle demande (« sort arc court (pendant l'attaque), range épée courte (interaction gratuite) »).
+- **Armes au sol** : dessinées dans le coin de leur case. La fiche du personnage dit ce qu'il a en main, et la bulle d'une arme où elle se trouve (en main, rangée, au sol).
 - **PV des ennemis** : leur état seulement (Indemne, Blessé, En sang à la moitié de leurs PV ou moins, comme « Bloodied » dans le SRD), sauf si l'option « PV ennemis exacts » est cochée.
 - **Panneau d'actions** : budget du tour en pastilles (action, action bonus, réaction) et jauge de déplacement ; boutons rangés par coût, avec un liseré de couleur ; au survol d'un bouton, une bulle (coût, effet, raison d'un refus) et un aperçu sur le plateau (portée de Foncer, menaces que Se désengager évite, cases d'où se cacher, ennemis qui vous voient, cibles d'Aider).
 - **Curseur** : une main si le clic fait quelque chose, un sens interdit s'il serait refusé.

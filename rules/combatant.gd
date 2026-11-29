@@ -27,6 +27,12 @@ var hit_dice: int
 var heroic_inspiration: bool
 ## Exemplaires restants des armes qui s'épuisent (javelots), par id.
 var quantities: Dictionary[StringName, int] = {}
+## Armes en main (deux mains au plus), des armes de sa fiche. Deux dagues
+## tenues comptent deux fois.
+var held: Array[WeaponDef] = []
+## Armes de sa fiche (sauf celles qui se comptent, comme les dagues) qu'il
+## n'a plus : lâchées au sol.
+var lost: Array[StringName] = []
 ## Numéro du dernier tour où Savage Attacker a servi (une fois par tour).
 var savage_attacker_turn: int = -1
 ## Numéro du dernier tour où l'Attaque sournoise a servi (une fois par tour).
@@ -51,6 +57,7 @@ func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_position: Vecto
 	hit_dice = p_definition.level
 	heroic_inspiration = p_definition.heroic_inspiration
 	quantities.assign(p_definition.weapon_quantities)
+	held.assign(p_definition.starting_hands())
 
 
 ## Attaque létale (réglage du joueur, coché par défaut). Décochée, une
@@ -138,22 +145,60 @@ func quantity_of(id: StringName) -> int:
 	return quantities.get(id, 1)
 
 
-## Arme de corps à corps par défaut, pour attaquer comme pour les attaques
-## d'opportunité : la première arme de corps à corps de la fiche. `null`
-## sans arme de corps à corps.
-## Armes de corps à corps disponibles, dans l'ordre de la fiche (celles
-## qu'on peut lancer comptent, tant qu'il en reste).
+## Armes de corps à corps qu'il porte (en main ou rangées), dans l'ordre de
+## la fiche.
 func melee_weapons() -> Array[WeaponDef]:
 	var found: Array[WeaponDef] = []
 	for weapon in definition.weapons:
-		if weapon.kind == WeaponDef.Kind.MELEE and quantity(weapon) > 0:
+		if weapon.kind == WeaponDef.Kind.MELEE and carried(weapon) > 0:
 			found.append(weapon)
 	return found
 
 
+## Première arme de corps à corps qu'il porte, ou `null`.
 func melee_weapon() -> WeaponDef:
-	for weapon in definition.weapons:
-		if weapon.kind == WeaponDef.Kind.MELEE and quantity(weapon) > 0:
-			return weapon
-	return null
+	var found := melee_weapons()
+	return found[0] if not found.is_empty() else null
+
+
+# --- Mains et objets ---------------------------------------------------------
+
+
+## Arme qui se compte en exemplaires (javelots, dagues) ? Les munitions
+## d'un arc, elles, ne sont pas l'arc.
+func stacks(weapon: WeaponDef) -> bool:
+	return weapon.has_property(WeaponDef.THROWN) and quantities.has(weapon.id)
+
+
+## Exemplaires portés, en main ou rangés.
+func carried(weapon: WeaponDef) -> int:
+	if stacks(weapon):
+		return quantity(weapon)
+	return 0 if lost.has(weapon.id) else 1
+
+
+## Exemplaires rangés (portés, mais pas en main).
+func stowed(weapon: WeaponDef) -> int:
+	return carried(weapon) - held.count(weapon)
+
+
+func free_hands() -> int:
+	return Hands.COUNT - held.size()
+
+
+## Récupère une arme ramassée (de sa fiche).
+func receive(weapon: WeaponDef) -> void:
+	if stacks(weapon):
+		quantities[weapon.id] = quantity(weapon) + 1
+	else:
+		lost.erase(weapon.id)
+
+
+## Une arme tenue quitte ses mains et ce qu'il porte (lâchée au sol).
+func release(weapon: WeaponDef) -> void:
+	held.erase(weapon)
+	if stacks(weapon):
+		quantities[weapon.id] = quantity(weapon) - 1
+	elif not lost.has(weapon.id):
+		lost.append(weapon.id)
 

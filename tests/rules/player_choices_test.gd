@@ -82,7 +82,9 @@ func test_opportunity_attack_with_the_chosen_melee_weapon() -> void:
 	var state := _goblin_leaves_full_fighter()
 	var fighter := state.combatants[0]
 	var flail: WeaponDef = fighter.definition.weapons[1]
-	assert_array(fighter.melee_weapons()).contains([flail])
+	# Une réaction ne sort pas d'arme : le fléau doit être en main.
+	fighter.held.append(flail)
+	assert_array(state.opportunity_weapons(fighter)).contains([flail])
 	# 15 + 5 = 20 : touché, Fléau 1d8 + 3.
 	var events := OpportunityAttackAction.new(fighter, flail).execute(state, _dice([15, 4]))
 	var result := (_first(events, AttackRolledEvent) as AttackRolledEvent).result

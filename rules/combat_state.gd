@@ -45,6 +45,11 @@ var bonus_action_used: bool = false
 var light_attack_weapon: WeaponDef = null
 ## Cette arme Légère a-t-elle été lancée (elle a donc quitté la main) ?
 var light_attack_thrown: bool = false
+## Interaction gratuite avec un objet déjà faite ce tour-ci (SRD
+## « Interacting with Things »).
+var object_interaction_used: bool = false
+## Armes au sol : lancées, ou lâchées par un combattant inconscient.
+var ground: Array[GroundItem] = []
 
 ## Décision en attente (réaction, relance…), ou `null`. Tant qu'elle est
 ## ouverte, seule une réponse est possible (voir PendingDecision).
@@ -94,7 +99,14 @@ static func create_party(p_encounter: EncounterDef, party_defs: Array[CharacterD
 			members[i].apply_to(member)
 		state.combatants.append(member)
 	for placement in p_encounter.enemies:
-		state.combatants.append(Combatant.new(placement.character, Combatant.Side.ENEMY, placement.cell))
+		var enemy := Combatant.new(placement.character, Combatant.Side.ENEMY, placement.cell)
+		if not placement.held.is_empty():
+			enemy.held.clear()
+			for weapon in placement.held:
+				var own := placement.character.weapon_by_id(weapon.id)
+				if own != null:
+					enemy.held.append(own)
+		state.combatants.append(enemy)
 	state._number_namesakes()
 	return state
 
@@ -737,6 +749,76 @@ func _squeezed(combatant: Combatant) -> Array[CombatEvent]:
 	return []
 
 
+# --- Objets au sol -------------------------------------------------------------
+
+
+## Arme de cet identifiant posée sur `cell`, ou `null`.
+func item_at(cell: Vector2i, weapon_id: StringName) -> GroundItem:
+	for item in ground:
+		if item.cell == cell and item.weapon.id == weapon_id:
+			return item
+	return null
+
+
+## Armes posées sur `cell`.
+func items_at(cell: Vector2i) -> Array[GroundItem]:
+	var found: Array[GroundItem] = []
+	for item in ground:
+		if item.cell == cell:
+			found.append(item)
+	return found
+
+
+## Armes que `actor` peut ramasser : dans sa case ou une case voisine (décision
+## de MJ : à portée de main), et sur sa fiche. Sa propre case d'abord.
+func items_in_reach(actor: Combatant) -> Array[GroundItem]:
+	var found: Array[GroundItem] = []
+	for item in ground:
+		if item.cell == actor.position and actor.definition.weapon_by_id(item.weapon.id) != null:
+			found.append(item)
+	for item in ground:
+		if item.cell != actor.position and GridPathfinder.chebyshev(item.cell, actor.position) <= 1 				and actor.definition.weapon_by_id(item.weapon.id) != null:
+			found.append(item)
+	return found
+
+
+## Première arme de cet identifiant que `actor` peut ramasser, ou `null`.
+func item_in_reach(actor: Combatant, weapon_id: StringName) -> GroundItem:
+	for item in items_in_reach(actor):
+		if item.weapon.id == weapon_id:
+			return item
+	return null
+
+
+## Inconscient : il lâche ce qu'il tient, dans sa case (SRD « Unconscious » :
+## « you drop whatever you're holding »).
+func drop_held(combatant: Combatant) -> Array[CombatEvent]:
+	if combatant.held.is_empty():
+		return []
+	var dropped: Array[WeaponDef] = combatant.held.duplicate()
+	for weapon in dropped:
+		combatant.release(weapon)
+		ground.append(GroundItem.new(weapon, combatant.position))
+	return [WeaponsDroppedEvent.new(combatant, dropped, combatant.position)]
+
+
+## Arme de son attaque d'opportunité : la première arme de corps à corps en
+## main avec laquelle il peut frapper sans rien sortir (une réaction ne fait
+## pas partie de l'action Attaque). `null` s'il n'en a pas.
+func opportunity_weapon(combatant: Combatant) -> WeaponDef:
+	var found := opportunity_weapons(combatant)
+	return found[0] if not found.is_empty() else null
+
+
+## Armes de corps à corps en main utilisables pour une attaque d'opportunité.
+func opportunity_weapons(combatant: Combatant) -> Array[WeaponDef]:
+	var found: Array[WeaponDef] = []
+	for weapon in combatant.melee_weapons():
+		if combatant.held.has(weapon) and Hands.for_attack(self, combatant, weapon, AttackKind.MELEE, false).is_possible():
+			found.append(weapon)
+	return found
+
+
 ## Ennemis qui auraient droit à une attaque d'opportunité si `mover`
 ## suivait ce chemin, dans l'ordre où ils seraient sollicités. Sert aux
 ## prévisualisations et à l'IA : chacun peut encore décider de ne pas réagir.
@@ -760,14 +842,14 @@ func _opportunity_reactor(mover: Combatant, from: Vector2i, next: Vector2i, skip
 	for other in _opportunity_attackers_of(mover):
 		if skip.has(other):
 			continue
-		var weapon := other.melee_weapon()
+		var weapon := opportunity_weapon(other)
 		if _threatens(other, weapon, from) and not is_cell_within_reach(other, next, weapon):
 			return other
 	return null
 
 
 ## Ennemis qui pourraient faire une attaque d'opportunité contre `mover` :
-## conscients, réaction disponible, une arme de corps à corps, et `mover`
+## conscients, réaction disponible, une arme de corps à corps en main, et `mover`
 ## n'est ni caché d'eux ni désengagé.
 func _opportunity_attackers_of(mover: Combatant) -> Array[Combatant]:
 	var found: Array[Combatant] = []
@@ -776,7 +858,7 @@ func _opportunity_attackers_of(mover: Combatant) -> Array[Combatant]:
 	for other in combatants:
 		if other.side == mover.side or other.is_down() or not other.reaction_available:
 			continue
-		if other.melee_weapon() == null or is_hidden_from(mover, other):
+		if opportunity_weapon(other) == null or is_hidden_from(mover, other):
 			continue
 		found.append(other)
 	return found
@@ -793,7 +875,7 @@ func _threatens(other: Combatant, weapon: WeaponDef, cell: Vector2i) -> bool:
 func threat_cells(mover: Combatant) -> Dictionary[Vector2i, Array]:
 	var threats: Dictionary[Vector2i, Array] = {}
 	for other in _opportunity_attackers_of(mover):
-		var weapon := other.melee_weapon()
+		var weapon := opportunity_weapon(other)
 		@warning_ignore("integer_division")
 		var reach := maxi(weapon.reach_feet / FEET_PER_SQUARE, 1)
 		for dx in range(-reach, reach + 1):
@@ -957,3 +1039,4 @@ func _reset_turn_budget() -> void:
 	bonus_action_used = false
 	light_attack_weapon = null
 	light_attack_thrown = false
+	object_interaction_used = false

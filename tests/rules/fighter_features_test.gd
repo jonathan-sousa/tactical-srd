@@ -250,7 +250,8 @@ func test_no_javelin_left() -> void:
 	_start([Vector2i(5, 1)])
 	_fighter.quantities[&"javelin"] = 0
 	var attack := AttackAction.new(_fighter, _goblin, _weapon(&"javelin"))
-	assert_str(attack.validate(_state)).is_equal(Action.NO_AMMUNITION)
+	# Ni porté, ni au sol à portée de main.
+	assert_str(attack.validate(_state)).is_equal(Action.NO_WEAPON)
 
 
 func test_long_range_gives_disadvantage_and_beyond_is_out_of_range() -> void:

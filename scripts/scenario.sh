@@ -32,6 +32,9 @@ for scenario in "$@"; do
 	out="${SCENARIO_OUT:-$(dirname "$file")/out}/$name"
 	rm -rf "$out"
 	mkdir -p "$out"
+	# Godot n'importe pas un dossier qui contient un .gdignore : les captures
+	# ne deviennent pas des ressources du projet.
+	touch "$(dirname "$out")/.gdignore"
 	echo "### $name"
 	SCENARIO="$(native "$file")" OUT="$(native "$out")" \
 		"$GODOT_BIN" --path "$project" --resolution 1280x720 -s res://scripts/scenario_runner.gd > "$out/run.log" 2>&1

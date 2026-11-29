@@ -15,7 +15,10 @@ extends RefCounted
 ## v3 : les choix de la Chance du Halfelin, de Savage Attacker, de l'arme de
 ## l'attaque d'opportunité et de l'ordre d'initiative. Un enregistrement v2
 ## se lit, mais ces choix y étaient automatiques : son rejeu peut diverger.
-const VERSION := 3
+## v4 : les armes en main et au sol (sortir, ranger, ramasser). Un
+## enregistrement v3 se lit ; son rejeu peut diverger (changer d'arme y
+## était libre).
+const VERSION := 4
 
 # Types de choix enregistrés.
 const MOVE := "move"
@@ -38,6 +41,12 @@ const DECLINE_LUCK := "decline_luck"
 const KEEP_DAMAGE_ROLL := "keep_damage_roll"
 const ORDER_INITIATIVE := "order_initiative"
 const SET_LETHAL := "set_lethal"
+const INTERACT := "interact"
+const HAND_STEPS: Dictionary[String, HandStep.Kind] = {
+	"draw": HandStep.Kind.DRAW,
+	"stow": HandStep.Kind.STOW,
+	"pick_up": HandStep.Kind.PICK_UP,
+}
 
 var seed_value: int = 0
 var encounter_id: StringName
@@ -107,6 +116,9 @@ static func encode(action: Action) -> Dictionary:
 		return {"type": KEEP_DAMAGE_ROLL, "index": (action as KeepDamageRollAction).index}
 	if action is SetLethalAction:
 		return {"type": SET_LETHAL, "lethal": (action as SetLethalAction).lethal}
+	if action is InteractAction:
+		var step := (action as InteractAction).step
+		return {"type": INTERACT, "kind": HAND_STEPS.find_key(step.kind), "weapon": str(step.weapon.id), "cell": _cell_to_array(step.cell)}
 	if action is OrderInitiativeAction:
 		return {"type": ORDER_INITIATIVE, "first": _cell_to_array((action as OrderInitiativeAction).first.position)}
 	return {}
@@ -186,6 +198,13 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			return KeepDamageRollAction.new(actor, int(index))
 		SET_LETHAL:
 			return SetLethalAction.new(actor, entry["lethal"]) if typeof(entry.get("lethal")) == TYPE_BOOL else null
+		INTERACT:
+			var kind: Variant = entry.get("kind")
+			var hand_weapon := _weapon(actor, entry.get("weapon"))
+			var item_cell: Variant = _array_to_cell(entry.get("cell"))
+			if typeof(kind) != TYPE_STRING or not HAND_STEPS.has(kind) or hand_weapon == null or item_cell == null:
+				return null
+			return InteractAction.new(actor, HandStep.new(HAND_STEPS[kind], hand_weapon, item_cell))
 		ORDER_INITIATIVE:
 			var first_cell: Variant = _array_to_cell(entry.get("first"))
 			var first := state.combatant_at(first_cell) if first_cell != null else null
@@ -213,7 +232,7 @@ static func from_json(text: String) -> CombatRecord:
 	var data: Dictionary = raw
 	if data.get("version") == 1.0:
 		data = _upgrade_v1(data)
-	elif data.get("version") != 2.0 and data.get("version") != float(VERSION):
+	elif not [2.0, 3.0, float(VERSION)].has(data.get("version")):
 		return null
 	if not _is_whole_number(data.get("seed")) or typeof(data.get("encounter")) != TYPE_STRING \
 			or typeof(data.get("entries")) != TYPE_ARRAY or typeof(data.get("outcome")) != TYPE_DICTIONARY:

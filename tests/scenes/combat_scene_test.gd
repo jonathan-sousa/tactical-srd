@@ -109,6 +109,9 @@ func _put_goblin_next_to_fighter() -> void:
 	var cell := _fighter().position + Vector2i(1, 0)
 	assert_object(_state().combatant_at(cell)).is_null()
 	_place_goblin(cell)
+	# Embusqué, il tient son arc ; au contact, son cimeterre (sinon, pas
+	# d'attaque d'opportunité : une réaction ne sort pas d'arme).
+	_goblin().held.assign([_goblin().definition.weapon_by_id(&"scimitar")])
 
 
 ## Déplace le Gobelin dans le moteur et son pion avec lui : les clics visent
@@ -293,10 +296,10 @@ func test_player_is_asked_and_accepts_the_opportunity_attack() -> void:
 	await _goblin_walks_away_from_fighter([15, 1, 1, 1, 1])
 	assert_bool(_reaction_panel().visible).is_true()
 	var question: Label = _scene.get_node("%DecisionQuestionLabel")
-	# Trois armes de corps à corps (épée, fléau, javelot) : il choisit.
-	assert_str(question.text).is_equal(Texts.reaction_weapon_prompt(_goblin()))
+	# Une seule arme de corps à corps en main (l'épée) : oui ou non.
+	assert_str(question.text).contains(Texts.reaction_prompt(_goblin()))
 
-	_runner.simulate_key_pressed(KEY_1)
+	_runner.simulate_key_pressed(KEY_O)
 	await _runner.simulate_frames(40, 50)
 	assert_bool(_reaction_panel().visible).is_false()
 	assert_int(_goblin().hp).is_equal(1)

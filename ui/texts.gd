@@ -130,7 +130,7 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.TARGET_NOT_ENEMY: "Ce n'est pas un ennemi.",
 	Action.TARGET_DEAD: "La cible est morte.",
 	Action.TARGET_OUT_OF_REACH: "Hors de portée : placez-vous sur une case adjacente.",
-	Action.NO_WEAPON: "Aucune arme équipée.",
+	Action.NO_WEAPON: "Arme indisponible : ni portée, ni au sol à portée de main.",
 	Action.TARGET_OUT_OF_RANGE: "Hors de portée de l'arme.",
 	Action.TARGET_NOT_VISIBLE: "Cible hors de vue : un obstacle la protège entièrement.",
 	Action.NO_AMMUNITION: "Plus aucun exemplaire de cette arme.",
@@ -149,6 +149,12 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.NO_OFF_HAND_ATTACK: "Attaque de la main libre : attaquez d'abord avec une arme Légère (action Attaque).",
 	Action.OFF_HAND_WEAPON: "Main libre : il faut une autre arme Légère que celle qui a déjà frappé.",
 	Action.NOT_DYING: "Aider un allié : seulement s'il est mourant (à 0 PV, pas encore stabilisé).",
+	Action.NO_FREE_HAND: "Pas de main libre.",
+	Action.TOO_MANY_HAND_STEPS: "Trop de gestes pour ce tour : une arme sortie ou rangée pendant l'attaque, plus une interaction gratuite (Interagir).",
+	Action.NOT_HELD: "Cette arme n'est pas en main.",
+	Action.NOTHING_TO_PICK_UP: "Rien à ramasser ici.",
+	Action.ITEM_OUT_OF_REACH: "Trop loin : on ramasse dans sa case ou une case voisine.",
+	Action.NOTHING_TO_HANDLE: "Rien à sortir, ranger ni ramasser.",
 }
 
 ## Identifiant de Second Wind dans la barre d'actions.
@@ -164,6 +170,7 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	StandUpAction.ID: "Se relever",
 	HideAction.ID: "Se cacher",
 	HelpAction.ID: "Aider",
+	InteractAction.ID: "Interagir",
 }
 
 const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
@@ -175,7 +182,17 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	StandUpAction.ID: "À terre, se relever coûte la moitié de votre vitesse (3 cases).",
 	HideAction.ID: "Test de Dextérité (Discrétion) contre DD 15, hors de vue de tout ennemi.",
 	HelpAction.ID: "Au contact : distraire un ennemi (la prochaine attaque d'un allié contre lui a l'avantage), ou stabiliser un allié mourant (Sagesse (Médecine) DD 10).",
+	InteractAction.ID: "Sortir ou ranger une arme, ou ramasser une arme dans sa case ou une case voisine. Gratuit une fois par tour ; ensuite, l'action Utiliser.",
 }
+
+## Coût de l'interaction avec un objet : gratuite la première fois du tour,
+## l'action Utiliser ensuite.
+const COST_UTILIZE := "Action (Utiliser)"
+const HANDS_LABEL := "Mains"
+const HAND_FREE := "libre"
+const HANDS_FREE := "libres"
+const GROUND_LABEL := "Au sol"
+const INTERACT_PROMPT := "Interagir : que faire ?"
 
 ## Journal : « Guerrier fonce. »
 const ACTION_LOG: Dictionary[StringName, String] = {
@@ -406,6 +423,112 @@ static func resources_line(combatant: Combatant, sneak_attack_used: bool = false
 	return " · ".join(parts)
 
 
+## Ce qu'il tient : « Mains : Épée à deux mains · libre ».
+static func hands_line(combatant: Combatant) -> String:
+	var names: PackedStringArray = []
+	for weapon in combatant.held:
+		names.append(weapon.display_name)
+	if combatant.free_hands() == 1:
+		names.append(HAND_FREE)
+	elif combatant.free_hands() >= 2:
+		names.append(HANDS_FREE)
+	return "%s : %s" % [HANDS_LABEL, " · ".join(names)]
+
+
+## Où est cette arme : « En main. », « 7 rangés. », « Au sol, à portée de
+## main. »
+static func weapon_whereabouts(combatant: Combatant, weapon: WeaponDef, state: CombatState) -> String:
+	var parts: PackedStringArray = []
+	var held := combatant.held.count(weapon)
+	var stowed := combatant.stowed(weapon)
+	if held > 0:
+		parts.append("en main" if held == 1 else "%d en main" % held)
+	if stowed > 0:
+		if combatant.stacks(weapon):
+			parts.append("%d rangé%s" % [stowed, "s" if stowed > 1 else ""])
+		else:
+			parts.append("rangée")
+	if state.item_in_reach(combatant, weapon.id) != null:
+		parts.append("au sol à portée de main")
+	elif held == 0 and stowed == 0:
+		parts.append("au sol, hors de portée" if _lies_on_ground(state, weapon) else "plus aucune")
+	var text := ", ".join(parts)
+	return text.left(1).to_upper() + text.substr(1) + "."
+
+
+static func _lies_on_ground(state: CombatState, weapon: WeaponDef) -> bool:
+	for item in state.ground:
+		if item.weapon.id == weapon.id:
+			return true
+	return false
+
+
+## Armes posées sur une case : « Au sol : Javelot ×2, Dague ».
+static func ground_line(items: Array[GroundItem]) -> String:
+	var counts: Dictionary[String, int] = {}
+	for item in items:
+		counts[item.weapon.display_name] = counts.get(item.weapon.display_name, 0) + 1
+	var names: PackedStringArray = []
+	for name: String in counts:
+		names.append(name if counts[name] == 1 else "%s ×%d" % [name, counts[name]])
+	return "%s : %s" % [GROUND_LABEL, ", ".join(names)]
+
+
+## Un geste proposé par le bouton Interagir : « Ramasser : Javelot ».
+static func hand_step_option(step: HandStep) -> String:
+	match step.kind:
+		HandStep.Kind.DRAW:
+			return "Sortir : %s" % step.weapon.display_name
+		HandStep.Kind.STOW:
+			return "Ranger : %s" % step.weapon.display_name
+	return "Ramasser : %s" % step.weapon.display_name
+
+
+## Gestes faits avant une attaque, pour sa bulle : « Range le fléau
+## (pendant l'attaque) ».
+static func hands_plan_line(plan: HandsPlan) -> String:
+	var parts: PackedStringArray = []
+	for i in plan.steps.size():
+		var step := plan.steps[i]
+		var during := plan.during_attack and i == 0
+		parts.append("%s %s (%s)" % [_step_verb(step.kind), step.weapon.display_name.to_lower(), "pendant l'attaque" if during else "interaction gratuite"])
+	return "Avant de frapper : " + ", ".join(parts) + "."
+
+
+static func _step_verb(kind: HandStep.Kind) -> String:
+	match kind:
+		HandStep.Kind.DRAW:
+			return "sort"
+		HandStep.Kind.STOW:
+			return "range"
+	return "ramasse"
+
+
+## Journal : « Guerrier sort son fléau. », « Guerrier ramasse un javelot
+## (action Utiliser). »
+static func hands_changed_line(event: HandsChangedEvent) -> String:
+	var name := event.step.weapon.display_name.to_lower()
+	var line := ""
+	match event.step.kind:
+		HandStep.Kind.DRAW:
+			line = "%s sort : %s." % [event.combatant.display_name, name]
+		HandStep.Kind.STOW:
+			line = "%s range : %s." % [event.combatant.display_name, name]
+		HandStep.Kind.PICK_UP:
+			line = "%s ramasse : %s." % [event.combatant.display_name, name]
+	if event.utilize:
+		line = line.trim_suffix(".") + " (action Utiliser)."
+	return line
+
+
+## Journal : « Guerrier, inconscient, lâche : épée à deux mains. »
+static func weapons_dropped_line(event: WeaponsDroppedEvent) -> String:
+	var names: PackedStringArray = []
+	for weapon in event.weapons:
+		names.append(weapon.display_name.to_lower())
+	return "%s, inconscient, lâche ce qu'il tient : %s." % [event.combatant.display_name, ", ".join(names)]
+
+
 ## Texte d'un bouton d'arme : « Javelot ×8 ».
 static func weapon_button(combatant: Combatant, weapon: WeaponDef) -> String:
 	var name := weapon.short_name if not weapon.short_name.is_empty() else weapon.display_name
@@ -615,6 +738,7 @@ const SECTION_WEAPONS := "Arme (gratuit)"
 const SECTION_ACTIONS := "Action"
 const SECTION_BONUS := "Action bonus"
 const SECTION_MOVEMENT := "Déplacement"
+const SECTION_OBJECTS := "Objets"
 const COST_ACTION := "Action"
 const COST_BONUS := "Action bonus"
 const COST_MOVEMENT := "Déplacement"
@@ -637,6 +761,7 @@ const ACTION_COSTS: Dictionary[StringName, String] = {
 	StandUpAction.ID: COST_MOVEMENT,
 	HideAction.ID: COST_ACTION,
 	HelpAction.ID: COST_ACTION,
+	InteractAction.ID: COST_FREE,
 }
 
 

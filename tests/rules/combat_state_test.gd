@@ -182,7 +182,9 @@ func test_player_at_zero_hit_points_is_dying_and_the_fight_goes_on() -> void:
 	_run(EndTurnAction.new(_fighter))
 	_run(MoveAction.new(_goblin, Vector2i(1, 0)))
 	var events := _run(AttackAction.new(_goblin, _fighter), FixedDice.new([15, 3]))
-	assert_object(events.back()).is_instanceof(CombatantDownedEvent)
+	# Il tombe, puis lâche son arme (inconscient).
+	assert_object(events[events.size() - 2]).is_instanceof(CombatantDownedEvent)
+	assert_object(events.back()).is_instanceof(WeaponsDroppedEvent)
 	assert_bool(_fighter.is_dying()).is_true()
 	assert_bool(_state.is_over).is_false()
 

@@ -15,6 +15,9 @@ signal lethal_toggled(enabled: bool)
 var budget: TurnBudget
 ## Case « Attaque létale » du personnage commandé.
 var lethal_check: CheckBox
+## « Mains : … », et le bouton Interagir (ajouté par le contrôleur).
+var hands_row: HBoxContainer
+var hands_label: Label
 
 
 func _ready() -> void:
@@ -35,6 +38,21 @@ func _ready() -> void:
 	lethal_check.toggled.connect(func(enabled: bool) -> void: lethal_toggled.emit(enabled))
 	add_child(lethal_check)
 	move_child(lethal_check, budget.get_index() + 1)
+	hands_row = HBoxContainer.new()
+	hands_row.add_theme_constant_override(&"separation", 8)
+	hands_label = Label.new()
+	hands_label.add_theme_font_size_override(&"font_size", 14)
+	# Une ligne : à côté d'un bouton, un texte à retour automatique n'aurait
+	# pas de largeur et s'étirerait en hauteur. Trop long, il finit par « … »
+	# (le texte entier est dans l'infobulle).
+	hands_label.clip_text = true
+	hands_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	hands_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	hands_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hands_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hands_row.add_child(hands_label)
+	add_child(hands_row)
+	move_child(hands_row, lethal_check.get_index() + 1)
 
 
 func refresh(combatant: Combatant, state: CombatState) -> void:
@@ -48,6 +66,8 @@ func refresh(combatant: Combatant, state: CombatState) -> void:
 	# Note Godot : set_pressed_no_signal change l'état sans émettre `toggled`.
 	lethal_check.set_pressed_no_signal(combatant.lethal)
 	lethal_check.disabled = not is_turn
+	hands_label.text = Texts.hands_line(combatant)
+	hands_label.tooltip_text = hands_label.text
 	_resources_label.text = Texts.resources_line(combatant, combatant.sneak_attack_turn == state.turn_count)
 	if combatant.is_dying():
 		_resources_label.text = Texts.death_saves_line(combatant)

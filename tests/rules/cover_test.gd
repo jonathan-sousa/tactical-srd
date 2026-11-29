@@ -104,7 +104,7 @@ func test_cover_raises_the_armor_class_of_the_attack() -> void:
 	var bow := _goblin.definition.weapons[1]
 	# 13 + 4 = 17 : touche la CA 16 du Guerrier, pas 18 derrière le muret.
 	var events := AttackAction.new(_goblin, _fighter, bow).execute(_state, _dice([13]))
-	var result := (events[0] as AttackRolledEvent).result
+	var result := _attack_of(events)
 	assert_int(result.cover_bonus).is_equal(2)
 	assert_int(result.target_armor_class).is_equal(18)
 	assert_bool(result.is_hit).is_false()
@@ -139,3 +139,12 @@ func test_archer_prefers_a_firing_cell_behind_a_low_wall() -> void:
 		action = EnemyAI.next_action(_state, _goblin)
 	assert_object(action).is_instanceof(MoveAction)
 	assert_that((action as MoveAction).destination).is_equal(Vector2i(8, 5))
+
+
+## Le jet d'attaque parmi les événements (des gestes des mains peuvent le
+## précéder : ranger le cimeterre, sortir l'arc).
+static func _attack_of(events: Array[CombatEvent]) -> AttackResult:
+	for event in events:
+		if event is AttackRolledEvent:
+			return (event as AttackRolledEvent).result
+	return null

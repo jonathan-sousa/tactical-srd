@@ -37,6 +37,12 @@ const NOT_PRONE := &"not_prone"
 const NO_OFF_HAND_ATTACK := &"no_off_hand_attack"
 const OFF_HAND_WEAPON := &"off_hand_weapon"
 const NOT_DYING := &"not_dying"
+const NO_FREE_HAND := &"no_free_hand"
+const TOO_MANY_HAND_STEPS := &"too_many_hand_steps"
+const NOT_HELD := &"not_held"
+const NOTHING_TO_PICK_UP := &"nothing_to_pick_up"
+const ITEM_OUT_OF_REACH := &"item_out_of_reach"
+const NOTHING_TO_HANDLE := &"nothing_to_handle"
 
 var actor: Combatant
 

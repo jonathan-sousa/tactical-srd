@@ -4,6 +4,10 @@
 ## On vise une case. D'habitude, c'est celle d'un ennemi qu'on voit. Contre
 ## un ennemi caché, on vise à l'aveugle la case où on le croit (SRD « Unseen
 ## Attackers and Targets ») : désavantage s'il y est, échec s'il n'y est pas.
+##
+## L'arme doit être en main : les gestes nécessaires (sortir, ranger,
+## ramasser) se font avant l'attaque, voir Hands. Une arme lancée tombe sur
+## la case visée.
 class_name AttackAction
 extends Action
 
@@ -48,7 +52,7 @@ func _validate(state: CombatState) -> StringName:
 		return ACTION_ALREADY_USED
 	if weapon == null or not actor.definition.weapons.has(weapon):
 		return NO_WEAPON
-	if actor.quantity(weapon) <= 0:
+	if weapon.has_property(WeaponDef.AMMUNITION) and actor.quantity(weapon) <= 0:
 		return NO_AMMUNITION
 	if is_blind():
 		# Viser une case n'a de sens que si un ennemi se cache quelque part.
@@ -69,7 +73,22 @@ func _validate(state: CombatState) -> StringName:
 	# Un obstacle entre les deux est un abri total : on ne peut pas viser.
 	if not state.has_line_of_sight_to(actor, cell):
 		return TARGET_NOT_VISIBLE
-	return &""
+	var reason := hands_plan(state).reason
+	# Main libre : la même arme, sans autre exemplaire à portée de main.
+	if off_hand and reason == NO_WEAPON and weapon == state.light_attack_weapon:
+		return OFF_HAND_WEAPON
+	return reason
+
+
+## Gestes à faire pour avoir l'arme en main au moment de frapper. La main
+## libre n'est pas l'action Attaque ; l'arme qui a déjà frappé (sauf si elle
+## a été lancée) ne compte pas pour elle.
+func hands_plan(state: CombatState) -> HandsPlan:
+	var kind := state.attack_kind_at(actor, cell, weapon)
+	var busy: WeaponDef = null
+	if off_hand and not state.light_attack_thrown:
+		busy = state.light_attack_weapon
+	return Hands.for_attack(state, actor, weapon, kind, not off_hand, busy)
 
 
 ## Main libre : action bonus libre, après une attaque avec une arme Légère,
@@ -83,12 +102,20 @@ func _validate_off_hand(state: CombatState) -> StringName:
 		return BONUS_ACTION_ALREADY_USED
 	if weapon == null or not weapon.has_property(WeaponDef.LIGHT):
 		return OFF_HAND_WEAPON
-	if weapon == state.light_attack_weapon and actor.quantity(weapon) < (1 if state.light_attack_thrown else 2):
-		return OFF_HAND_WEAPON
 	return &""
 
 
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
+	var plan := hands_plan(state)
+	var kind := state.attack_kind_at(actor, cell, weapon)
+	var events := Hands.apply(state, actor, plan)
+	if kind == CombatState.AttackKind.RANGED:
+		if weapon.has_property(WeaponDef.THROWN):
+			Hands.throw(state, actor, weapon, cell, plan.throws_held)
+		elif weapon.has_property(WeaponDef.AMMUNITION) and actor.quantities.has(weapon.id):
+			# Les flèches du Gobelin ne sont pas comptées (pas de nombre dans son
+			# bloc de statistiques) : seules celles du Roublard s'épuisent.
+			actor.quantities[weapon.id] = actor.quantity(weapon) - 1
 	if off_hand:
 		state.bonus_action_used = true
 	else:
@@ -98,5 +125,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 			state.light_attack_thrown = state.attack_kind_at(actor, cell, weapon) == CombatState.AttackKind.RANGED
 	var victim := target if target != null else state.combatant_at(cell)
 	if victim == null:
-		return AttackSequence.strike_empty_cell(state, actor, cell, weapon)
-	return AttackSequence.begin(state, actor, victim, weapon, dice, false, null, off_hand)
+		events.append(AttackedEmptyCellEvent.new(actor, cell, weapon))
+		return events
+	events.append_array(AttackSequence.begin(state, actor, victim, weapon, dice, false, null, off_hand))
+	return events
