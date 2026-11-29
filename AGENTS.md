@@ -25,4 +25,5 @@ Le brief complet du projet est dans le document « Brief agent — Mini tactical
 
 ## Vérification
 
+- Fin de jalon : jouer soi-même les vérifications « à la main » avec des scénarios jetables (`GODOT_BIN=... scripts/scenario.sh mon_scenario.gd`, exemple dans `scripts/scenarios/`), puis en rapporter les résultats et les captures.
 - Avant de considérer une tâche terminée : `GODOT_BIN=/chemin/vers/godot scripts/test.sh` doit sortir avec le code 0, et `godot --headless --path . --quit-after 30` ne doit afficher ni erreur ni avertissement.

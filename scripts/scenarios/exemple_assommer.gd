@@ -1,0 +1,35 @@
+extends RefCounted
+# Z3, vérification 1 : décocher « Attaque létale » et frapper un gobelin
+# presque mort. Il est assommé, reste couché, sa bulle dit « assommé ».
+
+
+func configure(r: Variant) -> void:
+	var starts: Array[Vector2i] = [Vector2i(2, 2)]
+	r.make_encounter(Vector2i(10, 6), starts, [[&"goblin_warrior", Vector2i(3, 2)], [&"goblin_warrior", Vector2i(9, 5)]])
+	r.set_party([&"fighter_lvl1"])
+	r.set_choice("savage_attacker", 1)
+	# Initiative : Guerrier 20, gobelins 1 et 1. Attaque 15 ; dégâts 2d6
+	# deux fois (Savage Attacker) : 4 4 / 1 1.
+	r.dice([20, 1, 1, 15, 4, 4, 1, 1])
+
+
+func run(r: Variant) -> void:
+	await r.begin()
+	var goblin: Combatant = r.enemies()[0]
+	goblin.hp = 2
+	r.refresh()
+	r.check(r.lethal_box().button_pressed, "« Attaque létale » cochée par défaut")
+	await r.click_control(r.lethal_box())
+	r.check(not r.player().lethal, "case décochée : le Guerrier n'attaque plus pour tuer")
+	await r.shot("1_case_decochee")
+	await r.click(goblin.position)
+	r.check(not goblin.is_dead, "le gobelin n'est pas mort")
+	r.check(goblin.knocked_out and goblin.hp == 1, "le gobelin est assommé, à 1 PV")
+	r.check(r.state().has_effect(goblin, Effect.PRONE), "le gobelin est à terre")
+	r.check(not r.state().is_over, "le combat continue (un autre gobelin debout)")
+	r.check_log("est assommé")
+	await r.hover(goblin.position)
+	await r.shot("2_bulle_assomme")
+	r.check((r.scene.get("_tooltip") as Control).visible, "une bulle s'affiche au survol")
+	await r.right_click(goblin.position)
+	await r.shot("3_fiche_assomme")
