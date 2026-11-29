@@ -33,6 +33,8 @@ const ATTACKER_PRONE := &"attacker_prone"
 const TARGET_VEXED := &"target_vexed"
 ## Un allié de l'attaquant a distrait la cible (action Aider).
 const TARGET_DISTRACTED := &"target_distracted"
+## L'attaquant est agrippé et vise un autre que son agrippeur.
+const ATTACKER_GRAPPLED := &"attacker_grappled"
 
 
 static func for_attack(state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef) -> AdvantageResult:
@@ -51,14 +53,17 @@ static func for_attack(state: CombatState, attacker: Combatant, target: Combatan
 	if state.has_effect(attacker, Effect.PRONE):
 		result.disadvantages.append(ATTACKER_PRONE)
 	# Esquiver ne protège que si la cible voit l'attaquant, et pas si elle
-	# est neutralisée.
-	if state.has_effect(target, Effect.DODGING) and state.can_see(target, attacker):
+	# est neutralisée ou à vitesse 0 (agrippée).
+	if state.has_effect(target, Effect.DODGING) and state.can_see(target, attacker) and state.speed_in_squares(target) > 0:
 		result.disadvantages.append(TARGET_DODGING)
 	var helped := state.effect_on(target, Effect.HELPED)
 	if helped != null and helped.source != attacker and helped.source.side == attacker.side:
 		result.advantages.append(TARGET_DISTRACTED)
 	if state.has_effect_from(target, Effect.VEXED, attacker):
 		result.advantages.append(TARGET_VEXED)
+	var grapplers := state.grapplers_of(attacker)
+	if not grapplers.is_empty() and not grapplers.has(target):
+		result.disadvantages.append(ATTACKER_GRAPPLED)
 	if state.has_effect(attacker, Effect.SAPPED):
 		result.disadvantages.append(ATTACKER_SAPPED)
 	if state.attack_kind(attacker, target, weapon) == CombatState.AttackKind.RANGED:

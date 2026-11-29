@@ -41,14 +41,14 @@ static func of(state: CombatState, attacker: Combatant, target: Combatant, weapo
 
 	var is_ranged := state.attack_kind(attacker, target, weapon) == CombatState.AttackKind.RANGED
 	var gwf := AttackSequence.uses_great_weapon_fighting(attacker, weapon, is_ranged)
-	var dice := DiceExpression.parse(weapon.damage_dice)
+	var dice := weapon.base_damage()
 	var count := dice.count * (2 if always_critical else 1)
 	var lowest_die := mini(AttackResolver.GREAT_WEAPON_FIGHTING_MINIMUM, dice.sides) if gwf else 1
 	var modifier := attacker.damage_modifier(weapon)
 	if off_hand:
 		modifier = mini(modifier, 0)
-	estimate.damage_min = count * lowest_die + modifier
-	estimate.damage_max = count * dice.sides + modifier
+	estimate.damage_min = count * lowest_die + dice.modifier + modifier
+	estimate.damage_max = count * dice.sides + dice.modifier + modifier
 
 	var extra_text := attacker.definition.advantage_damage_dice
 	if mode == Dice.RollMode.ADVANTAGE and not extra_text.is_empty():

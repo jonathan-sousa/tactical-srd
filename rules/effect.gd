@@ -35,6 +35,10 @@ const VEXED := &"vexed"
 ## `source` contre ce combattant a l'avantage, jusqu'au début du prochain
 ## tour de `source`.
 const HELPED := &"helped"
+## Condition Agrippé (Grappled) : vitesse 0, désavantage aux attaques
+## contre un autre que `source`, son agrippeur, qui peut le traîner.
+## `value` garde le DD pour se libérer.
+const GRAPPLED := &"grappled"
 
 enum Expiry {
 	## Au début du prochain tour de `source`.
@@ -54,7 +58,7 @@ var target: Combatant
 ## Combattant dont le tour fixe la fin de l'effet.
 var source: Combatant
 var expiry: Expiry
-## Valeur propre à l'effet (DD d'une cachette), 0 sinon.
+## Valeur propre à l'effet (DD d'une cachette ou d'une prise), 0 sinon.
 var value: int
 
 

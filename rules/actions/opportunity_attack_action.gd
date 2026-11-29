@@ -5,13 +5,15 @@
 ## tient encore debout.
 ##
 ## Une réaction ne fait pas partie de l'action Attaque : l'arme doit déjà
-## être en main (voir CombatState.opportunity_weapons).
-##
-## Écart (docs/rules-deviations.md) : pas de frappe à mains nues.
+## être en main (voir CombatState.opportunity_weapons). La frappe à mains
+## nues, elle, est toujours possible ; Agripper et Pousser en attaque
+## d'opportunité : UnarmedStrikeAction.reaction.
 class_name OpportunityAttackAction
 extends Action
 
-## Arme de corps à corps choisie. Par défaut, la première de la fiche.
+## Arme de corps à corps choisie (ou la frappe à mains nues). Par défaut, la
+## première arme de corps à corps en main ; sans arme en main, la frappe à
+## mains nues, sauf pour un monstre (voir CombatState.opportunity_weapon).
 var weapon: WeaponDef
 
 
@@ -23,6 +25,8 @@ func _init(p_actor: Combatant, p_weapon: WeaponDef = null) -> void:
 			if p_actor.held.has(candidate):
 				weapon = candidate
 				break
+	if weapon == null and not p_actor.definition.is_monster:
+		weapon = WeaponDef.unarmed_strike()
 
 
 func answers() -> Script:

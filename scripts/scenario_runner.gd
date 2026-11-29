@@ -381,7 +381,7 @@ func choose(index: int) -> void:
 	if not decision_open():
 		fail("aucune question à choix ouverte")
 		return
-	await key([KEY_1, KEY_2, KEY_3, KEY_4][index])
+	await key([KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6][index])
 
 
 func lethal_box() -> CheckBox:
@@ -396,6 +396,27 @@ func weapon_button(weapon_id: StringName) -> Button:
 			return buttons[weapon]
 	fail("pas de bouton d'arme « %s »" % weapon_id)
 	return null
+
+
+## Bouton de la ligne « Mains nues » (mode : &"unarmed_strike", &"grapple",
+## &"shove").
+func unarmed_button(mode: StringName) -> Button:
+	var buttons: Dictionary = scene.get("_unarmed_buttons")
+	if not buttons.has(mode):
+		fail("pas de bouton « Mains nues » « %s »" % mode)
+	return buttons.get(mode)
+
+
+## Pendant le tour de l'ennemi actif, lui impose un déplacement (l'IA ne
+## choisirait pas forcément de partir), puis laisse le contrôleur poser la
+## question de réaction au joueur. L'IA doit attendre : mettre
+## `scene.enemy_action_delay` assez long avant son tour.
+func enemy_moves(cell: Vector2i) -> void:
+	var mover := state().active()
+	var events := MoveAction.new(mover, cell).execute(state(), scripted)
+	await scene.call("_play", events)
+	scene.call("_resolve_decisions")
+	await frames(10)
 
 
 ## Bouton d'action de la barre (id : &"dash", &"interact"…).

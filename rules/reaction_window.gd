@@ -15,6 +15,11 @@ var remaining_path: Array[Vector2i] = []
 ## Combattants déjà sollicités pour le pas en cours : ils ne le sont pas une
 ## seconde fois quand le déplacement reprend.
 var asked: Array[Combatant] = []
+## Case de `mover` quand la fenêtre s'est ouverte, et s'il rampait : une
+## réaction qui le repousse, le met à terre ou l'agrippe arrête le trajet
+## prévu (voir CombatState.resume_movement).
+var origin: Vector2i
+var crawling: bool = false
 
 
 func _init(p_reactor: Combatant, p_mover: Combatant, p_remaining_path: Array[Vector2i], p_asked: Array[Combatant]) -> void:
@@ -23,3 +28,4 @@ func _init(p_reactor: Combatant, p_mover: Combatant, p_remaining_path: Array[Vec
 	mover = p_mover
 	remaining_path = p_remaining_path
 	asked = p_asked
+	origin = p_mover.position

@@ -18,7 +18,10 @@ extends RefCounted
 ## v4 : les armes en main et au sol (sortir, ranger, ramasser). Un
 ## enregistrement v3 se lit ; son rejeu peut diverger (changer d'arme y
 ## était libre).
-const VERSION := 4
+## v5 : la frappe à mains nues (arme « unarmed_strike »), Agripper, Pousser,
+## se libérer et lâcher prise. Un enregistrement v4 se lit ; son rejeu peut
+## diverger (une réaction y était impossible sans arme en main).
+const VERSION := 5
 
 # Types de choix enregistrés.
 const MOVE := "move"
@@ -42,6 +45,14 @@ const KEEP_DAMAGE_ROLL := "keep_damage_roll"
 const ORDER_INITIATIVE := "order_initiative"
 const SET_LETHAL := "set_lethal"
 const INTERACT := "interact"
+const UNARMED := "unarmed"
+const SHOVE_CHOICE := "shove_choice"
+const ESCAPE := "escape"
+const RELEASE := "release"
+const UNARMED_MODES: Dictionary[String, UnarmedStrikeAction.Mode] = {
+	"grapple": UnarmedStrikeAction.Mode.GRAPPLE,
+	"shove": UnarmedStrikeAction.Mode.SHOVE,
+}
 const HAND_STEPS: Dictionary[String, HandStep.Kind] = {
 	"draw": HandStep.Kind.DRAW,
 	"stow": HandStep.Kind.STOW,
@@ -121,6 +132,18 @@ static func encode(action: Action) -> Dictionary:
 		return {"type": INTERACT, "kind": HAND_STEPS.find_key(step.kind), "weapon": str(step.weapon.id), "cell": _cell_to_array(step.cell)}
 	if action is OrderInitiativeAction:
 		return {"type": ORDER_INITIATIVE, "first": _cell_to_array((action as OrderInitiativeAction).first.position)}
+	if action is UnarmedStrikeAction:
+		var unarmed := action as UnarmedStrikeAction
+		var entry := {"type": UNARMED, "mode": UNARMED_MODES.find_key(unarmed.mode), "reaction": unarmed.is_reaction}
+		if not unarmed.is_reaction:
+			entry["cell"] = _cell_to_array(unarmed.target.position)
+		return entry
+	if action is ChooseShoveAction:
+		return {"type": SHOVE_CHOICE, "push": (action as ChooseShoveAction).push}
+	if action is EscapeGrappleAction:
+		return {"type": ESCAPE}
+	if action is ReleaseGrappleAction:
+		return {"type": RELEASE, "cell": _cell_to_array((action as ReleaseGrappleAction).target.position)}
 	return {}
 
 
@@ -209,6 +232,23 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			var first_cell: Variant = _array_to_cell(entry.get("first"))
 			var first := state.combatant_at(first_cell) if first_cell != null else null
 			return OrderInitiativeAction.new(actor, first) if first != null else null
+		UNARMED:
+			var mode: Variant = entry.get("mode")
+			if typeof(mode) != TYPE_STRING or not UNARMED_MODES.has(mode) or typeof(entry.get("reaction")) != TYPE_BOOL:
+				return null
+			if entry["reaction"]:
+				return UnarmedStrikeAction.reaction(actor, UNARMED_MODES[mode])
+			var target_cell: Variant = _array_to_cell(entry.get("cell"))
+			var victim := state.combatant_at(target_cell) if target_cell != null else null
+			return UnarmedStrikeAction.new(actor, victim, UNARMED_MODES[mode]) if victim != null else null
+		SHOVE_CHOICE:
+			return ChooseShoveAction.new(actor, entry["push"]) if typeof(entry.get("push")) == TYPE_BOOL else null
+		ESCAPE:
+			return EscapeGrappleAction.new(actor)
+		RELEASE:
+			var held_cell: Variant = _array_to_cell(entry.get("cell"))
+			var held := state.combatant_at(held_cell) if held_cell != null else null
+			return ReleaseGrappleAction.new(actor, held) if held != null else null
 	return null
 
 
@@ -232,7 +272,7 @@ static func from_json(text: String) -> CombatRecord:
 	var data: Dictionary = raw
 	if data.get("version") == 1.0:
 		data = _upgrade_v1(data)
-	elif not [2.0, 3.0, float(VERSION)].has(data.get("version")):
+	elif not [2.0, 3.0, 4.0, float(VERSION)].has(data.get("version")):
 		return null
 	if not _is_whole_number(data.get("seed")) or typeof(data.get("encounter")) != TYPE_STRING \
 			or typeof(data.get("entries")) != TYPE_ARRAY or typeof(data.get("outcome")) != TYPE_DICTIONARY:
@@ -301,6 +341,8 @@ static func _array_to_cell(raw: Variant) -> Variant:
 static func _weapon(actor: Combatant, raw: Variant) -> WeaponDef:
 	if typeof(raw) != TYPE_STRING:
 		return null
+	if raw == str(WeaponDef.UNARMED_STRIKE):
+		return WeaponDef.unarmed_strike()
 	for weapon in actor.definition.weapons:
 		if str(weapon.id) == raw:
 			return weapon

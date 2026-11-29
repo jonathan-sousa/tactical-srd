@@ -43,6 +43,11 @@ const NOT_HELD := &"not_held"
 const NOTHING_TO_PICK_UP := &"nothing_to_pick_up"
 const ITEM_OUT_OF_REACH := &"item_out_of_reach"
 const NOTHING_TO_HANDLE := &"nothing_to_handle"
+const TARGET_TOO_LARGE := &"target_too_large"
+const ALREADY_GRAPPLING := &"already_grappling"
+const NOT_GRAPPLED := &"not_grappled"
+const NOT_GRAPPLING := &"not_grappling"
+const GRAPPLING_HAND := &"grappling_hand"
 
 var actor: Combatant
 

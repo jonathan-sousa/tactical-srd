@@ -27,6 +27,12 @@
 ##
 ## Les armes : celles qu'il peut avoir en main pour attaquer ce tour-ci,
 ## gestes compris (sortir, ranger, ramasser : voir Hands).
+##
+## Mains nues : toute créature peut frapper, agripper ou pousser, mais l'IA
+## ne le fait jamais (décision du commanditaire : un gobelin cherche à tuer
+## son adversaire), ni en attaque d'opportunité. Agrippé, un gobelin frappe
+## celui qui l'agrippe (sans désavantage) ; s'il ne le peut pas, il se
+## libère.
 class_name EnemyAI
 extends RefCounted
 
@@ -52,6 +58,10 @@ static func next_action(state: CombatState, actor: Combatant) -> Action:
 	var first_aid := _first_aid_step(state, actor)
 	if first_aid != null:
 		return first_aid
+
+	var grappled := _grappled_step(state, actor)
+	if grappled != null:
+		return grappled
 
 	var target := _choose_target(state, actor)
 	if target == null:
@@ -83,8 +93,9 @@ static func next_action(state: CombatState, actor: Combatant) -> Action:
 
 
 ## Réponse de l'IA à une décision en attente : elle saisit toujours
-## l'occasion d'une attaque d'opportunité (avec sa première arme de corps à
-## corps), relance toujours un 1 (Chance du Halfelin) et un d20 raté
+## l'occasion d'une attaque d'opportunité avec sa première arme de corps à
+## corps en main (jamais à mains nues), met à terre plutôt que repousser
+## (Pousser), relance toujours un 1 (Chance du Halfelin) et un d20 raté
 ## (Inspiration héroïque, jamais une réussite ni des dégâts), garde le
 ## meilleur jet de Savage Attacker et laisse l'ordre d'initiative tel quel.
 ## Avec Alert, elle laisse passer devant elle le premier allié qui jouait
@@ -92,7 +103,12 @@ static func next_action(state: CombatState, actor: Combatant) -> Action:
 static func decide(state: CombatState) -> Action:
 	var decision := state.pending
 	if decision is ReactionWindow:
-		return OpportunityAttackAction.new(decision.decider)
+		var reaction := OpportunityAttackAction.new(decision.decider)
+		if reaction.weapon == null or reaction.weapon.is_unarmed():
+			return DeclineReactionAction.new(decision.decider)
+		return reaction
+	if decision is ShoveWindow:
+		return ChooseShoveAction.new(decision.decider, false)
 	if decision is LuckWindow:
 		return UseLuckAction.new(decision.decider)
 	if decision is InspirationWindow:
@@ -112,6 +128,22 @@ static func decide(state: CombatState) -> Action:
 		return DeclineSwapAction.new(decision.decider)
 	push_error("IA : décision inconnue.")
 	return null
+
+
+# --- Agrippé -------------------------------------------------------------------
+
+
+## Agrippé : il frappe celui qui l'agrippe s'il le peut d'ici, sinon il se
+## libère. `null` s'il n'est pas agrippé ou a déjà pris son action.
+static func _grappled_step(state: CombatState, actor: Combatant) -> Action:
+	if state.action_used or not state.is_grappled(actor):
+		return null
+	for grappler in state.grapplers_of(actor):
+		var weapon := _weapon_here(state, actor, grappler)
+		if weapon != null:
+			return AttackAction.new(actor, grappler, weapon)
+	var escape := EscapeGrappleAction.new(actor)
+	return escape if escape.validate(state).is_empty() else null
 
 
 # --- Attaquer ------------------------------------------------------------------
@@ -259,7 +291,7 @@ static func _approach_cell(state: CombatState, actor: Combatant, target: Combata
 	var spent := 0
 	var difficult := state.creature_difficult_cells(actor)
 	for i in path.size():
-		spent += state.pathfinder.step_cost(path[i], difficult, state.is_crawling(actor))
+		spent += state.pathfinder.step_cost(path[i], difficult, state.step_surcharge(actor))
 		if spent > state.movement_left:
 			break
 		stop = i
@@ -322,7 +354,7 @@ static func _off_hand_step(state: CombatState, actor: Combatant, target: Combata
 ## main dont il n'a plus aucun exemplaire, ou une arme qu'il lance dont il
 ## n'a plus de réserve (les dagues du Sbire). `null` sinon.
 static func _pick_up_step(state: CombatState, actor: Combatant) -> Action:
-	if not state.action_used or state.object_interaction_used or actor.free_hands() <= 0:
+	if not state.action_used or state.object_interaction_used or state.free_hands(actor) <= 0:
 		return null
 	for item in state.items_in_reach(actor):
 		var own := actor.definition.weapon_by_id(item.weapon.id)
