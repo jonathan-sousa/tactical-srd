@@ -21,6 +21,8 @@ const ACTION_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7
 ## Touches des armes, par position physique (les trois premières lettres de
 ## la rangée du haut : A Z E en AZERTY, Q W E en QWERTY).
 const WEAPON_KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E]
+## Touche du bouton Interagir (position physique : R en QWERTY comme en AZERTY).
+const INTERACT_KEY := KEY_R
 
 const LOG_TURN_COLOR := Palette.GOLD
 const LOG_MUTED_COLOR := Palette.MUTED
@@ -495,7 +497,7 @@ func _ask_player(decision: PendingDecision) -> Action:
 		var kept := await _ask_choice(prefix + Texts.savage_attacker_prompt(savage), rolls)
 		return KeepDamageRollAction.new(decider, maxi(kept, 0))
 	var mover := (decision as ReactionWindow).mover
-	var weapons := decider.melee_weapons()
+	var weapons := state.opportunity_weapons(decider)
 	if weapons.size() > 1:
 		# Plusieurs armes : le joueur choisit laquelle, ou de ne pas réagir.
 		var options: PackedStringArray = []
@@ -620,7 +622,17 @@ func _register_event_handlers() -> void:
 		CombatantDiedEvent: _on_combatant_died,
 		StabilizeAttemptedEvent: _on_stabilize_attempted,
 		InitiativeSwappedEvent: _on_initiative_swapped,
+		HandsChangedEvent: _on_hands_changed,
+		WeaponsDroppedEvent: _on_weapons_dropped,
 	}
+
+
+func _on_hands_changed(event: HandsChangedEvent) -> void:
+	_log.add_line(Texts.hands_changed_line(event), LOG_MUTED_COLOR)
+
+
+func _on_weapons_dropped(event: WeaponsDroppedEvent) -> void:
+	_log.add_line(Texts.weapons_dropped_line(event), LOG_MUTED_COLOR)
 
 
 func _on_initiative_rolled(event: InitiativeRolledEvent) -> void:
@@ -1013,6 +1025,9 @@ func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 	else:
 		var estimate := AttackEstimate.of(state, _player, attack.target, attack.weapon, attack.off_hand)
 		body += "\n" + Texts.attack_tooltip(attack.weapon, estimate, attack.off_hand)
+		var plan := attack.hands_plan(state)
+		if not plan.steps.is_empty():
+			body += "\n" + Texts.colored(Texts.hands_plan_line(plan), Palette.MUTED)
 		if GridPathfinder.chebyshev(_player.position, enemy.position) > 1:
 			_board.aim = [_player.position, enemy.position]
 		_board.cover_marks = estimate.cover_cells
@@ -1037,6 +1052,9 @@ func _hover_ally(ally: Combatant) -> void:
 
 
 func _show_unit_tooltip(combatant: Combatant, body: String) -> void:
+	var items := state.items_at(combatant.position)
+	if not items.is_empty() and not state.is_hidden_from(combatant, _player):
+		body += "\n" + Texts.colored(Texts.ground_line(items), Palette.MUTED)
 	var fraction := _hp_fraction(combatant)
 	_tooltip.show_content(Texts.unit_title(combatant, combatant.side != _player.side), body, fraction, TokenView.hp_color(fraction))
 
@@ -1049,6 +1067,9 @@ func _hover_ground(cell: Vector2i) -> void:
 	var lines: PackedStringArray = []
 	if info.has_rule():
 		lines.append(Texts.terrain_rule(info.terrain))
+	var items := state.items_at(cell)
+	if not items.is_empty():
+		lines.append(Texts.ground_line(items))
 	var move := _action_for_cell(cell)
 	var reason := move.validate(state)
 	_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
@@ -1073,7 +1094,8 @@ func _hover_ground(cell: Vector2i) -> void:
 		hints.append(Texts.BLIND_ATTACK_SHIFT_HINT)
 		_hint_label.text = "\n".join(hints)
 	if not lines.is_empty():
-		_tooltip.show_content(Texts.terrain_title(info.terrain) if info.has_rule() else "", "\n".join(lines))
+		var title := Texts.terrain_title(info.terrain) if info.has_rule() else (Texts.GROUND_LABEL if not items.is_empty() else "")
+		_tooltip.show_content(title, "\n".join(lines))
 
 
 ## Rectangle global qui englobe ces cases du plateau : ce que la bulle doit
@@ -1170,6 +1192,7 @@ func _build_action_bar() -> void:
 		bonus.append(Texts.SECOND_WIND_ID)
 	_action_factories[StandUpAction.ID] = func() -> Action: return StandUpAction.new(_player)
 	var movement: Array[StringName] = [StandUpAction.ID]
+	_action_factories[InteractAction.ID] = _interaction_for_button
 
 	_action_bar.add_child(_section_header(Texts.SECTION_ACTIONS, Palette.ACTION))
 	var grid := GridContainer.new()
@@ -1205,6 +1228,51 @@ func _build_action_bar() -> void:
 	row.add_child(movement_box)
 	for id in movement:
 		movement_box.add_child(_make_action_button(id, Palette.MOVEMENT))
+	# Objets : le bouton Interagir, sur la ligne « En main » de la fiche.
+	for old in _panel.hands_row.get_children():
+		if old is Button:
+			old.queue_free()
+	var interact := _make_action_button(InteractAction.ID, Palette.FREE)
+	interact.text = "%s (%s)" % [Texts.action_name(InteractAction.ID), _physical_key_label(INTERACT_KEY)]
+	interact.shortcut = _key_shortcut(INTERACT_KEY, true)
+	interact.size_flags_horizontal = Control.SIZE_SHRINK_END
+	interact.custom_minimum_size = Vector2(0, 30)
+	interact.clip_text = false
+	interact.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	_panel.hands_row.add_child(interact)
+
+
+## Gestes possibles avec le bouton Interagir : sortir une arme rangée,
+## ranger une arme tenue, ramasser une arme à portée de main.
+func _interactions() -> Array[InteractAction]:
+	var found: Array[InteractAction] = []
+	var candidates: Array[InteractAction] = []
+	for weapon in _player.definition.weapons:
+		candidates.append(InteractAction.draw(_player, weapon))
+	var stowable: Array[WeaponDef] = []
+	for weapon in _player.held:
+		if not stowable.has(weapon):
+			stowable.append(weapon)
+			candidates.append(InteractAction.stow(_player, weapon))
+	var offered: Dictionary[String, bool] = {}
+	for item in state.items_in_reach(_player):
+		var key := "%s %s" % [item.weapon.id, item.cell]
+		if not offered.has(key):
+			offered[key] = true
+			candidates.append(InteractAction.pick_up(_player, item.weapon.id, item.cell))
+	for action in candidates:
+		if action.validate(state).is_empty():
+			found.append(action)
+	return found
+
+
+## Pour le bouton Interagir : un geste possible s'il y en a, sinon un
+## ramassage sans objet, refusé avec sa raison.
+func _interaction_for_button() -> Action:
+	var possible := _interactions()
+	if not possible.is_empty():
+		return possible[0]
+	return InteractAction.new(_player, HandStep.new(HandStep.Kind.PICK_UP, null, _player.position))
 
 
 ## Deux armes légères : l'attaque de la main libre est possible.
@@ -1309,6 +1377,10 @@ func _show_action_preview() -> void:
 		lines.append(Texts.refusal(reason))
 	var cost: String = Texts.ACTION_COSTS[id]
 	var color := Palette.ACTION if cost == Texts.COST_ACTION else (Palette.BONUS_ACTION if cost == Texts.COST_BONUS else Palette.MOVEMENT)
+	if id == InteractAction.ID:
+		var utilize := InteractAction.needs_utilize(state)
+		cost = Texts.COST_UTILIZE if utilize else Texts.COST_FREE
+		color = Palette.ACTION if utilize else Palette.FREE
 	_action_tip.show_anchored(Texts.action_tip_title(Texts.action_name(id), cost, color), "\n".join(lines), Vector2(_side_panel_left(), _hovered_action_button.global_position.y))
 
 
@@ -1360,6 +1432,15 @@ func _action_preview_text(id: StringName) -> String:
 			return Texts.preview_search(hidden.size())
 		StandUpAction.ID:
 			return Texts.preview_stand_up(StandUpAction.cost(state, _player))
+		InteractAction.ID:
+			var options: PackedStringArray = []
+			var cells: Array[Vector2i] = []
+			for action in _interactions():
+				options.append(Texts.hand_step_option(action.step))
+				if action.step.kind == HandStep.Kind.PICK_UP:
+					cells.append(action.step.cell)
+			_board.reach_preview = cells
+			return "\n".join(options)
 	return ""
 
 
@@ -1421,6 +1502,20 @@ static func _physical_key_label(key: Key) -> String:
 func _on_action_pressed(id: StringName) -> void:
 	if not _is_player_turn():
 		return
+	if id == InteractAction.ID:
+		var possible := _interactions()
+		if possible.size() == 1:
+			_perform(possible[0])
+		elif possible.size() > 1:
+			var options: PackedStringArray = []
+			for action in possible:
+				options.append(Texts.hand_step_option(action.step))
+			var picked := await _ask_choice(Texts.INTERACT_PROMPT, options, true)
+			if picked >= 0:
+				_perform(possible[picked])
+		else:
+			_hint_label.text = Texts.reason(_interaction_for_button().validate(state))
+		return
 	if id == HelpAction.ID:
 		# Une seule créature à aider : on l'aide. Sinon, on la désigne.
 		var targets := _help_targets()
@@ -1453,7 +1548,15 @@ func _help_for_button() -> Action:
 func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:
 	_clear_action_preview()
 	var title := Texts.action_tip_title(weapon.display_name, Texts.COST_FREE, Palette.FREE)
-	_action_tip.show_anchored(title, Texts.weapon_tooltip(_player, weapon), Vector2(_side_panel_left(), button.global_position.y))
+	var body := Texts.weapon_tooltip(_player, weapon) + "\n" + Texts.colored(Texts.weapon_whereabouts(_player, weapon, state), Palette.ALLY)
+	_action_tip.show_anchored(title, body, Vector2(_side_panel_left(), button.global_position.y))
+
+
+## L'arme est-elle sous la main : portée, ou au sol à portée de main ?
+func _can_take(weapon: WeaponDef) -> bool:
+	if weapon.has_property(WeaponDef.AMMUNITION) and _player.quantity(weapon) <= 0:
+		return false
+	return _player.carried(weapon) > 0 or state.item_in_reach(_player, weapon.id) != null
 
 
 ## Bord gauche du panneau de droite, moins une marge : la bulle d'un bouton
@@ -1506,9 +1609,22 @@ func _refresh() -> void:
 		var reason := action.validate(state)
 		button.disabled = not player_turn or not reason.is_empty()
 
+	# Armes au sol, sur le plateau.
+	var ground_map: Dictionary[Vector2i, Array] = {}
+	for item in state.ground:
+		if not ground_map.has(item.cell):
+			ground_map[item.cell] = []
+		ground_map[item.cell].append(item.weapon.id)
+	_board.ground_items = ground_map
+
 	# Armes : plus de javelots, on revient à l'arme de corps à corps.
-	if _weapon == null or _player.quantity(_weapon) <= 0:
+	if _weapon == null or not _can_take(_weapon):
 		_weapon = _player.melee_weapon()
+		if _weapon == null:
+			for weapon in _player.definition.weapons:
+				if _can_take(weapon):
+					_weapon = weapon
+					break
 	var weapons := _player.definition.weapons
 	for i in weapons.size():
 		var weapon := weapons[i]
@@ -1517,7 +1633,7 @@ func _refresh() -> void:
 		if i < _weapon_key_labels.size():
 			button.text += " (%s)" % _weapon_key_labels[i]
 		button.set_pressed_no_signal(weapon == _weapon)
-		button.disabled = _player.quantity(weapon) <= 0
+		button.disabled = not _can_take(weapon)
 
 	# Bouton « Fin de tour » grisé hors du tour du joueur, avec la raison.
 	var end_turn_reason := EndTurnAction.new(_player).validate(state)

@@ -263,7 +263,7 @@ func test_ranged_attack_on_unconscious_target_from_afar_is_plain() -> void:
 	# Inconscient (avantage) mais à terre et de loin (désavantage) : ils
 	# s'annulent. 16 + 4 = 20, touché sans critique : 1d6 + 2.
 	var events := AttackAction.new(_goblin, _fighter, bow).execute(_state, _dice([16, 3]))
-	var result := (events[0] as AttackRolledEvent).result
+	var result := _attack_of(events)
 	assert_int(result.d20.mode).is_equal(Dice.RollMode.NORMAL)
 	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.TARGET_PRONE_FAR])
 	assert_bool(result.is_critical).is_false()
@@ -305,3 +305,12 @@ func test_prone_attacker_has_disadvantage() -> void:
 	var advantage := AdvantageResolver.for_attack(_state, _fighter, _goblin, _fighter.melee_weapon())
 	assert_array(advantage.disadvantages).contains([AdvantageResolver.ATTACKER_PRONE])
 	assert_int(advantage.mode).is_equal(Dice.RollMode.DISADVANTAGE)
+
+
+## Le jet d'attaque parmi les événements (des gestes des mains peuvent le
+## précéder : ranger le cimeterre, sortir l'arc).
+static func _attack_of(events: Array[CombatEvent]) -> AttackResult:
+	for event in events:
+		if event is AttackRolledEvent:
+			return (event as AttackRolledEvent).result
+	return null

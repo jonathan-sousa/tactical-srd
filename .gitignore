@@ -5,6 +5,9 @@
 # Rapports générés par gdUnit4
 reports/
 
+# Captures et journaux des scénarios de vérification (scripts/scenario.sh)
+scripts/scenarios/out/
+
 # Exécutables exportés
 build/
 

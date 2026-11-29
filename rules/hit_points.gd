@@ -52,6 +52,7 @@ static func apply_damage(
 		state.add_effect(Effect.new(Effect.PRONE, target, target, Effect.Expiry.UNTIL_REMOVED))
 		state.remove_effect(target, Effect.HIDDEN)
 		knocked.append(CombatantKnockedOutEvent.new(target))
+		knocked.append_array(state.drop_held(target))
 		knocked.append_array(state.check_end())
 		return knocked
 	target.take_damage(amount)
@@ -71,6 +72,7 @@ static func apply_damage(
 		state.add_effect(Effect.new(Effect.PRONE, target, target, Effect.Expiry.UNTIL_REMOVED))
 		state.remove_effect(target, Effect.HIDDEN)
 		events.append(CombatantDownedEvent.new(target))
+		events.append_array(state.drop_held(target))
 		events.append_array(state.check_end())
 	return events
 

@@ -27,7 +27,6 @@ static func begin(
 	off_hand: bool = false,
 ) -> Array[CombatEvent]:
 	var kind := state.attack_kind(attacker, target, weapon)
-	_spend_thrown_weapon(attacker, weapon, kind)
 
 	var advantage := AdvantageResolver.for_attack(state, attacker, target, weapon)
 	var prepared := AttackResolver.prepare_attack(attacker, target, weapon, critical_on_hit(state, attacker, target), state.cover_bonus(attacker, target))
@@ -58,14 +57,6 @@ static func begin(
 		return rest
 	events.append_array(state.roll_test(test, dice))
 	return events
-
-
-## Attaque à l'aveugle sur une case vide : elle rate sans jet (« If the
-## target isn't in the location you targeted, you miss »). Le javelot lancé
-## est quand même perdu.
-static func strike_empty_cell(state: CombatState, attacker: Combatant, cell: Vector2i, weapon: WeaponDef) -> Array[CombatEvent]:
-	_spend_thrown_weapon(attacker, weapon, state.attack_kind_at(attacker, cell, weapon))
-	return [AttackedEmptyCellEvent.new(attacker, cell, weapon)]
 
 
 ## Fin de l'attaque, une fois le jet d'attaque définitif. Émet le jet
@@ -174,8 +165,3 @@ static func uses_great_weapon_fighting(attacker: Combatant, weapon: WeaponDef, i
 		and not is_ranged \
 		and (weapon.has_property(WeaponDef.TWO_HANDED) or weapon.has_property(WeaponDef.VERSATILE))
 
-
-# Un javelot lancé quitte la main : un exemplaire de moins.
-static func _spend_thrown_weapon(attacker: Combatant, weapon: WeaponDef, kind: CombatState.AttackKind) -> void:
-	if kind == CombatState.AttackKind.RANGED and attacker.quantities.has(weapon.id):
-		attacker.quantities[weapon.id] -= 1

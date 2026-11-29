@@ -386,3 +386,45 @@ func choose(index: int) -> void:
 
 func lethal_box() -> CheckBox:
 	return (scene.get_node("%CharacterPanel") as CharacterPanel).lethal_check
+
+
+## Bouton de l'arme de cet identifiant, dans la barre d'armes.
+func weapon_button(weapon_id: StringName) -> Button:
+	var buttons: Dictionary = scene.get("_weapon_buttons")
+	for weapon: WeaponDef in buttons:
+		if weapon.id == weapon_id:
+			return buttons[weapon]
+	fail("pas de bouton d'arme « %s »" % weapon_id)
+	return null
+
+
+## Bouton d'action de la barre (id : &"dash", &"interact"…).
+func action_button(id: StringName) -> Button:
+	var buttons: Dictionary = scene.get("_action_buttons")
+	return buttons.get(id)
+
+
+## Survole un bouton (sa bulle s'affiche).
+func hover_control(control: Control) -> void:
+	_mouse(control.global_position + control.size / 2.0)
+	await frames(10)
+
+
+## Texte de la bulle du plateau.
+func tooltip_text() -> String:
+	var tip: Control = scene.get("_tooltip")
+	var labels := tip.find_children("*", "RichTextLabel", true, false)
+	var parts: PackedStringArray = []
+	for label: RichTextLabel in labels:
+		parts.append(label.get_parsed_text())
+	return "\n".join(parts)
+
+
+## Options de la question à choix ouverte.
+func choices() -> PackedStringArray:
+	var found: PackedStringArray = []
+	var row: Node = (scene.get_node("%DecisionYesButton") as Node).get_parent()
+	for child in row.get_children():
+		if child is Button and (child as Button).visible and child != scene.get_node("%DecisionYesButton") and child != scene.get_node("%DecisionNoButton"):
+			found.append((child as Button).text)
+	return found

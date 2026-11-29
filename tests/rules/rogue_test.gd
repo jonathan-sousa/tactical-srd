@@ -408,12 +408,15 @@ func test_two_daggers_make_two_different_weapons() -> void:
 	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
 	_goblin().definition.max_hp = 40
 	_goblin().hp = 40
+	# Une dague dans chaque main.
+	_rogue.held.assign([_weapon(&"dagger"), _weapon(&"dagger")])
 	_attack(_goblin(), &"dagger", [5])
 	var second := AttackAction.new(_rogue, _goblin(), _weapon(&"dagger"))
 	second.off_hand = true
 	assert_str(second.validate(_state)).is_empty()
 	# Avec une seule dague, ce serait la même arme.
 	_rogue.quantities[&"dagger"] = 1
+	_rogue.held.assign([_weapon(&"dagger")])
 	assert_str(second.validate(_state)).is_equal(Action.OFF_HAND_WEAPON)
 
 

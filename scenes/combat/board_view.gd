@@ -67,6 +67,14 @@ const TACTICAL_DIFFICULT_COLOR := Color(0.65, 0.4, 0.15, 0.35)
 const TACTICAL_DIFFICULT_BORDER := Color(0.85, 0.55, 0.25, 0.9)
 const TACTICAL_TAG_SIZE := 16
 ## Coût du trajet, écrit sur la case d'arrivée.
+## Armes au sol : planche de tuiles 16 px (Tiny Dungeon), dans cet ordre.
+const WEAPON_SPRITES: Texture2D = preload("res://assets/sprites/weapons.png")
+const WEAPON_SPRITE_INDEX: Dictionary[StringName, int] = {
+	&"dagger": 0, &"shortsword": 1, &"scimitar": 2, &"greatsword": 3, &"flail": 4, &"javelin": 5,
+}
+const ITEM_SIZE := 28.0
+const BOW_COLOR := Color(0.62, 0.42, 0.22)
+
 const COST_FONT_SIZE := 26
 const COST_OUTLINE := 6
 
@@ -149,6 +157,16 @@ var tactical_threats: Array[Vector2i] = []:
 		tactical_threats = value
 		queue_redraw()
 
+## Armes au sol : case → identifiants des armes posées là.
+var ground_items: Dictionary[Vector2i, Array] = {}:
+	set(value):
+		ground_items = value
+		if _items_layer != null:
+			_items_layer.queue_redraw()
+## Calque des armes au sol, au-dessus des pions : une épée lâchée par un
+## combattant à terre reste visible.
+var _items_layer: Node2D
+
 var _hovered := NO_CELL
 ## Couches de tuiles déjà créées (le sol, puis les obstacles).
 var _layer_count := 0
@@ -160,6 +178,14 @@ func setup(encounter: EncounterDef) -> void:
 	low_walls = encounter.low_walls
 	difficult_cells = encounter.difficult_cells
 	_build_tiles()
+	if _items_layer == null:
+		# Note Godot : les enfants d'un Node2D se dessinent après lui, dans
+		# l'ordre ; ajouté en dernier, ce calque passe au-dessus des pions.
+		# Son signal `draw` permet de dessiner dedans depuis ce script.
+		_items_layer = Node2D.new()
+		_items_layer.name = "GroundItems"
+		add_child(_items_layer)
+		_items_layer.draw.connect(_draw_ground_items)
 	queue_redraw()
 
 
@@ -311,6 +337,28 @@ func _draw() -> void:
 
 	if _hovered != NO_CELL:
 		draw_rect(Rect2(Vector2(_hovered) * CELL_SIZE, Vector2.ONE * CELL_SIZE).grow(-2), HOVER_COLOR, false, 2.0)
+
+
+## Armes au sol, dans le coin bas gauche de leur case, au-dessus du pion
+## (elles n'en cachent que le coin), décalées si elles sont plusieurs.
+func _draw_ground_items() -> void:
+	var layer := _items_layer
+	for cell: Vector2i in ground_items:
+		var ids: Array = ground_items[cell]
+		var corner := Vector2(cell) * CELL_SIZE + Vector2(-2, CELL_SIZE - ITEM_SIZE + 2)
+		for i in mini(ids.size(), 3):
+			var at := Rect2(corner + Vector2(i * 9, 0), Vector2.ONE * ITEM_SIZE)
+			var id: StringName = ids[i]
+			if WEAPON_SPRITE_INDEX.has(id):
+				layer.draw_texture_rect_region(WEAPON_SPRITES, at, Rect2(WEAPON_SPRITE_INDEX[id] * 16, 0, 16, 16))
+			else:
+				# Pas de tuile d'arc : un arc tracé.
+				var center := at.get_center()
+				var radius := ITEM_SIZE * 0.35
+				layer.draw_arc(center, radius, -PI * 0.75, PI * 0.75, 12, BOW_COLOR, 3.0)
+				layer.draw_line(center + Vector2.from_angle(-PI * 0.75) * radius, center + Vector2.from_angle(PI * 0.75) * radius, Color.WHITE, 1.0)
+		if ids.size() > 3:
+			layer.draw_string(ThemeDB.fallback_font, corner + Vector2(ITEM_SIZE + 18, ITEM_SIZE * 0.7), "×%d" % ids.size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
 
 
 ## Vue tactique : arbres assombris, palissades dorées « +2 », broussailles

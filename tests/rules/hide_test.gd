@@ -151,8 +151,11 @@ func test_hidden_goblin_steps_out_and_shoots_with_advantage() -> void:
 	# Avantage : 15 et 3, on garde 15 ; 15 + 4 = 19 contre CA 16. 1d6 + 2
 	# et 1d4 (avantage) : 3 + 2 + 2 = 7.
 	var events := _run(AttackAction.new(_goblin, _fighter, bow), [15, 3, 3, 2])
-	assert_str((events[0] as RevealedEvent).reason).is_equal(RevealedEvent.ATTACKED)
-	var result := (events[1] as AttackRolledEvent).result
+	# D'abord les gestes (ranger le cimeterre, sortir l'arc), puis il se
+	# révèle en tirant.
+	var after_hands := events.filter(func(event: CombatEvent) -> bool: return not event is HandsChangedEvent)
+	assert_str((after_hands[0] as RevealedEvent).reason).is_equal(RevealedEvent.ATTACKED)
+	var result := (after_hands[1] as AttackRolledEvent).result
 	assert_array(result.advantage.advantages).contains([AdvantageResolver.ATTACKER_HIDDEN])
 	assert_int(_fighter.hp).is_equal(5)
 

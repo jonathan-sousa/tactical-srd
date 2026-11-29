@@ -4,6 +4,9 @@
 ## choisie, juste avant qu'il ne parte ; puis son déplacement reprend s'il
 ## tient encore debout.
 ##
+## Une réaction ne fait pas partie de l'action Attaque : l'arme doit déjà
+## être en main (voir CombatState.opportunity_weapons).
+##
 ## Écart (docs/rules-deviations.md) : pas de frappe à mains nues.
 class_name OpportunityAttackAction
 extends Action
@@ -14,15 +17,20 @@ var weapon: WeaponDef
 
 func _init(p_actor: Combatant, p_weapon: WeaponDef = null) -> void:
 	super(p_actor)
-	weapon = p_weapon if p_weapon != null else p_actor.melee_weapon()
+	weapon = p_weapon
+	if weapon == null:
+		for candidate in p_actor.melee_weapons():
+			if p_actor.held.has(candidate):
+				weapon = candidate
+				break
 
 
 func answers() -> Script:
 	return ReactionWindow
 
 
-func _validate(_state: CombatState) -> StringName:
-	if weapon == null or not actor.melee_weapons().has(weapon):
+func _validate(state: CombatState) -> StringName:
+	if weapon == null or not state.opportunity_weapons(actor).has(weapon):
 		return NO_WEAPON
 	return &""
 

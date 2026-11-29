@@ -109,6 +109,19 @@ func test_goblin_ambush_starts_hidden_behind_the_rock() -> void:
 	assert_bool(line_of_sight.is_clear(encounter.player_starts[0], encounter.enemies[0].cell)).is_false()
 
 
+func test_goblin_ambush_waits_bow_in_hand() -> void:
+	var encounter := _registry.encounter(&"goblin_ambush")
+	var party: Array[CharacterDef] = [_registry.character(&"fighter_lvl1"), _registry.character(&"rogue_lvl1")]
+	var state := CombatState.create_party(encounter, party)
+	var goblin := state.combatants[2]
+	assert_int(goblin.held.size()).is_equal(1)
+	assert_str(goblin.held[0].id).is_equal("shortbow")
+	# Les personnages tiennent leur arme principale, une main libre.
+	assert_str(state.combatants[0].held[0].id).is_equal("greatsword")
+	assert_array(state.combatants[1].held).has_size(1)
+	assert_str(state.combatants[1].held[0].id).is_equal("shortsword")
+
+
 func test_goblin_band_is_a_warrior_and_two_minions_against_two_characters() -> void:
 	var encounter := _registry.encounter(&"goblin_band")
 	assert_int(encounter.player_starts.size()).is_equal(2)

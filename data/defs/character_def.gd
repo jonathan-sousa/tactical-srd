@@ -72,6 +72,9 @@ const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 ## Nombre d'exemplaires des armes qu'on peut épuiser (javelots), par id.
 ## Une arme absente de ce dictionnaire compte pour un exemplaire.
 @export var weapon_quantities: Dictionary[StringName, int] = {}
+## Armes en main au début d'un combat (deux mains au plus). Vide : la
+## première arme de la liste.
+@export var held_at_start: Array[WeaponDef] = []
 
 @export_group("Origine et capacités")
 ## Espèce et historique, pour l'affichage (Humain, Soldat…).
@@ -137,5 +140,24 @@ func skill_bonus(skill: StringName) -> int:
 
 
 ## Le personnage peut-il utiliser la maîtrise de cette arme ?
+## Armes en main au début d'un combat : `held_at_start`, sinon la première
+## arme de la fiche.
+func starting_hands() -> Array[WeaponDef]:
+	if not held_at_start.is_empty():
+		return held_at_start
+	var first: Array[WeaponDef] = []
+	if not weapons.is_empty():
+		first.append(weapons[0])
+	return first
+
+
+## Arme de la fiche portant cet identifiant, ou `null`.
+func weapon_by_id(weapon_id: StringName) -> WeaponDef:
+	for weapon in weapons:
+		if weapon.id == weapon_id:
+			return weapon
+	return null
+
+
 func masters(weapon: WeaponDef) -> bool:
 	return not weapon.mastery.is_empty() and weapon_masteries.has(weapon.id)

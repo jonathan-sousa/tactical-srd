@@ -36,7 +36,12 @@ func _attack(weapon: WeaponDef, values: Array) -> AttackResult:
 	var dice := _dice(values)
 	var events := action.execute(_state, dice)
 	assert_int(dice.remaining()).override_failure_message("Dés non consommés").is_equal(0)
-	return (events[0] as AttackRolledEvent).result
+	# Des gestes des mains (ranger le cimeterre, sortir l'arc) peuvent
+	# précéder le jet d'attaque.
+	for event in events:
+		if event is AttackRolledEvent:
+			return (event as AttackRolledEvent).result
+	return null
 
 
 func test_attack_with_advantage_adds_1d4() -> void:
@@ -84,6 +89,18 @@ func test_shortbow_shoots_80_ft_normally_and_up_to_320_ft_with_disadvantage() ->
 	var far := _attack(_bow(), [14, 3])
 	assert_array(far.advantage.disadvantages).contains([AdvantageResolver.LONG_RANGE])
 	assert_int(far.d20.mode).is_equal(Dice.RollMode.DISADVANTAGE)
+
+
+func test_goblin_arrows_are_not_counted() -> void:
+	# Son bloc de statistiques ne donne pas de nombre de flèches : elles ne
+	# s'épuisent pas (décision de MJ). Deux tirs de suite, d'un tour à l'autre.
+	_start(Vector2i(16, 1))
+	_attack(_bow(), [2])
+	_state.advance_turn(_dice([]))
+	_state.advance_turn(_dice([]))
+	assert_object(_state.active()).is_same(_goblin)
+	assert_bool(_goblin.quantities.has(&"shortbow")).is_false()
+	_attack(_bow(), [2])
 
 
 func test_shortbow_cannot_strike_in_melee_but_shoots_with_disadvantage() -> void:

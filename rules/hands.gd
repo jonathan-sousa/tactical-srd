@@ -1,0 +1,133 @@
+## Les mains d'un combattant : ce qu'il tient, ce qu'il doit sortir, ranger
+## ou ramasser pour attaquer, et ce que ces gestes coûtent (SRD 5.2.1).
+##
+## - Deux mains. Une arme à Deux mains se tient d'une main, mais il faut les
+##   deux pour attaquer avec (« requires two hands when you attack with
+##   it »). Un arc aussi.
+## - Action Attaque : sortir ou ranger une arme pendant l'attaque (« You can
+##   either equip or unequip one weapon when you make an attack as part of
+##   this action »). Sortir comprend ramasser (« picking it up »).
+## - Une interaction gratuite par tour, pendant son déplacement ou son
+##   action ; la deuxième demande l'action Utiliser (InteractAction).
+## - Arme lancée : on la sort pendant l'attaque (« you can draw that weapon
+##   as part of the attack »), d'une main libre.
+## - Une attaque d'opportunité ou l'attaque de la main libre (action bonus)
+##   ne font pas partie de l'action Attaque : seule l'interaction gratuite
+##   peut aider, et seulement pendant son propre tour.
+class_name Hands
+extends RefCounted
+
+const COUNT := 2
+
+
+## Gestes nécessaires pour attaquer avec `weapon` (attaque de type `kind`).
+## `in_attack_action` : un geste est permis pendant l'attaque. `busy` :
+## arme qui a déjà frappé ce tour (main libre) ; l'exemplaire tenu ne
+## compte pas.
+static func for_attack(
+	state: CombatState,
+	actor: Combatant,
+	weapon: WeaponDef,
+	kind: CombatState.AttackKind,
+	in_attack_action: bool,
+	busy: WeaponDef = null,
+) -> HandsPlan:
+	var plan := HandsPlan.new()
+	var held: Array[WeaponDef] = actor.held.duplicate()
+	var locked: Array[WeaponDef] = []
+	if busy != null and held.has(busy):
+		locked.append(busy)
+	var thrown := kind == CombatState.AttackKind.RANGED and weapon.has_property(WeaponDef.THROWN)
+	var steps: Array[HandStep] = []
+	if held.count(weapon) - locked.count(weapon) > 0:
+		plan.throws_held = thrown
+	else:
+		# L'arme n'est pas en main : rangée, ou au sol à portée de main.
+		var source: HandStep = null
+		if actor.stowed(weapon) <= 0:
+			var item := state.item_in_reach(actor, weapon.id)
+			if item == null:
+				plan.reason = Action.NO_WEAPON
+				return plan
+			source = HandStep.new(HandStep.Kind.PICK_UP, weapon, item.cell)
+		elif not thrown:
+			source = HandStep.new(HandStep.Kind.DRAW, weapon)
+		# Il faut une main libre pour la prendre.
+		if held.size() >= COUNT:
+			var stowed := _stow_candidate(held, locked, weapon)
+			if stowed == null:
+				plan.reason = Action.NO_FREE_HAND
+				return plan
+			steps.append(HandStep.new(HandStep.Kind.STOW, stowed))
+			held.erase(stowed)
+		if source != null:
+			steps.append(source)
+			held.append(weapon)
+			plan.throws_held = thrown
+	if weapon.has_property(WeaponDef.TWO_HANDED) and not thrown:
+		# L'autre main doit être libre au moment d'attaquer.
+		var others := held.duplicate()
+		others.erase(weapon)
+		for other: WeaponDef in others:
+			if locked.has(other):
+				plan.reason = Action.NO_FREE_HAND
+				return plan
+			steps.append(HandStep.new(HandStep.Kind.STOW, other))
+	var during := 1 if in_attack_action else 0
+	var free := 1 if state.active() == actor and not state.object_interaction_used else 0
+	if steps.size() > during + free:
+		plan.reason = Action.TOO_MANY_HAND_STEPS
+		return plan
+	plan.steps = steps
+	plan.during_attack = not steps.is_empty() and during == 1
+	plan.uses_interaction = steps.size() > during
+	return plan
+
+
+## Fait les gestes d'un plan possible.
+static func apply(state: CombatState, actor: Combatant, plan: HandsPlan) -> Array[CombatEvent]:
+	assert(plan.is_possible(), "Plan de gestes impossible : %s" % plan.reason)
+	if plan.uses_interaction:
+		state.object_interaction_used = true
+	var events: Array[CombatEvent] = []
+	for step in plan.steps:
+		perform(state, actor, step)
+		events.append(HandsChangedEvent.new(actor, step))
+	return events
+
+
+## Un geste, sans en vérifier ni en compter le coût.
+static func perform(state: CombatState, actor: Combatant, step: HandStep) -> void:
+	match step.kind:
+		HandStep.Kind.DRAW:
+			actor.held.append(step.weapon)
+		HandStep.Kind.STOW:
+			actor.held.erase(step.weapon)
+		HandStep.Kind.PICK_UP:
+			var item := state.item_at(step.cell, step.weapon.id)
+			assert(item != null, "Rien à ramasser en %s." % step.cell)
+			state.ground.erase(item)
+			actor.receive(step.weapon)
+			actor.held.append(step.weapon)
+
+
+## Arme lancée : elle quitte la main (ou la ceinture) et tombe sur la case
+## visée. Décision de MJ : le SRD ne dit pas où ; on la pose là, touchée ou
+## non.
+static func throw(state: CombatState, actor: Combatant, weapon: WeaponDef, cell: Vector2i, from_hand: bool) -> void:
+	if from_hand:
+		actor.held.erase(weapon)
+	actor.quantities[weapon.id] = actor.quantity(weapon) - 1
+	state.ground.append(GroundItem.new(weapon, cell))
+
+
+## Arme à ranger pour libérer une main : la dernière prise, sauf l'arme
+## voulue et celle qui a déjà frappé. `null` s'il n'y en a pas.
+static func _stow_candidate(held: Array[WeaponDef], locked: Array[WeaponDef], wanted: WeaponDef) -> WeaponDef:
+	for i in range(held.size() - 1, -1, -1):
+		if held[i] != wanted and not locked.has(held[i]):
+			return held[i]
+	for i in range(held.size() - 1, -1, -1):
+		if not locked.has(held[i]):
+			return held[i]
+	return null
