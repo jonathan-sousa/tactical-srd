@@ -14,6 +14,8 @@
 ## - Une attaque d'opportunité ou l'attaque de la main libre (action bonus)
 ##   ne font pas partie de l'action Attaque : seule l'interaction gratuite
 ##   peut aider, et seulement pendant son propre tour.
+## - Une créature agrippée occupe une main (« One Grapple per Hand ») ; la
+##   frappe à mains nues, elle, n'en demande aucune.
 class_name Hands
 extends RefCounted
 
@@ -33,6 +35,10 @@ static func for_attack(
 	busy: WeaponDef = null,
 ) -> HandsPlan:
 	var plan := HandsPlan.new()
+	if weapon.is_unarmed():
+		return plan
+	# Mains disponibles pour des armes : celles qui n'agrippent personne.
+	var capacity := COUNT - state.grappled_by(actor).size()
 	var held: Array[WeaponDef] = actor.held.duplicate()
 	var locked: Array[WeaponDef] = []
 	if busy != null and held.has(busy):
@@ -53,7 +59,10 @@ static func for_attack(
 		elif not thrown:
 			source = HandStep.new(HandStep.Kind.DRAW, weapon)
 		# Il faut une main libre pour la prendre.
-		if held.size() >= COUNT:
+		if capacity <= 0:
+			plan.reason = Action.GRAPPLING_HAND
+			return plan
+		if held.size() >= capacity:
 			var stowed := _stow_candidate(held, locked, weapon)
 			if stowed == null:
 				plan.reason = Action.NO_FREE_HAND
@@ -73,6 +82,9 @@ static func for_attack(
 				plan.reason = Action.NO_FREE_HAND
 				return plan
 			steps.append(HandStep.new(HandStep.Kind.STOW, other))
+		if capacity < COUNT:
+			plan.reason = Action.GRAPPLING_HAND
+			return plan
 	var during := 1 if in_attack_action else 0
 	var free := 1 if state.active() == actor and not state.object_interaction_used else 0
 	if steps.size() > during + free:
@@ -81,6 +93,28 @@ static func for_attack(
 	plan.steps = steps
 	plan.during_attack = not steps.is_empty() and during == 1
 	plan.uses_interaction = steps.size() > during
+	return plan
+
+
+## Gestes pour avoir une main libre avant d'agripper (« if you have a hand
+## free to grab it ») : ranger la dernière arme prise, pendant l'attaque
+## (`in_attack_action`) ou par l'interaction gratuite de son tour. Une
+## réaction n'a que l'interaction gratuite, et seulement pendant son tour.
+static func for_grapple(state: CombatState, actor: Combatant, in_attack_action: bool) -> HandsPlan:
+	var plan := HandsPlan.new()
+	if state.free_hands(actor) > 0:
+		return plan
+	if actor.held.is_empty():
+		plan.reason = Action.GRAPPLING_HAND
+		return plan
+	var during := 1 if in_attack_action else 0
+	var free := 1 if state.active() == actor and not state.object_interaction_used else 0
+	if during + free < 1:
+		plan.reason = Action.NO_FREE_HAND
+		return plan
+	plan.steps = [HandStep.new(HandStep.Kind.STOW, actor.held.back())]
+	plan.during_attack = during == 1
+	plan.uses_interaction = during == 0
 	return plan
 
 

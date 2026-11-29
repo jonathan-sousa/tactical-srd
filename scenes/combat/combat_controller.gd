@@ -23,6 +23,11 @@ const ACTION_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7
 const WEAPON_KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E]
 ## Touche du bouton Interagir (position physique : R en QWERTY comme en AZERTY).
 const INTERACT_KEY := KEY_R
+## Touches de la ligne « Mains nues », sous celles des armes (positions
+## physiques, comme les armes).
+const UNARMED_KEYS: Array[Key] = [KEY_A, KEY_S, KEY_D]
+## Options de la frappe à mains nues : Dégâts (« Frapper »), Agripper, Pousser.
+const UNARMED_MODES: Array[StringName] = [WeaponDef.UNARMED_STRIKE, UnarmedStrikeAction.GRAPPLE_ID, UnarmedStrikeAction.SHOVE_ID]
 
 const LOG_TURN_COLOR := Palette.GOLD
 const LOG_MUTED_COLOR := Palette.MUTED
@@ -111,6 +116,14 @@ var _chosen_weapons: Dictionary[Combatant, WeaponDef] = {}
 var _weapon_buttons: Dictionary[WeaponDef, Button] = {}
 ## Lettre de la touche de chaque arme, calculée une fois.
 var _weapon_key_labels: Array[String] = []
+## Option de la frappe à mains nues choisie, quand `_weapon` est la frappe à
+## mains nues (une de UNARMED_MODES), et celle de chaque personnage.
+var _unarmed_mode: StringName = WeaponDef.UNARMED_STRIKE
+var _chosen_unarmed: Dictionary[Combatant, StringName] = {}
+## Ligne « Mains nues » sous les armes, et ses boutons par option.
+var _unarmed_bar: HBoxContainer
+var _unarmed_buttons: Dictionary[StringName, Button] = {}
+var _unarmed_key_labels: Array[String] = []
 ## Case survolée sur le plateau (BoardView.NO_CELL hors du plateau) : la
 ## bulle et les aperçus sont recalculés quand l'état change.
 var _hovered_cell := BoardView.NO_CELL
@@ -251,6 +264,10 @@ func _ready() -> void:
 	_replay_button.text = Texts.REPLAY
 	_replay_button.pressed.connect(_on_replay_pressed)
 	_result_panel.hide()
+	_unarmed_bar = HBoxContainer.new()
+	_unarmed_bar.add_theme_constant_override(&"separation", 8)
+	_weapon_bar.get_parent().add_child(_unarmed_bar)
+	_weapon_bar.get_parent().move_child(_unarmed_bar, _weapon_bar.get_index() + 1)
 	_build_weapon_bar()
 	_build_action_bar()
 	_decision_yes.text = "%s (O)" % Texts.YES
@@ -496,20 +513,27 @@ func _ask_player(decision: PendingDecision) -> Action:
 		var rolls: PackedStringArray = [Texts.damage_choice(savage.rolls[0]), Texts.damage_choice(savage.rolls[1])]
 		var kept := await _ask_choice(prefix + Texts.savage_attacker_prompt(savage), rolls)
 		return KeepDamageRollAction.new(decider, maxi(kept, 0))
+	if decision is ShoveWindow:
+		var options: PackedStringArray = [Texts.SHOVE_PUSH, Texts.SHOVE_PRONE]
+		var picked := await _ask_choice(prefix + Texts.shove_prompt(decision as ShoveWindow), options)
+		return ChooseShoveAction.new(decider, picked == 0)
+	# Attaque d'opportunité : une arme en main, la frappe à mains nues, ou
+	# Agripper et Pousser quand ils sont possibles ; ou ne pas réagir.
 	var mover := (decision as ReactionWindow).mover
-	var weapons := state.opportunity_weapons(decider)
-	if weapons.size() > 1:
-		# Plusieurs armes : le joueur choisit laquelle, ou de ne pas réagir.
-		var options: PackedStringArray = []
-		for weapon in weapons:
-			options.append(weapon.display_name)
-		var picked := await _ask_choice(prefix + Texts.reaction_weapon_prompt(mover), options, true)
-		if picked < 0:
-			return DeclineReactionAction.new(decider)
-		return OpportunityAttackAction.new(decider, weapons[picked])
-	if await _ask(prefix + Texts.reaction_prompt(mover)):
-		return OpportunityAttackAction.new(decider)
-	return DeclineReactionAction.new(decider)
+	var answers: Array[Action] = []
+	var labels: PackedStringArray = []
+	for weapon in state.opportunity_weapons(decider):
+		answers.append(OpportunityAttackAction.new(decider, weapon))
+		labels.append(Texts.reaction_option(weapon))
+	for mode: UnarmedStrikeAction.Mode in [UnarmedStrikeAction.Mode.GRAPPLE, UnarmedStrikeAction.Mode.SHOVE]:
+		var strike := UnarmedStrikeAction.reaction(decider, mode)
+		if strike.validate(state).is_empty():
+			answers.append(strike)
+			labels.append(Texts.UNARMED_MODE_NAMES[UNARMED_MODES[mode + 1]])
+	var picked_answer := await _ask_choice(prefix + Texts.reaction_weapon_prompt(mover), labels, true)
+	if picked_answer < 0:
+		return DeclineReactionAction.new(decider)
+	return answers[picked_answer]
 
 
 ## Affiche une question avec une réponse par option (touches 1, 2…), plus
@@ -624,6 +648,9 @@ func _register_event_handlers() -> void:
 		InitiativeSwappedEvent: _on_initiative_swapped,
 		HandsChangedEvent: _on_hands_changed,
 		WeaponsDroppedEvent: _on_weapons_dropped,
+		SavingThrowEvent: _on_saving_throw,
+		EscapeAttemptedEvent: _on_escape_attempted,
+		GrappleEndedEvent: _on_grapple_ended,
 	}
 
 
@@ -633,6 +660,29 @@ func _on_hands_changed(event: HandsChangedEvent) -> void:
 
 func _on_weapons_dropped(event: WeaponsDroppedEvent) -> void:
 	_log.add_line(Texts.weapons_dropped_line(event), LOG_MUTED_COLOR)
+
+
+## Agripper ou Pousser : l'attaquant s'élance, la cible fait son jet.
+func _on_saving_throw(event: SavingThrowEvent) -> void:
+	_log.add_line(Texts.saving_throw_line(event))
+	AudioManager.play(AudioManager.SWING)
+	await _tokens[event.source].lunge(_tokens[event.combatant].position)
+	if event.success:
+		AudioManager.play(AudioManager.MISS)
+		_float(_tokens[event.combatant].position, Texts.FLOAT_MISS, FLOAT_MISS_COLOR)
+	_refresh()
+
+
+func _on_escape_attempted(event: EscapeAttemptedEvent) -> void:
+	_log.add_line(Texts.escape_line(event))
+	_refresh()
+
+
+func _on_grapple_ended(event: GrappleEndedEvent) -> void:
+	var line := Texts.grapple_ended_line(event)
+	if not line.is_empty():
+		_log.add_line(line, LOG_MUTED_COLOR)
+	_refresh()
 
 
 func _on_initiative_rolled(event: InitiativeRolledEvent) -> void:
@@ -669,8 +719,10 @@ func _on_turn_started(event: TurnStartedEvent) -> void:
 ## remplacent celles du précédent, qui garde l'arme qu'il avait choisie.
 func _command(member: Combatant) -> void:
 	_chosen_weapons[_player] = _weapon
+	_chosen_unarmed[_player] = _unarmed_mode
 	_player = member
 	_weapon = _chosen_weapons[member]
+	_unarmed_mode = _chosen_unarmed.get(member, WeaponDef.UNARMED_STRIKE)
 	_build_weapon_bar()
 	_build_action_bar()
 
@@ -896,6 +948,10 @@ func _action_for_cell(cell: Vector2i) -> Action:
 	if ally != null and ally.side == _player.side and ally.is_dying():
 		return HelpAction.new(_player, ally)
 	var shown := _enemy_token_at(cell)
+	# Agripper ou Pousser : seulement un ennemi qu'on voit.
+	if _weapon.is_unarmed() and _unarmed_mode != WeaponDef.UNARMED_STRIKE and shown != null:
+		var mode := UnarmedStrikeAction.Mode.GRAPPLE if _unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID else UnarmedStrikeAction.Mode.SHOVE
+		return UnarmedStrikeAction.new(_player, shown, mode)
 	if shown != null and not state.is_hidden_from(shown, _player):
 		return _off_hand_or(AttackAction.new(_player, shown, _weapon))
 	var hidden_enemy := not state.hidden_enemies_of(_player).is_empty()
@@ -1015,11 +1071,14 @@ func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 	var body := Texts.unit_body(enemy, state.effects_on(enemy), GridPathfinder.chebyshev(_player.position, cell), _shows_exact_hp(enemy))
 	if state.is_hidden_from(enemy, _player):
 		body = Texts.TOOLTIP_HIDDEN
-	var attack := _action_for_cell(cell) as AttackAction
-	var reason := attack.validate(state)
+	var action := _action_for_cell(cell)
+	var attack := action as AttackAction
+	var reason := action.validate(state)
 	_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
 	if not reason.is_empty():
 		body += "\n" + Texts.refusal(reason)
+	elif action is UnarmedStrikeAction:
+		body += "\n" + _unarmed_estimate(action as UnarmedStrikeAction)
 	elif attack.is_blind():
 		body += "\n" + Texts.blind_attack_hint(attack.weapon)
 	else:
@@ -1033,6 +1092,22 @@ func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 		_board.cover_marks = estimate.cover_cells
 		_tooltip.keep_clear = _cells_rect([_player.position, enemy.position])
 	_show_unit_tooltip(enemy, body)
+
+
+## Prévision d'Agripper ou de Pousser : chance que la cible rate sa
+## sauvegarde (avec le jet qu'elle choisira), et ce qui l'attend. Tout vient
+## du moteur (SavingThrows, CombatState.push_cell).
+func _unarmed_estimate(strike: UnarmedStrikeAction) -> String:
+	var target := strike.target
+	var dc := UnarmedStrikeAction.dc(_player)
+	var ability := SavingThrows.choice(state, target, dc)
+	var text := Texts.unarmed_tooltip(_unarmed_mode, dc, ability, SavingThrows.bonus(target, ability),
+		SavingThrows.fail_chance(state, target, dc), SavingThrows.auto_fails(target, ability),
+		state.push_cell(_player, target) != CombatState.NO_CELL)
+	var plan := strike.hands_plan(state)
+	if not plan.steps.is_empty():
+		text += "\n" + Texts.colored(Texts.hands_plan_line(plan), Palette.MUTED)
+	return text
 
 
 ## Survol d'un allié (ou du personnage commandé) : PV, effets, jets contre la
@@ -1085,6 +1160,9 @@ func _hover_ground(cell: Vector2i) -> void:
 		if not attackers.is_empty():
 			lines.append(Texts.opportunity_warning(attackers))
 			_board.threat_preview = _threat_cells_of(attackers)
+		var dragged := state.grappled_by(_player)
+		if not dragged.is_empty():
+			lines.append(Texts.drag_note(dragged))
 	elif not info.blocks_movement:
 		_hint_label.text = Texts.reason(reason)
 	if not state.hidden_enemies_of(_player).is_empty():
@@ -1148,6 +1226,7 @@ func _build_weapon_bar() -> void:
 	_weapon_buttons.clear()
 	_weapon_key_labels.clear()
 	var group := ButtonGroup.new()
+	_build_unarmed_bar(group)
 	var weapons := _player.definition.weapons
 	for i in weapons.size():
 		var weapon := weapons[i]
@@ -1167,6 +1246,44 @@ func _build_weapon_bar() -> void:
 		button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
 		_weapon_bar.add_child(button)
 		_weapon_buttons[weapon] = button
+
+
+## Ligne de la frappe à mains nues, sous les armes : Mains nues (dégâts),
+## Agripper, Pousser. Les boutons font partie du même groupe que les armes :
+## on choisit l'un ou l'autre.
+func _build_unarmed_bar(group: ButtonGroup) -> void:
+	_clear_bar(_unarmed_bar)
+	_unarmed_buttons.clear()
+	_unarmed_key_labels.clear()
+	for i in UNARMED_MODES.size():
+		var mode := UNARMED_MODES[i]
+		var button := _make_bar_button()
+		button.add_theme_font_size_override(&"font_size", 16)
+		button.clip_text = false
+		button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		button.toggle_mode = true
+		button.button_group = group
+		button.shortcut = _key_shortcut(UNARMED_KEYS[i], true)
+		_unarmed_key_labels.append(_physical_key_label(UNARMED_KEYS[i]))
+		button.pressed.connect(_on_unarmed_pressed.bind(mode))
+		button.add_child(_cost_stripe(Palette.FREE))
+		button.mouse_entered.connect(_on_unarmed_hovered.bind(mode, button))
+		button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
+		_unarmed_bar.add_child(button)
+		_unarmed_buttons[mode] = button
+
+
+func _on_unarmed_pressed(mode: StringName) -> void:
+	_weapon = WeaponDef.unarmed_strike()
+	_unarmed_mode = mode
+	_refresh()
+
+
+func _on_unarmed_hovered(mode: StringName, button: Button) -> void:
+	_clear_action_preview()
+	var title := Texts.action_tip_title(Texts.UNARMED_MODE_NAMES[mode], Texts.COST_FREE, Palette.FREE)
+	var body := Texts.unarmed_mode_tooltip(_player, mode, UnarmedStrikeAction.dc(_player))
+	_action_tip.show_anchored(title, body, Vector2(_side_panel_left(), button.global_position.y))
 
 
 ## Barre d'actions, en sections selon le coût : Action (Foncer, Se
@@ -1193,6 +1310,8 @@ func _build_action_bar() -> void:
 	_action_factories[StandUpAction.ID] = func() -> Action: return StandUpAction.new(_player)
 	var movement: Array[StringName] = [StandUpAction.ID]
 	_action_factories[InteractAction.ID] = _interaction_for_button
+	_action_factories[EscapeGrappleAction.ID] = func() -> Action: return EscapeGrappleAction.new(_player)
+	_action_factories[ReleaseGrappleAction.ID] = _release_for_button
 
 	_action_bar.add_child(_section_header(Texts.SECTION_ACTIONS, Palette.ACTION))
 	var grid := GridContainer.new()
@@ -1240,6 +1359,15 @@ func _build_action_bar() -> void:
 	interact.clip_text = false
 	interact.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	_panel.hands_row.add_child(interact)
+	# Lâcher prise, sur la même ligne : visible seulement en agrippant
+	# quelqu'un. Se libérer, avec les actions : seulement agrippé.
+	var release := _make_action_button(ReleaseGrappleAction.ID, Palette.FREE)
+	release.size_flags_horizontal = Control.SIZE_SHRINK_END
+	release.custom_minimum_size = Vector2(0, 30)
+	release.clip_text = false
+	release.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	_panel.hands_row.add_child(release)
+	grid.add_child(_make_action_button(EscapeGrappleAction.ID, Palette.ACTION))
 
 
 ## Gestes possibles avec le bouton Interagir : sortir une arme rangée,
@@ -1273,6 +1401,13 @@ func _interaction_for_button() -> Action:
 	if not possible.is_empty():
 		return possible[0]
 	return InteractAction.new(_player, HandStep.new(HandStep.Kind.PICK_UP, null, _player.position))
+
+
+## Pour le bouton Lâcher prise : la première créature agrippée, ou aucune
+## (refusé avec sa raison).
+func _release_for_button() -> Action:
+	var held := state.grappled_by(_player)
+	return ReleaseGrappleAction.new(_player, held[0] if not held.is_empty() else null)
 
 
 ## Deux armes légères : l'attaque de la main libre est possible.
@@ -1376,7 +1511,14 @@ func _show_action_preview() -> void:
 	if not reason.is_empty():
 		lines.append(Texts.refusal(reason))
 	var cost: String = Texts.ACTION_COSTS[id]
-	var color := Palette.ACTION if cost == Texts.COST_ACTION else (Palette.BONUS_ACTION if cost == Texts.COST_BONUS else Palette.MOVEMENT)
+	var color := Palette.MOVEMENT
+	match cost:
+		Texts.COST_ACTION:
+			color = Palette.ACTION
+		Texts.COST_BONUS:
+			color = Palette.BONUS_ACTION
+		Texts.COST_FREE:
+			color = Palette.FREE
 	if id == InteractAction.ID:
 		var utilize := InteractAction.needs_utilize(state)
 		cost = Texts.COST_UTILIZE if utilize else Texts.COST_FREE
@@ -1554,6 +1696,8 @@ func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:
 
 ## L'arme est-elle sous la main : portée, ou au sol à portée de main ?
 func _can_take(weapon: WeaponDef) -> bool:
+	if weapon.is_unarmed():
+		return true
 	if weapon.has_property(WeaponDef.AMMUNITION) and _player.quantity(weapon) <= 0:
 		return false
 	return _player.carried(weapon) > 0 or state.item_in_reach(_player, weapon.id) != null
@@ -1567,6 +1711,7 @@ func _side_panel_left() -> float:
 
 func _on_weapon_pressed(weapon: WeaponDef) -> void:
 	_weapon = weapon
+	_unarmed_mode = WeaponDef.UNARMED_STRIKE
 	_refresh()
 
 
@@ -1598,7 +1743,7 @@ func _refresh() -> void:
 		for enemy in state.living_enemies_of(_player):
 			var cell := _tokens[enemy].cell
 			var action := _action_for_cell(cell)
-			if action is AttackAction and action.validate(state).is_empty():
+			if (action is AttackAction or action is UnarmedStrikeAction) and action.validate(state).is_empty():
 				attackable.append(cell)
 	_board.attackable = attackable
 
@@ -1634,6 +1779,14 @@ func _refresh() -> void:
 			button.text += " (%s)" % _weapon_key_labels[i]
 		button.set_pressed_no_signal(weapon == _weapon)
 		button.disabled = not _can_take(weapon)
+	for i in UNARMED_MODES.size():
+		var mode := UNARMED_MODES[i]
+		var unarmed := _unarmed_buttons[mode]
+		unarmed.text = "%s (%s)" % [Texts.UNARMED_MODE_NAMES[mode], _unarmed_key_labels[i]]
+		unarmed.set_pressed_no_signal(_weapon.is_unarmed() and _unarmed_mode == mode)
+	# Se libérer et Lâcher prise : seulement quand ils servent.
+	_action_buttons[EscapeGrappleAction.ID].visible = state.is_grappled(_player)
+	_action_buttons[ReleaseGrappleAction.ID].visible = not state.grappled_by(_player).is_empty()
 
 	# Bouton « Fin de tour » grisé hors du tour du joueur, avec la raison.
 	var end_turn_reason := EndTurnAction.new(_player).validate(state)

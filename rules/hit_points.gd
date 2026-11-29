@@ -53,6 +53,7 @@ static func apply_damage(
 		state.remove_effect(target, Effect.HIDDEN)
 		knocked.append(CombatantKnockedOutEvent.new(target))
 		knocked.append_array(state.drop_held(target))
+		knocked.append_array(state.release_grapples_of(target, GrappleEndedEvent.GRAPPLER_DOWN))
 		knocked.append_array(state.check_end())
 		return knocked
 	target.take_damage(amount)
@@ -73,6 +74,7 @@ static func apply_damage(
 		state.remove_effect(target, Effect.HIDDEN)
 		events.append(CombatantDownedEvent.new(target))
 		events.append_array(state.drop_held(target))
+		events.append_array(state.release_grapples_of(target, GrappleEndedEvent.GRAPPLER_DOWN))
 		events.append_array(state.check_end())
 	return events
 
@@ -128,6 +130,8 @@ static func _die(state: CombatState, combatant: Combatant, cause: StringName) ->
 	combatant.hp = 0
 	combatant.is_dead = true
 	combatant.is_stable = false
+	# Ceux qu'il agrippait sont libres ; on l'annonce avant sa mort.
+	var released := state.release_grapples_of(combatant, GrappleEndedEvent.GRAPPLER_DOWN)
 	# Les effets sur un mort, ou qui devaient finir à son tour, n'ont plus
 	# d'objet.
 	var kept: Array[Effect] = []
@@ -135,6 +139,7 @@ static func _die(state: CombatState, combatant: Combatant, cause: StringName) ->
 		if effect.target != combatant and effect.source != combatant:
 			kept.append(effect)
 	state.effects = kept
-	var events: Array[CombatEvent] = [CombatantDiedEvent.new(combatant, cause)]
+	var events := released
+	events.append(CombatantDiedEvent.new(combatant, cause))
 	events.append_array(state.check_end())
 	return events

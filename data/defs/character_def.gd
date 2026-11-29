@@ -31,10 +31,16 @@ enum Size { TINY, SMALL, MEDIUM, LARGE, HUGE, GARGANTUAN }
 const STEALTH := &"stealth"
 const PERCEPTION := &"perception"
 const MEDICINE := &"medicine"
+## Pour se libérer d'une prise (SRD « Grappling ») : Force (Athlétisme) ou
+## Dextérité (Acrobaties).
+const ATHLETICS := &"athletics"
+const ACROBATICS := &"acrobatics"
 const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 	STEALTH: Abilities.Ability.DEXTERITY,
 	PERCEPTION: Abilities.Ability.WISDOM,
 	MEDICINE: Abilities.Ability.WISDOM,
+	ATHLETICS: Abilities.Ability.STRENGTH,
+	ACROBATICS: Abilities.Ability.DEXTERITY,
 }
 
 ## Identifiant stable, utilisé par la sauvegarde et le registre de données.
@@ -104,6 +110,10 @@ const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 ## (Discrétion +6). Une compétence absente vaut le modificateur de sa
 ## caractéristique.
 @export var skill_bonuses: Dictionary[StringName, int] = {}
+## Jets de sauvegarde maîtrisés (maîtrise de classe : Force et Constitution
+## pour le Guerrier, Dextérité et Intelligence pour le Roublard). Un
+## gobelin n'en a aucun.
+@export var saving_throws: Array[Abilities.Ability] = []
 ## Monstre : meurt dès qu'il tombe à 0 PV (SRD « Monster Death »). Un
 ## personnage, lui, perd connaissance et fait des jets contre la mort.
 @export var is_monster: bool = false
@@ -139,7 +149,15 @@ func skill_bonus(skill: StringName) -> int:
 	return skill_bonuses.get(skill, Abilities.modifier(ability_score(SKILL_ABILITIES[skill])))
 
 
-## Le personnage peut-il utiliser la maîtrise de cette arme ?
+## Bonus d'un jet de sauvegarde : modificateur de la caractéristique, plus
+## la maîtrise si ce jet est maîtrisé.
+func saving_throw_bonus(ability: Abilities.Ability) -> int:
+	var bonus := Abilities.modifier(ability_score(ability))
+	if saving_throws.has(ability):
+		bonus += proficiency_bonus
+	return bonus
+
+
 ## Armes en main au début d'un combat : `held_at_start`, sinon la première
 ## arme de la fiche.
 func starting_hands() -> Array[WeaponDef]:
@@ -159,5 +177,6 @@ func weapon_by_id(weapon_id: StringName) -> WeaponDef:
 	return null
 
 
+## Le personnage peut-il utiliser la maîtrise de cette arme ?
 func masters(weapon: WeaponDef) -> bool:
 	return not weapon.mastery.is_empty() and weapon_masteries.has(weapon.id)

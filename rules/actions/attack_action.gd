@@ -8,6 +8,9 @@
 ## L'arme doit être en main : les gestes nécessaires (sortir, ranger,
 ## ramasser) se font avant l'attaque, voir Hands. Une arme lancée tombe sur
 ## la case visée.
+##
+## La frappe à mains nues (WeaponDef.unarmed_strike) s'y joue comme une
+## arme : c'est son option Dégâts. Agripper et Pousser : UnarmedStrikeAction.
 class_name AttackAction
 extends Action
 
@@ -50,7 +53,7 @@ func _validate(state: CombatState) -> StringName:
 			return reason
 	elif state.action_used:
 		return ACTION_ALREADY_USED
-	if weapon == null or not actor.definition.weapons.has(weapon):
+	if weapon == null or (not weapon.is_unarmed() and not actor.definition.weapons.has(weapon)):
 		return NO_WEAPON
 	if weapon.has_property(WeaponDef.AMMUNITION) and actor.quantity(weapon) <= 0:
 		return NO_AMMUNITION

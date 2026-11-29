@@ -9,6 +9,8 @@ extends RefCounted
 const FEET_PER_SQUARE := 5
 ## Le Ralentissement (maîtrise Slow) retire 10 ft de vitesse, soit 2 cases.
 const SLOW_SQUARES := 2
+## Pas de case (Pousser sans place où repousser…).
+const NO_CELL := Vector2i(-1, -1)
 
 ## Nature d'une attaque selon l'arme et la distance : au corps à corps (dans
 ## l'allonge), à distance (tir ou lancer, dans la portée longue), ou
@@ -281,10 +283,10 @@ func active() -> Combatant:
 # Division entière voulue (30 ft / 5 = 6 cases) : on fait taire
 # l'avertissement de Godot qui signale toute division entre deux int.
 ## Vitesse en cases, Ralentissement compris. Nulle pour un combattant
-## inconscient (condition Unconscious : « Speed 0 »).
+## inconscient ou agrippé (conditions Unconscious et Grappled : « Speed 0 »).
 @warning_ignore("integer_division")
 func speed_in_squares(combatant: Combatant) -> int:
-	if combatant.is_down():
+	if combatant.is_down() or is_grappled(combatant):
 		return 0
 	var squares := combatant.definition.speed_feet / FEET_PER_SQUARE
 	if has_effect(combatant, Effect.SLOWED):
@@ -343,6 +345,10 @@ func blocking_cells(mover: Combatant) -> Array[Vector2i]:
 	for combatant in combatants:
 		if _is_known_enemy(mover, combatant) and not combatant.is_down():
 			cells.append(combatant.position)
+	# En traînant une créature agrippée, on ne traverse personne : elle
+	# finirait dans la case d'un autre (décision de MJ).
+	if not grappled_by(mover).is_empty():
+		cells.append_array(pass_through_cells(mover))
 	return cells
 
 
@@ -376,13 +382,25 @@ func _is_known_enemy(mover: Combatant, other: Combatant) -> bool:
 
 
 func find_path(mover: Combatant, destination: Vector2i) -> Array[Vector2i]:
-	return pathfinder.find_path(mover.position, destination, blocking_cells(mover), pass_through_cells(mover), creature_difficult_cells(mover), is_crawling(mover))
+	return pathfinder.find_path(mover.position, destination, blocking_cells(mover), pass_through_cells(mover), creature_difficult_cells(mover), step_surcharge(mover))
 
 
-## Coût en cases de `path` pour `mover` (terrain difficile et reptation
-## compris).
+## Coût en cases de `path` pour `mover` (terrain difficile, reptation et
+## créature traînée compris).
 func path_cost(mover: Combatant, path: Array[Vector2i]) -> int:
-	return pathfinder.path_cost(path, creature_difficult_cells(mover), is_crawling(mover))
+	return pathfinder.path_cost(path, creature_difficult_cells(mover), step_surcharge(mover))
+
+
+## Surcoût de chaque case pour `mover` : 1 s'il rampe, 1 de plus s'il
+## traîne une créature agrippée (« every foot of movement costs it 1 extra
+## foot unless you are Tiny or two or more sizes smaller than it »).
+func step_surcharge(mover: Combatant) -> int:
+	var surcharge := 1 if is_crawling(mover) else 0
+	for target in grappled_by(mover):
+		var size := target.definition.size
+		if size != CharacterDef.Size.TINY and size > mover.definition.size - 2:
+			return surcharge + 1
+	return surcharge
 
 
 ## À terre, on ne se déplace qu'en rampant, ou en se relevant d'abord (SRD
@@ -406,7 +424,7 @@ func reachable_cells() -> Dictionary[Vector2i, int]:
 ## Cases où `mover` pourrait finir un déplacement d'au plus `budget` cases
 ## parti de `from`, avec leur coût.
 func reachable_from(mover: Combatant, from: Vector2i, budget: int) -> Dictionary[Vector2i, int]:
-	return pathfinder.reachable_cells(from, budget, blocking_cells(mover), pass_through_cells(mover), creature_difficult_cells(mover), is_crawling(mover))
+	return pathfinder.reachable_cells(from, budget, blocking_cells(mover), pass_through_cells(mover), creature_difficult_cells(mover), step_surcharge(mover))
 
 
 ## Allonge de l'arme en cases : 5 ft = cases adjacentes, diagonales comprises.
@@ -641,12 +659,15 @@ func advance_turn(dice: Dice = null) -> Array[CombatEvent]:
 
 
 ## Applique un effet et prévient la présentation. Le Ralentissement réduit
-## aussitôt le déplacement restant si la cible joue en ce moment.
+## aussitôt le déplacement restant si la cible joue en ce moment ; une prise
+## l'annule (vitesse 0).
 func apply_effect(effect: Effect) -> Array[CombatEvent]:
 	var was_slowed := has_effect(effect.target, Effect.SLOWED)
 	add_effect(effect)
 	if effect.id == Effect.SLOWED and not was_slowed and effect.target == active():
 		movement_left = maxi(movement_left - SLOW_SQUARES, 0)
+	if effect.id == Effect.GRAPPLED and effect.target == active():
+		movement_left = 0
 	return [EffectAppliedEvent.new(effect.target, effect.id)]
 
 
@@ -662,6 +683,11 @@ func apply_effect(effect: Effect) -> Array[CombatEvent]:
 ## à terre en chemin), il y reste ; s'il y est encore à la fin de son tour,
 ## il tombe à terre (voir `advance_turn`).
 ##
+## Une créature qu'il agrippe le suit (« The grappler can drag or carry
+## you ») : dès qu'elle n'est plus à son contact, elle prend la case qu'il
+## vient de quitter. Ce déplacement forcé ne provoque pas d'attaque
+## d'opportunité, et elle ne quitte pas l'allonge de celui qui la traîne.
+##
 ## Règles de MJ sur les cachés (docs/rules-deviations.md) :
 ## - entrer dans la case d'un ennemi caché le heurte : le déplacement
 ##   s'arrête sur la case d'avant, et il est trouvé ;
@@ -670,15 +696,13 @@ func apply_effect(effect: Effect) -> Array[CombatEvent]:
 ## - à la fin du déplacement, les cachés que `mover` voit sont trouvés.
 func walk(mover: Combatant, path: Array[Vector2i], already_asked: Array[Combatant] = []) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
-	var from := mover.position
-	var walked: Array[Vector2i] = []
-	var unseen := is_hidden(mover)
+	var trip := _Trip.new(mover, is_hidden(mover), grappled_by(mover))
 	var difficult := creature_difficult_cells(mover)
+	var surcharge := step_surcharge(mover)
 	for i in path.size():
 		var blocker := _hidden_enemy_at(mover, path[i])
 		if blocker != null:
-			if not walked.is_empty():
-				events.append(MovedEvent.new(mover, from, walked, unseen))
+			events.append_array(trip.flush())
 			events.append_array(reveal(blocker, RevealedEvent.BUMPED, mover))
 			events.append_array(reveal_exposed(mover))
 			return events
@@ -687,37 +711,89 @@ func walk(mover: Combatant, path: Array[Vector2i], already_asked: Array[Combatan
 			skip = already_asked
 		var reactor := _opportunity_reactor(mover, mover.position, path[i], skip)
 		if reactor != null:
-			if not walked.is_empty():
-				events.append(MovedEvent.new(mover, from, walked, unseen))
+			events.append_array(trip.flush())
 			var asked := skip.duplicate()
 			asked.append(reactor)
-			pending = ReactionWindow.new(reactor, mover, path.slice(i), asked)
+			var window := ReactionWindow.new(reactor, mover, path.slice(i), asked)
+			window.crawling = is_crawling(mover)
+			pending = window
 			events.append(ReactionTriggeredEvent.new(reactor, mover))
 			return events
-		mover.position = path[i]
-		movement_left -= pathfinder.step_cost(path[i], difficult, is_crawling(mover))
-		walked.append(path[i])
-		if unseen:
+		trip.step(path[i])
+		movement_left -= pathfinder.step_cost(path[i], difficult, surcharge)
+		if trip.unseen:
 			var noticer := _noticer(mover, path[i])
 			if noticer != null:
-				events.append(MovedEvent.new(mover, from, walked, unseen))
+				events.append_array(trip.flush())
 				events.append_array(reveal(mover, RevealedEvent.NOTICED, noticer))
-				from = path[i]
-				walked = []
-				unseen = false
-	if not walked.is_empty():
-		events.append(MovedEvent.new(mover, from, walked, unseen))
+				trip.unseen = false
+	events.append_array(trip.flush())
 	events.append_array(reveal_exposed(mover))
 	return events
 
 
+# Un trajet en cours : les cases parcourues par `mover` depuis le dernier
+# événement, et celles des créatures qu'il traîne.
+#
+# Note GDScript : une classe interne (`class`) se déclare dans le fichier
+# d'une autre ; elle n'a pas de nom global.
+class _Trip:
+	var mover: Combatant
+	var unseen: bool
+	var dragged: Array[Combatant] = []
+	var _from: Vector2i
+	var _walked: Array[Vector2i] = []
+	var _dragged_from: Array[Vector2i] = []
+	var _dragged_paths: Array[Array] = []
+
+	func _init(p_mover: Combatant, p_unseen: bool, p_dragged: Array[Combatant]) -> void:
+		mover = p_mover
+		unseen = p_unseen
+		dragged = p_dragged
+		_from = p_mover.position
+		for target in dragged:
+			_dragged_from.append(target.position)
+			_dragged_paths.append([])
+
+	## Un pas de `mover` ; une créature traînée qui n'est plus à son contact
+	## prend la case qu'il quitte.
+	func step(cell: Vector2i) -> void:
+		var left := mover.position
+		mover.position = cell
+		_walked.append(cell)
+		for k in dragged.size():
+			if GridPathfinder.chebyshev(dragged[k].position, cell) > 1:
+				dragged[k].position = left
+				_dragged_paths[k].append(left)
+
+	## Événements des pas faits depuis le dernier appel.
+	func flush() -> Array[CombatEvent]:
+		var events: Array[CombatEvent] = []
+		if not _walked.is_empty():
+			events.append(MovedEvent.new(mover, _from, _walked, unseen))
+			_from = mover.position
+			_walked = []
+		for k in dragged.size():
+			if not _dragged_paths[k].is_empty():
+				var path: Array[Vector2i] = []
+				path.assign(_dragged_paths[k])
+				events.append(MovedEvent.new(dragged[k], _dragged_from[k], path, false, true))
+				_dragged_from[k] = dragged[k].position
+				_dragged_paths[k] = []
+		return events
+
+
 ## Reprend le déplacement suspendu par `window` une fois la réaction jouée,
-## si celui qui se déplaçait tient encore debout. Mis à terre, il reste où il
-## est, même dans la case d'un allié.
+## si celui qui se déplaçait tient encore debout. Mis à terre, repoussé ou
+## agrippé par la réaction, il s'arrête là où il est : le trajet prévu ne
+## tient plus (il garde le déplacement qui lui reste).
 func resume_movement(window: ReactionWindow) -> Array[CombatEvent]:
 	if window == null or window.mover.is_down() or is_over:
 		return []
-	return walk(window.mover, window.remaining_path, window.asked)
+	var mover := window.mover
+	if mover.position != window.origin or speed_in_squares(mover) == 0 or (is_crawling(mover) and not window.crawling):
+		return []
+	return walk(mover, window.remaining_path, window.asked)
 
 
 ## Ennemi caché de `mover` sur cette case, ou `null`.
@@ -804,19 +880,156 @@ func drop_held(combatant: Combatant) -> Array[CombatEvent]:
 
 ## Arme de son attaque d'opportunité : la première arme de corps à corps en
 ## main avec laquelle il peut frapper sans rien sortir (une réaction ne fait
-## pas partie de l'action Attaque). `null` s'il n'en a pas.
+## pas partie de l'action Attaque), sinon la frappe à mains nues.
+##
+## Un monstre pourrait frapper à mains nues, mais son IA ne le fait jamais
+## (décision du commanditaire : il cherche à tuer). Sans arme de corps à
+## corps en main, il ne menace donc personne : `null`, pas de fenêtre de
+## réaction ouverte pour rien, pas de zone de menace.
 func opportunity_weapon(combatant: Combatant) -> WeaponDef:
-	var found := opportunity_weapons(combatant)
-	return found[0] if not found.is_empty() else null
+	for weapon in opportunity_weapons(combatant):
+		if not weapon.is_unarmed() or not combatant.definition.is_monster:
+			return weapon
+	return null
 
 
-## Armes de corps à corps en main utilisables pour une attaque d'opportunité.
+## Ce qu'il peut utiliser pour une attaque d'opportunité (« one melee attack
+## with a weapon or an Unarmed Strike ») : ses armes de corps à corps en
+## main, puis la frappe à mains nues.
 func opportunity_weapons(combatant: Combatant) -> Array[WeaponDef]:
 	var found: Array[WeaponDef] = []
 	for weapon in combatant.melee_weapons():
 		if combatant.held.has(weapon) and Hands.for_attack(self, combatant, weapon, AttackKind.MELEE, false).is_possible():
 			found.append(weapon)
+	found.append(WeaponDef.unarmed_strike())
 	return found
+
+
+# --- Agripper et pousser ---------------------------------------------------------
+
+
+## Agrippé (condition Grappled) ?
+func is_grappled(combatant: Combatant) -> bool:
+	return has_effect(combatant, Effect.GRAPPLED)
+
+
+## Ceux qui agrippent `combatant`.
+func grapplers_of(combatant: Combatant) -> Array[Combatant]:
+	var found: Array[Combatant] = []
+	for effect in effects:
+		if effect.target == combatant and effect.id == Effect.GRAPPLED:
+			found.append(effect.source)
+	return found
+
+
+## Ceux que `combatant` agrippe : une main prise pour chacun (« One Grapple
+## per Hand »).
+func grappled_by(combatant: Combatant) -> Array[Combatant]:
+	var found: Array[Combatant] = []
+	for effect in effects:
+		if effect.source == combatant and effect.id == Effect.GRAPPLED:
+			found.append(effect.target)
+	return found
+
+
+## Mains libres : ni arme tenue, ni créature agrippée.
+func free_hands(combatant: Combatant) -> int:
+	return combatant.free_hands() - grappled_by(combatant).size()
+
+
+## Fin de la prise de `grappler` sur `target`. Rien s'il ne l'agrippait pas.
+func end_grapple(target: Combatant, grappler: Combatant, reason: StringName) -> Array[CombatEvent]:
+	if not remove_effect_from(target, Effect.GRAPPLED, grappler):
+		return []
+	return [GrappleEndedEvent.new(target, grappler, reason)]
+
+
+## Toutes les prises de `grappler` prennent fin.
+func release_grapples_of(grappler: Combatant, reason: StringName) -> Array[CombatEvent]:
+	var events: Array[CombatEvent] = []
+	for target in grappled_by(grappler):
+		events.append_array(end_grapple(target, grappler, reason))
+	return events
+
+
+## Une prise prend fin quand la cible n'est plus à portée de son agrippeur
+## (« if the distance between the Grappled target and the grappler exceeds
+## the grapple's range » : 5 ft, une case).
+func end_distant_grapples() -> Array[CombatEvent]:
+	var events: Array[CombatEvent] = []
+	for effect: Effect in effects.duplicate():
+		if effect.id == Effect.GRAPPLED and GridPathfinder.chebyshev(effect.source.position, effect.target.position) > 1:
+			events.append_array(end_grapple(effect.target, effect.source, GrappleEndedEvent.DISTANCE))
+	return events
+
+
+## Case où Pousser repousse `target` (« push it 5 feet away ») : une case
+## voisine de la sienne, plus loin de `pusher`, libre de décor et de
+## créature. Décision de MJ : tout droit si possible, sinon la plus proche
+## de cette direction (puis la plus haute, la plus à gauche). NO_CELL s'il
+## n'y en a pas.
+func push_cell(pusher: Combatant, target: Combatant) -> Vector2i:
+	var direction := Vector2i(signi(target.position.x - pusher.position.x), signi(target.position.y - pusher.position.y))
+	var straight := target.position + direction
+	var distance := GridPathfinder.chebyshev(pusher.position, target.position)
+	var best := NO_CELL
+	var best_score: Array[int] = []
+	for offset in GridPathfinder.NEIGHBOUR_OFFSETS:
+		var cell := target.position + offset
+		if GridPathfinder.chebyshev(pusher.position, cell) <= distance:
+			continue
+		if not pathfinder.is_inside(cell) or pathfinder.is_blocked(cell) or combatant_at(cell) != null:
+			continue
+		var score: Array[int] = [(cell - straight).length_squared(), cell.y, cell.x]
+		if best == NO_CELL or score < best_score:
+			best = cell
+			best_score = score
+	return best
+
+
+## Repousse `target` sur `cell` : un déplacement forcé, qui ne provoque pas
+## d'attaque d'opportunité. Une prise désormais hors de portée prend fin.
+func push(target: Combatant, cell: Vector2i) -> Array[CombatEvent]:
+	var from := target.position
+	target.position = cell
+	var path: Array[Vector2i] = [cell]
+	var moved := MovedEvent.new(target, from, path, false, true)
+	moved.pushed = true
+	var events: Array[CombatEvent] = [moved]
+	events.append_array(end_distant_grapples())
+	return events
+
+
+## Met `target` à terre (Pousser), s'il ne l'est pas déjà.
+func knock_prone(target: Combatant) -> Array[CombatEvent]:
+	if has_effect(target, Effect.PRONE):
+		return []
+	return apply_effect(Effect.new(Effect.PRONE, target, target, Effect.Expiry.UNTIL_REMOVED))
+
+
+## Jet de sauvegarde de `combatant` en Force ou en Dextérité contre `dc`,
+## demandé par `source` (`cause` : Agripper, Pousser). `then` est la suite,
+## selon la réussite : Callable(success: bool, dice: Dice) ->
+## Array[CombatEvent]. C'est un test d20 : la Chance du Halfelin et
+## l'Inspiration héroïque peuvent le suspendre. Inconscient, l'échec est
+## automatique, sans jet.
+func roll_saving_throw(combatant: Combatant, ability: Abilities.Ability, dc: int, cause: StringName, source: Combatant, dice: Dice, then: Callable) -> Array[CombatEvent]:
+	assert(ability == Abilities.Ability.STRENGTH or ability == Abilities.Ability.DEXTERITY, "Jet de sauvegarde non prévu : %d" % ability)
+	if SavingThrows.auto_fails(combatant, ability):
+		var failed: Array[CombatEvent] = [SavingThrowEvent.new(combatant, ability, null, 0, dc, false, cause, source)]
+		failed.append_array(then.call(false, dice))
+		return failed
+	var bonus := SavingThrows.bonus(combatant, ability)
+	var label := D20Test.STRENGTH_SAVE if ability == Abilities.Ability.STRENGTH else D20Test.DEXTERITY_SAVE
+	var test := D20Test.new(combatant, D20Test.Kind.SAVING_THROW, label, SavingThrows.mode(self, combatant, ability), bonus, dc)
+	test.finish = func(roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
+		var success := roll.natural + bonus >= dc
+		var event := SavingThrowEvent.new(combatant, ability, roll, bonus, dc, success, cause, source)
+		event.lucky = roll.luck_rerolls > 0
+		var events: Array[CombatEvent] = [event]
+		events.append_array(then.call(success, next_dice))
+		return events
+	return roll_test(test, dice)
 
 
 ## Ennemis qui auraient droit à une attaque d'opportunité si `mover`
@@ -837,10 +1050,12 @@ func opportunity_attackers(mover: Combatant, path: Array[Vector2i]) -> Array[Com
 ## Premier ennemi qui peut faire une attaque d'opportunité si `mover` va de
 ## `from` à `next` (SRD « Opportunity Attacks ») : il le voit, il a encore
 ## sa réaction, et ce pas fait sortir `mover` de son allonge. Aucun si
-## `mover` s'est désengagé.
+## `mover` s'est désengagé. Une créature que `mover` agrippe le suit : il ne
+## quitte pas son allonge.
 func _opportunity_reactor(mover: Combatant, from: Vector2i, next: Vector2i, skip: Array[Combatant]) -> Combatant:
+	var dragged := grappled_by(mover)
 	for other in _opportunity_attackers_of(mover):
-		if skip.has(other):
+		if skip.has(other) or dragged.has(other):
 			continue
 		var weapon := opportunity_weapon(other)
 		if _threatens(other, weapon, from) and not is_cell_within_reach(other, next, weapon):
@@ -917,9 +1132,13 @@ func has_effect(combatant: Combatant, id: StringName) -> bool:
 
 
 ## Ajoute un effet. Un effet du même nom sur la même cible est remplacé :
-## rejouer Esquiver repousse simplement sa fin.
+## rejouer Esquiver repousse simplement sa fin. Seules les prises de deux
+## agrippeurs différents se cumulent.
 func add_effect(effect: Effect) -> void:
-	remove_effect(effect.target, effect.id)
+	if effect.id == Effect.GRAPPLED:
+		remove_effect_from(effect.target, effect.id, effect.source)
+	else:
+		remove_effect(effect.target, effect.id)
 	effects.append(effect)
 
 

@@ -296,10 +296,10 @@ func test_player_is_asked_and_accepts_the_opportunity_attack() -> void:
 	await _goblin_walks_away_from_fighter([15, 1, 1, 1, 1])
 	assert_bool(_reaction_panel().visible).is_true()
 	var question: Label = _scene.get_node("%DecisionQuestionLabel")
-	# Une seule arme de corps à corps en main (l'épée) : oui ou non.
-	assert_str(question.text).contains(Texts.reaction_prompt(_goblin()))
+	# L'épée en main, la frappe à mains nues, Agripper, Pousser : au choix.
+	assert_str(question.text).contains(Texts.reaction_weapon_prompt(_goblin()))
 
-	_runner.simulate_key_pressed(KEY_O)
+	_runner.simulate_key_pressed(KEY_1)
 	await _runner.simulate_frames(40, 50)
 	assert_bool(_reaction_panel().visible).is_false()
 	assert_int(_goblin().hp).is_equal(1)

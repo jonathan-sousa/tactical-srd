@@ -165,7 +165,7 @@ func test_extra_difficult_cells_cost_two_and_can_be_crossed_without_stopping() -
 func test_crawling_costs() -> void:
 	var difficult: Array[Vector2i] = [Vector2i(1, 0)]
 	var pathfinder := _difficult(Vector2i(3, 1), difficult)
-	assert_int(pathfinder.step_cost(Vector2i(2, 0), [], true)).is_equal(2)
-	assert_int(pathfinder.step_cost(Vector2i(1, 0), [], true)).is_equal(3)
-	var reachable := pathfinder.reachable_cells(Vector2i(0, 0), 5, NO_OCCUPIED, [], [], true)
+	assert_int(pathfinder.step_cost(Vector2i(2, 0), [], 1)).is_equal(2)
+	assert_int(pathfinder.step_cost(Vector2i(1, 0), [], 1)).is_equal(3)
+	var reachable := pathfinder.reachable_cells(Vector2i(0, 0), 5, NO_OCCUPIED, [], [], 1)
 	assert_int(reachable[Vector2i(2, 0)]).is_equal(5)

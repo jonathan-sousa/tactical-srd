@@ -24,6 +24,7 @@ func _ready() -> void:
 	budget = TurnBudget.new()
 	add_child(budget)
 	move_child(budget, _hp_label.get_index() + 1)
+	var budget_index := budget.get_index()
 	lethal_check = CheckBox.new()
 	lethal_check.text = Texts.LETHAL
 	lethal_check.tooltip_text = Texts.LETHAL_TOOLTIP
@@ -36,8 +37,15 @@ func _ready() -> void:
 	for state_color: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color", &"font_hover_pressed_color", &"font_focus_color"]:
 		lethal_check.add_theme_color_override(state_color, Palette.TEXT)
 	lethal_check.toggled.connect(func(enabled: bool) -> void: lethal_toggled.emit(enabled))
-	add_child(lethal_check)
-	move_child(lethal_check, budget.get_index() + 1)
+	# Sur la ligne des PV, à droite : une ligne de moins dans le panneau.
+	var hp_row := HBoxContainer.new()
+	add_child(hp_row)
+	move_child(hp_row, _hp_label.get_index())
+	# Note Godot : reparent garde le propriétaire du nœud (et son nom unique
+	# %HpLabel), puisqu'il reste dans la même scène.
+	_hp_label.reparent(hp_row)
+	_hp_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hp_row.add_child(lethal_check)
 	hands_row = HBoxContainer.new()
 	hands_row.add_theme_constant_override(&"separation", 8)
 	hands_label = Label.new()
@@ -52,7 +60,7 @@ func _ready() -> void:
 	hands_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hands_row.add_child(hands_label)
 	add_child(hands_row)
-	move_child(hands_row, lethal_check.get_index() + 1)
+	move_child(hands_row, budget_index + 1)
 
 
 func refresh(combatant: Combatant, state: CombatState) -> void:
@@ -66,7 +74,7 @@ func refresh(combatant: Combatant, state: CombatState) -> void:
 	# Note Godot : set_pressed_no_signal change l'état sans émettre `toggled`.
 	lethal_check.set_pressed_no_signal(combatant.lethal)
 	lethal_check.disabled = not is_turn
-	hands_label.text = Texts.hands_line(combatant)
+	hands_label.text = Texts.hands_line(combatant, state)
 	hands_label.tooltip_text = hands_label.text
 	_resources_label.text = Texts.resources_line(combatant, combatant.sneak_attack_turn == state.turn_count)
 	if combatant.is_dying():

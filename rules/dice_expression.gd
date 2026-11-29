@@ -10,6 +10,7 @@ const ALLOWED_SIDES: Array[int] = [4, 6, 8, 10, 12, 20]
 # Exemples acceptés : "2d6+3", "d20", "1d6 - 1". Insensible à la casse.
 const _PATTERN := "^\\s*(\\d*)\\s*[dD]\\s*(\\d+)\\s*(?:([+-])\\s*(\\d+))?\\s*$"
 
+## Nombre de dés, 0 pour des dégâts fixes (frappe à mains nues : 1 + Force).
 var count: int
 var sides: int
 var modifier: int
@@ -53,6 +54,9 @@ func with_modifier(extra: int) -> DiceExpression:
 # Note Godot : _to_string() est l'équivalent de `to_s` ; str() et print()
 # l'appellent automatiquement.
 func _to_string() -> String:
+	# Sans dé (frappe à mains nues) : un nombre fixe.
+	if count == 0:
+		return str(modifier)
 	var text := "%dd%d" % [count, sides]
 	if modifier > 0:
 		text += "+%d" % modifier

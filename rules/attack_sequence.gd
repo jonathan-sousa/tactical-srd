@@ -78,8 +78,10 @@ static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Arra
 
 	var great_weapon_fighting := uses_great_weapon_fighting(attacker, weapon, result.is_ranged)
 	var first := AttackResolver.roll_weapon_damage(result, dice, great_weapon_fighting)
+	# Savage Attacker : « when you hit a target with a weapon » ; la frappe à
+	# mains nues n'en est pas une (et n'a pas de dé).
 	var savage_attacker := attacker.definition.has_feat(CharacterDef.SAVAGE_ATTACKER) \
-		and attacker.savage_attacker_turn != state.turn_count
+		and attacker.savage_attacker_turn != state.turn_count and not weapon.is_unarmed()
 	if savage_attacker:
 		# Savage Attacker : deux jets, l'attaquant choisit celui qu'il garde.
 		attacker.savage_attacker_turn = state.turn_count
@@ -94,7 +96,7 @@ static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Arra
 # dé de dégâts (réglage « après chaque dé »), puis le reste de la touche.
 static func _after_weapon_damage(state: CombatState, result: AttackResult, roll: DiceRoll, dice: Dice) -> Array[CombatEvent]:
 	AttackResolver.set_weapon_damage(result, roll)
-	if state.offers_damage_inspiration(result.attacker):
+	if not roll.rolls.is_empty() and state.offers_damage_inspiration(result.attacker):
 		var resume := func(next_dice: Dice) -> Array[CombatEvent]: return _apply_hit(state, result, next_dice)
 		state.pending = InspirationWindow.for_damage(result, resume)
 		return []

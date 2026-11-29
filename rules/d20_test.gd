@@ -1,5 +1,5 @@
 ## Un test d20 en cours : jet d'attaque, test de caractéristique, jet de
-## sauvegarde (contre la mort) ou initiative. Le dé est lancé, mais son
+## sauvegarde (contre la mort, contre Agripper ou Pousser) ou initiative. Le dé est lancé, mais son
 ## lanceur peut encore le changer avant que la suite ne se joue :
 ## - Chance du Halfelin, sur un 1 (« you can reroll the die, and you must
 ##   use the new roll ») ;
@@ -20,6 +20,10 @@ const PERCEPTION := &"perception"
 const MEDICINE := &"medicine"
 const DEATH_SAVE := &"death_save"
 const INITIATIVE := &"initiative"
+const STRENGTH_SAVE := &"strength_save"
+const DEXTERITY_SAVE := &"dexterity_save"
+const ATHLETICS := &"athletics"
+const ACROBATICS := &"acrobatics"
 
 var combatant: Combatant
 var kind: Kind

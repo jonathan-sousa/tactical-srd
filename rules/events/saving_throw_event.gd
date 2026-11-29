@@ -1,0 +1,36 @@
+## Un combattant a fait un jet de sauvegarde, contre Agripper ou Pousser
+## (`cause`) de `source`.
+class_name SavingThrowEvent
+extends CombatEvent
+
+var combatant: Combatant
+var ability: Abilities.Ability
+## Dé retenu, ou `null` pour un échec automatique (inconscient).
+var roll: D20Roll
+var bonus: int
+var dc: int
+var success: bool
+## Échec automatique, sans jet (condition Unconscious).
+var auto_failed: bool
+## Ce qui a demandé le jet (UnarmedStrikeAction.GRAPPLE_CAUSE…).
+var cause: StringName
+var source: Combatant
+## Un 1 a été relancé grâce à la Chance du Halfelin.
+var lucky: bool = false
+
+
+func _init(p_combatant: Combatant, p_ability: Abilities.Ability, p_roll: D20Roll, p_bonus: int, p_dc: int, p_success: bool, p_cause: StringName, p_source: Combatant) -> void:
+	combatant = p_combatant
+	ability = p_ability
+	roll = p_roll
+	bonus = p_bonus
+	dc = p_dc
+	success = p_success
+	auto_failed = p_roll == null
+	cause = p_cause
+	source = p_source
+
+
+## Total du jet (0 pour un échec automatique).
+func total() -> int:
+	return roll.natural + bonus if roll != null else 0

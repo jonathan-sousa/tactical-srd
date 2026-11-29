@@ -155,6 +155,11 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.NOTHING_TO_PICK_UP: "Rien à ramasser ici.",
 	Action.ITEM_OUT_OF_REACH: "Trop loin : on ramasse dans sa case ou une case voisine.",
 	Action.NOTHING_TO_HANDLE: "Rien à sortir, ranger ni ramasser.",
+	Action.TARGET_TOO_LARGE: "Trop grande : on n'agrippe ni ne pousse une créature de plus d'une taille au-dessus de soi.",
+	Action.ALREADY_GRAPPLING: "Vous l'agrippez déjà.",
+	Action.NOT_GRAPPLED: "Personne ne vous agrippe.",
+	Action.NOT_GRAPPLING: "Vous n'agrippez personne.",
+	Action.GRAPPLING_HAND: "Une main tient la créature agrippée : lâchez prise d'abord.",
 }
 
 ## Identifiant de Second Wind dans la barre d'actions.
@@ -171,6 +176,8 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	HideAction.ID: "Se cacher",
 	HelpAction.ID: "Aider",
 	InteractAction.ID: "Interagir",
+	EscapeGrappleAction.ID: "Se libérer",
+	ReleaseGrappleAction.ID: "Lâcher prise",
 }
 
 const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
@@ -183,7 +190,23 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	HideAction.ID: "Test de Dextérité (Discrétion) contre DD 15, hors de vue de tout ennemi.",
 	HelpAction.ID: "Au contact : distraire un ennemi (la prochaine attaque d'un allié contre lui a l'avantage), ou stabiliser un allié mourant (Sagesse (Médecine) DD 10).",
 	InteractAction.ID: "Sortir ou ranger une arme, ou ramasser une arme dans sa case ou une case voisine. Gratuit une fois par tour ; ensuite, l'action Utiliser.",
+	EscapeGrappleAction.ID: "Test de Force (Athlétisme) ou de Dextérité (Acrobaties), le meilleur, contre le DD de la prise : réussi, vous êtes libre.",
+	ReleaseGrappleAction.ID: "Relâcher la créature que vous agrippez : votre main redevient libre.",
 }
+
+## Mains nues : la barre sous les armes (Frapper, Agripper, Pousser).
+const UNARMED_DAMAGE := "Frapper"
+const UNARMED_MODE_NAMES: Dictionary[StringName, String] = {
+	WeaponDef.UNARMED_STRIKE: "Mains nues",
+	UnarmedStrikeAction.GRAPPLE_ID: "Agripper",
+	UnarmedStrikeAction.SHOVE_ID: "Pousser",
+}
+const UNARMED_MODE_DESCRIPTIONS: Dictionary[StringName, String] = {
+	WeaponDef.UNARMED_STRIKE: "Coup de poing, de pied ou de tête : jet d'attaque (Force + maîtrise), 1 + Force dégâts contondants. Aucune main nécessaire.",
+	UnarmedStrikeAction.GRAPPLE_ID: "La cible fait un jet de sauvegarde de Force ou de Dextérité (elle choisit). Raté : agrippée (vitesse 0, désavantage contre les autres que vous ; vous la traînez, chaque case coûte double). Il faut une main libre, qui reste prise.",
+	UnarmedStrikeAction.SHOVE_ID: "La cible fait un jet de sauvegarde de Force ou de Dextérité (elle choisit). Raté : vous la repoussez d'une case ou la mettez à terre, au choix.",
+}
+const UNARMED_SECTION := "Mains nues"
 
 ## Coût de l'interaction avec un objet : gratuite la première fois du tour,
 ## l'action Utiliser ensuite.
@@ -211,6 +234,7 @@ const EFFECT_NAMES: Dictionary[StringName, String] = {
 	Effect.PRONE: "À terre",
 	Effect.VEXED: "Exposé (Vex)",
 	Effect.HELPED: "Distrait",
+	Effect.GRAPPLED: "Agrippé",
 }
 
 const EFFECT_APPLIED_LOG: Dictionary[StringName, String] = {
@@ -222,6 +246,7 @@ const EFFECT_APPLIED_LOG: Dictionary[StringName, String] = {
 	Effect.PRONE: "%s tombe à terre.",
 	Effect.VEXED: "%s est exposé (Vex) : avantage à la prochaine attaque de celui qui l'a touché.",
 	Effect.HELPED: "%s est distrait : la prochaine attaque d'un allié contre lui aura l'avantage.",
+	Effect.GRAPPLED: "%s est agrippé : vitesse 0.",
 }
 
 const EFFECT_ENDED_LOG: Dictionary[StringName, String] = {
@@ -233,6 +258,7 @@ const EFFECT_ENDED_LOG: Dictionary[StringName, String] = {
 	Effect.PRONE: "%s se relève.",
 	Effect.VEXED: "%s n'est plus exposé (Vex).",
 	Effect.HELPED: "%s n'est plus distrait.",
+	Effect.GRAPPLED: "%s n'est plus agrippé.",
 }
 
 ## Maîtrises d'arme, nommées comme dans le SRD 5.2.1 (en anglais).
@@ -264,6 +290,7 @@ const EFFECT_BADGES: Dictionary[StringName, String] = {
 	Effect.PRONE: "T",
 	Effect.VEXED: "V",
 	Effect.HELPED: "A",
+	Effect.GRAPPLED: "G",
 }
 
 ## Raisons d'avantage ou de désavantage, affichées après le jet.
@@ -280,6 +307,7 @@ const ADVANTAGE_REASONS: Dictionary[StringName, String] = {
 	AdvantageResolver.ATTACKER_PRONE: "attaquant à terre",
 	AdvantageResolver.TARGET_VEXED: "Vex",
 	AdvantageResolver.TARGET_DISTRACTED: "cible distraite (Aider)",
+	AdvantageResolver.ATTACKER_GRAPPLED: "attaquant agrippé",
 }
 
 ## Causes de mort, pour le journal.
@@ -314,14 +342,25 @@ static func effects_line(ids: Array[StringName]) -> String:
 	return "%s : %s" % [EFFECTS, ", ".join(names)]
 
 
-## Question posée au joueur quand un ennemi quitte son allonge.
-static func reaction_prompt(mover: Combatant) -> String:
-	return "%s quitte votre allonge.\nAttaque d'opportunité ?" % mover.display_name
-
-
-## Même question, quand plusieurs armes de corps à corps sont possibles.
+## Question posée au joueur quand un ennemi quitte son allonge : avec
+## quelle arme, ou quelle option de la frappe à mains nues.
 static func reaction_weapon_prompt(mover: Combatant) -> String:
-	return "%s quitte votre allonge.\nAttaque d'opportunité, avec quelle arme ?" % mover.display_name
+	return "%s quitte votre allonge.\nAttaque d'opportunité : avec quoi ?" % mover.display_name
+
+
+## Une réponse à l'attaque d'opportunité : « Épée à deux mains »,
+## « Mains nues : frapper », « Agripper », « Pousser ».
+static func reaction_option(weapon: WeaponDef) -> String:
+	return "%s : %s" % [weapon.display_name, UNARMED_DAMAGE.to_lower()] if weapon.is_unarmed() else weapon.display_name
+
+
+## Pousser : la cible a raté sa sauvegarde.
+static func shove_prompt(window: ShoveWindow) -> String:
+	return "%s rate sa sauvegarde.\nLe repousser d'une case, ou le mettre à terre ?" % window.target.display_name
+
+
+const SHOVE_PUSH := "Repousser"
+const SHOVE_PRONE := "À terre"
 
 
 ## Nom de ce qui est testé, dans les questions : « Attaque », « Discrétion »…
@@ -332,6 +371,20 @@ const TEST_NAMES: Dictionary[StringName, String] = {
 	D20Test.MEDICINE: "Médecine",
 	D20Test.DEATH_SAVE: "Jet contre la mort",
 	D20Test.INITIATIVE: "Initiative",
+	D20Test.STRENGTH_SAVE: "Sauvegarde de Force",
+	D20Test.DEXTERITY_SAVE: "Sauvegarde de Dextérité",
+	D20Test.ATHLETICS: "Athlétisme",
+	D20Test.ACROBATICS: "Acrobaties",
+}
+
+## Caractéristiques des jets de sauvegarde, et compétences pour se libérer.
+const SAVE_NAMES: Dictionary[Abilities.Ability, String] = {
+	Abilities.Ability.STRENGTH: "Force",
+	Abilities.Ability.DEXTERITY: "Dextérité",
+}
+const SKILL_NAMES: Dictionary[StringName, String] = {
+	CharacterDef.ATHLETICS: "Athlétisme",
+	CharacterDef.ACROBATICS: "Acrobaties",
 }
 
 
@@ -423,14 +476,18 @@ static func resources_line(combatant: Combatant, sneak_attack_used: bool = false
 	return " · ".join(parts)
 
 
-## Ce qu'il tient : « Mains : Épée à deux mains · libre ».
-static func hands_line(combatant: Combatant) -> String:
+## Ce qu'il tient : « Mains : Épée à deux mains · libre », « Mains : Épée
+## à deux mains · agrippe Gobelin guerrier ».
+static func hands_line(combatant: Combatant, state: CombatState) -> String:
 	var names: PackedStringArray = []
 	for weapon in combatant.held:
 		names.append(weapon.display_name)
-	if combatant.free_hands() == 1:
+	for target in state.grappled_by(combatant):
+		names.append("agrippe %s" % target.display_name)
+	var free := state.free_hands(combatant)
+	if free == 1:
 		names.append(HAND_FREE)
-	elif combatant.free_hands() >= 2:
+	elif free >= 2:
 		names.append(HANDS_FREE)
 	return "%s : %s" % [HANDS_LABEL, " · ".join(names)]
 
@@ -541,7 +598,7 @@ static func weapon_button(combatant: Combatant, weapon: WeaponDef) -> String:
 ## maîtrise.
 @warning_ignore("integer_division")
 static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
-	var expression := DiceExpression.parse(weapon.damage_dice).with_modifier(combatant.damage_modifier(weapon))
+	var expression := weapon.base_damage().with_modifier(combatant.damage_modifier(weapon))
 	var lines: PackedStringArray = [
 		"%s : %s au toucher, %s dégâts %s" % [weapon.display_name, signed(combatant.attack_bonus(weapon)), expression, damage_type(weapon.damage_type)],
 	]
@@ -600,6 +657,39 @@ static func percent(chance: float) -> String:
 
 static func _range_text(low: int, high: int) -> String:
 	return str(low) if low == high else "%d à %d" % [low, high]
+
+
+## Prévision d'Agripper ou de Pousser, d'après le moteur : « 50 % qu'il
+## rate sa sauvegarde (Dextérité + 2 contre DD 13) », puis l'effet.
+## `push_possible` : il y a une case où le repousser.
+static func unarmed_tooltip(mode: StringName, dc: int, ability: Abilities.Ability, bonus: int, fail_chance: float, auto_fail: bool, push_possible: bool) -> String:
+	var lines: PackedStringArray = []
+	lines.append(colored("%s · %s" % [UNARMED_SECTION, UNARMED_MODE_NAMES[mode]], Palette.MUTED))
+	var save := "inconscient : échec d'office" if auto_fail else "%s %s contre DD %d" % [SAVE_NAMES[ability], signed(bonus), dc]
+	lines.append("%s qu'il rate sa sauvegarde (%s)" % [colored("[b]%s[/b]" % percent(fail_chance), Palette.GOLD), save])
+	if mode == UnarmedStrikeAction.GRAPPLE_ID:
+		lines.append("Raté : agrippé, vitesse 0 ; vous le traînez.")
+	elif push_possible:
+		lines.append("Raté : repoussé d'une case ou à terre, au choix.")
+	else:
+		lines.append("Raté : à terre (pas de place pour le repousser).")
+	return "\n".join(lines)
+
+
+## Bulle d'un bouton « Mains nues » : ce que fait l'option, avec les
+## nombres du personnage.
+static func unarmed_mode_tooltip(combatant: Combatant, mode: StringName, dc: int) -> String:
+	var lines: PackedStringArray = [UNARMED_MODE_DESCRIPTIONS[mode]]
+	if mode == WeaponDef.UNARMED_STRIKE:
+		lines.append(weapon_tooltip(combatant, WeaponDef.unarmed_strike()))
+	else:
+		lines.append("DD %d (8 + Force + maîtrise). Une attaque de l'action Attaque, ou une attaque d'opportunité." % dc)
+	return "\n".join(lines)
+
+
+## Bulle d'un trajet en traînant une créature agrippée.
+static func drag_note(dragged: Array[Combatant]) -> String:
+	return "Vous traînez %s : chaque case coûte 1 de plus." % _names(dragged)
 
 
 ## Aide au survol de la dernière position connue d'un ennemi caché.
@@ -762,6 +852,8 @@ const ACTION_COSTS: Dictionary[StringName, String] = {
 	HideAction.ID: COST_ACTION,
 	HelpAction.ID: COST_ACTION,
 	InteractAction.ID: COST_FREE,
+	EscapeGrappleAction.ID: COST_ACTION,
+	ReleaseGrappleAction.ID: COST_FREE,
 }
 
 
@@ -839,6 +931,7 @@ const EFFECT_DESCRIPTIONS: Dictionary[StringName, String] = {
 	Effect.PRONE: "au contact, on l'attaque avec l'avantage ; à distance, avec le désavantage. Désavantage à ses attaques. Il rampe (chaque case coûte double) ou se relève pour la moitié de sa vitesse.",
 	Effect.VEXED: "la prochaine attaque de qui l'a touché contre lui a l'avantage (maîtrise Vex).",
 	Effect.HELPED: "la prochaine attaque d'un allié de l'aidant contre lui a l'avantage (action Aider).",
+	Effect.GRAPPLED: "vitesse 0 ; désavantage à ses attaques contre un autre que son agrippeur, qui peut le traîner. Il se libère par une action (Athlétisme ou Acrobaties contre le DD de la prise).",
 }
 
 ## Traits de fiche qui ne sont pas des constantes de CharacterDef : on les
@@ -999,7 +1092,53 @@ static func turn_line(event: TurnStartedEvent) -> String:
 
 
 static func move_line(event: MovedEvent) -> String:
+	if event.pushed:
+		return "%s est repoussé d'une case." % event.combatant.display_name
+	if event.forced:
+		return "%s est traîné de %s." % [event.combatant.display_name, squares(event.path.size())]
 	return "%s se déplace de %s." % [event.combatant.display_name, squares(event.path.size())]
+
+
+## « Guerrier tente d'agripper Gobelin guerrier : Dextérité 5 + 2 = 7
+## contre DD 13, raté. »
+static func saving_throw_line(event: SavingThrowEvent) -> String:
+	var verb := "d'agripper" if event.cause == UnarmedStrikeAction.GRAPPLE_CAUSE else "de pousser"
+	var head := "%s tente %s %s" % [event.source.display_name, verb, event.combatant.display_name]
+	if event.auto_failed:
+		return "%s : inconscient, sa sauvegarde échoue d'office." % head
+	var roll := str(event.roll.natural)
+	if event.roll.rolls.size() > 1:
+		roll = "%d [%s]" % [event.roll.natural, ", ".join(event.roll.rolls.map(str))]
+	if event.lucky:
+		roll += LUCK_NOTE
+	return "%s : sauvegarde de %s %s %s = %d contre DD %d, %s." % [
+		head, SAVE_NAMES[event.ability], roll, signed(event.bonus), event.total(), event.dc, "réussie" if event.success else "ratée",
+	]
+
+
+## « Gobelin guerrier tente de se libérer : Acrobaties 11 + 2 = 13 contre
+## DD 13, réussi. »
+static func escape_line(event: EscapeAttemptedEvent) -> String:
+	var roll := str(event.roll.natural) + (LUCK_NOTE if event.lucky else "")
+	var outcome := "il se libère" if event.success else "raté"
+	return "%s tente de se libérer de %s : %s %s %s = %d contre DD %d, %s." % [
+		event.combatant.display_name, event.grappler.display_name, SKILL_NAMES[event.skill], roll, signed(event.bonus), event.total(), event.dc, outcome,
+	]
+
+
+## Fin d'une prise. Vide quand la cible s'est libérée : la ligne de sa
+## tentative le dit déjà.
+static func grapple_ended_line(event: GrappleEndedEvent) -> String:
+	var target := event.target.display_name
+	var grappler := event.grappler.display_name
+	match event.reason:
+		GrappleEndedEvent.RELEASED:
+			return "%s lâche prise : %s n'est plus agrippé." % [grappler, target]
+		GrappleEndedEvent.GRAPPLER_DOWN:
+			return "%s, hors de combat, lâche %s." % [grappler, target]
+		GrappleEndedEvent.DISTANCE:
+			return "%s n'est plus à portée de %s : il n'est plus agrippé." % [target, grappler]
+	return ""
 
 
 ## Ligne principale du journal : qui attaque, avec quoi, et le résultat.
@@ -1234,8 +1373,10 @@ static func end_line(winner: Combatant.Side) -> String:
 
 
 # « 2d6+3 : 4 + 2 + 3 », et « 1→3 » pour un dé relevé par Great Weapon
-# Fighting.
+# Fighting. Sans dé (frappe à mains nues) : « 1 + Force : 4 ».
 static func _damage_detail(roll: DiceRoll) -> String:
+	if roll.rolls.is_empty():
+		return "1 + Force : %d" % roll.total
 	var terms: PackedStringArray = []
 	for i in roll.rolls.size():
 		var value := roll.rolls[i]

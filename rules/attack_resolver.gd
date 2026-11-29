@@ -175,7 +175,7 @@ static func _apply_d20(result: AttackResult, d20: D20Roll) -> void:
 
 
 static func _weapon_damage_expression(result: AttackResult) -> DiceExpression:
-	var weapon_dice := DiceExpression.parse(result.weapon.damage_dice)
+	var weapon_dice := result.weapon.base_damage()
 	assert(weapon_dice != null, "Dés de dégâts invalides pour %s : %s" % [result.weapon.id, result.weapon.damage_dice])
 	var modifier := result.attacker.damage_modifier(result.weapon)
 	# Main libre : pas de modificateur, sauf s'il est négatif.

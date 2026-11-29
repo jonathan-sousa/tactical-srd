@@ -34,5 +34,7 @@ weapon_masteries = Array[StringName]([&"greatsword", &"flail", &"javelin"])
 second_wind_uses = 2
 heroic_inspiration = true
 skill_bonuses = Dictionary[StringName, int]({
+&"athletics": 5,
 &"perception": 3
 })
+saving_throws = Array[int]([0, 2])

@@ -109,6 +109,7 @@ static func fighter() -> CharacterDef:
 	def.proficiency_bonus = 2
 	def.initiative_bonus = 1
 	def.weapons = [greatsword()]
+	def.saving_throws = [Abilities.Ability.STRENGTH, Abilities.Ability.CONSTITUTION]
 	return def
 
 
@@ -173,7 +174,7 @@ static func full_fighter() -> CharacterDef:
 	def.weapon_masteries = [&"greatsword", &"flail", &"javelin"]
 	def.second_wind_uses = 2
 	def.heroic_inspiration = true
-	def.skill_bonuses = {CharacterDef.PERCEPTION: 3}
+	def.skill_bonuses = {CharacterDef.PERCEPTION: 3, CharacterDef.ATHLETICS: 5}
 	return def
 
 
@@ -205,6 +206,7 @@ static func rogue() -> CharacterDef:
 	def.traits = [CharacterDef.HALFLING_LUCK, CharacterDef.NATURALLY_STEALTHY]
 	def.sneak_attack_dice = "1d6"
 	def.skill_bonuses = {CharacterDef.STEALTH: 7, CharacterDef.PERCEPTION: 5}
+	def.saving_throws = [Abilities.Ability.DEXTERITY, Abilities.Ability.INTELLIGENCE]
 	return def
 
 

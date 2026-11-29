@@ -64,3 +64,42 @@ func has_property(property: StringName) -> bool:
 ## Peut-on attaquer à distance avec cette arme (tir ou lancer) ?
 func has_range() -> bool:
 	return kind == Kind.RANGED or has_property(THROWN)
+
+
+# --- Frappe à mains nues -------------------------------------------------------
+
+## Identifiant de la frappe à mains nues (SRD « Unarmed Strike ») : coup de
+## poing, de pied, de tête. Ce n'est pas une arme, mais elle se joue comme
+## une attaque au corps à corps : Force + maîtrise au jet, 1 + Force en
+## dégâts contondants, allonge 5 ft. Toute créature peut la faire.
+const UNARMED_STRIKE := &"unarmed_strike"
+
+# Note GDScript : une variable `static` est partagée par toute la classe
+# (comme une variable de classe Ruby `@@x`). La frappe à mains nues n'existe
+# qu'en un exemplaire, créé au premier appel.
+static var _unarmed: WeaponDef
+
+
+## La frappe à mains nues, la même pour tous.
+static func unarmed_strike() -> WeaponDef:
+	if _unarmed == null:
+		_unarmed = WeaponDef.new()
+		_unarmed.id = UNARMED_STRIKE
+		_unarmed.display_name = "Mains nues"
+		_unarmed.short_name = "Mains nues"
+		_unarmed.damage_dice = ""
+		_unarmed.damage_type = DamageType.Type.BLUDGEONING
+		_unarmed.ability = Abilities.Ability.STRENGTH
+	return _unarmed
+
+
+func is_unarmed() -> bool:
+	return id == UNARMED_STRIKE
+
+
+## Dés de dégâts, sans modificateur de caractéristique. La frappe à mains
+## nues n'a pas de dé : 1 dégât, auquel s'ajoute la Force.
+func base_damage() -> DiceExpression:
+	if is_unarmed():
+		return DiceExpression.new(0, 4, 1)
+	return DiceExpression.parse(damage_dice)
