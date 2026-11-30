@@ -1255,6 +1255,7 @@ func _set_tactical(enabled: bool) -> void:
 	for combatant: Combatant in _tokens:
 		var visible_token := not combatant.is_dead and not state.is_hidden_from(combatant, _player)
 		_tokens[combatant].label_text = Texts.tactical_label(combatant, _shows_exact_hp(combatant)) if _tactical and visible_token else ""
+		_tokens[combatant].label_below = _tokens[combatant].cell.y == 0
 	if _tactical:
 		_set_hint(Texts.TACTICAL_LEGEND)
 	elif state != null:
@@ -2114,7 +2115,9 @@ func _idle_hint() -> String:
 
 
 func _apply_text_size() -> void:
-	_hint_label.add_theme_font_size_override(&"font_size", Settings.font_size(18, 21))
+	# Deux lignes au plus, dans une hauteur fixe : la mise en page ne bouge
+	# pas quand un message est plus long.
+	_hint_label.add_theme_font_size_override(&"font_size", Settings.font_size(16, 17))
 
 
 func _set_pulse(enabled: bool) -> void:

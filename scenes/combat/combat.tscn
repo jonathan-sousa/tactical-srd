@@ -39,7 +39,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 12
+theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 8
 
@@ -75,11 +75,12 @@ mouse_filter = 2
 
 [node name="HintLabel" type="Label" parent="Hud/Root/Layout/Columns/Left"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(768, 36)
+custom_minimum_size = Vector2(768, 44)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 autowrap_mode = 3
+max_lines_visible = 2
 
 [node name="SidePanel" type="PanelContainer" parent="Hud/Root/Layout/Columns"]
 unique_name_in_owner = true
