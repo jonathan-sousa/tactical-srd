@@ -5,7 +5,8 @@ class_name Texts
 extends RefCounted
 
 const END_TURN := "Fin de tour"
-const END_TURN_WITH_KEY := "Fin de tour (Espace)"
+## Touche de « Fin de tour », dans son badge.
+const END_TURN_KEY := "Espace"
 const HIT_POINTS := "PV"
 const ARMOR_CLASS := "CA"
 const MOVEMENT := "Déplacement"
@@ -166,6 +167,9 @@ const REASONS: Dictionary[StringName, String] = {
 
 ## Identifiant de Second Wind dans la barre d'actions.
 const SECOND_WIND_ID := &"second_wind"
+## Identifiant du bouton Ramasser : l'action Interagir, réduite aux armes à
+## portée de main.
+const PICK_UP_ID := &"pick_up"
 
 ## Noms des actions de la barre, tels que le SRD français les nomme.
 const ACTION_NAMES: Dictionary[StringName, String] = {
@@ -178,6 +182,7 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	HideAction.ID: "Se cacher",
 	HelpAction.ID: "Aider",
 	InteractAction.ID: "Interagir",
+	PICK_UP_ID: "Ramasser",
 	EscapeGrappleAction.ID: "Se libérer",
 	ReleaseGrappleAction.ID: "Lâcher prise",
 	ReadyAction.ID: "Préparer",
@@ -193,6 +198,7 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	HideAction.ID: "Test de Dextérité (Discrétion) contre DD 15, hors de vue de tout ennemi.",
 	HelpAction.ID: "Au contact : distraire un ennemi (la prochaine attaque d'un allié contre lui a l'avantage), ou stabiliser un allié mourant (Sagesse (Médecine) DD 10).",
 	InteractAction.ID: "Sortir ou ranger une arme, ou ramasser une arme dans sa case ou une case voisine. Gratuit une fois par tour ; ensuite, l'action Utiliser.",
+	PICK_UP_ID: "Ramasser une arme dans sa case ou une case voisine. Gratuit une fois par tour ; ensuite, l'action Utiliser.",
 	EscapeGrappleAction.ID: "Test de Force (Athlétisme) ou de Dextérité (Acrobaties), le meilleur, contre le DD de la prise : réussi, vous êtes libre.",
 	ReleaseGrappleAction.ID: "Relâcher la créature que vous agrippez : votre main redevient libre.",
 	ReadyAction.ID: "Choisir une réponse (attaquer, se déplacer, ou une autre action) et ce qui la déclenche. Jusqu'au début de votre prochain tour, vous la jouerez par votre réaction quand le déclencheur se produira.",
@@ -703,6 +709,12 @@ static func weapon_button(combatant: Combatant, weapon: WeaponDef) -> String:
 	return name
 
 
+## Texte du bouton Attaque de la barre : l'arme choisie, et la flèche de
+## son volet (« Arc ×20 ▲ »).
+static func attack_button(weapon_name: String) -> String:
+	return "%s ▲" % weapon_name
+
+
 ## Fiche d'une arme pour l'infobulle : bonus, dégâts, portée, propriétés,
 ## maîtrise.
 @warning_ignore("integer_division")
@@ -933,16 +945,16 @@ static func terrain_rule(terrain: CellInfo.Terrain) -> String:
 const BUDGET_ACTION := "Action"
 const BUDGET_BONUS := "Bonus"
 const BUDGET_REACTION := "Réaction"
-const SECTION_WEAPONS := "Arme (gratuit)"
-const SECTION_ACTIONS := "Action"
-const SECTION_BONUS := "Action bonus"
-const SECTION_MOVEMENT := "Déplacement"
-const SECTION_OBJECTS := "Objets"
+const SECTION_WEAPONS := "Armes"
+## Bouton « Plus… » de la barre : le volet des actions rares.
+const MORE_ACTIONS := "Plus…"
+## Bulle du bouton Attaque.
+const ATTACK_TITLE := "Attaque"
+const ATTACK_SLOT_HINT := "Clic sur un ennemi : attaquer. Clic ici : changer d'arme (gratuit)."
 const COST_ACTION := "Action"
 const COST_BONUS := "Action bonus"
 const COST_MOVEMENT := "Déplacement"
 const COST_FREE := "Gratuit"
-const OFF_HAND_REMINDER := "Main libre après arme légère"
 const OFF_HAND_REMINDER_TOOLTIP := "Après une attaque avec une arme légère, cliquez à nouveau sur l'ennemi : attaque de la main libre, par une action bonus."
 const PREVIEW_HIDE_CELLS := "Cases violettes : hors de vue de tous les ennemis."
 const PREVIEW_HIDE_HERE := "Ici, personne ne te voit : tu peux te cacher."
@@ -961,6 +973,7 @@ const ACTION_COSTS: Dictionary[StringName, String] = {
 	HideAction.ID: COST_ACTION,
 	HelpAction.ID: COST_ACTION,
 	InteractAction.ID: COST_FREE,
+	PICK_UP_ID: COST_FREE,
 	EscapeGrappleAction.ID: COST_ACTION,
 	ReleaseGrappleAction.ID: COST_FREE,
 	ReadyAction.ID: COST_ACTION,

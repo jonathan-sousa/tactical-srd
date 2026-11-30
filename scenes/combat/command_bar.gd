@@ -1,0 +1,319 @@
+## Barre de commandes, en bas de l'écran, sur toute la largeur.
+##
+## De gauche à droite : le bouton Attaque (l'arme choisie ; un clic ouvre le
+## volet des armes et des options à mains nues), les actions courantes, les
+## actions de situation (visibles seulement quand elles servent), le bouton
+## « Plus… » (volet des actions rares) et « Fin de tour ».
+##
+## La barre ne fait que ranger et afficher : le contrôleur crée les boutons,
+## les branche, et décide de leur état (grisé, visible). Elle gère aussi les
+## touches : chacune déclenche son bouton même quand il est dans un volet
+## fermé (mais pas une action de situation masquée).
+class_name CommandBar
+extends PanelContainer
+
+## Rang d'un bouton : toujours visible, visible quand la situation se
+## présente, ou rangé dans le volet « Plus… ». ATTACK : dans le volet Attaque.
+enum Tier { COMMON, SITUATIONAL, MORE, ATTACK }
+
+const BUTTON_HEIGHT := 44.0
+## Largeur d'un bouton d'action : la plus grande, et la plus petite quand
+## beaucoup d'actions de situation se présentent à la fois.
+const SLOT_WIDTH := 156.0
+const MIN_SLOT_WIDTH := 84.0
+const ATTACK_WIDTH := 160.0
+const MORE_WIDTH := 88.0
+const END_TURN_WIDTH := 160.0
+const FLYOUT_WIDTH := 236.0
+const BADGE_FONT_SIZE := 12
+const SLOT_FONT_SIZE := 15
+const HEADER_FONT_SIZE := 13
+## Écart entre un volet et son bouton, en pixels.
+const FLYOUT_GAP := 6.0
+
+## Émis quand un volet se ferme (la bulle d'un de ses boutons doit partir).
+signal flyout_closed
+
+var attack_button: Button
+var more_button: Button
+## Le bouton « Fin de tour » de la scène (%EndTurnButton), placé à droite.
+var end_turn_button: Button
+
+var _row: HBoxContainer
+var _common: HBoxContainer
+var _situational: HBoxContainer
+var _attack_flyout: PanelContainer
+var _attack_list: VBoxContainer
+var _more_flyout: PanelContainer
+var _more_list: VBoxContainer
+## Touches : un enregistrement par bouton (button, shortcut, tier), dans
+## l'ordre d'ajout. La première touche qui correspond l'emporte.
+var _keys: Array[Dictionary] = []
+
+
+func _ready() -> void:
+	# Le cadre des panneaux, avec des marges plus fines : la barre reste basse.
+	var style := get_theme_stylebox(&"panel").duplicate() as StyleBox
+	style.content_margin_top = 8.0
+	style.content_margin_bottom = 8.0
+	style.content_margin_left = 12.0
+	style.content_margin_right = 12.0
+	add_theme_stylebox_override(&"panel", style)
+	end_turn_button = %EndTurnButton
+	_row = HBoxContainer.new()
+	_row.add_theme_constant_override(&"separation", 6)
+	add_child(_row)
+	attack_button = _make_toggle()
+	attack_button.custom_minimum_size = Vector2(ATTACK_WIDTH, BUTTON_HEIGHT)
+	_row.add_child(attack_button)
+	_row.add_child(_separator())
+	_common = _make_group()
+	_row.add_child(_common)
+	_situational = _make_group()
+	_row.add_child(_situational)
+	more_button = _make_toggle()
+	more_button.text = Texts.MORE_ACTIONS
+	more_button.custom_minimum_size = Vector2(MORE_WIDTH, BUTTON_HEIGHT)
+	_row.add_child(more_button)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_row.add_child(spacer)
+	end_turn_button.reparent(_row)
+	end_turn_button.custom_minimum_size = Vector2(END_TURN_WIDTH, BUTTON_HEIGHT)
+	end_turn_button.focus_mode = Control.FOCUS_NONE
+	end_turn_button.text = Texts.END_TURN
+	end_turn_button.add_theme_font_size_override(&"font_size", 18)
+	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_focus_color"]:
+		end_turn_button.add_theme_color_override(color_name, Palette.GOLD)
+	add_badge(end_turn_button, Texts.END_TURN_KEY)
+
+	_attack_list = VBoxContainer.new()
+	_attack_flyout = _make_flyout(_attack_list)
+	_more_list = VBoxContainer.new()
+	_more_flyout = _make_flyout(_more_list)
+	attack_button.pressed.connect(_toggle.bind(_attack_flyout, attack_button))
+	more_button.pressed.connect(_toggle.bind(_more_flyout, more_button))
+	resized.connect(fit)
+
+
+## Retire tous les boutons d'action et d'arme (changement de personnage).
+func clear() -> void:
+	close_flyouts()
+	_keys.clear()
+	for box: Container in [_common, _situational, _attack_list, _more_list]:
+		for child in box.get_children():
+			box.remove_child(child)
+			child.queue_free()
+
+
+## Range un bouton d'action à son rang, avec sa touche (affichée en badge).
+func add_action(button: Button, tier: Tier, shortcut: Shortcut, key_label: String) -> void:
+	match tier:
+		Tier.COMMON:
+			_common.add_child(button)
+		Tier.SITUATIONAL:
+			_situational.add_child(button)
+		Tier.MORE:
+			_prepare_flyout_button(button)
+			_more_list.add_child(button)
+		Tier.ATTACK:
+			_prepare_flyout_button(button)
+			_attack_list.add_child(button)
+	if tier == Tier.COMMON or tier == Tier.SITUATIONAL:
+		button.size_flags_horizontal = Control.SIZE_FILL
+		button.custom_minimum_size = Vector2(MIN_SLOT_WIDTH, BUTTON_HEIGHT)
+		button.add_theme_font_size_override(&"font_size", SLOT_FONT_SIZE)
+	# Une action de situation reste masquée jusqu'à ce que le contrôleur la
+	# montre : toutes visibles, la barre déborderait de l'écran.
+	if tier == Tier.SITUATIONAL:
+		button.visible = false
+	if shortcut != null:
+		_keys.append({"button": button, "shortcut": shortcut, "tier": tier})
+		add_badge(button, key_label)
+	# Un choix dans un volet le referme.
+	if tier == Tier.MORE or tier == Tier.ATTACK:
+		button.pressed.connect(close_flyouts)
+
+
+## Titre de section dans le volet Attaque (« Armes », « Mains nues »).
+func add_attack_header(text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = &"MutedLabel"
+	label.add_theme_font_size_override(&"font_size", HEADER_FONT_SIZE)
+	_attack_list.add_child(label)
+
+
+## Petite étiquette de touche, dans le coin haut-droit d'un bouton.
+static func add_badge(button: Button, text: String) -> void:
+	if text.is_empty():
+		return
+	var badge := Label.new()
+	badge.text = text
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_theme_font_size_override(&"font_size", BADGE_FONT_SIZE)
+	badge.add_theme_color_override(&"font_color", Palette.MUTED)
+	# Note Godot : ancres à droite (1.0) et décalages négatifs : l'étiquette
+	# reste collée au coin haut-droit, quelle que soit la largeur du bouton.
+	badge.anchor_left = 1.0
+	badge.anchor_right = 1.0
+	badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	badge.offset_right = -6.0
+	badge.offset_top = 1.0
+	badge.name = &"KeyBadge"
+	button.add_child(badge)
+
+
+## Le bouton est-il dans un volet (sa bulle se place alors à côté du volet) ?
+func in_flyout(button: Control) -> bool:
+	return _attack_list.is_ancestor_of(button) or _more_list.is_ancestor_of(button)
+
+
+## Zone près de laquelle placer la bulle d'un bouton : le bouton lui-même
+## (bulle au-dessus), ou, dans un volet, la hauteur du bouton sur toute la
+## largeur du volet (bulle à droite).
+func tip_rect(button: Control) -> Rect2:
+	var rect := button.get_global_rect()
+	if in_flyout(button):
+		var flyout := _attack_flyout if _attack_list.is_ancestor_of(button) else _more_flyout
+		var outer := flyout.get_global_rect()
+		return Rect2(outer.position.x, rect.position.y, outer.size.x, rect.size.y)
+	return rect
+
+
+func is_flyout_open() -> bool:
+	return _attack_flyout.visible or _more_flyout.visible
+
+
+func close_flyouts() -> void:
+	var was_open := is_flyout_open()
+	_attack_flyout.hide()
+	_more_flyout.hide()
+	attack_button.set_pressed_no_signal(false)
+	more_button.set_pressed_no_signal(false)
+	if was_open:
+		flyout_closed.emit()
+
+
+## Largeur des boutons d'action : la plus grande qui laisse tout tenir sur
+## une ligne. À rappeler quand une action de situation apparaît ou part.
+func fit() -> void:
+	var slots: Array[Button] = []
+	for box: Container in [_common, _situational]:
+		for child in box.get_children():
+			if child is Button and (child as Button).visible:
+				slots.append(child)
+	var separation := float(_row.get_theme_constant(&"separation"))
+	var fixed := ATTACK_WIDTH + MORE_WIDTH + END_TURN_WIDTH + 2.0 + separation * 6.0
+	var room := size.x - get_theme_stylebox(&"panel").get_minimum_size().x - fixed
+	var width := SLOT_WIDTH
+	if not slots.is_empty():
+		width = clampf(floorf((room - separation * slots.size()) / slots.size()), MIN_SLOT_WIDTH, SLOT_WIDTH)
+	for slot in slots:
+		slot.custom_minimum_size.x = width
+
+
+# Note Godot : _unhandled_key_input reçoit les touches que personne n'a
+# prises avant : les boutons d'une question ouverte (touches 1, 2…) passent
+# donc en premier.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event.is_pressed() or event.is_echo():
+		return
+	for entry in _keys:
+		var shortcut: Shortcut = entry["shortcut"]
+		if not shortcut.matches_event(event):
+			continue
+		var button: Button = entry["button"]
+		if entry["tier"] == Tier.SITUATIONAL and not button.visible:
+			continue
+		get_viewport().set_input_as_handled()
+		if not button.disabled:
+			button.pressed.emit()
+		return
+
+
+## Volet ouvert : Échap le ferme ; un clic ailleurs aussi. Un clic sur le
+## plateau ne fait alors rien d'autre (pas de déplacement par mégarde) ; un
+## clic sur un autre bouton de la barre agit normalement.
+func _input(event: InputEvent) -> void:
+	if not is_flyout_open():
+		return
+	if event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close_flyouts()
+		return
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed:
+		return
+	var at := click.position
+	var open := _attack_flyout if _attack_flyout.visible else _more_flyout
+	var toggle := attack_button if open == _attack_flyout else more_button
+	if open.get_global_rect().has_point(at) or toggle.get_global_rect().has_point(at):
+		return
+	close_flyouts()
+	if not get_global_rect().has_point(at):
+		get_viewport().set_input_as_handled()
+
+
+func _toggle(flyout: PanelContainer, toggle: Button) -> void:
+	var opening := not flyout.visible
+	close_flyouts()
+	if not opening:
+		return
+	toggle.set_pressed_no_signal(true)
+	flyout.show()
+	_place_flyout(flyout, toggle)
+	# La taille du volet n'est connue qu'une fois son contenu mis en page.
+	_place_flyout.call_deferred(flyout, toggle)
+
+
+func _place_flyout(flyout: PanelContainer, toggle: Button) -> void:
+	flyout.reset_size()
+	var screen := get_viewport_rect().size
+	var x := clampf(toggle.global_position.x, 8.0, screen.x - flyout.size.x - 8.0)
+	flyout.global_position = Vector2(x, toggle.global_position.y - flyout.size.y - FLYOUT_GAP)
+
+
+func _make_toggle() -> Button:
+	var button := Button.new()
+	button.focus_mode = Control.FOCUS_NONE
+	button.toggle_mode = true
+	button.clip_text = true
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return button
+
+
+static func _make_group() -> HBoxContainer:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 6)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return box
+
+
+static func _separator() -> VSeparator:
+	var line := VSeparator.new()
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return line
+
+
+## Volet : un panneau au-dessus de son bouton, hors de la mise en page de la
+## barre.
+##
+## Note Godot : `top_level` sort un Control de la mise en page de son parent :
+## on le place librement, en coordonnées de l'écran.
+func _make_flyout(list: VBoxContainer) -> PanelContainer:
+	var flyout := PanelContainer.new()
+	flyout.top_level = true
+	flyout.custom_minimum_size = Vector2(FLYOUT_WIDTH, 0)
+	flyout.hide()
+	list.add_theme_constant_override(&"separation", 4)
+	flyout.add_child(list)
+	add_child(flyout)
+	return flyout
+
+
+static func _prepare_flyout_button(button: Button) -> void:
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.custom_minimum_size = Vector2(0, 36)

@@ -408,7 +408,25 @@ func lethal_box() -> CheckBox:
 	return (scene.get_node("%CharacterPanel") as CharacterPanel).lethal_check
 
 
-## Bouton de l'arme de cet identifiant, dans la barre d'armes.
+## Barre de commandes, en bas de l'écran.
+func command_bar() -> CommandBar:
+	return scene.get_node("%CommandBar")
+
+
+## Ouvre le volet Attaque (armes, mains nues) de la barre de commandes.
+func open_attack_menu() -> void:
+	if not command_bar().is_flyout_open():
+		await click_control(command_bar().attack_button)
+
+
+## Ouvre le volet « Plus… » (Préparer, Aider, Interagir).
+func open_more_menu() -> void:
+	if not command_bar().is_flyout_open():
+		await click_control(command_bar().more_button)
+
+
+## Bouton de l'arme de cet identifiant, dans le volet Attaque (l'ouvrir
+## d'abord avec open_attack_menu pour cliquer dessus).
 func weapon_button(weapon_id: StringName) -> Button:
 	var buttons: Dictionary = scene.get("_weapon_buttons")
 	for weapon: WeaponDef in buttons:
@@ -418,8 +436,8 @@ func weapon_button(weapon_id: StringName) -> Button:
 	return null
 
 
-## Bouton de la ligne « Mains nues » (mode : &"unarmed_strike", &"grapple",
-## &"shove").
+## Bouton d'une option à mains nues, dans le volet Attaque (mode :
+## &"unarmed_strike", &"grapple", &"shove").
 func unarmed_button(mode: StringName) -> Button:
 	var buttons: Dictionary = scene.get("_unarmed_buttons")
 	if not buttons.has(mode):
@@ -439,7 +457,8 @@ func enemy_moves(cell: Vector2i) -> void:
 	await frames(10)
 
 
-## Bouton d'action de la barre (id : &"dash", &"interact"…).
+## Bouton d'action de la barre (id : &"dash", &"interact"…). Préparer,
+## Aider et Interagir sont dans le volet « Plus… » (open_more_menu).
 func action_button(id: StringName) -> Button:
 	var buttons: Dictionary = scene.get("_action_buttons")
 	return buttons.get(id)

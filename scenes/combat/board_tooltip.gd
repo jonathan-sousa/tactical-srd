@@ -18,6 +18,8 @@ const FONT_SIZE := 16
 const TEXT_MARGIN := 24.0
 const BAR_HEIGHT := 7.0
 const BAR_BACK_COLOR := Color(0.1, 0.1, 0.1)
+## Écart entre une bulle ancrée et son bouton, en pixels.
+const ANCHOR_GAP := 8.0
 
 ## Zone où la bulle doit rester (celle du plateau), en coordonnées globales.
 var bounds := Rect2()
@@ -26,8 +28,10 @@ var bounds := Rect2()
 var keep_clear := Rect2()
 ## Suit la souris (plateau), ou reste où on l'a posée (boutons d'action).
 var follows_mouse := true
-## Coin haut-droit de la bulle quand elle est ancrée (voir `show_anchored`).
-var _anchor := Vector2.ZERO
+## Quand elle est ancrée (voir `show_near`) : la zone à côté de laquelle elle
+## se place, et de quel côté.
+var _anchor := Rect2()
+var _beside := false
 
 var _title: RichTextLabel
 var _bar: Control
@@ -110,23 +114,31 @@ func _resize() -> void:
 		_place_anchored()
 
 
-## Affiche la bulle à une place fixe : son bord droit en `right_edge.x`, son
-## haut en `right_edge.y` (sans sortir de l'écran par le bas).
-func show_anchored(title: String, body: String, right_edge: Vector2) -> void:
+## Affiche la bulle à une place fixe, près de `rect` (un bouton, en
+## coordonnées globales) : au-dessus, ou à sa droite si `beside`. Elle ne
+## sort pas de l'écran.
+func show_near(title: String, body: String, rect: Rect2, beside: bool = false) -> void:
 	_title.text = title
 	_title.visible = not title.is_empty()
 	_body.text = body
 	_body.visible = not body.is_empty()
 	_bar.visible = false
 	follows_mouse = false
-	_anchor = right_edge
+	_anchor = rect
+	_beside = beside
 	show()
 	_fit()
 
 
 func _place_anchored() -> void:
-	var bottom := get_viewport_rect().size.y - 8.0
-	global_position = Vector2(_anchor.x - size.x, minf(_anchor.y, bottom - size.y))
+	var screen := get_viewport_rect().size
+	var at := Vector2(_anchor.position.x, _anchor.position.y - ANCHOR_GAP - size.y)
+	if _beside:
+		at = Vector2(_anchor.end.x + ANCHOR_GAP, _anchor.position.y)
+	global_position = Vector2(
+		clampf(at.x, 8.0, maxf(screen.x - size.x - 8.0, 8.0)),
+		clampf(at.y, 8.0, maxf(screen.y - size.y - 8.0, 8.0)),
+	)
 
 
 func hide_content() -> void:
