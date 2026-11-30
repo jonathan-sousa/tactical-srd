@@ -117,6 +117,7 @@ var _replay_index := 0
 @onready var _board: BoardView = %Board
 @onready var _tokens_root: Node2D = %Tokens
 @onready var _initiative_bar: InitiativeBar = %InitiativeBar
+@onready var _last_roll: LastRollPanel = %LastRollPanel
 @onready var _panel: CharacterPanel = %CharacterPanel
 @onready var _log: CombatLog = %CombatLog
 @onready var _command_bar: CommandBar = %CommandBar
@@ -169,7 +170,6 @@ var _logged_round := 0
 var _board_origin: Vector2
 ## Liste du groupe (PV et état de chaque personnage), au-dessus de la fiche
 ## du personnage commandé. Cachée quand il est seul.
-var _party_list: PartyList
 ## Bouton Aider pressé : le prochain clic désigne l'ennemi à distraire ou
 ## l'allié à stabiliser.
 var _help_armed := false
@@ -250,12 +250,6 @@ func _ready() -> void:
 	for member in state.party():
 		_chosen_weapons[member] = member.melee_weapon()
 	_weapon = _chosen_weapons[_player]
-	_party_list = PartyList.new()
-	# Note Godot : add_child ajoute le nœud en dernier ; move_child le place
-	# juste au-dessus de la fiche du personnage commandé.
-	_panel.get_parent().add_child(_party_list)
-	_panel.get_parent().move_child(_party_list, _panel.get_index())
-	_party_list.visible = state.party().size() > 1
 	_board.setup(encounter)
 	_tooltip = BoardTooltip.new()
 	$Hud.add_child(_tooltip)
@@ -287,6 +281,9 @@ func _ready() -> void:
 	_board.cell_clicked.connect(_on_cell_clicked)
 	_board.cell_hovered.connect(_on_cell_hovered)
 	_board.cell_right_clicked.connect(_on_cell_right_clicked)
+	_initiative_bar.chip_hovered.connect(_on_chip_hovered)
+	_initiative_bar.chip_unhovered.connect(_on_chip_unhovered)
+	_initiative_bar.chip_right_clicked.connect(_open_sheet)
 	_panel.lethal_toggled.connect(_on_lethal_toggled)
 	_end_turn_button.pressed.connect(_on_end_turn_pressed)
 	_command_bar.attack_button.mouse_entered.connect(_on_attack_hovered)
@@ -841,6 +838,7 @@ func _on_weapons_dropped(event: WeaponsDroppedEvent) -> void:
 ## Agripper ou Pousser : l'attaquant s'élance, la cible fait son jet.
 func _on_saving_throw(event: SavingThrowEvent) -> void:
 	_log.add_line(Texts.saving_throw_line(event))
+	_last_roll.show_roll(Texts.saving_throw_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success))
 	AudioManager.play(AudioManager.SWING)
 	await _tokens[event.source].lunge(_tokens[event.combatant].position)
 	if event.success:
@@ -851,6 +849,7 @@ func _on_saving_throw(event: SavingThrowEvent) -> void:
 
 func _on_escape_attempted(event: EscapeAttemptedEvent) -> void:
 	_log.add_line(Texts.escape_line(event))
+	_last_roll.show_roll(Texts.escape_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success))
 	_refresh()
 
 
@@ -868,6 +867,7 @@ func _on_initiative_rolled(event: InitiativeRolledEvent) -> void:
 
 func _on_stabilize_attempted(event: StabilizeAttemptedEvent) -> void:
 	_log.add_line(Texts.stabilize_line(event), LOG_HEAL_COLOR if event.success else LOG_MUTED_COLOR)
+	_last_roll.show_roll(Texts.stabilize_line(event), "", LastRollPanel.mood_of(_is_ours(event.patient) == event.success))
 	if event.success:
 		AudioManager.play(AudioManager.HEAL)
 	_tokens[event.patient].refresh()
@@ -920,6 +920,8 @@ func _on_attack_rolled(event: AttackRolledEvent) -> void:
 	var result := event.result
 	_log.add_line(Texts.attack_summary(result))
 	_log.add_detail(Texts.attack_detail(result))
+	var by_player := result.attacker.side == Combatant.Side.PLAYER
+	_last_roll.show_roll(Texts.attack_summary(result), Texts.attack_detail(result), LastRollPanel.mood_of(by_player == result.is_hit, by_player and result.is_critical))
 	var target_token := _tokens[result.target]
 	AudioManager.play(AudioManager.THROW if result.is_ranged else AudioManager.SWING)
 	await _tokens[result.attacker].lunge(target_token.position)
@@ -953,6 +955,7 @@ func _on_effect_applied(event: EffectAppliedEvent) -> void:
 
 func _on_healed(event: HealedEvent) -> void:
 	_log.add_line(Texts.healed_line(event), LOG_HEAL_COLOR)
+	_last_roll.show_roll(Texts.healed_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant)))
 	_float(_tokens[event.combatant].position, "+%d" % event.amount, FLOAT_HEAL_COLOR)
 	AudioManager.play(AudioManager.HEAL)
 	_tokens[event.combatant].refresh()
@@ -1012,6 +1015,9 @@ func _on_combatant_recovered(event: CombatantRecoveredEvent) -> void:
 func _on_death_save(event: DeathSaveEvent) -> void:
 	var revived := event.revived
 	_log.add_line(Texts.death_save_line(event), LOG_HEAL_COLOR if revived else LOG_DOWN_COLOR)
+	# Un jet lancé, pas un échec dû à des dégâts reçus à 0 PV.
+	if event.natural > 0:
+		_last_roll.show_roll(Texts.death_save_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success, revived))
 	AudioManager.play(AudioManager.HEAL if revived else AudioManager.DEATH_SAVE)
 	if revived:
 		await _tokens[event.combatant].rise()
@@ -1021,6 +1027,7 @@ func _on_death_save(event: DeathSaveEvent) -> void:
 
 func _on_hide_attempted(event: HideAttemptedEvent) -> void:
 	_log.add_line(Texts.hide_line(event), LOG_MUTED_COLOR)
+	_last_roll.show_roll(Texts.hide_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success))
 	if event.success:
 		AudioManager.play(AudioManager.HIDE)
 		_tokens[event.combatant].is_ghost = true
@@ -1040,6 +1047,7 @@ func _on_revealed(event: RevealedEvent) -> void:
 
 func _on_searched(event: SearchedEvent) -> void:
 	_log.add_line(Texts.search_line(event))
+	_last_roll.show_roll(Texts.search_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) != event.found.is_empty()))
 	AudioManager.play(AudioManager.SEARCH)
 	_refresh()
 
@@ -1197,11 +1205,37 @@ func _on_cell_right_clicked(cell: Vector2i) -> void:
 	if not _is_player_turn():
 		return
 	var combatant := state.combatant_at(cell)
-	if combatant == null or state.is_hidden_from(combatant, _player):
+	if combatant != null:
+		_open_sheet(combatant)
+
+
+## Fiche d'un combattant (clic droit sur son pion ou sa pastille), pendant
+## son tour.
+func _open_sheet(combatant: Combatant) -> void:
+	if not _is_player_turn() or state.is_hidden_from(combatant, _player):
 		return
 	var is_enemy := combatant.side != _player.side
 	_tooltip.hide_content()
+	_action_tip.hide_content()
 	_sheet.open(Texts.combatant_sheet(combatant, state, is_enemy, _shows_exact_hp(combatant)), _board_area.get_global_rect())
+
+
+## Survol d'une pastille d'initiative : son pion s'illumine, et une bulle
+## sous la pastille dit qui il est (comme au survol du pion).
+func _on_chip_hovered(combatant: Combatant, rect: Rect2) -> void:
+	_on_chip_unhovered()
+	var token := _tokens[combatant]
+	token.highlighted = true
+	var body := Texts.unit_body(combatant, state.effects_on(combatant), GridPathfinder.chebyshev(_player.position, token.cell), _shows_exact_hp(combatant))
+	if combatant.side != _player.side and state.is_hidden_from(combatant, _player):
+		body = Texts.TOOLTIP_HIDDEN
+	_action_tip.show_near(Texts.unit_title(combatant, combatant.side != _player.side), body, rect)
+
+
+func _on_chip_unhovered() -> void:
+	for combatant: Combatant in _tokens:
+		_tokens[combatant].highlighted = false
+	_action_tip.hide_content()
 
 
 ## Vue tactique : nature des cases, zones de menace de tous les ennemis
@@ -1378,6 +1412,11 @@ func _threat_cells_of(attackers: Array[Combatant]) -> Array[Vector2i]:
 	return cells
 
 
+## Du camp du joueur ? (couleur du bandeau du dernier jet)
+static func _is_ours(combatant: Combatant) -> bool:
+	return combatant.side == Combatant.Side.PLAYER
+
+
 ## Les PV de ce combattant sont-ils montrés en chiffres ? Toujours pour les
 ## personnages du joueur ; pour les ennemis, selon le réglage.
 func _shows_exact_hp(combatant: Combatant) -> bool:
@@ -1395,6 +1434,7 @@ func _on_exact_hp_changed() -> void:
 	for combatant: Combatant in _tokens:
 		_tokens[combatant].exact_hp = _shows_exact_hp(combatant)
 	if state != null:
+		_initiative_bar.refresh(state, _player)
 		_on_cell_hovered(_hovered_cell)
 		if _tactical:
 			_set_tactical(true)
@@ -1896,9 +1936,7 @@ func _on_end_turn_pressed() -> void:
 
 func _refresh() -> void:
 	_panel.refresh(_player, state)
-	if _party_list.visible:
-		_party_list.refresh(state, _player)
-	_initiative_bar.refresh(state.active())
+	_initiative_bar.refresh(state, _player)
 	for combatant: Combatant in _tokens:
 		_tokens[combatant].conditions = state.effects_on(combatant)
 	_spread_shared_tokens()

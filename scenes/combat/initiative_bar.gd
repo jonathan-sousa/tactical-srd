@@ -1,31 +1,178 @@
-## Ordre d'initiative affiché en haut de l'écran, combattant actif en évidence.
+## Ordre d'initiative, en haut du plateau : le numéro du round, puis une
+## pastille par combattant dans l'ordre du tour (voir Chip). Elle remplace
+## la liste du groupe : les PV des héros s'y lisent aussi.
+##
+## La barre ne fait que lire l'état ; le contrôleur branche ses signaux
+## (survol : bulle et pion mis en évidence ; clic droit : fiche).
 class_name InitiativeBar
 extends HBoxContainer
 
-const ACTIVE_COLOR := Palette.GOLD
-const IDLE_COLOR := Color(0.85, 0.85, 0.85)
-const DOWN_COLOR := Color(0.45, 0.45, 0.45)
+const CHIP_WIDTH := 150.0
+const MIN_CHIP_WIDTH := 96.0
+const ROUND_FONT_SIZE := 15
+
+signal chip_hovered(combatant: Combatant, rect: Rect2)
+signal chip_unhovered
+signal chip_right_clicked(combatant: Combatant)
 
 var _entries: Array[InitiativeEntry] = []
+var _round_label: Label
+var _chips: Array[Chip] = []
+
+
+func _ready() -> void:
+	_round_label = Label.new()
+	_round_label.add_theme_font_size_override(&"font_size", ROUND_FONT_SIZE)
+	_round_label.add_theme_color_override(&"font_color", Palette.MUTED)
+	_round_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	add_child(_round_label)
+	resized.connect(_fit)
 
 
 func set_order(entries: Array[InitiativeEntry]) -> void:
 	_entries = entries
+	for chip in _chips:
+		chip.queue_free()
+	_chips.clear()
+	for entry in entries:
+		var chip := Chip.new()
+		chip.combatant = entry.combatant
+		chip.initiative = entry.total
+		chip.mouse_entered.connect(func() -> void: chip_hovered.emit(chip.combatant, chip.get_global_rect()))
+		chip.mouse_exited.connect(func() -> void: chip_unhovered.emit())
+		chip.right_clicked.connect(func() -> void: chip_right_clicked.emit(chip.combatant))
+		add_child(chip)
+		_chips.append(chip)
+	_fit()
 
 
-func refresh(active: Combatant) -> void:
-	# Note Godot : queue_free() supprime un Node à la fin de l'image en cours.
-	for child in get_children():
-		child.queue_free()
-	for entry in _entries:
-		var label := Label.new()
-		var combatant := entry.combatant
-		label.text = "%s (%d)" % [combatant.short_name(), entry.total]
-		var color := IDLE_COLOR
-		if combatant.is_down():
-			color = DOWN_COLOR
-		elif combatant == active:
-			color = ACTIVE_COLOR
-			label.text = "▶ " + label.text
-		label.add_theme_color_override("font_color", color)
-		add_child(label)
+## Met les pastilles à jour, vues par `viewer` (le personnage commandé) :
+## un ennemi qui lui est caché est marqué « Caché ».
+func refresh(state: CombatState, viewer: Combatant) -> void:
+	_round_label.text = Texts.round_header(maxi(state.round, 1))
+	var active := state.active()
+	for chip in _chips:
+		var combatant := chip.combatant
+		var hidden := viewer != null and combatant.side != viewer.side and state.is_hidden_from(combatant, viewer)
+		var exact := combatant.side == Combatant.Side.PLAYER or Settings.exact_enemy_hp
+		chip.is_active = combatant == active
+		chip.status = Texts.chip_status(combatant, exact, hidden)
+		chip.alarming = combatant.is_dying() or combatant.is_dead
+		if exact:
+			chip.hp_fraction = clampf(float(combatant.hp) / combatant.definition.max_hp, 0.0, 1.0)
+		else:
+			chip.hp_fraction = HealthStatus.bar_fraction(HealthStatus.of_combatant(combatant))
+		chip.queue_redraw()
+
+
+func chip_of(combatant: Combatant) -> Chip:
+	for chip in _chips:
+		if chip.combatant == combatant:
+			return chip
+	return null
+
+
+## Largeur des pastilles : la plus grande qui les fait toutes tenir.
+func _fit() -> void:
+	if _chips.is_empty():
+		return
+	var separation := float(get_theme_constant(&"separation"))
+	var room := size.x - _round_label.get_combined_minimum_size().x - separation * _chips.size()
+	var width := clampf(floorf(room / _chips.size()), MIN_CHIP_WIDTH, CHIP_WIDTH)
+	for chip in _chips:
+		chip.custom_minimum_size = Vector2(width, 0)
+
+
+## Pastille d'un combattant : sprite, nom court, score d'initiative, barre de
+## PV et état (PV exacts, état approximatif, ou ce qui prime : mort,
+## mourant, caché…). Cadre doré pendant son tour ; liseré à la couleur de
+## son camp.
+##
+## Note Godot : un Control qui redéfinit _draw() se dessine lui-même (comme
+## le plateau) ; ici, moins coûteux qu'une dizaine de nœuds par pastille.
+class Chip:
+	extends Control
+
+	const SPRITE_SIZE := 32.0
+	const NAME_FONT_SIZE := 14
+	const SMALL_FONT_SIZE := 12
+	const BAR_HEIGHT := 5.0
+	const PIP_SIZE := 7.0
+	const PADDING := 5.0
+	const BACK_COLOR := Color(0.13, 0.1, 0.09)
+	const DEAD_ALPHA := 0.5
+
+	signal right_clicked
+
+	var combatant: Combatant
+	var initiative := 0
+	var is_active := false
+	## Texte sous la barre de PV : « 7 / 10 », « Blessé », « Mourant »…
+	var status := ""
+	## État à signaler en rouge (mourant, mort).
+	var alarming := false
+	var hp_fraction := 1.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+	func _gui_input(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT:
+			accept_event()
+			right_clicked.emit()
+
+	func _draw() -> void:
+		if combatant == null:
+			return
+		var side_color := TokenView.PLAYER_COLOR if combatant.side == Combatant.Side.PLAYER else TokenView.ENEMY_COLOR
+		var frame := StyleBoxFlat.new()
+		frame.bg_color = BACK_COLOR
+		frame.set_corner_radius_all(4)
+		frame.set_border_width_all(3 if is_active else 2)
+		frame.border_color = Palette.GOLD if is_active else side_color.darkened(0.2)
+		draw_style_box(frame, Rect2(Vector2.ZERO, size))
+		# Mort : la pastille s'éteint.
+		var fade := Color(1, 1, 1, DEAD_ALPHA) if combatant.is_dead else Color.WHITE
+		var sprite := combatant.definition.sprite
+		var sprite_top := (size.y - SPRITE_SIZE) / 2.0
+		if sprite != null:
+			draw_texture_rect(sprite, Rect2(PADDING, sprite_top, SPRITE_SIZE, SPRITE_SIZE), false, fade)
+		var font := get_theme_font(&"font")
+		var left := PADDING * 2.0 + SPRITE_SIZE
+		var right := size.x - PADDING - 2.0
+		# Ligne 1 : nom, et score d'initiative à droite.
+		var score := str(initiative)
+		var score_width := font.get_string_size(score, HORIZONTAL_ALIGNMENT_LEFT, -1.0, SMALL_FONT_SIZE).x
+		var name_color := Palette.GOLD if is_active else Palette.TEXT
+		var baseline := PADDING + font.get_ascent(NAME_FONT_SIZE)
+		draw_string(font, Vector2(left, baseline), combatant.short_name(), HORIZONTAL_ALIGNMENT_LEFT, right - left - score_width - 4.0, NAME_FONT_SIZE, name_color * fade)
+		draw_string(font, Vector2(right - score_width, baseline), score, HORIZONTAL_ALIGNMENT_LEFT, -1.0, SMALL_FONT_SIZE, Palette.MUTED * fade)
+		# Ligne 2 : barre de PV ; mourant, ses jets contre la mort à la place.
+		var bar := Rect2(left, baseline + 4.0, right - left, BAR_HEIGHT)
+		if combatant.is_dying():
+			_draw_death_saves(bar)
+		else:
+			draw_rect(bar, TokenView.HP_BACK_COLOR)
+			if not combatant.is_dead:
+				draw_rect(Rect2(bar.position, Vector2(bar.size.x * hp_fraction, bar.size.y)), TokenView.hp_color(hp_fraction))
+		# Ligne 3 : état.
+		var status_color := Palette.DANGER if alarming else Palette.MUTED
+		draw_string(font, Vector2(left, size.y - PADDING - 1.0), status, HORIZONTAL_ALIGNMENT_LEFT, right - left, SMALL_FONT_SIZE, status_color * fade)
+
+	## Trois cases de réussites (vertes), puis trois d'échecs (rouges),
+	## pleines quand le jet est acquis.
+	func _draw_death_saves(bar: Rect2) -> void:
+		var pip := Vector2(PIP_SIZE, PIP_SIZE)
+		var at := Vector2(bar.position.x, bar.get_center().y - PIP_SIZE / 2.0)
+		for i in HitPoints.DEATH_SAVES_NEEDED * 2:
+			var is_failure := i >= HitPoints.DEATH_SAVES_NEEDED
+			var color := Palette.DANGER if is_failure else Palette.HEAL
+			var count := combatant.death_save_failures if is_failure else combatant.death_save_successes
+			var filled := (i % HitPoints.DEATH_SAVES_NEEDED) < count
+			if i == HitPoints.DEATH_SAVES_NEEDED:
+				at.x += PIP_SIZE
+			draw_rect(Rect2(at, pip), color if filled else TokenView.HP_BACK_COLOR)
+			draw_rect(Rect2(at, pip), color, false, 1.0)
+			at.x += PIP_SIZE + 3.0

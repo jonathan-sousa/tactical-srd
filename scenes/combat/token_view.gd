@@ -17,6 +17,7 @@ const RADIUS := 24.0
 const PLAYER_COLOR := Color(0.27, 0.52, 0.92)
 const ENEMY_COLOR := Color(0.82, 0.3, 0.25)
 const ACTIVE_RING_COLOR := Palette.GOLD
+const HIGHLIGHT_COLOR := Color.WHITE
 const HP_BACK_COLOR := Color(0.1, 0.1, 0.1)
 ## Barre de PV : vert au-dessus de la moitié, orange jusqu'au quart, rouge
 ## en dessous.
@@ -57,6 +58,11 @@ var cell: Vector2i
 var is_active := false:
 	set(value):
 		is_active = value
+		queue_redraw()
+## Mis en évidence (survol de sa pastille d'initiative) : anneau blanc.
+var highlighted := false:
+	set(value):
+		highlighted = value
 		queue_redraw()
 ## Caché : affiché en transparence.
 # Note Godot : `self_modulate` ne teinte que ce nœud ; `modulate` sert aux
@@ -179,7 +185,9 @@ func _draw_feet_ring(color: Color) -> void:
 	draw_set_transform(Vector2(0, RADIUS - 4.0), 0.0, Vector2(1.0, 0.45))
 	draw_circle(Vector2.ZERO, RADIUS - 2.0, Color(color, 0.35))
 	var ring := ACTIVE_RING_COLOR if is_active and not combatant.is_down() else color
-	draw_arc(Vector2.ZERO, RADIUS - 2.0, 0.0, TAU, 48, ring, 4.0 if is_active else 3.0)
+	if highlighted:
+		ring = HIGHLIGHT_COLOR
+	draw_arc(Vector2.ZERO, RADIUS - 2.0, 0.0, TAU, 48, ring, 4.0 if is_active or highlighted else 3.0)
 	draw_set_transform(Vector2.ZERO)
 
 

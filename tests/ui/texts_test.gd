@@ -177,6 +177,29 @@ func test_opportunity_warning_names_the_attackers() -> void:
 		.is_equal("▼ Attaque d'opportunité de Gobelin guerrier (Se désengager l'évite).")
 
 
+func test_chip_status_puts_the_state_before_hit_points() -> void:
+	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
+	goblin.hp = 7
+	assert_str(Texts.chip_status(goblin, true, false)).is_equal("7 / 10")
+	assert_str(Texts.chip_status(goblin, false, false)).is_equal("Blessé")
+	assert_str(Texts.chip_status(goblin, false, true)).is_equal("Caché")
+	goblin.hp = 0
+	goblin.death_save_successes = 2
+	assert_str(Texts.chip_status(goblin, true, false)).is_equal("Mourant")
+	goblin.is_stable = true
+	assert_str(Texts.chip_status(goblin, true, false)).is_equal("Stabilisé")
+	goblin.knocked_out = true
+	assert_str(Texts.chip_status(goblin, true, true)).is_equal("Assommé")
+	goblin.is_dead = true
+	assert_str(Texts.chip_status(goblin, true, false)).is_equal("Mort")
+
+
+func test_last_roll_mood_reads_from_the_players_side() -> void:
+	assert_int(LastRollPanel.mood_of(true)).is_equal(LastRollPanel.Mood.GOOD)
+	assert_int(LastRollPanel.mood_of(true, true)).is_equal(LastRollPanel.Mood.CRITICAL)
+	assert_int(LastRollPanel.mood_of(false, true)).is_equal(LastRollPanel.Mood.BAD)
+
+
 func test_health_text_exact_or_approximate() -> void:
 	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
 	goblin.hp = 7
