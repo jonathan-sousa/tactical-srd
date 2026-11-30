@@ -1008,9 +1008,9 @@ const COST_MOVEMENT := "Déplacement"
 const COST_FREE := "Gratuit"
 const OFF_HAND_REMINDER_TOOLTIP := "Après une attaque avec une arme légère, cliquez à nouveau sur l'ennemi : attaque de la main libre, par une action bonus."
 const PREVIEW_HIDE_CELLS := "Cases violettes : hors de vue de tous les ennemis."
-const PREVIEW_HIDE_HERE := "Ici, personne ne te voit : tu peux te cacher."
+const PREVIEW_HIDE_HERE := "Ici, personne ne vous voit : vous pouvez vous cacher."
 const PREVIEW_HELP := "Cibles possibles entourées."
-const PREVIEW_NO_THREAT := "Aucun ennemi ne te menace en ce moment."
+const PREVIEW_NO_THREAT := "Aucun ennemi ne vous menace en ce moment."
 const PREVIEW_NO_HIDDEN := "Aucun ennemi caché."
 
 ## Ce que coûte chaque action de la barre.
@@ -1053,12 +1053,12 @@ static func preview_disengage(threatening: Array[Combatant]) -> String:
 
 static func preview_dodge(seeing: Array[Combatant]) -> String:
 	if seeing.is_empty():
-		return "Aucun ennemi ne te voit : Esquiver ne servirait à rien d'ici."
+		return "Aucun ennemi ne vous voit : Esquiver ne servirait à rien d'ici."
 	return "%s : %s attaquera avec le désavantage." % [_names(seeing), "chacun" if seeing.size() > 1 else "il"]
 
 
 static func preview_hide_seen(seeing: Array[Combatant]) -> String:
-	return "Ici, tu es vu par : %s." % _names(seeing)
+	return "Ici, vous êtes vu par : %s." % _names(seeing)
 
 
 static func preview_search(hidden_count: int) -> String:

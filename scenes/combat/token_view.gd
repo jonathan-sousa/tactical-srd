@@ -87,6 +87,13 @@ var label_text := "":
 		label_text = value
 		queue_redraw()
 
+## Étiquette sous le pion plutôt qu'au-dessus (pion de la rangée du haut :
+## au-dessus, elle passerait sous la barre d'initiative).
+var label_below := false:
+	set(value):
+		label_below = value
+		queue_redraw()
+
 ## Effets en cours, affichés en pastilles au-dessus du pion.
 var conditions: Array[StringName] = []:
 	set(value):
@@ -262,7 +269,7 @@ func _draw() -> void:
 
 	if not label_text.is_empty():
 		var label_size := font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_CENTER, -1, LABEL_FONT_SIZE)
-		var origin := Vector2(-label_size.x / 2.0, -RADIUS - 12.0)
+		var origin := Vector2(-label_size.x / 2.0, RADIUS + 26.0 if label_below else -RADIUS - 12.0)
 		draw_rect(Rect2(origin + Vector2(-4, -label_size.y + 4), label_size + Vector2(8, 2)), Color(0, 0, 0, 0.7))
 		draw_string(font, origin, label_text, HORIZONTAL_ALIGNMENT_CENTER, -1, LABEL_FONT_SIZE, Color.WHITE)
 
