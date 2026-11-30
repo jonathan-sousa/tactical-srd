@@ -25,7 +25,7 @@ func _init(p_actor: Combatant, p_target: Combatant) -> void:
 
 
 func _validate(state: CombatState) -> StringName:
-	if state.action_used:
+	if _action_spent(state):
 		return ACTION_ALREADY_USED
 	if target == null or target == actor or target.is_dead:
 		return NO_TARGET
@@ -39,7 +39,7 @@ func _validate(state: CombatState) -> StringName:
 
 
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
-	state.action_used = true
+	_spend_action(state)
 	if target.side == actor.side:
 		return _stabilize(state, dice)
 	state.add_effect(Effect.new(Effect.HELPED, target, actor, Effect.Expiry.START_OF_SOURCE_TURN))

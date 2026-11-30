@@ -170,11 +170,15 @@ static func full_fighter() -> CharacterDef:
 	def.species = "Humain"
 	def.background = "Soldat"
 	def.fighting_style = CharacterDef.GREAT_WEAPON_FIGHTING
-	def.feats = [CharacterDef.SAVAGE_ATTACKER]
+	def.feats = [CharacterDef.SAVAGE_ATTACKER, CharacterDef.SKILLED]
 	def.weapon_masteries = [&"greatsword", &"flail", &"javelin"]
 	def.second_wind_uses = 2
 	def.heroic_inspiration = true
-	def.skill_bonuses = {CharacterDef.PERCEPTION: 3, CharacterDef.ATHLETICS: 5}
+	# Humain : Médecine (Skillful) ; Discrétion, Acrobaties, Intuition (Skilled).
+	def.skill_bonuses = {
+		CharacterDef.PERCEPTION: 3, CharacterDef.ATHLETICS: 5, CharacterDef.MEDICINE: 3,
+		CharacterDef.STEALTH: 3, CharacterDef.ACROBATICS: 3, CharacterDef.INSIGHT: 3,
+	}
 	return def
 
 

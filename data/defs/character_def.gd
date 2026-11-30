@@ -23,6 +23,9 @@ const HALFLING_LUCK := &"halfling_luck"
 ## Trait du Halfelin : peut se cacher derrière une créature d'au moins une
 ## taille de plus que lui.
 const NATURALLY_STEALTHY := &"naturally_stealthy"
+## Don d'origine (Versatile de l'Humain) : trois compétences maîtrisées en
+## plus (comptées dans `skill_bonuses`).
+const SKILLED := &"skilled"
 
 ## Tailles de créature (SRD « Creature Size »).
 enum Size { TINY, SMALL, MEDIUM, LARGE, HUGE, GARGANTUAN }
@@ -35,12 +38,15 @@ const MEDICINE := &"medicine"
 ## Dextérité (Acrobaties).
 const ATHLETICS := &"athletics"
 const ACROBATICS := &"acrobatics"
+## Sans usage en combat : sur la fiche seulement (Skilled du Guerrier).
+const INSIGHT := &"insight"
 const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 	STEALTH: Abilities.Ability.DEXTERITY,
 	PERCEPTION: Abilities.Ability.WISDOM,
 	MEDICINE: Abilities.Ability.WISDOM,
 	ATHLETICS: Abilities.Ability.STRENGTH,
 	ACROBATICS: Abilities.Ability.DEXTERITY,
+	INSIGHT: Abilities.Ability.WISDOM,
 }
 
 ## Identifiant stable, utilisé par la sauvegarde et le registre de données.

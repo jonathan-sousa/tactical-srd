@@ -26,7 +26,7 @@ func _validate(state: CombatState) -> StringName:
 			return FEATURE_UNAVAILABLE
 		if state.bonus_action_used:
 			return BONUS_ACTION_ALREADY_USED
-	elif state.action_used:
+	elif _action_spent(state):
 		return ACTION_ALREADY_USED
 	if state.is_hidden(actor):
 		return ALREADY_HIDDEN
@@ -39,5 +39,5 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	if bonus_action:
 		state.bonus_action_used = true
 	else:
-		state.action_used = true
+		_spend_action(state)
 	return state.roll_hide(actor, dice, bonus_action)

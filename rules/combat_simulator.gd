@@ -75,6 +75,8 @@ func _play(action: Action, actor: Combatant) -> Array[CombatEvent]:
 			action = DeclineLuckAction.new(actor)
 		elif state.pending is SavageAttackerWindow:
 			action = KeepDamageRollAction.new(actor, 0)
+		elif state.pending is ReadyWindow:
+			action = DeclineReadiedAction.new(actor)
 		elif state.pending is ShoveWindow:
 			action = ChooseShoveAction.new(actor, false)
 		elif state.pending is InitiativeTieWindow:

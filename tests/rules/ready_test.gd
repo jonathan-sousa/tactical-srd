@@ -1,0 +1,331 @@
+## Action Préparer (SRD 5.2.1 « Ready ») : dépenser son action pour agir
+## plus tard par sa réaction, quand un déclencheur choisi se produit, avant
+## le début de son prochain tour.
+extends GdUnitTestSuite
+
+const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
+const Fixtures := preload("res://tests/helpers/fixtures.gd")
+
+var _state: CombatState
+var _fighter: Combatant
+var _rogue: Combatant
+
+
+func _dice(values: Array) -> Dice:
+	var typed: Array[int] = []
+	typed.assign(values)
+	return FixedDice.new(typed)
+
+
+## Guerrier complet (sans Savage Attacker ni Inspiration), Roublard, et
+## gobelins guerriers complets (40 PV). Initiative : Guerrier, Roublard,
+## puis les gobelins.
+func _fight(fighter_cell: Vector2i, rogue_cell: Vector2i, goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []) -> void:
+	var starts: Array[Vector2i] = [fighter_cell, rogue_cell]
+	var fighter := Fixtures.full_fighter()
+	fighter.feats = []
+	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
+	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked, Fixtures.full_goblin()), party)
+	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
+	var rolls: Array = [20, 2]
+	for cell in goblin_cells:
+		rolls.append(1)
+	_state.start(_dice(rolls))
+	_fighter = _state.combatants[0]
+	_rogue = _state.combatants[1]
+	if _state.pending is InitiativeSwapWindow:
+		DeclineSwapAction.new(_rogue).execute(_state, _dice([]))
+	for goblin in _goblins():
+		goblin.definition.max_hp = 40
+		goblin.hp = 40
+
+
+func _goblins() -> Array[Combatant]:
+	return _state.combatants.slice(2)
+
+
+func _goblin() -> Combatant:
+	return _goblins()[0]
+
+
+func _weapon(who: Combatant, id: StringName) -> WeaponDef:
+	return who.definition.weapon_by_id(id)
+
+
+func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
+	assert_str(action.validate(_state)).is_empty()
+	return action.execute(_state, _dice(rolls))
+
+
+func _end_turns_until(who: Combatant) -> void:
+	while _state.active() != who:
+		_run(EndTurnAction.new(_state.active()))
+
+
+func _events_of(events: Array[CombatEvent], script: Script) -> Array[CombatEvent]:
+	var found: Array[CombatEvent] = []
+	for event in events:
+		if event.get_script() == script:
+			found.append(event)
+	return found
+
+
+func _readied(action: Action) -> Action:
+	action.readied = true
+	return action
+
+
+## Le Guerrier en (2, 1) prépare `response` sur `trigger`, avec l'épée à
+## deux mains ; puis c'est au gobelin, en (5, 0).
+func _fighter_readies(response: StringName, trigger: StringName) -> void:
+	_fight(Vector2i(2, 1), Vector2i(0, 6), [Vector2i(5, 0)])
+	_run(ReadyAction.new(_fighter, response, trigger, _weapon(_fighter, &"greatsword")))
+	_end_turns_until(_goblin())
+
+
+# --- Préparer -------------------------------------------------------------------
+
+
+func test_ready_spends_the_action_and_lasts_until_the_next_turn() -> void:
+	_fight(Vector2i(2, 1), Vector2i(0, 6), [Vector2i(5, 0)])
+	var events := _run(ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.IN_RANGE, _weapon(_fighter, &"greatsword")))
+	assert_bool(_state.action_used).is_true()
+	assert_bool(_state.has_effect(_fighter, Effect.READIED)).is_true()
+	var readied := _events_of(events, ReadiedEvent)[0] as ReadiedEvent
+	assert_str(readied.plan.response).is_equal(ReadyAction.ATTACK)
+	assert_str(ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.IN_RANGE).validate(_state)).is_equal(Action.ACTION_ALREADY_USED)
+	# Au début de son prochain tour, c'est fini.
+	_run(EndTurnAction.new(_fighter))
+	_end_turns_until(_fighter)
+	assert_bool(_state.has_effect(_fighter, Effect.READIED)).is_false()
+	assert_object(_state.readied_plan(_fighter)).is_null()
+
+
+func test_unknown_response_or_trigger_is_refused() -> void:
+	_fight(Vector2i(2, 1), Vector2i(0, 6), [Vector2i(5, 0)])
+	assert_str(ReadyAction.new(_fighter, &"fly", ReadyAction.IN_RANGE).validate(_state)).is_equal(Action.INVALID_CHOICE)
+	assert_str(ReadyAction.new(_fighter, ReadyAction.ATTACK, &"sunrise").validate(_state)).is_equal(Action.INVALID_CHOICE)
+
+
+func test_a_readied_attack_strikes_the_enemy_entering_reach() -> void:
+	_fighter_readies(ReadyAction.ATTACK, ReadyAction.IN_RANGE)
+	var goblin := _goblin()
+	# Il va de (5, 0) à (0, 0) : en (3, 0), il entre dans l'allonge.
+	var events := _run(MoveAction.new(goblin, Vector2i(0, 0)))
+	var window := _state.pending as ReadyWindow
+	assert_object(window).is_not_null()
+	assert_object(window.decider).is_same(_fighter)
+	assert_object(window.trigger).is_same(goblin)
+	assert_that(goblin.position).is_equal(Vector2i(3, 0))
+	assert_int(_events_of(events, ReadyTriggeredEvent).size()).is_equal(1)
+	# 15 + 5 = 20 : touché ; 2d6 à 3 et 3, + 3 : 9 dégâts.
+	var attack := _readied(AttackAction.new(_fighter, goblin, _weapon(_fighter, &"greatsword")))
+	events = _run(TriggerReadiedAction.new(_fighter, attack), [15, 3, 3])
+	assert_int(goblin.hp).is_equal(31)
+	assert_bool(_fighter.reaction_available).is_false()
+	assert_bool(_state.has_effect(_fighter, Effect.READIED)).is_false()
+	# Son déplacement reprend : la réaction du Guerrier est prise, pas
+	# d'attaque d'opportunité en quittant son allonge.
+	assert_that(goblin.position).is_equal(Vector2i(0, 0))
+	assert_object(_state.pending).is_null()
+	# Le tour du gobelin n'a rien perdu : action intacte, 5 cases parcourues.
+	assert_bool(_state.action_used).is_false()
+	assert_int(_state.movement_left).is_equal(1)
+
+
+func test_ignoring_the_trigger_keeps_the_readied_action() -> void:
+	_fighter_readies(ReadyAction.ATTACK, ReadyAction.IN_RANGE)
+	var goblin := _goblin()
+	_run(MoveAction.new(goblin, Vector2i(3, 0)))
+	assert_object(_state.pending).is_instanceof(ReadyWindow)
+	_run(DeclineReadiedAction.new(_fighter))
+	assert_object(_state.pending).is_null()
+	assert_bool(_fighter.reaction_available).is_true()
+	assert_bool(_state.has_effect(_fighter, Effect.READIED)).is_true()
+	# Il ressort (le Guerrier le laisse partir) puis revient : le
+	# déclencheur se reproduit.
+	_run(MoveAction.new(goblin, Vector2i(4, 0)))
+	_run(DeclineReactionAction.new(_fighter))
+	_run(MoveAction.new(goblin, Vector2i(3, 0)))
+	assert_object(_state.pending).is_instanceof(ReadyWindow)
+
+
+func test_only_enemies_trigger_and_not_on_its_own_turn() -> void:
+	_fight(Vector2i(2, 1), Vector2i(6, 6), [Vector2i(9, 0)])
+	_run(ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.ADJACENT, _weapon(_fighter, &"greatsword")))
+	# Le Guerrier s'approche lui-même : rien pendant son tour.
+	_run(MoveAction.new(_fighter, Vector2i(7, 1)))
+	_run(MoveAction.new(_fighter, Vector2i(8, 1)))
+	assert_object(_state.pending).is_null()
+	# Le Roublard arrive au contact : c'est un allié, rien non plus.
+	_run(EndTurnAction.new(_fighter))
+	_run(MoveAction.new(_rogue, Vector2i(7, 2)))
+	assert_object(_state.pending).is_null()
+
+
+func test_a_readied_reaction_needs_the_reaction() -> void:
+	_fighter_readies(ReadyAction.ATTACK, ReadyAction.IN_RANGE)
+	_fighter.reaction_available = false
+	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
+	assert_object(_state.pending).is_null()
+
+
+func test_the_attack_must_be_the_one_readied() -> void:
+	_fighter_readies(ReadyAction.ATTACK, ReadyAction.IN_RANGE)
+	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
+	var flail := _readied(AttackAction.new(_fighter, _goblin(), _weapon(_fighter, &"flail")))
+	assert_str(TriggerReadiedAction.new(_fighter, flail).validate(_state)).is_equal(Action.NOT_READIED)
+	var not_readied := AttackAction.new(_fighter, _goblin(), _weapon(_fighter, &"greatsword"))
+	assert_str(TriggerReadiedAction.new(_fighter, not_readied).validate(_state)).is_equal(Action.NOT_READIED)
+
+
+func test_a_readied_shot_at_an_enemy_who_appears() -> void:
+	# Le gobelin, caché derrière l'arbre (3, 2), en sort : le Roublard le
+	# remarque (Perception passive 15 contre 10) et tire.
+	var tree: Array[Vector2i] = [Vector2i(3, 2)]
+	_fight(Vector2i(0, 7), Vector2i(0, 2), [Vector2i(4, 2)], tree)
+	var goblin := _goblin()
+	_state.add_effect(Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 10))
+	_end_turns_until(_rogue)
+	_rogue.held.assign([_weapon(_rogue, &"shortbow")])
+	_run(ReadyAction.new(_rogue, ReadyAction.ATTACK, ReadyAction.APPEARS, _weapon(_rogue, &"shortbow")))
+	_end_turns_until(goblin)
+	_run(MoveAction.new(goblin, Vector2i(4, 4)))
+	var window := _state.pending as ReadyWindow
+	assert_object(window).is_not_null()
+	assert_object(window.decider).is_same(_rogue)
+	assert_that(goblin.position).is_equal(Vector2i(4, 3))
+	# 15 + 5 = 20 : touché ; 1d6 + 3 : 4 + 3. Pas d'Attaque sournoise (ni
+	# avantage, ni allié au contact).
+	var shot := _readied(AttackAction.new(_rogue, goblin, _weapon(_rogue, &"shortbow")))
+	_run(TriggerReadiedAction.new(_rogue, shot), [15, 4])
+	assert_int(goblin.hp).is_equal(33)
+	assert_that(goblin.position).is_equal(Vector2i(4, 4))
+
+
+func test_a_readied_move_then_the_enemy_moves_on() -> void:
+	_fighter_readies(ReadyAction.MOVE, ReadyAction.ADJACENT)
+	var goblin := _goblin()
+	_run(MoveAction.new(goblin, Vector2i(0, 0)))
+	assert_object(_state.pending).is_instanceof(ReadyWindow)
+	assert_that(goblin.position).is_equal(Vector2i(3, 0))
+	# Le Guerrier recule jusqu'à sa vitesse (6 cases) : il quitte l'allonge
+	# du gobelin, qui peut faire une attaque d'opportunité.
+	var away := MoveAction.readied_move(_fighter, Vector2i(2, 6))
+	assert_str(away.validate(_state)).is_equal(Action.DECISION_PENDING)
+	_run(TriggerReadiedAction.new(_fighter, away))
+	var reaction := _state.pending as ReactionWindow
+	assert_object(reaction).is_not_null()
+	assert_object(reaction.decider).is_same(goblin)
+	_run(DeclineReactionAction.new(goblin))
+	# Le Guerrier arrive, puis le gobelin reprend son chemin.
+	assert_that(_fighter.position).is_equal(Vector2i(2, 6))
+	assert_that(goblin.position).is_equal(Vector2i(0, 0))
+	assert_object(_state.pending).is_null()
+	assert_int(_state.movement_left).is_equal(1)
+
+
+func test_a_readied_move_is_limited_to_its_speed() -> void:
+	_fighter_readies(ReadyAction.MOVE, ReadyAction.ADJACENT)
+	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
+	var too_far := MoveAction.readied_move(_fighter, Vector2i(9, 7))
+	assert_str(TriggerReadiedAction.new(_fighter, too_far).validate(_state)).is_equal(Action.NOT_ENOUGH_MOVEMENT)
+
+
+func test_readied_disengage_moves_without_opportunity_attack() -> void:
+	_fighter_readies(StandardAction.DISENGAGE, ReadyAction.ADJACENT)
+	var goblin := _goblin()
+	_run(MoveAction.new(goblin, Vector2i(3, 0)))
+	_run(TriggerReadiedAction.new(_fighter, MoveAction.readied_move(_fighter, Vector2i(2, 6), true)))
+	assert_object(_state.pending).is_null()
+	assert_that(_fighter.position).is_equal(Vector2i(2, 6))
+	assert_bool(goblin.reaction_available).is_true()
+
+
+func test_readied_dash_is_a_move_up_to_its_speed() -> void:
+	_fighter_readies(StandardAction.DASH, ReadyAction.ADJACENT)
+	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
+	var move := MoveAction.readied_move(_fighter, Vector2i(2, 6))
+	assert_str(TriggerReadiedAction.new(_fighter, move).validate(_state)).is_empty()
+	var disengage := MoveAction.readied_move(_fighter, Vector2i(2, 6), true)
+	assert_str(TriggerReadiedAction.new(_fighter, disengage).validate(_state)).is_equal(Action.NOT_READIED)
+
+
+func test_readied_dodge() -> void:
+	_fighter_readies(StandardAction.DODGE, ReadyAction.ADJACENT)
+	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
+	_run(TriggerReadiedAction.new(_fighter, _readied(StandardAction.new(_fighter, StandardAction.DODGE))))
+	assert_bool(_state.has_effect(_fighter, Effect.DODGING)).is_true()
+	assert_bool(_state.action_used).is_false()
+
+
+func test_readied_help_stabilizes_a_dying_ally() -> void:
+	# Le Roublard mourant à côté du Guerrier ; un gobelin arrive au contact.
+	_fight(Vector2i(2, 1), Vector2i(1, 1), [Vector2i(5, 0)])
+	HitPoints.apply_damage(_state, _rogue, _rogue.hp, DamageType.Type.SLASHING)
+	_run(ReadyAction.new(_fighter, HelpAction.ID, ReadyAction.ADJACENT, _weapon(_fighter, &"greatsword")))
+	# Jet contre la mort du Roublard, au début de son tour : 12, une réussite.
+	_run(EndTurnAction.new(_fighter), [12])
+	_run(EndTurnAction.new(_rogue))
+	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
+	# Médecine + 3 (Skillful) : 7 + 3 = 10 contre DD 10.
+	_run(TriggerReadiedAction.new(_fighter, _readied(HelpAction.new(_fighter, _rogue))), [7])
+	assert_bool(_rogue.is_stable).is_true()
+
+
+func test_readied_search_finds_a_hidden_enemy() -> void:
+	# Un second gobelin caché derrière deux arbres ; le premier arrive au
+	# contact du Guerrier, qui cherche.
+	var trees: Array[Vector2i] = [Vector2i(10, 0), Vector2i(10, 1)]
+	_fight(Vector2i(2, 1), Vector2i(0, 2), [Vector2i(5, 0), Vector2i(11, 0)], trees)
+	var lurker := _goblins()[1]
+	_state.add_effect(Effect.new(Effect.HIDDEN, lurker, lurker, Effect.Expiry.UNTIL_REMOVED, 12))
+	_run(ReadyAction.new(_fighter, SearchAction.ID, ReadyAction.ADJACENT, _weapon(_fighter, &"greatsword")))
+	_end_turns_until(_goblin())
+	assert_bool(_state.is_hidden(lurker)).is_true()
+	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
+	# Perception + 3 : 10 + 3 = 13 contre 12.
+	_run(TriggerReadiedAction.new(_fighter, _readied(SearchAction.new(_fighter))), [10])
+	assert_bool(_state.is_hidden(lurker)).is_false()
+	assert_bool(_state.action_used).is_false()
+
+
+func test_a_readied_grapple() -> void:
+	_fighter_readies(ReadyAction.ATTACK, ReadyAction.ADJACENT)
+	_state.readied_plan(_fighter).unarmed_mode = UnarmedStrikeAction.GRAPPLE_ID
+	var goblin := _goblin()
+	_run(MoveAction.new(goblin, Vector2i(0, 0)))
+	var grapple := _readied(UnarmedStrikeAction.new(_fighter, goblin, UnarmedStrikeAction.Mode.GRAPPLE))
+	# Sauvegarde du gobelin : 3 + 2 = 5 contre DD 13 : agrippé, il s'arrête.
+	_run(TriggerReadiedAction.new(_fighter, grapple), [3])
+	assert_bool(_state.is_grappled(goblin)).is_true()
+	assert_that(goblin.position).is_equal(Vector2i(3, 0))
+	assert_int(_state.movement_left).is_equal(0)
+
+
+func test_ai_never_readies_and_declines() -> void:
+	_fighter_readies(ReadyAction.ATTACK, ReadyAction.IN_RANGE)
+	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
+	assert_object(EnemyAI.decide(_state)).is_instanceof(DeclineReadiedAction)
+
+
+func test_ready_choices_are_recorded() -> void:
+	_fighter_readies(ReadyAction.ATTACK, ReadyAction.IN_RANGE)
+	var ready := ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.APPEARS, WeaponDef.unarmed_strike(), UnarmedStrikeAction.SHOVE_ID)
+	var decoded := CombatRecord.decode(_json(CombatRecord.encode(ready)), _fighter, _state) as ReadyAction
+	assert_str(str(decoded.response)).is_equal("attack")
+	assert_str(str(decoded.trigger)).is_equal("appears")
+	assert_object(decoded.weapon).is_same(WeaponDef.unarmed_strike())
+	assert_str(str(decoded.unarmed_mode)).is_equal("shove")
+	var trigger := TriggerReadiedAction.new(_fighter, MoveAction.readied_move(_fighter, Vector2i(2, 6), true))
+	var decoded_trigger := CombatRecord.decode(_json(CombatRecord.encode(trigger)), _fighter, _state) as TriggerReadiedAction
+	var move := decoded_trigger.response as MoveAction
+	assert_bool(move.readied).is_true()
+	assert_bool(move.disengage).is_true()
+	assert_that(move.destination).is_equal(Vector2i(2, 6))
+	assert_object(CombatRecord.decode(_json(CombatRecord.encode(DeclineReadiedAction.new(_fighter))), _fighter, _state)).is_instanceof(DeclineReadiedAction)
+
+
+func _json(entry: Dictionary) -> Dictionary:
+	assert_dict(entry).is_not_empty()
+	return JSON.parse_string(JSON.stringify(entry))

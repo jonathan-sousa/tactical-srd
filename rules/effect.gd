@@ -39,6 +39,9 @@ const HELPED := &"helped"
 ## contre un autre que `source`, son agrippeur, qui peut le traîner.
 ## `value` garde le DD pour se libérer.
 const GRAPPLED := &"grappled"
+## Action Préparer : une action est prête, jusqu'au début de son prochain
+## tour (le détail est dans CombatState.readied_plan).
+const READIED := &"readied"
 
 enum Expiry {
 	## Au début du prochain tour de `source`.

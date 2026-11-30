@@ -6,11 +6,23 @@ class_name MoveAction
 extends Action
 
 var destination: Vector2i
+## Déplacement préparé avec Se désengager : il ne provoque pas d'attaque
+## d'opportunité (décision de MJ, voir ReadyAction).
+var disengage := false
 
 
 func _init(p_actor: Combatant, p_destination: Vector2i) -> void:
 	super(p_actor)
 	destination = p_destination
+
+
+## Déplacement préparé (« move up to your Speed »), joué par la réaction :
+## jusqu'à sa vitesse, sans toucher au déplacement du tour en cours.
+static func readied_move(p_actor: Combatant, p_destination: Vector2i, p_disengage: bool = false) -> MoveAction:
+	var move := MoveAction.new(p_actor, p_destination)
+	move.readied = true
+	move.disengage = p_disengage
+	return move
 
 
 func _validate(state: CombatState) -> StringName:
@@ -19,7 +31,8 @@ func _validate(state: CombatState) -> StringName:
 	var path := state.find_path(actor, destination)
 	if path.is_empty():
 		return CELL_UNREACHABLE
-	if state.path_cost(actor, path) > state.movement_left:
+	var budget := state.speed_in_squares(actor) if readied else state.movement_left
+	if state.path_cost(actor, path) > budget:
 		return NOT_ENOUGH_MOVEMENT
 	return &""
 
@@ -27,4 +40,7 @@ func _validate(state: CombatState) -> StringName:
 ## Le déplacement se fait case par case : il peut s'arrêter en chemin sur
 ## une fenêtre de réaction (attaque d'opportunité), puis reprendre.
 func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
-	return state.walk(actor, state.find_path(actor, destination))
+	if disengage:
+		# « for the rest of the current turn » : le tour de celui qui joue.
+		state.add_effect(Effect.new(Effect.DISENGAGED, actor, state.active(), Effect.Expiry.END_OF_SOURCE_TURN))
+	return state.walk(actor, state.find_path(actor, destination), [], not readied)

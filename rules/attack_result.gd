@@ -25,6 +25,8 @@ var is_ranged: bool = false
 ## Attaque de la main libre (propriété Light), en action bonus : sans le
 ## modificateur de caractéristique aux dégâts, sauf s'il est négatif.
 var off_hand: bool = false
+## Action préparée, jouée par la réaction (action Préparer).
+var readied: bool = false
 
 var is_hit: bool = false
 var is_critical: bool = false

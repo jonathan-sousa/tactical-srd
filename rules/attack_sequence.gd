@@ -25,6 +25,7 @@ static func begin(
 	is_opportunity: bool = false,
 	resume: ReactionWindow = null,
 	off_hand: bool = false,
+	readied: bool = false,
 ) -> Array[CombatEvent]:
 	var kind := state.attack_kind(attacker, target, weapon)
 
@@ -34,6 +35,7 @@ static func begin(
 	prepared.is_opportunity = is_opportunity
 	prepared.is_ranged = kind == CombatState.AttackKind.RANGED
 	prepared.off_hand = off_hand
+	prepared.readied = readied
 
 	# Un attaquant caché trahit sa position par son jet, qu'il touche ou
 	# non (SRD « Unseen Attackers and Targets ») : on l'annonce d'abord.

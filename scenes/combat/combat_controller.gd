@@ -15,9 +15,12 @@ signal combat_finished(winner: Combatant.Side)
 signal decision_answered(accepted: bool)
 ## Émis quand le joueur choisit une réponse parmi plusieurs (arme, jet…).
 signal choice_made(index: int)
+## Émis quand le joueur choisit la case d'un déplacement préparé
+## (BoardView.NO_CELL : il reste où il est).
+signal ready_cell_picked(cell: Vector2i)
 
 ## Touches de la barre d'actions, dans l'ordre des boutons.
-const ACTION_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8]
+const ACTION_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
 ## Touches des armes, par position physique (les trois premières lettres de
 ## la rangée du haut : A Z E en AZERTY, Q W E en QWERTY).
 const WEAPON_KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E]
@@ -150,6 +153,10 @@ var _party_list: PartyList
 ## Bouton Aider pressé : le prochain clic désigne l'ennemi à distraire ou
 ## l'allié à stabiliser.
 var _help_armed := false
+## Un déplacement préparé attend sa case : le prochain clic la donne.
+var _picking_ready_cell := false
+## Ligne du bouton « Fin de tour », où se place le bouton Préparer.
+var _end_turn_row: HBoxContainer
 
 
 func _ready() -> void:
@@ -259,6 +266,13 @@ func _ready() -> void:
 	_board.cell_hovered.connect(_on_cell_hovered)
 	_board.cell_right_clicked.connect(_on_cell_right_clicked)
 	_panel.lethal_toggled.connect(_on_lethal_toggled)
+	# Préparer, à gauche de « Fin de tour » : une action pour attendre.
+	_end_turn_row = HBoxContainer.new()
+	_end_turn_row.add_theme_constant_override(&"separation", 8)
+	_end_turn_button.get_parent().add_child(_end_turn_row)
+	_end_turn_button.get_parent().move_child(_end_turn_row, _end_turn_button.get_index())
+	_end_turn_button.reparent(_end_turn_row)
+	_end_turn_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_end_turn_button.text = Texts.END_TURN_WITH_KEY
 	_end_turn_button.pressed.connect(_on_end_turn_pressed)
 	_replay_button.text = Texts.REPLAY
@@ -513,6 +527,8 @@ func _ask_player(decision: PendingDecision) -> Action:
 		var rolls: PackedStringArray = [Texts.damage_choice(savage.rolls[0]), Texts.damage_choice(savage.rolls[1])]
 		var kept := await _ask_choice(prefix + Texts.savage_attacker_prompt(savage), rolls)
 		return KeepDamageRollAction.new(decider, maxi(kept, 0))
+	if decision is ReadyWindow:
+		return await _ask_readied(decision as ReadyWindow, prefix)
 	if decision is ShoveWindow:
 		var options: PackedStringArray = [Texts.SHOVE_PUSH, Texts.SHOVE_PRONE]
 		var picked := await _ask_choice(prefix + Texts.shove_prompt(decision as ShoveWindow), options)
@@ -536,9 +552,148 @@ func _ask_player(decision: PendingDecision) -> Action:
 	return answers[picked_answer]
 
 
+func _on_readied(event: ReadiedEvent) -> void:
+	_log.add_line(Texts.readied_line(event))
+	_refresh()
+
+
+func _on_ready_triggered(event: ReadyTriggeredEvent) -> void:
+	_log.add_line(Texts.ready_triggered_line(event), LOG_MUTED_COLOR)
+
+
+func _on_readied_taken(event: ReadiedTakenEvent) -> void:
+	_log.add_line(Texts.readied_taken_line(event))
+
+
+## Le déclencheur d'une action préparée : jouer la réponse, ou laisser
+## passer. Selon la réponse, il faut aussi une case (déplacement), une
+## créature (Aider) ou un geste (Interagir). Sans réponse possible, on laisse
+## passer sans demander.
+func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
+	var readier := window.decider
+	var plan := window.plan
+	var decline := DeclineReadiedAction.new(readier)
+	var question := prefix + Texts.ready_prompt(window)
+	match plan.response:
+		ReadyAction.MOVE, StandardAction.DASH, StandardAction.DISENGAGE:
+			if state.speed_in_squares(readier) <= 0 or not await _ask(question):
+				return decline
+			var disengage := plan.response == StandardAction.DISENGAGE
+			while true:
+				var cell := await _pick_ready_cell(readier)
+				if cell == BoardView.NO_CELL:
+					return decline
+				var move := TriggerReadiedAction.new(readier, MoveAction.readied_move(readier, cell, disengage))
+				if move.validate(state).is_empty():
+					return move
+				_hint_label.text = Texts.READY_CELL_REFUSED
+		HelpAction.ID, InteractAction.ID:
+			var answers: Array[Action] = []
+			var labels: PackedStringArray = []
+			for response in _readied_choices(readier, plan.response):
+				var answer := TriggerReadiedAction.new(readier, response)
+				if answer.validate(state).is_empty():
+					answers.append(answer)
+					labels.append((response as HelpAction).target.display_name if response is HelpAction else Texts.hand_step_option((response as InteractAction).step))
+			if answers.is_empty():
+				return decline
+			var picked := await _ask_choice(question, labels, true)
+			return answers[picked] if picked >= 0 else decline
+	var single := TriggerReadiedAction.new(readier, _readied_response(readier, window))
+	if not single.validate(state).is_empty() or not await _ask(question):
+		return decline
+	return single
+
+
+## La réponse préparée, en action concrète (sauf celles qui demandent un
+## choix : déplacement, Aider, Interagir).
+func _readied_response(readier: Combatant, window: ReadyWindow) -> Action:
+	var plan := window.plan
+	var response: Action
+	match plan.response:
+		ReadyAction.ATTACK:
+			if plan.is_grapple_or_shove():
+				var mode := UnarmedStrikeAction.Mode.GRAPPLE if plan.unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID else UnarmedStrikeAction.Mode.SHOVE
+				response = UnarmedStrikeAction.new(readier, window.trigger, mode)
+			else:
+				response = AttackAction.new(readier, window.trigger, plan.weapon)
+		StandardAction.DODGE:
+			response = StandardAction.new(readier, StandardAction.DODGE)
+		SearchAction.ID:
+			response = SearchAction.new(readier)
+		HideAction.ID:
+			response = HideAction.new(readier)
+		_:
+			response = EscapeGrappleAction.new(readier)
+	response.readied = true
+	return response
+
+
+## Réponses possibles d'Aider (une par créature) ou d'Interagir (un geste
+## par arme), marquées `readied`.
+func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Action]:
+	var found: Array[Action] = []
+	if response_id == HelpAction.ID:
+		for combatant in state.combatants:
+			if combatant != readier:
+				found.append(HelpAction.new(readier, combatant))
+	else:
+		for weapon in readier.definition.weapons:
+			found.append(InteractAction.draw(readier, weapon))
+			found.append(InteractAction.stow(readier, weapon))
+		for item in state.items_in_reach(readier):
+			found.append(InteractAction.pick_up(readier, item.weapon.id, item.cell))
+	for action in found:
+		action.readied = true
+	return found
+
+
+## Attend la case d'un déplacement préparé : les cases à portée de sa
+## vitesse s'allument ; clic gauche pour choisir, clic droit pour rester.
+func _pick_ready_cell(readier: Combatant) -> Vector2i:
+	_picking_ready_cell = true
+	_action_tip.hide_content()
+	_board.reachable = state.reachable_from(readier, readier.position, state.speed_in_squares(readier))
+	_hint_label.text = Texts.READY_CELL_HINT
+	var cell: Vector2i = await ready_cell_picked
+	_picking_ready_cell = false
+	_board.reachable = {}
+	_hint_label.text = ""
+	return cell
+
+
+## Préparer : la réponse (l'attaque avec l'arme choisie, se déplacer, une
+## action), puis le déclencheur. N pour renoncer.
+func _choose_ready() -> void:
+	var weapon := _weapon if _weapon != null else WeaponDef.unarmed_strike()
+	var mode := _unarmed_mode if weapon.is_unarmed() else &""
+	var responses: Array[StringName] = [ReadyAction.ATTACK]
+	var labels: PackedStringArray = [Texts.ready_attack_option(weapon, mode)]
+	for id: StringName in Texts.READY_RESPONSE_NAMES:
+		if id == EscapeGrappleAction.ID and not state.is_grappled(_player):
+			continue
+		responses.append(id)
+		labels.append(Texts.READY_RESPONSE_NAMES[id])
+	var picked := await _ask_choice(Texts.READY_RESPONSE_PROMPT, labels, true)
+	if picked < 0:
+		return
+	var triggers: PackedStringArray = []
+	for trigger: StringName in ReadyAction.TRIGGERS:
+		triggers.append(Texts.ready_trigger_option(trigger, weapon))
+	var when := await _ask_choice(Texts.READY_TRIGGER_PROMPT, triggers, true)
+	if when < 0:
+		return
+	_perform(ReadyAction.new(_player, responses[picked], ReadyAction.TRIGGERS[when], weapon, mode))
+
+
 ## Affiche une question avec une réponse par option (touches 1, 2…), plus
 ## « Non » (N) si `can_decline`. Renvoie l'indice choisi, -1 pour « Non ».
 func _ask_choice(question: String, options: PackedStringArray, can_decline: bool = false) -> int:
+	# Pendant la question, la barre d'actions est grisée : ses touches 1, 2…
+	# sont celles des réponses.
+	var was_busy := _busy
+	_busy = true
+	_refresh()
 	_decision_question.text = question
 	_decision_yes.hide()
 	_decision_no.visible = can_decline
@@ -547,7 +702,10 @@ func _ask_choice(question: String, options: PackedStringArray, can_decline: bool
 		var button := Button.new()
 		button.text = "%s (%d)" % [options[i], i + 1]
 		button.custom_minimum_size = Vector2(120, 44)
-		button.shortcut = _key_shortcut(ACTION_KEYS[i])
+		if i < ACTION_KEYS.size():
+			button.shortcut = _key_shortcut(ACTION_KEYS[i])
+		else:
+			button.text = options[i]
 		button.pressed.connect(func() -> void: choice_made.emit(i))
 		_decision_yes.get_parent().add_child(button)
 		_decision_yes.get_parent().move_child(button, i)
@@ -565,6 +723,8 @@ func _ask_choice(question: String, options: PackedStringArray, can_decline: bool
 	_decision_yes.show()
 	_decision_no.show()
 	_decision_panel.hide()
+	_busy = was_busy
+	_refresh()
 	return picked
 
 
@@ -648,6 +808,9 @@ func _register_event_handlers() -> void:
 		InitiativeSwappedEvent: _on_initiative_swapped,
 		HandsChangedEvent: _on_hands_changed,
 		WeaponsDroppedEvent: _on_weapons_dropped,
+		ReadiedEvent: _on_readied,
+		ReadyTriggeredEvent: _on_ready_triggered,
+		ReadiedTakenEvent: _on_readied_taken,
 		SavingThrowEvent: _on_saving_throw,
 		EscapeAttemptedEvent: _on_escape_attempted,
 		GrappleEndedEvent: _on_grapple_ended,
@@ -922,6 +1085,9 @@ func _is_player_turn() -> bool:
 
 
 func _on_cell_clicked(cell: Vector2i) -> void:
+	if _picking_ready_cell:
+		ready_cell_picked.emit(cell)
+		return
 	if not _is_player_turn():
 		return
 	if _help_armed:
@@ -1013,6 +1179,9 @@ func _on_cell_hovered(cell: Vector2i) -> void:
 ## Clic droit : la fiche du combattant visible sur cette case (un ennemi
 ## caché n'en a pas : on ne sait pas qui il est ni s'il est là).
 func _on_cell_right_clicked(cell: Vector2i) -> void:
+	if _picking_ready_cell:
+		ready_cell_picked.emit(BoardView.NO_CELL)
+		return
 	if not _is_player_turn():
 		return
 	var combatant := state.combatant_at(cell)
@@ -1312,6 +1481,9 @@ func _build_action_bar() -> void:
 	_action_factories[InteractAction.ID] = _interaction_for_button
 	_action_factories[EscapeGrappleAction.ID] = func() -> Action: return EscapeGrappleAction.new(_player)
 	_action_factories[ReleaseGrappleAction.ID] = _release_for_button
+	# Préparer : sa réponse et son déclencheur se choisissent ensuite ; le
+	# bouton ne vérifie que l'action du tour.
+	_action_factories[ReadyAction.ID] = func() -> Action: return ReadyAction.new(_player, ReadyAction.ATTACK, ReadyAction.ADJACENT)
 
 	_action_bar.add_child(_section_header(Texts.SECTION_ACTIONS, Palette.ACTION))
 	var grid := GridContainer.new()
@@ -1347,6 +1519,16 @@ func _build_action_bar() -> void:
 	row.add_child(movement_box)
 	for id in movement:
 		movement_box.add_child(_make_action_button(id, Palette.MOVEMENT))
+	for old in _end_turn_row.get_children():
+		if old != _end_turn_button:
+			old.queue_free()
+	var ready_button := _make_action_button(ReadyAction.ID, Palette.ACTION)
+	ready_button.size_flags_horizontal = Control.SIZE_FILL
+	ready_button.custom_minimum_size = Vector2(0, 44)
+	ready_button.clip_text = false
+	ready_button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	_end_turn_row.add_child(ready_button)
+	_end_turn_row.move_child(ready_button, 0)
 	# Objets : le bouton Interagir, sur la ligne « En main » de la fiche.
 	for old in _panel.hands_row.get_children():
 		if old is Button:
@@ -1657,6 +1839,12 @@ func _on_action_pressed(id: StringName) -> void:
 				_perform(possible[picked])
 		else:
 			_hint_label.text = Texts.reason(_interaction_for_button().validate(state))
+		return
+	if id == ReadyAction.ID:
+		if _action_factories[id].call().validate(state).is_empty():
+			await _choose_ready()
+		else:
+			_hint_label.text = Texts.reason(_action_factories[id].call().validate(state))
 		return
 	if id == HelpAction.ID:
 		# Une seule créature à aider : on l'aide. Sinon, on la désigne.

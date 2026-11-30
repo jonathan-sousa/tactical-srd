@@ -36,9 +36,19 @@ func test_fighter_has_every_level_1_feature() -> void:
 	assert_str(fighter.fighting_style).is_equal(CharacterDef.GREAT_WEAPON_FIGHTING)
 	assert_int(fighter.second_wind_uses).is_equal(2)
 	assert_array(fighter.weapon_masteries).contains_exactly_in_any_order([&"greatsword", &"flail", &"javelin"])
-	# Soldat : Savage Attacker. Humain : Inspiration héroïque.
-	assert_array(fighter.feats).contains_exactly([CharacterDef.SAVAGE_ATTACKER])
+	# Soldat : Savage Attacker. Humain : Inspiration héroïque (Resourceful),
+	# une compétence (Skillful : Médecine) et un don d'origine (Versatile :
+	# Skilled, trois compétences).
+	assert_array(fighter.feats).contains_exactly([CharacterDef.SAVAGE_ATTACKER, CharacterDef.SKILLED])
 	assert_bool(fighter.heroic_inspiration).is_true()
+	# Compétences : Athlétisme (Soldat), Perception (Guerrier), Médecine
+	# (Skillful), Discrétion, Acrobaties et Intuition (Skilled).
+	assert_int(fighter.skill_bonus(CharacterDef.ATHLETICS)).is_equal(5)
+	assert_int(fighter.skill_bonus(CharacterDef.PERCEPTION)).is_equal(3)
+	assert_int(fighter.skill_bonus(CharacterDef.MEDICINE)).is_equal(3)
+	assert_int(fighter.skill_bonus(CharacterDef.STEALTH)).is_equal(3)
+	assert_int(fighter.skill_bonus(CharacterDef.ACROBATICS)).is_equal(3)
+	assert_int(fighter.skill_bonus(CharacterDef.INSIGHT)).is_equal(3)
 	# Équipement de départ A : épée à deux mains, fléau, 8 javelots.
 	var weapon_ids: Array[StringName] = []
 	for weapon in fighter.weapons:

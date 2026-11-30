@@ -28,7 +28,7 @@ static func success_chance(combatant: Combatant, dc: int) -> float:
 
 
 func _validate(state: CombatState) -> StringName:
-	if state.action_used:
+	if _action_spent(state):
 		return ACTION_ALREADY_USED
 	if not state.is_grappled(actor):
 		return NOT_GRAPPLED
@@ -36,7 +36,7 @@ func _validate(state: CombatState) -> StringName:
 
 
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
-	state.action_used = true
+	_spend_action(state)
 	var grapple := state.effect_on(actor, Effect.GRAPPLED)
 	var grappler := grapple.source
 	var dc := grapple.value

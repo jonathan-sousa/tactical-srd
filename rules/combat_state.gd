@@ -56,6 +56,12 @@ var ground: Array[GroundItem] = []
 ## Décision en attente (réaction, relance…), ou `null`. Tant qu'elle est
 ## ouverte, seule une réponse est possible (voir PendingDecision).
 var pending: PendingDecision = null
+## Actions préparées, par combattant (valables tant qu'il a l'effet
+## Effect.READIED).
+var readied_plans: Dictionary[Combatant, ReadiedPlan] = {}
+## Déplacements suspendus par une action préparée, à reprendre dès que plus
+## rien n'attend (voir `after_action`) ; le dernier d'abord.
+var suspended_moves: Array[ReactionWindow] = []
 ## Quand proposer l'Inspiration héroïque (voir InspirationOffer).
 var inspiration_offer := InspirationOffer.ON_FAILURE
 
@@ -694,7 +700,7 @@ func apply_effect(effect: Effect) -> Array[CombatEvent]:
 ## - un caché qui passe en vue d'un ennemi à la Perception passive
 ##   suffisante est remarqué sur cette case, et la suite du trajet est vue ;
 ## - à la fin du déplacement, les cachés que `mover` voit sont trouvés.
-func walk(mover: Combatant, path: Array[Vector2i], already_asked: Array[Combatant] = []) -> Array[CombatEvent]:
+func walk(mover: Combatant, path: Array[Vector2i], already_asked: Array[Combatant] = [], spend: bool = true) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
 	var trip := _Trip.new(mover, is_hidden(mover), grappled_by(mover))
 	var difficult := creature_difficult_cells(mover)
@@ -716,17 +722,30 @@ func walk(mover: Combatant, path: Array[Vector2i], already_asked: Array[Combatan
 			asked.append(reactor)
 			var window := ReactionWindow.new(reactor, mover, path.slice(i), asked)
 			window.crawling = is_crawling(mover)
+			window.spend_movement = spend
 			pending = window
 			events.append(ReactionTriggeredEvent.new(reactor, mover))
 			return events
 		trip.step(path[i])
-		movement_left -= pathfinder.step_cost(path[i], difficult, surcharge)
+		if spend:
+			movement_left -= pathfinder.step_cost(path[i], difficult, surcharge)
 		if trip.unseen:
 			var noticer := _noticer(mover, path[i])
 			if noticer != null:
 				events.append_array(trip.flush())
 				events.append_array(reveal(mover, RevealedEvent.NOTICED, noticer))
 				trip.unseen = false
+		# Action préparée : le pas fini, son déclencheur peut s'être produit.
+		var fired := _next_ready_trigger()
+		if not fired.is_empty():
+			events.append_array(trip.flush())
+			var move: ReactionWindow = null
+			if i + 1 < path.size():
+				move = ReactionWindow.new(fired[0], mover, path.slice(i + 1), [])
+				move.crawling = is_crawling(mover)
+				move.spend_movement = spend
+			events.append_array(_open_ready_window(fired[0], fired[1], move))
+			return events
 	events.append_array(trip.flush())
 	events.append_array(reveal_exposed(mover))
 	return events
@@ -793,7 +812,101 @@ func resume_movement(window: ReactionWindow) -> Array[CombatEvent]:
 	var mover := window.mover
 	if mover.position != window.origin or speed_in_squares(mover) == 0 or (is_crawling(mover) and not window.crawling):
 		return []
-	return walk(mover, window.remaining_path, window.asked)
+	if window.remaining_path.is_empty():
+		return []
+	return walk(mover, window.remaining_path, window.asked, window.spend_movement)
+
+
+# --- Préparer --------------------------------------------------------------------
+
+
+## Prépare une action (ReadyAction) : effet Préparé jusqu'au début de son
+## prochain tour. Les ennemis qui remplissent déjà le déclencheur ne le
+## déclencheront pas : il faut qu'un ennemi le remplisse sans le remplir
+## avant.
+func ready(plan: ReadiedPlan) -> Array[CombatEvent]:
+	add_effect(Effect.new(Effect.READIED, plan.combatant, plan.combatant, Effect.Expiry.START_OF_SOURCE_TURN))
+	plan.seen = _ready_targets(plan)
+	readied_plans[plan.combatant] = plan
+	return [ReadiedEvent.new(plan)]
+
+
+## Action préparée de ce combattant, ou `null` (aucune, ou plus valable).
+func readied_plan(combatant: Combatant) -> ReadiedPlan:
+	if not has_effect(combatant, Effect.READIED):
+		return null
+	return readied_plans.get(combatant)
+
+
+## L'action préparée est jouée : elle n'est plus prête.
+func clear_readied(combatant: Combatant) -> void:
+	remove_effect(combatant, Effect.READIED)
+	readied_plans.erase(combatant)
+
+
+## Suite de chaque action, quand plus rien n'attend : les déplacements
+## suspendus par une action préparée reprennent, puis le déclencheur d'une
+## action préparée peut s'être produit (un ennemi sorti de sa cachette pour
+## attaquer, un autre repoussé à portée…).
+func after_action() -> Array[CombatEvent]:
+	var events: Array[CombatEvent] = []
+	while pending == null and not is_over and not suspended_moves.is_empty():
+		events.append_array(resume_movement(suspended_moves.pop_back()))
+	if pending != null or is_over:
+		return events
+	var fired := _next_ready_trigger()
+	if not fired.is_empty():
+		events.append_array(_open_ready_window(fired[0], fired[1], null))
+	return events
+
+
+func _open_ready_window(readier: Combatant, trigger: Combatant, move: ReactionWindow) -> Array[CombatEvent]:
+	var plan := readied_plans[readier]
+	pending = ReadyWindow.new(readier, trigger, plan, move)
+	return [ReadyTriggeredEvent.new(readier, trigger, plan)]
+
+
+## Premier déclencheur d'action préparée qui vient de se produire :
+## [combattant prêt, ennemi qui déclenche], ou [] s'il n'y en a pas. Met à
+## jour ce que chaque combattant prêt voyait. Rien pendant son propre tour,
+## ni s'il est neutralisé ou a déjà pris sa réaction.
+func _next_ready_trigger() -> Array:
+	if pending != null or is_over:
+		return []
+	for readier in combatants:
+		var plan := readied_plan(readier)
+		if plan == null:
+			continue
+		var current := _ready_targets(plan)
+		var fresh: Array[Combatant] = []
+		for enemy in current:
+			if not plan.seen.has(enemy):
+				fresh.append(enemy)
+		plan.seen = current
+		if fresh.is_empty() or readier == active() or readier.is_down() or not readier.reaction_available:
+			continue
+		return [readier, fresh[0]]
+	return []
+
+
+## Ennemis qui remplissent le déclencheur de `plan` en ce moment : vus du
+## combattant prêt, et au contact (ADJACENT), à portée de son arme
+## (IN_RANGE), ou simplement vus (APPEARS).
+func _ready_targets(plan: ReadiedPlan) -> Array[Combatant]:
+	var readier := plan.combatant
+	var found: Array[Combatant] = []
+	for enemy in living_enemies_of(readier):
+		if not can_see(readier, enemy):
+			continue
+		match plan.trigger:
+			ReadyAction.ADJACENT:
+				if GridPathfinder.chebyshev(readier.position, enemy.position) > 1:
+					continue
+			ReadyAction.IN_RANGE:
+				if attack_kind_at(readier, enemy.position, plan.weapon) == AttackKind.NONE:
+					continue
+		found.append(enemy)
+	return found
 
 
 ## Ennemi caché de `mover` sur cette case, ou `null`.

@@ -51,7 +51,7 @@ func _validate(state: CombatState) -> StringName:
 		var reason := _validate_off_hand(state)
 		if not reason.is_empty():
 			return reason
-	elif state.action_used:
+	elif _action_spent(state):
 		return ACTION_ALREADY_USED
 	if weapon == null or (not weapon.is_unarmed() and not actor.definition.weapons.has(weapon)):
 		return NO_WEAPON
@@ -121,6 +121,8 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 			actor.quantities[weapon.id] = actor.quantity(weapon) - 1
 	if off_hand:
 		state.bonus_action_used = true
+	elif readied:
+		pass
 	else:
 		state.action_used = true
 		if weapon.has_property(WeaponDef.LIGHT):
@@ -130,5 +132,5 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	if victim == null:
 		events.append(AttackedEmptyCellEvent.new(actor, cell, weapon))
 		return events
-	events.append_array(AttackSequence.begin(state, actor, victim, weapon, dice, false, null, off_hand))
+	events.append_array(AttackSequence.begin(state, actor, victim, weapon, dice, false, null, off_hand, readied))
 	return events

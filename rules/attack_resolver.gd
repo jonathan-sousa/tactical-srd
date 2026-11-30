@@ -79,6 +79,7 @@ static func with_d20(previous: AttackResult, d20: D20Roll) -> AttackResult:
 	result.is_opportunity = previous.is_opportunity
 	result.is_ranged = previous.is_ranged
 	result.off_hand = previous.off_hand
+	result.readied = previous.readied
 	result.critical_on_hit = previous.critical_on_hit
 	_apply_d20(result, d20)
 	return result
