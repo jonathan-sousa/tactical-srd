@@ -750,14 +750,85 @@ func test_the_more_flyout_holds_ready_help_and_interact() -> void:
 	bar.more_button.pressed.emit()
 	assert_bool(bar.is_flyout_open()).is_true()
 	assert_bool(_action_button(ReadyAction.ID).is_visible_in_tree()).is_true()
-	# Préparer depuis le volet : la question de la réponse s'ouvre.
+	# Préparer depuis le volet : la question de la réponse s'ouvre, dans la
+	# barre.
 	_action_button(ReadyAction.ID).pressed.emit()
 	await _runner.simulate_frames(2)
 	assert_bool(bar.is_flyout_open()).is_false()
-	assert_bool(_reaction_panel().visible).is_true()
-	assert_str((_scene.get_node("%DecisionQuestionLabel") as Label).text).is_equal(Texts.READY_RESPONSE_PROMPT)
-	_scene.emit_signal("choice_made", -1)
+	assert_bool(bar.is_choosing()).is_true()
+	assert_str(_hint()).is_equal(Texts.READY_RESPONSE_PROMPT)
+	bar.choice_picked.emit(-1)
 	await _settle()
+	assert_bool(bar.is_choosing()).is_false()
+
+
+func test_ready_is_chosen_in_two_steps_in_the_bar() -> void:
+	await _start(FIGHTER_FIRST)
+	var bar := _command_bar()
+	_runner.simulate_key_pressed(KEY_9)
+	await _runner.simulate_frames(2)
+	# Étape 1 : la réponse, dans la barre ; le plateau reste dégagé.
+	assert_bool(bar.is_choosing()).is_true()
+	assert_bool(_reaction_panel().visible).is_false()
+	assert_str(_hint()).is_equal(Texts.READY_RESPONSE_PROMPT)
+	var responses := bar.choice_buttons()
+	# Les neuf réponses gardent leur nom.
+	assert_str(responses[3].text).is_equal(Texts.READY_RESPONSE_NAMES[StandardAction.DISENGAGE])
+	assert_object(responses[0].icon).is_same(Icons.of(_fighter().definition.weapons[0].id))
+	# 1 : attaquer ; étape 2 : le déclencheur.
+	_runner.simulate_key_pressed(KEY_1)
+	await _runner.simulate_frames(2)
+	assert_str(_hint()).contains("quand")
+	# Échap : retour à la réponse, sans quitter la question ni ouvrir la pause.
+	_runner.simulate_key_pressed(KEY_ESCAPE)
+	await _runner.simulate_frames(2)
+	assert_bool(get_tree().paused).is_false()
+	assert_str(_hint()).is_equal(Texts.READY_RESPONSE_PROMPT)
+	_runner.simulate_key_pressed(KEY_1)
+	await _runner.simulate_frames(2)
+	_runner.simulate_key_pressed(KEY_1)
+	await _settle()
+	assert_bool(bar.is_choosing()).is_false()
+	var plan := _state().readied_plan(_fighter())
+	assert_object(plan).is_not_null()
+	assert_str(plan.response).is_equal(ReadyAction.ATTACK)
+	assert_str(plan.trigger).is_equal(ReadyAction.ADJACENT)
+
+
+func _hint() -> String:
+	return (_scene.get_node("%HintLabel") as Label).text
+
+
+func test_escape_at_the_first_ready_step_gives_up() -> void:
+	await _start(FIGHTER_FIRST)
+	var bar := _command_bar()
+	_runner.simulate_key_pressed(KEY_9)
+	await _runner.simulate_frames(2)
+	_runner.simulate_key_pressed(KEY_ESCAPE)
+	await _settle()
+	assert_bool(bar.is_choosing()).is_false()
+	assert_object(_state().readied_plan(_fighter())).is_null()
+	assert_bool(_state().action_used).is_false()
+
+
+func test_knock_out_is_an_attack_option() -> void:
+	await _start(FIGHTER_FIRST)
+	var bar := _command_bar()
+	assert_bool(_fighter().lethal).is_true()
+	assert_bool(bar.attack_note.visible).is_false()
+	# Touche X, volet fermé ou non : assommer plutôt que tuer.
+	_runner.simulate_key_pressed(KEY_X)
+	await _settle()
+	assert_bool(_fighter().lethal).is_false()
+	assert_bool(bar.attack_note.visible).is_true()
+	assert_str(bar.attack_note.text).is_equal(Texts.KNOCK_OUT)
+	assert_bool((_scene.get("_knock_out_button") as Button).button_pressed).is_true()
+	_runner.simulate_key_pressed(KEY_X)
+	await _settle()
+	assert_bool(_fighter().lethal).is_true()
+	assert_bool(bar.attack_note.visible).is_false()
+	# Plus de case dans la fiche.
+	assert_bool("lethal_check" in (_scene.get_node("%CharacterPanel") as Object)).is_false()
 
 
 func test_escape_closes_a_flyout_without_pausing() -> void:
@@ -770,14 +841,26 @@ func test_escape_closes_a_flyout_without_pausing() -> void:
 	assert_bool(get_tree().paused).is_false()
 
 
-func test_a_bar_button_tip_sits_above_it() -> void:
+func test_a_bar_button_tip_sits_on_the_side_panel() -> void:
 	await _start(FIGHTER_FIRST)
-	var dash := _action_button(StandardAction.DASH)
-	_scene.call("_on_action_hovered", StandardAction.DASH, dash)
+	var hide := _action_button(HideAction.ID)
+	_scene.call("_on_action_hovered", HideAction.ID, hide)
 	await _runner.simulate_frames(2)
 	var tip := _action_tip()
 	assert_bool(tip.visible).is_true()
-	assert_float(tip.get_global_rect().end.y).is_less_equal(dash.global_position.y)
+	# Sur le panneau droit, pas sur le plateau (où s'affiche l'aperçu).
+	var panel := (_scene.get_node("%SidePanel") as Control).get_global_rect()
+	assert_bool(panel.encloses(tip.get_global_rect())).is_true()
+	var board := (_scene.get_node("%BoardArea") as Control).get_global_rect()
+	assert_bool(board.intersects(tip.get_global_rect())).is_false()
+	# Le volet « Plus… » ouvert déborde sur le panneau : la bulle passe
+	# au-dessus.
+	_command_bar().more_button.pressed.emit()
+	await _runner.simulate_frames(2)
+	var ready := _action_button(ReadyAction.ID)
+	_scene.call("_on_action_hovered", ReadyAction.ID, ready)
+	await _runner.simulate_frames(2)
+	assert_float(tip.get_global_rect().end.y).is_less_equal(_command_bar().open_flyout_rect().position.y)
 
 
 func test_cursor_shows_what_a_click_would_do() -> void:
@@ -794,6 +877,31 @@ func test_hint_reminds_the_gestures_on_the_player_turn() -> void:
 	await _start(FIGHTER_FIRST)
 	_scene.call("_on_cell_hovered", _fighter().position + Vector2i(1, 0))
 	assert_str((_scene.get_node("%HintLabel") as Label).text).is_equal(Texts.TACTICAL_HINT)
+	# Après les premiers rounds, la ligne se tait (le rappel est dans le menu
+	# Pause, page « Commandes »).
+	_state().round = 3
+	_scene.call("_on_cell_hovered", _fighter().position + Vector2i(0, 1))
+	assert_str((_scene.get_node("%HintLabel") as Label).text).is_empty()
+
+
+func test_a_refusal_shows_in_red_then_fades() -> void:
+	await _start(FIGHTER_FIRST)
+	var hint: Label = _scene.get_node("%HintLabel")
+	# Foncer deux fois : la seconde est refusée (action déjà utilisée).
+	_runner.simulate_key_pressed(KEY_1)
+	await _settle()
+	# (sa touche ne fait rien, son bouton étant grisé : on la tente
+	# directement, comme un clic refusé).
+	_scene.call("_perform", StandardAction.new(_fighter(), StandardAction.DASH))
+	await _runner.simulate_frames(2)
+	assert_str(hint.text).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
+	assert_that(hint.get_theme_color(&"font_color")).is_equal(Palette.DANGER)
+	# Le survol ne l'efface pas ; le délai, si.
+	_scene.call("_on_cell_hovered", _fighter().position + Vector2i(1, 0))
+	assert_str(hint.text).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
+	await get_tree().create_timer(3.3).timeout
+	assert_str(hint.text).is_not_equal(Texts.reason(Action.ACTION_ALREADY_USED))
+	assert_that(hint.get_theme_color(&"font_color")).is_not_equal(Palette.DANGER)
 
 
 func test_hovering_during_the_enemy_turn_keeps_its_message() -> void:

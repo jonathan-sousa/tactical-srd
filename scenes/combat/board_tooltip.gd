@@ -32,6 +32,8 @@ var follows_mouse := true
 ## se place, et de quel côté.
 var _anchor := Rect2()
 var _beside := false
+## Placée en bas de la zone `_anchor` (panneau droit), au lieu d'à côté.
+var _inside := false
 
 var _title: RichTextLabel
 var _bar: Control
@@ -126,7 +128,16 @@ func show_near(title: String, body: String, rect: Rect2, beside: bool = false) -
 	follows_mouse = false
 	_anchor = rect
 	_beside = beside
+	_inside = false
 	show()
+	_fit()
+
+
+## Bulle posée en bas de `area`, centrée : pour les boutons de la barre, sur
+## le panneau droit, sans rien cacher du plateau.
+func show_in(title: String, body: String, area: Rect2) -> void:
+	show_near(title, body, area)
+	_inside = true
 	_fit()
 
 
@@ -136,7 +147,9 @@ func _place_anchored() -> void:
 	# Pas la place au-dessus (une pastille d'initiative) : en dessous.
 	if at.y < 8.0:
 		at.y = _anchor.end.y + ANCHOR_GAP
-	if _beside:
+	if _inside:
+		at = Vector2(_anchor.position.x + (_anchor.size.x - size.x) / 2.0, _anchor.end.y - size.y - ANCHOR_GAP)
+	elif _beside:
 		at = Vector2(_anchor.end.x + ANCHOR_GAP, _anchor.position.y)
 	global_position = Vector2(
 		clampf(at.x, 8.0, maxf(screen.x - size.x - 8.0, 8.0)),

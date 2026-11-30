@@ -13,6 +13,10 @@ extends CanvasLayer
 @onready var _options_center: CenterContainer = %OptionsCenter
 @onready var _options_panel: PanelContainer = %PauseOptionsPanel
 
+var _controls_button: Button
+var _controls_center: CenterContainer
+var _controls_panel: ControlsPanel
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -25,6 +29,19 @@ func _ready() -> void:
 	_options_button.pressed.connect(_on_options_pressed)
 	_menu_button.pressed.connect(_on_menu_pressed)
 	_options_panel.closed.connect(_close_options)
+	# Page « Commandes » : un bouton après Options, et sa page, centrée.
+	_controls_button = Button.new()
+	_controls_button.text = Texts.CONTROLS
+	_controls_button.custom_minimum_size = Vector2(0, 44)
+	_options_button.add_sibling(_controls_button)
+	_controls_button.pressed.connect(_on_controls_pressed)
+	_controls_center = CenterContainer.new()
+	_controls_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_controls_center.visible = false
+	add_child(_controls_center)
+	_controls_panel = ControlsPanel.new()
+	_controls_center.add_child(_controls_panel)
+	_controls_panel.closed.connect(_close_controls)
 
 
 func is_open() -> bool:
@@ -44,6 +61,7 @@ func open() -> void:
 	visible = true
 	_panel.visible = true
 	_options_center.visible = false
+	_controls_center.visible = false
 	get_tree().paused = true
 	_resume_button.grab_focus()
 
@@ -65,6 +83,22 @@ func _close_options() -> void:
 	_options_center.visible = false
 	_panel.visible = true
 	_options_button.grab_focus()
+
+
+func _on_controls_pressed() -> void:
+	_panel.visible = false
+	_controls_center.visible = true
+	_controls_panel.refresh()
+
+
+func _close_controls() -> void:
+	_controls_center.visible = false
+	_panel.visible = true
+	_controls_button.grab_focus()
+
+
+func is_showing_controls() -> bool:
+	return _controls_center.visible
 
 
 ## Quitter un combat en cours le fera recommencer au prochain Continuer :

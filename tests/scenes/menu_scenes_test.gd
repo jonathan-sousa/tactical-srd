@@ -140,6 +140,26 @@ func test_pause_menu_opens_options_and_escape_comes_back() -> void:
 	pause.call("close")
 
 
+func test_pause_menu_lists_the_controls() -> void:
+	var dialogue: Control = auto_free(load("res://scenes/dialogue/dialogue.tscn").instantiate())
+	dialogue.set("dialogue", DataRegistry.load_from().dialogue(&"intro"))
+	var runner := scene_runner(dialogue)
+	await runner.simulate_frames(2)
+	var pause: CanvasLayer = dialogue.get_node("PauseMenu")
+	pause.call("open")
+	(pause.get("_controls_button") as Button).pressed.emit()
+	assert_bool(pause.call("is_showing_controls")).is_true()
+	var page: ControlsPanel = pause.get("_controls_panel")
+	# Les gestes qui ne sont plus rappelés sous le plateau après les premiers
+	# rounds, et les touches fixes.
+	assert_str(page.text()).contains("Clic droit").contains("Alt maintenu").contains("9 Préparer").contains("Espace")
+	runner.simulate_key_pressed(KEY_ESCAPE)
+	await runner.await_input_processed()
+	assert_bool(pause.call("is_showing_controls")).is_false()
+	assert_bool(pause.visible).is_true()
+	pause.call("close")
+
+
 func test_credits_show_srd_attribution_verbatim_and_godot_license() -> void:
 	var runner := scene_runner("res://scenes/credits/credits.tscn")
 	await runner.simulate_frames(2)

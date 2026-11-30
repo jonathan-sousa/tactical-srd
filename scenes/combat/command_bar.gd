@@ -13,6 +13,11 @@
 ## Chaque bouton d'action montre son icône au-dessus de son nom. Quand trop
 ## d'actions se présentent pour que les noms tiennent, toute la barre passe
 ## en icônes seules ; le nom reste dans la bulle du bouton.
+##
+## La barre sait aussi proposer les réponses d'une question à étapes sans
+## couvrir le plateau (Préparer : la réponse, puis le déclencheur) : voir
+## choose(). L'intitulé de la question est dans la ligne d'aide, juste
+## au-dessus (le contrôleur l'y écrit).
 class_name CommandBar
 extends PanelContainer
 
@@ -37,11 +42,25 @@ const SLOT_FONT_SIZE := 15
 const HEADER_FONT_SIZE := 13
 ## Écart entre un volet et son bouton, en pixels.
 const FLYOUT_GAP := 6.0
+## Question : largeur du bouton de retour, et la plus grande largeur d'une
+## réponse (sans icône, une réponse est une phrase).
+const BACK_WIDTH := 104.0
+const CHOICE_MAX_WIDTH := 320.0
+## Réponses : texte plus petit et marges plus fines que la barre, pour que
+## les neuf réponses de Préparer gardent leur nom.
+const CHOICE_FONT_SIZE := 13
+const CHOICE_MARGIN := 6.0
+## Touches des réponses d'une question, dans l'ordre.
+const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0]
 
 ## Émis quand un volet se ferme (la bulle d'un de ses boutons doit partir).
 signal flyout_closed
+## Réponse à la question en cours : son indice, ou -1 (retour, Échap).
+signal choice_picked(index: int)
 
 var attack_button: Button
+## Rappel sur le bouton Attaque (« Assommer »), dans son coin haut-droit.
+var attack_note: Label
 var more_button: Button
 ## Le bouton « Fin de tour » de la scène (%EndTurnButton), placé à droite.
 var end_turn_button: Button
@@ -60,6 +79,12 @@ var _keys: Array[Dictionary] = []
 ## la barre quitte le mode icônes seules.
 var _labels: Dictionary[Button, String] = {}
 var _compact := false
+## Question en cours (choose()) : la rangée qui remplace la barre.
+var _choice_row: HBoxContainer
+var _choice_options: HBoxContainer
+var _choice_back: Button
+var _choice_labels: PackedStringArray = []
+var _choosing := false
 
 
 func _ready() -> void:
@@ -77,6 +102,10 @@ func _ready() -> void:
 	attack_button = _make_toggle()
 	attack_button.custom_minimum_size = Vector2(ATTACK_WIDTH, BUTTON_HEIGHT)
 	_icon_above_text(attack_button)
+	add_badge(attack_button, " ")
+	attack_note = attack_button.get_node("KeyBadge")
+	attack_note.add_theme_color_override(&"font_color", Palette.GOLD)
+	attack_note.hide()
 	_row.add_child(attack_button)
 	_row.add_child(_separator())
 	_common = _make_group()
@@ -106,6 +135,7 @@ func _ready() -> void:
 	_more_flyout = _make_flyout(_more_list)
 	attack_button.pressed.connect(_toggle.bind(_attack_flyout, attack_button))
 	more_button.pressed.connect(_toggle.bind(_more_flyout, more_button))
+	_build_choice_row()
 	resized.connect(fit)
 
 
@@ -151,6 +181,71 @@ func add_action(button: Button, tier: Tier, shortcut: Shortcut, key_label: Strin
 		button.pressed.connect(close_flyouts)
 
 
+## Propose les réponses d'une question à la place de la barre (le plateau
+## reste visible) : une par bouton, avec son icône s'il y en a une, et les
+## touches 1, 2… ; `back_text` : le bouton de retour, comme Échap. Renvoie
+## l'indice choisi, ou -1.
+##
+## Note GDScript : une fonction qui contient `await` est une coroutine ;
+## l'appelant l'attend avec `await bar.choose(...)`.
+func choose(labels: PackedStringArray, icons: Array[Texture2D], back_text: String) -> int:
+	close_flyouts()
+	_choice_back.text = back_text
+	_choice_labels = labels
+	for child in _choice_options.get_children():
+		_choice_options.remove_child(child)
+		child.queue_free()
+	for i in labels.size():
+		var button := Button.new()
+		button.focus_mode = Control.FOCUS_NONE
+		button.text = labels[i]
+		button.tooltip_text = labels[i]
+		button.clip_text = true
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.add_theme_font_size_override(&"font_size", CHOICE_FONT_SIZE)
+		button.custom_minimum_size = Vector2(MIN_SLOT_WIDTH, BUTTON_HEIGHT)
+		for style_name: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
+			var style := button.get_theme_stylebox(style_name).duplicate() as StyleBox
+			style.content_margin_left = CHOICE_MARGIN
+			style.content_margin_right = CHOICE_MARGIN
+			button.add_theme_stylebox_override(style_name, style)
+		if i < icons.size() and icons[i] != null:
+			button.icon = icons[i]
+			_icon_above_text(button)
+		if i < CHOICE_KEYS.size():
+			add_badge(button, OS.get_keycode_string(CHOICE_KEYS[i]))
+		button.pressed.connect(choice_picked.emit.bind(i))
+		_choice_options.add_child(button)
+	_row.hide()
+	_choice_row.show()
+	_choosing = true
+	_fit_choices()
+	var index: int = await choice_picked
+	_choosing = false
+	_choice_row.hide()
+	_row.show()
+	return index
+
+
+func is_choosing() -> bool:
+	return _choosing
+
+
+## Boutons de la question en cours, dans l'ordre des réponses.
+func choice_buttons() -> Array[Button]:
+	var buttons: Array[Button] = []
+	for child in _choice_options.get_children():
+		if child is Button and not child.is_queued_for_deletion():
+			buttons.append(child)
+	return buttons
+
+
+## Rappel sur le bouton Attaque ; vide : aucun.
+func set_attack_note(text: String) -> void:
+	attack_note.text = text
+	attack_note.visible = not text.is_empty()
+
+
 ## Titre de section dans le volet Attaque (« Armes », « Mains nues »).
 func add_attack_header(text: String) -> void:
 	var label := Label.new()
@@ -185,16 +280,13 @@ func in_flyout(button: Control) -> bool:
 	return _attack_list.is_ancestor_of(button) or _more_list.is_ancestor_of(button)
 
 
-## Zone près de laquelle placer la bulle d'un bouton : le bouton lui-même
-## (bulle au-dessus), ou, dans un volet, la hauteur du bouton sur toute la
-## largeur du volet (bulle à droite).
-func tip_rect(button: Control) -> Rect2:
-	var rect := button.get_global_rect()
-	if in_flyout(button):
-		var flyout := _attack_flyout if _attack_list.is_ancestor_of(button) else _more_flyout
-		var outer := flyout.get_global_rect()
-		return Rect2(outer.position.x, rect.position.y, outer.size.x, rect.size.y)
-	return rect
+## Cadre du volet ouvert (vide si aucun) : une bulle doit l'éviter.
+func open_flyout_rect() -> Rect2:
+	if _attack_flyout.visible:
+		return _attack_flyout.get_global_rect()
+	if _more_flyout.visible:
+		return _more_flyout.get_global_rect()
+	return Rect2()
 
 
 ## Toute la barre est-elle en icônes seules (trop d'actions pour les noms) ?
@@ -242,6 +334,49 @@ func fit() -> void:
 		slot.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER if _compact else VERTICAL_ALIGNMENT_TOP
 
 
+## Largeur des réponses d'une question : tout sur une ligne. Si un nom ne
+## tient pas, toutes les réponses à icône passent en icône seule, comme la
+## barre (le nom reste dans l'infobulle).
+func _fit_choices() -> void:
+	var buttons := choice_buttons()
+	if buttons.is_empty():
+		return
+	var separation := float(_choice_options.get_theme_constant(&"separation"))
+	var fixed := BACK_WIDTH + float(_choice_row.get_theme_constant(&"separation")) * 2.0
+	var room := size.x - get_theme_stylebox(&"panel").get_minimum_size().x - fixed
+	var width := clampf(floorf((room - separation * (buttons.size() - 1)) / buttons.size()), MIN_SLOT_WIDTH, CHOICE_MAX_WIDTH)
+	var compact := false
+	for i in buttons.size():
+		var button := buttons[i]
+		button.custom_minimum_size.x = width
+		var font := button.get_theme_font(&"font")
+		var needed := font.get_string_size(_choice_labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0, CHOICE_FONT_SIZE).x + button.get_theme_stylebox(&"normal").get_minimum_size().x
+		if button.icon != null and needed > width:
+			compact = true
+	for i in buttons.size():
+		var button := buttons[i]
+		if button.icon != null:
+			button.text = "" if compact else _choice_labels[i]
+			button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER if compact else VERTICAL_ALIGNMENT_TOP
+
+
+func _build_choice_row() -> void:
+	_choice_row = HBoxContainer.new()
+	_choice_row.add_theme_constant_override(&"separation", 10)
+	_choice_row.hide()
+	add_child(_choice_row)
+	_choice_options = _make_group()
+	_choice_options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_choice_row.add_child(_choice_options)
+	_choice_back = Button.new()
+	_choice_back.focus_mode = Control.FOCUS_NONE
+	_choice_back.custom_minimum_size = Vector2(BACK_WIDTH, BUTTON_HEIGHT)
+	_choice_back.add_theme_font_size_override(&"font_size", SLOT_FONT_SIZE)
+	_choice_back.pressed.connect(choice_picked.emit.bind(-1))
+	add_badge(_choice_back, Texts.ESCAPE_KEY)
+	_choice_row.add_child(_choice_back)
+
+
 func _label_fits(slot: Button, width: float) -> bool:
 	var font := slot.get_theme_font(&"font")
 	var text_width := font.get_string_size(_labels[slot], HORIZONTAL_ALIGNMENT_LEFT, -1.0, SLOT_FONT_SIZE).x
@@ -269,6 +404,15 @@ static func _icon_above_text(button: Button) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
+	# Question en cours : seules ses touches comptent.
+	if _choosing:
+		var key := event as InputEventKey
+		if key != null:
+			var index := CHOICE_KEYS.find(key.keycode)
+			if index >= 0 and index < choice_buttons().size():
+				get_viewport().set_input_as_handled()
+				choice_picked.emit(index)
+		return
 	for entry in _keys:
 		var shortcut: Shortcut = entry["shortcut"]
 		if not shortcut.matches_event(event):
@@ -286,6 +430,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 ## plateau ne fait alors rien d'autre (pas de déplacement par mégarde) ; un
 ## clic sur un autre bouton de la barre agit normalement.
 func _input(event: InputEvent) -> void:
+	# Question en cours : Échap revient en arrière, avant le menu Pause.
+	if _choosing and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		choice_picked.emit(-1)
+		return
 	if not is_flyout_open():
 		return
 	if event.is_action_pressed(&"ui_cancel"):

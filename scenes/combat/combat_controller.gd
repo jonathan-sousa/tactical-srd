@@ -21,38 +21,15 @@ signal ready_cell_picked(cell: Vector2i)
 
 ## Touches des réponses d'une question à choix, dans l'ordre des réponses.
 const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
-## Touche de chaque action : toujours la même, quel que soit le personnage
-## (7 : l'action bonus propre à sa classe).
-const ACTION_KEYS: Dictionary[StringName, Key] = {
-	StandardAction.DASH: KEY_1,
-	StandardAction.DISENGAGE: KEY_2,
-	StandardAction.DODGE: KEY_3,
-	HideAction.ID: KEY_4,
-	SearchAction.ID: KEY_5,
-	HelpAction.ID: KEY_6,
-	Texts.SECOND_WIND_ID: KEY_7,
-	StandUpAction.ID: KEY_8,
-	ReadyAction.ID: KEY_9,
-	EscapeGrappleAction.ID: KEY_0,
-}
-## Touches repérées par leur position physique (R et F en QWERTY comme en
-## AZERTY). Ramasser, quand il est proposé, passe avant Interagir.
-const PHYSICAL_ACTION_KEYS: Dictionary[StringName, Key] = {
-	Texts.PICK_UP_ID: KEY_R,
-	InteractAction.ID: KEY_R,
-	ReleaseGrappleAction.ID: KEY_F,
-}
 ## Rangs des actions dans la barre (voir CommandBar.Tier), dans l'ordre
 ## d'affichage. Les actions bonus de classe suivent les actions courantes.
 const COMMON_ACTIONS: Array[StringName] = [StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE, HideAction.ID]
 const SITUATIONAL_ACTIONS: Array[StringName] = [SearchAction.ID, Texts.PICK_UP_ID, StandUpAction.ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID]
 const MORE_ACTIONS: Array[StringName] = [ReadyAction.ID, HelpAction.ID, InteractAction.ID]
-## Touches des armes, par position physique (les trois premières lettres de
-## la rangée du haut : A Z E en AZERTY, Q W E en QWERTY).
-const WEAPON_KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E]
-## Touches des options à mains nues, sous celles des armes (positions
-## physiques, comme les armes).
-const UNARMED_KEYS: Array[Key] = [KEY_A, KEY_S, KEY_D]
+## Un refus reste affiché ce temps-là sous le plateau, puis s'efface.
+const HINT_WARNING_SECONDS := 3.0
+## Rounds pendant lesquels le rappel des gestes s'affiche sous le plateau.
+const HINT_GESTURE_ROUNDS := 2
 ## Options de la frappe à mains nues : Dégâts (« Frapper »), Agripper, Pousser.
 const UNARMED_MODES: Array[StringName] = [WeaponDef.UNARMED_STRIKE, UnarmedStrikeAction.GRAPPLE_ID, UnarmedStrikeAction.SHOVE_ID]
 
@@ -118,6 +95,7 @@ var _replay_index := 0
 @onready var _tokens_root: Node2D = %Tokens
 @onready var _initiative_bar: InitiativeBar = %InitiativeBar
 @onready var _last_roll: LastRollPanel = %LastRollPanel
+@onready var _side_panel: Control = %SidePanel
 @onready var _panel: CharacterPanel = %CharacterPanel
 @onready var _log: CombatLog = %CombatLog
 @onready var _command_bar: CommandBar = %CommandBar
@@ -147,6 +125,13 @@ var _unarmed_mode: StringName = WeaponDef.UNARMED_STRIKE
 var _chosen_unarmed: Dictionary[Combatant, StringName] = {}
 ## Boutons des options à mains nues, dans le volet Attaque.
 var _unarmed_buttons: Dictionary[StringName, Button] = {}
+## Numéro du dernier message de la ligne d'aide : un refus ne s'efface que
+## s'il est encore affiché.
+var _hint_serial := 0
+## Un refus est-il affiché (le survol ne l'efface pas avant son délai) ?
+var _hint_warning := false
+## Option « Assommer » du volet Attaque (au lieu de tuer, au corps à corps).
+var _knock_out_button: Button
 ## Case survolée sur le plateau (BoardView.NO_CELL hors du plateau) : la
 ## bulle et les aperçus sont recalculés quand l'état change.
 var _hovered_cell := BoardView.NO_CELL
@@ -284,7 +269,6 @@ func _ready() -> void:
 	_initiative_bar.chip_hovered.connect(_on_chip_hovered)
 	_initiative_bar.chip_unhovered.connect(_on_chip_unhovered)
 	_initiative_bar.chip_right_clicked.connect(_open_sheet)
-	_panel.lethal_toggled.connect(_on_lethal_toggled)
 	_end_turn_button.pressed.connect(_on_end_turn_pressed)
 	_command_bar.attack_button.mouse_entered.connect(_on_attack_hovered)
 	_command_bar.attack_button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
@@ -356,7 +340,7 @@ func _continue() -> void:
 
 ## L'IA choisit une action à la fois, jusqu'à finir son tour.
 func _play_enemy_turn() -> void:
-	_hint_label.text = Texts.ENEMY_TURN
+	_set_hint(Texts.ENEMY_TURN)
 	await _play_ai_turn()
 
 
@@ -378,7 +362,7 @@ func _play_ai_turn() -> void:
 		await _play(action.execute(state, dice))
 		await _resolve_decisions()
 	_busy = false
-	_hint_label.text = ""
+	_set_hint("")
 	await _continue()
 
 
@@ -444,7 +428,7 @@ func _save_record() -> void:
 ## mort a déjà eu lieu au début du tour, qui se termine tout seul.
 func _play_unconscious_turn() -> void:
 	_busy = true
-	_hint_label.text = Texts.UNCONSCIOUS_TURN
+	_set_hint(Texts.UNCONSCIOUS_TURN)
 	await _wait(enemy_action_delay)
 	_busy = false
 	await _perform(EndTurnAction.new(state.active()))
@@ -596,7 +580,7 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 				var move := TriggerReadiedAction.new(readier, MoveAction.readied_move(readier, cell, disengage))
 				if move.validate(state).is_empty():
 					return move
-				_hint_label.text = Texts.READY_CELL_REFUSED
+				_set_hint(Texts.READY_CELL_REFUSED, true)
 		HelpAction.ID, InteractAction.ID:
 			var answers: Array[Action] = []
 			var labels: PackedStringArray = []
@@ -664,36 +648,56 @@ func _pick_ready_cell(readier: Combatant) -> Vector2i:
 	_picking_ready_cell = true
 	_action_tip.hide_content()
 	_board.reachable = state.reachable_from(readier, readier.position, state.speed_in_squares(readier))
-	_hint_label.text = Texts.READY_CELL_HINT
+	_set_hint(Texts.READY_CELL_HINT)
 	var cell: Vector2i = await ready_cell_picked
 	_picking_ready_cell = false
 	_board.reachable = {}
-	_hint_label.text = ""
+	_set_hint("")
 	return cell
 
 
-## Préparer : la réponse (l'attaque avec l'arme choisie, se déplacer, une
-## action), puis le déclencheur. N pour renoncer.
+## Préparer, en deux étapes dans la barre de commandes (le plateau reste
+## visible) : la réponse (l'attaque avec l'arme choisie, se déplacer, une
+## action), puis le déclencheur. Échap : l'étape d'avant, ou renoncer.
 func _choose_ready() -> void:
 	var weapon := _weapon if _weapon != null else WeaponDef.unarmed_strike()
 	var mode := _unarmed_mode if weapon.is_unarmed() else &""
 	var responses: Array[StringName] = [ReadyAction.ATTACK]
 	var labels: PackedStringArray = [Texts.ready_attack_option(weapon, mode)]
+	var attack_icon := mode if weapon.is_unarmed() else weapon.id
+	var icons: Array[Texture2D] = [Icons.of(attack_icon) if Icons.has_icon(attack_icon) else null]
 	for id: StringName in Texts.READY_RESPONSE_NAMES:
 		if id == EscapeGrappleAction.ID and not state.is_grappled(_player):
 			continue
 		responses.append(id)
 		labels.append(Texts.READY_RESPONSE_NAMES[id])
-	var picked := await _ask_choice(Texts.READY_RESPONSE_PROMPT, labels, true)
-	if picked < 0:
-		return
+		icons.append(Icons.of(id) if Icons.has_icon(id) else null)
 	var triggers: PackedStringArray = []
 	for trigger: StringName in ReadyAction.TRIGGERS:
 		triggers.append(Texts.ready_trigger_option(trigger, weapon))
-	var when := await _ask_choice(Texts.READY_TRIGGER_PROMPT, triggers, true)
-	if when < 0:
-		return
-	_perform(ReadyAction.new(_player, responses[picked], ReadyAction.TRIGGERS[when], weapon, mode))
+	# Pendant la question, le plateau ne répond plus aux clics.
+	var was_busy := _busy
+	_busy = true
+	_clear_hover()
+	_clear_action_preview()
+	_refresh()
+	var picked := -1
+	var when := -1
+	while true:
+		_set_hint(Texts.READY_RESPONSE_PROMPT)
+		picked = await _command_bar.choose(labels, icons, Texts.CHOICE_CANCEL)
+		if picked < 0:
+			break
+		var no_icons: Array[Texture2D] = []
+		_set_hint(Texts.ready_trigger_prompt(labels[picked]))
+		when = await _command_bar.choose(triggers, no_icons, Texts.CHOICE_BACK)
+		if when >= 0:
+			break
+	_set_hint("")
+	_busy = was_busy
+	_refresh()
+	if picked >= 0 and when >= 0:
+		_perform(ReadyAction.new(_player, responses[picked], ReadyAction.TRIGGERS[when], weapon, mode))
 
 
 ## Affiche une question avec une réponse par option (touches 1, 2…), plus
@@ -754,7 +758,7 @@ func _ask(question: String) -> bool:
 func _perform(action: Action) -> void:
 	var reason := action.validate(state)
 	if not reason.is_empty():
-		_hint_label.text = Texts.reason(reason)
+		_set_hint(Texts.reason(reason), true)
 		AudioManager.play(AudioManager.REFUSED)
 		return
 	_busy = true
@@ -989,9 +993,10 @@ func _on_combatant_stabilized(event: CombatantStabilizedEvent) -> void:
 
 
 ## Case « Attaque létale » : une intention, enregistrée comme un choix.
-func _on_lethal_toggled(enabled: bool) -> void:
+## « Assommer » : bascule l'intention du personnage (action gratuite).
+func _on_knock_out_pressed() -> void:
 	if _is_player_turn():
-		_perform(SetLethalAction.new(_player, enabled))
+		_perform(SetLethalAction.new(_player, not _player.lethal))
 
 
 func _on_combatant_knocked_out(event: CombatantKnockedOutEvent) -> void:
@@ -1116,7 +1121,7 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 		if occupant != null and not state.is_hidden_from(occupant, _player):
 			_perform(HelpAction.new(_player, occupant))
 		else:
-			_hint_label.text = ""
+			_set_hint("")
 		return
 	var action := _action_for_cell(cell)
 	if action != null:
@@ -1183,7 +1188,7 @@ func _on_cell_hovered(cell: Vector2i) -> void:
 	if not _is_player_turn() or cell == BoardView.NO_CELL or _sheet.visible:
 		return
 	if _help_armed:
-		_hint_label.text = Texts.HELP_ARMED_HINT
+		_set_hint(Texts.HELP_ARMED_HINT)
 		return
 	var shown := _enemy_token_at(cell)
 	if shown != null:
@@ -1251,7 +1256,7 @@ func _set_tactical(enabled: bool) -> void:
 		var visible_token := not combatant.is_dead and not state.is_hidden_from(combatant, _player)
 		_tokens[combatant].label_text = Texts.tactical_label(combatant, _shows_exact_hp(combatant)) if _tactical and visible_token else ""
 	if _tactical:
-		_hint_label.text = Texts.TACTICAL_LEGEND
+		_set_hint(Texts.TACTICAL_LEGEND)
 	elif state != null:
 		_on_cell_hovered(_hovered_cell)
 
@@ -1275,8 +1280,8 @@ func _clear_hover(clear_hint: bool = true) -> void:
 	_board.threat_preview = []
 	_board.aim = []
 	_board.cover_marks = []
-	if clear_hint:
-		_hint_label.text = (Texts.AFTERMATH_HINT if state.aftermath else Texts.TACTICAL_HINT) if _is_player_turn() else ""
+	if clear_hint and not _hint_warning:
+		_set_hint(_idle_hint())
 
 
 ## Survol d'un ennemi (ou de sa dernière position connue s'il est caché) :
@@ -1379,13 +1384,13 @@ func _hover_ground(cell: Vector2i) -> void:
 		if not dragged.is_empty():
 			lines.append(Texts.drag_note(dragged))
 	elif not info.blocks_movement:
-		_hint_label.text = Texts.reason(reason)
+		_set_hint(Texts.reason(reason))
 	if not state.hidden_enemies_of(_player).is_empty():
 		var hints: PackedStringArray = []
-		if not _hint_label.text.is_empty() and _hint_label.text != Texts.TACTICAL_HINT:
+		if not _hint_label.text.is_empty() and _hint_label.text != _idle_hint():
 			hints.append(_hint_label.text)
 		hints.append(Texts.BLIND_ATTACK_SHIFT_HINT)
-		_hint_label.text = "\n".join(hints)
+		_set_hint("\n".join(hints))
 	if not lines.is_empty():
 		var title := Texts.terrain_title(info.terrain) if info.has_rule() else (Texts.GROUND_LABEL if not items.is_empty() else "")
 		_tooltip.show_content(title, "\n".join(lines))
@@ -1462,8 +1467,8 @@ func _build_command_bar() -> void:
 			button.icon = Icons.of(weapon.id)
 		button.pressed.connect(_on_weapon_pressed.bind(weapon))
 		button.mouse_entered.connect(_on_weapon_hovered.bind(weapon, button))
-		if i < WEAPON_KEYS.size():
-			_command_bar.add_action(button, CommandBar.Tier.ATTACK, _key_shortcut(WEAPON_KEYS[i], true), _physical_key_label(WEAPON_KEYS[i]))
+		if i < KeyMap.WEAPON_KEYS.size():
+			_command_bar.add_action(button, CommandBar.Tier.ATTACK, _key_shortcut(KeyMap.WEAPON_KEYS[i], true), KeyMap.physical_label(KeyMap.WEAPON_KEYS[i]))
 		else:
 			_command_bar.add_action(button, CommandBar.Tier.ATTACK, null, "")
 		_weapon_buttons[weapon] = button
@@ -1475,8 +1480,20 @@ func _build_command_bar() -> void:
 		button.icon = Icons.of(mode)
 		button.pressed.connect(_on_unarmed_pressed.bind(mode))
 		button.mouse_entered.connect(_on_unarmed_hovered.bind(mode, button))
-		_command_bar.add_action(button, CommandBar.Tier.ATTACK, _key_shortcut(UNARMED_KEYS[i], true), _physical_key_label(UNARMED_KEYS[i]))
+		_command_bar.add_action(button, CommandBar.Tier.ATTACK, _key_shortcut(KeyMap.UNARMED_KEYS[i], true), KeyMap.physical_label(KeyMap.UNARMED_KEYS[i]))
 		_unarmed_buttons[mode] = button
+	# Option : assommer plutôt que tuer. Hors du choix d'arme (pas de groupe).
+	_command_bar.add_attack_header(Texts.SECTION_ATTACK_OPTION)
+	_knock_out_button = _make_bar_button()
+	_knock_out_button.toggle_mode = true
+	_knock_out_button.text = Texts.KNOCK_OUT
+	_knock_out_button.icon = Icons.of(Texts.KNOCK_OUT_ID)
+	_knock_out_button.add_child(_cost_stripe(Palette.FREE))
+	_knock_out_button.pressed.connect(_on_knock_out_pressed)
+	_knock_out_button.mouse_entered.connect(func() -> void:
+		_show_button_tip(Texts.action_tip_title(Texts.KNOCK_OUT, Texts.COST_FREE, Palette.FREE), Texts.KNOCK_OUT_TOOLTIP, _knock_out_button))
+	_knock_out_button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
+	_command_bar.add_action(_knock_out_button, CommandBar.Tier.ATTACK, _key_shortcut(KeyMap.KNOCK_OUT_KEY, true), KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY))
 
 	for kind in StandardAction.ALL:
 		_action_factories[kind] = func() -> Action: return StandardAction.new(_player, kind)
@@ -1545,8 +1562,15 @@ func _on_attack_hovered() -> void:
 
 ## Bulle d'un bouton de la barre : au-dessus du bouton, ou à droite de son
 ## volet.
-func _show_button_tip(title: String, body: String, button: Button) -> void:
-	_action_tip.show_near(title, body, _command_bar.tip_rect(button), _command_bar.in_flyout(button))
+## Bulle d'un bouton de la barre : en bas du panneau droit, jamais sur le
+## plateau (l'aperçu de l'action s'y dessine). Au-dessus d'un volet ouvert
+## qui déborde sur le panneau.
+func _show_button_tip(title: String, body: String, _button: Button) -> void:
+	var area := _side_panel.get_global_rect()
+	var flyout := _command_bar.open_flyout_rect()
+	if flyout.has_area() and flyout.intersects(area):
+		area.size.y = minf(area.size.y, flyout.position.y - area.position.y)
+	_action_tip.show_in(title, body, area)
 
 
 ## Une action de situation se présente-t-elle ? Sinon son bouton est
@@ -1658,10 +1682,10 @@ func _add_action_button(id: StringName, tier: CommandBar.Tier) -> Button:
 	button.pressed.connect(_on_action_pressed.bind(id))
 	button.mouse_entered.connect(_on_action_hovered.bind(id, button))
 	button.mouse_exited.connect(_on_action_unhovered.bind(button))
-	if ACTION_KEYS.has(id):
-		_command_bar.add_action(button, tier, _key_shortcut(ACTION_KEYS[id]), OS.get_keycode_string(ACTION_KEYS[id]))
-	elif PHYSICAL_ACTION_KEYS.has(id):
-		_command_bar.add_action(button, tier, _key_shortcut(PHYSICAL_ACTION_KEYS[id], true), _physical_key_label(PHYSICAL_ACTION_KEYS[id]))
+	if KeyMap.ACTION_KEYS.has(id):
+		_command_bar.add_action(button, tier, _key_shortcut(KeyMap.ACTION_KEYS[id]), OS.get_keycode_string(KeyMap.ACTION_KEYS[id]))
+	elif KeyMap.PHYSICAL_ACTION_KEYS.has(id):
+		_command_bar.add_action(button, tier, _key_shortcut(KeyMap.PHYSICAL_ACTION_KEYS[id], true), KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[id]))
 	else:
 		_command_bar.add_action(button, tier, null, "")
 	_action_buttons[id] = button
@@ -1842,15 +1866,6 @@ static func _key_shortcut(key: Key, physical: bool = false) -> Shortcut:
 	return shortcut
 
 
-## Lettre affichée pour une touche physique, selon la disposition du clavier.
-## Sans écran (tests, CI), la disposition est inconnue : on garde QWERTY.
-static func _physical_key_label(key: Key) -> String:
-	if DisplayServer.get_name() == "headless":
-		return OS.get_keycode_string(key)
-	var label := DisplayServer.keyboard_get_label_from_physical(key)
-	return OS.get_keycode_string(label if label != KEY_NONE else key)
-
-
 func _on_action_pressed(id: StringName) -> void:
 	if not _is_player_turn():
 		return
@@ -1866,13 +1881,13 @@ func _on_action_pressed(id: StringName) -> void:
 			if picked >= 0:
 				_perform(possible[picked])
 		else:
-			_hint_label.text = Texts.reason(_action_factories[id].call().validate(state))
+			_set_hint(Texts.reason(_action_factories[id].call().validate(state)), true)
 		return
 	if id == ReadyAction.ID:
 		if _action_factories[id].call().validate(state).is_empty():
 			await _choose_ready()
 		else:
-			_hint_label.text = Texts.reason(_action_factories[id].call().validate(state))
+			_set_hint(Texts.reason(_action_factories[id].call().validate(state)), true)
 		return
 	if id == HelpAction.ID:
 		# Une seule créature à aider : on l'aide. Sinon, on la désigne.
@@ -1881,7 +1896,7 @@ func _on_action_pressed(id: StringName) -> void:
 			_perform(targets[0])
 		else:
 			_help_armed = not targets.is_empty()
-			_hint_label.text = Texts.HELP_ARMED_HINT if _help_armed else Texts.reason(_help_for_button().validate(state))
+			_set_hint(Texts.HELP_ARMED_HINT if _help_armed else Texts.reason(_help_for_button().validate(state)), not _help_armed)
 		return
 	_perform(_action_factories[id].call())
 
@@ -1989,6 +2004,10 @@ func _refresh() -> void:
 	_command_bar.attack_button.text = Texts.attack_button(attack_name)
 	var attack_icon := _unarmed_mode if _weapon.is_unarmed() else _weapon.id
 	_command_bar.attack_button.icon = Icons.of(attack_icon) if Icons.has_icon(attack_icon) else null
+	# Assommer : la case suit l'intention ; le bouton Attaque la rappelle.
+	_knock_out_button.set_pressed_no_signal(not _player.lethal)
+	_knock_out_button.disabled = not player_turn or not SetLethalAction.new(_player, not _player.lethal).validate(state).is_empty()
+	_command_bar.set_attack_note(Texts.KNOCK_OUT if not _player.lethal else "")
 	# Actions de situation : seulement quand elles servent.
 	for id in SITUATIONAL_ACTIONS:
 		_action_buttons[id].visible = _situation_applies(id)
@@ -2010,7 +2029,7 @@ func _refresh() -> void:
 	var nothing_left := player_turn and state.action_used and state.movement_left == 0 and attackable.is_empty()
 	_set_pulse(nothing_left)
 	if nothing_left:
-		_hint_label.text = Texts.NOTHING_LEFT
+		_set_hint(Texts.NOTHING_LEFT)
 
 
 ## Deux combattants sur la même case (l'un arrêté dans la case de l'autre) :
@@ -2062,6 +2081,36 @@ func _shake() -> void:
 		var offset := Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * SHAKE_STRENGTH
 		tween.tween_property(_board, "position", _board_origin + offset, SHAKE_DURATION / 5.0)
 	tween.tween_property(_board, "position", _board_origin, SHAKE_DURATION / 5.0)
+
+
+## Ligne d'aide sous le plateau : seulement ce qui sert sur le moment (un
+## mode en cours, le tour adverse, un refus…). `warning` : un refus, en
+## rouge, qui s'efface de lui-même au bout de HINT_WARNING_SECONDS.
+func _set_hint(text: String, warning: bool = false) -> void:
+	_hint_label.text = text
+	_hint_serial += 1
+	_hint_warning = warning
+	if not warning:
+		_hint_label.remove_theme_color_override(&"font_color")
+		return
+	_hint_label.add_theme_color_override(&"font_color", Palette.DANGER)
+	var serial := _hint_serial
+	# Note Godot : create_timer(durée, false) : le minuteur s'arrête pendant
+	# la pause.
+	await get_tree().create_timer(HINT_WARNING_SECONDS, false).timeout
+	if serial == _hint_serial and is_inside_tree():
+		_set_hint(_idle_hint())
+
+
+## Aide au repos, pendant son tour : après le combat, stabiliser ; pendant
+## les HINT_GESTURE_ROUNDS premiers rounds, le rappel des gestes (ensuite,
+## il est dans le menu Pause, page « Commandes ») ; sinon rien.
+func _idle_hint() -> String:
+	if state == null or not _is_player_turn():
+		return ""
+	if state.aftermath:
+		return Texts.AFTERMATH_HINT
+	return Texts.TACTICAL_HINT if state.round <= HINT_GESTURE_ROUNDS else ""
 
 
 func _apply_text_size() -> void:
