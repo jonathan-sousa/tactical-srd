@@ -133,6 +133,9 @@ func show_near(title: String, body: String, rect: Rect2, beside: bool = false) -
 func _place_anchored() -> void:
 	var screen := get_viewport_rect().size
 	var at := Vector2(_anchor.position.x, _anchor.position.y - ANCHOR_GAP - size.y)
+	# Pas la place au-dessus (une pastille d'initiative) : en dessous.
+	if at.y < 8.0:
+		at.y = _anchor.end.y + ANCHOR_GAP
 	if _beside:
 		at = Vector2(_anchor.end.x + ANCHOR_GAP, _anchor.position.y)
 	global_position = Vector2(

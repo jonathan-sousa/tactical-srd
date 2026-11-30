@@ -126,11 +126,13 @@ func test_death_save_at_start_of_turn_counts_success_and_failure() -> void:
 	var events := _goblin_ends_turn([10])
 	var save := _events_of(events, DeathSaveEvent)[0] as DeathSaveEvent
 	assert_int(save.natural).is_equal(10)
+	assert_bool(save.success).is_true()
 	assert_int(_fighter.death_save_successes).is_equal(1)
 	assert_object(_state.active()).is_same(_fighter)
 
 	EndTurnAction.new(_fighter).execute(_state, _dice([]))
-	_goblin_ends_turn([9])
+	var failed := _events_of(_goblin_ends_turn([9]), DeathSaveEvent)[0] as DeathSaveEvent
+	assert_bool(failed.success).is_false()
 	assert_int(_fighter.death_save_failures).is_equal(1)
 	assert_int(_fighter.death_save_successes).is_equal(1)
 

@@ -25,6 +25,7 @@ var _saved_step: StringName
 var _saved_party: Array[PartyMember]
 var _saved_choices: Dictionary
 var _saved_offer: CombatState.InspirationOffer
+var _saved_exact_hp: bool
 
 
 func before_test() -> void:
@@ -41,6 +42,7 @@ func before_test() -> void:
 		Settings.choices[key] = Settings.Choice.ASK
 	Settings.choices[Settings.SAVAGE_ATTACKER] = Settings.Choice.ALWAYS
 	Settings.inspiration_offer = CombatState.InspirationOffer.ON_FAILURE
+	_saved_exact_hp = Settings.exact_enemy_hp
 
 
 func after_test() -> void:
@@ -53,6 +55,7 @@ func after_test() -> void:
 	GameState.party = _saved_party
 	Settings.choices.assign(_saved_choices)
 	Settings.inspiration_offer = _saved_offer
+	Settings.exact_enemy_hp = _saved_exact_hp
 
 
 ## Instancie la scène avec ces dés, sans délais, et attend la main du joueur
@@ -920,9 +923,9 @@ func test_party_members_take_turns_under_the_players_command() -> void:
 	var party := _state().party()
 	assert_int(party.size()).is_equal(2)
 	assert_object(_scene.get("_player")).is_same(party[0])
-	var party_list: PartyList = _scene.get("_party_list")
-	assert_bool(party_list.visible).is_true()
-	assert_int(party_list.get_child_count()).is_equal(2)
+	# Plus de liste du groupe : les PV des héros sont sur leurs pastilles.
+	assert_bool("_party_list" in _scene).is_false()
+	assert_str(_initiative_bar().chip_of(party[1]).status).is_equal("12 / 12")
 
 	_scene.call("_on_end_turn_pressed")
 	await _settle()
@@ -948,10 +951,79 @@ func test_clicking_past_an_ally_walks_through_it() -> void:
 	assert_that(party[0].position).is_equal(Vector2i(2, 0))
 
 
-func test_single_character_hides_the_party_list() -> void:
+func _initiative_bar() -> InitiativeBar:
+	return _scene.get_node("%InitiativeBar")
+
+
+func _last_roll() -> LastRollPanel:
+	return _scene.get_node("%LastRollPanel")
+
+
+func test_initiative_bar_has_a_chip_per_combatant_in_turn_order() -> void:
+	Settings.exact_enemy_hp = false
 	await _start(FIGHTER_FIRST)
-	var party_list: PartyList = _scene.get("_party_list")
-	assert_bool(party_list.visible).is_false()
+	var bar := _initiative_bar()
+	var fighter_chip := bar.chip_of(_fighter())
+	var goblin_chip := bar.chip_of(_goblin())
+	assert_object(fighter_chip).is_not_null()
+	assert_int(fighter_chip.get_index()).is_less(goblin_chip.get_index())
+	assert_bool(fighter_chip.is_active).is_true()
+	assert_bool(goblin_chip.is_active).is_false()
+	assert_str(fighter_chip.status).is_equal("12 / 12")
+	# PV ennemis approximatifs (réglage par défaut).
+	assert_str(goblin_chip.status).is_equal("Indemne")
+	# Mourant, puis mort : l'état prime sur les PV.
+	_fighter().hp = 0
+	_fighter().death_save_failures = 1
+	_goblin().is_dead = true
+	_scene.call("_refresh")
+	assert_str(fighter_chip.status).is_equal("Mourant")
+	assert_bool(fighter_chip.alarming).is_true()
+	assert_str(goblin_chip.status).is_equal("Mort")
+
+
+func test_hovering_a_chip_highlights_its_token() -> void:
+	await _start(FIGHTER_FIRST)
+	var chip := _initiative_bar().chip_of(_goblin())
+	chip.mouse_entered.emit()
+	await _runner.simulate_frames(2)
+	var tokens: Dictionary = _scene.get("_tokens")
+	assert_bool((tokens[_goblin()] as TokenView).highlighted).is_true()
+	var tip := _action_tip()
+	assert_bool(tip.visible).is_true()
+	assert_str(tip.text()).contains(_goblin().display_name)
+	# Pas la place au-dessus : la bulle passe sous la pastille.
+	assert_float(tip.global_position.y).is_greater_equal(chip.get_global_rect().end.y)
+	chip.mouse_exited.emit()
+	assert_bool((tokens[_goblin()] as TokenView).highlighted).is_false()
+	assert_bool(tip.visible).is_false()
+
+
+func test_right_clicking_a_chip_opens_the_sheet() -> void:
+	await _start(FIGHTER_FIRST)
+	_initiative_bar().chip_right_clicked.emit(_goblin())
+	assert_bool((_scene.get("_sheet") as Control).visible).is_true()
+
+
+func test_last_roll_shows_the_players_hit() -> void:
+	await _start(FIGHTER_FIRST + [15, 1, 1, 1, 1])
+	_put_goblin_next_to_fighter()
+	_scene.call("_on_cell_clicked", _goblin().position)
+	await _settle()
+	assert_bool(_last_roll().visible).is_true()
+	assert_int(_last_roll().mood).is_equal(LastRollPanel.Mood.GOOD)
+	assert_str(_last_roll().headline()).contains("touché")
+	assert_str(_last_roll().detail()).contains("15")
+
+
+func test_last_roll_reads_from_the_players_side() -> void:
+	await _start(FIGHTER_FIRST)
+	# Le gobelin se cache : mauvais pour le joueur ; il rate : bon.
+	_scene.call("_on_hide_attempted", HideAttemptedEvent.new(_goblin(), 15, 6, true, true))
+	assert_int(_last_roll().mood).is_equal(LastRollPanel.Mood.BAD)
+	_scene.call("_on_hide_attempted", HideAttemptedEvent.new(_goblin(), 2, 6, false, true))
+	assert_int(_last_roll().mood).is_equal(LastRollPanel.Mood.GOOD)
+	assert_str(_last_roll().headline()).contains("raté")
 
 
 ## Guerrier et Roublard, puis le gobelin de base au loin. Dés : Guerrier 2

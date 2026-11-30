@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scenes/combat/combat_controller.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://scenes/combat/board_view.gd" id="2_board"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scenes/combat/combat_log.gd" id="5_log"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="6_pause"]
 [ext_resource type="Script" path="res://scenes/combat/command_bar.gd" id="7_bar"]
+[ext_resource type="Script" path="res://scenes/combat/last_roll_panel.gd" id="8_roll"]
 
 [node name="Combat" type="Node"]
 script = ExtResource("1_ctrl")
@@ -38,7 +39,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 16
+theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 8
 
@@ -60,10 +61,10 @@ theme_override_constants/separation = 6
 
 [node name="InitiativeBar" type="HBoxContainer" parent="Hud/Root/Layout/Columns/Left"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 6
 script = ExtResource("3_init")
 
 [node name="BoardArea" type="Control" parent="Hud/Root/Layout/Columns/Left"]
@@ -111,6 +112,11 @@ layout_mode = 2
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+
+[node name="LastRollPanel" type="PanelContainer" parent="Hud/Root/Layout/Columns/SidePanel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("8_roll")
 
 [node name="CombatLog" type="RichTextLabel" parent="Hud/Root/Layout/Columns/SidePanel/Content"]
 unique_name_in_owner = true

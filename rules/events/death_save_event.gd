@@ -12,6 +12,8 @@ var successes: int
 var failures: int
 ## 20 naturel : le combattant regagne 1 PV et reprend connaissance.
 var revived: bool
+## Jet réussi (10 ou plus) ; faux pour un échec dû à des dégâts.
+var success: bool = false
 ## Un 1 a été relancé grâce à la Chance du Halfelin (`natural` est le
 ## nouveau jet).
 var lucky: bool = false

@@ -5,6 +5,8 @@ class_name Texts
 extends RefCounted
 
 const END_TURN := "Fin de tour"
+## Titre du bandeau du dernier jet, au-dessus du journal.
+const LAST_ROLL_TITLE := "Dernier jet"
 ## Touche de « Fin de tour », dans son badge.
 const END_TURN_KEY := "Espace"
 const HIT_POINTS := "PV"
@@ -744,22 +746,24 @@ static func squares(count: int) -> String:
 	return "%d case%s" % [count, "" if count <= 1 else "s"]
 
 
-## Aide au survol d'une case libre : « Déplacement : 3 cases », et
-## l'avertissement si le trajet provoque une attaque d'opportunité.
-## Liste du groupe : « ▶ Guerrier · PV 7 / 12 », puis l'état s'il est à
-## terre. La flèche marque le personnage commandé.
-static func party_line(member: Combatant, commanded: bool) -> String:
-	var parts: PackedStringArray = [
-		("▶ " if commanded else "   ") + member.display_name,
-		"%s %d / %d" % [HIT_POINTS, member.hp, member.definition.max_hp],
-	]
-	if member.is_dead:
-		parts.append("mort")
-	elif member.is_stable:
-		parts.append("stabilisé")
-	elif member.is_down():
-		parts.append("mourant")
-	return " · ".join(parts)
+## État d'un combattant sur sa pastille d'initiative, sous sa barre de PV :
+## ce qui prime (mort, assommé, caché, stabilisé, mourant et ses jets contre
+## la mort, dessinés en cases à la place de la barre), sinon ses PV exacts ou
+## approximatifs.
+static func chip_status(combatant: Combatant, exact: bool, hidden: bool) -> String:
+	if combatant.is_dead:
+		return "Mort"
+	if combatant.knocked_out:
+		return "Assommé"
+	if hidden:
+		return "Caché"
+	if combatant.is_stable:
+		return "Stabilisé"
+	if combatant.is_dying():
+		return "Mourant"
+	if not exact:
+		return HEALTH_STATUS_NAMES[HealthStatus.of_combatant(combatant)]
+	return "%d / %d" % [combatant.hp, combatant.definition.max_hp]
 
 
 ## En-tête d'un nouveau round dans le journal.

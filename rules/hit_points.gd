@@ -100,16 +100,21 @@ static func resolve_death_save(state: CombatState, combatant: Combatant, natural
 		# Debout ou presque : il joue ce tour-ci, mais reste à terre.
 		if combatant == state.active():
 			state.movement_left = state.speed_in_squares(combatant)
-		var revived: Array[CombatEvent] = [DeathSaveEvent.new(combatant, natural, false, true)]
+		var revived_event := DeathSaveEvent.new(combatant, natural, false, true)
+		revived_event.success = true
+		var revived: Array[CombatEvent] = [revived_event]
 		# Après le combat, le dernier mourant relevé : c'est fini.
 		revived.append_array(state.check_end())
 		return revived
 
-	if natural >= DEATH_SAVE_DC:
+	var success := natural >= DEATH_SAVE_DC
+	if success:
 		combatant.death_save_successes += 1
 	else:
 		combatant.death_save_failures += 2 if natural == 1 else 1
-	var events: Array[CombatEvent] = [DeathSaveEvent.new(combatant, natural)]
+	var save := DeathSaveEvent.new(combatant, natural)
+	save.success = success
+	var events: Array[CombatEvent] = [save]
 	events.append_array(_check_death_saves(state, combatant))
 	return events
 
