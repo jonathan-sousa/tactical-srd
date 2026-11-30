@@ -646,6 +646,47 @@ func test_situational_actions_show_only_when_they_apply() -> void:
 	assert_bool(_action_button(StandardAction.DASH).disabled).is_true()
 
 
+func test_bar_buttons_show_an_icon_above_their_name() -> void:
+	await _start(FIGHTER_FIRST)
+	var dash := _action_button(StandardAction.DASH)
+	assert_object(dash.icon).is_same(Icons.of(StandardAction.DASH))
+	assert_str(dash.text).is_equal(Texts.action_name(StandardAction.DASH))
+	assert_int(dash.vertical_icon_alignment).is_equal(VERTICAL_ALIGNMENT_TOP)
+	assert_bool(_command_bar().is_compact()).is_false()
+	# Le bouton Attaque montre l'arme choisie ; le volet, chaque arme.
+	var weapon: WeaponDef = _scene.get("_weapon")
+	assert_object(_command_bar().attack_button.icon).is_same(Icons.of(weapon.id))
+	var buttons: Dictionary = _scene.get("_weapon_buttons")
+	for each: WeaponDef in buttons:
+		assert_object((buttons[each] as Button).icon).is_same(Icons.of(each.id))
+	assert_object(_action_button(ReadyAction.ID).icon).is_same(Icons.of(ReadyAction.ID))
+
+
+func test_a_crowded_bar_shows_icons_only() -> void:
+	await _start(FIGHTER_FIRST)
+	# À terre près d'une arme : Se relever et Ramasser s'ajoutent aux cinq
+	# actions courantes du Guerrier.
+	_state().add_effect(Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
+	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().position + Vector2i(1, 0)))
+	_scene.call("_refresh")
+	await _runner.simulate_frames(1)
+	var bar := _command_bar()
+	assert_bool(bar.is_compact()).is_true()
+	var disengage := _action_button(StandardAction.DISENGAGE)
+	assert_str(disengage.text).is_empty()
+	assert_object(disengage.icon).is_not_null()
+	# Le nom reste dans la bulle.
+	_scene.call("_on_action_hovered", StandardAction.DISENGAGE, disengage)
+	assert_str(_action_tip().text()).contains(Texts.action_name(StandardAction.DISENGAGE))
+	# Debout, l'arme ramassée ailleurs : les noms reviennent.
+	_state().remove_effect(_fighter(), Effect.PRONE)
+	_state().ground.clear()
+	_scene.call("_refresh")
+	await _runner.simulate_frames(1)
+	assert_bool(bar.is_compact()).is_false()
+	assert_str(disengage.text).is_equal(Texts.action_name(StandardAction.DISENGAGE))
+
+
 func test_a_hidden_situational_action_ignores_its_key() -> void:
 	await _start(FIGHTER_FIRST)
 	# 8 : Se relever, masqué quand on est debout.

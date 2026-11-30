@@ -9,6 +9,10 @@
 ## les branche, et décide de leur état (grisé, visible). Elle gère aussi les
 ## touches : chacune déclenche son bouton même quand il est dans un volet
 ## fermé (mais pas une action de situation masquée).
+##
+## Chaque bouton d'action montre son icône au-dessus de son nom. Quand trop
+## d'actions se présentent pour que les noms tiennent, toute la barre passe
+## en icônes seules ; le nom reste dans la bulle du bouton.
 class_name CommandBar
 extends PanelContainer
 
@@ -16,11 +20,14 @@ extends PanelContainer
 ## présente, ou rangé dans le volet « Plus… ». ATTACK : dans le volet Attaque.
 enum Tier { COMMON, SITUATIONAL, MORE, ATTACK }
 
-const BUTTON_HEIGHT := 44.0
+## Hauteur des boutons : une icône de 32 px et une ligne de texte.
+const BUTTON_HEIGHT := 68.0
+## Hauteur d'une ligne de volet (icône à gauche du nom).
+const FLYOUT_ROW_HEIGHT := 48.0
 ## Largeur d'un bouton d'action : la plus grande, et la plus petite quand
-## beaucoup d'actions de situation se présentent à la fois.
+## beaucoup d'actions de situation se présentent à la fois (icône seule).
 const SLOT_WIDTH := 156.0
-const MIN_SLOT_WIDTH := 84.0
+const MIN_SLOT_WIDTH := 64.0
 const ATTACK_WIDTH := 160.0
 const MORE_WIDTH := 88.0
 const END_TURN_WIDTH := 160.0
@@ -49,6 +56,10 @@ var _more_list: VBoxContainer
 ## Touches : un enregistrement par bouton (button, shortcut, tier), dans
 ## l'ordre d'ajout. La première touche qui correspond l'emporte.
 var _keys: Array[Dictionary] = []
+## Nom de chaque bouton de la barre (hors volets), pour le remettre quand
+## la barre quitte le mode icônes seules.
+var _labels: Dictionary[Button, String] = {}
+var _compact := false
 
 
 func _ready() -> void:
@@ -65,6 +76,7 @@ func _ready() -> void:
 	add_child(_row)
 	attack_button = _make_toggle()
 	attack_button.custom_minimum_size = Vector2(ATTACK_WIDTH, BUTTON_HEIGHT)
+	_icon_above_text(attack_button)
 	_row.add_child(attack_button)
 	_row.add_child(_separator())
 	_common = _make_group()
@@ -101,6 +113,7 @@ func _ready() -> void:
 func clear() -> void:
 	close_flyouts()
 	_keys.clear()
+	_labels.clear()
 	for box: Container in [_common, _situational, _attack_list, _more_list]:
 		for child in box.get_children():
 			box.remove_child(child)
@@ -124,6 +137,8 @@ func add_action(button: Button, tier: Tier, shortcut: Shortcut, key_label: Strin
 		button.size_flags_horizontal = Control.SIZE_FILL
 		button.custom_minimum_size = Vector2(MIN_SLOT_WIDTH, BUTTON_HEIGHT)
 		button.add_theme_font_size_override(&"font_size", SLOT_FONT_SIZE)
+		_icon_above_text(button)
+		_labels[button] = button.text
 	# Une action de situation reste masquée jusqu'à ce que le contrôleur la
 	# montre : toutes visibles, la barre déborderait de l'écran.
 	if tier == Tier.SITUATIONAL:
@@ -182,6 +197,11 @@ func tip_rect(button: Control) -> Rect2:
 	return rect
 
 
+## Toute la barre est-elle en icônes seules (trop d'actions pour les noms) ?
+func is_compact() -> bool:
+	return _compact
+
+
 func is_flyout_open() -> bool:
 	return _attack_flyout.visible or _more_flyout.visible
 
@@ -197,7 +217,8 @@ func close_flyouts() -> void:
 
 
 ## Largeur des boutons d'action : la plus grande qui laisse tout tenir sur
-## une ligne. À rappeler quand une action de situation apparaît ou part.
+## une ligne. Si un nom ne tient plus, tous les boutons passent en icône
+## seule. À rappeler quand une action de situation apparaît ou part.
 func fit() -> void:
 	var slots: Array[Button] = []
 	for box: Container in [_common, _situational]:
@@ -210,8 +231,36 @@ func fit() -> void:
 	var width := SLOT_WIDTH
 	if not slots.is_empty():
 		width = clampf(floorf((room - separation * slots.size()) / slots.size()), MIN_SLOT_WIDTH, SLOT_WIDTH)
+	_compact = false
 	for slot in slots:
 		slot.custom_minimum_size.x = width
+		if not _label_fits(slot, width):
+			_compact = true
+	for slot in slots:
+		slot.text = "" if _compact else _labels[slot]
+		# Sans texte, l'icône se centre aussi en hauteur.
+		slot.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER if _compact else VERTICAL_ALIGNMENT_TOP
+
+
+func _label_fits(slot: Button, width: float) -> bool:
+	var font := slot.get_theme_font(&"font")
+	var text_width := font.get_string_size(_labels[slot], HORIZONTAL_ALIGNMENT_LEFT, -1.0, SLOT_FONT_SIZE).x
+	return text_width + slot.get_theme_stylebox(&"normal").get_minimum_size().x <= width
+
+
+## L'icône au-dessus du nom, centrée.
+##
+## Note Godot : un Button affiche `icon` à côté de `text` ; ces deux réglages
+## le placent au-dessus, centré. Avec l'icône au-dessus, Godot compte la
+## hauteur du texte deux fois dans la taille minimale du bouton : la barre
+## dépasserait de l'écran. `expand_icon` sort l'icône de ce calcul (elle
+## prend la place libre), et `icon_max_width` la garde à 32 px, sa taille
+## nette.
+static func _icon_above_text(button: Button) -> void:
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	button.expand_icon = true
+	button.add_theme_constant_override(&"icon_max_width", Icons.SIZE)
 
 
 # Note Godot : _unhandled_key_input reçoit les touches que personne n'a
@@ -316,4 +365,5 @@ func _make_flyout(list: VBoxContainer) -> PanelContainer:
 static func _prepare_flyout_button(button: Button) -> void:
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.custom_minimum_size = Vector2(0, 36)
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.custom_minimum_size = Vector2(0, FLYOUT_ROW_HEIGHT)

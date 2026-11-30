@@ -65,6 +65,7 @@ const CREDITS_ASSETS_LINES: Array[String] = [
 	"Tuiles du plateau : Tiny Town, par Kenney (www.kenney.nl), licence CC0.",
 	"Pions et portraits : Tiny Dungeon, par Kenney (www.kenney.nl), licence CC0 ; le Gobelin est une tuile recolorée pour ce jeu.",
 	"Panneaux et boutons : UI Pack RPG Expansion, par Kenney (www.kenney.nl), licence CC0.",
+	"Icônes des actions : 1-Bit Pack, par Kenney (www.kenney.nl), licence CC0.",
 	"Police : Pixelify Sans, © 2021 The Pixelify Sans Project Authors, SIL Open Font License 1.1 (texte ci-dessous).",
 ]
 const CREDITS_FONT_LICENSE := "Pixelify Sans — SIL Open Font License 1.1"

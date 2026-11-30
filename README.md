@@ -98,7 +98,7 @@ Ce que montre l'interface :
 - **Armes au sol** : dessinées dans le coin de leur case. La fiche du personnage dit ce qu'il a en main, et la bulle d'une arme où elle se trouve (en main, rangée, au sol).
 - **PV des ennemis** : leur état seulement (Indemne, Blessé, En sang à la moitié de leurs PV ou moins, comme « Bloodied » dans le SRD), sauf si l'option « PV ennemis exacts » est cochée.
 - **Panneau de droite** : le groupe, la fiche du personnage commandé (budget du tour en pastilles, action, action bonus, réaction, et jauge de déplacement ; ce qu'il a en main ; ses ressources) et le journal.
-- **Barre de commandes** : chaque bouton porte un liseré à la couleur de son coût ; au survol, une bulle au-dessus du bouton (coût, effet, raison d'un refus) et un aperçu sur le plateau (portée de Foncer, menaces que Se désengager évite, cases d'où se cacher, ennemis qui vous voient, cibles d'Aider).
+- **Barre de commandes** : chaque bouton montre son icône au-dessus de son nom (l'arme choisie sur le bouton Attaque) ; quand trop d'actions se présentent, la barre passe en icônes seules et le nom reste dans la bulle. Chaque bouton porte aussi un liseré à la couleur de son coût ; au survol, une bulle au-dessus du bouton (coût, effet, raison d'un refus) et un aperçu sur le plateau (portée de Foncer, menaces que Se désengager évite, cases d'où se cacher, ennemis qui vous voient, cibles d'Aider).
 - **Curseur** : une main si le clic fait quelque chose, un sens interdit s'il serait refusé.
 
 ## Mode démo

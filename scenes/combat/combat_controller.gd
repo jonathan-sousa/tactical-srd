@@ -1418,6 +1418,8 @@ func _build_command_bar() -> void:
 	for i in weapons.size():
 		var weapon := weapons[i]
 		var button := _make_choice_button(group)
+		if Icons.has_icon(weapon.id):
+			button.icon = Icons.of(weapon.id)
 		button.pressed.connect(_on_weapon_pressed.bind(weapon))
 		button.mouse_entered.connect(_on_weapon_hovered.bind(weapon, button))
 		if i < WEAPON_KEYS.size():
@@ -1430,6 +1432,7 @@ func _build_command_bar() -> void:
 		var mode := UNARMED_MODES[i]
 		var button := _make_choice_button(group)
 		button.text = Texts.UNARMED_DAMAGE if mode == WeaponDef.UNARMED_STRIKE else Texts.UNARMED_MODE_NAMES[mode]
+		button.icon = Icons.of(mode)
 		button.pressed.connect(_on_unarmed_pressed.bind(mode))
 		button.mouse_entered.connect(_on_unarmed_hovered.bind(mode, button))
 		_command_bar.add_action(button, CommandBar.Tier.ATTACK, _key_shortcut(UNARMED_KEYS[i], true), _physical_key_label(UNARMED_KEYS[i]))
@@ -1610,6 +1613,7 @@ static func _cost_color(id: StringName) -> Color:
 func _add_action_button(id: StringName, tier: CommandBar.Tier) -> Button:
 	var button := _make_bar_button()
 	button.text = Texts.action_name(id)
+	button.icon = Icons.of(id)
 	button.add_child(_cost_stripe(_cost_color(id)))
 	button.pressed.connect(_on_action_pressed.bind(id))
 	button.mouse_entered.connect(_on_action_hovered.bind(id, button))
@@ -1945,6 +1949,8 @@ func _refresh() -> void:
 		_unarmed_buttons[mode].set_pressed_no_signal(_weapon.is_unarmed() and _unarmed_mode == mode)
 	var attack_name: String = Texts.UNARMED_MODE_NAMES[_unarmed_mode] if _weapon.is_unarmed() else Texts.weapon_button(_player, _weapon)
 	_command_bar.attack_button.text = Texts.attack_button(attack_name)
+	var attack_icon := _unarmed_mode if _weapon.is_unarmed() else _weapon.id
+	_command_bar.attack_button.icon = Icons.of(attack_icon) if Icons.has_icon(attack_icon) else null
 	# Actions de situation : seulement quand elles servent.
 	for id in SITUATIONAL_ACTIONS:
 		_action_buttons[id].visible = _situation_applies(id)
