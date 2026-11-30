@@ -6,25 +6,29 @@ Mini jeu tactique au tour par tour pour PC, en 2D vue de dessus sur grille, bas�
 
 Le jeu enchaîne un écran titre, un menu, une intro narrative, deux combats et une outro, avec options et sauvegarde. Le joueur commande un groupe de deux personnages de niveau 1, un Guerrier et Tobin, un Roublard halfelin. Ils tombent d'abord dans l'embuscade d'un gobelin, prennent un repos court, puis affrontent une bande (un gobelin guerrier et deux sbires) retranchée derrière des palissades.
 
-Le sprint 2 a peaufiné le combat 1v1 du départ (règles complètes du Guerrier et du Gobelin, prévisions, graphismes, son, export Windows). Le sprint 3 « Escouade » a ajouté le groupe, le Roublard, la bande, l'abri partiel et l'action Aider. Le sprint 4 « Lisibilité » a rendu le combat lisible : bulles au survol, fiche des combattants, vue tactique, panneau d'actions par coût, et le terrain difficile.
+Le sprint 2 a peaufiné le combat 1v1 du départ (règles complètes du Guerrier et du Gobelin, prévisions, graphismes, son, export Windows). Le sprint 3 « Escouade » a ajouté le groupe, le Roublard, la bande, l'abri partiel et l'action Aider. Le sprint 4 « Lisibilité » a rendu le combat lisible : bulles au survol, fiche des combattants, vue tactique, panneau d'actions par coût, et le terrain difficile. Le sprint 5 « Zéro écart » a rapproché le jeu du SRD : choix du joueur, armes en main et au sol, frappe à mains nues (Agripper, Pousser), jets de sauvegarde, action Préparer.
 
 ## Aperçu
 
-![Tour du Roublard, arc en main : la bulle sur le gobelin guerrier donne son état, les chances de toucher et les dégâts ; la ligne de tir passe par une palissade marquée d'un bouclier +2.](docs/screenshots/combat-prevision.png)
+![Tour du Roublard, arc choisi : la bulle sur le gobelin guerrier donne son état, les chances de toucher, les dégâts et les gestes pour prendre l'arc ; la ligne de tir passe par une palissade marquée d'un bouclier +2.](docs/screenshots/combat-prevision.png)
 
-*Viser : la bulle donne l'état de la cible, les chances de toucher et les dégâts. La ligne de tir traverse une palissade, marquée d'un bouclier « +2 » : l'abri partiel est compté.*
+*Viser : la bulle donne l'état de la cible, les chances de toucher et les dégâts. La ligne de tir traverse une palissade, marquée d'un bouclier « +2 » : l'abri partiel est compté. L'arc n'est pas en main : la bulle dit les gestes de l'attaque (sortir l'arc, ranger l'épée).*
 
 ![Survol du bouton Se cacher : les cases hors de vue de tous les ennemis sont en violet, les ennemis qui voient le Roublard sont entourés, et la bulle explique pourquoi il ne peut pas se cacher ici.](docs/screenshots/combat-actions.png)
 
-*Les actions sont rangées par coût, et le budget du tour se lit en pastilles. Survoler une action la montre sur le plateau : ici, les cases d'où se cacher et les ennemis qui voient Tobin.*
+*Les actions sont rangées par coût, et le budget du tour se lit en pastilles. Sous les armes, la frappe à mains nues : Mains nues, Agripper, Pousser. Survoler une action la montre sur le plateau : ici, les cases d'où se cacher et les ennemis qui voient Tobin.*
 
 ![Vue tactique : arbres barrés, palissades +2, broussailles x2, zones de menace hachurées en rouge, nom et état au-dessus de chaque pion.](docs/screenshots/combat-tactique.png)
 
 *Alt maintenu : la vue tactique montre ce qui bloque, ce qui abrite, ce qui ralentit, et où un ennemi frapperait au passage.*
 
-![Fiche du gobelin guerrier : état, CA, vitesse, initiative, attaques et traits expliqués.](docs/screenshots/combat-fiche.png)
+![Fiche du gobelin guerrier : état, CA, vitesse, initiative, attaques, compétences et traits expliqués.](docs/screenshots/combat-fiche.png)
 
-*Clic droit sur un pion : sa fiche complète, effets et traits expliqués.*
+*Clic droit sur un pion : sa fiche complète, effets, compétences et traits expliqués.*
+
+![Question de l'action Préparer : attaquer à l'arc, se déplacer, ou une autre action de la barre.](docs/screenshots/combat-preparer.png)
+
+*Préparer : on choisit la réponse, puis ce qui la déclenche (un ennemi arrive au contact, entre à portée, apparaît). Le moment venu, le jeu demande si l'on réagit.*
 
 ![Dialogue : Tobin, le Roublard halfelin, relève des traces de pas.](docs/screenshots/dialogue.png)
 
