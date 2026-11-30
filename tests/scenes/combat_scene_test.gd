@@ -387,8 +387,8 @@ func test_ambush_shows_the_hidden_goblin_as_a_ghost_until_found() -> void:
 	var token: TokenView = _scene.get("_tokens")[_goblin()]
 	assert_bool(_state().is_hidden(_goblin())).is_true()
 	assert_bool(token.is_ghost).is_true()
-	# Chercher (touche 4) : 20 + 3 = 23, au-dessus de sa Discrétion (18).
-	_runner.simulate_key_pressed(KEY_4)
+	# Chercher (touche 5) : 20 + 3 = 23, au-dessus de sa Discrétion (18).
+	_runner.simulate_key_pressed(KEY_5)
 	await _settle()
 	assert_bool(_state().is_hidden(_goblin())).is_false()
 	assert_bool(token.is_ghost).is_false()
@@ -621,6 +621,115 @@ func test_a_disabled_action_explains_why() -> void:
 	assert_str(_action_tip().text()).contains(Texts.COST_ACTION)
 
 
+func _command_bar() -> CommandBar:
+	return _scene.get_node("%CommandBar")
+
+
+## Touche affichée dans le badge d'un bouton de la barre.
+func _badge(button: Button) -> String:
+	return (button.get_node("KeyBadge") as Label).text
+
+
+func test_situational_actions_show_only_when_they_apply() -> void:
+	await _start(FIGHTER_FIRST)
+	for id: StringName in [StandUpAction.ID, SearchAction.ID, Texts.PICK_UP_ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID]:
+		assert_bool(_action_button(id).visible).override_failure_message(str(id)).is_false()
+	_state().add_effect(Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
+	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().position + Vector2i(1, 0)))
+	_scene.call("_refresh")
+	assert_bool(_action_button(StandUpAction.ID).visible).is_true()
+	assert_bool(_action_button(Texts.PICK_UP_ID).visible).is_true()
+	# Les actions courantes restent visibles, même impossibles.
+	_runner.simulate_key_pressed(KEY_3)
+	await _settle()
+	assert_bool(_action_button(StandardAction.DASH).visible).is_true()
+	assert_bool(_action_button(StandardAction.DASH).disabled).is_true()
+
+
+func test_a_hidden_situational_action_ignores_its_key() -> void:
+	await _start(FIGHTER_FIRST)
+	# 8 : Se relever, masqué quand on est debout.
+	_runner.simulate_key_pressed(KEY_8)
+	await _settle()
+	assert_int(_state().movement_left).is_equal(6)
+	assert_bool(_state().action_used).is_false()
+
+
+func test_action_keys_are_the_same_for_every_character() -> void:
+	await _start_party([&"fighter_lvl1", &"rogue_lvl1"])
+	var keys: PackedStringArray = []
+	for member in _state().party():
+		_scene.call("_command", member)
+		keys.append("%s %s %s" % [_badge(_action_button(HideAction.ID)), _badge(_action_button(StandUpAction.ID)), _badge(_action_button(ReadyAction.ID))])
+	assert_array(Array(keys)).is_equal(["4 8 9", "4 8 9"])
+	# Le Roublard n'a pas Second souffle : ni bouton, ni touche 7.
+	assert_bool((_scene.get("_action_buttons") as Dictionary).has(Texts.SECOND_WIND_ID)).is_false()
+
+
+func test_the_attack_flyout_changes_the_weapon() -> void:
+	await _start(FIGHTER_FIRST)
+	var bar := _command_bar()
+	bar.attack_button.pressed.emit()
+	assert_bool(bar.is_flyout_open()).is_true()
+	var javelin: WeaponDef = null
+	for weapon in _fighter().definition.weapons:
+		if weapon.id == &"javelin":
+			javelin = weapon
+	var buttons: Dictionary = _scene.get("_weapon_buttons")
+	(buttons[javelin] as Button).pressed.emit()
+	assert_bool(bar.is_flyout_open()).is_false()
+	assert_object(_scene.get("_weapon")).is_same(javelin)
+	assert_str(bar.attack_button.text).contains(Texts.weapon_button(_fighter(), javelin))
+
+
+func test_weapon_keys_work_with_the_flyout_closed() -> void:
+	await _start(FIGHTER_FIRST)
+	var weapons := _fighter().definition.weapons
+	# Q W E par position : la troisième arme.
+	_runner.simulate_key_pressed(KEY_E)
+	await _runner.simulate_frames(1)
+	assert_object(_scene.get("_weapon")).is_same(weapons[2])
+	assert_bool(_command_bar().is_flyout_open()).is_false()
+
+
+func test_the_more_flyout_holds_ready_help_and_interact() -> void:
+	await _start(FIGHTER_FIRST)
+	var bar := _command_bar()
+	for id: StringName in [ReadyAction.ID, HelpAction.ID, InteractAction.ID]:
+		assert_bool(bar.in_flyout(_action_button(id))).override_failure_message(str(id)).is_true()
+	bar.more_button.pressed.emit()
+	assert_bool(bar.is_flyout_open()).is_true()
+	assert_bool(_action_button(ReadyAction.ID).is_visible_in_tree()).is_true()
+	# Préparer depuis le volet : la question de la réponse s'ouvre.
+	_action_button(ReadyAction.ID).pressed.emit()
+	await _runner.simulate_frames(2)
+	assert_bool(bar.is_flyout_open()).is_false()
+	assert_bool(_reaction_panel().visible).is_true()
+	assert_str((_scene.get_node("%DecisionQuestionLabel") as Label).text).is_equal(Texts.READY_RESPONSE_PROMPT)
+	_scene.emit_signal("choice_made", -1)
+	await _settle()
+
+
+func test_escape_closes_a_flyout_without_pausing() -> void:
+	await _start(FIGHTER_FIRST)
+	var bar := _command_bar()
+	bar.more_button.pressed.emit()
+	_runner.simulate_key_pressed(KEY_ESCAPE)
+	await _runner.simulate_frames(1)
+	assert_bool(bar.is_flyout_open()).is_false()
+	assert_bool(get_tree().paused).is_false()
+
+
+func test_a_bar_button_tip_sits_above_it() -> void:
+	await _start(FIGHTER_FIRST)
+	var dash := _action_button(StandardAction.DASH)
+	_scene.call("_on_action_hovered", StandardAction.DASH, dash)
+	await _runner.simulate_frames(2)
+	var tip := _action_tip()
+	assert_bool(tip.visible).is_true()
+	assert_float(tip.get_global_rect().end.y).is_less_equal(dash.global_position.y)
+
+
 func test_cursor_shows_what_a_click_would_do() -> void:
 	await _start(FIGHTER_FIRST)
 	_scene.call("_on_cell_hovered", _fighter().position + Vector2i(1, 0))
@@ -745,10 +854,10 @@ func test_replay_mode_reproduces_the_recorded_combat() -> void:
 
 ## Deux Guerriers en (0, 0) et (1, 0), un gobelin sans arc ni cachette au
 ## loin. Initiative : 20 et 15 pour les Guerriers, 1 pour le gobelin.
-func _start_party() -> void:
+func _start_party(party_ids: Array[StringName] = [&"fighter_lvl1", &"fighter_lvl1"]) -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0)]
 	var enemies: Array[Vector2i] = [Vector2i(11, 7)]
-	var ids: Array[StringName] = [&"fighter_lvl1", &"fighter_lvl1"]
+	var ids: Array[StringName] = party_ids
 	_scene = auto_free(load(COMBAT_SCENE).instantiate())
 	_scene.set("encounter_override", Fixtures.party_encounter(Vector2i(12, 8), starts, enemies))
 	_scene.set("party_ids", ids)

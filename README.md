@@ -81,10 +81,11 @@ Commandes du combat :
 - clic sur un ennemi : l'attaquer avec l'arme choisie. Après une attaque avec une arme Légère, un nouveau clic fait l'attaque de la main libre (action bonus) ;
 - clic sur un allié mourant au contact : le stabiliser (action Aider) ;
 - clic sur un ennemi caché (pion transparent), ou **Maj** + clic sur une case : attaque à l'aveugle ;
-- trois premières lettres de la rangée du haut (**A Z E** en AZERTY) : choisir une arme du personnage commandé ;
+- barre de commandes, en bas : le bouton **Attaque** montre l'arme choisie ; un clic ouvre son volet (les armes, puis Frapper, Agripper et Pousser à mains nues). Viennent ensuite les actions courantes, les actions de situation (seulement quand elles servent), le volet **Plus…** (Préparer, Aider, Interagir) et **Fin de tour**. Échap ou un clic ailleurs referme un volet ;
+- chaque action garde sa touche, quel que soit le personnage, rappelée dans le coin de son bouton : **1** Foncer, **2** Se désengager, **3** Esquiver, **4** Se cacher, **5** Chercher, **6** Aider, **7** Second souffle (Guerrier), **8** Se relever, **9** Préparer, **0** Se libérer, **F** Lâcher prise ;
+- trois premières lettres de la rangée du haut (**A Z E** en AZERTY) : choisir une arme du personnage commandé, volet ouvert ou non ;
 - trois premières lettres de la rangée du milieu (**Q S D** en AZERTY) : mains nues, Agripper, Pousser ; puis clic sur l'ennemi ;
-- **1** à **9** : les actions de la barre, dans l'ordre affiché (Foncer, Se désengager, Esquiver, Chercher, Se cacher, Aider, puis Second souffle pour le Guerrier, Se relever, et Préparer à côté de Fin de tour) ;
-- **R** : Interagir (sortir ou ranger une arme, ramasser une arme à portée de main ; une question s'il y a plusieurs gestes possibles) ;
+- **R** : Ramasser une arme à portée de main quand il y en a une, sinon Interagir (sortir ou ranger une arme ; une question s'il y a plusieurs gestes possibles) ;
 - **O** / **N** : répondre à une question (relance, Chance, échange d'initiative d'Alert) ; **1**, **2**… quand il y a plusieurs réponses (attaque d'opportunité : une arme, mains nues, Agripper ou Pousser ; repousser ou mettre à terre ; jet gardé de Savage Attacker ; qui joue en premier), **N** pour ne pas réagir ;
 - **Espace** : finir le tour ;
 - clic droit sur un pion : sa fiche (Échap, clic ou clic droit la ferme) ;
@@ -96,7 +97,8 @@ Ce que montre l'interface :
 - **Bulle au survol** : sur un ennemi, son état, sa CA, ses effets, la distance, puis la prévision avec l'arme choisie (chances de toucher, dégâts, abri, avantage ou désavantage et leur raison, Attaque sournoise) ; sur un allié, ses PV et ses jets contre la mort ; sur un arbre, une palissade ou des broussailles, leur règle ; sur une case où une arme est tombée, laquelle. Rien sur une case d'herbe libre. Avant une attaque, la bulle dit aussi les gestes qu'elle demande (« sort arc court (pendant l'attaque), range épée courte (interaction gratuite) »). Avec Agripper ou Pousser, elle donne la chance que la cible rate sa sauvegarde.
 - **Armes au sol** : dessinées dans le coin de leur case. La fiche du personnage dit ce qu'il a en main, et la bulle d'une arme où elle se trouve (en main, rangée, au sol).
 - **PV des ennemis** : leur état seulement (Indemne, Blessé, En sang à la moitié de leurs PV ou moins, comme « Bloodied » dans le SRD), sauf si l'option « PV ennemis exacts » est cochée.
-- **Panneau d'actions** : budget du tour en pastilles (action, action bonus, réaction) et jauge de déplacement ; boutons rangés par coût, avec un liseré de couleur ; au survol d'un bouton, une bulle (coût, effet, raison d'un refus) et un aperçu sur le plateau (portée de Foncer, menaces que Se désengager évite, cases d'où se cacher, ennemis qui vous voient, cibles d'Aider).
+- **Panneau de droite** : le groupe, la fiche du personnage commandé (budget du tour en pastilles, action, action bonus, réaction, et jauge de déplacement ; ce qu'il a en main ; ses ressources) et le journal.
+- **Barre de commandes** : chaque bouton porte un liseré à la couleur de son coût ; au survol, une bulle au-dessus du bouton (coût, effet, raison d'un refus) et un aperçu sur le plateau (portée de Foncer, menaces que Se désengager évite, cases d'où se cacher, ennemis qui vous voient, cibles d'Aider).
 - **Curseur** : une main si le clic fait quelque chose, un sens interdit s'il serait refusé.
 
 ## Mode démo

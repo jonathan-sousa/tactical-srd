@@ -15,7 +15,8 @@ signal lethal_toggled(enabled: bool)
 var budget: TurnBudget
 ## Case « Attaque létale » du personnage commandé.
 var lethal_check: CheckBox
-## « Mains : … », et le bouton Interagir (ajouté par le contrôleur).
+## Ligne « Mains : … » (les gestes des mains sont dans la barre de
+## commandes : Interagir, Ramasser, Lâcher prise).
 var hands_row: HBoxContainer
 var hands_label: Label
 

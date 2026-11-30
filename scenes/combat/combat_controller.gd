@@ -19,14 +19,38 @@ signal choice_made(index: int)
 ## (BoardView.NO_CELL : il reste où il est).
 signal ready_cell_picked(cell: Vector2i)
 
-## Touches de la barre d'actions, dans l'ordre des boutons.
-const ACTION_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
+## Touches des réponses d'une question à choix, dans l'ordre des réponses.
+const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
+## Touche de chaque action : toujours la même, quel que soit le personnage
+## (7 : l'action bonus propre à sa classe).
+const ACTION_KEYS: Dictionary[StringName, Key] = {
+	StandardAction.DASH: KEY_1,
+	StandardAction.DISENGAGE: KEY_2,
+	StandardAction.DODGE: KEY_3,
+	HideAction.ID: KEY_4,
+	SearchAction.ID: KEY_5,
+	HelpAction.ID: KEY_6,
+	Texts.SECOND_WIND_ID: KEY_7,
+	StandUpAction.ID: KEY_8,
+	ReadyAction.ID: KEY_9,
+	EscapeGrappleAction.ID: KEY_0,
+}
+## Touches repérées par leur position physique (R et F en QWERTY comme en
+## AZERTY). Ramasser, quand il est proposé, passe avant Interagir.
+const PHYSICAL_ACTION_KEYS: Dictionary[StringName, Key] = {
+	Texts.PICK_UP_ID: KEY_R,
+	InteractAction.ID: KEY_R,
+	ReleaseGrappleAction.ID: KEY_F,
+}
+## Rangs des actions dans la barre (voir CommandBar.Tier), dans l'ordre
+## d'affichage. Les actions bonus de classe suivent les actions courantes.
+const COMMON_ACTIONS: Array[StringName] = [StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE, HideAction.ID]
+const SITUATIONAL_ACTIONS: Array[StringName] = [SearchAction.ID, Texts.PICK_UP_ID, StandUpAction.ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID]
+const MORE_ACTIONS: Array[StringName] = [ReadyAction.ID, HelpAction.ID, InteractAction.ID]
 ## Touches des armes, par position physique (les trois premières lettres de
 ## la rangée du haut : A Z E en AZERTY, Q W E en QWERTY).
 const WEAPON_KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E]
-## Touche du bouton Interagir (position physique : R en QWERTY comme en AZERTY).
-const INTERACT_KEY := KEY_R
-## Touches de la ligne « Mains nues », sous celles des armes (positions
+## Touches des options à mains nues, sous celles des armes (positions
 ## physiques, comme les armes).
 const UNARMED_KEYS: Array[Key] = [KEY_A, KEY_S, KEY_D]
 ## Options de la frappe à mains nues : Dégâts (« Frapper »), Agripper, Pousser.
@@ -95,13 +119,12 @@ var _replay_index := 0
 @onready var _initiative_bar: InitiativeBar = %InitiativeBar
 @onready var _panel: CharacterPanel = %CharacterPanel
 @onready var _log: CombatLog = %CombatLog
+@onready var _command_bar: CommandBar = %CommandBar
 @onready var _end_turn_button: Button = %EndTurnButton
 @onready var _hint_label: Label = %HintLabel
 @onready var _result_panel: PanelContainer = %ResultPanel
 @onready var _result_label: Label = %ResultLabel
 @onready var _replay_button: Button = %ReplayButton
-@onready var _action_bar: VBoxContainer = %ActionBar
-@onready var _weapon_bar: HBoxContainer = %WeaponBar
 @onready var _decision_panel: PanelContainer = %DecisionPanel
 @onready var _decision_question: Label = %DecisionQuestionLabel
 @onready var _decision_yes: Button = %DecisionYesButton
@@ -117,16 +140,12 @@ var _action_factories: Dictionary[StringName, Callable] = {}
 var _weapon: WeaponDef
 var _chosen_weapons: Dictionary[Combatant, WeaponDef] = {}
 var _weapon_buttons: Dictionary[WeaponDef, Button] = {}
-## Lettre de la touche de chaque arme, calculée une fois.
-var _weapon_key_labels: Array[String] = []
 ## Option de la frappe à mains nues choisie, quand `_weapon` est la frappe à
 ## mains nues (une de UNARMED_MODES), et celle de chaque personnage.
 var _unarmed_mode: StringName = WeaponDef.UNARMED_STRIKE
 var _chosen_unarmed: Dictionary[Combatant, StringName] = {}
-## Ligne « Mains nues » sous les armes, et ses boutons par option.
-var _unarmed_bar: HBoxContainer
+## Boutons des options à mains nues, dans le volet Attaque.
 var _unarmed_buttons: Dictionary[StringName, Button] = {}
-var _unarmed_key_labels: Array[String] = []
 ## Case survolée sur le plateau (BoardView.NO_CELL hors du plateau) : la
 ## bulle et les aperçus sont recalculés quand l'état change.
 var _hovered_cell := BoardView.NO_CELL
@@ -136,7 +155,8 @@ var _tooltip: BoardTooltip
 var _sheet: CombatantSheet
 ## Vue tactique affichée (touche Alt maintenue).
 var _tactical := false
-## Bulle d'un bouton d'action ou d'arme, collée à gauche du panneau.
+## Bulle d'un bouton de la barre : au-dessus du bouton, ou à droite de son
+## volet.
 var _action_tip: BoardTooltip
 ## Bouton d'action survolé (ou qui a le focus), et son code ; vide sinon.
 var _hovered_action: StringName = &""
@@ -155,8 +175,6 @@ var _party_list: PartyList
 var _help_armed := false
 ## Un déplacement préparé attend sa case : le prochain clic la donne.
 var _picking_ready_cell := false
-## Ligne du bouton « Fin de tour », où se place le bouton Préparer.
-var _end_turn_row: HBoxContainer
 
 
 func _ready() -> void:
@@ -247,8 +265,12 @@ func _ready() -> void:
 	$Hud.add_child(_action_tip)
 	# Le plateau (un Node2D) suit la place que lui réserve l'interface.
 	# Note Godot : `item_rect_changed` est émis quand un Control change de
-	# position ou de taille, par exemple quand son conteneur le place.
-	_board_area.item_rect_changed.connect(_place_board)
+	# position ou de taille, par exemple quand son conteneur le place. Il ne
+	# l'est pas quand seul un conteneur parent bouge : on les écoute tous.
+	var area: Node = _board_area
+	while area is Control:
+		(area as Control).item_rect_changed.connect(_place_board)
+		area = area.get_parent()
 	_place_board()
 	_apply_text_size()
 	Settings.large_text_changed.connect(func(_enabled: bool) -> void: _apply_text_size())
@@ -266,24 +288,15 @@ func _ready() -> void:
 	_board.cell_hovered.connect(_on_cell_hovered)
 	_board.cell_right_clicked.connect(_on_cell_right_clicked)
 	_panel.lethal_toggled.connect(_on_lethal_toggled)
-	# Préparer, à gauche de « Fin de tour » : une action pour attendre.
-	_end_turn_row = HBoxContainer.new()
-	_end_turn_row.add_theme_constant_override(&"separation", 8)
-	_end_turn_button.get_parent().add_child(_end_turn_row)
-	_end_turn_button.get_parent().move_child(_end_turn_row, _end_turn_button.get_index())
-	_end_turn_button.reparent(_end_turn_row)
-	_end_turn_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_end_turn_button.text = Texts.END_TURN_WITH_KEY
 	_end_turn_button.pressed.connect(_on_end_turn_pressed)
+	_command_bar.attack_button.mouse_entered.connect(_on_attack_hovered)
+	_command_bar.attack_button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
+	_command_bar.attack_button.pressed.connect(func() -> void: _action_tip.hide_content())
+	_command_bar.flyout_closed.connect(_clear_action_preview)
 	_replay_button.text = Texts.REPLAY
 	_replay_button.pressed.connect(_on_replay_pressed)
 	_result_panel.hide()
-	_unarmed_bar = HBoxContainer.new()
-	_unarmed_bar.add_theme_constant_override(&"separation", 8)
-	_weapon_bar.get_parent().add_child(_unarmed_bar)
-	_weapon_bar.get_parent().move_child(_unarmed_bar, _weapon_bar.get_index() + 1)
-	_build_weapon_bar()
-	_build_action_bar()
+	_build_command_bar()
 	_decision_yes.text = "%s (O)" % Texts.YES
 	_decision_no.text = "%s (N)" % Texts.NO
 	_decision_yes.shortcut = _key_shortcut(KEY_O)
@@ -702,8 +715,8 @@ func _ask_choice(question: String, options: PackedStringArray, can_decline: bool
 		var button := Button.new()
 		button.text = "%s (%d)" % [options[i], i + 1]
 		button.custom_minimum_size = Vector2(120, 44)
-		if i < ACTION_KEYS.size():
-			button.shortcut = _key_shortcut(ACTION_KEYS[i])
+		if i < CHOICE_KEYS.size():
+			button.shortcut = _key_shortcut(CHOICE_KEYS[i])
 		else:
 			button.text = options[i]
 		button.pressed.connect(func() -> void: choice_made.emit(i))
@@ -886,8 +899,7 @@ func _command(member: Combatant) -> void:
 	_player = member
 	_weapon = _chosen_weapons[member]
 	_unarmed_mode = _chosen_unarmed.get(member, WeaponDef.UNARMED_STRIKE)
-	_build_weapon_bar()
-	_build_action_bar()
+	_build_command_bar()
 
 
 func _on_moved(event: MovedEvent) -> void:
@@ -1388,58 +1400,74 @@ func _on_exact_hp_changed() -> void:
 			_set_tactical(true)
 
 
-## Un bouton par arme du personnage, avec sa touche. L'arme choisie sert à
+## Barre de commandes du personnage commandé (voir CommandBar) : le volet
+## Attaque (ses armes, puis la frappe à mains nues et ses options), puis les
+## actions à leur rang, chacune avec sa touche fixe. L'arme choisie sert à
 ## attaquer ; en changer ne coûte rien (voir docs/rules-deviations.md).
-func _build_weapon_bar() -> void:
-	_clear_bar(_weapon_bar)
+func _build_command_bar() -> void:
+	_command_bar.clear()
 	_weapon_buttons.clear()
-	_weapon_key_labels.clear()
+	_unarmed_buttons.clear()
+	_action_buttons.clear()
+	_action_factories.clear()
+	_clear_action_preview()
+	# Armes et options à mains nues forment un seul choix.
 	var group := ButtonGroup.new()
-	_build_unarmed_bar(group)
+	_command_bar.add_attack_header(Texts.SECTION_WEAPONS)
 	var weapons := _player.definition.weapons
 	for i in weapons.size():
 		var weapon := weapons[i]
-		var button := _make_bar_button()
-		button.add_theme_font_size_override(&"font_size", 16)
-		# Noms courts : chaque bouton prend la largeur de son texte, sans « … ».
-		button.clip_text = false
-		button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-		button.toggle_mode = true
-		button.button_group = group
-		if i < WEAPON_KEYS.size():
-			button.shortcut = _key_shortcut(WEAPON_KEYS[i], true)
-			_weapon_key_labels.append(_physical_key_label(WEAPON_KEYS[i]))
+		var button := _make_choice_button(group)
 		button.pressed.connect(_on_weapon_pressed.bind(weapon))
-		button.add_child(_cost_stripe(Palette.FREE))
 		button.mouse_entered.connect(_on_weapon_hovered.bind(weapon, button))
-		button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
-		_weapon_bar.add_child(button)
+		if i < WEAPON_KEYS.size():
+			_command_bar.add_action(button, CommandBar.Tier.ATTACK, _key_shortcut(WEAPON_KEYS[i], true), _physical_key_label(WEAPON_KEYS[i]))
+		else:
+			_command_bar.add_action(button, CommandBar.Tier.ATTACK, null, "")
 		_weapon_buttons[weapon] = button
-
-
-## Ligne de la frappe à mains nues, sous les armes : Mains nues (dégâts),
-## Agripper, Pousser. Les boutons font partie du même groupe que les armes :
-## on choisit l'un ou l'autre.
-func _build_unarmed_bar(group: ButtonGroup) -> void:
-	_clear_bar(_unarmed_bar)
-	_unarmed_buttons.clear()
-	_unarmed_key_labels.clear()
+	_command_bar.add_attack_header(Texts.UNARMED_SECTION)
 	for i in UNARMED_MODES.size():
 		var mode := UNARMED_MODES[i]
-		var button := _make_bar_button()
-		button.add_theme_font_size_override(&"font_size", 16)
-		button.clip_text = false
-		button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-		button.toggle_mode = true
-		button.button_group = group
-		button.shortcut = _key_shortcut(UNARMED_KEYS[i], true)
-		_unarmed_key_labels.append(_physical_key_label(UNARMED_KEYS[i]))
+		var button := _make_choice_button(group)
+		button.text = Texts.UNARMED_DAMAGE if mode == WeaponDef.UNARMED_STRIKE else Texts.UNARMED_MODE_NAMES[mode]
 		button.pressed.connect(_on_unarmed_pressed.bind(mode))
-		button.add_child(_cost_stripe(Palette.FREE))
 		button.mouse_entered.connect(_on_unarmed_hovered.bind(mode, button))
-		button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
-		_unarmed_bar.add_child(button)
+		_command_bar.add_action(button, CommandBar.Tier.ATTACK, _key_shortcut(UNARMED_KEYS[i], true), _physical_key_label(UNARMED_KEYS[i]))
 		_unarmed_buttons[mode] = button
+
+	for kind in StandardAction.ALL:
+		_action_factories[kind] = func() -> Action: return StandardAction.new(_player, kind)
+	_action_factories[SearchAction.ID] = func() -> Action: return SearchAction.new(_player)
+	_action_factories[HideAction.ID] = func() -> Action: return HideAction.new(_player)
+	_action_factories[HelpAction.ID] = _help_for_button
+	_action_factories[StandUpAction.ID] = func() -> Action: return StandUpAction.new(_player)
+	_action_factories[InteractAction.ID] = _interaction_for_button
+	_action_factories[Texts.PICK_UP_ID] = _pick_up_for_button
+	_action_factories[EscapeGrappleAction.ID] = func() -> Action: return EscapeGrappleAction.new(_player)
+	_action_factories[ReleaseGrappleAction.ID] = _release_for_button
+	# Préparer : sa réponse et son déclencheur se choisissent ensuite ; le
+	# bouton ne vérifie que l'action du tour.
+	_action_factories[ReadyAction.ID] = func() -> Action: return ReadyAction.new(_player, ReadyAction.ATTACK, ReadyAction.ADJACENT)
+	var common: Array[StringName] = COMMON_ACTIONS.duplicate()
+	if _player.definition.second_wind_uses > 0:
+		_action_factories[Texts.SECOND_WIND_ID] = func() -> Action: return SecondWindAction.new(_player)
+		common.append(Texts.SECOND_WIND_ID)
+	for id in common:
+		_add_action_button(id, CommandBar.Tier.COMMON)
+	for id in SITUATIONAL_ACTIONS:
+		_add_action_button(id, CommandBar.Tier.SITUATIONAL)
+	for id in MORE_ACTIONS:
+		_add_action_button(id, CommandBar.Tier.MORE)
+
+
+## Bouton d'arme ou d'option à mains nues, dans le volet Attaque.
+func _make_choice_button(group: ButtonGroup) -> Button:
+	var button := _make_bar_button()
+	button.toggle_mode = true
+	button.button_group = group
+	button.add_child(_cost_stripe(Palette.FREE))
+	button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
+	return button
 
 
 func _on_unarmed_pressed(mode: StringName) -> void:
@@ -1452,104 +1480,47 @@ func _on_unarmed_hovered(mode: StringName, button: Button) -> void:
 	_clear_action_preview()
 	var title := Texts.action_tip_title(Texts.UNARMED_MODE_NAMES[mode], Texts.COST_FREE, Palette.FREE)
 	var body := Texts.unarmed_mode_tooltip(_player, mode, UnarmedStrikeAction.dc(_player))
-	_action_tip.show_anchored(title, body, Vector2(_side_panel_left(), button.global_position.y))
+	_show_button_tip(title, body, button)
 
 
-## Barre d'actions, en sections selon le coût : Action (Foncer, Se
-## désengager, Esquiver, Chercher, Se cacher, Aider), Action bonus (Second
-## Wind si le personnage l'a, rappel de la main libre) et Déplacement (Se
-## relever). Les touches 1 à 8 suivent l'ordre affiché.
-func _build_action_bar() -> void:
-	_clear_bar(_action_bar)
-	_action_buttons.clear()
-	_action_factories.clear()
+## Survol du bouton Attaque : l'arme ou l'option choisie, et comment s'en
+## servir. Rien quand son volet est ouvert (la bulle le cacherait).
+func _on_attack_hovered() -> void:
+	if _command_bar.is_flyout_open() or state == null:
+		return
 	_clear_action_preview()
-	var actions: Array[StringName] = []
-	for kind in StandardAction.ALL:
-		_action_factories[kind] = func() -> Action: return StandardAction.new(_player, kind)
-		actions.append(kind)
-	_action_factories[SearchAction.ID] = func() -> Action: return SearchAction.new(_player)
-	_action_factories[HideAction.ID] = func() -> Action: return HideAction.new(_player)
-	_action_factories[HelpAction.ID] = _help_for_button
-	actions.append_array([SearchAction.ID, HideAction.ID, HelpAction.ID])
-	var bonus: Array[StringName] = []
-	if _player.definition.second_wind_uses > 0:
-		_action_factories[Texts.SECOND_WIND_ID] = func() -> Action: return SecondWindAction.new(_player)
-		bonus.append(Texts.SECOND_WIND_ID)
-	_action_factories[StandUpAction.ID] = func() -> Action: return StandUpAction.new(_player)
-	var movement: Array[StringName] = [StandUpAction.ID]
-	_action_factories[InteractAction.ID] = _interaction_for_button
-	_action_factories[EscapeGrappleAction.ID] = func() -> Action: return EscapeGrappleAction.new(_player)
-	_action_factories[ReleaseGrappleAction.ID] = _release_for_button
-	# Préparer : sa réponse et son déclencheur se choisissent ensuite ; le
-	# bouton ne vérifie que l'action du tour.
-	_action_factories[ReadyAction.ID] = func() -> Action: return ReadyAction.new(_player, ReadyAction.ATTACK, ReadyAction.ADJACENT)
+	var body := ""
+	if _weapon.is_unarmed():
+		body = Texts.unarmed_mode_tooltip(_player, _unarmed_mode, UnarmedStrikeAction.dc(_player))
+	else:
+		body = Texts.weapon_tooltip(_player, _weapon)
+	body += "\n" + Texts.colored(Texts.ATTACK_SLOT_HINT, Palette.MUTED)
+	if _has_off_hand():
+		body += "\n" + Texts.colored(Texts.OFF_HAND_REMINDER_TOOLTIP, Palette.MUTED)
+	_show_button_tip(Texts.action_tip_title(Texts.ATTACK_TITLE, Texts.COST_ACTION, Palette.ACTION), body, _command_bar.attack_button)
 
-	_action_bar.add_child(_section_header(Texts.SECTION_ACTIONS, Palette.ACTION))
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override(&"h_separation", 8)
-	grid.add_theme_constant_override(&"v_separation", 4)
-	_action_bar.add_child(grid)
-	for id in actions:
-		grid.add_child(_make_action_button(id, Palette.ACTION))
 
-	# Action bonus et déplacement côte à côte : une ligne pour deux sections.
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 8)
-	_action_bar.add_child(row)
-	var bonus_box := _section_box(Texts.SECTION_BONUS, Palette.BONUS_ACTION)
-	row.add_child(bonus_box)
-	for id in bonus:
-		bonus_box.add_child(_make_action_button(id, Palette.BONUS_ACTION))
-	if bonus.is_empty() and _has_off_hand():
-		var reminder := Label.new()
-		reminder.text = Texts.OFF_HAND_REMINDER
-		reminder.tooltip_text = Texts.OFF_HAND_REMINDER_TOOLTIP
-		# Note Godot : un Label ignore la souris par défaut ; pour montrer son
-		# infobulle, il doit la recevoir.
-		reminder.mouse_filter = Control.MOUSE_FILTER_PASS
-		reminder.theme_type_variation = &"MutedLabel"
-		reminder.custom_minimum_size = Vector2(0, 34)
-		reminder.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		reminder.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		reminder.clip_text = true
-		bonus_box.add_child(reminder)
-	var movement_box := _section_box(Texts.SECTION_MOVEMENT, Palette.MOVEMENT)
-	row.add_child(movement_box)
-	for id in movement:
-		movement_box.add_child(_make_action_button(id, Palette.MOVEMENT))
-	for old in _end_turn_row.get_children():
-		if old != _end_turn_button:
-			old.queue_free()
-	var ready_button := _make_action_button(ReadyAction.ID, Palette.ACTION)
-	ready_button.size_flags_horizontal = Control.SIZE_FILL
-	ready_button.custom_minimum_size = Vector2(0, 44)
-	ready_button.clip_text = false
-	ready_button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	_end_turn_row.add_child(ready_button)
-	_end_turn_row.move_child(ready_button, 0)
-	# Objets : le bouton Interagir, sur la ligne « En main » de la fiche.
-	for old in _panel.hands_row.get_children():
-		if old is Button:
-			old.queue_free()
-	var interact := _make_action_button(InteractAction.ID, Palette.FREE)
-	interact.text = "%s (%s)" % [Texts.action_name(InteractAction.ID), _physical_key_label(INTERACT_KEY)]
-	interact.shortcut = _key_shortcut(INTERACT_KEY, true)
-	interact.size_flags_horizontal = Control.SIZE_SHRINK_END
-	interact.custom_minimum_size = Vector2(0, 30)
-	interact.clip_text = false
-	interact.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	_panel.hands_row.add_child(interact)
-	# Lâcher prise, sur la même ligne : visible seulement en agrippant
-	# quelqu'un. Se libérer, avec les actions : seulement agrippé.
-	var release := _make_action_button(ReleaseGrappleAction.ID, Palette.FREE)
-	release.size_flags_horizontal = Control.SIZE_SHRINK_END
-	release.custom_minimum_size = Vector2(0, 30)
-	release.clip_text = false
-	release.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	_panel.hands_row.add_child(release)
-	grid.add_child(_make_action_button(EscapeGrappleAction.ID, Palette.ACTION))
+## Bulle d'un bouton de la barre : au-dessus du bouton, ou à droite de son
+## volet.
+func _show_button_tip(title: String, body: String, button: Button) -> void:
+	_action_tip.show_near(title, body, _command_bar.tip_rect(button), _command_bar.in_flyout(button))
+
+
+## Une action de situation se présente-t-elle ? Sinon son bouton est
+## masqué. On ne fait que lire l'état : la règle reste dans `validate`.
+func _situation_applies(id: StringName) -> bool:
+	match id:
+		SearchAction.ID:
+			return not state.hidden_enemies_of(_player).is_empty()
+		Texts.PICK_UP_ID:
+			return not state.items_in_reach(_player).is_empty()
+		StandUpAction.ID:
+			return state.has_effect(_player, Effect.PRONE)
+		EscapeGrappleAction.ID:
+			return state.is_grappled(_player)
+		ReleaseGrappleAction.ID:
+			return not state.grappled_by(_player).is_empty()
+	return true
 
 
 ## Gestes possibles avec le bouton Interagir : sortir une arme rangée,
@@ -1585,6 +1556,27 @@ func _interaction_for_button() -> Action:
 	return InteractAction.new(_player, HandStep.new(HandStep.Kind.PICK_UP, null, _player.position))
 
 
+## Ramassages possibles maintenant (une arme à portée de main).
+func _pick_ups() -> Array[InteractAction]:
+	var found: Array[InteractAction] = []
+	for action in _interactions():
+		if action.step.kind == HandStep.Kind.PICK_UP:
+			found.append(action)
+	return found
+
+
+## Pour le bouton Ramasser : un ramassage possible s'il y en a, sinon celui
+## d'une arme à portée, refusé avec sa raison (interaction déjà faite…).
+func _pick_up_for_button() -> Action:
+	var possible := _pick_ups()
+	if not possible.is_empty():
+		return possible[0]
+	var items := state.items_in_reach(_player)
+	if not items.is_empty():
+		return InteractAction.pick_up(_player, items[0].weapon.id, items[0].cell)
+	return InteractAction.new(_player, HandStep.new(HandStep.Kind.PICK_UP, null, _player.position))
+
+
 ## Pour le bouton Lâcher prise : la première créature agrippée, ou aucune
 ## (refusé avec sa raison).
 func _release_for_button() -> Action:
@@ -1601,35 +1593,33 @@ func _has_off_hand() -> bool:
 	return light >= 2
 
 
-## Titre de section : un point et le nom, à la couleur du coût.
-func _section_header(text: String, color: Color) -> Label:
-	var label := Label.new()
-	label.text = "● " + text
-	label.add_theme_color_override(&"font_color", color)
-	label.add_theme_font_size_override(&"font_size", 13)
-	return label
+## Couleur du coût d'une action : son liseré et le titre de sa bulle.
+static func _cost_color(id: StringName) -> Color:
+	match Texts.ACTION_COSTS[id]:
+		Texts.COST_ACTION:
+			return Palette.ACTION
+		Texts.COST_BONUS:
+			return Palette.BONUS_ACTION
+		Texts.COST_FREE:
+			return Palette.FREE
+	return Palette.MOVEMENT
 
 
-func _section_box(text: String, color: Color) -> VBoxContainer:
-	var box := VBoxContainer.new()
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override(&"separation", 2)
-	box.add_child(_section_header(text, color))
-	return box
-
-
-## Bouton d'une action, avec sa touche et un liseré à la couleur du coût.
-func _make_action_button(id: StringName, color: Color) -> Button:
-	var index := _action_buttons.size()
+## Bouton d'une action, rangé à son rang dans la barre, avec sa touche fixe
+## et un liseré à la couleur de son coût.
+func _add_action_button(id: StringName, tier: CommandBar.Tier) -> Button:
 	var button := _make_bar_button()
 	button.text = Texts.action_name(id)
-	if index < ACTION_KEYS.size():
-		button.text += " (%d)" % (index + 1)
-		button.shortcut = _key_shortcut(ACTION_KEYS[index])
-	button.add_child(_cost_stripe(color))
+	button.add_child(_cost_stripe(_cost_color(id)))
 	button.pressed.connect(_on_action_pressed.bind(id))
 	button.mouse_entered.connect(_on_action_hovered.bind(id, button))
 	button.mouse_exited.connect(_on_action_unhovered.bind(button))
+	if ACTION_KEYS.has(id):
+		_command_bar.add_action(button, tier, _key_shortcut(ACTION_KEYS[id]), OS.get_keycode_string(ACTION_KEYS[id]))
+	elif PHYSICAL_ACTION_KEYS.has(id):
+		_command_bar.add_action(button, tier, _key_shortcut(PHYSICAL_ACTION_KEYS[id], true), _physical_key_label(PHYSICAL_ACTION_KEYS[id]))
+	else:
+		_command_bar.add_action(button, tier, null, "")
 	_action_buttons[id] = button
 	return button
 
@@ -1693,19 +1683,12 @@ func _show_action_preview() -> void:
 	if not reason.is_empty():
 		lines.append(Texts.refusal(reason))
 	var cost: String = Texts.ACTION_COSTS[id]
-	var color := Palette.MOVEMENT
-	match cost:
-		Texts.COST_ACTION:
-			color = Palette.ACTION
-		Texts.COST_BONUS:
-			color = Palette.BONUS_ACTION
-		Texts.COST_FREE:
-			color = Palette.FREE
-	if id == InteractAction.ID:
+	var color := _cost_color(id)
+	if id == InteractAction.ID or id == Texts.PICK_UP_ID:
 		var utilize := InteractAction.needs_utilize(state)
 		cost = Texts.COST_UTILIZE if utilize else Texts.COST_FREE
 		color = Palette.ACTION if utilize else Palette.FREE
-	_action_tip.show_anchored(Texts.action_tip_title(Texts.action_name(id), cost, color), "\n".join(lines), Vector2(_side_panel_left(), _hovered_action_button.global_position.y))
+	_show_button_tip(Texts.action_tip_title(Texts.action_name(id), cost, color), "\n".join(lines), _hovered_action_button)
 
 
 ## Aperçu d'une action sur le plateau, et sa phrase pour la bulle. Tout vient
@@ -1756,10 +1739,10 @@ func _action_preview_text(id: StringName) -> String:
 			return Texts.preview_search(hidden.size())
 		StandUpAction.ID:
 			return Texts.preview_stand_up(StandUpAction.cost(state, _player))
-		InteractAction.ID:
+		InteractAction.ID, Texts.PICK_UP_ID:
 			var options: PackedStringArray = []
 			var cells: Array[Vector2i] = []
-			for action in _interactions():
+			for action in (_interactions() if id == InteractAction.ID else _pick_ups()):
 				options.append(Texts.hand_step_option(action.step))
 				if action.step.kind == HandStep.Kind.PICK_UP:
 					cells.append(action.step.cell)
@@ -1792,7 +1775,8 @@ func _make_bar_button() -> Button:
 	var button := Button.new()
 	button.focus_mode = Control.FOCUS_NONE
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.custom_minimum_size = Vector2(0, 34)
+	button.custom_minimum_size = Vector2(0, CommandBar.BUTTON_HEIGHT)
+	button.add_theme_font_size_override(&"font_size", 16)
 	# Le texte ne fixe pas la largeur : trop long, il est coupé par « … ».
 	button.clip_text = true
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -1826,8 +1810,8 @@ static func _physical_key_label(key: Key) -> String:
 func _on_action_pressed(id: StringName) -> void:
 	if not _is_player_turn():
 		return
-	if id == InteractAction.ID:
-		var possible := _interactions()
+	if id == InteractAction.ID or id == Texts.PICK_UP_ID:
+		var possible := _interactions() if id == InteractAction.ID else _pick_ups()
 		if possible.size() == 1:
 			_perform(possible[0])
 		elif possible.size() > 1:
@@ -1838,7 +1822,7 @@ func _on_action_pressed(id: StringName) -> void:
 			if picked >= 0:
 				_perform(possible[picked])
 		else:
-			_hint_label.text = Texts.reason(_interaction_for_button().validate(state))
+			_hint_label.text = Texts.reason(_action_factories[id].call().validate(state))
 		return
 	if id == ReadyAction.ID:
 		if _action_factories[id].call().validate(state).is_empty():
@@ -1879,7 +1863,7 @@ func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:
 	_clear_action_preview()
 	var title := Texts.action_tip_title(weapon.display_name, Texts.COST_FREE, Palette.FREE)
 	var body := Texts.weapon_tooltip(_player, weapon) + "\n" + Texts.colored(Texts.weapon_whereabouts(_player, weapon, state), Palette.ALLY)
-	_action_tip.show_anchored(title, body, Vector2(_side_panel_left(), button.global_position.y))
+	_show_button_tip(title, body, button)
 
 
 ## L'arme est-elle sous la main : portée, ou au sol à portée de main ?
@@ -1889,12 +1873,6 @@ func _can_take(weapon: WeaponDef) -> bool:
 	if weapon.has_property(WeaponDef.AMMUNITION) and _player.quantity(weapon) <= 0:
 		return false
 	return _player.carried(weapon) > 0 or state.item_in_reach(_player, weapon.id) != null
-
-
-## Bord gauche du panneau de droite, moins une marge : la bulle d'un bouton
-## s'y colle, sur le plateau.
-func _side_panel_left() -> float:
-	return ($Hud/Root/Columns/SidePanel as Control).global_position.x - 8.0
 
 
 func _on_weapon_pressed(weapon: WeaponDef) -> void:
@@ -1958,23 +1936,19 @@ func _refresh() -> void:
 				if _can_take(weapon):
 					_weapon = weapon
 					break
-	var weapons := _player.definition.weapons
-	for i in weapons.size():
-		var weapon := weapons[i]
+	for weapon: WeaponDef in _weapon_buttons:
 		var button := _weapon_buttons[weapon]
 		button.text = Texts.weapon_button(_player, weapon)
-		if i < _weapon_key_labels.size():
-			button.text += " (%s)" % _weapon_key_labels[i]
 		button.set_pressed_no_signal(weapon == _weapon)
 		button.disabled = not _can_take(weapon)
-	for i in UNARMED_MODES.size():
-		var mode := UNARMED_MODES[i]
-		var unarmed := _unarmed_buttons[mode]
-		unarmed.text = "%s (%s)" % [Texts.UNARMED_MODE_NAMES[mode], _unarmed_key_labels[i]]
-		unarmed.set_pressed_no_signal(_weapon.is_unarmed() and _unarmed_mode == mode)
-	# Se libérer et Lâcher prise : seulement quand ils servent.
-	_action_buttons[EscapeGrappleAction.ID].visible = state.is_grappled(_player)
-	_action_buttons[ReleaseGrappleAction.ID].visible = not state.grappled_by(_player).is_empty()
+	for mode: StringName in _unarmed_buttons:
+		_unarmed_buttons[mode].set_pressed_no_signal(_weapon.is_unarmed() and _unarmed_mode == mode)
+	var attack_name: String = Texts.UNARMED_MODE_NAMES[_unarmed_mode] if _weapon.is_unarmed() else Texts.weapon_button(_player, _weapon)
+	_command_bar.attack_button.text = Texts.attack_button(attack_name)
+	# Actions de situation : seulement quand elles servent.
+	for id in SITUATIONAL_ACTIONS:
+		_action_buttons[id].visible = _situation_applies(id)
+	_command_bar.fit()
 
 	# Bouton « Fin de tour » grisé hors du tour du joueur, avec la raison.
 	var end_turn_reason := EndTurnAction.new(_player).validate(state)
