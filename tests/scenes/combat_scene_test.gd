@@ -646,6 +646,12 @@ func test_situational_actions_show_only_when_they_apply() -> void:
 	assert_bool(_action_button(StandardAction.DASH).disabled).is_true()
 
 
+## gdUnit4 ne fait pas échouer un test sur une erreur du moteur (écrite dans
+## la sortie seulement) : celui-ci la guette pendant la mise en place.
+func test_starting_a_combat_logs_no_error() -> void:
+	await assert_error(func() -> void: await _start(FIGHTER_FIRST)).is_success()
+
+
 func test_bar_buttons_show_an_icon_above_their_name() -> void:
 	await _start(FIGHTER_FIRST)
 	var dash := _action_button(StandardAction.DASH)
