@@ -22,6 +22,23 @@ func test_playing_an_effect_remembers_it() -> void:
 	assert_str(AudioManager.last_effect).is_equal(AudioManager.HIT)
 
 
+func test_a_button_moved_in_the_tree_clicks_once() -> void:
+	var first := auto_free(Node.new()) as Node
+	var second := auto_free(Node.new()) as Node
+	add_child(first)
+	add_child(second)
+	var button := Button.new()
+	first.add_child(button)
+	# Déplacé : il quitte l'arbre puis y revient (cas de « Fin de tour »,
+	# rangé dans la barre de commandes). Sans erreur « already connected ».
+	await assert_error(func() -> void: button.reparent(second)).is_success()
+	var clicks := 0
+	for connection: Dictionary in button.pressed.get_connections():
+		if (connection["callable"] as Callable).get_object() == AudioManager:
+			clicks += 1
+	assert_int(clicks).is_equal(1)
+
+
 func test_music_switch_and_stop() -> void:
 	AudioManager.play_music(AudioManager.COMBAT_MUSIC)
 	assert_object(AudioManager.current_music()).is_same(AudioManager.COMBAT_MUSIC)

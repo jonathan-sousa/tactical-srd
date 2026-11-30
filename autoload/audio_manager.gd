@@ -202,5 +202,7 @@ static func _set_loop(stream: AudioStream) -> void:
 
 
 func _on_node_added(node: Node) -> void:
-	if node is BaseButton:
+	# Un bouton déplacé (reparent) quitte l'arbre puis y revient : il est
+	# déjà branché, le brancher une deuxième fois serait une erreur.
+	if node is BaseButton and not (node as BaseButton).pressed.is_connected(play.bind(CLICK)):
 		(node as BaseButton).pressed.connect(play.bind(CLICK))
