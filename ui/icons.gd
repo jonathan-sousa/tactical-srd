@@ -1,7 +1,8 @@
 ## Icônes de la barre de commandes : une par action, par option à mains nues
 ## et par arme. Elles viennent toutes d'une planche (assets/icons/commands.png),
-## une bande de tuiles de 32 px : le 1-Bit Pack de Kenney pour les actions,
-## les armes de Tiny Dungeon (les mêmes qu'au sol) pour les armes.
+## une bande de tuiles de 32 px : le 1-Bit Pack de Kenney pour les actions
+## (et l'option Assommer, après les armes), les armes de Tiny Dungeon (les
+## mêmes qu'au sol) pour les armes.
 ##
 ## Les tuiles d'origine font 16 px ; la planche est déjà agrandie ×2, sans
 ## lissage, pour que les pixels restent nets.
@@ -36,6 +37,8 @@ const INDEX: Dictionary[StringName, int] = {
 	&"greatsword": 20,
 	&"flail": 21,
 	&"javelin": 22,
+	Texts.KNOCK_OUT_ID: 23,
+	ReadyAction.MOVE: 24,
 }
 
 static var _cache: Dictionary[StringName, Texture2D] = {}

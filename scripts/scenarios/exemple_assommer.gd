@@ -1,6 +1,7 @@
 extends RefCounted
-# Z3, vérification 1 : décocher « Attaque létale » et frapper un gobelin
-# presque mort. Il est assommé, reste couché, sa bulle dit « assommé ».
+# Z3, vérification 1 : choisir « Assommer » dans le volet Attaque et frapper
+# un gobelin presque mort. Il est assommé, reste couché, sa bulle dit
+# « assommé ».
 
 
 func configure(r: Variant) -> void:
@@ -18,10 +19,12 @@ func run(r: Variant) -> void:
 	var goblin: Combatant = r.enemies()[0]
 	goblin.hp = 2
 	r.refresh()
-	r.check(r.lethal_box().button_pressed, "« Attaque létale » cochée par défaut")
-	await r.click_control(r.lethal_box())
-	r.check(not r.player().lethal, "case décochée : le Guerrier n'attaque plus pour tuer")
-	await r.shot("1_case_decochee")
+	r.check(not r.knock_out_button().button_pressed, "« Assommer » désactivé par défaut")
+	await r.open_attack_menu()
+	await r.click_control(r.knock_out_button())
+	r.check(not r.player().lethal, "« Assommer » choisi : le Guerrier n'attaque plus pour tuer")
+	r.check(r.command_bar().attack_note.visible, "le bouton Attaque le rappelle")
+	await r.shot("1_assommer")
 	await r.click(goblin.position)
 	r.check(not goblin.is_dead, "le gobelin n'est pas mort")
 	r.check(goblin.knocked_out and goblin.hp == 1, "le gobelin est assommé, à 1 PV")

@@ -28,7 +28,7 @@ Le sprint 2 a peaufiné le combat 1v1 du départ (règles complètes du Guerrier
 
 ![Question de l'action Préparer : attaquer à l'arc, se déplacer, ou une autre action de la barre.](docs/screenshots/combat-preparer.png)
 
-*Préparer : on choisit la réponse, puis ce qui la déclenche (un ennemi arrive au contact, entre à portée, apparaît). Le moment venu, le jeu demande si l'on réagit.*
+*Préparer : la barre de commandes propose la réponse, puis ce qui la déclenche (un ennemi arrive au contact, entre à portée, apparaît), sans rien poser sur le plateau. Le moment venu, le jeu demande si l'on réagit.*
 
 ![Dialogue : Tobin, le Roublard halfelin, relève des traces de pas.](docs/screenshots/dialogue.png)
 
@@ -55,7 +55,7 @@ Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officie
 - **Repos court** entre les deux combats : chaque personnage blessé dépense son dé de vie s'il le veut (une question), et Second Wind récupère une utilisation.
 - **Choix du joueur** : Chance du Halfelin, Savage Attacker (le jet gardé), Inspiration héroïque sur n'importe quel d20 ou dé de dégâts, arme de l'attaque d'opportunité (ou mains nues, Agripper, Pousser), repousser ou mettre à terre, ordre des personnages à égalité d'initiative. Le jeu pose la question ; chaque choix peut être réglé sur « toujours » ou « jamais » dans les Options.
 - **Se cacher et chercher** : condition Invisible, attaque à l'aveugle d'une case, embuscade et surprise au début du combat. Un caché est trouvé par l'action Chercher, s'il finit son tour en vue d'un ennemi, si un ennemi finit son déplacement en vue de lui, par une Perception passive suffisante ou si on le heurte (règles de MJ, voir `docs/rules-deviations.md`).
-- **0 PV** : mort du monstre, personnage inconscient et à terre, jets contre la mort, dégâts massifs, critique automatique au contact. Case « Attaque létale » sur la fiche : décochée, une attaque au corps à corps assomme au lieu de tuer (1 PV, inconscient). Plus d'ennemi debout mais un compagnon mourant : le combat continue le temps de le stabiliser ; un stabilisé reprend connaissance au bout de 1d4 heures. La mort d'un compagnon met fin à l'aventure.
+- **0 PV** : mort du monstre, personnage inconscient et à terre, jets contre la mort, dégâts massifs, critique automatique au contact. Option « Assommer » dans le volet Attaque (touche **X**) : active, une attaque au corps à corps assomme au lieu de tuer (1 PV, inconscient) ; le bouton Attaque le rappelle. Plus d'ennemi debout mais un compagnon mourant : le combat continue le temps de le stabiliser ; un stabilisé reprend connaissance au bout de 1d4 heures. La mort d'un compagnon met fin à l'aventure.
 - **Espace partagé** : arrêté de force dans la case d'un allié (heurt d'un caché, mise à terre), on y reste ; finir son tour dans l'espace d'une autre créature fait tomber à terre, sauf si l'on est plus grand qu'elle.
 - **IA** : une action à la fois ; elle se cache, tire de loin, se désengage avant de reculer à l'abri, vise le personnage debout le plus proche en chemin et n'achève un personnage à terre que faute de mieux.
 
@@ -81,15 +81,17 @@ Commandes du combat :
 - clic sur un ennemi : l'attaquer avec l'arme choisie. Après une attaque avec une arme Légère, un nouveau clic fait l'attaque de la main libre (action bonus) ;
 - clic sur un allié mourant au contact : le stabiliser (action Aider) ;
 - clic sur un ennemi caché (pion transparent), ou **Maj** + clic sur une case : attaque à l'aveugle ;
-- barre de commandes, en bas : le bouton **Attaque** montre l'arme choisie ; un clic ouvre son volet (les armes, puis Frapper, Agripper et Pousser à mains nues). Viennent ensuite les actions courantes, les actions de situation (seulement quand elles servent), le volet **Plus…** (Préparer, Aider, Interagir) et **Fin de tour**. Échap ou un clic ailleurs referme un volet ;
-- chaque action garde sa touche, quel que soit le personnage, rappelée dans le coin de son bouton : **1** Foncer, **2** Se désengager, **3** Esquiver, **4** Se cacher, **5** Chercher, **6** Aider, **7** Second souffle (Guerrier), **8** Se relever, **9** Préparer, **0** Se libérer, **F** Lâcher prise ;
+- barre de commandes, en bas : le bouton **Attaque** montre l'arme choisie ; un clic ouvre son volet (les armes, puis Frapper, Agripper et Pousser à mains nues, et l'option Assommer). Viennent ensuite les actions courantes, les actions de situation (seulement quand elles servent), le volet **Plus…** (Préparer, Aider, Interagir) et **Fin de tour**. Échap ou un clic ailleurs referme un volet ;
+- **Préparer** : la barre propose les réponses (touches **1** à **9**), puis les déclencheurs ; la question s'affiche juste au-dessus. **Échap** revient à l'étape d'avant, ou renonce ;
+- chaque action garde sa touche, quel que soit le personnage, rappelée dans le coin de son bouton : **1** Foncer, **2** Se désengager, **3** Esquiver, **4** Se cacher, **5** Chercher, **6** Aider, **7** Second souffle (Guerrier), **8** Se relever, **9** Préparer, **0** Se libérer, **F** Lâcher prise, **X** Assommer (position de la touche, comme les armes) ;
 - trois premières lettres de la rangée du haut (**A Z E** en AZERTY) : choisir une arme du personnage commandé, volet ouvert ou non ;
 - trois premières lettres de la rangée du milieu (**Q S D** en AZERTY) : mains nues, Agripper, Pousser ; puis clic sur l'ennemi ;
 - **R** : Ramasser une arme à portée de main quand il y en a une, sinon Interagir (sortir ou ranger une arme ; une question s'il y a plusieurs gestes possibles) ;
 - **O** / **N** : répondre à une question (relance, Chance, échange d'initiative d'Alert) ; **1**, **2**… quand il y a plusieurs réponses (attaque d'opportunité : une arme, mains nues, Agripper ou Pousser ; repousser ou mettre à terre ; jet gardé de Savage Attacker ; qui joue en premier), **N** pour ne pas réagir ;
 - **Espace** : finir le tour ;
 - clic droit sur un pion : sa fiche (Échap, clic ou clic droit la ferme) ;
-- **Alt** maintenu : la vue tactique.
+- **Alt** maintenu : la vue tactique ;
+- **Échap** : le menu Pause, dont la page **Commandes** rappelle tous ces gestes et ces touches.
 - En ligne de commande : `godot --path .`
 
 Ce que montre l'interface :
@@ -99,7 +101,8 @@ Ce que montre l'interface :
 - **PV des ennemis** : leur état seulement (Indemne, Blessé, En sang à la moitié de leurs PV ou moins, comme « Bloodied » dans le SRD), sauf si l'option « PV ennemis exacts » est cochée.
 - **Barre d'initiative**, en haut du plateau : le round, puis une pastille par combattant dans l'ordre du tour (sprite, nom, score d'initiative, barre de PV et état : PV exacts des héros, état des ennemis, Caché, Mort ; un mourant montre ses jets contre la mort en cases vertes et rouges). Cadre doré pour le combattant qui joue. Au survol, son pion s'illumine et une bulle dit qui il est ; clic droit : sa fiche.
 - **Panneau de droite** : la fiche du personnage commandé (budget du tour en pastilles, action, action bonus, réaction, et jauge de déplacement ; ce qu'il a en main ; ses ressources), le bandeau **Dernier jet** (le dernier jet du combat en grand, avec le détail des dés, vert s'il vous arrange, rouge sinon, or pour un critique) et le journal.
-- **Barre de commandes** : chaque bouton montre son icône au-dessus de son nom (l'arme choisie sur le bouton Attaque) ; quand trop d'actions se présentent, la barre passe en icônes seules et le nom reste dans la bulle. Chaque bouton porte aussi un liseré à la couleur de son coût ; au survol, une bulle au-dessus du bouton (coût, effet, raison d'un refus) et un aperçu sur le plateau (portée de Foncer, menaces que Se désengager évite, cases d'où se cacher, ennemis qui vous voient, cibles d'Aider).
+- **Barre de commandes** : chaque bouton montre son icône au-dessus de son nom (l'arme choisie sur le bouton Attaque) ; quand trop d'actions se présentent, la barre passe en icônes seules et le nom reste dans la bulle. Chaque bouton porte aussi un liseré à la couleur de son coût ; au survol, une bulle courte en bas du panneau droit (coût, effet en une phrase, raison d'un refus), pour laisser le plateau libre, et un aperçu sur le plateau (portée de Foncer, menaces que Se désengager évite, cases d'où se cacher, ennemis qui vous voient, cibles d'Aider).
+- **Ligne d'aide**, sous le plateau : seulement ce qui sert sur le moment (la question en cours, un mode comme Aider, le tour adverse, la légende de la vue tactique). Un refus s'y affiche en rouge et s'efface au bout de trois secondes. Le rappel des gestes n'y figure que pendant les deux premiers rounds.
 - **Curseur** : une main si le clic fait quelque chose, un sens interdit s'il serait refusé.
 
 ## Mode démo

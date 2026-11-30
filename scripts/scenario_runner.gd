@@ -224,8 +224,10 @@ func settle() -> void:
 	await until_player_turn()
 
 
+## Une question est-elle posée (panneau sur le plateau, ou dans la barre de
+## commandes, comme Préparer) ?
 func decision_open() -> bool:
-	return (scene.get_node("%DecisionPanel") as Control).visible
+	return (scene.get_node("%DecisionPanel") as Control).visible or command_bar().is_choosing()
 
 
 func question() -> String:
@@ -404,8 +406,9 @@ func choose(index: int) -> void:
 	await key([KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9][index])
 
 
-func lethal_box() -> CheckBox:
-	return (scene.get_node("%CharacterPanel") as CharacterPanel).lethal_check
+## Option « Assommer » du volet Attaque.
+func knock_out_button() -> Button:
+	return scene.get("_knock_out_button")
 
 
 ## Barre de commandes, en bas de l'écran.

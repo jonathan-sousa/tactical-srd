@@ -9,6 +9,10 @@ const END_TURN := "Fin de tour"
 const LAST_ROLL_TITLE := "Dernier jet"
 ## Touche de « Fin de tour », dans son badge.
 const END_TURN_KEY := "Espace"
+## Touche de retour d'une question dans la barre, dans son badge.
+const ESCAPE_KEY := "Échap"
+const CHOICE_CANCEL := "Annuler"
+const CHOICE_BACK := "Retour"
 const HIT_POINTS := "PV"
 const ARMOR_CLASS := "CA"
 const MOVEMENT := "Déplacement"
@@ -45,6 +49,8 @@ const NEW_GAME_CONFIRM_TITLE := "Nouvelle partie"
 const NEW_GAME_CONFIRM := "Commencer une nouvelle partie ?\nLa progression actuelle sera perdue."
 const CANCEL := "Annuler"
 const PAUSE := "Pause"
+const CONTROLS := "Commandes"
+const CONTROLS_TITLE := "Commandes du combat"
 const RESUME := "Reprendre"
 const BACK_TO_MENU := "Retour au menu"
 const BACK := "Retour"
@@ -173,6 +179,9 @@ const SECOND_WIND_ID := &"second_wind"
 ## Identifiant du bouton Ramasser : l'action Interagir, réduite aux armes à
 ## portée de main.
 const PICK_UP_ID := &"pick_up"
+## Option « Assommer » du volet Attaque (icône ; pas une action du moteur :
+## elle joue SetLethalAction).
+const KNOCK_OUT_ID := &"knock_out"
 
 ## Noms des actions de la barre, tels que le SRD français les nomme.
 const ACTION_NAMES: Dictionary[StringName, String] = {
@@ -191,20 +200,21 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	ReadyAction.ID: "Préparer",
 }
 
+## Une phrase par action, pour sa bulle : elle doit rester courte.
 const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
-	StandardAction.DASH: "Déplacement supplémentaire égal à votre vitesse, pour ce tour.",
-	StandardAction.DISENGAGE: "Vos déplacements ne provoquent plus d'attaque d'opportunité jusqu'à la fin du tour.",
-	StandardAction.DODGE: "Jusqu'au début de votre prochain tour, les attaques contre vous ont le désavantage si vous voyez l'attaquant.",
-	SECOND_WIND_ID: "Action bonus : regagnez 1d10 + 1 PV. Deux utilisations par partie.",
-	SearchAction.ID: "Test de Sagesse (Perception) : un ennemi caché dont vous atteignez le jet de Discrétion est trouvé.",
-	StandUpAction.ID: "À terre, se relever coûte la moitié de votre vitesse (3 cases).",
-	HideAction.ID: "Test de Dextérité (Discrétion) contre DD 15, hors de vue de tout ennemi.",
-	HelpAction.ID: "Au contact : distraire un ennemi (la prochaine attaque d'un allié contre lui a l'avantage), ou stabiliser un allié mourant (Sagesse (Médecine) DD 10).",
-	InteractAction.ID: "Sortir ou ranger une arme, ou ramasser une arme dans sa case ou une case voisine. Gratuit une fois par tour ; ensuite, l'action Utiliser.",
-	PICK_UP_ID: "Ramasser une arme dans sa case ou une case voisine. Gratuit une fois par tour ; ensuite, l'action Utiliser.",
-	EscapeGrappleAction.ID: "Test de Force (Athlétisme) ou de Dextérité (Acrobaties), le meilleur, contre le DD de la prise : réussi, vous êtes libre.",
-	ReleaseGrappleAction.ID: "Relâcher la créature que vous agrippez : votre main redevient libre.",
-	ReadyAction.ID: "Choisir une réponse (attaquer, se déplacer, ou une autre action) et ce qui la déclenche. Jusqu'au début de votre prochain tour, vous la jouerez par votre réaction quand le déclencheur se produira.",
+	StandardAction.DASH: "Déplacement en plus, égal à votre vitesse, pour ce tour.",
+	StandardAction.DISENGAGE: "Vos déplacements ne provoquent pas d'attaque d'opportunité ce tour-ci.",
+	StandardAction.DODGE: "Jusqu'à votre prochain tour, les attaques des ennemis que vous voyez ont le désavantage.",
+	SECOND_WIND_ID: "Regagnez 1d10 + 1 PV. Deux utilisations par partie.",
+	SearchAction.ID: "Perception contre la Discrétion de chaque ennemi caché : atteinte, il est trouvé.",
+	StandUpAction.ID: "Coûte la moitié de votre vitesse (3 cases).",
+	HideAction.ID: "Discrétion contre DD 15, hors de vue de tout ennemi.",
+	HelpAction.ID: "Au contact : donner l'avantage à un allié contre un ennemi, ou stabiliser un mourant (Médecine DD 10).",
+	InteractAction.ID: "Sortir, ranger ou ramasser une arme. Gratuit une fois par tour, puis une action.",
+	PICK_UP_ID: "Ramasser une arme à portée de main. Gratuit une fois par tour, puis une action.",
+	EscapeGrappleAction.ID: "Athlétisme ou Acrobaties contre le DD de la prise : réussi, vous êtes libre.",
+	ReleaseGrappleAction.ID: "Relâcher la créature agrippée : votre main se libère.",
+	ReadyAction.ID: "Choisir une réponse et son déclencheur : vous la jouerez par votre réaction.",
 }
 
 ## Action Préparer : les réponses (sauf l'attaque, nommée d'après l'arme)
@@ -221,7 +231,40 @@ const READY_RESPONSE_NAMES: Dictionary[StringName, String] = {
 	EscapeGrappleAction.ID: "Se libérer",
 }
 const READY_RESPONSE_PROMPT := "Préparer : quelle réponse ?"
-const READY_TRIGGER_PROMPT := "Préparer : quand ?"
+## Page « Commandes » du menu Pause : un geste par ligne, la touche en or.
+## Les touches des armes suivent la disposition du clavier.
+static func controls_text() -> String:
+	var lines: PackedStringArray = []
+	var row := func(keys: String, what: String) -> void:
+		lines.append("%s : %s" % [colored(keys, Palette.GOLD), what])
+	row.call("Clic", "se déplacer sur une case bleue, attaquer un ennemi avec l'arme choisie, stabiliser un allié mourant au contact")
+	row.call("Maj + clic", "attaquer une case à l'aveugle (ennemi caché)")
+	row.call("Clic droit", "la fiche d'un pion ou d'une pastille d'initiative")
+	row.call("Alt maintenu", "la vue tactique (terrain, zones de menace)")
+	var actions: PackedStringArray = []
+	for id: StringName in KeyMap.ACTION_KEYS:
+		actions.append("%s %s" % [OS.get_keycode_string(KeyMap.ACTION_KEYS[id]), ACTION_NAMES[id]])
+	row.call("1 à 0", ", ".join(actions))
+	var weapons: PackedStringArray = []
+	for key in KeyMap.WEAPON_KEYS:
+		weapons.append(KeyMap.physical_label(key))
+	row.call(" ".join(weapons), "choisir la première, deuxième ou troisième arme")
+	var unarmed: PackedStringArray = []
+	for key in KeyMap.UNARMED_KEYS:
+		unarmed.append(KeyMap.physical_label(key))
+	row.call(" ".join(unarmed), "%s, %s, %s (mains nues)" % [UNARMED_DAMAGE, UNARMED_MODE_NAMES[UnarmedStrikeAction.GRAPPLE_ID], UNARMED_MODE_NAMES[UnarmedStrikeAction.SHOVE_ID]])
+	row.call(KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY), KNOCK_OUT)
+	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[PICK_UP_ID]), "%s une arme à portée, sinon %s" % [ACTION_NAMES[PICK_UP_ID], ACTION_NAMES[InteractAction.ID].to_lower()])
+	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[ReleaseGrappleAction.ID]), ACTION_NAMES[ReleaseGrappleAction.ID])
+	row.call(END_TURN_KEY, END_TURN)
+	row.call("O / N, 1, 2…", "répondre à une question")
+	row.call(ESCAPE_KEY, "fermer un volet, revenir en arrière, ou ce menu")
+	return "\n".join(lines)
+
+
+## Deuxième étape de Préparer, avec la réponse choisie.
+static func ready_trigger_prompt(response: String) -> String:
+	return "%s : quand ?" % response
 const READY_TRIGGER_NAMES: Dictionary[StringName, String] = {
 	ReadyAction.ADJACENT: "Un ennemi arrive à mon contact",
 	ReadyAction.IN_RANGE: "Un ennemi entre à portée",
@@ -241,11 +284,13 @@ static func ready_response(plan: ReadiedPlan) -> String:
 	return READY_RESPONSE_NAMES[plan.response].to_lower()
 
 
-## Option « Attaquer » de la question Préparer, avec l'arme choisie.
+## Option « Attaquer » de la question Préparer : l'arme choisie se lit sur
+## son icône (et dans le déclencheur « à portée ») ; Agripper ou Pousser
+## sont nommés.
 static func ready_attack_option(weapon: WeaponDef, unarmed_mode: StringName) -> String:
 	if weapon.is_unarmed() and UNARMED_MODE_NAMES.has(unarmed_mode) and unarmed_mode != WeaponDef.UNARMED_STRIKE:
 		return UNARMED_MODE_NAMES[unarmed_mode]
-	return "Attaquer : %s" % weapon.display_name
+	return "Attaquer"
 
 
 ## Option « à portée » de la question Préparer : « Un ennemi entre à portée
@@ -951,6 +996,7 @@ const BUDGET_ACTION := "Action"
 const BUDGET_BONUS := "Bonus"
 const BUDGET_REACTION := "Réaction"
 const SECTION_WEAPONS := "Armes"
+const SECTION_ATTACK_OPTION := "Option"
 ## Bouton « Plus… » de la barre : le volet des actions rares.
 const MORE_ACTIONS := "Plus…"
 ## Bulle du bouton Attaque.
@@ -1044,8 +1090,8 @@ const SHEET_ENEMY := "ennemi"
 const SHEET_ALLY := "allié"
 const SHEET_DOWN := "Inconscient : vitesse 0, ne peut pas agir ; au contact, toute touche contre lui est critique."
 const SHEET_KNOCKED_OUT := "Assommé : à 1 PV et inconscient, sans jet contre la mort ; il se réveille s'il regagne des PV, ou après un repos court."
-const LETHAL := "Attaque létale"
-const LETHAL_TOOLTIP := "Décochée : une attaque au corps à corps qui ferait tomber la cible à 0 PV la laisse à 1 PV, assommée (SRD « Knocking Out a Creature »)."
+const KNOCK_OUT := "Assommer"
+const KNOCK_OUT_TOOLTIP := "Au corps à corps, une attaque qui ferait tomber la cible à 0 PV la laisse à 1 PV, assommée. Reste actif jusqu'à ce que vous le retiriez."
 const AFTERMATH_HINT := "Plus d'ennemi debout : stabilisez le mourant (Aider au contact, Médecine DD 10)."
 const TACTICAL_LEGEND := "Vue tactique : sombre = arbre (bloque passage et vue), « +2 » = palissade (abri partiel), « x2 » = broussailles (2 cases), rouge = zone de menace."
 const TACTICAL_HINT := "Clic droit sur un pion : sa fiche. Alt maintenu : vue tactique."
