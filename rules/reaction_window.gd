@@ -20,6 +20,9 @@ var asked: Array[Combatant] = []
 ## prévu (voir CombatState.resume_movement).
 var origin: Vector2i
 var crawling: bool = false
+## Le déplacement dépense-t-il celui du tour ? Pas pour un déplacement
+## préparé, joué pendant le tour d'un autre.
+var spend_movement: bool = true
 
 
 func _init(p_reactor: Combatant, p_mover: Combatant, p_remaining_path: Array[Vector2i], p_asked: Array[Combatant]) -> void:

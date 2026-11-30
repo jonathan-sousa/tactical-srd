@@ -21,7 +21,9 @@ extends RefCounted
 ## v5 : la frappe à mains nues (arme « unarmed_strike »), Agripper, Pousser,
 ## se libérer et lâcher prise. Un enregistrement v4 se lit ; son rejeu peut
 ## diverger (une réaction y était impossible sans arme en main).
-const VERSION := 5
+## v6 : Préparer, et l'action préparée jouée ou laissée. Un enregistrement
+## v5 se lit.
+const VERSION := 6
 
 # Types de choix enregistrés.
 const MOVE := "move"
@@ -49,6 +51,9 @@ const UNARMED := "unarmed"
 const SHOVE_CHOICE := "shove_choice"
 const ESCAPE := "escape"
 const RELEASE := "release"
+const READY := "ready"
+const TRIGGER_READIED := "trigger_readied"
+const DECLINE_READIED := "decline_readied"
 const UNARMED_MODES: Dictionary[String, UnarmedStrikeAction.Mode] = {
 	"grapple": UnarmedStrikeAction.Mode.GRAPPLE,
 	"shove": UnarmedStrikeAction.Mode.SHOVE,
@@ -88,7 +93,11 @@ static func outcome_of(state: CombatState) -> Dictionary:
 ## choix enregistrable.
 static func encode(action: Action) -> Dictionary:
 	if action is MoveAction:
-		return {"type": MOVE, "cell": _cell_to_array((action as MoveAction).destination)}
+		var move := action as MoveAction
+		var moved := {"type": MOVE, "cell": _cell_to_array(move.destination)}
+		if move.disengage:
+			moved["disengage"] = true
+		return moved
 	if action is AttackAction:
 		var attack := action as AttackAction
 		return {"type": ATTACK, "cell": _cell_to_array(attack.cell), "weapon": str(attack.weapon.id), "blind": attack.is_blind(), "off_hand": attack.off_hand}
@@ -142,6 +151,13 @@ static func encode(action: Action) -> Dictionary:
 		return {"type": SHOVE_CHOICE, "push": (action as ChooseShoveAction).push}
 	if action is EscapeGrappleAction:
 		return {"type": ESCAPE}
+	if action is ReadyAction:
+		var ready := action as ReadyAction
+		return {"type": READY, "response": str(ready.response), "trigger": str(ready.trigger), "weapon": str(ready.weapon.id), "mode": str(ready.unarmed_mode)}
+	if action is TriggerReadiedAction:
+		return {"type": TRIGGER_READIED, "response": encode((action as TriggerReadiedAction).response)}
+	if action is DeclineReadiedAction:
+		return {"type": DECLINE_READIED}
 	if action is ReleaseGrappleAction:
 		return {"type": RELEASE, "cell": _cell_to_array((action as ReleaseGrappleAction).target.position)}
 	return {}
@@ -153,7 +169,12 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 	match entry.get("type", ""):
 		MOVE:
 			var destination: Variant = _array_to_cell(entry.get("cell"))
-			return MoveAction.new(actor, destination) if destination != null else null
+			var disengage: Variant = entry.get("disengage", false)
+			if destination == null or typeof(disengage) != TYPE_BOOL:
+				return null
+			var move := MoveAction.new(actor, destination)
+			move.disengage = disengage
+			return move
 		ATTACK:
 			var cell: Variant = _array_to_cell(entry.get("cell"))
 			var weapon := _weapon(actor, entry.get("weapon"))
@@ -245,6 +266,24 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			return ChooseShoveAction.new(actor, entry["push"]) if typeof(entry.get("push")) == TYPE_BOOL else null
 		ESCAPE:
 			return EscapeGrappleAction.new(actor)
+		READY:
+			var response: Variant = entry.get("response")
+			var trigger: Variant = entry.get("trigger")
+			var ready_weapon := _weapon(actor, entry.get("weapon"))
+			var unarmed_mode: Variant = entry.get("mode", "")
+			if typeof(response) != TYPE_STRING or typeof(trigger) != TYPE_STRING or ready_weapon == null or typeof(unarmed_mode) != TYPE_STRING:
+				return null
+			return ReadyAction.new(actor, StringName(response), StringName(trigger), ready_weapon, StringName(unarmed_mode))
+		TRIGGER_READIED:
+			if typeof(entry.get("response")) != TYPE_DICTIONARY:
+				return null
+			var inner := decode(entry["response"], actor, state)
+			if inner == null:
+				return null
+			inner.readied = true
+			return TriggerReadiedAction.new(actor, inner)
+		DECLINE_READIED:
+			return DeclineReadiedAction.new(actor)
 		RELEASE:
 			var held_cell: Variant = _array_to_cell(entry.get("cell"))
 			var held := state.combatant_at(held_cell) if held_cell != null else null
@@ -272,7 +311,7 @@ static func from_json(text: String) -> CombatRecord:
 	var data: Dictionary = raw
 	if data.get("version") == 1.0:
 		data = _upgrade_v1(data)
-	elif not [2.0, 3.0, 4.0, float(VERSION)].has(data.get("version")):
+	elif not [2.0, 3.0, 4.0, 5.0, float(VERSION)].has(data.get("version")):
 		return null
 	if not _is_whole_number(data.get("seed")) or typeof(data.get("encounter")) != TYPE_STRING \
 			or typeof(data.get("entries")) != TYPE_ARRAY or typeof(data.get("outcome")) != TYPE_DICTIONARY:

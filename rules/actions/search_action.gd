@@ -8,7 +8,7 @@ const ID := &"search"
 
 
 func _validate(state: CombatState) -> StringName:
-	if state.action_used:
+	if _action_spent(state):
 		return ACTION_ALREADY_USED
 	if state.hidden_enemies_of(actor).is_empty():
 		return NOTHING_TO_SEARCH
@@ -16,7 +16,7 @@ func _validate(state: CombatState) -> StringName:
 
 
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
-	state.action_used = true
+	_spend_action(state)
 	var bonus := actor.definition.skill_bonus(CharacterDef.PERCEPTION)
 	# Le test réussit s'il trouve au moins un caché : le DD le plus bas.
 	var lowest_dc := 0

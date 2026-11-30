@@ -35,7 +35,7 @@ static func needs_utilize(state: CombatState) -> bool:
 
 
 func _validate(state: CombatState) -> StringName:
-	if state.object_interaction_used and state.action_used:
+	if not readied and state.object_interaction_used and state.action_used:
 		return ACTION_ALREADY_USED
 	if step.weapon == null:
 		return NOTHING_TO_HANDLE
@@ -59,8 +59,11 @@ func _validate(state: CombatState) -> StringName:
 
 
 func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
-	var utilize := state.object_interaction_used
-	if utilize:
+	# Préparée, c'est l'action Utiliser, payée au tour où on l'a préparée.
+	var utilize := readied or state.object_interaction_used
+	if readied:
+		pass
+	elif utilize:
 		state.action_used = true
 	else:
 		state.object_interaction_used = true

@@ -68,7 +68,7 @@ func _target(state: CombatState) -> Combatant:
 
 
 func _validate(state: CombatState) -> StringName:
-	if not is_reaction and state.action_used:
+	if not is_reaction and _action_spent(state):
 		return ACTION_ALREADY_USED
 	var victim := _target(state)
 	if victim == null:
@@ -109,7 +109,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		state.pending = null
 		actor.reaction_available = false
 	else:
-		state.action_used = true
+		_spend_action(state)
 	var events := Hands.apply(state, actor, plan)
 	events.append_array(state.reveal(actor, RevealedEvent.ATTACKED))
 	var save_dc := dc(actor)

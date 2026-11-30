@@ -107,6 +107,9 @@ static func decide(state: CombatState) -> Action:
 		if reaction.weapon == null or reaction.weapon.is_unarmed():
 			return DeclineReactionAction.new(decision.decider)
 		return reaction
+	# L'IA ne prépare jamais d'action ; par sécurité, elle laisserait passer.
+	if decision is ReadyWindow:
+		return DeclineReadiedAction.new(decision.decider)
 	if decision is ShoveWindow:
 		return ChooseShoveAction.new(decision.decider, false)
 	if decision is LuckWindow:

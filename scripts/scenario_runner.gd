@@ -308,6 +308,26 @@ func key(keycode: Key) -> void:
 	await settle()
 
 
+## Appuie sur une touche sans attendre la main : pendant le tour d'un
+## ennemi (réaction, action préparée).
+func press(keycode: Key) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = keycode
+		event.physical_keycode = keycode
+		event.pressed = pressed
+		root.push_input(event)
+		await frames(1)
+	await frames(20)
+
+
+## Clique une case sans attendre la main (case d'un déplacement préparé).
+func pick(cell: Vector2i) -> void:
+	await hover(cell)
+	_board().cell_clicked.emit(cell)
+	await frames(20)
+
+
 func end_turn() -> void:
 	await click_control(scene.get_node("%EndTurnButton"))
 
@@ -381,7 +401,7 @@ func choose(index: int) -> void:
 	if not decision_open():
 		fail("aucune question à choix ouverte")
 		return
-	await key([KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6][index])
+	await key([KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9][index])
 
 
 func lethal_box() -> CheckBox:

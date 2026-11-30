@@ -48,8 +48,13 @@ const ALREADY_GRAPPLING := &"already_grappling"
 const NOT_GRAPPLED := &"not_grappled"
 const NOT_GRAPPLING := &"not_grappling"
 const GRAPPLING_HAND := &"grappling_hand"
+const NOT_READIED := &"not_readied"
+const INVALID_CHOICE := &"invalid_choice"
 
 var actor: Combatant
+## Jouée en réaction, comme action préparée (voir ReadyAction) : elle ne
+## dépense pas l'action du tour en cours, qui est celui d'un autre.
+var readied := false
 
 
 func _init(p_actor: Combatant) -> void:
@@ -100,7 +105,23 @@ func execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	# La fin du combat peut lancer des dés (heures avant le réveil d'un
 	# personnage stabilisé) : ceux de l'action qui la provoque.
 	state.current_dice = dice
-	return _execute(state, dice)
+	var events := _execute(state, dice)
+	# Puis ce qui attendait la fin de l'action : un déplacement suspendu par
+	# une action préparée, et le déclencheur d'une action préparée.
+	events.append_array(state.after_action())
+	return events
+
+
+## L'action du tour est-elle déjà prise ? Jamais pour une action préparée :
+## elle a été payée au tour où on l'a préparée.
+func _action_spent(state: CombatState) -> bool:
+	return not readied and state.action_used
+
+
+## Prend l'action du tour, sauf pour une action préparée.
+func _spend_action(state: CombatState) -> void:
+	if not readied:
+		state.action_used = true
 
 
 # Note Godot : GDScript n'a pas de méthode abstraite pour une classe

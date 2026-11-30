@@ -29,12 +29,16 @@ weapon_quantities = Dictionary[StringName, int]({
 species = "Humain"
 background = "Soldat"
 fighting_style = &"great_weapon_fighting"
-feats = Array[StringName]([&"savage_attacker"])
+feats = Array[StringName]([&"savage_attacker", &"skilled"])
 weapon_masteries = Array[StringName]([&"greatsword", &"flail", &"javelin"])
 second_wind_uses = 2
 heroic_inspiration = true
 skill_bonuses = Dictionary[StringName, int]({
+&"acrobatics": 3,
 &"athletics": 5,
-&"perception": 3
+&"insight": 3,
+&"medicine": 3,
+&"perception": 3,
+&"stealth": 3
 })
 saving_throws = Array[int]([0, 2])

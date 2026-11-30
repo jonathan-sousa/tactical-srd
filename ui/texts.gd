@@ -160,6 +160,8 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.NOT_GRAPPLED: "Personne ne vous agrippe.",
 	Action.NOT_GRAPPLING: "Vous n'agrippez personne.",
 	Action.GRAPPLING_HAND: "Une main tient la créature agrippée : lâchez prise d'abord.",
+	Action.NOT_READIED: "Ce n'est pas l'action préparée.",
+	Action.INVALID_CHOICE: "Choix impossible.",
 }
 
 ## Identifiant de Second Wind dans la barre d'actions.
@@ -178,6 +180,7 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	InteractAction.ID: "Interagir",
 	EscapeGrappleAction.ID: "Se libérer",
 	ReleaseGrappleAction.ID: "Lâcher prise",
+	ReadyAction.ID: "Préparer",
 }
 
 const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
@@ -192,7 +195,95 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	InteractAction.ID: "Sortir ou ranger une arme, ou ramasser une arme dans sa case ou une case voisine. Gratuit une fois par tour ; ensuite, l'action Utiliser.",
 	EscapeGrappleAction.ID: "Test de Force (Athlétisme) ou de Dextérité (Acrobaties), le meilleur, contre le DD de la prise : réussi, vous êtes libre.",
 	ReleaseGrappleAction.ID: "Relâcher la créature que vous agrippez : votre main redevient libre.",
+	ReadyAction.ID: "Choisir une réponse (attaquer, se déplacer, ou une autre action) et ce qui la déclenche. Jusqu'au début de votre prochain tour, vous la jouerez par votre réaction quand le déclencheur se produira.",
 }
+
+## Action Préparer : les réponses (sauf l'attaque, nommée d'après l'arme)
+## et les déclencheurs, tels que le joueur les choisit.
+const READY_RESPONSE_NAMES: Dictionary[StringName, String] = {
+	ReadyAction.MOVE: "Se déplacer",
+	StandardAction.DASH: "Foncer",
+	StandardAction.DISENGAGE: "Se désengager",
+	StandardAction.DODGE: "Esquiver",
+	SearchAction.ID: "Chercher",
+	HideAction.ID: "Se cacher",
+	HelpAction.ID: "Aider",
+	InteractAction.ID: "Interagir",
+	EscapeGrappleAction.ID: "Se libérer",
+}
+const READY_RESPONSE_PROMPT := "Préparer : quelle réponse ?"
+const READY_TRIGGER_PROMPT := "Préparer : quand ?"
+const READY_TRIGGER_NAMES: Dictionary[StringName, String] = {
+	ReadyAction.ADJACENT: "Un ennemi arrive à mon contact",
+	ReadyAction.IN_RANGE: "Un ennemi entre à portée",
+	ReadyAction.APPEARS: "Un ennemi apparaît",
+}
+const READY_CELL_HINT := "Action préparée : cliquez la case où aller (case bleue) ; clic droit pour rester."
+const READY_CELL_REFUSED := "Case hors de portée : choisissez une case bleue."
+
+
+## Réponse préparée, en clair : « attaquer (Épée à deux mains) », « agripper »,
+## « se déplacer ».
+static func ready_response(plan: ReadiedPlan) -> String:
+	if plan.response == ReadyAction.ATTACK:
+		if plan.is_grapple_or_shove():
+			return UNARMED_MODE_NAMES[plan.unarmed_mode].to_lower()
+		return "attaquer (%s)" % plan.weapon.display_name
+	return READY_RESPONSE_NAMES[plan.response].to_lower()
+
+
+## Option « Attaquer » de la question Préparer, avec l'arme choisie.
+static func ready_attack_option(weapon: WeaponDef, unarmed_mode: StringName) -> String:
+	if weapon.is_unarmed() and UNARMED_MODE_NAMES.has(unarmed_mode) and unarmed_mode != WeaponDef.UNARMED_STRIKE:
+		return UNARMED_MODE_NAMES[unarmed_mode]
+	return "Attaquer : %s" % weapon.display_name
+
+
+## Option « à portée » de la question Préparer : « Un ennemi entre à portée
+## (Arc court) ».
+static func ready_trigger_option(trigger: StringName, weapon: WeaponDef) -> String:
+	if trigger == ReadyAction.IN_RANGE:
+		return "%s (%s)" % [READY_TRIGGER_NAMES[trigger], weapon.display_name]
+	return READY_TRIGGER_NAMES[trigger]
+
+
+## Déclencheur en clair, pour le journal.
+static func ready_trigger(plan: ReadiedPlan) -> String:
+	match plan.trigger:
+		ReadyAction.ADJACENT:
+			return "si un ennemi arrive à son contact"
+		ReadyAction.IN_RANGE:
+			return "si un ennemi entre à portée (%s)" % plan.weapon.display_name
+	return "si un ennemi apparaît"
+
+
+## Journal : « Roublard prépare son action : attaquer (Arc court), si un
+## ennemi apparaît. »
+static func readied_line(event: ReadiedEvent) -> String:
+	return "%s prépare son action : %s, %s." % [event.plan.combatant.display_name, ready_response(event.plan), ready_trigger(event.plan)]
+
+
+static func ready_triggered_line(event: ReadyTriggeredEvent) -> String:
+	return "Déclencheur : %s. %s peut réagir (action préparée)." % [_trigger_happened(event.plan, event.trigger), event.readier.display_name]
+
+
+static func _trigger_happened(plan: ReadiedPlan, trigger: Combatant) -> String:
+	match plan.trigger:
+		ReadyAction.ADJACENT:
+			return "%s arrive au contact de %s" % [trigger.display_name, plan.combatant.display_name]
+		ReadyAction.IN_RANGE:
+			return "%s entre à portée de %s" % [trigger.display_name, plan.combatant.display_name]
+	return "%s apparaît : %s le voit" % [trigger.display_name, plan.combatant.display_name]
+
+
+static func readied_taken_line(event: ReadiedTakenEvent) -> String:
+	return "%s réagit : %s (action préparée)." % [event.combatant.display_name, ready_response(event.plan)]
+
+
+## Question du déclencheur : « Gobelin guerrier 1 entre à portée.
+## Action préparée : attaquer (Arc court) ? »
+static func ready_prompt(window: ReadyWindow) -> String:
+	return "%s.\nAction préparée : %s ?" % [_trigger_happened(window.plan, window.trigger), ready_response(window.plan)]
 
 ## Mains nues : la barre sous les armes (Frapper, Agripper, Pousser).
 const UNARMED_DAMAGE := "Frapper"
@@ -235,6 +326,7 @@ const EFFECT_NAMES: Dictionary[StringName, String] = {
 	Effect.VEXED: "Exposé (Vex)",
 	Effect.HELPED: "Distrait",
 	Effect.GRAPPLED: "Agrippé",
+	Effect.READIED: "Préparé",
 }
 
 const EFFECT_APPLIED_LOG: Dictionary[StringName, String] = {
@@ -247,6 +339,7 @@ const EFFECT_APPLIED_LOG: Dictionary[StringName, String] = {
 	Effect.VEXED: "%s est exposé (Vex) : avantage à la prochaine attaque de celui qui l'a touché.",
 	Effect.HELPED: "%s est distrait : la prochaine attaque d'un allié contre lui aura l'avantage.",
 	Effect.GRAPPLED: "%s est agrippé : vitesse 0.",
+	Effect.READIED: "%s prépare son action.",
 }
 
 const EFFECT_ENDED_LOG: Dictionary[StringName, String] = {
@@ -259,6 +352,7 @@ const EFFECT_ENDED_LOG: Dictionary[StringName, String] = {
 	Effect.VEXED: "%s n'est plus exposé (Vex).",
 	Effect.HELPED: "%s n'est plus distrait.",
 	Effect.GRAPPLED: "%s n'est plus agrippé.",
+	Effect.READIED: "%s n'a plus d'action préparée.",
 }
 
 ## Maîtrises d'arme, nommées comme dans le SRD 5.2.1 (en anglais).
@@ -291,6 +385,7 @@ const EFFECT_BADGES: Dictionary[StringName, String] = {
 	Effect.VEXED: "V",
 	Effect.HELPED: "A",
 	Effect.GRAPPLED: "G",
+	Effect.READIED: "P",
 }
 
 ## Raisons d'avantage ou de désavantage, affichées après le jet.
@@ -385,7 +480,21 @@ const SAVE_NAMES: Dictionary[Abilities.Ability, String] = {
 const SKILL_NAMES: Dictionary[StringName, String] = {
 	CharacterDef.ATHLETICS: "Athlétisme",
 	CharacterDef.ACROBATICS: "Acrobaties",
+	CharacterDef.STEALTH: "Discrétion",
+	CharacterDef.PERCEPTION: "Perception",
+	CharacterDef.MEDICINE: "Médecine",
+	CharacterDef.INSIGHT: "Intuition",
 }
+
+
+## Compétences d'une fiche, avec leur bonus : « Acrobaties + 3, Athlétisme
+## + 5… » (par ordre alphabétique). Vide sans compétence notée.
+static func skills_line(definition: CharacterDef) -> String:
+	var parts: PackedStringArray = []
+	for skill: StringName in definition.skill_bonuses:
+		parts.append("%s %s" % [SKILL_NAMES.get(skill, str(skill)), signed(definition.skill_bonus(skill))])
+	parts.sort()
+	return ", ".join(parts)
 
 
 ## « Attaque : 7 contre CA 15, ratée » ; « Discrétion : 12 contre DD 15,
@@ -854,6 +963,7 @@ const ACTION_COSTS: Dictionary[StringName, String] = {
 	InteractAction.ID: COST_FREE,
 	EscapeGrappleAction.ID: COST_ACTION,
 	ReleaseGrappleAction.ID: COST_FREE,
+	ReadyAction.ID: COST_ACTION,
 }
 
 
@@ -911,6 +1021,7 @@ const SHEET_EFFECTS := "Effets"
 const SHEET_ATTACKS := "Attaques"
 const SHEET_TRAITS := "Traits"
 const SHEET_RESOURCES := "Ressources"
+const SHEET_SKILLS := "Compétences"
 const SHEET_ENEMY := "ennemi"
 const SHEET_ALLY := "allié"
 const SHEET_DOWN := "Inconscient : vitesse 0, ne peut pas agir ; au contact, toute touche contre lui est critique."
@@ -932,6 +1043,7 @@ const EFFECT_DESCRIPTIONS: Dictionary[StringName, String] = {
 	Effect.VEXED: "la prochaine attaque de qui l'a touché contre lui a l'avantage (maîtrise Vex).",
 	Effect.HELPED: "la prochaine attaque d'un allié de l'aidant contre lui a l'avantage (action Aider).",
 	Effect.GRAPPLED: "vitesse 0 ; désavantage à ses attaques contre un autre que son agrippeur, qui peut le traîner. Il se libère par une action (Athlétisme ou Acrobaties contre le DD de la prise).",
+	Effect.READIED: "une action prête, jouée par sa réaction quand son déclencheur se produit, jusqu'au début de son prochain tour.",
 }
 
 ## Traits de fiche qui ne sont pas des constantes de CharacterDef : on les
@@ -948,6 +1060,7 @@ const TRAIT_NAMES: Dictionary[StringName, String] = {
 	CharacterDef.ALERT: "Alert",
 	CharacterDef.HALFLING_LUCK: "Chance du Halfelin",
 	CharacterDef.NATURALLY_STEALTHY: "Discrétion naturelle",
+	CharacterDef.SKILLED: "Skilled",
 	SECOND_WIND_TRAIT: SECOND_WIND,
 	HEROIC_INSPIRATION_TRAIT: HEROIC_INSPIRATION,
 	SNEAK_ATTACK_TRAIT: SNEAK_ATTACK,
@@ -961,6 +1074,7 @@ const TRAIT_DESCRIPTIONS: Dictionary[StringName, String] = {
 	CharacterDef.ALERT: "ajoute sa maîtrise à l'initiative, et peut échanger son initiative avec un allié au début du combat.",
 	CharacterDef.HALFLING_LUCK: "un 1 au d20 d'un jet d'attaque, d'un test ou d'un jet de sauvegarde est relancé.",
 	CharacterDef.NATURALLY_STEALTHY: "peut se cacher derrière une créature plus grande que lui.",
+	CharacterDef.SKILLED: "trois compétences maîtrisées en plus (don d'origine de l'Humain).",
 	SECOND_WIND_TRAIT: "action bonus : regagne 1d10 + son niveau en PV.",
 	HEROIC_INSPIRATION_TRAIT: "relance un dé de son choix, une fois.",
 	SNEAK_ATTACK_TRAIT: "une fois par tour, dégâts en plus avec une arme de finesse ou à distance, si l'attaque a l'avantage ou si un allié est au contact de la cible.",
@@ -1027,6 +1141,10 @@ static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: 
 		lines.append("• " + detail[0])
 		for i in range(1, detail.size()):
 			lines.append("   " + colored(detail[i], Palette.MUTED))
+	var skills := skills_line(combatant.definition)
+	if not skills.is_empty():
+		lines.append("")
+		lines.append("%s : %s" % [colored("[b]%s[/b]" % SHEET_SKILLS, Palette.GOLD), skills])
 	var traits := traits_of(combatant.definition)
 	if not traits.is_empty():
 		lines.append("")
@@ -1152,6 +1270,8 @@ static func attack_summary(result: AttackResult) -> String:
 		verb = "attaque d'opportunité"
 	elif result.off_hand:
 		verb = "attaque de la main libre"
+	elif result.readied:
+		verb = "attaque préparée"
 	elif result.is_ranged:
 		verb = "lance" if result.weapon.has_property(WeaponDef.THROWN) else "tire"
 	var outcome := "raté"

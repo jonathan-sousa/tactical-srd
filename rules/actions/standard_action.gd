@@ -35,7 +35,11 @@ func _validate(state: CombatState) -> StringName:
 		if state.bonus_action_used:
 			return BONUS_ACTION_ALREADY_USED
 		return &""
-	if state.action_used:
+	# Préparés, Foncer et Se désengager sont des déplacements (MoveAction) ;
+	# seul Esquiver se joue tel quel.
+	if readied and kind != DODGE:
+		return INVALID_CHOICE
+	if _action_spent(state):
 		return ACTION_ALREADY_USED
 	return &""
 
@@ -44,7 +48,7 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	if bonus_action:
 		state.bonus_action_used = true
 	else:
-		state.action_used = true
+		_spend_action(state)
 	match kind:
 		DASH:
 			state.movement_left += state.speed_in_squares(actor)
