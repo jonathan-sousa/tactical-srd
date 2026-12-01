@@ -1,0 +1,52 @@
+# Formulaire de rapport de bug (issue forms GitHub).
+name: Rapport de bug
+description: Le jeu se comporte mal, plante, ou applique mal une règle.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Merci du signalement. Plus il est précis, plus il est facile à reproduire.
+  - type: input
+    id: version
+    attributes:
+      label: Version du jeu
+      description: Dans le nom de l'archive téléchargée (ProjetPhenix-1.7.1-windows.zip), ou dans les propriétés de l'exécutable sous Windows.
+      placeholder: "1.7.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Système
+      options:
+        - Windows
+        - Linux
+        - Depuis l'éditeur Godot
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Ce qui se passe
+      description: Ce que vous avez vu, et ce que vous attendiez.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Continuer la partie
+        2. Au deuxième combat, préparer Magie…
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: Règle concernée
+      description: Si une règle vous semble mal appliquée, la règle du SRD 5.2.1 attendue (et la page si possible).
+  - type: textarea
+    id: files
+    attributes:
+      label: Enregistrement ou capture
+      description: L'enregistrement du combat (`replays/last_combat.json`, voir le README, section « Rejouer un combat ») permet de reproduire exactement la partie. Glissez-le ici, avec une capture si utile.

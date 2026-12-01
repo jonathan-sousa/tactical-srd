@@ -1,0 +1,124 @@
+# Journal des versions
+
+Toutes les évolutions notables du projet sont consignées ici. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/). Les écarts aux règles du SRD 5.2.1 sont détaillés dans `docs/rules-deviations.md`.
+
+## [Non publié]
+
+### Ajouté
+
+- Licence MIT pour le code (`LICENSE`), politique de sécurité (`SECURITY.md`), formulaire de rapport de bug, modèle de PR, notes de release classées par label, Dependabot pour les actions GitHub.
+- Ce journal des versions, et le plan qualité de la 1.7.2 (`docs/plan-qualite-1.7.2.md`).
+
+### Modifié
+
+- Intégration continue : actions épinglées par SHA de commit, droits en lecture seule par défaut, tests lancés sur les PR.
+
+## [1.7.1] - 2026-12-01
+
+### Ajouté
+
+- Préparer un sort : Magie devient une réponse de Préparer. Le sort part tout de suite (les charges sont dépensées) et se garde par Concentration jusqu'au début du prochain tour ; des dégâts demandent une sauvegarde de Constitution, tomber inconscient la brise.
+- Vitesse des combats dans les options : Lente, Normale (par défaut, deux fois plus posée qu'avant), Rapide ou Pas à pas.
+
+### Modifié
+
+- Préparer regroupe les trois déplacements en une réponse « Se déplacer… ».
+
+## [1.7.0] - 2026-12-01
+
+### Ajouté
+
+- Ramasser n'importe quelle arme : inventaire par combattant, maîtrise selon la catégorie de l'arme, Finesse et Lourde ; les armes gardées suivent le personnage d'un combat à l'autre.
+- Aider un allié à un test de compétence maîtrisée ; compétences maîtrisées sur les fiches.
+- Étudier un monstre (Arcanes DD 10) pour connaître sa fiche, ses PV exacts et ses attaques, pour toute la partie.
+- Influencer un gobelin en sang ou le dernier debout, pour qu'il fuie (Intimidation) ou se rende (Persuasion).
+- Action Magie et Baguette de projectiles magiques (7 charges), trouvée par le Roublard après l'embuscade.
+
+### Modifié
+
+- Préparer accepte aussi Étudier et Influencer.
+
+### Retiré
+
+- Option « PV ennemis exacts », remplacée par l'action Étudier.
+
+### Corrigé
+
+- Le volet Attaque montre une arme ramassée pendant le tour.
+- Les mentions de l'ancienne case « Attaque létale » renvoient à l'option « Assommer ».
+
+## [1.6.0] - 2026-11-30
+
+### Ajouté
+
+- Barre de commandes en bas de l'écran, avec une icône par action, option et arme ; actions en trois niveaux (courantes, de situation, dans un volet).
+- Barre d'initiative avec une pastille par combattant (PV, état, jets contre la mort) et bandeau « Dernier jet ».
+- Préparer en deux étapes dans la barre ; page d'aide sur les commandes.
+
+### Corrigé
+
+- Le son de clic ne se rebranche plus sur un bouton déplacé (erreur « already connected » à chaque combat).
+
+## [1.5.0] - 2026-11-30
+
+### Ajouté
+
+- Choix du joueur réglables sur Demander, Toujours ou Jamais : Chance du Halfelin, Savage Attacker, Inspiration héroïque, arme de l'attaque d'opportunité, égalité d'initiative, dé de vie au repos court.
+- Assommer plutôt que tuer, espace partagé, après-combat dans le journal.
+- Objets en main et au sol : deux mains, interaction gratuite, action Utiliser, armes lancées qui restent au sol.
+- Frappe à mains nues, Agripper et Pousser, jets de sauvegarde.
+- Action Préparer, et les dons Skillful et Versatile de l'Humain.
+- Banc de scénarios (`scripts/scenario.sh`) pour vérifier les jalons dans la vraie scène.
+
+## [1.4.0] - 2026-11-28
+
+### Ajouté
+
+- Terrain difficile (broussailles) et chemins pondérés.
+- Bulle au survol (ennemi, allié, décor), fiche au clic droit, vue tactique (Alt).
+- Panneau d'actions rangé par coût, avec aperçu sur le plateau.
+- Ramper quand on est à terre.
+
+## [1.3.0] - 2026-11-28
+
+### Ajouté
+
+- Un groupe de deux personnages : le Guerrier et Tobin, Roublard halfelin (Attaque sournoise, Vex, Chance, Alert, attaque de la main libre).
+- Une bande de gobelins (guerrier et sbires) et une IA de groupe.
+- Abri partiel derrière un muret ou une créature.
+- Action Aider : distraire un ennemi ou stabiliser un allié mourant.
+- Histoire : embuscade, repos court, la bande ; sauvegarde v4.
+- Règles de MJ pour trouver un ennemi caché (vue dégagée, Perception passive, heurt).
+
+## [1.2.0] - 2026-11-25
+
+### Ajouté
+
+- Mode démo : parties automatiques et déterministes à partir d'une graine.
+- Simulateur de combat, combats de référence et invariants vérifiés sur 300 combats.
+- Enregistrement et rejeu de chaque combat.
+- Publication automatique des exports Windows et Linux à chaque tag de version.
+
+## [1.1.0] - 2026-11-24
+
+### Ajouté
+
+- Guerrier niveau 1 complet (Great Weapon Fighting, Second Wind, Weapon Mastery, Savage Attacker, Inspiration héroïque) et Gobelin complet (arc court, Nimble Escape, se cacher).
+- Économie d'action, attaques d'opportunité, avantage et désavantage, ligne de vue ; jets contre la mort.
+- Prévisions, textes flottants, journal à deux niveaux ; graphismes, police, musiques et bruitages libres.
+- Intégration continue et export Windows.
+
+## [1.0.0] - 2026-11-23
+
+### Ajouté
+
+- Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
+
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.0...v1.7.1
+[1.7.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/jonathan-sousa/tactical-srd/releases/tag/v1.2.0

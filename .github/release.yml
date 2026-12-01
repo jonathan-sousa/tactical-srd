@@ -1,0 +1,24 @@
+# Notes de release générées par GitHub (gh release create --generate-notes) :
+# les PR fusionnées sont classées selon leur label.
+changelog:
+  exclude:
+    labels:
+      - ignorer
+  categories:
+    - title: Nouveautés
+      labels:
+        - nouveauté
+    - title: Corrections
+      labels:
+        - correction
+        - bug
+    - title: Technique
+      labels:
+        - technique
+        - dependencies
+    - title: Documentation
+      labels:
+        - documentation
+    - title: Autres changements
+      labels:
+        - "*"

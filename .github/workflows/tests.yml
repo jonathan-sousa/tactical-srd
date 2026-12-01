@@ -1,13 +1,26 @@
-# Intégration continue : à chaque push, sur toutes les branches (une PR est
-# donc vérifiée par les push de sa branche), on télécharge Godot,
-# on lance toute la suite gdUnit4, puis on vérifie que le jeu démarre sans
-# erreur ni avertissement (mêmes vérifications qu'AGENTS.md, en local).
+# Intégration continue : sur chaque PR, sur main et sur les tags de version,
+# on télécharge Godot, on lance toute la suite gdUnit4, puis on vérifie que
+# le jeu démarre sans erreur ni avertissement (mêmes vérifications
+# qu'AGENTS.md, en local). Le job « tests » est un check obligatoire de la
+# ruleset de main.
+#
+# Les actions sont épinglées par SHA de commit (le tag en commentaire) :
+# un tag peut être déplacé, pas un SHA. Dependabot les met à jour.
 name: Tests
 
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
+  # pull_request (et non pull_request_target) : le code d'une PR tourne
+  # sans secrets ni droits d'écriture.
+  pull_request:
   # Lancement à la main depuis l'onglet Actions.
   workflow_dispatch:
+
+# Lecture seule : ce workflow n'écrit rien dans le dépôt.
+permissions:
+  contents: read
 
 env:
   GODOT_VERSION: 4.7.2
@@ -17,11 +30,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Cache de Godot
         id: godot-cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/godot
           key: godot-${{ env.GODOT_VERSION }}-linux
@@ -47,7 +60,7 @@ jobs:
 
       - name: Rapports de tests
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rapports-gdunit4
           path: reports/
