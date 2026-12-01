@@ -31,7 +31,9 @@ func _round_trip(action: Action) -> Action:
 	var parsed: Dictionary = JSON.parse_string(JSON.stringify(entry))
 	var decoded := CombatRecord.decode(parsed, _fighter, _state)
 	assert_object(decoded).is_not_null()
-	assert_str(decoded.get_script().get_global_name()).is_equal(action.get_script().get_global_name())
+	assert_str((decoded.get_script() as Script).get_global_name()).is_equal(
+		(action.get_script() as Script).get_global_name()
+	)
 	assert_dict(CombatRecord.encode(decoded)).is_equal(entry)
 	return decoded
 

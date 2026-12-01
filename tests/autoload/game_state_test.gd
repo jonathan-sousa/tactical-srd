@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 const GameStateScript := preload("res://autoload/game_state.gd")
 const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
 
-var _game: Node
+var _game: GameStateScript
 
 
 func before_test() -> void:

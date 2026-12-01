@@ -65,7 +65,7 @@ func is_finished() -> bool:
 func _play(action: Action, actor: Combatant) -> Array[CombatEvent]:
 	var reason := action.validate(state)
 	if not reason.is_empty():
-		refused.append("%s : %s" % [action.get_script().get_global_name(), reason])
+		refused.append("%s : %s" % [(action.get_script() as Script).get_global_name(), reason])
 		# Pour ne jamais rester bloqué : on finit le tour (ou on décline).
 		if state.pending is ReactionWindow:
 			action = DeclineReactionAction.new(actor)

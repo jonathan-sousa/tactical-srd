@@ -277,11 +277,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_hovered = cell
 			queue_redraw()
 			cell_hovered.emit(cell)
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	elif _is_click(event, MOUSE_BUTTON_LEFT):
 		var cell := _cell_under_mouse()
 		if cell != NO_CELL:
 			cell_clicked.emit(cell)
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+	elif _is_click(event, MOUSE_BUTTON_RIGHT):
 		var cell := _cell_under_mouse()
 		if cell != NO_CELL:
 			cell_right_clicked.emit(cell)
@@ -460,3 +460,9 @@ func _draw_hatching(rect: Rect2) -> void:
 		var end := Vector2(maxf(offset - rect.size.y, 0.0), minf(offset, rect.size.y))
 		draw_line(rect.position + start, rect.position + end, HATCH_COLOR, 1.5)
 		offset += HATCH_SPACING
+
+
+## Vrai pour un appui du bouton `button` de la souris.
+func _is_click(event: InputEvent, button: MouseButton) -> bool:
+	var mouse := event as InputEventMouseButton
+	return mouse != null and mouse.pressed and mouse.button_index == button

@@ -58,7 +58,7 @@ const INVALID_SAVES: Array[Dictionary] = [
 	},
 ]
 
-var _saves: Node
+var _saves: SaveManagerScript
 
 
 func before_test() -> void:
@@ -182,7 +182,7 @@ func test_written_file_is_plain_json_with_version() -> void:
 
 
 func test_snapshot_and_restore_a_game() -> void:
-	var game: Node = auto_free(GameStateScript.new())
+	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	game.new_game()
 	game.complete_step(GameStateScript.Outcome.DONE)
@@ -192,7 +192,7 @@ func test_snapshot_and_restore_a_game() -> void:
 	_saves.write(SaveManagerScript.snapshot(game))
 	_saves.reload()
 
-	var restored: Node = auto_free(GameStateScript.new())
+	var restored: GameStateScript = auto_free(GameStateScript.new())
 	restored.setup(DataRegistry.load_from())
 	assert_bool(_saves.restore_into(restored)).is_true()
 	assert_str(restored.current_step_id).is_equal("goblin_ambush")
@@ -242,11 +242,11 @@ func test_version_2_save_becomes_the_fighter_and_a_fresh_rogue() -> void:
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
 	assert_int(_saves.data["version"]).is_equal(5)
 	assert_bool(_saves.data.has("player")).is_false()
-	assert_int(_saves.data["party"].size()).is_equal(2)
+	assert_int((_saves.data["party"] as Array).size()).is_equal(2)
 	assert_str(_saves.data["party"][1]["def_id"]).is_equal("rogue_lvl1")
 	assert_str(_saves.data["party"][0]["def_id"]).is_equal("fighter_lvl1")
 	assert_int(_saves.data["party"][0]["hp_current"]).is_equal(7)
-	var game: Node = auto_free(GameStateScript.new())
+	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	assert_bool(_saves.restore_into(game)).is_true()
 	assert_int(game.party[0].hp).is_equal(7)
@@ -265,7 +265,7 @@ func test_restored_resources_never_exceed_the_character_sheet() -> void:
 		)
 	)
 	_saves.reload()
-	var game: Node = auto_free(GameStateScript.new())
+	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	assert_bool(_saves.restore_into(game)).is_true()
 	assert_int(game.party[0].second_wind_uses).is_equal(2)
@@ -274,14 +274,14 @@ func test_restored_resources_never_exceed_the_character_sheet() -> void:
 func test_save_pointing_to_unknown_step_cannot_be_restored() -> void:
 	_saves.write(_valid_save({"story_step": "chapitre_inexistant"}))
 	_saves.reload()
-	var game: Node = auto_free(GameStateScript.new())
+	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	assert_bool(_saves.restore_into(game)).is_false()
 	assert_int(_saves.status).is_equal(SaveManagerScript.Status.CORRUPT)
 
 
 func test_saves_automatically_when_progress_changes() -> void:
-	var game: Node = auto_free(GameStateScript.new())
+	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	_saves.watch(game)
 	game.new_game()
@@ -312,7 +312,7 @@ func test_version_3_save_gets_the_rogue_and_the_new_story() -> void:
 	assert_int(_saves.data["version"]).is_equal(5)
 	# L'ancienne fin, juste après l'embuscade, mène maintenant à la bande.
 	assert_str(_saves.data["story_step"]).is_equal("after_ambush")
-	var game: Node = auto_free(GameStateScript.new())
+	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	assert_bool(_saves.restore_into(game)).is_true()
 	assert_int(game.party[0].hp).is_equal(5)
@@ -344,13 +344,13 @@ func test_invalid_pending_rest_is_corrupt() -> void:
 
 
 func test_known_monsters_are_saved_and_read_back() -> void:
-	var game: Node = auto_free(GameStateScript.new())
+	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	game.new_game()
 	game.learn_monster(&"goblin_warrior")
 	_saves.write(SaveManagerScript.snapshot(game))
 	_saves.reload()
-	var restored: Node = auto_free(GameStateScript.new())
+	var restored: GameStateScript = auto_free(GameStateScript.new())
 	restored.setup(DataRegistry.load_from())
 	assert_bool(_saves.restore_into(restored)).is_true()
 	assert_array(restored.known_monsters).contains_exactly([&"goblin_warrior"])
@@ -359,7 +359,7 @@ func test_known_monsters_are_saved_and_read_back() -> void:
 func test_older_saves_know_no_monster_and_unknown_ids_are_forgotten() -> void:
 	_saves.write(_valid_save())
 	_saves.reload()
-	var game: Node = auto_free(GameStateScript.new())
+	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	assert_bool(_saves.restore_into(game)).is_true()
 	assert_array(game.known_monsters).is_empty()

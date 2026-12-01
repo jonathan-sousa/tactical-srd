@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 const SettingsScript := preload("res://autoload/settings.gd")
 const TEST_PATH := "user://test_settings.cfg"
 
-var _settings: Node
+var _settings: SettingsScript
 
 
 func before_test() -> void:
@@ -35,7 +35,7 @@ func test_round_trip() -> void:
 	_settings.large_text = true
 	assert_int(_settings.save_settings()).is_equal(OK)
 
-	var other: Node = auto_free(SettingsScript.new())
+	var other: SettingsScript = auto_free(SettingsScript.new())
 	other.path = TEST_PATH
 	other.load_settings()
 	assert_float(other.master_volume).is_equal_approx(0.4, 0.001)
@@ -78,7 +78,7 @@ func test_music_and_effects_volumes_round_trip() -> void:
 	_settings.music_volume = 0.3
 	_settings.effects_volume = 0.7
 	assert_int(_settings.save_settings()).is_equal(OK)
-	var other: Node = auto_free(SettingsScript.new())
+	var other: SettingsScript = auto_free(SettingsScript.new())
 	other.path = TEST_PATH
 	other.load_settings()
 	assert_float(other.music_volume).is_equal_approx(0.3, 0.001)
@@ -135,7 +135,7 @@ func test_combat_choices_round_trip() -> void:
 	_settings.set_choice(SettingsScript.HALFLING_LUCK, SettingsScript.Choice.ALWAYS)
 	_settings.set_choice(SettingsScript.OPPORTUNITY_ATTACK, SettingsScript.Choice.NEVER)
 	_settings.set_inspiration_offer(CombatState.InspirationOffer.ON_EVERY_DIE)
-	var other: Node = auto_free(SettingsScript.new())
+	var other: SettingsScript = auto_free(SettingsScript.new())
 	other.path = TEST_PATH
 	other.load_settings()
 	assert_int(other.choice(SettingsScript.HALFLING_LUCK)).is_equal(SettingsScript.Choice.ALWAYS)
@@ -162,7 +162,7 @@ func test_combat_speed_defaults_to_normal_twice_as_slow_as_fast() -> void:
 
 func test_combat_speed_round_trip() -> void:
 	_settings.set_combat_speed(SettingsScript.CombatSpeed.STEP)
-	var other: Node = auto_free(SettingsScript.new())
+	var other: SettingsScript = auto_free(SettingsScript.new())
 	other.path = TEST_PATH
 	other.load_settings()
 	assert_int(other.combat_speed).is_equal(SettingsScript.CombatSpeed.STEP)

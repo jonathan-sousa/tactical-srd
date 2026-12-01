@@ -47,8 +47,9 @@ var game_started := false
 
 func _ready() -> void:
 	var options := parse(OS.get_cmdline_user_args())
-	if not options["replay"].is_empty():
-		_start_replay(options["replay"], options["speed"])
+	var replay: String = options["replay"]
+	if not replay.is_empty():
+		_start_replay(replay, options["speed"])
 		return
 	enabled = options["enabled"]
 	encounter_id = options["encounter"]

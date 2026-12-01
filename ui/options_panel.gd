@@ -1,5 +1,6 @@
 ## Panneau d'options réutilisable : écran Options (depuis le menu) et menu
 ## pause. Chaque changement est appliqué et enregistré tout de suite.
+class_name OptionsPanel
 extends PanelContainer
 
 ## Émis quand le joueur quitte le panneau (bouton Retour ou Échap).

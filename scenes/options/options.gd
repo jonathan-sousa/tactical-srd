@@ -1,7 +1,7 @@
 ## Écran Options ouvert depuis le menu principal.
 extends Control
 
-@onready var _panel: PanelContainer = %OptionsPanel
+@onready var _panel: OptionsPanel = %OptionsPanel
 
 
 func _ready() -> void:

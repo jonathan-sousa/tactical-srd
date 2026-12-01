@@ -967,7 +967,7 @@ func _play(events: Array[CombatEvent]) -> void:
 func _play_event(event: CombatEvent) -> void:
 	var handler: Callable = _event_handlers.get(event.get_script(), Callable())
 	if not handler.is_valid():
-		push_error("Combat : aucun affichage pour l'événement %s." % event.get_script().get_global_name())
+		push_error("Combat : aucun affichage pour l'événement %s." % (event.get_script() as Script).get_global_name())
 		return
 	# Note GDScript : `await` sur un appel qui n'attend rien rend la main
 	# aussitôt ; on peut donc traiter tous les gestionnaires de la même façon.
@@ -2287,13 +2287,13 @@ func _on_action_pressed(id: StringName) -> void:
 			if picked >= 0:
 				_perform(possible[picked])
 		else:
-			_set_hint(Texts.reason(_action_factories[id].call().validate(state)), true)
+			_set_hint(Texts.reason(_action_from_factory(id).validate(state)), true)
 		return
 	if id == ReadyAction.ID:
-		if _action_factories[id].call().validate(state).is_empty():
+		if _action_from_factory(id).validate(state).is_empty():
 			await _choose_ready()
 		else:
-			_set_hint(Texts.reason(_action_factories[id].call().validate(state)), true)
+			_set_hint(Texts.reason(_action_from_factory(id).validate(state)), true)
 		return
 	if id == MagicAction.ID:
 		await _choose_magic()
@@ -2864,3 +2864,8 @@ func _wait(seconds: float) -> void:
 	if seconds <= 0.0:
 		return
 	await create_tween().tween_interval(seconds).finished
+
+
+## L'action que propose le bouton `id` (voir _action_factories).
+func _action_from_factory(id: StringName) -> Action:
+	return _action_factories[id].call()
