@@ -26,6 +26,9 @@ SOURCES=(autoload data rules scenes scripts ui)
 
 if [ "${1:-}" = "--fix" ]; then
 	gdformat "${SOURCES[@]}" tests
+	# Sous Windows, gdformat réécrit en CRLF : retour aux fins de ligne LF
+	# du projet (.gitattributes, .editorconfig).
+	git ls-files -m -- '*.gd' | xargs -r sed -i 's/\r$//'
 fi
 
 status=0

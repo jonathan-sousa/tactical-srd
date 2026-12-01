@@ -1,8 +1,9 @@
 # Intégration continue : sur chaque PR, sur main et sur les tags de version,
 # on télécharge Godot, on lance toute la suite gdUnit4, puis on vérifie que
 # le jeu démarre sans erreur ni avertissement (mêmes vérifications
-# qu'AGENTS.md, en local). Le job « tests » est un check obligatoire de la
-# ruleset de main.
+# qu'AGENTS.md, en local). Un second job vérifie le formatage et le lint.
+# Les jobs « tests » et « lint » sont des checks obligatoires de la ruleset
+# de main.
 #
 # Les actions sont épinglées par SHA de commit (le tag en commentaire) :
 # un tag peut être déplacé, pas un SHA. Dependabot les met à jour.
@@ -65,3 +66,21 @@ jobs:
           name: rapports-gdunit4
           path: reports/
           if-no-files-found: ignore
+
+  # Formatage et lint du GDScript (gdtoolkit, version figée dans
+  # scripts/lint.sh). Check obligatoire de la ruleset de main.
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Installation de gdtoolkit
+        run: pip install "gdtoolkit==4.5.0"
+
+      - name: Formatage et lint
+        run: scripts/lint.sh

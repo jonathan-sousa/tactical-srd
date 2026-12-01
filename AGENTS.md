@@ -13,7 +13,9 @@ Le brief complet du projet est dans le document « Brief agent — Mini tactical
 
 ## Code
 
-- Godot 4.7.2 stable, GDScript typé partout (variables, paramètres, retours).
+- Godot 4.7.2 stable, GDScript typé partout (variables, paramètres, retours). Avertissements en erreur dans `project.godot` : déclaration non typée, accès à une propriété ou une méthode que le type connu ne garantit pas.
+- Style : le guide de style GDScript officiel, lignes de 120 caractères au plus. Déclarations dans l'ordre officiel : signaux, enums, constantes, variables exportées, variables publiques puis privées, `@onready`, puis méthodes. gdformat met en forme, gdlint vérifie (`scripts/lint.sh`, `--fix` pour reformater). Une exemption de lint se commente dans le fichier, avec sa raison.
+- Tests paramétrés de gdUnit4 : des paramètres courts (gdUnit4 relit leur texte, et la mise en forme de gdformat sur plusieurs lignes le casse). Pour des cas longs, une constante parcourue en boucle.
 - `rules/` ne contient que des classes `RefCounted`, jamais de Node. La présentation ne calcule jamais une règle.
 - Commenter les concepts Godot la première fois qu'ils apparaissent : le commanditaire vient de Ruby on Rails.
 - Aucun addon autre que gdUnit4 sans proposition et justification préalables.
@@ -26,4 +28,4 @@ Le brief complet du projet est dans le document « Brief agent — Mini tactical
 ## Vérification
 
 - Fin de jalon : jouer soi-même les vérifications « à la main » avec des scénarios jetables (`GODOT_BIN=... scripts/scenario.sh mon_scenario.gd`, exemple dans `scripts/scenarios/`), puis en rapporter les résultats et les captures.
-- Avant de considérer une tâche terminée : `GODOT_BIN=/chemin/vers/godot scripts/test.sh` doit sortir avec le code 0, et `godot --headless --path . --quit-after 30` ne doit afficher ni erreur ni avertissement.
+- Avant de considérer une tâche terminée : `GODOT_BIN=/chemin/vers/godot scripts/test.sh` et `scripts/lint.sh` doivent sortir avec le code 0, et `godot --headless --path . --quit-after 30` ne doit afficher ni erreur ni avertissement.

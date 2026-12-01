@@ -59,18 +59,20 @@ Vérification :
 
 ## Q1 — Lint, formatage et typage strict
 
-- [ ] Corriger les deux fichiers illisibles par gdtoolkit (`ui/texts.gd`, `tests/autoload/settings_test.gd`).
-- [ ] `gdlintrc` à la racine : `max-line-length: 120`, autres seuils par défaut (1 000 lignes par fichier, 20 méthodes publiques, 6 `return`). Décider au plan du jalon du traitement des suites de tests (beaucoup de méthodes publiques par nature).
-- [ ] `gdformatrc` : longueur 120, `addons/` exclu.
-- [ ] `scripts/lint.sh` : gdformat `--check` puis gdlint, avec la version de gdtoolkit figée.
-- [ ] Reformatage complet par gdformat, dans un commit à part qui ne contient rien d'autre.
-- [ ] Corriger les alertes restantes : ordre des déclarations, arguments inutilisés, chargements en double, `return` multiples, lignes trop longues que gdformat ne coupe pas (chaînes de `texts.gd`).
-- [ ] Exemptions temporaires et commentées pour les fichiers trop gros (`combat_controller.gd`, `combat_state.gd`, `combat_scene_test.gd`), à retirer en Q2 et Q3.
-- [ ] Avertissements de typage : activer `UNSAFE_PROPERTY_ACCESS`, `UNSAFE_METHOD_ACCESS` et `UNSAFE_CAST`, mesurer, corriger, puis les passer en erreur. Vérifier comment Godot 4.7 exclut `addons/`.
-- [ ] CI : job `lint` dans `tests.yml`, ajouté aux checks obligatoires du ruleset.
-- [ ] `AGENTS.md` et README : conventions (ordre officiel des déclarations, 120 caractères, `scripts/lint.sh` avant de considérer une tâche terminée).
+- [x] Corriger les deux fichiers illisibles par gdtoolkit (`ui/texts.gd`, `tests/autoload/settings_test.gd`).
+- [x] `gdlintrc` à la racine : `max-line-length: 120`, autres seuils par défaut (1 000 lignes par fichier, 20 méthodes publiques), `max-returns` désactivé (les `_validate` enchaînent leurs conditions de refus). `tests/gdlintrc` pour les suites de tests, sans limite de méthodes publiques.
+- [x] `gdformatrc` : longueur 120, `addons/` exclu.
+- [x] `scripts/lint.sh` : gdformat `--check` puis gdlint, avec la version de gdtoolkit figée ; `--fix` reformate (et remet les fins de ligne LF sous Windows).
+- [x] Reformatage complet par gdformat, dans un commit à part qui ne contient rien d'autre.
+- [x] Le reformatage cassait un test paramétré (gdUnit4 relit le texte des paramètres) : les 16 sauvegardes invalides deviennent une table parcourue en boucle (828 tests au lieu de 843, mêmes cas vérifiés).
+- [x] Corriger les alertes restantes : ordre des déclarations (18 fichiers, par tri stable), argument inutilisé, chargements en double, ligne trop longue. Exemptions commentées dans les fichiers : phrases de `texts.gd` (longueur de ligne), méthodes publiques de `scenario_runner.gd`, `test_parameters` de gdUnit4.
+- [x] Exemptions temporaires et commentées : taille de `combat_controller.gd`, `combat_state.gd`, `ui/texts.gd` et `combat_scene_test.gd`, méthodes publiques de `CombatState` et `Combatant`, à retirer en Q2 et Q3.
+- [x] Avertissements de typage : `UNSAFE_PROPERTY_ACCESS` et `UNSAFE_METHOD_ACCESS` en erreur, corrigés (environ 400 cas, surtout des tests qui typaient les autoloads en `Node`). `UNSAFE_CAST` et `UNSAFE_CALL_ARGUMENT` mesurés (environ 200 cas, surtout la lecture du JSON déjà vérifiée par `typeof()`) et laissés désactivés. `addons/` est exclu par défaut (`debug/gdscript/warnings/directory_rules`).
+- [x] CI : job `lint` dans `tests.yml`.
+- [ ] Ruleset : `lint` ajouté aux checks obligatoires, après la fusion (le check doit d'abord exister).
+- [x] `AGENTS.md` et README : conventions (guide de style officiel, ordre des déclarations, 120 caractères, `scripts/lint.sh` avant de considérer une tâche terminée, tests paramétrés courts).
 
-Vérification : `scripts/lint.sh` sort avec 0, `scripts/test.sh` aussi, démarrage sans erreur ni avertissement, un scénario de combat rejoué à l'identique.
+Vérification : `scripts/lint.sh` sort avec 0, `scripts/test.sh` aussi (828 tests), démarrage sans erreur ni avertissement ; deux parties de démo (graines 42 et 7) identiques ligne à ligne à celles de `main`.
 
 ## Q2 — Découpage des règles
 
