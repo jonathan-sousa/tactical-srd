@@ -226,8 +226,6 @@ var _hovered_action_button: Button:
 		return _session.hovered_action_button
 	set(value):
 		_session.hovered_action_button = value
-## Forme du curseur choisie au survol du plateau (lue par les tests).
-var _cursor_shape := Input.CURSOR_ARROW
 ## Dernier round annoncé dans le journal.
 var _logged_round := 0
 ## Voir CombatSession.help_armed.
@@ -318,6 +316,8 @@ var _board_area: Control:
 
 ## Lecture des événements du moteur (journal, pions, textes flottants).
 @onready var _events: EventPlayer = %EventPlayer
+## Voir HoverPreview.
+@onready var _hover_preview: HoverPreview = %HoverPreview
 @onready var _tokens_root: Node2D = %Tokens
 @onready var _initiative_bar: InitiativeBar = %InitiativeBar
 @onready var _last_roll: LastRollPanel = %LastRollPanel
@@ -335,6 +335,13 @@ var _board_area: Control:
 
 
 func _ready() -> void:
+	_hover_preview.session = _session
+	_hover_preview.ready_cell_picked.connect(ready_cell_picked.emit)
+	_session.action_for_cell = _action_for_cell
+	_session.enemy_token_at = _enemy_token_at
+	_session.idle_hint = _idle_hint
+	_session.is_player_turn = _is_player_turn
+	_session.set_hint = _set_hint
 	_session.board = %Board
 	_session.command_bar = %CommandBar
 	_session.hint_label = %HintLabel
@@ -470,11 +477,11 @@ func _ready() -> void:
 
 	# Note Godot : connecter un signal = s'abonner à un événement (callback).
 	_board.cell_clicked.connect(_on_cell_clicked)
-	_board.cell_hovered.connect(_on_cell_hovered)
-	_board.cell_right_clicked.connect(_on_cell_right_clicked)
-	_initiative_bar.chip_hovered.connect(_on_chip_hovered)
-	_initiative_bar.chip_unhovered.connect(_on_chip_unhovered)
-	_initiative_bar.chip_right_clicked.connect(_open_sheet)
+	_board.cell_hovered.connect(_hover_preview.on_cell_hovered)
+	_board.cell_right_clicked.connect(_hover_preview.on_cell_right_clicked)
+	_initiative_bar.chip_hovered.connect(_hover_preview.on_chip_hovered)
+	_initiative_bar.chip_unhovered.connect(_hover_preview.on_chip_unhovered)
+	_initiative_bar.chip_right_clicked.connect(_hover_preview.open_sheet)
 	_end_turn_button.pressed.connect(_on_end_turn_pressed)
 	_command_bar.attack_button.mouse_entered.connect(_on_attack_hovered)
 	_command_bar.attack_button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
@@ -518,7 +525,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Alt maintenu : vue tactique, tant que la touche reste enfoncée.
 	if event.is_action("tactical_view") and not event.is_echo():
 		get_viewport().set_input_as_handled()
-		_set_tactical(event.is_pressed())
+		_hover_preview.set_tactical(event.is_pressed())
 		return
 	if event.is_action_pressed("end_turn"):
 		get_viewport().set_input_as_handled()
@@ -529,7 +536,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # focus (Alt+Tab), on ne recevra pas le relâchement d'Alt : on éteint la vue.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _tactical:
-		_set_tactical(false)
+		_hover_preview.set_tactical(false)
 
 
 # --- Déroulement -------------------------------------------------------------
@@ -977,7 +984,7 @@ func _choose_ready() -> void:
 	# Pendant la question, le plateau ne répond plus aux clics.
 	var was_busy := _busy
 	_busy = true
-	_clear_hover()
+	_hover_preview.clear_hover()
 	_clear_action_preview()
 	_refresh()
 	var picked := -1
@@ -1095,7 +1102,7 @@ func _perform(action: Action) -> void:
 		AudioManager.play(AudioManager.REFUSED)
 		return
 	_busy = true
-	_clear_hover()
+	_hover_preview.clear_hover()
 	_refresh()
 	if action.actor.side == Combatant.Side.PLAYER:
 		_remember(action)
@@ -1278,291 +1285,6 @@ func _enemy_token_at(cell: Vector2i) -> Combatant:
 	return null
 
 
-func _on_cell_hovered(cell: Vector2i) -> void:
-	_hovered_cell = cell
-	# Hors de son tour, la ligne d'aide garde son message (« Tour de
-	# l'adversaire… ») : seuls la bulle et les aperçus s'effacent.
-	_clear_hover(_is_player_turn())
-	if not _is_player_turn() or cell == BoardView.NO_CELL or _sheet.visible:
-		return
-	if _help_armed:
-		_set_hint(Texts.HELP_ARMED_HINT)
-		return
-	if _study_armed:
-		_set_hint(Texts.STUDY_ARMED_HINT)
-		return
-	if _magic_charges > 0:
-		_set_hint(Texts.magic_aim_hint(_magic_targets, MagicAction.darts_for(_magic_charges)))
-		return
-	if _influence_armed:
-		_set_hint(Texts.INFLUENCE_ARMED_HINT)
-		return
-	var shown := _enemy_token_at(cell)
-	if shown != null:
-		_hover_enemy(shown, cell)
-		return
-	var occupant := state.combatant_at(cell)
-	if occupant != null and occupant.side == _player.side:
-		_hover_ally(occupant)
-		return
-	_hover_ground(cell)
-
-
-## Clic droit : la fiche du combattant visible sur cette case (un ennemi
-## caché n'en a pas : on ne sait pas qui il est ni s'il est là).
-func _on_cell_right_clicked(cell: Vector2i) -> void:
-	if _picking_ready_cell:
-		ready_cell_picked.emit(BoardView.NO_CELL)
-		return
-	if not _is_player_turn():
-		return
-	var combatant := state.combatant_at(cell)
-	if combatant != null:
-		_open_sheet(combatant)
-
-
-## Fiche d'un combattant (clic droit sur son pion ou sa pastille), pendant
-## son tour.
-func _open_sheet(combatant: Combatant) -> void:
-	if not _is_player_turn() or Stealth.is_hidden_from(state, combatant, _player):
-		return
-	var is_enemy := combatant.side != _player.side
-	_tooltip.hide_content()
-	_action_tip.hide_content()
-	_sheet.open(
-		Texts.combatant_sheet(combatant, state, is_enemy, Knowledge.shows_exact_hp(state, combatant)),
-		_board_area.get_global_rect()
-	)
-
-
-## Survol d'une pastille d'initiative : son pion s'illumine, et une bulle
-## sous la pastille dit qui il est (comme au survol du pion).
-func _on_chip_hovered(combatant: Combatant, rect: Rect2) -> void:
-	_on_chip_unhovered()
-	var token := _tokens[combatant]
-	token.highlighted = true
-	var body := Texts.unit_body(
-		combatant,
-		Effects.effects_on(state, combatant),
-		GridPathfinder.chebyshev(_player.position, token.cell),
-		Knowledge.shows_exact_hp(state, combatant)
-	)
-	if combatant.side != _player.side and Stealth.is_hidden_from(state, combatant, _player):
-		body = Texts.TOOLTIP_HIDDEN
-	_action_tip.show_near(Texts.unit_title(combatant, combatant.side != _player.side), body, rect)
-
-
-func _on_chip_unhovered() -> void:
-	for combatant: Combatant in _tokens:
-		_tokens[combatant].highlighted = false
-	_action_tip.hide_content()
-
-
-## Vue tactique : nature des cases, zones de menace de tous les ennemis
-## (pour le personnage commandé), nom et PV au-dessus de chaque pion.
-func _set_tactical(enabled: bool) -> void:
-	_tactical = enabled and state != null
-	_board.tactical = _tactical
-	var threats: Array[Vector2i] = []
-	if _tactical:
-		threats.assign(OpportunityAttacks.threat_cells(state, _player).keys())
-	_board.tactical_threats = threats
-	for combatant: Combatant in _tokens:
-		var visible_token := not combatant.is_dead and not Stealth.is_hidden_from(state, combatant, _player)
-		_tokens[combatant].label_text = (
-			Texts.tactical_label(combatant, Knowledge.shows_exact_hp(state, combatant))
-			if _tactical and visible_token
-			else ""
-		)
-		_tokens[combatant].label_below = _tokens[combatant].cell.y == 0
-	if _tactical:
-		_set_hint(Texts.TACTICAL_LEGEND)
-	elif state != null:
-		_on_cell_hovered(_hovered_cell)
-
-
-## Curseur de la souris : une main si le clic fait quelque chose, un sens
-## interdit s'il serait refusé, la flèche ailleurs.
-func _set_cursor(shape: Input.CursorShape) -> void:
-	_cursor_shape = shape
-	Input.set_default_cursor_shape(shape)
-
-
-## Efface la bulle et les aperçus du survol précédent. `clear_hint` : la
-## ligne d'aide revient au rappel des gestes (pendant son tour) ou se vide.
-func _clear_hover(clear_hint: bool = true) -> void:
-	_set_cursor(Input.CURSOR_ARROW)
-	_tooltip.hide_content()
-	_tooltip.keep_clear = Rect2()
-	_board.path_preview = []
-	_board.path_warning = false
-	_board.path_cost = 0
-	_board.threat_preview = []
-	_board.aim = []
-	_board.cover_marks = []
-	if clear_hint and not _hint_warning:
-		_set_hint(_idle_hint())
-
-
-## Survol d'un ennemi (ou de sa dernière position connue s'il est caché) :
-## qui il est, puis la prévision de l'attaque avec l'arme choisie. Tout vient
-## du moteur (AttackEstimate).
-func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
-	var body := Texts.unit_body(
-		enemy,
-		Effects.effects_on(state, enemy),
-		GridPathfinder.chebyshev(_player.position, cell),
-		Knowledge.shows_exact_hp(state, enemy)
-	)
-	if Stealth.is_hidden_from(state, enemy, _player):
-		body = Texts.TOOLTIP_HIDDEN
-	var action := _action_for_cell(cell)
-	var attack := action as AttackAction
-	var reason := action.validate(state)
-	_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
-	if not reason.is_empty():
-		body += "\n" + Texts.refusal(reason)
-	elif action is UnarmedStrikeAction:
-		body += "\n" + _unarmed_estimate(action as UnarmedStrikeAction)
-	elif attack.is_blind():
-		body += "\n" + Texts.blind_attack_hint(attack.weapon)
-	else:
-		var estimate := AttackEstimate.of(state, _player, attack.target, attack.weapon, attack.off_hand)
-		body += "\n" + Texts.attack_tooltip(attack.weapon, estimate, attack.off_hand)
-		var plan := attack.hands_plan(state)
-		if not plan.steps.is_empty():
-			body += "\n" + Texts.colored(Texts.hands_plan_line(plan), Palette.MUTED)
-		if GridPathfinder.chebyshev(_player.position, enemy.position) > 1:
-			_board.aim = [_player.position, enemy.position]
-		_board.cover_marks = estimate.cover_cells
-		_tooltip.keep_clear = _cells_rect([_player.position, enemy.position])
-	_show_unit_tooltip(enemy, body)
-
-
-## Prévision d'Agripper ou de Pousser : chance que la cible rate sa
-## sauvegarde (avec le jet qu'elle choisira), et ce qui l'attend. Tout vient
-## du moteur (SavingThrows, Grappling.push_cell).
-func _unarmed_estimate(strike: UnarmedStrikeAction) -> String:
-	var target := strike.target
-	var dc := UnarmedStrikeAction.dc(_player)
-	var ability := SavingThrows.choice(state, target, dc)
-	var text := Texts.unarmed_tooltip(
-		_unarmed_mode,
-		dc,
-		ability,
-		SavingThrows.bonus(target, ability),
-		SavingThrows.fail_chance(state, target, dc),
-		SavingThrows.auto_fails(target, ability),
-		Grappling.push_cell(state, _player, target) != CombatState.NO_CELL
-	)
-	var plan := strike.hands_plan(state)
-	if not plan.steps.is_empty():
-		text += "\n" + Texts.colored(Texts.hands_plan_line(plan), Palette.MUTED)
-	return text
-
-
-## Survol d'un allié (ou du personnage commandé) : PV, effets, jets contre la
-## mort ; s'il est mourant, la chance de le stabiliser.
-func _hover_ally(ally: Combatant) -> void:
-	var distance := GridPathfinder.chebyshev(_player.position, ally.position)
-	var body := Texts.unit_body(ally, Effects.effects_on(state, ally), distance, true)
-	if ally == _player:
-		body += "\n" + Texts.colored(Texts.TOOLTIP_YOUR_TURN, Palette.MUTED)
-	else:
-		var action := _action_for_cell(ally.position)
-		if action is HelpAction:
-			var reason := action.validate(state)
-			body += "\n" + (Texts.stabilize_hint(_player, ally) if reason.is_empty() else Texts.refusal(reason))
-			_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
-	_show_unit_tooltip(ally, body)
-
-
-func _show_unit_tooltip(combatant: Combatant, body: String) -> void:
-	var items := GroundItems.items_at(state, combatant.position)
-	if not items.is_empty() and not Stealth.is_hidden_from(state, combatant, _player):
-		body += "\n" + Texts.colored(Texts.ground_line(items), Palette.MUTED)
-	var fraction := _hp_fraction(combatant)
-	_tooltip.show_content(
-		Texts.unit_title(combatant, combatant.side != _player.side), body, fraction, TokenView.hp_color(fraction)
-	)
-
-
-## Survol d'une case sans combattant visible : le trajet et son coût sur le
-## plateau ; une bulle seulement si la case a une règle (arbre, palissade,
-## broussailles) ou si le trajet provoque une attaque d'opportunité.
-func _hover_ground(cell: Vector2i) -> void:
-	var info := CellInfo.of(state, cell, _player)
-	var lines: PackedStringArray = []
-	if info.has_rule():
-		lines.append(Texts.terrain_rule(info.terrain))
-	var items := GroundItems.items_at(state, cell)
-	if not items.is_empty():
-		lines.append(Texts.ground_line(items))
-	var move := _action_for_cell(cell)
-	var reason := move.validate(state)
-	_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
-	if move is MoveAction and reason.is_empty():
-		var path := Movement.find_path(state, _player, cell)
-		var attackers := OpportunityAttacks.opportunity_attackers(state, _player, path)
-		_board.path_preview = path
-		_board.path_cost = Movement.path_cost(state, _player, path)
-		_board.path_warning = not attackers.is_empty()
-		var shown: Array[Vector2i] = [_player.position]
-		shown.append_array(path)
-		_tooltip.keep_clear = _cells_rect(shown)
-		if not attackers.is_empty():
-			lines.append(Texts.opportunity_warning(attackers))
-			_board.threat_preview = _threat_cells_of(attackers)
-		var dragged := Grappling.grappled_by(state, _player)
-		if not dragged.is_empty():
-			lines.append(Texts.drag_note(dragged))
-	elif not info.blocks_movement:
-		_set_hint(Texts.reason(reason))
-	if not Stealth.hidden_enemies_of(state, _player).is_empty():
-		var hints: PackedStringArray = []
-		if not _hint_label.text.is_empty() and _hint_label.text != _idle_hint():
-			hints.append(_hint_label.text)
-		hints.append(Texts.BLIND_ATTACK_SHIFT_HINT)
-		_set_hint("\n".join(hints))
-	if not lines.is_empty():
-		var title := (
-			Texts.terrain_title(info.terrain)
-			if info.has_rule()
-			else (Texts.GROUND_LABEL if not items.is_empty() else "")
-		)
-		_tooltip.show_content(title, "\n".join(lines))
-
-
-## Rectangle global qui englobe ces cases du plateau : ce que la bulle doit
-## éviter de cacher.
-func _cells_rect(cells: Array[Vector2i]) -> Rect2:
-	var rect := Rect2(_board.to_global(Vector2(cells[0]) * BoardView.CELL_SIZE), Vector2.ONE * BoardView.CELL_SIZE)
-	for cell in cells:
-		rect = rect.merge(
-			Rect2(_board.to_global(Vector2(cell) * BoardView.CELL_SIZE), Vector2.ONE * BoardView.CELL_SIZE)
-		)
-	return rect
-
-
-## Cases menacées par ces ennemis : celles qu'on ne quitte pas sans risque.
-func _threat_cells_of(attackers: Array[Combatant]) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	var threats := OpportunityAttacks.threat_cells(state, _player)
-	for cell: Vector2i in threats:
-		for attacker: Combatant in threats[cell]:
-			if attackers.has(attacker):
-				cells.append(cell)
-				break
-	return cells
-
-
-## Remplissage de la barre de PV montrée pour ce combattant.
-func _hp_fraction(combatant: Combatant) -> float:
-	if Knowledge.shows_exact_hp(state, combatant):
-		return clampf(float(combatant.hp) / combatant.definition.max_hp, 0.0, 1.0)
-	return HealthStatus.bar_fraction(HealthStatus.of_combatant(combatant))
-
-
 ## Un type de monstre vient d'être étudié : ses PV s'affichent en chiffres
 ## partout.
 func _on_knowledge_changed() -> void:
@@ -1570,9 +1292,9 @@ func _on_knowledge_changed() -> void:
 		_tokens[combatant].exact_hp = Knowledge.shows_exact_hp(state, combatant)
 	if state != null:
 		_initiative_bar.refresh(state, _player)
-		_on_cell_hovered(_hovered_cell)
+		_hover_preview.on_cell_hovered(_hovered_cell)
 		if _tactical:
-			_set_tactical(true)
+			_hover_preview.set_tactical(true)
 
 
 ## Barre de commandes du personnage commandé (voir CommandBar) : le volet
@@ -2124,7 +1846,7 @@ func _choose_magic() -> void:
 		labels.append(Texts.magic_charges_option(charges, MagicAction.darts_for(charges)))
 	var was_busy := _busy
 	_busy = true
-	_clear_hover()
+	_hover_preview.clear_hover()
 	_clear_action_preview()
 	_refresh()
 	_set_hint(Texts.magic_prompt(_player.quantity_of(item.id)))
@@ -2221,7 +1943,7 @@ func _influence(target: Combatant) -> void:
 		)
 	var was_busy := _busy
 	_busy = true
-	_clear_hover()
+	_hover_preview.clear_hover()
 	_clear_action_preview()
 	_refresh()
 	_set_hint(Texts.influence_prompt(target))
@@ -2304,7 +2026,7 @@ func _help(target: Combatant) -> void:
 		labels.append(Texts.SKILL_NAMES[assist.skill])
 	var was_busy := _busy
 	_busy = true
-	_clear_hover()
+	_hover_preview.clear_hover()
 	_clear_action_preview()
 	_refresh()
 	_set_hint(Texts.assist_prompt(target))
@@ -2440,11 +2162,11 @@ func _refresh() -> void:
 	_end_turn_button.tooltip_text = Texts.reason(end_turn_reason) if not end_turn_reason.is_empty() else ""
 
 	# La bulle et les aperçus suivent le nouvel état.
-	_on_cell_hovered(_hovered_cell)
+	_hover_preview.on_cell_hovered(_hovered_cell)
 	if not _hovered_action.is_empty() and is_instance_valid(_hovered_action_button):
 		_show_action_preview()
 	if _tactical:
-		_set_tactical(true)
+		_hover_preview.set_tactical(true)
 
 	# Plus rien à faire : le bouton pulse pour inviter à finir le tour.
 	var nothing_left := player_turn and state.action_used and state.movement_left == 0 and attackable.is_empty()
