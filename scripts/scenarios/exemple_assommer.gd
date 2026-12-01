@@ -30,7 +30,7 @@ func run(r: Variant) -> void:
 	await r.click(goblin.position)
 	r.check(not goblin.is_dead, "le gobelin n'est pas mort")
 	r.check(goblin.knocked_out and goblin.hp == 1, "le gobelin est assommé, à 1 PV")
-	r.check(r.state().has_effect(goblin, Effect.PRONE), "le gobelin est à terre")
+	r.check(Effects.has_effect(r.state(), goblin, Effect.PRONE), "le gobelin est à terre")
 	r.check(not r.state().is_over, "le combat continue (un autre gobelin debout)")
 	r.check_log("est assommé")
 	await r.hover(goblin.position)

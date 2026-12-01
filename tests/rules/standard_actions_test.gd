@@ -53,7 +53,7 @@ func test_only_one_action_per_turn() -> void:
 
 func test_dodge_gives_disadvantage_until_the_dodger_next_turn() -> void:
 	_run(StandardAction.new(_fighter, StandardAction.DODGE))
-	assert_bool(_state.has_effect(_fighter, Effect.DODGING)).is_true()
+	assert_bool(Effects.has_effect(_state, _fighter, Effect.DODGING)).is_true()
 	_run(EndTurnAction.new(_fighter))
 
 	# Désavantage : 18 et 3, on garde 3. 3 + 4 = 7 contre CA 16, raté.
@@ -65,7 +65,7 @@ func test_dodge_gives_disadvantage_until_the_dodger_next_turn() -> void:
 
 	# L'esquive prend fin au début du tour suivant du Guerrier.
 	var next_turn := _run(EndTurnAction.new(_goblin))
-	assert_bool(_state.has_effect(_fighter, Effect.DODGING)).is_false()
+	assert_bool(Effects.has_effect(_state, _fighter, Effect.DODGING)).is_false()
 	assert_bool(_has_event(next_turn, EffectEndedEvent)).is_true()
 
 
@@ -76,16 +76,16 @@ func test_dodge_does_not_help_against_an_unseen_attacker() -> void:
 		Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells, blocked), Fixtures.fighter()
 	)
 	var fighter := state.combatants[0]
-	state.add_effect(Effect.new(Effect.DODGING, fighter, fighter, Effect.Expiry.START_OF_SOURCE_TURN))
+	Effects.add_effect(state, Effect.new(Effect.DODGING, fighter, fighter, Effect.Expiry.START_OF_SOURCE_TURN))
 	var advantage := AdvantageResolver.for_attack(state, state.combatants[1], fighter, Fixtures.scimitar())
 	assert_int(advantage.mode).is_equal(Dice.RollMode.NORMAL)
 
 
 func test_disengage_ends_with_the_turn() -> void:
 	_run(StandardAction.new(_fighter, StandardAction.DISENGAGE))
-	assert_bool(_state.has_effect(_fighter, Effect.DISENGAGED)).is_true()
+	assert_bool(Effects.has_effect(_state, _fighter, Effect.DISENGAGED)).is_true()
 	var events := _run(EndTurnAction.new(_fighter))
-	assert_bool(_state.has_effect(_fighter, Effect.DISENGAGED)).is_false()
+	assert_bool(Effects.has_effect(_state, _fighter, Effect.DISENGAGED)).is_false()
 	# L'effet se termine avant que le tour suivant commence.
 	assert_object(events[0]).is_instanceof(EffectEndedEvent)
 	assert_object(events[1]).is_instanceof(TurnStartedEvent)
@@ -94,7 +94,7 @@ func test_disengage_ends_with_the_turn() -> void:
 func test_effects_of_others_do_not_expire_on_my_turn() -> void:
 	_run(StandardAction.new(_fighter, StandardAction.DODGE))
 	_run(EndTurnAction.new(_fighter))
-	assert_bool(_state.has_effect(_fighter, Effect.DODGING)).is_true()
+	assert_bool(Effects.has_effect(_state, _fighter, Effect.DODGING)).is_true()
 
 
 func test_advantage_and_disadvantage_cancel_out() -> void:

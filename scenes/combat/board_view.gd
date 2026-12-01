@@ -399,7 +399,7 @@ func _draw_tactical() -> void:
 			3.0
 		)
 	for cell in low_walls:
-		_draw_tagged_cell(cell, TACTICAL_WALL_COLOR, TACTICAL_WALL_BORDER, "+%d" % CombatState.HALF_COVER_BONUS)
+		_draw_tagged_cell(cell, TACTICAL_WALL_COLOR, TACTICAL_WALL_BORDER, "+%d" % Cover.HALF_COVER_BONUS)
 	for cell in difficult_cells:
 		_draw_tagged_cell(cell, TACTICAL_DIFFICULT_COLOR, TACTICAL_DIFFICULT_BORDER, "x2")
 	for cell in tactical_threats:
@@ -444,7 +444,7 @@ func _draw_shield(center: Vector2) -> void:
 	points.append(points[0])
 	draw_polyline(points, Color(0, 0, 0, 0.8), 2.0)
 	var font := ThemeDB.fallback_font
-	var text := "+%d" % CombatState.HALF_COVER_BONUS
+	var text := "+%d" % Cover.HALF_COVER_BONUS
 	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, 15)
 	draw_string(
 		font, center + Vector2(-text_size.x / 2.0, 3.0), text, HORIZONTAL_ALIGNMENT_CENTER, -1, 15, SHIELD_TEXT_COLOR

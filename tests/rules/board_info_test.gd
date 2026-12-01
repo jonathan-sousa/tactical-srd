@@ -28,7 +28,7 @@ func _state(
 
 func test_threat_cells_are_the_reach_of_each_enemy() -> void:
 	var state := _state(Vector2i(5, 3))
-	var threats := state.threat_cells(state.combatants[0])
+	var threats := OpportunityAttacks.threat_cells(state, state.combatants[0])
 	assert_int(threats.size()).is_equal(8)
 	assert_bool(threats.has(Vector2i(4, 2))).is_true()
 	assert_bool(threats.has(Vector2i(6, 4))).is_true()
@@ -40,33 +40,33 @@ func test_threat_cells_are_the_reach_of_each_enemy() -> void:
 func test_scenery_cells_are_not_threatened() -> void:
 	var blocked: Array[Vector2i] = [Vector2i(4, 3)]
 	var state := _state(Vector2i(5, 3), blocked)
-	assert_bool(state.threat_cells(state.combatants[0]).has(Vector2i(4, 3))).is_false()
+	assert_bool(OpportunityAttacks.threat_cells(state, state.combatants[0]).has(Vector2i(4, 3))).is_false()
 
 
 func test_no_threat_from_an_enemy_without_its_reaction() -> void:
 	var state := _state(Vector2i(5, 3))
 	state.combatants[1].reaction_available = false
-	assert_bool(state.threat_cells(state.combatants[0]).is_empty()).is_true()
+	assert_bool(OpportunityAttacks.threat_cells(state, state.combatants[0]).is_empty()).is_true()
 
 
 func test_no_threat_from_a_downed_enemy() -> void:
 	var state := _state(Vector2i(5, 3))
 	state.combatants[1].hp = 0
-	assert_bool(state.threat_cells(state.combatants[0]).is_empty()).is_true()
+	assert_bool(OpportunityAttacks.threat_cells(state, state.combatants[0]).is_empty()).is_true()
 
 
 func test_no_threat_once_disengaged() -> void:
 	var state := _state(Vector2i(5, 3))
 	var fighter := state.combatants[0]
 	StandardAction.new(fighter, StandardAction.DISENGAGE).execute(state, FixedDice.new([]))
-	assert_bool(state.threat_cells(fighter).is_empty()).is_true()
+	assert_bool(OpportunityAttacks.threat_cells(state, fighter).is_empty()).is_true()
 
 
 func test_no_threat_from_an_enemy_one_is_hidden_from() -> void:
 	var state := _state(Vector2i(5, 3))
 	var fighter := state.combatants[0]
-	state.add_effect(Effect.new(Effect.HIDDEN, fighter, fighter, Effect.Expiry.UNTIL_REMOVED, 15))
-	assert_bool(state.threat_cells(fighter).is_empty()).is_true()
+	Effects.add_effect(state, Effect.new(Effect.HIDDEN, fighter, fighter, Effect.Expiry.UNTIL_REMOVED, 15))
+	assert_bool(OpportunityAttacks.threat_cells(state, fighter).is_empty()).is_true()
 
 
 func test_threat_cells_agree_with_opportunity_attacks() -> void:
@@ -74,9 +74,9 @@ func test_threat_cells_agree_with_opportunity_attacks() -> void:
 	var state := _state(Vector2i(5, 3))
 	var fighter := state.combatants[0]
 	fighter.position = Vector2i(4, 3)
-	assert_bool(state.threat_cells(fighter).has(fighter.position)).is_true()
+	assert_bool(OpportunityAttacks.threat_cells(state, fighter).has(fighter.position)).is_true()
 	var path: Array[Vector2i] = [Vector2i(3, 3)]
-	assert_array(state.opportunity_attackers(fighter, path)).contains_exactly([state.combatants[1]])
+	assert_array(OpportunityAttacks.opportunity_attackers(state, fighter, path)).contains_exactly([state.combatants[1]])
 
 
 # --- Cases pour se cacher ------------------------------------------------------
@@ -118,8 +118,8 @@ func test_cover_cells_name_the_low_wall_in_the_way() -> void:
 	var state := _state(Vector2i(6, 0), [], walls)
 	var fighter := state.combatants[0]
 	var goblin := state.combatants[1]
-	assert_array(state.cover_cells(fighter, goblin)).contains_exactly([Vector2i(3, 0)])
-	assert_int(state.cover_bonus(fighter, goblin)).is_equal(CombatState.HALF_COVER_BONUS)
+	assert_array(Cover.cover_cells(state, fighter, goblin)).contains_exactly([Vector2i(3, 0)])
+	assert_int(Cover.cover_bonus(state, fighter, goblin)).is_equal(Cover.HALF_COVER_BONUS)
 	assert_array(AttackEstimate.of(state, fighter, goblin, fighter.definition.weapons[0]).cover_cells).contains_exactly(
 		[Vector2i(3, 0)]
 	)
@@ -129,13 +129,13 @@ func test_a_creature_in_the_way_gives_cover_too() -> void:
 	var cells: Array[Vector2i] = [Vector2i(6, 0), Vector2i(3, 0)]
 	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.fighter())
 	state.start(FixedDice.new([20, 1, 1]))
-	assert_array(state.cover_cells(state.combatants[0], state.combatants[1])).contains_exactly([Vector2i(3, 0)])
+	assert_array(Cover.cover_cells(state, state.combatants[0], state.combatants[1])).contains_exactly([Vector2i(3, 0)])
 
 
 func test_no_cover_cells_in_the_open() -> void:
 	var state := _state(Vector2i(6, 0))
-	assert_array(state.cover_cells(state.combatants[0], state.combatants[1])).is_empty()
-	assert_int(state.cover_bonus(state.combatants[0], state.combatants[1])).is_equal(0)
+	assert_array(Cover.cover_cells(state, state.combatants[0], state.combatants[1])).is_empty()
+	assert_int(Cover.cover_bonus(state, state.combatants[0], state.combatants[1])).is_equal(0)
 
 
 # --- Description d'une case ------------------------------------------------------
@@ -157,7 +157,7 @@ func test_cell_info_terrain() -> void:
 	assert_int(wall.terrain).is_equal(CellInfo.Terrain.LOW_WALL)
 	assert_bool(wall.blocks_movement).is_true()
 	assert_bool(wall.blocks_sight).is_false()
-	assert_int(wall.cover_bonus).is_equal(CombatState.HALF_COVER_BONUS)
+	assert_int(wall.cover_bonus).is_equal(Cover.HALF_COVER_BONUS)
 
 	var brush := CellInfo.of(state, Vector2i(4, 2), fighter)
 	assert_int(brush.terrain).is_equal(CellInfo.Terrain.DIFFICULT)
@@ -180,10 +180,10 @@ func test_cell_info_occupant_as_seen_by_the_observer() -> void:
 	assert_object(CellInfo.of(state, Vector2i(5, 3), fighter).occupant).is_same(goblin)
 	assert_object(CellInfo.of(state, Vector2i(6, 3), fighter).occupant).is_null()
 	# Un ennemi caché n'apparaît pas : on ignore qu'il est là.
-	state.add_effect(Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 15))
+	Effects.add_effect(state, Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 15))
 	assert_object(CellInfo.of(state, Vector2i(5, 3), fighter).occupant).is_null()
 	# Un mort non plus : sa case est libre.
-	state.remove_effect(goblin, Effect.HIDDEN)
+	Effects.remove_effect(state, goblin, Effect.HIDDEN)
 	goblin.is_dead = true
 	assert_object(CellInfo.of(state, Vector2i(5, 3), fighter).occupant).is_null()
 

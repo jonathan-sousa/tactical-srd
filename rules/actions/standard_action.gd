@@ -53,7 +53,7 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 		DASH:
 			state.movement_left += state.speed_in_squares(actor)
 		DISENGAGE:
-			state.add_effect(Effect.new(Effect.DISENGAGED, actor, actor, Effect.Expiry.END_OF_SOURCE_TURN))
+			Effects.add_effect(state, Effect.new(Effect.DISENGAGED, actor, actor, Effect.Expiry.END_OF_SOURCE_TURN))
 		DODGE:
-			state.add_effect(Effect.new(Effect.DODGING, actor, actor, Effect.Expiry.START_OF_SOURCE_TURN))
+			Effects.add_effect(state, Effect.new(Effect.DODGING, actor, actor, Effect.Expiry.START_OF_SOURCE_TURN))
 	return [ActionTakenEvent.new(actor, kind, bonus_action)]

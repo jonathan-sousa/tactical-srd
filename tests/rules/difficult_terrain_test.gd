@@ -42,7 +42,7 @@ func test_cannot_move_beyond_what_difficult_terrain_allows() -> void:
 	# (5, 0) coûterait 7 cases.
 	assert_str(MoveAction.new(fighter, Vector2i(5, 0)).validate(state)).is_equal(Action.NOT_ENOUGH_MOVEMENT)
 	assert_str(MoveAction.new(fighter, Vector2i(4, 0)).validate(state)).is_empty()
-	var reachable := state.reachable_cells()
+	var reachable := Movement.reachable_cells(state)
 	assert_int(reachable[Vector2i(4, 0)]).is_equal(6)
 	assert_bool(reachable.has(Vector2i(5, 0))).is_false()
 
@@ -51,9 +51,9 @@ func test_path_cost_is_reported_by_the_state() -> void:
 	var difficult: Array[Vector2i] = [Vector2i(1, 0)]
 	var state := _state(difficult, Vector2i(12, 1), Vector2i(11, 0))
 	var fighter := state.combatants[0]
-	var path := state.find_path(fighter, Vector2i(2, 0))
-	assert_int(state.path_cost(fighter, path)).is_equal(3)
-	assert_bool(state.is_difficult_terrain(Vector2i(1, 0))).is_true()
+	var path := Movement.find_path(state, fighter, Vector2i(2, 0))
+	assert_int(Movement.path_cost(state, fighter, path)).is_equal(3)
+	assert_bool(Movement.is_difficult_terrain(state, Vector2i(1, 0))).is_true()
 
 
 func test_dash_then_difficult_terrain() -> void:
@@ -98,9 +98,9 @@ func _downed_fighter_in_corridor() -> CombatState:
 func test_an_enemy_crosses_an_incapacitated_creature_as_difficult_terrain() -> void:
 	var state := _downed_fighter_in_corridor()
 	var goblin := state.combatants[1]
-	var path := state.find_path(goblin, Vector2i(2, 0))
+	var path := Movement.find_path(state, goblin, Vector2i(2, 0))
 	assert_array(path).contains_exactly([Vector2i(1, 0), Vector2i(2, 0)])
-	assert_int(state.path_cost(goblin, path)).is_equal(3)
+	assert_int(Movement.path_cost(state, goblin, path)).is_equal(3)
 	_run(state, MoveAction.new(goblin, Vector2i(2, 0)))
 	assert_that(goblin.position).is_equal(Vector2i(2, 0))
 	assert_int(state.movement_left).is_equal(3)
@@ -110,13 +110,13 @@ func test_cannot_end_a_move_on_an_incapacitated_creature() -> void:
 	var state := _downed_fighter_in_corridor()
 	var goblin := state.combatants[1]
 	assert_str(MoveAction.new(goblin, Vector2i(1, 0)).validate(state)).is_equal(Action.CELL_UNREACHABLE)
-	assert_bool(state.reachable_cells().has(Vector2i(1, 0))).is_false()
+	assert_bool(Movement.reachable_cells(state).has(Vector2i(1, 0))).is_false()
 
 
 func test_a_conscious_enemy_still_blocks_the_way() -> void:
 	var state := _downed_fighter_in_corridor()
 	state.combatants[0].hp = 5
-	assert_array(state.find_path(state.combatants[1], Vector2i(2, 0))).is_empty()
+	assert_array(Movement.find_path(state, state.combatants[1], Vector2i(2, 0))).is_empty()
 
 
 func test_an_ally_space_is_not_difficult_terrain() -> void:
@@ -126,8 +126,8 @@ func test_an_ally_space_is_not_difficult_terrain() -> void:
 	var state := CombatState.create(Fixtures.encounter(Vector2i(6, 1), Vector2i(5, 0), cells), Fixtures.fighter())
 	state.start(FixedDice.new([1, 20, 19]))
 	var back_goblin := state.combatants[1]
-	var path := state.find_path(back_goblin, Vector2i(2, 0))
-	assert_int(state.path_cost(back_goblin, path)).is_equal(2)
+	var path := Movement.find_path(state, back_goblin, Vector2i(2, 0))
+	assert_int(Movement.path_cost(state, back_goblin, path)).is_equal(2)
 
 
 # --- IA ------------------------------------------------------------------------
@@ -158,7 +158,7 @@ func test_enemy_ai_stops_where_its_movement_runs_out() -> void:
 func _prone_state(difficult: Array[Vector2i] = []) -> CombatState:
 	var state := _state(difficult, Vector2i(12, 1), Vector2i(11, 0))
 	var fighter := state.combatants[0]
-	state.add_effect(Effect.new(Effect.PRONE, fighter, fighter, Effect.Expiry.UNTIL_REMOVED))
+	Effects.add_effect(state, Effect.new(Effect.PRONE, fighter, fighter, Effect.Expiry.UNTIL_REMOVED))
 	return state
 
 
@@ -166,17 +166,17 @@ func test_a_prone_creature_crawls_at_double_cost() -> void:
 	# « While you're crawling, each foot of movement costs 1 extra foot. »
 	var state := _prone_state()
 	var fighter := state.combatants[0]
-	assert_bool(state.is_crawling(fighter)).is_true()
+	assert_bool(Movement.is_crawling(state, fighter)).is_true()
 	_run(state, MoveAction.new(fighter, Vector2i(2, 0)))
 	assert_that(fighter.position).is_equal(Vector2i(2, 0))
 	assert_int(state.movement_left).is_equal(2)
 	# Toujours à terre : ramper ne relève pas.
-	assert_bool(state.has_effect(fighter, Effect.PRONE)).is_true()
+	assert_bool(Effects.has_effect(state, fighter, Effect.PRONE)).is_true()
 
 
 func test_crawling_reach_is_halved() -> void:
 	var state := _prone_state()
-	var reachable := state.reachable_cells()
+	var reachable := Movement.reachable_cells(state)
 	assert_int(reachable[Vector2i(3, 0)]).is_equal(6)
 	assert_bool(reachable.has(Vector2i(4, 0))).is_false()
 	assert_str(MoveAction.new(state.combatants[0], Vector2i(4, 0)).validate(state)).is_equal(Action.NOT_ENOUGH_MOVEMENT)
@@ -187,12 +187,12 @@ func test_crawling_through_difficult_terrain_costs_three() -> void:
 	var difficult: Array[Vector2i] = [Vector2i(1, 0)]
 	var state := _prone_state(difficult)
 	var fighter := state.combatants[0]
-	assert_int(state.path_cost(fighter, state.find_path(fighter, Vector2i(2, 0)))).is_equal(5)
+	assert_int(Movement.path_cost(state, fighter, Movement.find_path(state, fighter, Vector2i(2, 0)))).is_equal(5)
 
 
 func test_standing_up_ends_crawling() -> void:
 	var state := _prone_state()
 	var fighter := state.combatants[0]
 	_run(state, StandUpAction.new(fighter))
-	assert_bool(state.is_crawling(fighter)).is_false()
-	assert_int(state.reachable_cells()[Vector2i(3, 0)]).is_equal(3)
+	assert_bool(Movement.is_crawling(state, fighter)).is_false()
+	assert_int(Movement.reachable_cells(state)[Vector2i(3, 0)]).is_equal(3)

@@ -82,8 +82,8 @@ func test_readying_magic_spends_the_charges_and_concentrates() -> void:
 	_run(_ready_magic(2))
 	assert_bool(_state.action_used).is_true()
 	assert_int(_rogue.quantity_of(_wand.id)).is_equal(5)
-	assert_bool(_state.has_effect(_rogue, Effect.CONCENTRATING)).is_true()
-	var plan := _state.readied_plan(_rogue)
+	assert_bool(Effects.has_effect(_state, _rogue, Effect.CONCENTRATING)).is_true()
+	var plan := Readying.readied_plan(_state, _rogue)
 	assert_str(plan.response).is_equal(MagicAction.ID)
 	assert_int(plan.charges).is_equal(2)
 
@@ -101,7 +101,7 @@ func test_readying_magic_needs_a_wand_and_charges() -> void:
 func test_the_held_spell_is_released_by_the_reaction_without_new_charges() -> void:
 	_fight()
 	_run(_ready_magic(1))
-	var plan := _state.readied_plan(_rogue)
+	var plan := Readying.readied_plan(_state, _rogue)
 	var release := MagicAction.new(_rogue, _wand, 1, _darts(_goblin(), 3))
 	release.readied = true
 	assert_bool(plan.accepts(release, _goblin())).is_true()
@@ -129,8 +129,8 @@ func test_damage_calls_for_a_constitution_save() -> void:
 	assert_int(save.dc).is_equal(10)
 	assert_int(save.total).is_equal(9)
 	assert_bool(save.success).is_false()
-	assert_bool(_state.has_effect(_rogue, Effect.CONCENTRATING)).is_false()
-	assert_object(_state.readied_plan(_rogue)).is_null()
+	assert_bool(Effects.has_effect(_state, _rogue, Effect.CONCENTRATING)).is_false()
+	assert_object(Readying.readied_plan(_state, _rogue)).is_null()
 	assert_object(_event(events, ConcentrationLostEvent)).is_not_null()
 
 
@@ -140,8 +140,8 @@ func test_a_successful_save_keeps_the_spell() -> void:
 	_state.current_dice = _dice([12])
 	var events := HitPoints.apply_damage(_state, _rogue, 3, DamageType.Type.SLASHING)
 	assert_bool((_event(events, ConcentrationSaveEvent) as ConcentrationSaveEvent).success).is_true()
-	assert_bool(_state.has_effect(_rogue, Effect.CONCENTRATING)).is_true()
-	assert_object(_state.readied_plan(_rogue)).is_not_null()
+	assert_bool(Effects.has_effect(_state, _rogue, Effect.CONCENTRATING)).is_true()
+	assert_object(Readying.readied_plan(_state, _rogue)).is_not_null()
 
 
 func test_the_dc_is_half_the_damage_when_higher_capped_at_30() -> void:
@@ -154,8 +154,8 @@ func test_falling_unconscious_breaks_concentration() -> void:
 	_fight()
 	_run(_ready_magic(1))
 	var events := HitPoints.apply_damage(_state, _rogue, _rogue.hp, DamageType.Type.SLASHING)
-	assert_bool(_state.has_effect(_rogue, Effect.CONCENTRATING)).is_false()
-	assert_object(_state.readied_plan(_rogue)).is_null()
+	assert_bool(Effects.has_effect(_state, _rogue, Effect.CONCENTRATING)).is_false()
+	assert_object(Readying.readied_plan(_state, _rogue)).is_null()
 	assert_object(_event(events, ConcentrationLostEvent)).is_not_null()
 	assert_object(_event(events, ConcentrationSaveEvent)).is_null()
 
@@ -166,8 +166,8 @@ func test_the_spell_dissipates_at_the_start_of_the_next_turn() -> void:
 	_run(EndTurnAction.new(_rogue), [10])
 	while _state.active() != _rogue:
 		_run(EndTurnAction.new(_state.active()), [10])
-	assert_bool(_state.has_effect(_rogue, Effect.CONCENTRATING)).is_false()
-	assert_object(_state.readied_plan(_rogue)).is_null()
+	assert_bool(Effects.has_effect(_state, _rogue, Effect.CONCENTRATING)).is_false()
+	assert_object(Readying.readied_plan(_state, _rogue)).is_null()
 	assert_int(_rogue.quantity_of(_wand.id)).is_equal(6)
 
 

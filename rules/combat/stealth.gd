@@ -11,7 +11,7 @@ const HIDE_DC := 15
 
 ## Caché (action Se cacher réussie, pas encore trouvé) ?
 static func is_hidden(state: CombatState, combatant: Combatant) -> bool:
-	return state.has_effect(combatant, Effect.HIDDEN)
+	return Effects.has_effect(state, combatant, Effect.HIDDEN)
 
 
 ## `target` est-il caché de `observer` ? On ne se cache que de ses ennemis.
@@ -94,7 +94,9 @@ static func roll_hide(state: CombatState, combatant: Combatant, dice: Dice, bonu
 		var event := HideAttemptedEvent.new(combatant, roll.natural, bonus, success, bonus_action)
 		event.lucky = roll.luck_rerolls > 0
 		if success:
-			state.add_effect(Effect.new(Effect.HIDDEN, combatant, combatant, Effect.Expiry.UNTIL_REMOVED, event.total))
+			Effects.add_effect(
+				state, Effect.new(Effect.HIDDEN, combatant, combatant, Effect.Expiry.UNTIL_REMOVED, event.total)
+			)
 		return [event]
 	return state.roll_test(test, dice)
 
@@ -104,7 +106,7 @@ static func roll_hide(state: CombatState, combatant: Combatant, dice: Dice, bonu
 static func reveal(
 	state: CombatState, combatant: Combatant, reason: StringName, observer: Combatant = null
 ) -> Array[CombatEvent]:
-	if not state.remove_effect(combatant, Effect.HIDDEN):
+	if not Effects.remove_effect(state, combatant, Effect.HIDDEN):
 		return []
 	return [RevealedEvent.new(combatant, combatant.position, reason, observer)]
 

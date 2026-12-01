@@ -131,7 +131,7 @@ func test_hidden_goblin_ending_its_turn_in_plain_sight_is_found() -> void:
 	assert_str(revealed.reason).is_equal(RevealedEvent.SEEN)
 	assert_object(revealed.observer).is_same(_fighter)
 	assert_that(revealed.cell).is_equal(Vector2i(5, 4))
-	assert_bool(_state.can_see(_fighter, _goblin)).is_true()
+	assert_bool(Targeting.can_see(_state, _fighter, _goblin)).is_true()
 
 
 func test_hidden_goblin_back_out_of_sight_before_the_end_of_its_turn_stays_hidden() -> void:
@@ -189,7 +189,7 @@ func test_high_passive_perception_notices_the_hidden_mover_on_the_first_cell_in_
 	_start()
 	_fighter.definition.skill_bonuses[CharacterDef.PERCEPTION] = 10
 	_goblin_hides(9)
-	var path := _state.find_path(_goblin, Vector2i(4, 4))
+	var path := Movement.find_path(_state, _goblin, Vector2i(4, 4))
 	var first_in_view := -1
 	for i in path.size():
 		if _state.line_of_sight.is_clear(_fighter.position, path[i]):
@@ -228,7 +228,7 @@ func test_walking_into_a_hidden_goblin_bumps_into_it() -> void:
 	# (Situation forcée : le Gobelin caché juste à côté du Guerrier.)
 	_goblin.position = Vector2i(2, 2)
 	# Sa case n'est pas exclue des chemins : le Guerrier ignore qu'il y est.
-	assert_array(_state.find_path(_fighter, Vector2i(2, 2))).contains_exactly([Vector2i(2, 2)])
+	assert_array(Movement.find_path(_state, _fighter, Vector2i(2, 2))).contains_exactly([Vector2i(2, 2)])
 	var events := _run(MoveAction.new(_fighter, Vector2i(2, 2)))
 	var revealed := events[0] as RevealedEvent
 	assert_str(revealed.reason).is_equal(RevealedEvent.BUMPED)
@@ -243,7 +243,7 @@ func test_bumping_stops_the_move_on_the_previous_cell() -> void:
 	_goblin_hides(12)
 	_end_turn()
 	_goblin.position = Vector2i(3, 2)
-	var path := _state.find_path(_fighter, Vector2i(3, 2))
+	var path := Movement.find_path(_state, _fighter, Vector2i(3, 2))
 	assert_int(path.size()).is_equal(2)
 	var events := _run(MoveAction.new(_fighter, Vector2i(3, 2)))
 	assert_object(events[0]).is_instanceof(MovedEvent)
@@ -297,7 +297,7 @@ func test_hidden_goblin_leaving_reach_provokes_no_opportunity_attack() -> void:
 
 func test_dodge_does_not_work_against_a_hidden_attacker() -> void:
 	_start()
-	_state.add_effect(Effect.new(Effect.DODGING, _fighter, _fighter, Effect.Expiry.START_OF_SOURCE_TURN))
+	Effects.add_effect(_state, Effect.new(Effect.DODGING, _fighter, _fighter, Effect.Expiry.START_OF_SOURCE_TURN))
 	_goblin_hides(12)
 	_goblin.position = Vector2i(2, 2)
 	var advantage := AdvantageResolver.for_attack(_state, _goblin, _fighter, _goblin.melee_weapon())

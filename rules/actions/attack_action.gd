@@ -71,10 +71,10 @@ func _validate(state: CombatState) -> StringName:
 			return TARGET_DEAD
 		if Stealth.is_hidden_from(state, target, actor):
 			return NO_TARGET
-	if state.attack_kind_at(actor, cell, weapon) == CombatState.AttackKind.NONE:
+	if Targeting.attack_kind_at(actor, cell, weapon) == CombatState.AttackKind.NONE:
 		return TARGET_OUT_OF_RANGE if weapon.has_range() else TARGET_OUT_OF_REACH
 	# Un obstacle entre les deux est un abri total : on ne peut pas viser.
-	if not state.has_line_of_sight_to(actor, cell):
+	if not Targeting.has_line_of_sight_to(state, actor, cell):
 		return TARGET_NOT_VISIBLE
 	var reason := hands_plan(state).reason
 	# Main libre : la même arme, sans autre exemplaire à portée de main.
@@ -87,7 +87,7 @@ func _validate(state: CombatState) -> StringName:
 ## libre n'est pas l'action Attaque ; l'arme qui a déjà frappé (sauf si elle
 ## a été lancée) ne compte pas pour elle.
 func hands_plan(state: CombatState) -> HandsPlan:
-	var kind := state.attack_kind_at(actor, cell, weapon)
+	var kind := Targeting.attack_kind_at(actor, cell, weapon)
 	var busy: WeaponDef = null
 	if off_hand and not state.light_attack_thrown:
 		busy = state.light_attack_weapon
@@ -110,7 +110,7 @@ func _validate_off_hand(state: CombatState) -> StringName:
 
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var plan := hands_plan(state)
-	var kind := state.attack_kind_at(actor, cell, weapon)
+	var kind := Targeting.attack_kind_at(actor, cell, weapon)
 	var events := Hands.apply(state, actor, plan)
 	if kind == CombatState.AttackKind.RANGED:
 		if weapon.has_property(WeaponDef.THROWN):
@@ -127,7 +127,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		state.action_used = true
 		if weapon.has_property(WeaponDef.LIGHT):
 			state.light_attack_weapon = weapon
-			state.light_attack_thrown = state.attack_kind_at(actor, cell, weapon) == CombatState.AttackKind.RANGED
+			state.light_attack_thrown = (Targeting.attack_kind_at(actor, cell, weapon) == CombatState.AttackKind.RANGED)
 	var victim := target if target != null else state.combatant_at(cell)
 	if victim == null:
 		events.append(AttackedEmptyCellEvent.new(actor, cell, weapon))

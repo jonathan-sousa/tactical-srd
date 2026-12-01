@@ -140,7 +140,7 @@ func test_combat_scene_starts() -> void:
 func test_player_moves_then_ends_turn_and_goblin_plays() -> void:
 	# Des 1 naturels pour le Gobelin : il rate sa cachette et son tir.
 	await _start(FIGHTER_FIRST + [1, 1, 1])
-	var reachable := _state().reachable_cells()
+	var reachable := Movement.reachable_cells(_state())
 	var destination := _fighter().position + Vector2i(1, 0)
 	assert_bool(reachable.has(destination)).is_true()
 
@@ -267,7 +267,7 @@ func test_action_bar_key_makes_the_fighter_dodge() -> void:
 	await _start(FIGHTER_FIRST)
 	_runner.simulate_key_pressed(KEY_3)
 	await _settle()
-	assert_bool(_state().has_effect(_fighter(), Effect.DODGING)).is_true()
+	assert_bool(Effects.has_effect(_state(), _fighter(), Effect.DODGING)).is_true()
 	assert_bool(_state().action_used).is_true()
 	# Les actions sont grisées ; Second souffle (action bonus) reste possible.
 	var buttons: Dictionary = _scene.get("_action_buttons")
@@ -392,7 +392,7 @@ func test_choosing_the_javelin_throws_it_at_range() -> void:
 	await _settle()
 	assert_int(_fighter().quantity(javelin)).is_equal(7)
 	assert_int(_goblin().hp).is_equal(6)
-	assert_bool(_state().has_effect(_goblin(), Effect.SLOWED)).is_true()
+	assert_bool(Effects.has_effect(_state(), _goblin(), Effect.SLOWED)).is_true()
 
 
 func test_ambush_shows_the_hidden_goblin_as_a_ghost_until_found() -> void:
@@ -501,8 +501,8 @@ func test_hovering_undergrowth_explains_its_rule_and_counts_double() -> void:
 	var brush: Vector2i = _state().encounter.difficult_cells[0]
 	_scene.call("_on_cell_hovered", brush)
 	assert_str(_tooltip().text()).contains(Texts.TERRAIN_RULES[CellInfo.Terrain.DIFFICULT])
-	var path := _state().find_path(_fighter(), brush)
-	assert_int(_board().path_cost).is_equal(_state().path_cost(_fighter(), path))
+	var path := Movement.find_path(_state(), _fighter(), brush)
+	assert_int(_board().path_cost).is_equal(Movement.path_cost(_state(), _fighter(), path))
 	assert_int(_board().path_cost).is_greater(path.size())
 
 
@@ -560,14 +560,14 @@ func test_right_click_opens_the_enemy_sheet_and_escape_closes_it() -> void:
 
 func test_sheet_explains_effects() -> void:
 	await _start(FIGHTER_FIRST)
-	_state().add_effect(Effect.new(Effect.PRONE, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED))
+	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED))
 	_scene.call("_on_cell_right_clicked", _goblin().position)
 	assert_str(_sheet().text()).contains(Texts.EFFECT_DESCRIPTIONS[Effect.PRONE])
 
 
 func test_no_sheet_for_a_hidden_enemy() -> void:
 	await _start(FIGHTER_FIRST)
-	_state().add_effect(Effect.new(Effect.HIDDEN, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED, 20))
+	Effects.add_effect(_state(), Effect.new(Effect.HIDDEN, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED, 20))
 	_scene.call("_on_cell_right_clicked", _goblin().position)
 	assert_bool(_sheet().visible).is_false()
 
@@ -661,7 +661,7 @@ func test_situational_actions_show_only_when_they_apply() -> void:
 		StandUpAction.ID, SearchAction.ID, Texts.PICK_UP_ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID
 	]:
 		assert_bool(_action_button(id).visible).override_failure_message(str(id)).is_false()
-	_state().add_effect(Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
+	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
 	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().position + Vector2i(1, 0)))
 	_scene.call("_refresh")
 	assert_bool(_action_button(StandUpAction.ID).visible).is_true()
@@ -699,7 +699,7 @@ func test_a_crowded_bar_shows_icons_only() -> void:
 	await _start(FIGHTER_FIRST)
 	# À terre près d'une arme : Se relever et Ramasser s'ajoutent aux cinq
 	# actions courantes du Guerrier.
-	_state().add_effect(Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
+	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
 	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().position + Vector2i(1, 0)))
 	_scene.call("_refresh")
 	await _runner.simulate_frames(1)
@@ -712,7 +712,7 @@ func test_a_crowded_bar_shows_icons_only() -> void:
 	_scene.call("_on_action_hovered", StandardAction.DISENGAGE, disengage)
 	assert_str(_action_tip().text()).contains(Texts.action_name(StandardAction.DISENGAGE))
 	# Debout, l'arme ramassée ailleurs : les noms reviennent.
-	_state().remove_effect(_fighter(), Effect.PRONE)
+	Effects.remove_effect(_state(), _fighter(), Effect.PRONE)
 	_state().ground.clear()
 	_scene.call("_refresh")
 	await _runner.simulate_frames(1)
@@ -824,7 +824,7 @@ func test_ready_is_chosen_in_two_steps_in_the_bar() -> void:
 	_runner.simulate_key_pressed(KEY_1)
 	await _settle()
 	assert_bool(bar.is_choosing()).is_false()
-	var plan := _state().readied_plan(_fighter())
+	var plan := Readying.readied_plan(_state(), _fighter())
 	assert_object(plan).is_not_null()
 	assert_str(plan.response).is_equal(ReadyAction.ATTACK)
 	assert_str(plan.trigger).is_equal(ReadyAction.ADJACENT)
@@ -846,7 +846,7 @@ func test_ready_moves_are_grouped_then_chosen() -> void:
 	assert_str(_hint()).contains(Texts.READY_RESPONSE_NAMES[StandardAction.DISENGAGE])
 	_runner.simulate_key_pressed(KEY_1)
 	await _settle()
-	assert_str(_state().readied_plan(_fighter()).response).is_equal(StandardAction.DISENGAGE)
+	assert_str(Readying.readied_plan(_state(), _fighter()).response).is_equal(StandardAction.DISENGAGE)
 
 
 func _hint() -> String:
@@ -861,7 +861,7 @@ func test_escape_at_the_first_ready_step_gives_up() -> void:
 	_runner.simulate_key_pressed(KEY_ESCAPE)
 	await _settle()
 	assert_bool(bar.is_choosing()).is_false()
-	assert_object(_state().readied_plan(_fighter())).is_null()
+	assert_object(Readying.readied_plan(_state(), _fighter())).is_null()
 	assert_bool(_state().action_used).is_false()
 
 
@@ -1265,7 +1265,7 @@ func test_help_button_then_a_click_distracts_an_enemy_in_reach() -> void:
 	assert_str(_hint()).is_equal(Texts.HELP_ARMED_HINT)
 	_scene.call("_on_cell_clicked", goblin.position)
 	await _settle()
-	assert_bool(_state().has_effect(goblin, Effect.HELPED)).is_true()
+	assert_bool(Effects.has_effect(_state(), goblin, Effect.HELPED)).is_true()
 
 
 func test_helping_a_standing_ally_asks_the_skill_in_the_bar() -> void:
@@ -1284,7 +1284,7 @@ func test_helping_a_standing_ally_asks_the_skill_in_the_bar() -> void:
 	await _settle()
 	assert_bool(bar.is_choosing()).is_false()
 	assert_bool(_state().action_used).is_true()
-	assert_object(_state().assist_for(party[1], CharacterDef.STEALTH)).is_not_null()
+	assert_object(Effects.assist_for(_state(), party[1], CharacterDef.STEALTH)).is_not_null()
 	assert_str((_scene.get_node("%CombatLog") as RichTextLabel).get_parsed_text()).contains(
 		Texts.SKILL_NAMES[CharacterDef.STEALTH]
 	)

@@ -29,7 +29,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var window := state.pending as ReadyWindow
 	state.pending = null
 	actor.reaction_available = false
-	state.clear_readied(actor)
+	Readying.clear_readied(state, actor)
 	if window.move != null:
 		state.suspended_moves.append(window.move)
 	var events: Array[CombatEvent] = [ReadiedTakenEvent.new(actor, window.trigger, window.plan)]

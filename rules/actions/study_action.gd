@@ -35,9 +35,9 @@ func _validate(state: CombatState) -> StringName:
 		return NO_TARGET
 	if target.side == actor.side:
 		return TARGET_NOT_ENEMY
-	if not state.can_see(actor, target):
+	if not Targeting.can_see(state, actor, target):
 		return TARGET_NOT_VISIBLE
-	if state.knows(target.definition):
+	if Knowledge.knows(state, target.definition):
 		return ALREADY_KNOWN
 	if skill_for(target.definition).is_empty():
 		return NO_TARGET

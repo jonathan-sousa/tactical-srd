@@ -64,7 +64,7 @@ func test_goblins_are_fey_known_through_arcana() -> void:
 
 func test_a_successful_study_makes_the_monster_known() -> void:
 	_fight([Vector2i(6, 2)])
-	assert_bool(_state.knows(_goblin().definition)).is_false()
+	assert_bool(Knowledge.knows(_state, _goblin().definition)).is_false()
 	# Roublard : Intelligence 12 (+1), sans maîtrise des Arcanes ; 9 + 1 = 10.
 	var events := _run(StudyAction.new(_rogue, _goblin()), [9])
 	assert_bool(_state.action_used).is_true()
@@ -74,7 +74,7 @@ func test_a_successful_study_makes_the_monster_known() -> void:
 	assert_int(studied.bonus).is_equal(1)
 	assert_int(studied.dc).is_equal(StudyAction.DC)
 	assert_bool(studied.success).is_true()
-	assert_bool(_state.knows(_goblin().definition)).is_true()
+	assert_bool(Knowledge.knows(_state, _goblin().definition)).is_true()
 	assert_array(_state.known_monsters).contains_exactly([&"goblin_warrior"])
 
 
@@ -82,20 +82,20 @@ func test_a_failed_study_teaches_nothing() -> void:
 	_fight([Vector2i(6, 2)])
 	var studied := _studied(_run(StudyAction.new(_rogue, _goblin()), [8]))
 	assert_bool(studied.success).is_false()
-	assert_bool(_state.knows(_goblin().definition)).is_false()
+	assert_bool(Knowledge.knows(_state, _goblin().definition)).is_false()
 
 
 func test_knowing_a_kind_covers_every_monster_of_that_kind() -> void:
 	_fight([Vector2i(6, 2), Vector2i(8, 4)])
 	_run(StudyAction.new(_rogue, _goblin(0)), [15])
-	assert_bool(_state.knows(_goblin(1).definition)).is_true()
+	assert_bool(Knowledge.knows(_state, _goblin(1).definition)).is_true()
 	_state.action_used = false
 	assert_str(StudyAction.new(_rogue, _goblin(1)).validate(_state)).is_equal(Action.ALREADY_KNOWN)
 
 
 func test_characters_are_always_known() -> void:
 	_fight([Vector2i(6, 2)])
-	assert_bool(_state.knows(_fighter.definition)).is_true()
+	assert_bool(Knowledge.knows(_state, _fighter.definition)).is_true()
 	assert_str(StudyAction.new(_rogue, _fighter).validate(_state)).is_equal(Action.TARGET_NOT_ENEMY)
 
 
@@ -126,7 +126,7 @@ func test_known_monsters_carry_over_to_the_next_fight() -> void:
 	var party: Array[CharacterDef] = [Fixtures.rogue()]
 	var enemies: Array[Vector2i] = [Vector2i(6, 2)]
 	var state := CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, enemies), party, [], known)
-	assert_bool(state.knows(state.combatants[1].definition)).is_true()
+	assert_bool(Knowledge.knows(state, state.combatants[1].definition)).is_true()
 
 
 func test_studying_is_recorded_and_read_back() -> void:

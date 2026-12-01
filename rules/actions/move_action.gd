@@ -28,11 +28,11 @@ static func readied_move(p_actor: Combatant, p_destination: Vector2i, p_disengag
 func _validate(state: CombatState) -> StringName:
 	if destination == actor.position:
 		return SAME_CELL
-	var path := state.find_path(actor, destination)
+	var path := Movement.find_path(state, actor, destination)
 	if path.is_empty():
 		return CELL_UNREACHABLE
 	var budget := state.speed_in_squares(actor) if readied else state.movement_left
-	if state.path_cost(actor, path) > budget:
+	if Movement.path_cost(state, actor, path) > budget:
 		return NOT_ENOUGH_MOVEMENT
 	return &""
 
@@ -42,5 +42,7 @@ func _validate(state: CombatState) -> StringName:
 func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	if disengage:
 		# « for the rest of the current turn » : le tour de celui qui joue.
-		state.add_effect(Effect.new(Effect.DISENGAGED, actor, state.active(), Effect.Expiry.END_OF_SOURCE_TURN))
-	return state.walk(actor, state.find_path(actor, destination), [], not readied)
+		Effects.add_effect(
+			state, Effect.new(Effect.DISENGAGED, actor, state.active(), Effect.Expiry.END_OF_SOURCE_TURN)
+		)
+	return Movement.walk(state, actor, Movement.find_path(state, actor, destination), [], not readied)

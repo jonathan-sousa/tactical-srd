@@ -46,17 +46,17 @@ func _validate(state: CombatState) -> StringName:
 		HandStep.Kind.DRAW:
 			if actor.stowed(step.weapon) <= 0:
 				return NO_WEAPON
-			if state.free_hands(actor) <= 0:
+			if Grappling.free_hands(state, actor) <= 0:
 				return NO_FREE_HAND
 		HandStep.Kind.STOW:
 			if not actor.held.has(step.weapon):
 				return NOT_HELD
 		HandStep.Kind.PICK_UP:
-			if state.item_at(step.cell, step.weapon.id) == null:
+			if GroundItems.item_at(state, step.cell, step.weapon.id) == null:
 				return NOTHING_TO_PICK_UP
 			if GridPathfinder.chebyshev(step.cell, actor.position) > 1:
 				return ITEM_OUT_OF_REACH
-			if state.free_hands(actor) <= 0:
+			if Grappling.free_hands(state, actor) <= 0:
 				return NO_FREE_HAND
 	return &""
 

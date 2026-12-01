@@ -191,7 +191,7 @@ func test_goblin_band_archers_start_behind_low_walls() -> void:
 			continue
 		for member in state.party():
 			(
-				assert_int(state.cover_bonus(member, archer))
+				assert_int(Cover.cover_bonus(state, member, archer))
 				. override_failure_message("%s sans abri contre %s" % [archer.display_name, member.display_name])
-				. is_equal(CombatState.HALF_COVER_BONUS)
+				. is_equal(Cover.HALF_COVER_BONUS)
 			)

@@ -12,5 +12,5 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	var window := state.pending as ReactionWindow
 	state.pending = null
 	var events: Array[CombatEvent] = [ReactionDeclinedEvent.new(actor, window.mover)]
-	events.append_array(state.resume_movement(window))
+	events.append_array(Movement.resume_movement(state, window))
 	return events

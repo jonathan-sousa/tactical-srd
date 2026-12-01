@@ -86,7 +86,7 @@ func test_opportunity_attack_with_the_chosen_melee_weapon() -> void:
 	var flail: WeaponDef = fighter.definition.weapons[1]
 	# Une réaction ne sort pas d'arme : le fléau doit être en main.
 	fighter.held.append(flail)
-	assert_array(state.opportunity_weapons(fighter)).contains([flail])
+	assert_array(OpportunityAttacks.opportunity_weapons(state, fighter)).contains([flail])
 	# 15 + 5 = 20 : touché, Fléau 1d8 + 3.
 	var events := OpportunityAttackAction.new(fighter, flail).execute(state, _dice([15, 4]))
 	var result := (_first(events, AttackRolledEvent) as AttackRolledEvent).result
@@ -167,7 +167,7 @@ func test_inspiration_on_a_failed_ability_check() -> void:
 	var state := _inspired_fighter_state(CombatState.InspirationOffer.ON_FAILURE)
 	var fighter := state.combatants[0]
 	var goblin := state.combatants[1]
-	state.add_effect(Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 18))
+	Effects.add_effect(state, Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 18))
 	SearchAction.new(fighter).execute(state, _dice([3]))
 	var window := state.pending as InspirationWindow
 	assert_object(window).is_not_null()

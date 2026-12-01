@@ -34,7 +34,7 @@ func answers() -> Script:
 
 
 func _validate(state: CombatState) -> StringName:
-	if weapon == null or not state.opportunity_weapons(actor).has(weapon):
+	if weapon == null or not OpportunityAttacks.opportunity_weapons(state, actor).has(weapon):
 		return NO_WEAPON
 	return &""
 

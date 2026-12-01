@@ -611,7 +611,7 @@ func _ask_player(decision: PendingDecision) -> Action:
 	var mover := (decision as ReactionWindow).mover
 	var answers: Array[Action] = []
 	var labels: PackedStringArray = []
-	for weapon in state.opportunity_weapons(decider):
+	for weapon in OpportunityAttacks.opportunity_weapons(state, decider):
 		answers.append(OpportunityAttackAction.new(decider, weapon))
 		labels.append(Texts.reaction_option(weapon))
 	for mode: UnarmedStrikeAction.Mode in [UnarmedStrikeAction.Mode.GRAPPLE, UnarmedStrikeAction.Mode.SHOVE]:
@@ -749,7 +749,7 @@ func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Acti
 		for weapon in readier.weapons:
 			found.append(InteractAction.draw(readier, weapon))
 			found.append(InteractAction.stow(readier, weapon))
-		for item in state.items_in_reach(readier):
+		for item in GroundItems.items_in_reach(state, readier):
 			found.append(InteractAction.pick_up(readier, item.weapon.id, item.cell))
 	for action in found:
 		action.readied = true
@@ -761,7 +761,7 @@ func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Acti
 func _pick_ready_cell(readier: Combatant) -> Vector2i:
 	_picking_ready_cell = true
 	_action_tip.hide_content()
-	_board.reachable = state.reachable_from(readier, readier.position, state.speed_in_squares(readier))
+	_board.reachable = Movement.reachable_from(state, readier, readier.position, state.speed_in_squares(readier))
 	_set_hint(Texts.READY_CELL_HINT)
 	var cell: Vector2i = await ready_cell_picked
 	_picking_ready_cell = false
@@ -813,7 +813,7 @@ func _choose_ready() -> void:
 	icons.append(Icons.of(ReadyAction.MOVE))
 	var wand := MagicAction.magic_item_of(_player)
 	for id: StringName in Texts.READY_RESPONSE_NAMES:
-		if id == EscapeGrappleAction.ID and not state.is_grappled(_player):
+		if id == EscapeGrappleAction.ID and not Grappling.is_grappled(state, _player):
 			continue
 		if id in READY_MOVES:
 			continue
@@ -1564,7 +1564,7 @@ func _on_chip_hovered(combatant: Combatant, rect: Rect2) -> void:
 	token.highlighted = true
 	var body := Texts.unit_body(
 		combatant,
-		state.effects_on(combatant),
+		Effects.effects_on(state, combatant),
 		GridPathfinder.chebyshev(_player.position, token.cell),
 		_shows_exact_hp(combatant)
 	)
@@ -1586,7 +1586,7 @@ func _set_tactical(enabled: bool) -> void:
 	_board.tactical = _tactical
 	var threats: Array[Vector2i] = []
 	if _tactical:
-		threats.assign(state.threat_cells(_player).keys())
+		threats.assign(OpportunityAttacks.threat_cells(state, _player).keys())
 	_board.tactical_threats = threats
 	for combatant: Combatant in _tokens:
 		var visible_token := not combatant.is_dead and not Stealth.is_hidden_from(state, combatant, _player)
@@ -1628,7 +1628,10 @@ func _clear_hover(clear_hint: bool = true) -> void:
 ## du moteur (AttackEstimate).
 func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 	var body := Texts.unit_body(
-		enemy, state.effects_on(enemy), GridPathfinder.chebyshev(_player.position, cell), _shows_exact_hp(enemy)
+		enemy,
+		Effects.effects_on(state, enemy),
+		GridPathfinder.chebyshev(_player.position, cell),
+		_shows_exact_hp(enemy)
 	)
 	if Stealth.is_hidden_from(state, enemy, _player):
 		body = Texts.TOOLTIP_HIDDEN
@@ -1669,7 +1672,7 @@ func _unarmed_estimate(strike: UnarmedStrikeAction) -> String:
 		SavingThrows.bonus(target, ability),
 		SavingThrows.fail_chance(state, target, dc),
 		SavingThrows.auto_fails(target, ability),
-		state.push_cell(_player, target) != CombatState.NO_CELL
+		Grappling.push_cell(state, _player, target) != CombatState.NO_CELL
 	)
 	var plan := strike.hands_plan(state)
 	if not plan.steps.is_empty():
@@ -1681,7 +1684,7 @@ func _unarmed_estimate(strike: UnarmedStrikeAction) -> String:
 ## mort ; s'il est mourant, la chance de le stabiliser.
 func _hover_ally(ally: Combatant) -> void:
 	var distance := GridPathfinder.chebyshev(_player.position, ally.position)
-	var body := Texts.unit_body(ally, state.effects_on(ally), distance, true)
+	var body := Texts.unit_body(ally, Effects.effects_on(state, ally), distance, true)
 	if ally == _player:
 		body += "\n" + Texts.colored(Texts.TOOLTIP_YOUR_TURN, Palette.MUTED)
 	else:
@@ -1694,7 +1697,7 @@ func _hover_ally(ally: Combatant) -> void:
 
 
 func _show_unit_tooltip(combatant: Combatant, body: String) -> void:
-	var items := state.items_at(combatant.position)
+	var items := GroundItems.items_at(state, combatant.position)
 	if not items.is_empty() and not Stealth.is_hidden_from(state, combatant, _player):
 		body += "\n" + Texts.colored(Texts.ground_line(items), Palette.MUTED)
 	var fraction := _hp_fraction(combatant)
@@ -1711,17 +1714,17 @@ func _hover_ground(cell: Vector2i) -> void:
 	var lines: PackedStringArray = []
 	if info.has_rule():
 		lines.append(Texts.terrain_rule(info.terrain))
-	var items := state.items_at(cell)
+	var items := GroundItems.items_at(state, cell)
 	if not items.is_empty():
 		lines.append(Texts.ground_line(items))
 	var move := _action_for_cell(cell)
 	var reason := move.validate(state)
 	_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
 	if move is MoveAction and reason.is_empty():
-		var path := state.find_path(_player, cell)
-		var attackers := state.opportunity_attackers(_player, path)
+		var path := Movement.find_path(state, _player, cell)
+		var attackers := OpportunityAttacks.opportunity_attackers(state, _player, path)
 		_board.path_preview = path
-		_board.path_cost = state.path_cost(_player, path)
+		_board.path_cost = Movement.path_cost(state, _player, path)
 		_board.path_warning = not attackers.is_empty()
 		var shown: Array[Vector2i] = [_player.position]
 		shown.append_array(path)
@@ -1729,7 +1732,7 @@ func _hover_ground(cell: Vector2i) -> void:
 		if not attackers.is_empty():
 			lines.append(Texts.opportunity_warning(attackers))
 			_board.threat_preview = _threat_cells_of(attackers)
-		var dragged := state.grappled_by(_player)
+		var dragged := Grappling.grappled_by(state, _player)
 		if not dragged.is_empty():
 			lines.append(Texts.drag_note(dragged))
 	elif not info.blocks_movement:
@@ -1763,7 +1766,7 @@ func _cells_rect(cells: Array[Vector2i]) -> Rect2:
 ## Cases menacées par ces ennemis : celles qu'on ne quitte pas sans risque.
 func _threat_cells_of(attackers: Array[Combatant]) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
-	var threats := state.threat_cells(_player)
+	var threats := OpportunityAttacks.threat_cells(state, _player)
 	for cell: Vector2i in threats:
 		for attacker: Combatant in threats[cell]:
 			if attackers.has(attacker):
@@ -1780,7 +1783,7 @@ static func _is_ours(combatant: Combatant) -> bool:
 ## Les PV de ce combattant sont-ils montrés en chiffres ? Toujours pour les
 ## personnages du joueur ; pour un monstre, une fois son type étudié.
 func _shows_exact_hp(combatant: Combatant) -> bool:
-	return combatant.side == Combatant.Side.PLAYER or state.knows(combatant.definition)
+	return combatant.side == Combatant.Side.PLAYER or Knowledge.knows(state, combatant.definition)
 
 
 ## Remplissage de la barre de PV montrée pour ce combattant.
@@ -1964,15 +1967,15 @@ func _situation_applies(id: StringName) -> bool:
 		SearchAction.ID:
 			return not Stealth.hidden_enemies_of(state, _player).is_empty()
 		Texts.PICK_UP_ID:
-			return not state.items_in_reach(_player).is_empty()
+			return not GroundItems.items_in_reach(state, _player).is_empty()
 		StandUpAction.ID:
-			return state.has_effect(_player, Effect.PRONE)
+			return Effects.has_effect(state, _player, Effect.PRONE)
 		MagicAction.ID:
 			return MagicAction.magic_item_of(_player) != null
 		EscapeGrappleAction.ID:
-			return state.is_grappled(_player)
+			return Grappling.is_grappled(state, _player)
 		ReleaseGrappleAction.ID:
-			return not state.grappled_by(_player).is_empty()
+			return not Grappling.grappled_by(state, _player).is_empty()
 	return true
 
 
@@ -1989,7 +1992,7 @@ func _interactions() -> Array[InteractAction]:
 			stowable.append(weapon)
 			candidates.append(InteractAction.stow(_player, weapon))
 	var offered: Dictionary[String, bool] = {}
-	for item in state.items_in_reach(_player):
+	for item in GroundItems.items_in_reach(state, _player):
 		var key := "%s %s" % [item.weapon.id, item.cell]
 		if not offered.has(key):
 			offered[key] = true
@@ -2024,7 +2027,7 @@ func _pick_up_for_button() -> Action:
 	var possible := _pick_ups()
 	if not possible.is_empty():
 		return possible[0]
-	var items := state.items_in_reach(_player)
+	var items := GroundItems.items_in_reach(state, _player)
 	if not items.is_empty():
 		return InteractAction.pick_up(_player, items[0].weapon.id, items[0].cell)
 	return InteractAction.new(_player, HandStep.new(HandStep.Kind.PICK_UP, null, _player.position))
@@ -2033,7 +2036,7 @@ func _pick_up_for_button() -> Action:
 ## Pour le bouton Lâcher prise : la première créature agrippée, ou aucune
 ## (refusé avec sa raison).
 func _release_for_button() -> Action:
-	var held := state.grappled_by(_player)
+	var held := Grappling.grappled_by(state, _player)
 	return ReleaseGrappleAction.new(_player, held[0] if not held.is_empty() else null)
 
 
@@ -2160,8 +2163,8 @@ func _action_preview_text(id: StringName) -> String:
 	match id:
 		StandardAction.DASH:
 			var speed := state.speed_in_squares(_player)
-			var current := state.reachable_cells()
-			var extended := state.reachable_from(_player, _player.position, state.movement_left + speed)
+			var current := Movement.reachable_cells(state)
+			var extended := Movement.reachable_from(state, _player, _player.position, state.movement_left + speed)
 			var extra: Array[Vector2i] = []
 			for cell: Vector2i in extended:
 				if not current.has(cell):
@@ -2169,7 +2172,7 @@ func _action_preview_text(id: StringName) -> String:
 			_board.reach_preview = extra
 			return Texts.preview_dash(state.movement_left, state.movement_left + speed)
 		StandardAction.DISENGAGE:
-			var threats := state.threat_cells(_player)
+			var threats := OpportunityAttacks.threat_cells(state, _player)
 			var cells: Array[Vector2i] = []
 			var threatening: Array[Combatant] = []
 			for cell: Vector2i in threats:
@@ -2197,7 +2200,7 @@ func _action_preview_text(id: StringName) -> String:
 		StudyAction.ID:
 			var unknown: Array[Combatant] = []
 			for enemy in state.living_enemies_of(_player):
-				if state.can_see(_player, enemy) and not state.knows(enemy.definition):
+				if Targeting.can_see(state, _player, enemy) and not Knowledge.knows(state, enemy.definition):
 					unknown.append(enemy)
 			_board.ring_cells = _token_cells(unknown)
 			return Texts.PREVIEW_STUDY if not unknown.is_empty() else ""
@@ -2444,7 +2447,7 @@ func _influence_for_button() -> Action:
 	for enemy in _influence_targets():
 		return _influences(enemy)[0]
 	for enemy in state.living_enemies_of(_player):
-		if state.can_see(_player, enemy) and not enemy.is_down():
+		if Targeting.can_see(state, _player, enemy) and not enemy.is_down():
 			return InfluenceAction.new(_player, enemy, InfluenceAction.SKILLS[0])
 	return InfluenceAction.new(_player, null, InfluenceAction.SKILLS[0])
 
@@ -2499,7 +2502,7 @@ func _study_for_button() -> Action:
 	if not studies.is_empty():
 		return studies[0]
 	for enemy in state.living_enemies_of(_player):
-		if state.can_see(_player, enemy):
+		if Targeting.can_see(state, _player, enemy):
 			return StudyAction.new(_player, enemy)
 	return StudyAction.new(_player, null)
 
@@ -2598,7 +2601,7 @@ func _can_take(weapon: WeaponDef) -> bool:
 		return false
 	if weapon.has_property(WeaponDef.AMMUNITION) and _player.quantity(weapon) <= 0:
 		return false
-	return _player.carried(weapon) > 0 or state.item_in_reach(_player, weapon.id) != null
+	return _player.carried(weapon) > 0 or GroundItems.item_in_reach(state, _player, weapon.id) != null
 
 
 func _on_weapon_pressed(weapon: WeaponDef) -> void:
@@ -2626,13 +2629,13 @@ func _refresh() -> void:
 	_panel.refresh(_player, state)
 	_initiative_bar.refresh(state, _player)
 	for combatant: Combatant in _tokens:
-		_tokens[combatant].conditions = state.effects_on(combatant)
+		_tokens[combatant].conditions = Effects.effects_on(state, combatant)
 	_spread_shared_tokens()
 
 	var player_turn := _is_player_turn()
 	var reachable: Dictionary[Vector2i, int] = {}
 	if player_turn:
-		reachable = state.reachable_cells()
+		reachable = Movement.reachable_cells(state)
 	_board.reachable = reachable
 	var attackable: Array[Vector2i] = []
 	if player_turn:
@@ -2717,7 +2720,7 @@ func _spread_shared_tokens() -> void:
 		if combatant.is_dead or token.cell != combatant.position:
 			continue
 		var center := _board.cell_center(token.cell)
-		var sharing := state.sharing_cell(combatant)
+		var sharing := Movement.sharing_cell(state, combatant)
 		if sharing.is_empty():
 			if token.position.distance_to(center) < BoardView.CELL_SIZE / 2.0:
 				token.position = center

@@ -14,7 +14,7 @@ const ID := &"escape_grapple"
 static func skill(combatant: Combatant, state: CombatState = null) -> StringName:
 	if state != null:
 		for helped: StringName in [CharacterDef.ACROBATICS, CharacterDef.ATHLETICS]:
-			if state.assist_for(combatant, helped) != null:
+			if Effects.assist_for(state, combatant, helped) != null:
 				return helped
 	var definition := combatant.definition
 	if definition.skill_bonus(CharacterDef.ACROBATICS) > definition.skill_bonus(CharacterDef.ATHLETICS):
@@ -35,14 +35,14 @@ static func success_chance(combatant: Combatant, dc: int) -> float:
 func _validate(state: CombatState) -> StringName:
 	if _action_spent(state):
 		return ACTION_ALREADY_USED
-	if not state.is_grappled(actor):
+	if not Grappling.is_grappled(state, actor):
 		return NOT_GRAPPLED
 	return &""
 
 
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	_spend_action(state)
-	var grapple := state.effect_on(actor, Effect.GRAPPLED)
+	var grapple := Effects.effect_on(state, actor, Effect.GRAPPLED)
 	var grappler := grapple.source
 	var dc := grapple.value
 	var used := skill(actor, state)
@@ -55,6 +55,6 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		event.lucky = roll.luck_rerolls > 0
 		var events: Array[CombatEvent] = [event]
 		if success:
-			events.append_array(state.end_grapple(actor, grappler, GrappleEndedEvent.ESCAPED))
+			events.append_array(Grappling.end_grapple(state, actor, grappler, GrappleEndedEvent.ESCAPED))
 		return events
 	return state.roll_test(test, dice)
