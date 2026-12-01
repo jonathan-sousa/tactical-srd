@@ -6,6 +6,57 @@ extends GdUnitTestSuite
 const SaveManagerScript := preload("res://autoload/save_manager.gd")
 const GameStateScript := preload("res://autoload/game_state.gd")
 const TEST_PATH := "user://test_save_manager.json"
+## Sauvegardes invalides, un champ mal formé chacune : toutes doivent être
+## refusées. Pas un test paramétré de gdUnit4 : il relit lui-même le texte
+## des paramètres et ne comprend pas la mise en forme de gdformat.
+const INVALID_SAVES: Array[Dictionary] = [
+	{"version": 1},
+	{"version": "1", "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": 12}},
+	{"version": 1, "story_step": 3, "player": {"def_id": "fighter_lvl1", "hp_current": 12}},
+	{"version": 1, "story_step": "intro", "player": "fighter"},
+	{"version": 1, "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": "beaucoup"}},
+	{"version": 1, "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": 2.5}},
+	{"version": 1, "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": -4}},
+	{"version": 1, "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": 0}},
+	{
+		"version": 2,
+		"story_step": "intro",
+		"player": {"def_id": "fighter_lvl1", "hp_current": 12, "heroic_inspiration": true}
+	},
+	{
+		"version": 2,
+		"story_step": "intro",
+		"player": {"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": -1, "heroic_inspiration": true}
+	},
+	{
+		"version": 2,
+		"story_step": "intro",
+		"player": {"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": "oui"}
+	},
+	{
+		"version": 1,
+		"story_step": "intro",
+		"story_completed": "oui",
+		"player": {"def_id": "fighter_lvl1", "hp_current": 12}
+	},
+	{"version": 3, "story_step": "intro", "party": []},
+	{
+		"version": 3,
+		"story_step": "intro",
+		"party": {"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true}
+	},
+	{
+		"version": 3,
+		"story_step": "intro",
+		"party":
+		[{"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true}, "voleur"]
+	},
+	{
+		"version": 3,
+		"story_step": "intro",
+		"player": {"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true}
+	},
+]
 
 var _saves: Node
 
@@ -39,7 +90,8 @@ func _valid_save(overrides: Dictionary = {}) -> Dictionary:
 		"saved_at": "2026-11-17T09:30:00Z",
 		"story_step": "goblin_ambush",
 		"story_completed": false,
-		"party": [
+		"party":
+		[
 			{"def_id": "fighter_lvl1", "hp_current": 9, "second_wind_uses": 1, "heroic_inspiration": false},
 			{"def_id": "rogue_lvl1", "hp_current": 10, "second_wind_uses": 0, "heroic_inspiration": false},
 		],
@@ -80,26 +132,11 @@ func test_unknown_version_is_reported() -> void:
 	assert_str(_saves.status_message()).is_equal(Texts.SAVE_UNKNOWN_VERSION)
 
 
-func test_fields_are_validated_one_by_one(save: Dictionary, test_parameters := [
-	[{"version": 1}],
-	[{"version": "1", "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": 12}}],
-	[{"version": 1, "story_step": 3, "player": {"def_id": "fighter_lvl1", "hp_current": 12}}],
-	[{"version": 1, "story_step": "intro", "player": "fighter"}],
-	[{"version": 1, "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": "beaucoup"}}],
-	[{"version": 1, "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": 2.5}}],
-	[{"version": 1, "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": -4}}],
-	[{"version": 1, "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": 0}}],
-	[{"version": 2, "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": 12, "heroic_inspiration": true}}],
-	[{"version": 2, "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": -1, "heroic_inspiration": true}}],
-	[{"version": 2, "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": "oui"}}],
-	[{"version": 1, "story_step": "intro", "story_completed": "oui", "player": {"def_id": "fighter_lvl1", "hp_current": 12}}],
-	[{"version": 3, "story_step": "intro", "party": []}],
-	[{"version": 3, "story_step": "intro", "party": {"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true}}],
-	[{"version": 3, "story_step": "intro", "party": [{"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true}, "voleur"]}],
-	[{"version": 3, "story_step": "intro", "player": {"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true}}],
-]) -> void:
-	_write_raw(JSON.stringify(save))
-	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.CORRUPT)
+func test_fields_are_validated_one_by_one() -> void:
+	for save: Dictionary in INVALID_SAVES:
+		_write_raw(JSON.stringify(save))
+		var message := "Sauvegarde acceptée : %s" % JSON.stringify(save)
+		assert_int(_saves.reload()).override_failure_message(message).is_equal(SaveManagerScript.Status.CORRUPT)
 
 
 func test_top_level_must_be_an_object() -> void:
@@ -129,7 +166,7 @@ func test_stale_temp_file_does_not_break_loading() -> void:
 	# Simule un plantage pendant une écriture : un .tmp à moitié écrit traîne.
 	_saves.write(_valid_save())
 	var tmp := FileAccess.open(TEST_PATH + ".tmp", FileAccess.WRITE)
-	tmp.store_string("{ \"version\": 1, \"story")
+	tmp.store_string('{ "version": 1, "story')
 	tmp.close()
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
 	assert_str(_saves.data["story_step"]).is_equal("goblin_ambush")
@@ -165,13 +202,20 @@ func test_snapshot_and_restore_a_game() -> void:
 
 
 func test_version_1_save_is_migrated_with_full_resources() -> void:
-	_write_raw(JSON.stringify({
-		"version": 1,
-		"saved_at": "2026-11-17T09:30:00Z",
-		"story_step": "goblin_ambush",
-		"story_completed": false,
-		"player": {"def_id": "fighter_lvl1", "hp_current": 9},
-	}))
+	_write_raw(
+		(
+			JSON
+			. stringify(
+				{
+					"version": 1,
+					"saved_at": "2026-11-17T09:30:00Z",
+					"story_step": "goblin_ambush",
+					"story_completed": false,
+					"player": {"def_id": "fighter_lvl1", "hp_current": 9},
+				}
+			)
+		)
+	)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
 	assert_int(_saves.data["version"]).is_equal(5)
 	assert_int(_saves.data["party"][0]["hp_current"]).is_equal(9)
@@ -180,13 +224,21 @@ func test_version_1_save_is_migrated_with_full_resources() -> void:
 
 
 func test_version_2_save_becomes_the_fighter_and_a_fresh_rogue() -> void:
-	_write_raw(JSON.stringify({
-		"version": 2,
-		"saved_at": "2026-11-17T09:30:00Z",
-		"story_step": "goblin_ambush",
-		"story_completed": false,
-		"player": {"def_id": "fighter_lvl1", "hp_current": 7, "second_wind_uses": 1, "heroic_inspiration": false},
-	}))
+	_write_raw(
+		(
+			JSON
+			. stringify(
+				{
+					"version": 2,
+					"saved_at": "2026-11-17T09:30:00Z",
+					"story_step": "goblin_ambush",
+					"story_completed": false,
+					"player":
+					{"def_id": "fighter_lvl1", "hp_current": 7, "second_wind_uses": 1, "heroic_inspiration": false},
+				}
+			)
+		)
+	)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
 	assert_int(_saves.data["version"]).is_equal(5)
 	assert_bool(_saves.data.has("player")).is_false()
@@ -201,7 +253,17 @@ func test_version_2_save_becomes_the_fighter_and_a_fresh_rogue() -> void:
 
 
 func test_restored_resources_never_exceed_the_character_sheet() -> void:
-	_saves.write(_valid_save({"party": [{"def_id": "fighter_lvl1", "hp_current": 9, "second_wind_uses": 9, "heroic_inspiration": true}, {"def_id": "rogue_lvl1", "hp_current": 10, "second_wind_uses": 0, "heroic_inspiration": false}]}))
+	_saves.write(
+		_valid_save(
+			{
+				"party":
+				[
+					{"def_id": "fighter_lvl1", "hp_current": 9, "second_wind_uses": 9, "heroic_inspiration": true},
+					{"def_id": "rogue_lvl1", "hp_current": 10, "second_wind_uses": 0, "heroic_inspiration": false}
+				]
+			}
+		)
+	)
 	_saves.reload()
 	var game: Node = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
@@ -231,13 +293,21 @@ func test_saves_automatically_when_progress_changes() -> void:
 
 
 func test_version_3_save_gets_the_rogue_and_the_new_story() -> void:
-	_write_raw(JSON.stringify({
-		"version": 3,
-		"saved_at": "2026-11-17T09:30:00Z",
-		"story_step": "victory",
-		"story_completed": false,
-		"party": [{"def_id": "fighter_lvl1", "hp_current": 5, "second_wind_uses": 0, "heroic_inspiration": false}],
-	}))
+	_write_raw(
+		(
+			JSON
+			. stringify(
+				{
+					"version": 3,
+					"saved_at": "2026-11-17T09:30:00Z",
+					"story_step": "victory",
+					"story_completed": false,
+					"party":
+					[{"def_id": "fighter_lvl1", "hp_current": 5, "second_wind_uses": 0, "heroic_inspiration": false}],
+				}
+			)
+		)
+	)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
 	assert_int(_saves.data["version"]).is_equal(5)
 	# L'ancienne fin, juste après l'embuscade, mène maintenant à la bande.
