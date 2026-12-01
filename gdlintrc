@@ -1,0 +1,14 @@
+# Configuration de gdlint (gdtoolkit, voir scripts/lint.sh). Les clés absentes
+# gardent leur valeur par défaut (`gdlint -d` les écrit toutes). Les suites
+# de tests ont leur propre fichier, tests/gdlintrc.
+
+# Longueur de ligne choisie pour le projet (le guide de style officiel
+# conseille 100). Les phrases de ui/texts.gd en sont exemptées dans le
+# fichier lui-même.
+max-line-length: 120
+
+# Désactivé : les `_validate` des actions (et quelques fonctions du même
+# genre) enchaînent les conditions de refus, chacune avec son `return` de
+# raison. Ce style est voulu ; le découper nuirait à la lecture.
+disable:
+  - max-returns
