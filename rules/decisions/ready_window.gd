@@ -8,7 +8,7 @@ extends PendingDecision
 var trigger: Combatant
 var plan: ReadiedPlan
 ## Déplacement suspendu par le déclencheur, à reprendre ensuite (sous la
-## forme d'une fenêtre de réaction, voir CombatState.resume_movement), ou
+## forme d'une fenêtre de réaction, voir Movement.resume_movement), ou
 ## `null`.
 var move: ReactionWindow
 

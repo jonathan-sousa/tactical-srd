@@ -42,10 +42,10 @@ static func opportunity_attackers(state: CombatState, mover: Combatant, path: Ar
 	var found: Array[Combatant] = []
 	var from := mover.position
 	for cell in path:
-		var reactor := _opportunity_reactor(state, mover, from, cell, found)
+		var reactor := opportunity_reactor(state, mover, from, cell, found)
 		while reactor != null:
 			found.append(reactor)
-			reactor = _opportunity_reactor(state, mover, from, cell, found)
+			reactor = opportunity_reactor(state, mover, from, cell, found)
 		from = cell
 	return found
 
@@ -55,7 +55,7 @@ static func opportunity_attackers(state: CombatState, mover: Combatant, path: Ar
 ## sa réaction, et ce pas fait sortir `mover` de son allonge. Aucun si
 ## `mover` s'est désengagé. Une créature que `mover` agrippe le suit : il ne
 ## quitte pas son allonge.
-static func _opportunity_reactor(
+static func opportunity_reactor(
 	state: CombatState, mover: Combatant, from: Vector2i, next: Vector2i, skip: Array[Combatant]
 ) -> Combatant:
 	var dragged := Grappling.grappled_by(state, mover)
@@ -91,7 +91,7 @@ static func _threatens(state: CombatState, other: Combatant, weapon: WeaponDef, 
 
 ## Zones de menace : pour chaque case que `mover` ne pourrait pas quitter
 ## sans risquer une attaque d'opportunité, les ennemis qui la menacent. Mêmes
-## conditions que `_opportunity_reactor` ; le décor n'y figure pas.
+## conditions que `opportunity_reactor` ; le décor n'y figure pas.
 static func threat_cells(state: CombatState, mover: Combatant) -> Dictionary[Vector2i, Array]:
 	var threats: Dictionary[Vector2i, Array] = {}
 	for other in _opportunity_attackers_of(state, mover):

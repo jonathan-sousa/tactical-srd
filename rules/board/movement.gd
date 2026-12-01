@@ -162,7 +162,7 @@ static func walk(
 		var skip: Array[Combatant] = []
 		if i == 0:
 			skip = already_asked
-		var reactor := OpportunityAttacks._opportunity_reactor(state, mover, mover.position, path[i], skip)
+		var reactor := OpportunityAttacks.opportunity_reactor(state, mover, mover.position, path[i], skip)
 		if reactor != null:
 			events.append_array(trip.flush())
 			var asked := skip.duplicate()

@@ -17,7 +17,7 @@ var remaining_path: Array[Vector2i] = []
 var asked: Array[Combatant] = []
 ## Case de `mover` quand la fenêtre s'est ouverte, et s'il rampait : une
 ## réaction qui le repousse, le met à terre ou l'agrippe arrête le trajet
-## prévu (voir CombatState.resume_movement).
+## prévu (voir Movement.resume_movement).
 var origin: Vector2i
 var crawling: bool = false
 ## Le déplacement dépense-t-il celui du tour ? Pas pour un déplacement
