@@ -290,8 +290,8 @@ func _choose_magic() -> void:
 		labels.append(Texts.magic_charges_option(charges, MagicAction.darts_for(charges)))
 	var was_busy := _busy
 	_busy = true
-	session.clear_hover.call()
-	session.clear_action_preview.call()
+	_clear_hover()
+	_clear_action_preview()
 	_refresh()
 	_set_hint(Texts.magic_prompt(_player.quantity_of(item.id)))
 	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
@@ -303,7 +303,7 @@ func _choose_magic() -> void:
 	_magic_charges = picked + 1
 	_magic_targets.clear()
 	_set_hint(Texts.magic_aim_hint(_magic_targets, MagicAction.darts_for(_magic_charges)))
-	_board.ring_cells = session.token_cells.call(_magic_candidates())
+	_board.ring_cells = _token_cells(_magic_candidates())
 
 
 ## Créatures que les fléchettes peuvent viser maintenant.
@@ -387,8 +387,8 @@ func _influence(target: Combatant) -> void:
 		)
 	var was_busy := _busy
 	_busy = true
-	session.clear_hover.call()
-	session.clear_action_preview.call()
+	_clear_hover()
+	_clear_action_preview()
 	_refresh()
 	_set_hint(Texts.influence_prompt(target))
 	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
@@ -470,8 +470,8 @@ func _help(target: Combatant) -> void:
 		labels.append(Texts.SKILL_NAMES[assist.skill])
 	var was_busy := _busy
 	_busy = true
-	session.clear_hover.call()
-	session.clear_action_preview.call()
+	_clear_hover()
+	_clear_action_preview()
 	_refresh()
 	_set_hint(Texts.assist_prompt(target))
 	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
@@ -623,8 +623,8 @@ func _choose_ready() -> void:
 	# Pendant la question, le plateau ne répond plus aux clics.
 	var was_busy := _busy
 	_busy = true
-	session.clear_hover.call()
-	session.clear_action_preview.call()
+	_clear_hover()
+	_clear_action_preview()
 	_refresh()
 	var picked := -1
 	var when := -1
@@ -681,3 +681,18 @@ func _choose_ready() -> void:
 
 func is_player_turn() -> bool:
 	return not _busy and not state.is_over and state.active() == _player
+
+
+## Service (voir CombatSession.clear_action_preview).
+func _clear_action_preview() -> void:
+	session.clear_action_preview.call()
+
+
+## Service (voir CombatSession.clear_hover).
+func _clear_hover(clear_hint: bool = true) -> void:
+	session.clear_hover.call(clear_hint)
+
+
+## Service (voir CombatSession.token_cells).
+func _token_cells(combatants: Array[Combatant]) -> Array[Vector2i]:
+	return session.token_cells.call(combatants)

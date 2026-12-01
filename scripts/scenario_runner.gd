@@ -201,7 +201,7 @@ func hint() -> String:
 
 ## Redessine pions et panneaux après un changement fait à la main dans l'état.
 func refresh() -> void:
-	scene.call("_refresh")
+	scene.get_node("%CombatHud").call("refresh")
 	var tokens: Dictionary = scene.get("_tokens")
 	for c: Combatant in tokens:
 		# Pas de type TokenView ici : sous `-s`, il compilerait la vue avant
