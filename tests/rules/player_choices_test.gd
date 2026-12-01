@@ -208,11 +208,11 @@ func test_new_choices_are_recorded_and_read_back() -> void:
 	assert_object(reaction.weapon).is_same(fighter.melee_weapon())
 	# Une arme que ce personnage n'a pas : entrée invalide.
 	(
-		assert_object(CombatRecord.decode({"type": CombatRecord.OPPORTUNITY_ATTACK, "weapon": "flail"}, fighter, state))
+		assert_object(CombatRecord.decode({"type": OpportunityAttackAction.RECORD, "weapon": "flail"}, fighter, state))
 		. is_null()
 	)
 	# Sans arme dans l'entrée (enregistrement d'avant la v3) : la première.
-	var old := CombatRecord.decode({"type": CombatRecord.OPPORTUNITY_ATTACK}, fighter, state) as OpportunityAttackAction
+	var old := CombatRecord.decode({"type": OpportunityAttackAction.RECORD}, fighter, state) as OpportunityAttackAction
 	assert_object(old.weapon).is_same(fighter.melee_weapon())
 
 

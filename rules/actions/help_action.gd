@@ -17,6 +17,9 @@ const ID := &"help"
 ## DD du test de Médecine pour stabiliser.
 const STABILIZE_DC := 10
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "help"
+
 ## Ennemi à distraire, allié à stabiliser ou à aider.
 var target: Combatant
 ## Compétence de l'aide à un test, vide pour distraire ou stabiliser.
@@ -90,3 +93,24 @@ func _stabilize(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 			events.append_array(state.check_end())
 		return events
 	return state.roll_test(test, dice)
+
+
+func to_record() -> Dictionary:
+	var entry := {"type": RECORD, "cell": RecordFields.cell_to_array(target.position)}
+	if not skill.is_empty():
+		entry["skill"] = str(skill)
+	return entry
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+	var helped := RecordFields.combatant_at(state, entry.get("cell"))
+	if helped == null:
+		return null
+	if not entry.has("skill"):
+		return HelpAction.new(actor, helped)
+	var help_skill: Variant = entry["skill"]
+	if typeof(help_skill) != TYPE_STRING or not CharacterDef.SKILL_ABILITIES.has(StringName(help_skill)):
+		return null
+	return HelpAction.assist(actor, helped, StringName(help_skill))

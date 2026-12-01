@@ -31,6 +31,14 @@ const SHOVE_CAUSE := &"shove"
 const GRAPPLE_ID := &"grapple"
 const SHOVE_ID := &"shove"
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "unarmed"
+## Noms des modes dans un enregistrement de combat.
+const MODE_NAMES: Dictionary[String, UnarmedStrikeAction.Mode] = {
+	"grapple": UnarmedStrikeAction.Mode.GRAPPLE,
+	"shove": UnarmedStrikeAction.Mode.SHOVE,
+}
+
 ## Cible désignée ; pour une réaction, celui qui s'éloigne (voir `_target`).
 var target: Combatant
 var mode: Mode
@@ -143,3 +151,26 @@ func _after_save(
 			events.append_array(Grappling.knock_prone(state, victim))
 	events.append_array(Movement.resume_movement(state, window))
 	return events
+
+
+func to_record() -> Dictionary:
+	var entry := {"type": RECORD, "mode": MODE_NAMES.find_key(mode), "reaction": is_reaction}
+	if not is_reaction:
+		entry["cell"] = RecordFields.cell_to_array(target.position)
+	return entry
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+	var record_mode: Variant = entry.get("mode")
+	if (
+		typeof(record_mode) != TYPE_STRING
+		or not MODE_NAMES.has(record_mode)
+		or typeof(entry.get("reaction")) != TYPE_BOOL
+	):
+		return null
+	if entry["reaction"]:
+		return UnarmedStrikeAction.reaction(actor, MODE_NAMES[record_mode])
+	var victim := RecordFields.combatant_at(state, entry.get("cell"))
+	return UnarmedStrikeAction.new(actor, victim, MODE_NAMES[record_mode]) if victim != null else null

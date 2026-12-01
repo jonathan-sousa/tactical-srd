@@ -27,6 +27,9 @@ const RANGE_FEET := 120
 const DART_DIE := 4
 const DART_BONUS := 1
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "magic"
+
 var item: WeaponDef
 var charges: int
 ## Une cible par fléchette, dans l'ordre ; la même autant de fois qu'on veut.
@@ -158,3 +161,29 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		events.append_array(HitPoints.apply_damage(state, target, totals[target], DamageType.Type.FORCE))
 	events.append_array(state.check_end())
 	return events
+
+
+func to_record() -> Dictionary:
+	var cells: Array = []
+	for dart_target in targets:
+		cells.append(RecordFields.cell_to_array(dart_target.position))
+	return {"type": RECORD, "item": str(item.id), "charges": charges, "targets": cells}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+	# Une baguette tombée en poussière en préparant le sort : on la retrouve
+	# parmi les armes du jeu.
+	var magic_item := RecordFields.weapon(actor, entry.get("item"), true)
+	var magic_charges: Variant = entry.get("charges")
+	var magic_cells: Variant = entry.get("targets")
+	if magic_item == null or not RecordFields.is_whole_number(magic_charges) or typeof(magic_cells) != TYPE_ARRAY:
+		return null
+	var magic_targets: Array[Combatant] = []
+	for raw_cell: Variant in magic_cells:
+		var magic_target := RecordFields.combatant_at(state, raw_cell)
+		if magic_target == null:
+			return null
+		magic_targets.append(magic_target)
+	return MagicAction.new(actor, magic_item, int(magic_charges), magic_targets)

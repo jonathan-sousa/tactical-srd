@@ -3,6 +3,9 @@
 class_name ChooseShoveAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "shove_choice"
+
 var push: bool
 
 
@@ -25,3 +28,13 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 		events.append_array(Grappling.knock_prone(state, window.target))
 	events.append_array(Movement.resume_movement(state, window.reaction))
 	return events
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD, "push": push}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	return ChooseShoveAction.new(actor, entry["push"]) if typeof(entry.get("push")) == TYPE_BOOL else null

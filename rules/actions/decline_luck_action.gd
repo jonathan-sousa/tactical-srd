@@ -2,6 +2,9 @@
 class_name DeclineLuckAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "decline_luck"
+
 
 func answers() -> Script:
 	return LuckWindow
@@ -16,3 +19,13 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	state.pending = null
 	test.luck_used = true
 	return state.continue_test(test, dice)
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(_entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	return DeclineLuckAction.new(actor)

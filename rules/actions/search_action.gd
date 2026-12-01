@@ -6,6 +6,9 @@ extends Action
 
 const ID := &"search"
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "search"
+
 
 func _validate(state: CombatState) -> StringName:
 	if _action_spent(state):
@@ -38,3 +41,13 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 				events.append_array(Stealth.reveal(state, enemy, RevealedEvent.FOUND))
 		return events
 	return state.roll_test(test, dice)
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(_entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	return SearchAction.new(actor)

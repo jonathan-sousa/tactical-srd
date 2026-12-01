@@ -13,6 +13,9 @@ const ID := &"study"
 ## DD du test : « Easy » dans la table « Typical Difficulty Classes ».
 const DC := 10
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "study"
+
 ## Ennemi étudié.
 var target: Combatant
 
@@ -57,3 +60,14 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 			state.known_monsters.append(target.definition.id)
 		return [event]
 	return state.roll_test(test, dice)
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD, "cell": RecordFields.cell_to_array(target.position)}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+	var studied := RecordFields.combatant_at(state, entry.get("cell"))
+	return StudyAction.new(actor, studied) if studied != null else null

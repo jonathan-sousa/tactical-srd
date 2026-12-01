@@ -5,6 +5,9 @@ extends Action
 
 const HEALING_DIE := "1d10"
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "second_wind"
+
 
 func _validate(state: CombatState) -> StringName:
 	if actor.definition.second_wind_uses <= 0:
@@ -23,3 +26,13 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var roll := dice.roll(expression)
 	var healed := actor.heal(roll.total)
 	return [HealedEvent.new(actor, healed, roll, actor.hp)]
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(_entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	return SecondWindAction.new(actor)

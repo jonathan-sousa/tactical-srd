@@ -21,6 +21,9 @@ const SKILLS: Array[StringName] = [CharacterDef.INTIMIDATION, CharacterDef.PERSU
 ## DD minimal du SRD.
 const BASE_DC := 15
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "influence"
+
 var target: Combatant
 var skill: StringName
 
@@ -83,3 +86,17 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 			Knowledge.note_influence(state, target, skill)
 		return events
 	return state.roll_test(test, dice)
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD, "cell": RecordFields.cell_to_array(target.position), "skill": str(skill)}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+	var influenced := RecordFields.combatant_at(state, entry.get("cell"))
+	var influence_skill: Variant = entry.get("skill")
+	if influenced == null or typeof(influence_skill) != TYPE_STRING or not SKILLS.has(StringName(influence_skill)):
+		return null
+	return InfluenceAction.new(actor, influenced, StringName(influence_skill))

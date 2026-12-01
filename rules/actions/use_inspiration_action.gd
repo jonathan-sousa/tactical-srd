@@ -7,6 +7,9 @@
 class_name UseInspirationAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "use_inspiration"
+
 
 func answers() -> Script:
 	return InspirationWindow
@@ -32,3 +35,13 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = [InspirationUsedEvent.new(actor, swap[0], swap[1])]
 	events.append_array(state.continue_test(test, dice))
 	return events
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(_entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	return UseInspirationAction.new(actor)

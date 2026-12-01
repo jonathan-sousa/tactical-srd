@@ -16,6 +16,9 @@ const DODGE := &"dodge"
 
 const ALL: Array[StringName] = [DASH, DISENGAGE, DODGE]
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "standard"
+
 var kind: StringName
 ## Par une action bonus (Nimble Escape) plutôt que par l'action du tour.
 var bonus_action: bool
@@ -57,3 +60,20 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 		DODGE:
 			Effects.add_effect(state, Effect.new(Effect.DODGING, actor, actor, Effect.Expiry.START_OF_SOURCE_TURN))
 	return [ActionTakenEvent.new(actor, kind, bonus_action)]
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD, "kind": str(kind), "bonus": bonus_action}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	var record_kind: Variant = entry.get("kind")
+	if (
+		typeof(record_kind) != TYPE_STRING
+		or not ALL.has(StringName(record_kind))
+		or typeof(entry.get("bonus")) != TYPE_BOOL
+	):
+		return null
+	return StandardAction.new(actor, StringName(record_kind), entry["bonus"])

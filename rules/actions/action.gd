@@ -140,3 +140,11 @@ func _validate(_state: CombatState) -> StringName:
 
 func _execute(_state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	return []
+
+
+## Choix enregistrable (CombatRecord) : son type (`RECORD` de la classe)
+## et ce qu'il faut pour le rejouer. Vide si l'action n'est pas un choix
+## enregistrable. Chaque action enregistrable a aussi un
+## `static func from_record(entry, actor, state)` qui la relit.
+func to_record() -> Dictionary:
+	return {}

@@ -8,6 +8,15 @@ extends Action
 
 const ID := &"interact"
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "interact"
+## Noms des gestes dans un enregistrement de combat.
+const HAND_STEP_NAMES: Dictionary[String, HandStep.Kind] = {
+	"draw": HandStep.Kind.DRAW,
+	"stow": HandStep.Kind.STOW,
+	"pick_up": HandStep.Kind.PICK_UP,
+}
+
 var step: HandStep
 
 
@@ -72,3 +81,28 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 		state.object_interaction_used = true
 	Hands.perform(state, actor, step)
 	return [HandsChangedEvent.new(actor, step, utilize)]
+
+
+func to_record() -> Dictionary:
+	return {
+		"type": RECORD,
+		"kind": HAND_STEP_NAMES.find_key(step.kind),
+		"weapon": str(step.weapon.id),
+		"cell": RecordFields.cell_to_array(step.cell),
+	}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	var step_kind: Variant = entry.get("kind")
+	var hand_weapon := RecordFields.weapon(actor, entry.get("weapon"), entry.get("kind") == "pick_up")
+	var item_cell: Variant = RecordFields.array_to_cell(entry.get("cell"))
+	if (
+		typeof(step_kind) != TYPE_STRING
+		or not HAND_STEP_NAMES.has(step_kind)
+		or hand_weapon == null
+		or item_cell == null
+	):
+		return null
+	return InteractAction.new(actor, HandStep.new(HAND_STEP_NAMES[step_kind], hand_weapon, item_cell))

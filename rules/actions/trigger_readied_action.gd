@@ -6,6 +6,9 @@
 class_name TriggerReadiedAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "trigger_readied"
+
 var response: Action
 
 
@@ -35,3 +38,19 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = [ReadiedTakenEvent.new(actor, window.trigger, window.plan)]
 	events.append_array(response._execute(state, dice))
 	return events
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD, "response": response.to_record()}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+	if typeof(entry.get("response")) != TYPE_DICTIONARY:
+		return null
+	var inner := CombatRecord.decode(entry["response"], actor, state)
+	if inner == null:
+		return null
+	inner.readied = true
+	return TriggerReadiedAction.new(actor, inner)

@@ -7,6 +7,9 @@ extends Action
 
 const ID := &"escape_grapple"
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "escape"
+
 
 ## Compétence la plus sûre pour se libérer : celle où un allié l'aide
 ## (action Aider, `state` donné), sinon Acrobaties si son bonus est plus
@@ -58,3 +61,13 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 			events.append_array(Grappling.end_grapple(state, actor, grappler, GrappleEndedEvent.ESCAPED))
 		return events
 	return state.roll_test(test, dice)
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(_entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	return EscapeGrappleAction.new(actor)

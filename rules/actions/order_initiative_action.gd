@@ -4,6 +4,9 @@
 class_name OrderInitiativeAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "order_initiative"
+
 var first: Combatant
 
 
@@ -31,3 +34,14 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	state.pending = null
 	state.put_first_among(first, window.tied)
 	return state.after_initiative_ties()
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD, "first": RecordFields.cell_to_array(first.position)}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+	var first_one := RecordFields.combatant_at(state, entry.get("first"))
+	return OrderInitiativeAction.new(actor, first_one) if first_one != null else null

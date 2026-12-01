@@ -3,6 +3,9 @@
 class_name KeepDamageRollAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "keep_damage_roll"
+
 var index: int
 
 
@@ -24,3 +27,16 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	state.pending = null
 	window.result.discarded_damage_roll = window.rolls[1 - index]
 	return window.resume.call(window.rolls[index], dice)
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD, "index": index}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	var roll_index: Variant = entry.get("index")
+	if not RecordFields.is_whole_number(roll_index) or (int(roll_index) != 0 and int(roll_index) != 1):
+		return null
+	return KeepDamageRollAction.new(actor, int(roll_index))

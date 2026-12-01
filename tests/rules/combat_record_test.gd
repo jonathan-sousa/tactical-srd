@@ -132,7 +132,7 @@ func test_replaying_the_choices_gives_the_same_combat() -> void:
 func test_a_different_choice_changes_or_breaks_the_replay() -> void:
 	var recorded := RecordedGames.record(42)
 	# Le joueur passe d'abord son tour : la suite des choix ne colle plus.
-	recorded.entries.push_front({"type": CombatRecord.END_TURN})
+	recorded.entries.push_front({"type": EndTurnAction.RECORD})
 	var replayed := RecordedGames.replay(recorded)
 	var same := replayed != null and CombatRecord.outcome_of(replayed) == recorded.outcome
 	assert_bool(same).is_false()
@@ -147,7 +147,7 @@ func test_version_1_record_is_read_as_a_party_of_one() -> void:
 		"player_hp": 9,
 		"second_wind_uses": 1,
 		"heroic_inspiration": false,
-		"entries": [{"type": CombatRecord.END_TURN}],
+		"entries": [{"type": EndTurnAction.RECORD}],
 		"outcome": {},
 	}
 	var loaded := CombatRecord.from_json(JSON.stringify(v1))
@@ -173,7 +173,7 @@ func test_rogue_choices_round_trip() -> void:
 
 
 func test_attack_entries_without_off_hand_still_decode() -> void:
-	var entry := {"type": CombatRecord.ATTACK, "cell": [3, 1], "weapon": "greatsword", "blind": false}
+	var entry := {"type": AttackAction.RECORD, "cell": [3, 1], "weapon": "greatsword", "blind": false}
 	var attack := CombatRecord.decode(entry, _fighter, _state) as AttackAction
 	assert_object(attack).is_not_null()
 	assert_bool(attack.off_hand).is_false()

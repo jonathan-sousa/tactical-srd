@@ -14,6 +14,9 @@
 class_name AttackAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "attack"
+
 ## Case visée.
 var cell: Vector2i
 ## Cible désignée (un ennemi qu'on voit), ou `null` pour une case visée à
@@ -134,3 +137,39 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		return events
 	events.append_array(AttackSequence.begin(state, actor, victim, weapon, dice, false, null, off_hand, readied))
 	return events
+
+
+func to_record() -> Dictionary:
+	return {
+		"type": RECORD,
+		"cell": RecordFields.cell_to_array(cell),
+		"weapon": str(weapon.id),
+		"blind": is_blind(),
+		"off_hand": off_hand,
+	}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+	var target_cell: Variant = RecordFields.array_to_cell(entry.get("cell"))
+	var record_weapon := RecordFields.weapon(actor, entry.get("weapon"))
+	# `off_hand` : absent des enregistrements d'avant le Roublard.
+	var record_off_hand: Variant = entry.get("off_hand", false)
+	if (
+		target_cell == null
+		or record_weapon == null
+		or typeof(entry.get("blind")) != TYPE_BOOL
+		or typeof(record_off_hand) != TYPE_BOOL
+	):
+		return null
+	var attack: AttackAction
+	if entry["blind"]:
+		attack = AttackAction.at_cell(actor, target_cell, record_weapon)
+	else:
+		var victim := state.combatant_at(target_cell)
+		if victim == null:
+			return null
+		attack = AttackAction.new(actor, victim, record_weapon)
+	attack.off_hand = record_off_hand
+	return attack
