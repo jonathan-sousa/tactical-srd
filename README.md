@@ -155,7 +155,7 @@ Depuis l'éditeur : clic droit sur le dossier `tests/` puis **Run Tests**.
 
 - `tests/rules/reference_combats_test.gd` : une graine par comportement à garantir (embuscade et tir caché, Nimble Escape, Second souffle, Inspiration héroïque, Graze, Chercher, relevé sur un 20, stabilisé, mort, victoire). Les comportements sont décrits dans `tests/helpers/combat_scenarios.gd`.
 - `tests/rules/invariants_test.gd` : 300 combats, et après chaque action des règles qui ne doivent jamais être violées (PV dans les bornes, une action et une action bonus par tour, une réaction entre deux tours, aucune action refusée à l'IA, combat toujours terminé…).
-- `tests/scenes/combat_scene_test.gd` vérifie que la scène en mode démo joue exactement le même combat que le simulateur.
+- `tests/scenes/combat_scene_actions_test.gd` vérifie que la scène en mode démo joue exactement le même combat que le simulateur.
 
 Si un changement voulu des règles ou de l'IA modifie les combats, retrouver une graine pour chaque comportement :
 

@@ -1,0 +1,289 @@
+## Scène de combat : déroulé des tours, réactions, tour adverse, fin du combat, rejeu.
+extends "res://tests/helpers/combat_scene_suite.gd"
+
+
+func test_combat_scene_starts() -> void:
+	await _start(FIGHTER_FIRST)
+	assert_int(_state().round).is_equal(1)
+	assert_object(_state().active()).is_same(_fighter())
+	assert_int(_state().combatants.size()).is_equal(2)
+
+
+func test_player_moves_then_ends_turn_and_goblin_plays() -> void:
+	# Des 1 naturels pour le Gobelin : il rate sa cachette et son tir.
+	await _start(FIGHTER_FIRST + [1, 1, 1])
+	var reachable := Movement.reachable_cells(_state())
+	var destination := _fighter().position + Vector2i(1, 0)
+	assert_bool(reachable.has(destination)).is_true()
+
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", destination)
+	await _settle()
+	assert_that(_fighter().position).is_equal(destination)
+	assert_int(_state().movement_left).is_equal(_state().speed_in_squares(_fighter()) - 1)
+
+	var goblin_start := _goblin().position
+	_scene.get_node("%ActionFlows").call("on_end_turn_pressed")
+	await _settle()
+	# Le Gobelin a joué son tour, puis la main revient au Guerrier au round 2.
+	assert_that(_goblin().position).is_not_equal(goblin_start)
+	assert_object(_state().active()).is_same(_fighter())
+	assert_int(_state().round).is_equal(2)
+
+
+func test_refused_click_explains_why() -> void:
+	await _start(FIGHTER_FIRST)
+	var far := Vector2i(11, 7)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", far)
+	await _runner.simulate_frames(1)
+	var hint: Label = _scene.get_node("%HintLabel")
+	assert_str(hint.text).is_equal(Texts.reason(MoveAction.new(_fighter(), far).validate(_state())))
+	assert_str(hint.text).is_not_empty()
+
+
+func test_standalone_victory_shows_result_panel() -> void:
+	# Coup critique (20 naturel) puis 4d6 à 6, deux fois (Savage Attacker) :
+	# 27 dégâts, le Gobelin tombe.
+	await _start(FIGHTER_FIRST + [20, 6, 6, 6, 6, 6, 6, 6, 6])
+	_put_goblin_next_to_fighter()
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", _goblin().position)
+	await _settle()
+	assert_bool(_state().is_over).is_true()
+	assert_int(_state().winner).is_equal(Combatant.Side.PLAYER)
+	assert_bool((_scene.get_node("%ResultPanel") as Control).visible).is_true()
+	assert_str((_scene.get_node("%ResultLabel") as Label).text).is_equal(Texts.VICTORY)
+
+
+func test_story_victory_reports_remaining_hp_without_result_panel() -> void:
+	GameState.current_step_id = &"goblin_ambush"
+	var definitions := GameState.party_definitions()
+	var fighter := PartyMember.fresh(definitions[0])
+	fighter.hp = 7
+	fighter.second_wind_uses = 1
+	fighter.heroic_inspiration = false
+	var party: Array[PartyMember] = [fighter, PartyMember.fresh(definitions[1])]
+	GameState.party = party
+	var reported: Array = []
+	_scene = auto_free(CombatScene.instantiate())
+	# Embuscade : le gobelin, en vue du Roublard, ne peut pas se cacher.
+	# Initiative : Guerrier 20, Roublard 2, gobelin 1. Puis un 20 naturel du
+	# Guerrier et des dégâts (4d6+3 deux fois, Savage Attacker).
+	_scene.set("dice", _fixed_dice([20, 2, 1, 20, 6, 6, 6, 6, 6, 6, 6, 6]))
+	_scene.set("end_delay", 0.0)
+	_scene.set(
+		"on_story_end",
+		func(outcome: int, survivors: Array[Combatant]) -> void:
+			reported.append([outcome, survivors[0].hp, survivors.size()])
+	)
+	_runner = scene_runner(_scene)
+	await _settle()
+	# Le groupe de l'histoire : Guerrier et Roublard. Alert : on refuse.
+	assert_int(_state().party().size()).is_equal(2)
+	assert_bool(_reaction_panel().visible).is_true()
+	_scene.get_node("%DecisionNoButton").emit_signal("pressed")
+	await _settle()
+	# Les PV et ressources restants de l'histoire sont repris.
+	assert_int(_fighter().hp).is_equal(7)
+	assert_int(_fighter().second_wind_uses).is_equal(1)
+	assert_bool(_fighter().heroic_inspiration).is_false()
+
+	var goblin := _state().combatants[2]
+	var cell := _fighter().position + Vector2i(1, 0)
+	if _state().combatant_at(cell) != null:
+		cell = _fighter().position + Vector2i(0, -1)
+	goblin.position = cell
+	var token: TokenView = _scene.get("_tokens")[goblin]
+	token.cell = cell
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", goblin.position)
+	await _settle()
+	await _runner.simulate_frames(2)
+	assert_array(reported).is_equal([[GameState.Outcome.VICTORY, 7, 2]])
+	assert_bool((_scene.get_node("%ResultPanel") as Control).visible).is_false()
+
+
+func test_pause_freezes_the_enemy_turn() -> void:
+	await _start(GOBLIN_FIRST + [1, 1, 1], 0.5)
+	await _runner.simulate_frames(2)
+	var goblin_start := _goblin().position
+	assert_object(_state().active()).is_same(_goblin())
+
+	get_tree().paused = true
+	await _runner.simulate_frames(40, 100)
+	assert_that(_goblin().position).is_equal(goblin_start)
+	assert_object(_state().active()).is_same(_goblin())
+
+	get_tree().paused = false
+	await _settle()
+	assert_that(_goblin().position).is_not_equal(goblin_start)
+	assert_object(_state().active()).is_same(_fighter())
+
+
+func test_every_engine_event_has_a_display() -> void:
+	await _start(FIGHTER_FIRST)
+	var handlers: Dictionary = (_scene.get_node("%EventPlayer") as EventPlayer).handlers
+	var checked := 0
+	# Note Godot : la liste des classes globales (`class_name`) donne pour
+	# chacune son script et sa classe parente.
+	for info: Dictionary in ProjectSettings.get_global_class_list():
+		if info["base"] != &"CombatEvent":
+			continue
+		checked += 1
+		(
+			assert_bool(handlers.has(load(info["path"])))
+			. override_failure_message("Événement sans affichage : %s" % info["class"])
+			. is_true()
+		)
+	assert_int(checked).is_greater(0)
+
+
+func test_action_bar_key_makes_the_fighter_dodge() -> void:
+	await _start(FIGHTER_FIRST)
+	_runner.simulate_key_pressed(KEY_3)
+	await _settle()
+	assert_bool(Effects.has_effect(_state(), _fighter(), Effect.DODGING)).is_true()
+	assert_bool(_state().action_used).is_true()
+	# Les actions sont grisées ; Second souffle (action bonus) reste possible.
+	var buttons: Dictionary = _scene.get("_action_buttons")
+	for kind: StringName in StandardAction.ALL:
+		assert_bool((buttons[kind] as Button).disabled).is_true()
+	assert_bool((buttons[Texts.SECOND_WIND_ID] as Button).disabled).is_false()
+
+
+func test_goblin_reacts_when_the_fighter_walks_away() -> void:
+	# 1 naturel : l'attaque d'opportunité du Gobelin rate.
+	await _start(FIGHTER_FIRST + [1])
+	_put_goblin_next_to_fighter()
+	var away := _fighter().position + Vector2i(-1, 0)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", away)
+	await _settle()
+	assert_that(_fighter().position).is_equal(away)
+	assert_bool(_goblin().reaction_available).is_false()
+	assert_bool(_reaction_panel().visible).is_false()
+
+
+func test_player_is_asked_and_accepts_the_opportunity_attack() -> void:
+	# 15 + 5 = 20 contre CA 15, touché ; 2d6+3 avec 1 et 1, relevés à 3 par
+	# Great Weapon Fighting, deux fois (Savage Attacker) : 9 dégâts.
+	await _goblin_walks_away_from_fighter([15, 1, 1, 1, 1])
+	assert_bool(_reaction_panel().visible).is_true()
+	var question: Label = _scene.get_node("%DecisionQuestionLabel")
+	# L'épée en main, la frappe à mains nues, Agripper, Pousser : au choix.
+	assert_str(question.text).contains(PromptTexts.reaction_weapon_prompt(_goblin()))
+
+	_runner.simulate_key_pressed(KEY_1)
+	await _runner.simulate_frames(40, 50)
+	assert_bool(_reaction_panel().visible).is_false()
+	assert_int(_goblin().hp).is_equal(1)
+	assert_bool(_fighter().reaction_available).is_false()
+	assert_object(_state().pending).is_null()
+
+
+func test_player_can_decline_the_opportunity_attack() -> void:
+	await _goblin_walks_away_from_fighter([])
+	_runner.simulate_key_pressed(KEY_N)
+	await _runner.simulate_frames(40, 50)
+	assert_bool(_reaction_panel().visible).is_false()
+	assert_int(_goblin().hp).is_equal(10)
+	assert_bool(_fighter().reaction_available).is_true()
+	assert_object(_state().pending).is_null()
+
+
+func test_opportunity_attack_set_to_never_is_declined_without_asking() -> void:
+	Settings.choices[Settings.OPPORTUNITY_ATTACK] = Settings.Choice.NEVER
+	await _goblin_walks_away_from_fighter([])
+	await _runner.simulate_frames(5, 50)
+	assert_bool(_reaction_panel().visible).is_false()
+	assert_bool(_fighter().reaction_available).is_true()
+	assert_object(_state().pending).is_null()
+
+
+func test_savage_attacker_asks_which_roll_to_keep() -> void:
+	Settings.choices[Settings.SAVAGE_ATTACKER] = Settings.Choice.ASK
+	# 15 + 5 = 20 : touché. Jets : 4 + 4 + 3 = 11, puis 6 + 6 + 3 = 15.
+	await _start(FIGHTER_FIRST + [15, 4, 4, 6, 6])
+	_put_goblin_next_to_fighter()
+	_goblin().hp = 30
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", _goblin().position)
+	await _settle()
+	assert_bool(_reaction_panel().visible).is_true()
+	assert_object(_state().pending).is_instanceof(SavageAttackerWindow)
+	# Il garde le premier jet, le plus faible : c'est son choix.
+	_runner.simulate_key_pressed(KEY_1)
+	await _settle()
+	assert_int(_goblin().hp).is_equal(19)
+
+
+func test_second_wind_key_heals_the_fighter() -> void:
+	# 1d10 + 1 : 5 + 1 = 6 PV.
+	await _start(FIGHTER_FIRST + [5])
+	_fighter().hp = 4
+	_runner.simulate_key_pressed(KEY_7)
+	await _settle()
+	assert_int(_fighter().hp).is_equal(10)
+	assert_bool(_state().bonus_action_used).is_true()
+	assert_bool(_state().action_used).is_false()
+
+
+func test_missed_attack_offers_heroic_inspiration() -> void:
+	# 2 + 5 = 7 : raté. Relance : 15, touché, 2d6 à 4 et 4 deux fois : 11.
+	await _start(FIGHTER_FIRST + [2, 15, 4, 4, 4, 4])
+	_put_goblin_next_to_fighter()
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", _goblin().position)
+	await _settle()
+	assert_bool(_reaction_panel().visible).is_true()
+	var question: Label = _scene.get_node("%DecisionQuestionLabel")
+	assert_str(question.text).contains("Relancer")
+
+	_runner.simulate_key_pressed(KEY_O)
+	await _settle()
+	assert_bool(_fighter().heroic_inspiration).is_false()
+	assert_bool(_state().is_over).is_true()
+
+
+func test_choosing_the_javelin_throws_it_at_range() -> void:
+	# 15 + 5 : touché à 25 ft ; 1d6 à 1 et 1 (Savage Attacker) : 4 dégâts.
+	await _start(FIGHTER_FIRST + [15, 1, 1])
+	_place_goblin(_fighter().position + Vector2i(5, 1))
+	var javelin: WeaponDef = _fighter().definition.weapons[2]
+	_scene.get_node("%ActionBar").call("on_weapon_pressed", javelin)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", _goblin().position)
+	await _settle()
+	assert_int(_fighter().quantity(javelin)).is_equal(7)
+	assert_int(_goblin().hp).is_equal(6)
+	assert_bool(Effects.has_effect(_state(), _goblin(), Effect.SLOWED)).is_true()
+
+
+func test_ambush_shows_the_hidden_goblin_as_a_ghost_until_found() -> void:
+	await _start(AMBUSHED_FIGHTER_FIRST + [20])
+	var token: TokenView = _scene.get("_tokens")[_goblin()]
+	assert_bool(Stealth.is_hidden(_state(), _goblin())).is_true()
+	assert_bool(token.is_ghost).is_true()
+	# Chercher (touche 5) : 20 + 3 = 23, au-dessus de sa Discrétion (18).
+	_runner.simulate_key_pressed(KEY_5)
+	await _settle()
+	assert_bool(Stealth.is_hidden(_state(), _goblin())).is_false()
+	assert_bool(token.is_ghost).is_false()
+
+
+func test_clicking_the_ghost_attacks_blindly() -> void:
+	# Désavantage : 10 et 10, 15 contre CA 15 : touché. 2d6 + 3 deux fois
+	# (Savage Attacker), tout à 6 : 15 dégâts, le Gobelin meurt.
+	await _start(AMBUSHED_FIGHTER_FIRST + [10, 10, 6, 6, 6, 6])
+	var cell := _fighter().position + Vector2i(1, 0)
+	_place_goblin(cell)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", cell)
+	await _settle()
+	assert_bool(_goblin().is_dead).is_true()
+	assert_bool(_state().is_over).is_true()
+
+
+func test_unconscious_player_turn_passes_with_a_death_save() -> void:
+	# Le Gobelin tire sur le Guerrier inconscient et rate (1), puis le
+	# troisième succès (10) stabilise le Guerrier : défaite.
+	await _start(FIGHTER_FIRST + [1, 10])
+	HitPoints.apply_damage(_state(), _fighter(), 12, DamageType.Type.SLASHING)
+	_fighter().death_save_successes = 2
+	_scene.call("_continue")
+	await _settle()
+	assert_bool(_fighter().is_stable).is_true()
+	assert_bool(_state().is_over).is_true()
+	assert_str((_scene.get_node("%ResultLabel") as Label).text).is_equal(Texts.DEFEAT)
