@@ -292,11 +292,11 @@ func test_readied_search_finds_a_hidden_enemy() -> void:
 	_state.add_effect(Effect.new(Effect.HIDDEN, lurker, lurker, Effect.Expiry.UNTIL_REMOVED, 12))
 	_run(ReadyAction.new(_fighter, SearchAction.ID, ReadyAction.ADJACENT, _weapon(_fighter, &"greatsword")))
 	_end_turns_until(_goblin())
-	assert_bool(_state.is_hidden(lurker)).is_true()
+	assert_bool(Stealth.is_hidden(_state, lurker)).is_true()
 	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
 	# Perception + 3 : 10 + 3 = 13 contre 12.
 	_run(TriggerReadiedAction.new(_fighter, _readied(SearchAction.new(_fighter))), [10])
-	assert_bool(_state.is_hidden(lurker)).is_false()
+	assert_bool(Stealth.is_hidden(_state, lurker)).is_false()
 	assert_bool(_state.action_used).is_false()
 
 

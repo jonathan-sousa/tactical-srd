@@ -27,9 +27,6 @@ const NO_CELL := Vector2i(-1, -1)
 ## Abri partiel (SRD « Cover ») : +2 à la CA.
 const HALF_COVER_BONUS := 2
 
-## DD de l'action Se cacher (SRD « Hide »).
-const HIDE_DC := 15
-
 var encounter: EncounterDef
 var pathfinder: GridPathfinder
 var line_of_sight: LineOfSight
@@ -181,15 +178,15 @@ func start(dice: Dice) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
 	if encounter.ambush:
 		for combatant in combatants:
-			if combatant.side == Combatant.Side.ENEMY and can_hide(combatant):
-				events.append_array(roll_hide(combatant, dice, false))
+			if combatant.side == Combatant.Side.ENEMY and Stealth.can_hide(self, combatant):
+				events.append_array(Stealth.roll_hide(self, combatant, dice, false))
 
 	_initiative_tests.clear()
 	for combatant in combatants:
 		var mode := Dice.RollMode.NORMAL
-		if is_hidden(combatant):
+		if Stealth.is_hidden(self, combatant):
 			mode = Dice.RollMode.ADVANTAGE
-		elif not hidden_enemies_of(combatant).is_empty():
+		elif not Stealth.hidden_enemies_of(self, combatant).is_empty():
 			mode = Dice.RollMode.DISADVANTAGE
 		var test := D20Test.new(
 			combatant, D20Test.Kind.INITIATIVE, D20Test.INITIATIVE, mode, combatant.definition.initiative_bonus, 0
@@ -400,7 +397,12 @@ func cover_cells(attacker: Combatant, target: Combatant) -> Array[Vector2i]:
 func cover_cells_between(attacker: Combatant, from: Vector2i, target: Combatant, to: Vector2i) -> Array[Vector2i]:
 	var screens: Array[Vector2i] = encounter.low_walls.duplicate()
 	for combatant in combatants:
-		if combatant == attacker or combatant == target or combatant.is_dead or is_hidden_from(combatant, attacker):
+		if (
+			combatant == attacker
+			or combatant == target
+			or combatant.is_dead
+			or Stealth.is_hidden_from(self, combatant, attacker)
+		):
 			continue
 		screens.append(combatant.position)
 	var crossed: Array[Vector2i] = []
@@ -460,7 +462,12 @@ func creature_difficult_cells(mover: Combatant) -> Array[Vector2i]:
 
 
 func _is_known_enemy(mover: Combatant, other: Combatant) -> bool:
-	return other != mover and not other.is_dead and other.side != mover.side and not is_hidden_from(other, mover)
+	return (
+		other != mover
+		and not other.is_dead
+		and other.side != mover.side
+		and not Stealth.is_hidden_from(self, other, mover)
+	)
 
 
 func find_path(mover: Combatant, destination: Vector2i) -> Array[Vector2i]:
@@ -538,7 +545,7 @@ func is_cell_within_reach(attacker: Combatant, cell: Vector2i, weapon: WeaponDef
 ## de vue dégagée, et `target` ne doit pas être caché de lui (condition
 ## Invisible).
 func can_see(observer: Combatant, target: Combatant) -> bool:
-	if observer.is_down() or is_hidden_from(target, observer):
+	if observer.is_down() or Stealth.is_hidden_from(self, target, observer):
 		return false
 	return line_of_sight.is_clear(observer.position, target.position)
 
@@ -575,137 +582,6 @@ func attack_kind_at(attacker: Combatant, cell: Vector2i, weapon: WeaponDef) -> A
 # --- Se cacher et trouver ------------------------------------------------------
 
 
-## Caché (action Se cacher réussie, pas encore trouvé) ?
-func is_hidden(combatant: Combatant) -> bool:
-	return has_effect(combatant, Effect.HIDDEN)
-
-
-## `target` est-il caché de `observer` ? On ne se cache que de ses ennemis.
-func is_hidden_from(target: Combatant, observer: Combatant) -> bool:
-	return target.side != observer.side and is_hidden(target)
-
-
-## DD pour trouver un combattant caché : le total de son jet de Discrétion.
-func hide_dc(combatant: Combatant) -> int:
-	for effect in effects:
-		if effect.target == combatant and effect.id == Effect.HIDDEN:
-			return effect.value
-	return 0
-
-
-## Ennemis vivants cachés de `observer`.
-func hidden_enemies_of(observer: Combatant) -> Array[Combatant]:
-	var hidden: Array[Combatant] = []
-	for enemy in living_enemies_of(observer):
-		if is_hidden(enemy):
-			hidden.append(enemy)
-	return hidden
-
-
-## Peut-il se cacher ici ? Il faut être hors de la ligne de vue de tout
-## ennemi conscient. Sur notre grille, un obstacle qui coupe la vue est un
-## abri total : la condition d'abri est remplie du même coup.
-func can_hide(combatant: Combatant) -> bool:
-	return is_out_of_sight_at(combatant, combatant.position)
-
-
-## Cette case est-elle hors de la ligne de vue de tous les ennemis
-## conscients de `combatant` ?
-func is_out_of_sight_at(combatant: Combatant, cell: Vector2i) -> bool:
-	for enemy in living_enemies_of(combatant):
-		if not enemy.is_down() and sees_cell_of(enemy, combatant, cell):
-			return false
-	return true
-
-
-## Ennemis conscients qui voient `combatant` là où il est : ceux qui
-## l'empêchent de se cacher, et contre qui Esquiver joue.
-func enemies_seeing(combatant: Combatant) -> Array[Combatant]:
-	var seeing: Array[Combatant] = []
-	for enemy in living_enemies_of(combatant):
-		if not enemy.is_down() and sees_cell_of(enemy, combatant, combatant.position):
-			seeing.append(enemy)
-	return seeing
-
-
-## `observer` a-t-il une vue dégagée sur `hider` s'il était en `cell` ? Les
-## obstacles cachent tout le monde. Discrétion naturelle du Halfelin : une
-## créature vivante d'au moins une taille de plus que lui le cache aussi.
-func sees_cell_of(observer: Combatant, hider: Combatant, cell: Vector2i) -> bool:
-	if not line_of_sight.is_clear(observer.position, cell):
-		return false
-	if not hider.definition.has_trait(CharacterDef.NATURALLY_STEALTHY):
-		return true
-	var screens: Array[Vector2i] = []
-	for combatant in combatants:
-		if (
-			combatant != hider
-			and combatant != observer
-			and not combatant.is_dead
-			and combatant.definition.size > hider.definition.size
-		):
-			screens.append(combatant.position)
-	return not LineOfSight.crosses_any(observer.position, cell, screens)
-
-
-## Jet de Dextérité (Discrétion) contre DD 15. En cas de réussite, le
-## combattant est caché et son total devient le DD pour le trouver.
-func roll_hide(combatant: Combatant, dice: Dice, bonus_action: bool) -> Array[CombatEvent]:
-	var bonus := combatant.definition.skill_bonus(CharacterDef.STEALTH)
-	# Une armure lourde ou intermédiaire peut gêner la Discrétion.
-	var mode := Dice.RollMode.DISADVANTAGE if combatant.definition.stealth_disadvantage else Dice.RollMode.NORMAL
-	var test := D20Test.new(combatant, D20Test.Kind.ABILITY_CHECK, D20Test.STEALTH, mode, bonus, HIDE_DC)
-	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
-		var success := roll.natural + bonus >= HIDE_DC
-		var event := HideAttemptedEvent.new(combatant, roll.natural, bonus, success, bonus_action)
-		event.lucky = roll.luck_rerolls > 0
-		if success:
-			add_effect(Effect.new(Effect.HIDDEN, combatant, combatant, Effect.Expiry.UNTIL_REMOVED, event.total))
-		return [event]
-	return roll_test(test, dice)
-
-
-## Le combattant n'est plus caché. Renvoie l'événement, ou rien s'il ne
-## l'était pas. `observer` : l'ennemi qui l'a trouvé, s'il y en a un.
-func reveal(combatant: Combatant, reason: StringName, observer: Combatant = null) -> Array[CombatEvent]:
-	if not remove_effect(combatant, Effect.HIDDEN):
-		return []
-	return [RevealedEvent.new(combatant, combatant.position, reason, observer)]
-
-
-## Perception passive (SRD « Passive Perception ») : 10 + bonus de Sagesse
-## (Perception). Aucun effet du jeu ne donne l'avantage ou le désavantage
-## en Perception : pas de +5 ni de -5 pour l'instant.
-func passive_perception(combatant: Combatant) -> int:
-	return 10 + combatant.definition.skill_bonus(CharacterDef.PERCEPTION)
-
-
-## Règle de MJ (docs/rules-deviations.md) : un caché est trouvé dès qu'un
-## ennemi conscient a une vue dégagée sur lui, sauf `skip`, le caché dont
-## le tour est en cours (il peut encore sortir de sa cachette et frapper).
-## Vérifié à la fin de chaque déplacement et à chaque changement de tour.
-func reveal_exposed(skip: Combatant = null) -> Array[CombatEvent]:
-	var events: Array[CombatEvent] = []
-	for hidden in combatants:
-		if hidden == skip or hidden.is_dead or not is_hidden(hidden):
-			continue
-		for enemy in living_enemies_of(hidden):
-			if not enemy.is_down() and sees_cell_of(enemy, hidden, hidden.position):
-				events.append_array(reveal(hidden, RevealedEvent.SEEN, enemy))
-				break
-	return events
-
-
-## Règle de MJ : un ennemi conscient qui voit la case où passe le caché, et
-## dont la Perception passive atteint le total de sa Discrétion, le
-## remarque. `null` si personne ne le remarque.
-func _noticer(hidden: Combatant, cell: Vector2i) -> Combatant:
-	for enemy in living_enemies_of(hidden):
-		if not enemy.is_down() and sees_cell_of(enemy, hidden, cell) and passive_perception(enemy) >= hide_dc(hidden):
-			return enemy
-	return null
-
-
 ## Ennemis debout au contact de `combatant` (à 5 ft) qui le voient.
 func hostiles_next_to(combatant: Combatant) -> Array[Combatant]:
 	var hostiles: Array[Combatant] = []
@@ -736,7 +612,7 @@ func advance_turn(dice: Dice = null) -> Array[CombatEvent]:
 		if effect.source == active() and effect.expiry == Effect.Expiry.END_OF_SOURCE_NEXT_TURN:
 			effect.expiry = Effect.Expiry.END_OF_SOURCE_TURN
 	# Fin du tour : un caché resté en vue est trouvé.
-	events.append_array(reveal_exposed())
+	events.append_array(Stealth.reveal_exposed(self))
 	for i in initiative.size():
 		_active_index += 1
 		if _active_index >= initiative.size():
@@ -754,7 +630,7 @@ func advance_turn(dice: Dice = null) -> Array[CombatEvent]:
 		assert(dice != null, "Jet contre la mort : il faut des dés pour changer de tour.")
 		events.append_array(HitPoints.roll_death_save(self, active(), dice))
 	# Un combattant qui reprend connaissance voit les cachés en vue.
-	events.append_array(reveal_exposed(active()))
+	events.append_array(Stealth.reveal_exposed(self, active()))
 	return events
 
 
@@ -798,15 +674,15 @@ func walk(
 	mover: Combatant, path: Array[Vector2i], already_asked: Array[Combatant] = [], spend: bool = true
 ) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
-	var trip := _Trip.new(mover, is_hidden(mover), grappled_by(mover))
+	var trip := _Trip.new(mover, Stealth.is_hidden(self, mover), grappled_by(mover))
 	var difficult := creature_difficult_cells(mover)
 	var surcharge := step_surcharge(mover)
 	for i in path.size():
 		var blocker := _hidden_enemy_at(mover, path[i])
 		if blocker != null:
 			events.append_array(trip.flush())
-			events.append_array(reveal(blocker, RevealedEvent.BUMPED, mover))
-			events.append_array(reveal_exposed(mover))
+			events.append_array(Stealth.reveal(self, blocker, RevealedEvent.BUMPED, mover))
+			events.append_array(Stealth.reveal_exposed(self, mover))
 			return events
 		var skip: Array[Combatant] = []
 		if i == 0:
@@ -826,10 +702,10 @@ func walk(
 		if spend:
 			movement_left -= pathfinder.step_cost(path[i], difficult, surcharge)
 		if trip.unseen:
-			var noticer := _noticer(mover, path[i])
+			var noticer := Stealth.noticer(self, mover, path[i])
 			if noticer != null:
 				events.append_array(trip.flush())
-				events.append_array(reveal(mover, RevealedEvent.NOTICED, noticer))
+				events.append_array(Stealth.reveal(self, mover, RevealedEvent.NOTICED, noticer))
 				trip.unseen = false
 		# Action préparée : le pas fini, son déclencheur peut s'être produit.
 		var fired := _next_ready_trigger()
@@ -843,7 +719,7 @@ func walk(
 			events.append_array(_open_ready_window(fired[0], fired[1], move))
 			return events
 	events.append_array(trip.flush())
-	events.append_array(reveal_exposed(mover))
+	events.append_array(Stealth.reveal_exposed(self, mover))
 	return events
 
 
@@ -1009,7 +885,7 @@ func _ready_targets(plan: ReadiedPlan) -> Array[Combatant]:
 ## Ennemi caché de `mover` sur cette case, ou `null`.
 func _hidden_enemy_at(mover: Combatant, cell: Vector2i) -> Combatant:
 	for combatant in combatants:
-		if not combatant.is_dead and combatant.position == cell and is_hidden_from(combatant, mover):
+		if not combatant.is_dead and combatant.position == cell and Stealth.is_hidden_from(self, combatant, mover):
 			return combatant
 	return null
 
@@ -1309,7 +1185,7 @@ func _opportunity_attackers_of(mover: Combatant) -> Array[Combatant]:
 	for other in combatants:
 		if other.side == mover.side or other.is_down() or not other.reaction_available:
 			continue
-		if opportunity_weapon(other) == null or is_hidden_from(mover, other):
+		if opportunity_weapon(other) == null or Stealth.is_hidden_from(self, mover, other):
 			continue
 		found.append(other)
 	return found
@@ -1340,24 +1216,6 @@ func threat_cells(mover: Combatant) -> Dictionary[Vector2i, Array]:
 					threats[cell] = []
 				threats[cell].append(other)
 	return threats
-
-
-## Cases d'où `combatant` pourrait se cacher : hors de vue de tous ses
-## ennemis conscients (la condition de `can_hide`), sans décor ni autre
-## combattant. Sa propre case en fait partie si elle convient.
-func hiding_cells(combatant: Combatant) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	for x in encounter.grid_size.x:
-		for y in encounter.grid_size.y:
-			var cell := Vector2i(x, y)
-			if pathfinder.is_blocked(cell):
-				continue
-			var occupant := combatant_at(cell)
-			if occupant != null and occupant != combatant:
-				continue
-			if is_out_of_sight_at(combatant, cell):
-				cells.append(cell)
-	return cells
 
 
 func has_effect(combatant: Combatant, id: StringName) -> bool:

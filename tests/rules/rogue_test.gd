@@ -230,7 +230,7 @@ func test_declining_luck_keeps_the_one() -> void:
 func test_luck_on_hide_and_death_saves_but_not_for_the_fighter() -> void:
 	var wall: Array[Vector2i] = [Vector2i(5, 3), Vector2i(5, 4), Vector2i(5, 5)]
 	_fight(Vector2i(0, 7), Vector2i(4, 4), [Vector2i(8, 4)], wall)
-	assert_array(_state.roll_hide(_rogue, _dice([1]), false)).is_empty()
+	assert_array(Stealth.roll_hide(_state, _rogue, _dice([1]), false)).is_empty()
 	var hide := _first(UseLuckAction.new(_rogue).execute(_state, _dice([10])), HideAttemptedEvent) as HideAttemptedEvent
 	assert_int(hide.d20).is_equal(10)
 	assert_bool(hide.lucky).is_true()
@@ -270,13 +270,13 @@ func test_ai_always_uses_luck() -> void:
 func test_rogue_can_hide_behind_a_larger_ally() -> void:
 	# Le Guerrier (Moyen) est entre le gobelin et le Roublard (Petit).
 	_fight(Vector2i(3, 3), Vector2i(1, 3), [Vector2i(6, 3)])
-	assert_bool(_state.can_hide(_rogue)).is_true()
+	assert_bool(Stealth.can_hide(_state, _rogue)).is_true()
 	assert_str(HideAction.new(_rogue).validate(_state)).is_empty()
 
 
 func test_the_fighter_cannot_hide_behind_the_rogue() -> void:
 	_fight(Vector2i(1, 3), Vector2i(3, 3), [Vector2i(6, 3)])
-	assert_bool(_state.can_hide(_fighter)).is_false()
+	assert_bool(Stealth.can_hide(_state, _fighter)).is_false()
 
 
 func test_a_creature_of_the_same_size_does_not_hide_the_rogue() -> void:
@@ -285,15 +285,15 @@ func test_a_creature_of_the_same_size_does_not_hide_the_rogue() -> void:
 	_fight(Vector2i(0, 7), Vector2i(1, 3), [Vector2i(6, 3), Vector2i(3, 3)])
 	_goblin(1).hp = 0
 	assert_bool(_goblin(1).is_dead).is_false()
-	assert_bool(_state.can_hide(_rogue)).is_false()
+	assert_bool(Stealth.can_hide(_state, _rogue)).is_false()
 
 
 func test_hidden_behind_the_fighter_the_rogue_stays_unseen() -> void:
 	_fight(Vector2i(3, 3), Vector2i(1, 3), [Vector2i(6, 3)])
 	HideAction.new(_rogue).execute(_state, _dice([15]))
-	assert_bool(_state.is_hidden(_rogue)).is_true()
+	assert_bool(Stealth.is_hidden(_state, _rogue)).is_true()
 	EndTurnAction.new(_rogue).execute(_state, _dice([]))
-	assert_bool(_state.is_hidden(_rogue)).is_true()
+	assert_bool(Stealth.is_hidden(_state, _rogue)).is_true()
 
 
 # --- Alert ---------------------------------------------------------------------------------

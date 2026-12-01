@@ -46,7 +46,7 @@ func _validate(state: CombatState) -> StringName:
 		return TARGET_OUT_OF_REACH
 	if target.side == actor.side:
 		return &"" if target.is_dying() else NOT_DYING
-	if state.is_hidden_from(target, actor):
+	if Stealth.is_hidden_from(state, target, actor):
 		return NO_TARGET
 	return &""
 

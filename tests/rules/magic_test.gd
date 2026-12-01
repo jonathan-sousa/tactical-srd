@@ -182,7 +182,7 @@ func test_casting_from_a_wand_keeps_the_caster_hidden() -> void:
 	_fight([Vector2i(6, 2)])
 	_state.add_effect(Effect.new(Effect.HIDDEN, _rogue, _rogue, Effect.Expiry.UNTIL_REMOVED, 18))
 	_run(_cast(1, [_goblin(), _goblin(), _goblin()]), [1, 1, 1])
-	assert_bool(_state.is_hidden(_rogue)).is_true()
+	assert_bool(Stealth.is_hidden(_state, _rogue)).is_true()
 
 
 func test_darts_can_finish_a_goblin() -> void:

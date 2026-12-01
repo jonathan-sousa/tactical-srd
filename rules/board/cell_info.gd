@@ -51,7 +51,7 @@ static func of(state: CombatState, p_cell: Vector2i, observer: Combatant) -> Cel
 	if not info.blocks_movement:
 		info.movement_cost = state.pathfinder.step_cost(p_cell)
 	var occupant := state.combatant_at(p_cell)
-	if occupant != null and not state.is_hidden_from(occupant, observer):
+	if occupant != null and not Stealth.is_hidden_from(state, occupant, observer):
 		info.occupant = occupant
 	return info
 

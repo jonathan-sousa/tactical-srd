@@ -398,12 +398,12 @@ func test_choosing_the_javelin_throws_it_at_range() -> void:
 func test_ambush_shows_the_hidden_goblin_as_a_ghost_until_found() -> void:
 	await _start(AMBUSHED_FIGHTER_FIRST + [20])
 	var token: TokenView = _scene.get("_tokens")[_goblin()]
-	assert_bool(_state().is_hidden(_goblin())).is_true()
+	assert_bool(Stealth.is_hidden(_state(), _goblin())).is_true()
 	assert_bool(token.is_ghost).is_true()
 	# Chercher (touche 5) : 20 + 3 = 23, au-dessus de sa Discrétion (18).
 	_runner.simulate_key_pressed(KEY_5)
 	await _settle()
-	assert_bool(_state().is_hidden(_goblin())).is_false()
+	assert_bool(Stealth.is_hidden(_state(), _goblin())).is_false()
 	assert_bool(token.is_ghost).is_false()
 
 
@@ -629,7 +629,7 @@ func test_hovering_dash_previews_the_extended_reach() -> void:
 func test_hovering_hide_shows_the_cells_out_of_sight() -> void:
 	await _start(FIGHTER_FIRST)
 	_scene.call("_on_action_hovered", HideAction.ID, _action_button(HideAction.ID))
-	assert_array(_board().hiding_preview).is_equal(_state().hiding_cells(_fighter()))
+	assert_array(_board().hiding_preview).is_equal(Stealth.hiding_cells(_state(), _fighter()))
 	assert_str(_action_tip().text()).contains(Texts.PREVIEW_HIDE_CELLS)
 
 

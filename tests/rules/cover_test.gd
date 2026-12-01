@@ -72,7 +72,7 @@ func test_a_creature_hidden_from_the_attacker_is_not_counted() -> void:
 	_fight(Vector2i(0, 3), [Vector2i(6, 3), Vector2i(3, 3)])
 	var hidden := _state.combatants[2]
 	_state.add_effect(Effect.new(Effect.HIDDEN, hidden, hidden, Effect.Expiry.UNTIL_REMOVED, 20))
-	assert_bool(_state.is_hidden_from(hidden, _fighter)).is_true()
+	assert_bool(Stealth.is_hidden_from(_state, hidden, _fighter)).is_true()
 	assert_int(_state.cover_bonus(_fighter, _goblin)).is_equal(0)
 
 
@@ -101,7 +101,7 @@ func test_a_low_wall_blocks_movement() -> void:
 func test_a_low_wall_does_not_block_sight_nor_allow_hiding() -> void:
 	_fight(Vector2i(0, 3), [Vector2i(3, 3)], [Vector2i(2, 3)])
 	assert_bool(_state.line_of_sight.is_clear(_fighter.position, _goblin.position)).is_true()
-	assert_bool(_state.can_hide(_goblin)).is_false()
+	assert_bool(Stealth.can_hide(_state, _goblin)).is_false()
 
 
 # --- L'abri dans l'attaque -----------------------------------------------------------------

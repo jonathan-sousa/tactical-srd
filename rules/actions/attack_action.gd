@@ -59,17 +59,17 @@ func _validate(state: CombatState) -> StringName:
 		return NO_AMMUNITION
 	if is_blind():
 		# Viser une case n'a de sens que si un ennemi se cache quelque part.
-		if state.hidden_enemies_of(actor).is_empty():
+		if Stealth.hidden_enemies_of(state, actor).is_empty():
 			return NO_TARGET
 		var occupant := state.combatant_at(cell)
-		if occupant != null and not state.is_hidden_from(occupant, actor):
+		if occupant != null and not Stealth.is_hidden_from(state, occupant, actor):
 			return NO_TARGET
 	else:
 		if target.side == actor.side:
 			return TARGET_NOT_ENEMY
 		if target.is_dead:
 			return TARGET_DEAD
-		if state.is_hidden_from(target, actor):
+		if Stealth.is_hidden_from(state, target, actor):
 			return NO_TARGET
 	if state.attack_kind_at(actor, cell, weapon) == CombatState.AttackKind.NONE:
 		return TARGET_OUT_OF_RANGE if weapon.has_range() else TARGET_OUT_OF_REACH

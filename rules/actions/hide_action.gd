@@ -28,9 +28,9 @@ func _validate(state: CombatState) -> StringName:
 			return BONUS_ACTION_ALREADY_USED
 	elif _action_spent(state):
 		return ACTION_ALREADY_USED
-	if state.is_hidden(actor):
+	if Stealth.is_hidden(state, actor):
 		return ALREADY_HIDDEN
-	if not state.can_hide(actor):
+	if not Stealth.can_hide(state, actor):
 		return SEEN_BY_ENEMY
 	return &""
 
@@ -40,4 +40,4 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		state.bonus_action_used = true
 	else:
 		_spend_action(state)
-	return state.roll_hide(actor, dice, bonus_action)
+	return Stealth.roll_hide(state, actor, dice, bonus_action)

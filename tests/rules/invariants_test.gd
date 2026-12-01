@@ -56,9 +56,9 @@ func _check_state(state: CombatState, where: String, problems: Array[String]) ->
 				problems.append("%s : %s a %d %s" % [where, name, combatant.quantities[weapon_id], weapon_id])
 		if combatant.second_wind_uses < 0:
 			problems.append("%s : %s, Second Wind négatif" % [where, name])
-		if state.is_hidden(combatant) and state.hide_dc(combatant) < CombatState.HIDE_DC:
-			problems.append("%s : %s caché avec un DD de %d" % [where, name, state.hide_dc(combatant)])
-		if combatant.is_down() and state.is_hidden(combatant):
+		if Stealth.is_hidden(state, combatant) and Stealth.hide_dc(state, combatant) < Stealth.HIDE_DC:
+			problems.append("%s : %s caché avec un DD de %d" % [where, name, Stealth.hide_dc(state, combatant)])
+		if combatant.is_down() and Stealth.is_hidden(state, combatant):
 			problems.append("%s : %s à terre mais caché" % [where, name])
 	if not state.is_over:
 		if state.active().is_dead:
