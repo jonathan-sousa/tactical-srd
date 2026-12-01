@@ -1713,7 +1713,7 @@ static func hide_line(event: HideAttemptedEvent) -> String:
 			LUCK_NOTE if event.lucky else "",
 			signed(event.bonus),
 			event.total,
-			CombatState.HIDE_DC,
+			Stealth.HIDE_DC,
 		]
 	)
 

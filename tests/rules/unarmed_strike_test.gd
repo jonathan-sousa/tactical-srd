@@ -416,7 +416,7 @@ func test_grappling_reveals_a_hidden_attacker() -> void:
 	_end_turns_until(_rogue)
 	_state.add_effect(Effect.new(Effect.HIDDEN, _rogue, _rogue, Effect.Expiry.UNTIL_REMOVED, 20))
 	_run(UnarmedStrikeAction.new(_rogue, _goblin(), GRAPPLE), [1])
-	assert_bool(_state.is_hidden(_rogue)).is_false()
+	assert_bool(Stealth.is_hidden(_state, _rogue)).is_false()
 
 
 # --- Pousser ------------------------------------------------------------------------

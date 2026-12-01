@@ -75,7 +75,7 @@ func test_adjacent_goblin_strikes_then_disengages_and_retreats_to_cover() -> voi
 	assert_bool(disengage.bonus_action).is_true()
 	# Désengagé : pas d'attaque d'opportunité, et il finit hors de vue.
 	assert_bool(_fighter.reaction_available).is_true()
-	assert_bool(_state.is_out_of_sight_at(_goblin, _goblin.position)).is_true()
+	assert_bool(Stealth.is_out_of_sight_at(_state, _goblin, _goblin.position)).is_true()
 
 
 func test_out_of_sight_goblin_hides_first_then_shoots_with_advantage() -> void:
@@ -88,7 +88,7 @@ func test_out_of_sight_goblin_hides_first_then_shoots_with_advantage() -> void:
 	assert_bool((played[0] as HideAction).bonus_action).is_true()
 	assert_object((played[2] as AttackAction).weapon).is_same(_goblin.definition.weapons[1])
 	assert_int(_fighter.hp).is_equal(5)
-	assert_bool(_state.is_hidden(_goblin)).is_false()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
 
 
 func test_goblin_in_sight_shoots_from_where_it_stands() -> void:

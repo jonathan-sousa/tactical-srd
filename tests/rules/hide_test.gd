@@ -67,8 +67,8 @@ func test_hide_succeeds_against_dc_15_and_its_total_becomes_the_dc() -> void:
 	var attempt := events[0] as HideAttemptedEvent
 	assert_bool(attempt.success).is_true()
 	assert_int(attempt.total).is_equal(15)
-	assert_bool(_state.is_hidden(_goblin)).is_true()
-	assert_int(_state.hide_dc(_goblin)).is_equal(15)
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
+	assert_int(Stealth.hide_dc(_state, _goblin)).is_equal(15)
 	assert_bool(_state.action_used).is_true()
 
 
@@ -76,7 +76,7 @@ func test_hide_fails_below_dc_15() -> void:
 	_start()
 	var events := _run(HideAction.new(_goblin), [8])
 	assert_bool((events[0] as HideAttemptedEvent).success).is_false()
-	assert_bool(_state.is_hidden(_goblin)).is_false()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
 
 
 func test_hide_requires_being_out_of_every_enemy_sight() -> void:
@@ -111,8 +111,8 @@ func test_cannot_hide_twice() -> void:
 func test_passive_perception_is_10_plus_the_perception_bonus() -> void:
 	_start()
 	# Guerrier : Perception +3 ; Gobelin : Sagesse 8, soit -1.
-	assert_int(_state.passive_perception(_fighter)).is_equal(13)
-	assert_int(_state.passive_perception(_goblin)).is_equal(9)
+	assert_int(Stealth.passive_perception(_fighter)).is_equal(13)
+	assert_int(Stealth.passive_perception(_goblin)).is_equal(9)
 
 
 func test_hidden_goblin_ending_its_turn_in_plain_sight_is_found() -> void:
@@ -124,7 +124,7 @@ func test_hidden_goblin_ending_its_turn_in_plain_sight_is_found() -> void:
 	assert_int(events.size()).is_equal(1)
 	assert_bool((events[0] as MovedEvent).unseen).is_true()
 	assert_bool(_state.line_of_sight.is_clear(_fighter.position, _goblin.position)).is_true()
-	assert_bool(_state.is_hidden(_goblin)).is_true()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
 	# Il finit son tour en vue du Guerrier : trouvé.
 	events = _run(EndTurnAction.new(_goblin))
 	var revealed := events[0] as RevealedEvent
@@ -140,7 +140,7 @@ func test_hidden_goblin_back_out_of_sight_before_the_end_of_its_turn_stays_hidde
 	_run(MoveAction.new(_goblin, Vector2i(5, 4)))
 	_run(MoveAction.new(_goblin, Vector2i(6, 3)))
 	_end_turn()
-	assert_bool(_state.is_hidden(_goblin)).is_true()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
 
 
 func test_hidden_goblin_steps_out_and_shoots_with_advantage() -> void:
@@ -164,14 +164,14 @@ func test_fighter_walking_around_the_wall_finds_the_hidden_goblin() -> void:
 	_start()
 	_goblin_hides(12)
 	_end_turn()
-	assert_bool(_state.is_hidden(_goblin)).is_true()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
 	var events := _run(MoveAction.new(_fighter, Vector2i(6, 4)))
 	assert_object(events[0]).is_instanceof(MovedEvent)
 	var revealed := events[1] as RevealedEvent
 	assert_str(revealed.reason).is_equal(RevealedEvent.SEEN)
 	assert_object(revealed.observer).is_same(_fighter)
 	assert_that(revealed.cell).is_equal(Vector2i(8, 2))
-	assert_bool(_state.is_hidden(_goblin)).is_false()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
 
 
 func test_fighter_moving_without_a_view_on_the_goblin_finds_nothing() -> void:
@@ -180,7 +180,7 @@ func test_fighter_moving_without_a_view_on_the_goblin_finds_nothing() -> void:
 	_end_turn()
 	var events := _run(MoveAction.new(_fighter, Vector2i(3, 2)))
 	assert_int(events.size()).is_equal(1)
-	assert_bool(_state.is_hidden(_goblin)).is_true()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
 
 
 ## Le Guerrier a une Perception passive de 20 : il remarque le Gobelin
@@ -218,7 +218,7 @@ func test_passive_perception_below_the_stealth_total_notices_nothing() -> void:
 	_goblin_hides(9)
 	var events := _run(MoveAction.new(_goblin, Vector2i(4, 4)))
 	assert_int(events.size()).is_equal(1)
-	assert_bool(_state.is_hidden(_goblin)).is_true()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
 
 
 func test_walking_into_a_hidden_goblin_bumps_into_it() -> void:
@@ -235,7 +235,7 @@ func test_walking_into_a_hidden_goblin_bumps_into_it() -> void:
 	assert_object(revealed.observer).is_same(_fighter)
 	assert_that(_fighter.position).is_equal(Vector2i(1, 2))
 	assert_int(_state.movement_left).is_equal(6)
-	assert_bool(_state.is_hidden(_goblin)).is_false()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
 
 
 func test_bumping_stops_the_move_on_the_previous_cell() -> void:
@@ -267,7 +267,7 @@ func test_fighter_waking_up_in_view_finds_the_hidden_goblin() -> void:
 	assert_str(revealed.reason).is_equal(RevealedEvent.SEEN)
 	for event: CombatEvent in events.slice(0, events.size() - 1):
 		assert_object(event).is_not_instanceof(RevealedEvent)
-	assert_bool(_state.is_hidden(_goblin)).is_false()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
 
 
 func test_hidden_attacker_has_advantage_and_is_revealed() -> void:
@@ -282,7 +282,7 @@ func test_hidden_attacker_has_advantage_and_is_revealed() -> void:
 	var result := (events[1] as AttackRolledEvent).result
 	assert_array(result.advantage.advantages).contains([AdvantageResolver.ATTACKER_HIDDEN])
 	assert_int(result.damage).is_equal(7)
-	assert_bool(_state.is_hidden(_goblin)).is_false()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
 	assert_int(_fighter.hp).is_equal(5)
 
 
@@ -318,7 +318,7 @@ func test_search_finds_the_goblin_when_meeting_its_stealth_total() -> void:
 	assert_int(search.total).is_equal(15)
 	assert_array(search.found).contains_exactly([_goblin])
 	assert_str((events[1] as RevealedEvent).reason).is_equal(RevealedEvent.FOUND)
-	assert_bool(_state.is_hidden(_goblin)).is_false()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
 	assert_bool(_state.action_used).is_true()
 
 
@@ -331,7 +331,7 @@ func test_search_below_the_stealth_total_finds_nothing() -> void:
 	assert_object(_state.pending).is_instanceof(InspirationWindow)
 	events = _run(DeclineInspirationAction.new(_fighter))
 	assert_array((events[0] as SearchedEvent).found).is_empty()
-	assert_bool(_state.is_hidden(_goblin)).is_true()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
 
 
 func test_search_needs_a_hidden_enemy() -> void:
@@ -366,7 +366,7 @@ func test_blind_attack_on_the_right_cell_has_disadvantage() -> void:
 	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.TARGET_UNSEEN])
 	assert_bool(result.is_hit).is_true()
 	# Touché, mais pas trouvé : il reste caché.
-	assert_bool(_state.is_hidden(_goblin)).is_true()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
 
 
 func test_blind_attack_on_an_empty_cell_misses_without_a_roll() -> void:
@@ -408,7 +408,7 @@ func test_ambush_hidden_goblin_surprises_the_fighter() -> void:
 	# 4, on garde 4. Gobelin invisible (avantage) : 3 et 12, on garde 12.
 	var events := _start(true, true, [9, 15, 4, 3, 12])
 	assert_object(events[0]).is_instanceof(HideAttemptedEvent)
-	assert_bool(_state.is_hidden(_goblin)).is_true()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
 	var order := _state.initiative
 	assert_object(order[0].combatant).is_same(_goblin)
 	assert_int(order[0].roll.mode).is_equal(Dice.RollMode.ADVANTAGE)
@@ -419,7 +419,7 @@ func test_ambush_hidden_goblin_surprises_the_fighter() -> void:
 
 func test_failed_ambush_means_no_surprise() -> void:
 	_start(true, true, [8, 10, 5])
-	assert_bool(_state.is_hidden(_goblin)).is_false()
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
 	for entry in _state.initiative:
 		assert_int(entry.roll.mode).is_equal(Dice.RollMode.NORMAL)
 
@@ -442,7 +442,7 @@ func test_chain_mail_gives_disadvantage_on_stealth() -> void:
 	)
 	# Désavantage : 18 et 3, on garde 3.
 	# Raté : l'Inspiration héroïque est proposée ; il la refuse.
-	assert_array(state.roll_hide(state.combatants[0], FixedDice.new([18, 3] as Array[int]), false)).is_empty()
+	assert_array(Stealth.roll_hide(state, state.combatants[0], FixedDice.new([18, 3] as Array[int]), false)).is_empty()
 	var event := (
 		DeclineInspirationAction.new(state.combatants[0]).execute(state, FixedDice.new([] as Array[int]))[0]
 		as HideAttemptedEvent

@@ -1434,7 +1434,7 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 	if _help_armed:
 		_help_armed = false
 		var occupant := state.combatant_at(cell)
-		if occupant != null and not state.is_hidden_from(occupant, _player):
+		if occupant != null and not Stealth.is_hidden_from(state, occupant, _player):
 			await _help(occupant)
 		else:
 			_set_hint("")
@@ -1463,9 +1463,9 @@ func _action_for_cell(cell: Vector2i) -> Action:
 			else UnarmedStrikeAction.Mode.SHOVE
 		)
 		return UnarmedStrikeAction.new(_player, shown, mode)
-	if shown != null and not state.is_hidden_from(shown, _player):
+	if shown != null and not Stealth.is_hidden_from(state, shown, _player):
 		return _off_hand_or(AttackAction.new(_player, shown, _weapon))
-	var hidden_enemy := not state.hidden_enemies_of(_player).is_empty()
+	var hidden_enemy := not Stealth.hidden_enemies_of(state, _player).is_empty()
 	if shown != null or (hidden_enemy and Input.is_key_pressed(KEY_SHIFT)):
 		return _off_hand_or(AttackAction.at_cell(_player, cell, _weapon))
 	return MoveAction.new(_player, cell)
@@ -1546,7 +1546,7 @@ func _on_cell_right_clicked(cell: Vector2i) -> void:
 ## Fiche d'un combattant (clic droit sur son pion ou sa pastille), pendant
 ## son tour.
 func _open_sheet(combatant: Combatant) -> void:
-	if not _is_player_turn() or state.is_hidden_from(combatant, _player):
+	if not _is_player_turn() or Stealth.is_hidden_from(state, combatant, _player):
 		return
 	var is_enemy := combatant.side != _player.side
 	_tooltip.hide_content()
@@ -1568,7 +1568,7 @@ func _on_chip_hovered(combatant: Combatant, rect: Rect2) -> void:
 		GridPathfinder.chebyshev(_player.position, token.cell),
 		_shows_exact_hp(combatant)
 	)
-	if combatant.side != _player.side and state.is_hidden_from(combatant, _player):
+	if combatant.side != _player.side and Stealth.is_hidden_from(state, combatant, _player):
 		body = Texts.TOOLTIP_HIDDEN
 	_action_tip.show_near(Texts.unit_title(combatant, combatant.side != _player.side), body, rect)
 
@@ -1589,7 +1589,7 @@ func _set_tactical(enabled: bool) -> void:
 		threats.assign(state.threat_cells(_player).keys())
 	_board.tactical_threats = threats
 	for combatant: Combatant in _tokens:
-		var visible_token := not combatant.is_dead and not state.is_hidden_from(combatant, _player)
+		var visible_token := not combatant.is_dead and not Stealth.is_hidden_from(state, combatant, _player)
 		_tokens[combatant].label_text = (
 			Texts.tactical_label(combatant, _shows_exact_hp(combatant)) if _tactical and visible_token else ""
 		)
@@ -1630,7 +1630,7 @@ func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 	var body := Texts.unit_body(
 		enemy, state.effects_on(enemy), GridPathfinder.chebyshev(_player.position, cell), _shows_exact_hp(enemy)
 	)
-	if state.is_hidden_from(enemy, _player):
+	if Stealth.is_hidden_from(state, enemy, _player):
 		body = Texts.TOOLTIP_HIDDEN
 	var action := _action_for_cell(cell)
 	var attack := action as AttackAction
@@ -1695,7 +1695,7 @@ func _hover_ally(ally: Combatant) -> void:
 
 func _show_unit_tooltip(combatant: Combatant, body: String) -> void:
 	var items := state.items_at(combatant.position)
-	if not items.is_empty() and not state.is_hidden_from(combatant, _player):
+	if not items.is_empty() and not Stealth.is_hidden_from(state, combatant, _player):
 		body += "\n" + Texts.colored(Texts.ground_line(items), Palette.MUTED)
 	var fraction := _hp_fraction(combatant)
 	_tooltip.show_content(
@@ -1734,7 +1734,7 @@ func _hover_ground(cell: Vector2i) -> void:
 			lines.append(Texts.drag_note(dragged))
 	elif not info.blocks_movement:
 		_set_hint(Texts.reason(reason))
-	if not state.hidden_enemies_of(_player).is_empty():
+	if not Stealth.hidden_enemies_of(state, _player).is_empty():
 		var hints: PackedStringArray = []
 		if not _hint_label.text.is_empty() and _hint_label.text != _idle_hint():
 			hints.append(_hint_label.text)
@@ -1962,7 +1962,7 @@ func _show_button_tip(title: String, body: String, _button: Button) -> void:
 func _situation_applies(id: StringName) -> bool:
 	match id:
 		SearchAction.ID:
-			return not state.hidden_enemies_of(_player).is_empty()
+			return not Stealth.hidden_enemies_of(state, _player).is_empty()
 		Texts.PICK_UP_ID:
 			return not state.items_in_reach(_player).is_empty()
 		StandUpAction.ID:
@@ -2181,12 +2181,12 @@ func _action_preview_text(id: StringName) -> String:
 			_board.threats_faded = true
 			return Texts.preview_disengage(threatening)
 		StandardAction.DODGE:
-			var seeing := state.enemies_seeing(_player)
+			var seeing := Stealth.enemies_seeing(state, _player)
 			_board.ring_cells = _token_cells(seeing)
 			return Texts.preview_dodge(seeing)
 		HideAction.ID:
-			_board.hiding_preview = state.hiding_cells(_player)
-			var seeing := state.enemies_seeing(_player)
+			_board.hiding_preview = Stealth.hiding_cells(state, _player)
+			var seeing := Stealth.enemies_seeing(state, _player)
 			_board.ring_cells = _token_cells(seeing)
 			var here := Texts.PREVIEW_HIDE_HERE if seeing.is_empty() else Texts.preview_hide_seen(seeing)
 			return "%s\n%s" % [Texts.PREVIEW_HIDE_CELLS, here]
@@ -2208,7 +2208,7 @@ func _action_preview_text(id: StringName) -> String:
 			_board.ring_cells = _token_cells(targets)
 			return Texts.PREVIEW_HELP if not targets.is_empty() else ""
 		SearchAction.ID:
-			var hidden := state.hidden_enemies_of(_player)
+			var hidden := Stealth.hidden_enemies_of(state, _player)
 			_board.ring_cells = _token_cells(hidden)
 			return Texts.preview_search(hidden.size())
 		StandUpAction.ID:

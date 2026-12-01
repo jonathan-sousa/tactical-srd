@@ -405,13 +405,13 @@ static func _bonus_step(state: CombatState, actor: Combatant) -> Action:
 static func _retreat_step(state: CombatState, actor: Combatant) -> Action:
 	if not state.action_used or state.movement_left <= 0:
 		return null
-	if not _has_conscious_enemy(state, actor) or state.is_out_of_sight_at(actor, actor.position):
+	if not _has_conscious_enemy(state, actor) or Stealth.is_out_of_sight_at(state, actor, actor.position):
 		return null
 	var reachable := state.reachable_cells()
 	var best := NO_CELL
 	var best_score: Array[int] = []
 	for cell: Vector2i in reachable:
-		if not state.is_out_of_sight_at(actor, cell):
+		if not Stealth.is_out_of_sight_at(state, actor, cell):
 			continue
 		if _provokes(state, actor, state.find_path(actor, cell)):
 			continue
@@ -441,7 +441,7 @@ static func _choose_target(state: CombatState, actor: Combatant) -> Combatant:
 	var best: Combatant = null
 	var best_score: Array[int] = []
 	for enemy in state.living_enemies_of(actor):
-		if state.is_hidden_from(enemy, actor):
+		if Stealth.is_hidden_from(state, enemy, actor):
 			continue
 		var attackable := _can_attack_this_turn(state, actor, enemy, reachable)
 		var tier := 0 if attackable else 2
@@ -523,11 +523,11 @@ static func _provokes(state: CombatState, actor: Combatant, path: Array[Vector2i
 ## Un abri (case hors de vue de tout ennemi conscient) est-il atteignable
 ## depuis `from` avec `budget` cases de déplacement ?
 static func _cover_within(state: CombatState, actor: Combatant, from: Vector2i, budget: int) -> bool:
-	if state.is_out_of_sight_at(actor, from):
+	if Stealth.is_out_of_sight_at(state, actor, from):
 		return true
 	if budget <= 0:
 		return false
 	for cell: Vector2i in state.reachable_from(actor, from, budget):
-		if state.is_out_of_sight_at(actor, cell):
+		if Stealth.is_out_of_sight_at(state, actor, cell):
 			return true
 	return false

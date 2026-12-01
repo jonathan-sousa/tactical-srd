@@ -44,9 +44,9 @@ static func for_attack(
 	state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef
 ) -> AdvantageResult:
 	var result := AdvantageResult.new()
-	if state.is_hidden_from(attacker, target):
+	if Stealth.is_hidden_from(state, attacker, target):
 		result.advantages.append(ATTACKER_HIDDEN)
-	if state.is_hidden_from(target, attacker):
+	if Stealth.is_hidden_from(state, target, attacker):
 		result.disadvantages.append(TARGET_UNSEEN)
 	if target.is_down():
 		result.advantages.append(TARGET_UNCONSCIOUS)

@@ -86,7 +86,7 @@ func test_hiding_cells_are_out_of_sight_of_every_enemy() -> void:
 	# Un rideau d'arbres en x = 5 cache (4, 3) et (3, 3) du Gobelin en (10, 3).
 	var blocked: Array[Vector2i] = [Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4)]
 	var state := _state(Vector2i(10, 3), blocked)
-	var cells := state.hiding_cells(state.combatants[0])
+	var cells := Stealth.hiding_cells(state, state.combatants[0])
 	assert_bool(cells.has(Vector2i(4, 3))).is_true()
 	assert_bool(cells.has(Vector2i(3, 3))).is_true()
 	assert_bool(cells.has(Vector2i(8, 3))).is_false()
@@ -100,14 +100,14 @@ func test_hiding_cells_agree_with_can_hide() -> void:
 	var state := _state(Vector2i(10, 3), blocked)
 	var fighter := state.combatants[0]
 	fighter.position = Vector2i(4, 3)
-	assert_bool(state.hiding_cells(fighter).has(fighter.position)).is_true()
-	assert_bool(state.can_hide(fighter)).is_true()
+	assert_bool(Stealth.hiding_cells(state, fighter).has(fighter.position)).is_true()
+	assert_bool(Stealth.can_hide(state, fighter)).is_true()
 
 
 func test_a_downed_enemy_sees_nothing() -> void:
 	var state := _state(Vector2i(10, 3))
 	state.combatants[1].hp = 0
-	assert_bool(state.hiding_cells(state.combatants[0]).has(Vector2i(8, 3))).is_true()
+	assert_bool(Stealth.hiding_cells(state, state.combatants[0]).has(Vector2i(8, 3))).is_true()
 
 
 # --- Abri ---------------------------------------------------------------------------
@@ -197,9 +197,9 @@ func test_enemies_seeing_a_combatant() -> void:
 	var state := _state(Vector2i(10, 3), blocked)
 	var fighter := state.combatants[0]
 	fighter.position = Vector2i(4, 3)
-	assert_array(state.enemies_seeing(fighter)).is_empty()
+	assert_array(Stealth.enemies_seeing(state, fighter)).is_empty()
 	fighter.position = Vector2i(8, 3)
-	assert_array(state.enemies_seeing(fighter)).contains_exactly([state.combatants[1]])
+	assert_array(Stealth.enemies_seeing(state, fighter)).contains_exactly([state.combatants[1]])
 	# Un ennemi inconscient ne voit rien.
 	state.combatants[1].hp = 0
-	assert_array(state.enemies_seeing(fighter)).is_empty()
+	assert_array(Stealth.enemies_seeing(state, fighter)).is_empty()

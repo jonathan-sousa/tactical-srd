@@ -41,7 +41,7 @@ static func begin(
 
 	# Un attaquant caché trahit sa position par son jet, qu'il touche ou
 	# non (SRD « Unseen Attackers and Targets ») : on l'annonce d'abord.
-	var events := state.reveal(attacker, RevealedEvent.ATTACKED)
+	var events := Stealth.reveal(state, attacker, RevealedEvent.ATTACKED)
 
 	# Sap : le désavantage ne vaut que pour une attaque. Vex : l'avantage non
 	# plus, et seulement pour celui qui a touché.

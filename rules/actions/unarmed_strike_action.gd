@@ -77,7 +77,7 @@ func _validate(state: CombatState) -> StringName:
 		return TARGET_NOT_ENEMY
 	if victim.is_dead:
 		return TARGET_DEAD
-	if state.is_hidden_from(victim, actor):
+	if Stealth.is_hidden_from(state, victim, actor):
 		return NO_TARGET
 	if GridPathfinder.chebyshev(actor.position, victim.position) > 1:
 		return TARGET_OUT_OF_REACH
@@ -111,7 +111,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	else:
 		_spend_action(state)
 	var events := Hands.apply(state, actor, plan)
-	events.append_array(state.reveal(actor, RevealedEvent.ATTACKED))
+	events.append_array(Stealth.reveal(state, actor, RevealedEvent.ATTACKED))
 	var save_dc := dc(actor)
 	var ability := SavingThrows.choice(state, victim, save_dc)
 	var cause := GRAPPLE_CAUSE if mode == Mode.GRAPPLE else SHOVE_CAUSE
