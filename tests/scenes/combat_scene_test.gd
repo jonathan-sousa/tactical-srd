@@ -10,7 +10,7 @@ extends GdUnitTestSuite
 
 const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
-const COMBAT_SCENE := "res://scenes/combat/combat.tscn"
+const CombatScene := preload("res://scenes/combat/combat.tscn")
 ## Embuscade : le Gobelin tente d'abord de se cacher (1 + 6 = 7, raté, pas
 ## de surprise). Puis l'initiative : le d20 du Guerrier, puis celui du Gobelin.
 const FIGHTER_FIRST: Array[int] = [1, 20, 1]
@@ -65,7 +65,7 @@ func after_test() -> void:
 ## Instancie la scène avec ces dés, sans délais, et attend la main du joueur
 ## (ou la fin du tour adverse).
 func _start(dice: Array, enemy_delay := 0.0) -> void:
-	_scene = auto_free(load(COMBAT_SCENE).instantiate())
+	_scene = auto_free(CombatScene.instantiate())
 	_scene.set("dice", _fixed_dice(dice))
 	_scene.set("enemy_action_delay", enemy_delay)
 	_scene.set("end_delay", 0.0)
@@ -191,7 +191,7 @@ func test_story_victory_reports_remaining_hp_without_result_panel() -> void:
 	var party: Array[PartyMember] = [fighter, PartyMember.fresh(definitions[1])]
 	GameState.party = party
 	var reported: Array = []
-	_scene = auto_free(load(COMBAT_SCENE).instantiate())
+	_scene = auto_free(CombatScene.instantiate())
 	# Embuscade : le gobelin, en vue du Roublard, ne peut pas se cacher.
 	# Initiative : Guerrier 20, Roublard 2, gobelin 1. Puis un 20 naturel du
 	# Guerrier et des dégâts (4d6+3 deux fois, Savage Attacker).
@@ -1010,7 +1010,7 @@ func test_demo_mode_plays_the_same_fight_as_the_simulator() -> void:
 	const Scenarios := preload("res://tests/helpers/combat_scenarios.gd")
 	Autoplay.enabled = true
 	Autoplay.seed_value = 1
-	_scene = auto_free(load(COMBAT_SCENE).instantiate())
+	_scene = auto_free(CombatScene.instantiate())
 	_scene.set("enemy_action_delay", 0.0)
 	_scene.set("end_delay", 0.0)
 	_runner = scene_runner(_scene)
@@ -1028,7 +1028,7 @@ func test_demo_mode_plays_the_same_fight_as_the_simulator() -> void:
 
 
 func test_player_choices_are_recorded_with_the_seed() -> void:
-	_scene = auto_free(load(COMBAT_SCENE).instantiate())
+	_scene = auto_free(CombatScene.instantiate())
 	_scene.set("seed_value", 5)
 	_scene.set("record_path", TEST_RECORD_PATH)
 	_scene.set("enemy_action_delay", 0.0)
@@ -1051,7 +1051,7 @@ func test_replay_mode_reproduces_the_recorded_combat() -> void:
 	const RecordedGames := preload("res://tests/helpers/recorded_games.gd")
 	var recorded := RecordedGames.record(4)
 	Autoplay.replay = recorded
-	_scene = auto_free(load(COMBAT_SCENE).instantiate())
+	_scene = auto_free(CombatScene.instantiate())
 	_scene.set("enemy_action_delay", 0.0)
 	_scene.set("end_delay", 100.0)
 	_runner = scene_runner(_scene)
@@ -1072,7 +1072,7 @@ func _start_party(party_ids: Array[StringName] = [&"fighter_lvl1", &"fighter_lvl
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0)]
 	var enemies: Array[Vector2i] = [Vector2i(11, 7)]
 	var ids: Array[StringName] = party_ids
-	_scene = auto_free(load(COMBAT_SCENE).instantiate())
+	_scene = auto_free(CombatScene.instantiate())
 	_scene.set("encounter_override", Fixtures.party_encounter(Vector2i(12, 8), starts, enemies))
 	_scene.set("party_ids", ids)
 	_scene.set("dice", _fixed_dice([20, 15, 1]))
@@ -1195,7 +1195,7 @@ func _start_fighter_and_rogue() -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0)]
 	var enemies: Array[Vector2i] = [Vector2i(11, 7)]
 	var ids: Array[StringName] = [&"fighter_lvl1", &"rogue_lvl1"]
-	_scene = auto_free(load(COMBAT_SCENE).instantiate())
+	_scene = auto_free(CombatScene.instantiate())
 	_scene.set("encounter_override", Fixtures.party_encounter(Vector2i(12, 8), starts, enemies))
 	_scene.set("party_ids", ids)
 	_scene.set("dice", _fixed_dice([2, 15, 1]))
@@ -1231,7 +1231,7 @@ func _start_two_fighters(extra: Array) -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0)]
 	var enemies: Array[Vector2i] = [Vector2i(11, 7)]
 	var ids: Array[StringName] = [&"fighter_lvl1", &"fighter_lvl1"]
-	_scene = auto_free(load(COMBAT_SCENE).instantiate())
+	_scene = auto_free(CombatScene.instantiate())
 	_scene.set("encounter_override", Fixtures.party_encounter(Vector2i(12, 8), starts, enemies))
 	_scene.set("party_ids", ids)
 	_scene.set("dice", _fixed_dice([20, 15, 1] + extra))

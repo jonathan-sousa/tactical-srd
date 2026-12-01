@@ -15,6 +15,8 @@ extends Node
 
 enum Status { NONE, OK, CORRUPT, UNKNOWN_VERSION }
 
+## Script de l'autoload GameState, pour typer la partie sauvegardée.
+const GameStateScript := preload("res://autoload/game_state.gd")
 const CURRENT_VERSION := 5
 const DEFAULT_PATH := "user://save_1.json"
 
@@ -43,7 +45,7 @@ func _ready() -> void:
 
 
 ## S'abonne à la progression d'une partie pour sauvegarder automatiquement.
-func watch(game: Node) -> void:
+func watch(game: GameStateScript) -> void:
 	game.progress_changed.connect(func() -> void: save_game(game))
 
 
@@ -214,7 +216,7 @@ static func _is_whole_number(value: Variant) -> bool:
 
 ## Remet la partie sauvegardée dans GameState. Faux si la sauvegarde ne
 ## correspond plus aux données du jeu (étape disparue, groupe différent).
-func restore_into(game: Node) -> bool:
+func restore_into(game: GameStateScript) -> bool:
 	if status != Status.OK:
 		return false
 	var restored: bool = (
@@ -237,7 +239,7 @@ func restore_into(game: Node) -> bool:
 
 
 ## Photographie de la partie, prête à écrire.
-static func snapshot(game: Node) -> Dictionary:
+static func snapshot(game: GameStateScript) -> Dictionary:
 	return {
 		"version": CURRENT_VERSION,
 		"saved_at": Time.get_datetime_string_from_system(true) + "Z",
@@ -263,7 +265,7 @@ static func _known_from(raw: Array) -> Array[StringName]:
 	return ids
 
 
-func save_game(game: Node) -> Error:
+func save_game(game: GameStateScript) -> Error:
 	var error := write(snapshot(game))
 	if error != OK:
 		push_error("Sauvegarde impossible (%s)." % error_string(error))

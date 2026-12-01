@@ -15,7 +15,7 @@ var _controls_panel: ControlsPanel
 @onready var _menu_button: Button = %BackToMenuButton
 @onready var _panel: PanelContainer = %Panel
 @onready var _options_center: CenterContainer = %OptionsCenter
-@onready var _options_panel: PanelContainer = %PauseOptionsPanel
+@onready var _options_panel: OptionsPanel = %PauseOptionsPanel
 
 
 func _ready() -> void:

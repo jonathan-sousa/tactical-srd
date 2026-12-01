@@ -52,7 +52,7 @@ func _play_turn(dice: Dice) -> Array[Action]:
 		var action := EnemyAI.next_action(_state, actor)
 		(
 			assert_str(action.validate(_state))
-			. override_failure_message("Action refusée : %s" % action.get_script().get_global_name())
+			. override_failure_message("Action refusée : %s" % (action.get_script() as Script).get_global_name())
 			. is_empty()
 		)
 		played.append(action)
