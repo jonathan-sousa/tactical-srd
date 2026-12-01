@@ -89,6 +89,16 @@ const DIALOGUE_SKIP := "Passer (Tab)"
 const DIALOGUE_HISTORY := "Historique (H)"
 const DIALOGUE_HISTORY_CLOSE := "Fermer l'historique (H)"
 const LARGE_TEXT := "Texte agrandi"
+const COMBAT_SPEED := "Vitesse des combats"
+const COMBAT_SPEED_NAMES: Dictionary[int, String] = {
+	0: "Lente",
+	1: "Normale",
+	2: "Rapide",
+	3: "Pas à pas",
+}
+const COMBAT_SPEED_TOOLTIP := "Le rythme des tours adverses et des animations. Pas à pas : chaque action adverse attend un clic ou Espace."
+## Vitesse « Pas à pas », pendant le tour adverse.
+const STEP_HINT := "Pas à pas : clic ou Espace pour l'action suivante."
 const COMBAT_CHOICES := "Choix en combat"
 const CHOICE_ASK := "Demander"
 const CHOICE_ALWAYS := "Toujours"
@@ -276,6 +286,7 @@ static func controls_text() -> String:
 	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[InfluenceAction.ID]), "%s un ennemi (fuir ou se rendre)" % ACTION_NAMES[InfluenceAction.ID])
 	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[MagicAction.ID]), "%s : la baguette (Projectile magique)" % ACTION_NAMES[MagicAction.ID])
 	row.call(END_TURN_KEY, END_TURN)
+	row.call("Clic ou %s" % END_TURN_KEY, "action adverse suivante, en vitesse Pas à pas (Options)")
 	row.call("O / N, 1, 2…", "répondre à une question")
 	row.call(ESCAPE_KEY, "fermer un volet, revenir en arrière, ou ce menu")
 	return "\n".join(lines)

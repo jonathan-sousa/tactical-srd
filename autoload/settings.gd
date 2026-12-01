@@ -1,5 +1,5 @@
 ## Options du joueur (volumes général, musique et effets, plein écran, texte
-## agrandi, choix en combat), persistées dans
+## agrandi, vitesse des combats, choix en combat), persistées dans
 ## `user://settings.cfg` indépendamment de la sauvegarde, et appliquées au
 ## démarrage du jeu.
 ##
@@ -25,6 +25,19 @@ var effects_volume := DEFAULT_VOLUME
 var fullscreen := false
 ## Texte agrandi dans le journal de combat, les aides et les dialogues.
 var large_text := false
+
+## Vitesse des combats : le rythme des tours adverses (la pause entre deux
+## actions) et des animations des pions. Rapide est l'allure d'avant la
+## 1.7.1 ; Normale, par défaut, est deux fois plus posée. Pas à pas : allure
+## normale, et chaque action adverse attend un clic ou Espace.
+enum CombatSpeed { SLOW, NORMAL, FAST, STEP }
+const SPEED_PACES: Dictionary[CombatSpeed, float] = {
+	CombatSpeed.SLOW: 3.0,
+	CombatSpeed.NORMAL: 2.0,
+	CombatSpeed.FAST: 1.0,
+	CombatSpeed.STEP: 2.0,
+}
+var combat_speed := CombatSpeed.NORMAL
 
 ## Choix en combat, réaction par réaction, comme dans Baldur's Gate 3 :
 ## demander à chaque fois, toujours, ou jamais. Savage Attacker n'a pas de
@@ -54,6 +67,7 @@ func load_settings() -> void:
 	effects_volume = DEFAULT_VOLUME
 	fullscreen = false
 	large_text = false
+	combat_speed = CombatSpeed.NORMAL
 	_reset_choices()
 	var config := ConfigFile.new()
 	if config.load(path) != OK:
@@ -67,6 +81,9 @@ func load_settings() -> void:
 	var large: Variant = config.get_value("display", "large_text", false)
 	if typeof(large) == TYPE_BOOL:
 		large_text = large
+	var speed: Variant = config.get_value("display", "combat_speed", CombatSpeed.NORMAL)
+	if typeof(speed) == TYPE_INT and SPEED_PACES.has(speed):
+		combat_speed = speed
 	# La section « gameplay » (option « PV ennemis exacts », retirée : seule
 	# l'action Étudier les révèle) est ignorée, puis disparaît à la prochaine
 	# écriture.
@@ -83,6 +100,21 @@ func _reset_choices() -> void:
 	for key in CHOICE_KEYS:
 		choices[key] = Choice.ASK
 	inspiration_offer = CombatState.InspirationOffer.ON_FAILURE
+
+
+## Multiplicateur des durées du combat (pauses et animations) : 1 en
+## Rapide, 2 en Normale, 3 en Lente.
+func pace() -> float:
+	return SPEED_PACES[combat_speed]
+
+
+func is_step_by_step() -> bool:
+	return combat_speed == CombatSpeed.STEP
+
+
+func set_combat_speed(value: CombatSpeed) -> void:
+	combat_speed = value
+	save_settings()
 
 
 ## Choix réglé pour cette clé (Choice.ASK par défaut).
@@ -107,6 +139,7 @@ func save_settings() -> Error:
 	config.set_value("audio", "effects_volume", effects_volume)
 	config.set_value("display", "fullscreen", fullscreen)
 	config.set_value("display", "large_text", large_text)
+	config.set_value("display", "combat_speed", int(combat_speed))
 	for key in CHOICE_KEYS:
 		config.set_value("choices", key, int(choice(key)))
 	config.set_value("choices", "heroic_inspiration", int(inspiration_offer))

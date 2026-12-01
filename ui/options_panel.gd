@@ -23,6 +23,8 @@ signal closed
 const INSPIRATION_KEY := "heroic_inspiration"
 ## Listes de la section « Choix en combat », par clé.
 var _choice_pickers: Dictionary[String, OptionButton] = {}
+## Liste de la vitesse des combats.
+var _speed_picker: OptionButton
 
 
 func _ready() -> void:
@@ -92,6 +94,25 @@ func _update_volume_label() -> void:
 ## lignes suivent Settings.CHOICE_KEYS.
 func _build_choices() -> void:
 	var content := _back_button.get_parent()
+	# Vitesse des combats, juste avant les choix en combat.
+	var speed_line := HBoxContainer.new()
+	speed_line.add_theme_constant_override(&"separation", 16)
+	var speed_label := Label.new()
+	speed_label.text = Texts.COMBAT_SPEED
+	speed_label.custom_minimum_size = Vector2(230, 0)
+	speed_label.tooltip_text = Texts.COMBAT_SPEED_TOOLTIP
+	speed_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	speed_line.add_child(speed_label)
+	_speed_picker = OptionButton.new()
+	_speed_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_speed_picker.tooltip_text = Texts.COMBAT_SPEED_TOOLTIP
+	for speed: int in Texts.COMBAT_SPEED_NAMES:
+		_speed_picker.add_item(Texts.COMBAT_SPEED_NAMES[speed], speed)
+	_speed_picker.item_selected.connect(func(index: int) -> void:
+		Settings.set_combat_speed(_speed_picker.get_item_id(index) as Settings.CombatSpeed))
+	speed_line.add_child(_speed_picker)
+	content.add_child(speed_line)
+	content.move_child(speed_line, _back_button.get_index())
 	var header := Label.new()
 	header.text = Texts.COMBAT_CHOICES
 	header.theme_type_variation = &"AccentLabel"
@@ -134,6 +155,7 @@ func _on_choice_selected(index: int, key: String, picker: OptionButton) -> void:
 
 
 func _sync_choices() -> void:
+	_speed_picker.select(_speed_picker.get_item_index(int(Settings.combat_speed)))
 	for key: String in _choice_pickers:
 		var picker := _choice_pickers[key]
 		var value := int(Settings.inspiration_offer) if key == INSPIRATION_KEY else int(Settings.choice(key))

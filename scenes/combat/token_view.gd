@@ -137,10 +137,11 @@ func refresh() -> void:
 	if _hp_tween != null:
 		_hp_tween.kill()
 	_hp_tween = create_tween()
-	_hp_tween.tween_property(self, "_shown_hp", float(combatant.hp), HP_BAR_DURATION).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_hp_tween.tween_property(self, "_shown_hp", float(combatant.hp), HP_BAR_DURATION * Settings.pace()).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
-## Déplacement case par case le long des points donnés.
+## Déplacement case par case le long des points donnés. Les durées des
+## animations suivent la vitesse des combats (Settings.pace).
 ##
 ## Note Godot : un Tween anime une propriété dans le temps. `await` sur son
 ## signal `finished` suspend la fonction jusqu'à la fin de l'animation, un
@@ -149,7 +150,7 @@ func move_along(points: Array[Vector2]) -> void:
 	for point in points:
 		stepped.emit()
 		var tween := create_tween()
-		tween.tween_property(self, "position", point, STEP_DURATION)
+		tween.tween_property(self, "position", point, STEP_DURATION * Settings.pace())
 		await tween.finished
 
 
@@ -157,16 +158,16 @@ func move_along(points: Array[Vector2]) -> void:
 func lunge(toward: Vector2) -> void:
 	var origin := position
 	var tween := create_tween()
-	tween.tween_property(self, "position", origin.lerp(toward, 0.35), 0.1)
-	tween.tween_property(self, "position", origin, 0.12)
+	tween.tween_property(self, "position", origin.lerp(toward, 0.35), 0.1 * Settings.pace())
+	tween.tween_property(self, "position", origin, 0.12 * Settings.pace())
 	await tween.finished
 
 
 ## Clignotement rouge quand le pion est touché.
 func flash() -> void:
 	var tween := create_tween()
-	tween.tween_property(self, "modulate", Color(1.6, 0.5, 0.5), 0.08)
-	tween.tween_property(self, "modulate", _rest_tint, 0.15)
+	tween.tween_property(self, "modulate", Color(1.6, 0.5, 0.5), 0.08 * Settings.pace())
+	tween.tween_property(self, "modulate", _rest_tint, 0.15 * Settings.pace())
 	await tween.finished
 	refresh()
 
@@ -210,7 +211,7 @@ static func hp_color(ratio: float) -> Color:
 func _tint_to(tint: Color) -> void:
 	_rest_tint = tint
 	var tween := create_tween()
-	tween.tween_property(self, "modulate", tint, 0.3)
+	tween.tween_property(self, "modulate", tint, 0.3 * Settings.pace())
 	await tween.finished
 
 

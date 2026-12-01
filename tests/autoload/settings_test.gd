@@ -153,3 +153,36 @@ func test_invalid_combat_choice_falls_back_to_ask() -> void:
 	_settings.load_settings()
 	assert_int(_settings.choice(SettingsScript.HALFLING_LUCK)).is_equal(SettingsScript.Choice.ASK)
 	assert_int(_settings.inspiration_offer).is_equal(CombatState.InspirationOffer.ON_FAILURE)
+
+
+func test_combat_speed_defaults_to_normal_twice_as_slow_as_fast() -> void:
+	_settings.load_settings()
+	assert_int(_settings.combat_speed).is_equal(SettingsScript.CombatSpeed.NORMAL)
+	assert_float(_settings.pace()).is_equal(2.0)
+	assert_bool(_settings.is_step_by_step()).is_false()
+
+
+func test_combat_speed_round_trip() -> void:
+	_settings.set_combat_speed(SettingsScript.CombatSpeed.STEP)
+	var other: Node = auto_free(SettingsScript.new())
+	other.path = TEST_PATH
+	other.load_settings()
+	assert_int(other.combat_speed).is_equal(SettingsScript.CombatSpeed.STEP)
+	assert_bool(other.is_step_by_step()).is_true()
+	# Pas à pas : les animations gardent l'allure normale.
+	assert_float(other.pace()).is_equal(2.0)
+
+
+func test_each_speed_has_its_pace() -> void:
+	_settings.combat_speed = SettingsScript.CombatSpeed.FAST
+	assert_float(_settings.pace()).is_equal(1.0)
+	_settings.combat_speed = SettingsScript.CombatSpeed.SLOW
+	assert_float(_settings.pace()).is_equal(3.0)
+
+
+func test_invalid_combat_speed_falls_back_to_normal() -> void:
+	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	file.store_string("[display]\ncombat_speed=9\n")
+	file.close()
+	_settings.load_settings()
+	assert_int(_settings.combat_speed).is_equal(SettingsScript.CombatSpeed.NORMAL)
