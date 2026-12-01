@@ -14,7 +14,6 @@ extends RefCounted
 const MIN_DC := 10
 const MAX_DC := 30
 
-
 ## DD de la sauvegarde après `damage` dégâts (la moitié, arrondie vers le
 ## bas : division entière voulue).
 @warning_ignore("integer_division")
@@ -35,7 +34,9 @@ static func after_damage(state: CombatState, target: Combatant, amount: int) -> 
 	var ability := Abilities.Ability.CONSTITUTION
 	var bonus := target.definition.saving_throw_bonus(ability)
 	var dc := save_dc(amount)
-	var test := D20Test.new(target, D20Test.Kind.SAVING_THROW, D20Test.CONSTITUTION_SAVE, Dice.RollMode.NORMAL, bonus, dc)
+	var test := D20Test.new(
+		target, D20Test.Kind.SAVING_THROW, D20Test.CONSTITUTION_SAVE, Dice.RollMode.NORMAL, bonus, dc
+	)
 	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= dc
 		var event := ConcentrationSaveEvent.new(target, roll.natural, bonus, dc, success)

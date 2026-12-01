@@ -24,7 +24,9 @@ func _encounters() -> Array[EncounterDef]:
 
 ## Grille du déplacement : obstacles et murets bloquent le passage.
 func _grid(encounter: EncounterDef) -> GridPathfinder:
-	return GridPathfinder.new(encounter.grid_size, encounter.blocked_cells + encounter.low_walls, encounter.difficult_cells)
+	return GridPathfinder.new(
+		encounter.grid_size, encounter.blocked_cells + encounter.low_walls, encounter.difficult_cells
+	)
 
 
 func test_grids_fit_the_board() -> void:
@@ -43,7 +45,11 @@ func test_each_has_at_least_one_enemy_with_a_definition() -> void:
 func test_blocked_cells_and_low_walls_are_inside_the_grid() -> void:
 	for encounter in _encounters():
 		for cell in encounter.blocked_cells + encounter.low_walls:
-			assert_bool(_grid(encounter).is_inside(cell)).override_failure_message("%s : obstacle hors grille %s" % [encounter.id, cell]).is_true()
+			(
+				assert_bool(_grid(encounter).is_inside(cell))
+				. override_failure_message("%s : obstacle hors grille %s" % [encounter.id, cell])
+				. is_true()
+			)
 
 
 func test_difficult_terrain_is_inside_the_grid_and_on_free_cells() -> void:
@@ -53,9 +59,21 @@ func test_difficult_terrain_is_inside_the_grid_and_on_free_cells() -> void:
 		for placement in encounter.enemies:
 			starts.append(placement.cell)
 		for cell in encounter.difficult_cells:
-			assert_bool(grid.is_inside(cell)).override_failure_message("%s : terrain difficile hors grille %s" % [encounter.id, cell]).is_true()
-			assert_bool(grid.is_blocked(cell)).override_failure_message("%s : terrain difficile sur un obstacle %s" % [encounter.id, cell]).is_false()
-			assert_bool(starts.has(cell)).override_failure_message("%s : départ en terrain difficile %s" % [encounter.id, cell]).is_false()
+			(
+				assert_bool(grid.is_inside(cell))
+				. override_failure_message("%s : terrain difficile hors grille %s" % [encounter.id, cell])
+				. is_true()
+			)
+			(
+				assert_bool(grid.is_blocked(cell))
+				. override_failure_message("%s : terrain difficile sur un obstacle %s" % [encounter.id, cell])
+				. is_false()
+			)
+			(
+				assert_bool(starts.has(cell))
+				. override_failure_message("%s : départ en terrain difficile %s" % [encounter.id, cell])
+				. is_false()
+			)
 
 
 func test_each_has_at_least_one_player_start() -> void:
@@ -70,9 +88,21 @@ func test_starting_cells_are_free_and_distinct() -> void:
 		for placement in encounter.enemies:
 			starts.append(placement.cell)
 		for cell in starts:
-			assert_bool(grid.is_inside(cell)).override_failure_message("%s : départ hors grille %s" % [encounter.id, cell]).is_true()
-			assert_bool(grid.is_blocked(cell)).override_failure_message("%s : départ sur un obstacle %s" % [encounter.id, cell]).is_false()
-			assert_int(starts.count(cell)).override_failure_message("%s : deux combattants sur %s" % [encounter.id, cell]).is_equal(1)
+			(
+				assert_bool(grid.is_inside(cell))
+				. override_failure_message("%s : départ hors grille %s" % [encounter.id, cell])
+				. is_true()
+			)
+			(
+				assert_bool(grid.is_blocked(cell))
+				. override_failure_message("%s : départ sur un obstacle %s" % [encounter.id, cell])
+				. is_false()
+			)
+			(
+				assert_int(starts.count(cell))
+				. override_failure_message("%s : deux combattants sur %s" % [encounter.id, cell])
+				. is_equal(1)
+			)
 
 
 func test_every_character_can_reach_every_enemy() -> void:
@@ -82,9 +112,13 @@ func test_every_character_can_reach_every_enemy() -> void:
 		for start in encounter.player_starts:
 			var reachable := _reachable_from(_grid(encounter), start)
 			for placement in encounter.enemies:
-				assert_bool(reachable.has(placement.cell)) \
-					.override_failure_message("%s : ennemi inaccessible en %s depuis %s" % [encounter.id, placement.cell, start]) \
-					.is_true()
+				(
+					assert_bool(reachable.has(placement.cell))
+					. override_failure_message(
+						"%s : ennemi inaccessible en %s depuis %s" % [encounter.id, placement.cell, start]
+					)
+					. is_true()
+				)
 
 
 func _reachable_from(grid: GridPathfinder, start: Vector2i) -> Dictionary[Vector2i, bool]:
@@ -138,7 +172,11 @@ func test_goblin_ambush_has_a_start_for_each_character() -> void:
 func test_low_walls_are_not_also_obstacles() -> void:
 	for encounter in _encounters():
 		for cell in encounter.low_walls:
-			assert_bool(encounter.blocked_cells.has(cell)).override_failure_message("%s : %s est obstacle et muret" % [encounter.id, cell]).is_false()
+			(
+				assert_bool(encounter.blocked_cells.has(cell))
+				. override_failure_message("%s : %s est obstacle et muret" % [encounter.id, cell])
+				. is_false()
+			)
 
 
 func test_goblin_band_archers_start_behind_low_walls() -> void:
@@ -152,4 +190,8 @@ func test_goblin_band_archers_start_behind_low_walls() -> void:
 		if archer.definition.id != &"goblin_warrior":
 			continue
 		for member in state.party():
-			assert_int(state.cover_bonus(member, archer)).override_failure_message("%s sans abri contre %s" % [archer.display_name, member.display_name]).is_equal(CombatState.HALF_COVER_BONUS)
+			(
+				assert_int(state.cover_bonus(member, archer))
+				. override_failure_message("%s sans abri contre %s" % [archer.display_name, member.display_name])
+				. is_equal(CombatState.HALF_COVER_BONUS)
+			)

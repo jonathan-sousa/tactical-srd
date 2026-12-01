@@ -16,7 +16,9 @@ var _goblin: Combatant
 func _start(goblin_cell: Vector2i = Vector2i(1, 1), fighter: CharacterDef = null) -> void:
 	var cells: Array[Vector2i] = [goblin_cell]
 	var definition := fighter if fighter != null else Fixtures.fighter()
-	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 3), Vector2i(0, 1), cells, [], Fixtures.full_goblin()), definition)
+	_state = CombatState.create(
+		Fixtures.encounter(Vector2i(12, 3), Vector2i(0, 1), cells, [], Fixtures.full_goblin()), definition
+	)
 	_state.start(FixedDice.new([10, 5]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
@@ -87,7 +89,9 @@ func test_massive_damage_kills_outright() -> void:
 	# 18 dégâts : 6 pour tomber à 0, il en reste 12, ses PV maximum.
 	var events := HitPoints.apply_damage(_state, _fighter, 18, DamageType.Type.SLASHING)
 	assert_bool(_fighter.is_dead).is_true()
-	assert_str((_events_of(events, CombatantDiedEvent)[0] as CombatantDiedEvent).cause).is_equal(CombatantDiedEvent.MASSIVE_DAMAGE)
+	assert_str((_events_of(events, CombatantDiedEvent)[0] as CombatantDiedEvent).cause).is_equal(
+		CombatantDiedEvent.MASSIVE_DAMAGE
+	)
 	assert_bool(_state.is_over).is_true()
 	assert_int(_state.winner).is_equal(Combatant.Side.ENEMY)
 
@@ -178,7 +182,9 @@ func test_three_failures_kill() -> void:
 	_fighter.death_save_failures = 2
 	var events := _goblin_ends_turn([5])
 	assert_bool(_fighter.is_dead).is_true()
-	assert_str((_events_of(events, CombatantDiedEvent)[0] as CombatantDiedEvent).cause).is_equal(CombatantDiedEvent.DEATH_SAVES)
+	assert_str((_events_of(events, CombatantDiedEvent)[0] as CombatantDiedEvent).cause).is_equal(
+		CombatantDiedEvent.DEATH_SAVES
+	)
 	assert_bool(_state.is_over).is_true()
 
 
@@ -253,7 +259,9 @@ func test_melee_attack_on_unconscious_target_has_advantage_and_crits() -> void:
 	var events := AttackAction.new(_goblin, _fighter).execute(_state, _dice([12, 3, 2, 2, 1, 1]))
 	var result := (events[0] as AttackRolledEvent).result
 	assert_int(result.d20.mode).is_equal(Dice.RollMode.ADVANTAGE)
-	assert_array(result.advantage.advantages).contains([AdvantageResolver.TARGET_UNCONSCIOUS, AdvantageResolver.TARGET_PRONE])
+	assert_array(result.advantage.advantages).contains(
+		[AdvantageResolver.TARGET_UNCONSCIOUS, AdvantageResolver.TARGET_PRONE]
+	)
 	assert_bool(result.is_critical).is_true()
 	assert_int(_fighter.death_save_failures).is_equal(2)
 

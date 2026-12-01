@@ -70,7 +70,12 @@ const TACTICAL_TAG_SIZE := 16
 ## Armes au sol : planche de tuiles 16 px (Tiny Dungeon), dans cet ordre.
 const WEAPON_SPRITES: Texture2D = preload("res://assets/sprites/weapons.png")
 const WEAPON_SPRITE_INDEX: Dictionary[StringName, int] = {
-	&"dagger": 0, &"shortsword": 1, &"scimitar": 2, &"greatsword": 3, &"flail": 4, &"javelin": 5,
+	&"dagger": 0,
+	&"shortsword": 1,
+	&"scimitar": 2,
+	&"greatsword": 3,
+	&"flail": 4,
+	&"javelin": 5,
 }
 const ITEM_SIZE := 28.0
 const BOW_COLOR := Color(0.62, 0.42, 0.22)
@@ -310,7 +315,9 @@ func _draw() -> void:
 		var threat_rect := Rect2(Vector2(cell) * CELL_SIZE, Vector2.ONE * CELL_SIZE)
 		if threats_faded:
 			# Désengagé : la menace est barrée, en pointillés.
-			draw_dashed_line(threat_rect.position + Vector2(4, 4), threat_rect.end - Vector2(4, 4), THREAT_COLOR, 2.0, 6.0)
+			draw_dashed_line(
+				threat_rect.position + Vector2(4, 4), threat_rect.end - Vector2(4, 4), THREAT_COLOR, 2.0, 6.0
+			)
 			draw_rect(threat_rect.grow(-3), Color(THREAT_COLOR, 0.35), false, 2.0)
 			continue
 		draw_rect(threat_rect, THREAT_FILL_COLOR)
@@ -359,9 +366,22 @@ func _draw_ground_items() -> void:
 				var center := at.get_center()
 				var radius := ITEM_SIZE * 0.35
 				layer.draw_arc(center, radius, -PI * 0.75, PI * 0.75, 12, BOW_COLOR, 3.0)
-				layer.draw_line(center + Vector2.from_angle(-PI * 0.75) * radius, center + Vector2.from_angle(PI * 0.75) * radius, Color.WHITE, 1.0)
+				layer.draw_line(
+					center + Vector2.from_angle(-PI * 0.75) * radius,
+					center + Vector2.from_angle(PI * 0.75) * radius,
+					Color.WHITE,
+					1.0
+				)
 		if ids.size() > 3:
-			layer.draw_string(ThemeDB.fallback_font, corner + Vector2(ITEM_SIZE + 18, ITEM_SIZE * 0.7), "×%d" % ids.size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+			layer.draw_string(
+				ThemeDB.fallback_font,
+				corner + Vector2(ITEM_SIZE + 18, ITEM_SIZE * 0.7),
+				"×%d" % ids.size(),
+				HORIZONTAL_ALIGNMENT_LEFT,
+				-1,
+				14,
+				Color.WHITE
+			)
 
 
 ## Vue tactique : arbres assombris, palissades dorées « +2 », broussailles
@@ -372,7 +392,12 @@ func _draw_tactical() -> void:
 		var rect := Rect2(Vector2(cell) * CELL_SIZE, Vector2.ONE * CELL_SIZE)
 		draw_rect(rect, TACTICAL_OBSTACLE_COLOR)
 		draw_line(rect.position + Vector2(10, 10), rect.end - Vector2(10, 10), Color(0, 0, 0, 0.7), 3.0)
-		draw_line(Vector2(rect.end.x - 10, rect.position.y + 10), Vector2(rect.position.x + 10, rect.end.y - 10), Color(0, 0, 0, 0.7), 3.0)
+		draw_line(
+			Vector2(rect.end.x - 10, rect.position.y + 10),
+			Vector2(rect.position.x + 10, rect.end.y - 10),
+			Color(0, 0, 0, 0.7),
+			3.0
+		)
 	for cell in low_walls:
 		_draw_tagged_cell(cell, TACTICAL_WALL_COLOR, TACTICAL_WALL_BORDER, "+%d" % CombatState.HALF_COVER_BONUS)
 	for cell in difficult_cells:
@@ -397,24 +422,33 @@ func _draw_centered_text(center: Vector2, text: String, font_size: int, color: C
 	var font := ThemeDB.fallback_font
 	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size)
 	var origin := center + Vector2(-text_size.x / 2.0, text_size.y / 3.0)
-	draw_string_outline(font, origin, text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, COST_OUTLINE, Color(0, 0, 0, 0.85))
+	draw_string_outline(
+		font, origin, text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, COST_OUTLINE, Color(0, 0, 0, 0.85)
+	)
 	draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, color)
 
 
 ## Petit écusson doré « +2 » : cette case abrite la cible (abri partiel).
 func _draw_shield(center: Vector2) -> void:
 	var half := 13.0
-	var points := PackedVector2Array([
-		center + Vector2(-half, -half), center + Vector2(half, -half),
-		center + Vector2(half, 2.0), center + Vector2(0, half + 3.0), center + Vector2(-half, 2.0),
-	])
+	var points := PackedVector2Array(
+		[
+			center + Vector2(-half, -half),
+			center + Vector2(half, -half),
+			center + Vector2(half, 2.0),
+			center + Vector2(0, half + 3.0),
+			center + Vector2(-half, 2.0),
+		]
+	)
 	draw_colored_polygon(points, SHIELD_COLOR)
 	points.append(points[0])
 	draw_polyline(points, Color(0, 0, 0, 0.8), 2.0)
 	var font := ThemeDB.fallback_font
 	var text := "+%d" % CombatState.HALF_COVER_BONUS
 	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, 15)
-	draw_string(font, center + Vector2(-text_size.x / 2.0, 3.0), text, HORIZONTAL_ALIGNMENT_CENTER, -1, 15, SHIELD_TEXT_COLOR)
+	draw_string(
+		font, center + Vector2(-text_size.x / 2.0, 3.0), text, HORIZONTAL_ALIGNMENT_CENTER, -1, 15, SHIELD_TEXT_COLOR
+	)
 
 
 ## Hachures diagonales dans une case : des segments x + y = constante,

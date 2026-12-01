@@ -82,7 +82,11 @@ static func find(weapon_id: StringName) -> WeaponDef:
 	if text.is_empty():
 		return null
 	for character in text:
-		if not (character >= "a" and character <= "z") and not (character >= "0" and character <= "9") and character != "_":
+		if (
+			not (character >= "a" and character <= "z")
+			and not (character >= "0" and character <= "9")
+			and character != "_"
+		):
 			return null
 	var path := DATA_FOLDER.path_join(text + ".tres")
 	if not ResourceLoader.exists(path):

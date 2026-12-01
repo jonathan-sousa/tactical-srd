@@ -252,4 +252,3 @@ func release(weapon: WeaponDef) -> void:
 		quantities[weapon.id] = quantity(weapon) - 1
 	elif not lost.has(weapon.id):
 		lost.append(weapon.id)
-

@@ -59,7 +59,9 @@ func test_distracting_an_enemy_gives_an_ally_advantage() -> void:
 	assert_int(advantage.mode).is_equal(Dice.RollMode.ADVANTAGE)
 	assert_array(advantage.advantages).contains([AdvantageResolver.TARGET_DISTRACTED])
 	# Le Guerrier n'aide pas sa propre attaque.
-	assert_int(AdvantageResolver.for_attack(_state, _fighter, _goblin(), _fighter.definition.weapons[0]).mode).is_equal(Dice.RollMode.NORMAL)
+	assert_int(AdvantageResolver.for_attack(_state, _fighter, _goblin(), _fighter.definition.weapons[0]).mode).is_equal(
+		Dice.RollMode.NORMAL
+	)
 
 
 func test_the_distraction_is_spent_by_the_next_ally_attack() -> void:

@@ -30,7 +30,9 @@ func _rise() -> void:
 	# Plus lent avec une vitesse des combats posée (Settings.pace).
 	var duration := DURATION * Settings.pace()
 	var tween := create_tween().set_parallel()
-	tween.tween_property(self, "position:y", position.y - RISE, duration).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(self, "position:y", position.y - RISE, duration).set_ease(Tween.EASE_OUT).set_trans(
+		Tween.TRANS_CUBIC
+	)
 	tween.tween_property(self, "modulate:a", 0.0, duration).set_delay(duration * 0.4)
 	# Note Godot : `tween_callback` appelle une fonction à la fin du Tween ;
 	# `queue_free` libère le nœud proprement à la fin de l'image.

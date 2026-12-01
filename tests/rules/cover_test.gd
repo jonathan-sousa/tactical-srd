@@ -13,8 +13,16 @@ var _goblin: Combatant
 
 ## Guerrier contre gobelins (le premier joue en premier), sur une grille
 ## avec des murets.
-func _fight(fighter_cell: Vector2i, goblin_cells: Array[Vector2i], low_walls: Array[Vector2i] = [], blocked: Array[Vector2i] = [], goblin: CharacterDef = null) -> void:
-	var encounter := Fixtures.encounter(Vector2i(12, 8), fighter_cell, goblin_cells, blocked, goblin if goblin != null else Fixtures.full_goblin())
+func _fight(
+	fighter_cell: Vector2i,
+	goblin_cells: Array[Vector2i],
+	low_walls: Array[Vector2i] = [],
+	blocked: Array[Vector2i] = [],
+	goblin: CharacterDef = null
+) -> void:
+	var encounter := Fixtures.encounter(
+		Vector2i(12, 8), fighter_cell, goblin_cells, blocked, goblin if goblin != null else Fixtures.full_goblin()
+	)
 	encounter.low_walls = low_walls
 	_state = CombatState.create(encounter, Fixtures.full_fighter())
 	var rolls: Array = [1, 20]

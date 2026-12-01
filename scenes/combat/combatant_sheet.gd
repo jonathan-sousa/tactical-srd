@@ -80,8 +80,11 @@ func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	var button := event as InputEventMouseButton
-	var mouse_click := button != null and button.pressed \
+	var mouse_click := (
+		button != null
+		and button.pressed
 		and (button.button_index == MOUSE_BUTTON_LEFT or button.button_index == MOUSE_BUTTON_RIGHT)
+	)
 	if event.is_action_pressed("ui_cancel") or mouse_click:
 		get_viewport().set_input_as_handled()
 		close()

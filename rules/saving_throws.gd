@@ -23,8 +23,11 @@ static func bonus(combatant: Combatant, ability: Abilities.Ability) -> int:
 
 ## Avantage ou désavantage du jet.
 static func mode(state: CombatState, combatant: Combatant, ability: Abilities.Ability) -> Dice.RollMode:
-	if ability == Abilities.Ability.DEXTERITY and state.has_effect(combatant, Effect.DODGING) \
-			and state.speed_in_squares(combatant) > 0:
+	if (
+		ability == Abilities.Ability.DEXTERITY
+		and state.has_effect(combatant, Effect.DODGING)
+		and state.speed_in_squares(combatant) > 0
+	):
 		return Dice.RollMode.ADVANTAGE
 	return Dice.RollMode.NORMAL
 

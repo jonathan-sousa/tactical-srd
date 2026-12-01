@@ -8,7 +8,12 @@ const Fixtures := preload("res://tests/helpers/fixtures.gd")
 
 
 ## Guerrier en (0, 0), Gobelin en `goblin_cell`. Le Guerrier commence.
-func _state(goblin_cell: Vector2i, blocked: Array[Vector2i] = [], low_walls: Array[Vector2i] = [], difficult: Array[Vector2i] = []) -> CombatState:
+func _state(
+	goblin_cell: Vector2i,
+	blocked: Array[Vector2i] = [],
+	low_walls: Array[Vector2i] = [],
+	difficult: Array[Vector2i] = []
+) -> CombatState:
 	var cells: Array[Vector2i] = [goblin_cell]
 	var encounter := Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells, blocked)
 	encounter.low_walls = low_walls
@@ -115,7 +120,9 @@ func test_cover_cells_name_the_low_wall_in_the_way() -> void:
 	var goblin := state.combatants[1]
 	assert_array(state.cover_cells(fighter, goblin)).contains_exactly([Vector2i(3, 0)])
 	assert_int(state.cover_bonus(fighter, goblin)).is_equal(CombatState.HALF_COVER_BONUS)
-	assert_array(AttackEstimate.of(state, fighter, goblin, fighter.definition.weapons[0]).cover_cells).contains_exactly([Vector2i(3, 0)])
+	assert_array(AttackEstimate.of(state, fighter, goblin, fighter.definition.weapons[0]).cover_cells).contains_exactly(
+		[Vector2i(3, 0)]
+	)
 
 
 func test_a_creature_in_the_way_gives_cover_too() -> void:

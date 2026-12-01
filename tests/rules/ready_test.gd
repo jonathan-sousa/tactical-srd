@@ -20,12 +20,16 @@ func _dice(values: Array) -> Dice:
 ## Guerrier complet (sans Savage Attacker ni Inspiration), Roublard, et
 ## gobelins guerriers complets (40 PV). Initiative : Guerrier, Roublard,
 ## puis les gobelins.
-func _fight(fighter_cell: Vector2i, rogue_cell: Vector2i, goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []) -> void:
+func _fight(
+	fighter_cell: Vector2i, rogue_cell: Vector2i, goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []
+) -> void:
 	var starts: Array[Vector2i] = [fighter_cell, rogue_cell]
 	var fighter := Fixtures.full_fighter()
 	fighter.feats = []
 	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
-	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked, Fixtures.full_goblin()), party)
+	_state = CombatState.create_party(
+		Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked, Fixtures.full_goblin()), party
+	)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	var rolls: Array = [20, 2]
 	for cell in goblin_cells:
@@ -88,12 +92,16 @@ func _fighter_readies(response: StringName, trigger: StringName) -> void:
 
 func test_ready_spends_the_action_and_lasts_until_the_next_turn() -> void:
 	_fight(Vector2i(2, 1), Vector2i(0, 6), [Vector2i(5, 0)])
-	var events := _run(ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.IN_RANGE, _weapon(_fighter, &"greatsword")))
+	var events := _run(
+		ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.IN_RANGE, _weapon(_fighter, &"greatsword"))
+	)
 	assert_bool(_state.action_used).is_true()
 	assert_bool(_state.has_effect(_fighter, Effect.READIED)).is_true()
 	var readied := _events_of(events, ReadiedEvent)[0] as ReadiedEvent
 	assert_str(readied.plan.response).is_equal(ReadyAction.ATTACK)
-	assert_str(ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.IN_RANGE).validate(_state)).is_equal(Action.ACTION_ALREADY_USED)
+	assert_str(ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.IN_RANGE).validate(_state)).is_equal(
+		Action.ACTION_ALREADY_USED
+	)
 	# Au début de son prochain tour, c'est fini.
 	_run(EndTurnAction.new(_fighter))
 	_end_turns_until(_fighter)
@@ -104,7 +112,9 @@ func test_ready_spends_the_action_and_lasts_until_the_next_turn() -> void:
 func test_unknown_response_or_trigger_is_refused() -> void:
 	_fight(Vector2i(2, 1), Vector2i(0, 6), [Vector2i(5, 0)])
 	assert_str(ReadyAction.new(_fighter, &"fly", ReadyAction.IN_RANGE).validate(_state)).is_equal(Action.INVALID_CHOICE)
-	assert_str(ReadyAction.new(_fighter, ReadyAction.ATTACK, &"sunrise").validate(_state)).is_equal(Action.INVALID_CHOICE)
+	assert_str(ReadyAction.new(_fighter, ReadyAction.ATTACK, &"sunrise").validate(_state)).is_equal(
+		Action.INVALID_CHOICE
+	)
 
 
 func test_a_readied_attack_strikes_the_enemy_entering_reach() -> void:
@@ -311,19 +321,28 @@ func test_ai_never_readies_and_declines() -> void:
 
 func test_ready_choices_are_recorded() -> void:
 	_fighter_readies(ReadyAction.ATTACK, ReadyAction.IN_RANGE)
-	var ready := ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.APPEARS, WeaponDef.unarmed_strike(), UnarmedStrikeAction.SHOVE_ID)
+	var ready := ReadyAction.new(
+		_fighter, ReadyAction.ATTACK, ReadyAction.APPEARS, WeaponDef.unarmed_strike(), UnarmedStrikeAction.SHOVE_ID
+	)
 	var decoded := CombatRecord.decode(_json(CombatRecord.encode(ready)), _fighter, _state) as ReadyAction
 	assert_str(str(decoded.response)).is_equal("attack")
 	assert_str(str(decoded.trigger)).is_equal("appears")
 	assert_object(decoded.weapon).is_same(WeaponDef.unarmed_strike())
 	assert_str(str(decoded.unarmed_mode)).is_equal("shove")
 	var trigger := TriggerReadiedAction.new(_fighter, MoveAction.readied_move(_fighter, Vector2i(2, 6), true))
-	var decoded_trigger := CombatRecord.decode(_json(CombatRecord.encode(trigger)), _fighter, _state) as TriggerReadiedAction
+	var decoded_trigger := (
+		CombatRecord.decode(_json(CombatRecord.encode(trigger)), _fighter, _state) as TriggerReadiedAction
+	)
 	var move := decoded_trigger.response as MoveAction
 	assert_bool(move.readied).is_true()
 	assert_bool(move.disengage).is_true()
 	assert_that(move.destination).is_equal(Vector2i(2, 6))
-	assert_object(CombatRecord.decode(_json(CombatRecord.encode(DeclineReadiedAction.new(_fighter))), _fighter, _state)).is_instanceof(DeclineReadiedAction)
+	(
+		assert_object(
+			CombatRecord.decode(_json(CombatRecord.encode(DeclineReadiedAction.new(_fighter))), _fighter, _state)
+		)
+		. is_instanceof(DeclineReadiedAction)
+	)
 
 
 func _json(entry: Dictionary) -> Dictionary:

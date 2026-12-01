@@ -24,7 +24,10 @@ func test_attack_bonus_is_ability_modifier_plus_proficiency() -> void:
 
 
 func test_damage_modifier_is_ability_modifier() -> void:
-	assert_int(Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER).damage_modifier(Fixtures.greatsword())).is_equal(3)
+	(
+		assert_int(Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER).damage_modifier(Fixtures.greatsword()))
+		. is_equal(3)
+	)
 	assert_int(Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY).damage_modifier(Fixtures.scimitar())).is_equal(2)
 
 

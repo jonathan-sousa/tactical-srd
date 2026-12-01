@@ -41,7 +41,9 @@ func test_non_lethal_melee_attack_knocks_out() -> void:
 	SetLethalAction.new(_fighter, false).execute(_state, _dice([]))
 	assert_bool(_fighter.lethal).is_false()
 	_goblin().hp = 2
-	var events := AttackAction.new(_fighter, _goblin(), _fighter.definition.weapons[0]).execute(_state, _dice([15, 1, 1]))
+	var events := AttackAction.new(_fighter, _goblin(), _fighter.definition.weapons[0]).execute(
+		_state, _dice([15, 1, 1])
+	)
 	assert_bool(_goblin().is_dead).is_false()
 	assert_int(_goblin().hp).is_equal(1)
 	assert_bool(_goblin().knocked_out).is_true()
@@ -101,7 +103,12 @@ func test_lethal_setting_is_saved_and_recorded() -> void:
 	var member := PartyMember.of(_fighter)
 	var read := PartyMember.from_dict(JSON.parse_string(JSON.stringify(member.to_dict())))
 	assert_bool(read.lethal).is_false()
-	var old := PartyMember.from_dict({"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true})
+	var old := PartyMember.from_dict(
+		{"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true}
+	)
 	assert_bool(old.lethal).is_true()
-	var decoded := CombatRecord.decode(CombatRecord.encode(SetLethalAction.new(_fighter, false)), _fighter, _state) as SetLethalAction
+	var decoded := (
+		CombatRecord.decode(CombatRecord.encode(SetLethalAction.new(_fighter, false)), _fighter, _state)
+		as SetLethalAction
+	)
 	assert_bool(decoded.lethal).is_false()

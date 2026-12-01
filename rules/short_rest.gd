@@ -16,7 +16,9 @@ static func can_spend_hit_die(member: PartyMember, definition: CharacterDef) -> 
 
 ## Repos court d'un personnage. `spend_hit_die` : le joueur choisit de
 ## dépenser son dé de vie. Modifie `member` et renvoie ce qui a changé.
-static func take(member: PartyMember, definition: CharacterDef, dice: Dice, spend_hit_die: bool = true) -> ShortRestResult:
+static func take(
+	member: PartyMember, definition: CharacterDef, dice: Dice, spend_hit_die: bool = true
+) -> ShortRestResult:
 	var result := ShortRestResult.new()
 	result.member_id = member.id
 	if spend_hit_die and can_spend_hit_die(member, definition):

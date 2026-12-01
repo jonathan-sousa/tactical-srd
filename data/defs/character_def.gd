@@ -81,10 +81,20 @@ const FEY := &"fey"
 ## Compétence qui renseigne sur chaque type de créature (table « Areas of
 ## Knowledge » du SRD, action Étudier).
 const KNOWLEDGE_SKILLS: Dictionary[StringName, StringName] = {
-	&"aberration": ARCANA, &"construct": ARCANA, &"elemental": ARCANA, FEY: ARCANA, &"monstrosity": ARCANA,
-	&"giant": HISTORY, HUMANOID: HISTORY,
-	&"beast": NATURE, &"dragon": NATURE, &"ooze": NATURE, &"plant": NATURE,
-	&"celestial": RELIGION, &"fiend": RELIGION, &"undead": RELIGION,
+	&"aberration": ARCANA,
+	&"construct": ARCANA,
+	&"elemental": ARCANA,
+	FEY: ARCANA,
+	&"monstrosity": ARCANA,
+	&"giant": HISTORY,
+	HUMANOID: HISTORY,
+	&"beast": NATURE,
+	&"dragon": NATURE,
+	&"ooze": NATURE,
+	&"plant": NATURE,
+	&"celestial": RELIGION,
+	&"fiend": RELIGION,
+	&"undead": RELIGION,
 }
 
 ## Identifiant stable, utilisé par la sauvegarde et le registre de données.
@@ -247,7 +257,10 @@ func is_proficient(weapon: WeaponDef) -> bool:
 		WeaponDef.Category.MARTIAL:
 			if weapon_training.has(MARTIAL_WEAPONS):
 				return true
-			return weapon_training.has(MARTIAL_FINESSE_OR_LIGHT) 					and (weapon.has_property(WeaponDef.FINESSE) or weapon.has_property(WeaponDef.LIGHT))
+			return (
+				weapon_training.has(MARTIAL_FINESSE_OR_LIGHT)
+				and (weapon.has_property(WeaponDef.FINESSE) or weapon.has_property(WeaponDef.LIGHT))
+			)
 	return false
 
 

@@ -15,7 +15,15 @@ var success: bool
 var lucky: bool = false
 
 
-func _init(p_combatant: Combatant, p_target: Combatant, p_skill: StringName, p_d20: int, p_bonus: int, p_dc: int, p_success: bool) -> void:
+func _init(
+	p_combatant: Combatant,
+	p_target: Combatant,
+	p_skill: StringName,
+	p_d20: int,
+	p_bonus: int,
+	p_dc: int,
+	p_success: bool
+) -> void:
 	combatant = p_combatant
 	target = p_target
 	skill = p_skill

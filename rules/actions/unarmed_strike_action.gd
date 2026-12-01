@@ -123,11 +123,15 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 
 # La sauvegarde est jouée : la prise ou la poussée, puis le déplacement
 # suspendu reprend (attaque d'opportunité), s'il le peut encore.
-func _after_save(state: CombatState, victim: Combatant, success: bool, save_dc: int, window: ReactionWindow, dice: Dice) -> Array[CombatEvent]:
+func _after_save(
+	state: CombatState, victim: Combatant, success: bool, save_dc: int, window: ReactionWindow, dice: Dice
+) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
 	if not success:
 		if mode == Mode.GRAPPLE:
-			events.append_array(state.apply_effect(Effect.new(Effect.GRAPPLED, victim, actor, Effect.Expiry.UNTIL_REMOVED, save_dc)))
+			events.append_array(
+				state.apply_effect(Effect.new(Effect.GRAPPLED, victim, actor, Effect.Expiry.UNTIL_REMOVED, save_dc))
+			)
 		else:
 			var cell := state.push_cell(actor, victim)
 			if cell != CombatState.NO_CELL:

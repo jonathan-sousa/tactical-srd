@@ -27,4 +27,3 @@ extends Resource
 ## de se cacher. S'il y parvient, le joueur est surpris (SRD « Surprise »).
 @export var ambush: bool = false
 @export var enemies: Array[EnemyPlacement] = []
-

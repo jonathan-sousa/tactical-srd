@@ -6,7 +6,9 @@ extends RefCounted
 
 func configure(r: Variant) -> void:
 	var starts: Array[Vector2i] = [Vector2i(2, 2)]
-	r.make_encounter(Vector2i(10, 6), starts, [[&"goblin_warrior", Vector2i(3, 2)], [&"goblin_warrior", Vector2i(9, 5)]])
+	r.make_encounter(
+		Vector2i(10, 6), starts, [[&"goblin_warrior", Vector2i(3, 2)], [&"goblin_warrior", Vector2i(9, 5)]]
+	)
 	r.set_party([&"fighter_lvl1"])
 	r.set_choice("savage_attacker", 1)
 	# Initiative : Guerrier 20, gobelins 1 et 1. Attaque 15 ; dégâts 2d6

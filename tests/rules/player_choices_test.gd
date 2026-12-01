@@ -71,7 +71,9 @@ func _goblin_leaves_full_fighter() -> CombatState:
 	var definition := Fixtures.full_fighter()
 	definition.feats = []
 	definition.heroic_inspiration = false
-	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), [Vector2i(4, 3)] as Array[Vector2i]), definition)
+	var state := CombatState.create(
+		Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), [Vector2i(4, 3)] as Array[Vector2i]), definition
+	)
 	state.start(_dice([1, 20]))
 	MoveAction.new(state.combatants[1], Vector2i(6, 3)).execute(state, _dice([]))
 	assert_object(state.pending).is_instanceof(ReactionWindow)
@@ -105,7 +107,9 @@ func test_opportunity_attack_refuses_a_weapon_that_is_not_melee() -> void:
 func _inspired_fighter_state(offer: CombatState.InspirationOffer) -> CombatState:
 	var definition := Fixtures.full_fighter()
 	definition.feats = []
-	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 1), [Vector2i(1, 1)] as Array[Vector2i]), definition)
+	var state := CombatState.create(
+		Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 1), [Vector2i(1, 1)] as Array[Vector2i]), definition
+	)
 	state.inspiration_offer = offer
 	state.start(_dice([10, 5]))
 	# Après chaque dé : même l'initiative propose l'Inspiration. Il la garde.
@@ -119,7 +123,9 @@ func test_inspiration_after_a_failure_only_by_default() -> void:
 	var state := _inspired_fighter_state(CombatState.InspirationOffer.ON_FAILURE)
 	var fighter := state.combatants[0]
 	# 15 + 5 = 20 : touché, pas de question ; 2d6 + 3.
-	var events := AttackAction.new(fighter, state.combatants[1], fighter.definition.weapons[0]).execute(state, _dice([15, 4, 4]))
+	var events := AttackAction.new(fighter, state.combatants[1], fighter.definition.weapons[0]).execute(
+		state, _dice([15, 4, 4])
+	)
 	assert_object(state.pending).is_null()
 	assert_object(_first(events, AttackRolledEvent)).is_not_null()
 
@@ -181,15 +187,30 @@ func test_new_choices_are_recorded_and_read_back() -> void:
 	var second := state.combatants[1]
 	var luck := CombatRecord.decode(CombatRecord.encode(UseLuckAction.new(fighter)), fighter, state)
 	assert_object(luck).is_instanceof(UseLuckAction)
-	assert_object(CombatRecord.decode(CombatRecord.encode(DeclineLuckAction.new(fighter)), fighter, state)).is_instanceof(DeclineLuckAction)
-	var kept := CombatRecord.decode(CombatRecord.encode(KeepDamageRollAction.new(fighter, 1)), fighter, state) as KeepDamageRollAction
+	(
+		assert_object(CombatRecord.decode(CombatRecord.encode(DeclineLuckAction.new(fighter)), fighter, state))
+		. is_instanceof(DeclineLuckAction)
+	)
+	var kept := (
+		CombatRecord.decode(CombatRecord.encode(KeepDamageRollAction.new(fighter, 1)), fighter, state)
+		as KeepDamageRollAction
+	)
 	assert_int(kept.index).is_equal(1)
-	var order := CombatRecord.decode(CombatRecord.encode(OrderInitiativeAction.new(fighter, second)), fighter, state) as OrderInitiativeAction
+	var order := (
+		CombatRecord.decode(CombatRecord.encode(OrderInitiativeAction.new(fighter, second)), fighter, state)
+		as OrderInitiativeAction
+	)
 	assert_object(order.first).is_same(second)
-	var reaction := CombatRecord.decode(CombatRecord.encode(OpportunityAttackAction.new(fighter)), fighter, state) as OpportunityAttackAction
+	var reaction := (
+		CombatRecord.decode(CombatRecord.encode(OpportunityAttackAction.new(fighter)), fighter, state)
+		as OpportunityAttackAction
+	)
 	assert_object(reaction.weapon).is_same(fighter.melee_weapon())
 	# Une arme que ce personnage n'a pas : entrée invalide.
-	assert_object(CombatRecord.decode({"type": CombatRecord.OPPORTUNITY_ATTACK, "weapon": "flail"}, fighter, state)).is_null()
+	(
+		assert_object(CombatRecord.decode({"type": CombatRecord.OPPORTUNITY_ATTACK, "weapon": "flail"}, fighter, state))
+		. is_null()
+	)
 	# Sans arme dans l'entrée (enregistrement d'avant la v3) : la première.
 	var old := CombatRecord.decode({"type": CombatRecord.OPPORTUNITY_ATTACK}, fighter, state) as OpportunityAttackAction
 	assert_object(old.weapon).is_same(fighter.melee_weapon())

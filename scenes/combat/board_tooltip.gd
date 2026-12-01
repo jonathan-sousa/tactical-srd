@@ -181,7 +181,10 @@ func _follow_mouse() -> void:
 	var below := mouse.y + CURSOR_OFFSET.y
 	var above := mouse.y - CURSOR_OFFSET.y - size.y
 	var candidates: Array[Vector2] = [
-		Vector2(right, below), Vector2(left, below), Vector2(right, above), Vector2(left, above),
+		Vector2(right, below),
+		Vector2(left, below),
+		Vector2(right, above),
+		Vector2(left, above),
 	]
 	if keep_clear.has_area():
 		for x: float in [right, left]:
@@ -213,4 +216,6 @@ func _best_place(candidates: Array[Vector2]) -> Vector2:
 func _draw_bar() -> void:
 	var rect := Rect2(Vector2.ZERO, _bar.size)
 	_bar.draw_rect(rect, BAR_BACK_COLOR)
-	_bar.draw_rect(Rect2(rect.position, Vector2(rect.size.x * clampf(_bar_fraction, 0.0, 1.0), rect.size.y)), _bar_color)
+	_bar.draw_rect(
+		Rect2(rect.position, Vector2(rect.size.x * clampf(_bar_fraction, 0.0, 1.0), rect.size.y)), _bar_color
+	)

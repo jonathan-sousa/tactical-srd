@@ -15,7 +15,9 @@ var _goblin: Combatant
 ## commence (1 + 1 contre 20 + 2).
 func _goblin_turn(player_cell: Vector2i, goblin_cell: Vector2i, blocked: Array[Vector2i] = []) -> void:
 	var cells: Array[Vector2i] = [goblin_cell]
-	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), player_cell, cells, blocked, Fixtures.full_goblin()), Fixtures.fighter())
+	_state = CombatState.create(
+		Fixtures.encounter(Vector2i(12, 8), player_cell, cells, blocked, Fixtures.full_goblin()), Fixtures.fighter()
+	)
 	_state.start(_dice([1, 20]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
@@ -37,12 +39,20 @@ func _play_turn(dice: Dice) -> Array[Action]:
 		if _state.is_over or _state.active() != actor:
 			break
 		var action := EnemyAI.next_action(_state, actor)
-		assert_str(action.validate(_state)).override_failure_message("Action refusée : %s" % action.get_script().get_global_name()).is_empty()
+		(
+			assert_str(action.validate(_state))
+			. override_failure_message("Action refusée : %s" % action.get_script().get_global_name())
+			. is_empty()
+		)
 		played.append(action)
 		action.execute(_state, dice)
 		while _state.pending != null:
 			EnemyAI.decide(_state).execute(_state, dice)
-	assert_bool(_state.is_over or _state.active() != actor).override_failure_message("Le tour ne se termine pas.").is_true()
+	(
+		assert_bool(_state.is_over or _state.active() != actor)
+		. override_failure_message("Le tour ne se termine pas.")
+		. is_true()
+	)
 	return played
 
 

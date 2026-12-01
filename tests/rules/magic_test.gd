@@ -103,14 +103,25 @@ func test_extra_charges_add_darts_shared_between_targets() -> void:
 func test_no_more_than_three_charges_nor_more_than_left() -> void:
 	_fight([Vector2i(6, 2)])
 	var goblin := _goblin()
-	assert_str(_cast(4, [goblin, goblin, goblin, goblin, goblin, goblin]).validate(_state)).is_equal(Action.INVALID_CHOICE)
+	assert_str(_cast(4, [goblin, goblin, goblin, goblin, goblin, goblin]).validate(_state)).is_equal(
+		Action.INVALID_CHOICE
+	)
 	_rogue.quantities[_wand.id] = 1
 	assert_str(_cast(2, [goblin, goblin, goblin, goblin]).validate(_state)).is_equal(Action.NO_USES_LEFT)
 	assert_str(_cast(1, [goblin, goblin]).validate(_state)).is_equal(Action.INVALID_CHOICE)
 
 
 func test_targets_must_be_seen_and_within_120_feet() -> void:
-	var wall: Array[Vector2i] = [Vector2i(3, 0), Vector2i(3, 1), Vector2i(3, 2), Vector2i(3, 3), Vector2i(3, 4), Vector2i(3, 5), Vector2i(3, 6), Vector2i(3, 7)]
+	var wall: Array[Vector2i] = [
+		Vector2i(3, 0),
+		Vector2i(3, 1),
+		Vector2i(3, 2),
+		Vector2i(3, 3),
+		Vector2i(3, 4),
+		Vector2i(3, 5),
+		Vector2i(3, 6),
+		Vector2i(3, 7)
+	]
 	_fight([Vector2i(6, 2)], wall)
 	assert_str(_cast(1, [_goblin(), _goblin(), _goblin()]).validate(_state)).is_equal(Action.TARGET_NOT_VISIBLE)
 	# 25 cases : 125 ft, trop loin.

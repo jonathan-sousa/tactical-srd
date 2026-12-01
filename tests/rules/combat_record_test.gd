@@ -14,7 +14,9 @@ var _goblin: Combatant
 
 func before_test() -> void:
 	var cells: Array[Vector2i] = [Vector2i(3, 1)]
-	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 3), Vector2i(0, 1), cells, [], Fixtures.full_goblin()), Fixtures.full_fighter())
+	_state = CombatState.create(
+		Fixtures.encounter(Vector2i(12, 3), Vector2i(0, 1), cells, [], Fixtures.full_goblin()), Fixtures.full_fighter()
+	)
 	var dice: Array[int] = [10, 5]
 	_state.start(FixedDice.new(dice))
 	_fighter = _state.combatants[0]
@@ -46,9 +48,15 @@ func test_every_player_choice_round_trips() -> void:
 	var dodge := _round_trip(StandardAction.new(_fighter, StandardAction.DODGE)) as StandardAction
 	assert_str(dodge.kind).is_equal(StandardAction.DODGE)
 	var others: Array[Action] = [
-		HideAction.new(_fighter), SecondWindAction.new(_fighter), SearchAction.new(_fighter),
-		StandUpAction.new(_fighter), EndTurnAction.new(_fighter), OpportunityAttackAction.new(_fighter),
-		DeclineReactionAction.new(_fighter), UseInspirationAction.new(_fighter), DeclineInspirationAction.new(_fighter),
+		HideAction.new(_fighter),
+		SecondWindAction.new(_fighter),
+		SearchAction.new(_fighter),
+		StandUpAction.new(_fighter),
+		EndTurnAction.new(_fighter),
+		OpportunityAttackAction.new(_fighter),
+		DeclineReactionAction.new(_fighter),
+		UseInspirationAction.new(_fighter),
+		DeclineInspirationAction.new(_fighter),
 	]
 	for action in others:
 		_round_trip(action)
@@ -56,13 +64,21 @@ func test_every_player_choice_round_trips() -> void:
 
 func test_bad_entries_decode_to_null() -> void:
 	var entries: Array[Dictionary] = [
-		{}, {"type": "fly"}, {"type": "move", "cell": [1]}, {"type": "move", "cell": ["a", 2]},
+		{},
+		{"type": "fly"},
+		{"type": "move", "cell": [1]},
+		{"type": "move", "cell": ["a", 2]},
 		{"type": "attack", "cell": [3, 1], "weapon": "bazooka", "blind": false},
 		{"type": "attack", "cell": [9, 0], "weapon": "greatsword", "blind": false},
-		{"type": "standard", "kind": "teleport", "bonus": false}, {"type": "hide"},
+		{"type": "standard", "kind": "teleport", "bonus": false},
+		{"type": "hide"},
 	]
 	for entry in entries:
-		assert_object(CombatRecord.decode(entry, _fighter, _state)).override_failure_message("Accepté : %s" % entry).is_null()
+		(
+			assert_object(CombatRecord.decode(entry, _fighter, _state))
+			. override_failure_message("Accepté : %s" % entry)
+			. is_null()
+		)
 
 
 func test_json_round_trip_keeps_everything() -> void:
@@ -84,13 +100,22 @@ func test_invalid_files_are_rejected() -> void:
 	for broken: String in ["pas du json", "[]", "{}"]:
 		assert_object(CombatRecord.from_json(broken)).is_null()
 	var changes: Array[Array] = [
-		["version", 99], ["seed", "abc"], ["seed", 1.5], ["encounter", 3], ["entries", "x"], ["party", []],
+		["version", 99],
+		["seed", "abc"],
+		["seed", 1.5],
+		["encounter", 3],
+		["entries", "x"],
+		["party", []],
 		["party", [{"def_id": "fighter_lvl1", "hp_current": 0, "second_wind_uses": 2, "heroic_inspiration": true}]],
 	]
 	for change in changes:
 		var copy := good.duplicate(true)
 		copy[change[0]] = change[1]
-		assert_object(CombatRecord.from_json(JSON.stringify(copy))).override_failure_message("Accepté : %s" % [change]).is_null()
+		(
+			assert_object(CombatRecord.from_json(JSON.stringify(copy)))
+			. override_failure_message("Accepté : %s" % [change])
+			. is_null()
+		)
 
 
 func test_replaying_the_choices_gives_the_same_combat() -> void:
@@ -113,8 +138,15 @@ func test_a_different_choice_changes_or_breaks_the_replay() -> void:
 
 func test_version_1_record_is_read_as_a_party_of_one() -> void:
 	var v1 := {
-		"version": 1, "seed": 7, "encounter": "goblin_ambush", "player": "fighter_lvl1", "player_hp": 9,
-		"second_wind_uses": 1, "heroic_inspiration": false, "entries": [{"type": CombatRecord.END_TURN}], "outcome": {},
+		"version": 1,
+		"seed": 7,
+		"encounter": "goblin_ambush",
+		"player": "fighter_lvl1",
+		"player_hp": 9,
+		"second_wind_uses": 1,
+		"heroic_inspiration": false,
+		"entries": [{"type": CombatRecord.END_TURN}],
+		"outcome": {},
 	}
 	var loaded := CombatRecord.from_json(JSON.stringify(v1))
 	assert_object(loaded).is_not_null()

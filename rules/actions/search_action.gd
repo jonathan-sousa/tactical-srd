@@ -23,7 +23,9 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	for enemy in state.hidden_enemies_of(actor):
 		var enemy_dc := state.hide_dc(enemy)
 		lowest_dc = enemy_dc if lowest_dc == 0 else mini(lowest_dc, enemy_dc)
-	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, D20Test.PERCEPTION, Dice.RollMode.NORMAL, bonus, lowest_dc)
+	var test := D20Test.new(
+		actor, D20Test.Kind.ABILITY_CHECK, D20Test.PERCEPTION, Dice.RollMode.NORMAL, bonus, lowest_dc
+	)
 	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
 		var event := SearchedEvent.new(actor, roll.natural, bonus)
 		event.lucky = roll.luck_rerolls > 0

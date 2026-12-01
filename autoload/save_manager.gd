@@ -32,7 +32,9 @@ var data: Dictionary = {}
 
 ## Fonctions de migration, indexées par la version qu'elles mettent à jour :
 ## _migrations[1] transforme une sauvegarde v1 en v2.
-var _migrations: Dictionary[int, Callable] = {1: _migrate_v1_to_v2, 2: _migrate_v2_to_v3, 3: _migrate_v3_to_v4, 4: _migrate_v4_to_v5}
+var _migrations: Dictionary[int, Callable] = {
+	1: _migrate_v1_to_v2, 2: _migrate_v2_to_v3, 3: _migrate_v3_to_v4, 4: _migrate_v4_to_v5
+}
 
 
 func _ready() -> void:
@@ -142,12 +144,17 @@ func _migrate_v3_to_v4(raw: Dictionary) -> Dictionary:
 	var migrated := raw.duplicate(true)
 	var party: Variant = migrated.get("party")
 	if typeof(party) == TYPE_ARRAY and not (party as Array).is_empty():
-		(party as Array).append({
-			"def_id": V4_ROGUE_ID,
-			"hp_current": V4_ROGUE_HP,
-			"second_wind_uses": 0,
-			"heroic_inspiration": false,
-		})
+		(
+			(party as Array)
+			. append(
+				{
+					"def_id": V4_ROGUE_ID,
+					"hp_current": V4_ROGUE_HP,
+					"second_wind_uses": 0,
+					"heroic_inspiration": false,
+				}
+			)
+		)
 	if typeof(migrated.get("story_step")) == TYPE_STRING and migrated["story_step"] == "victory":
 		migrated["story_step"] = "after_ambush"
 	migrated["version"] = 4
@@ -210,12 +217,15 @@ static func _is_whole_number(value: Variant) -> bool:
 func restore_into(game: Node) -> bool:
 	if status != Status.OK:
 		return false
-	var restored: bool = game.restore(
-		StringName(data["story_step"]),
-		PartyMember.list_from(data["party"]),
-		data["story_completed"],
-		data["pending_rest"],
-		_known_from(data["known_monsters"]),
+	var restored: bool = (
+		game
+		. restore(
+			StringName(data["story_step"]),
+			PartyMember.list_from(data["party"]),
+			data["story_completed"],
+			data["pending_rest"],
+			_known_from(data["known_monsters"]),
+		)
 	)
 	if not restored:
 		status = Status.CORRUPT

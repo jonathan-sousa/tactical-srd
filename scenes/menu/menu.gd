@@ -70,7 +70,9 @@ func _refresh_continue() -> void:
 		if message.is_empty() and SaveManager.status == SaveManager.Status.OK and SaveManager.data["story_completed"]:
 			message = Texts.STORY_COMPLETED
 	_message_label.text = message
-	_continue_button.tooltip_text = (message if not message.is_empty() else Texts.NO_SAVE) if _continue_button.disabled else ""
+	_continue_button.tooltip_text = (
+		(message if not message.is_empty() else Texts.NO_SAVE) if _continue_button.disabled else ""
+	)
 
 
 func _on_new_game_pressed() -> void:

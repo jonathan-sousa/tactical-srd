@@ -195,7 +195,11 @@ func test_story_victory_reports_remaining_hp_without_result_panel() -> void:
 	# Guerrier et des dégâts (4d6+3 deux fois, Savage Attacker).
 	_scene.set("dice", _fixed_dice([20, 2, 1, 20, 6, 6, 6, 6, 6, 6, 6, 6]))
 	_scene.set("end_delay", 0.0)
-	_scene.set("on_story_end", func(outcome: int, survivors: Array[Combatant]) -> void: reported.append([outcome, survivors[0].hp, survivors.size()]))
+	_scene.set(
+		"on_story_end",
+		func(outcome: int, survivors: Array[Combatant]) -> void:
+			reported.append([outcome, survivors[0].hp, survivors.size()])
+	)
 	_runner = scene_runner(_scene)
 	await _settle()
 	# Le groupe de l'histoire : Guerrier et Roublard. Alert : on refuse.
@@ -249,9 +253,11 @@ func test_every_engine_event_has_a_display() -> void:
 		if info["base"] != &"CombatEvent":
 			continue
 		checked += 1
-		assert_bool(handlers.has(load(info["path"]))) \
-			.override_failure_message("Événement sans affichage : %s" % info["class"]) \
-			.is_true()
+		(
+			assert_bool(handlers.has(load(info["path"])))
+			. override_failure_message("Événement sans affichage : %s" % info["class"])
+			. is_true()
+		)
 	assert_int(checked).is_greater(0)
 
 
@@ -632,7 +638,9 @@ func test_a_disabled_action_explains_why() -> void:
 	var dash := _action_button(StandardAction.DASH)
 	assert_bool(dash.disabled).is_true()
 	_scene.call("_on_action_hovered", StandardAction.DASH, dash)
-	assert_str(_action_tip().text()).contains(Texts.reason(StandardAction.new(_fighter(), StandardAction.DASH).validate(_state())))
+	assert_str(_action_tip().text()).contains(
+		Texts.reason(StandardAction.new(_fighter(), StandardAction.DASH).validate(_state()))
+	)
 	assert_str(_action_tip().text()).contains(Texts.COST_ACTION)
 
 
@@ -647,7 +655,9 @@ func _badge(button: Button) -> String:
 
 func test_situational_actions_show_only_when_they_apply() -> void:
 	await _start(FIGHTER_FIRST)
-	for id: StringName in [StandUpAction.ID, SearchAction.ID, Texts.PICK_UP_ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID]:
+	for id: StringName in [
+		StandUpAction.ID, SearchAction.ID, Texts.PICK_UP_ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID
+	]:
 		assert_bool(_action_button(id).visible).override_failure_message(str(id)).is_false()
 	_state().add_effect(Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
 	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().position + Vector2i(1, 0)))
@@ -722,7 +732,16 @@ func test_action_keys_are_the_same_for_every_character() -> void:
 	var keys: PackedStringArray = []
 	for member in _state().party():
 		_scene.call("_command", member)
-		keys.append("%s %s %s" % [_badge(_action_button(HideAction.ID)), _badge(_action_button(StandUpAction.ID)), _badge(_action_button(ReadyAction.ID))])
+		keys.append(
+			(
+				"%s %s %s"
+				% [
+					_badge(_action_button(HideAction.ID)),
+					_badge(_action_button(StandUpAction.ID)),
+					_badge(_action_button(ReadyAction.ID))
+				]
+			)
+		)
 	assert_array(Array(keys)).is_equal(["4 8 9", "4 8 9"])
 	# Le Roublard n'a pas Second souffle : ni bouton, ni touche 7.
 	assert_bool((_scene.get("_action_buttons") as Dictionary).has(Texts.SECOND_WIND_ID)).is_false()
@@ -968,7 +987,9 @@ func test_board_is_built_from_tiles() -> void:
 	var encounter := _state().encounter
 	assert_int(floor_layer.get_used_cells().size()).is_equal(encounter.grid_size.x * encounter.grid_size.y)
 	# Arbres, murets et broussailles (terrain difficile) sur la couche du décor.
-	assert_array(obstacles.get_used_cells()).contains_exactly_in_any_order(encounter.blocked_cells + encounter.low_walls + encounter.difficult_cells)
+	assert_array(obstacles.get_used_cells()).contains_exactly_in_any_order(
+		encounter.blocked_cells + encounter.low_walls + encounter.difficult_cells
+	)
 	# Le plateau suit la zone que l'interface lui réserve.
 	var area: Control = _scene.get_node("%BoardArea")
 	assert_that(board.position).is_equal(area.global_position)
@@ -1262,7 +1283,9 @@ func test_helping_a_standing_ally_asks_the_skill_in_the_bar() -> void:
 	assert_bool(bar.is_choosing()).is_false()
 	assert_bool(_state().action_used).is_true()
 	assert_object(_state().assist_for(party[1], CharacterDef.STEALTH)).is_not_null()
-	assert_str((_scene.get_node("%CombatLog") as RichTextLabel).get_parsed_text()).contains(Texts.SKILL_NAMES[CharacterDef.STEALTH])
+	assert_str((_scene.get_node("%CombatLog") as RichTextLabel).get_parsed_text()).contains(
+		Texts.SKILL_NAMES[CharacterDef.STEALTH]
+	)
 
 
 func test_step_by_step_waits_for_space_before_each_enemy_action() -> void:

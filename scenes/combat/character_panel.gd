@@ -46,9 +46,18 @@ func refresh(combatant: Combatant, state: CombatState) -> void:
 	var speed := state.speed_in_squares(combatant)
 	var is_turn := state.active() == combatant and not state.is_over
 	_name_label.text = combatant.display_name
-	_hp_label.text = "%s : %d / %d · %s : %d" % [Texts.HIT_POINTS, combatant.hp, definition.max_hp, Texts.ARMOR_CLASS, combatant.armor_class()]
+	_hp_label.text = (
+		"%s : %d / %d · %s : %d"
+		% [Texts.HIT_POINTS, combatant.hp, definition.max_hp, Texts.ARMOR_CLASS, combatant.armor_class()]
+	)
 	var movement := state.movement_left if is_turn else speed
-	budget.set_budget(not (is_turn and state.action_used), not (is_turn and state.bonus_action_used), combatant.reaction_available, movement, speed)
+	budget.set_budget(
+		not (is_turn and state.action_used),
+		not (is_turn and state.bonus_action_used),
+		combatant.reaction_available,
+		movement,
+		speed
+	)
 	hands_label.text = Texts.hands_line(combatant, state)
 	hands_label.tooltip_text = hands_label.text
 	_resources_label.text = Texts.resources_line(combatant, combatant.sneak_attack_turn == state.turn_count)

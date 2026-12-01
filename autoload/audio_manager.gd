@@ -46,14 +46,19 @@ const CLICK := &"click"
 const REFUSED := &"refused"
 
 const EFFECTS: Dictionary[StringName, Array] = {
-	STEP: [
+	STEP:
+	[
 		preload("res://assets/audio/sfx/footstep_grass_000.ogg"),
 		preload("res://assets/audio/sfx/footstep_grass_001.ogg"),
 		preload("res://assets/audio/sfx/footstep_grass_002.ogg"),
 	],
 	SWING: [preload("res://assets/audio/sfx/knifeSlice.ogg"), preload("res://assets/audio/sfx/knifeSlice2.ogg")],
 	THROW: [preload("res://assets/audio/sfx/drawKnife1.ogg")],
-	HIT: [preload("res://assets/audio/sfx/impactPunch_medium_000.ogg"), preload("res://assets/audio/sfx/impactPunch_medium_001.ogg")],
+	HIT:
+	[
+		preload("res://assets/audio/sfx/impactPunch_medium_000.ogg"),
+		preload("res://assets/audio/sfx/impactPunch_medium_001.ogg")
+	],
 	CRITICAL: [preload("res://assets/audio/sfx/impactPunch_heavy_000.ogg")],
 	GRAZE: [preload("res://assets/audio/sfx/impactGeneric_light_000.ogg")],
 	MISS: [preload("res://assets/audio/sfx/cloth1.ogg")],

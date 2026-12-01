@@ -113,9 +113,11 @@ const CHOICE_LABELS: Dictionary[String, String] = {
 	"heroic_inspiration": "Inspiration héroïque",
 }
 const CHOICE_TOOLTIPS: Dictionary[String, String] = {
-	"halfling_luck": "Sur un 1 au d20 du Roublard : relancer (le nouveau jet s'impose). Toujours : relance sans demander.",
+	"halfling_luck":
+	"Sur un 1 au d20 du Roublard : relancer (le nouveau jet s'impose). Toujours : relance sans demander.",
 	"savage_attacker": "Une fois par tour, le Guerrier lance deux fois les dégâts de l'arme et garde l'un des jets.",
-	"opportunity_attack": "Quand un ennemi quitte l'allonge d'un personnage. Toujours : attaque avec la première arme de corps à corps.",
+	"opportunity_attack":
+	"Quand un ennemi quitte l'allonge d'un personnage. Toujours : attaque avec la première arme de corps à corps.",
 	"heroic_inspiration": "Quand proposer de relancer un dé grâce à l'Inspiration héroïque du Guerrier.",
 }
 ## Textes flottants au-dessus des pions.
@@ -168,12 +170,14 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.OFF_HAND_WEAPON: "Main libre : il faut une autre arme Légère que celle qui a déjà frappé.",
 	Action.NOT_DYING: "Aider un allié : seulement s'il est mourant (à 0 PV, pas encore stabilisé).",
 	Action.NO_FREE_HAND: "Pas de main libre.",
-	Action.TOO_MANY_HAND_STEPS: "Trop de gestes pour ce tour : une arme sortie ou rangée pendant l'attaque, plus une interaction gratuite (Interagir).",
+	Action.TOO_MANY_HAND_STEPS:
+	"Trop de gestes pour ce tour : une arme sortie ou rangée pendant l'attaque, plus une interaction gratuite (Interagir).",
 	Action.NOT_HELD: "Cette arme n'est pas en main.",
 	Action.NOTHING_TO_PICK_UP: "Rien à ramasser ici.",
 	Action.ITEM_OUT_OF_REACH: "Trop loin : on ramasse dans sa case ou une case voisine.",
 	Action.NOTHING_TO_HANDLE: "Rien à sortir, ranger ni ramasser.",
-	Action.TARGET_TOO_LARGE: "Trop grande : on n'agrippe ni ne pousse une créature de plus d'une taille au-dessus de soi.",
+	Action.TARGET_TOO_LARGE:
+	"Trop grande : on n'agrippe ni ne pousse une créature de plus d'une taille au-dessus de soi.",
 	Action.ALREADY_GRAPPLING: "Vous l'agrippez déjà.",
 	Action.NOT_GRAPPLED: "Personne ne vous agrippe.",
 	Action.NOT_GRAPPLING: "Vous n'agrippez personne.",
@@ -224,10 +228,14 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	SearchAction.ID: "Perception contre la Discrétion de chaque ennemi caché : atteinte, il est trouvé.",
 	StandUpAction.ID: "Coûte la moitié de votre vitesse (3 cases).",
 	HideAction.ID: "Discrétion contre DD 15, hors de vue de tout ennemi.",
-	HelpAction.ID: "Au contact : distraire un ennemi (avantage à un allié) ou stabiliser un mourant (Médecine DD 10). Ou aider un allié en vue : avantage à son prochain test d'une compétence que vous maîtrisez.",
-	StudyAction.ID: "Intelligence (Arcanes) DD 10 sur un ennemi en vue : réussi, ses PV, ses attaques et ses capacités sont connus pour toute la partie.",
-	MagicAction.ID: "Baguette : Projectile magique, 1 à 3 charges, 3 à 5 fléchettes de 1d4 + 1 qui touchent toujours, à répartir entre les créatures en vue (24 cases).",
-	InfluenceAction.ID: "Pousser un ennemi en sang, ou le dernier debout, à fuir (Intimidation) ou à se rendre (Persuasion) : DD 15, avec le désavantage.",
+	HelpAction.ID:
+	"Au contact : distraire un ennemi (avantage à un allié) ou stabiliser un mourant (Médecine DD 10). Ou aider un allié en vue : avantage à son prochain test d'une compétence que vous maîtrisez.",
+	StudyAction.ID:
+	"Intelligence (Arcanes) DD 10 sur un ennemi en vue : réussi, ses PV, ses attaques et ses capacités sont connus pour toute la partie.",
+	MagicAction.ID:
+	"Baguette : Projectile magique, 1 à 3 charges, 3 à 5 fléchettes de 1d4 + 1 qui touchent toujours, à répartir entre les créatures en vue (24 cases).",
+	InfluenceAction.ID:
+	"Pousser un ennemi en sang, ou le dernier debout, à fuir (Intimidation) ou à se rendre (Persuasion) : DD 15, avec le désavantage.",
 	InteractAction.ID: "Sortir, ranger ou ramasser une arme. Gratuit une fois par tour, puis une action.",
 	PICK_UP_ID: "Ramasser une arme à portée de main. Gratuit une fois par tour, puis une action.",
 	EscapeGrappleAction.ID: "Athlétisme ou Acrobaties contre le DD de la prise : réussi, vous êtes libre.",
@@ -257,13 +265,17 @@ const READY_MOVE_GROUP := "Se déplacer…"
 const READY_MOVE_PROMPT := "Préparer un déplacement : lequel ?"
 const READY_MAGIC_PROMPT := "Préparer Projectile magique : combien de charges ? Elles se dépensent tout de suite ; la Concentration garde le sort jusqu'à votre prochain tour."
 const READY_RESPONSE_PROMPT := "Préparer : quelle réponse ?"
+
+
 ## Page « Commandes » du menu Pause : un geste par ligne, la touche en or.
 ## Les touches des armes suivent la disposition du clavier.
 static func controls_text() -> String:
 	var lines: PackedStringArray = []
-	var row := func(keys: String, what: String) -> void:
-		lines.append("%s : %s" % [colored(keys, Palette.GOLD), what])
-	row.call("Clic", "se déplacer sur une case bleue, attaquer un ennemi avec l'arme choisie, stabiliser un allié mourant au contact")
+	var row := func(keys: String, what: String) -> void: lines.append("%s : %s" % [colored(keys, Palette.GOLD), what])
+	row.call(
+		"Clic",
+		"se déplacer sur une case bleue, attaquer un ennemi avec l'arme choisie, stabiliser un allié mourant au contact"
+	)
 	row.call("Maj + clic", "attaquer une case à l'aveugle (ennemi caché)")
 	row.call("Clic droit", "la fiche d'un pion ou d'une pastille d'initiative")
 	row.call("Alt maintenu", "la vue tactique (terrain, zones de menace)")
@@ -278,13 +290,38 @@ static func controls_text() -> String:
 	var unarmed: PackedStringArray = []
 	for key in KeyMap.UNARMED_KEYS:
 		unarmed.append(KeyMap.physical_label(key))
-	row.call(" ".join(unarmed), "%s, %s, %s (mains nues)" % [UNARMED_DAMAGE, UNARMED_MODE_NAMES[UnarmedStrikeAction.GRAPPLE_ID], UNARMED_MODE_NAMES[UnarmedStrikeAction.SHOVE_ID]])
+	row.call(
+		" ".join(unarmed),
+		(
+			"%s, %s, %s (mains nues)"
+			% [
+				UNARMED_DAMAGE,
+				UNARMED_MODE_NAMES[UnarmedStrikeAction.GRAPPLE_ID],
+				UNARMED_MODE_NAMES[UnarmedStrikeAction.SHOVE_ID]
+			]
+		)
+	)
 	row.call(KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY), KNOCK_OUT)
-	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[PICK_UP_ID]), "%s une arme à portée, sinon %s" % [ACTION_NAMES[PICK_UP_ID], ACTION_NAMES[InteractAction.ID].to_lower()])
-	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[ReleaseGrappleAction.ID]), ACTION_NAMES[ReleaseGrappleAction.ID])
-	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[StudyAction.ID]), "%s un ennemi" % ACTION_NAMES[StudyAction.ID])
-	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[InfluenceAction.ID]), "%s un ennemi (fuir ou se rendre)" % ACTION_NAMES[InfluenceAction.ID])
-	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[MagicAction.ID]), "%s : la baguette (Projectile magique)" % ACTION_NAMES[MagicAction.ID])
+	row.call(
+		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[PICK_UP_ID]),
+		"%s une arme à portée, sinon %s" % [ACTION_NAMES[PICK_UP_ID], ACTION_NAMES[InteractAction.ID].to_lower()]
+	)
+	row.call(
+		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[ReleaseGrappleAction.ID]),
+		ACTION_NAMES[ReleaseGrappleAction.ID]
+	)
+	row.call(
+		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[StudyAction.ID]),
+		"%s un ennemi" % ACTION_NAMES[StudyAction.ID]
+	)
+	row.call(
+		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[InfluenceAction.ID]),
+		"%s un ennemi (fuir ou se rendre)" % ACTION_NAMES[InfluenceAction.ID]
+	)
+	row.call(
+		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[MagicAction.ID]),
+		"%s : la baguette (Projectile magique)" % ACTION_NAMES[MagicAction.ID]
+	)
 	row.call(END_TURN_KEY, END_TURN)
 	row.call("Clic ou %s" % END_TURN_KEY, "action adverse suivante, en vitesse Pas à pas (Options)")
 	row.call("O / N, 1, 2…", "répondre à une question")
@@ -295,6 +332,8 @@ static func controls_text() -> String:
 ## Deuxième étape de Préparer, avec la réponse choisie.
 static func ready_trigger_prompt(response: String) -> String:
 	return "%s : quand ?" % response
+
+
 const READY_TRIGGER_NAMES: Dictionary[StringName, String] = {
 	ReadyAction.ADJACENT: "Un ennemi arrive à mon contact",
 	ReadyAction.IN_RANGE: "Un ennemi entre à portée",
@@ -312,7 +351,10 @@ static func ready_response(plan: ReadiedPlan) -> String:
 			return UNARMED_MODE_NAMES[plan.unarmed_mode].to_lower()
 		return "attaquer (%s)" % plan.weapon.display_name
 	if plan.response == MagicAction.ID:
-		return "Projectile magique (%s, %s)" % [_count(plan.charges, "charge"), _count(MagicAction.darts_for(plan.charges), "fléchette")]
+		return (
+			"Projectile magique (%s, %s)"
+			% [_count(plan.charges, "charge"), _count(MagicAction.darts_for(plan.charges), "fléchette")]
+		)
 	return READY_RESPONSE_NAMES[plan.response].to_lower()
 
 
@@ -346,11 +388,17 @@ static func ready_trigger(plan: ReadiedPlan) -> String:
 ## Journal : « Roublard prépare son action : attaquer (Arc court), si un
 ## ennemi apparaît. »
 static func readied_line(event: ReadiedEvent) -> String:
-	return "%s prépare son action : %s, %s." % [event.plan.combatant.display_name, ready_response(event.plan), ready_trigger(event.plan)]
+	return (
+		"%s prépare son action : %s, %s."
+		% [event.plan.combatant.display_name, ready_response(event.plan), ready_trigger(event.plan)]
+	)
 
 
 static func ready_triggered_line(event: ReadyTriggeredEvent) -> String:
-	return "Déclencheur : %s. %s peut réagir (action préparée)." % [_trigger_happened(event.plan, event.trigger), event.readier.display_name]
+	return (
+		"Déclencheur : %s. %s peut réagir (action préparée)."
+		% [_trigger_happened(event.plan, event.trigger), event.readier.display_name]
+	)
 
 
 static func _trigger_happened(plan: ReadiedPlan, trigger: Combatant) -> String:
@@ -371,6 +419,7 @@ static func readied_taken_line(event: ReadiedTakenEvent) -> String:
 static func ready_prompt(window: ReadyWindow) -> String:
 	return "%s.\nAction préparée : %s ?" % [_trigger_happened(window.plan, window.trigger), ready_response(window.plan)]
 
+
 ## Mains nues : la barre sous les armes (Frapper, Agripper, Pousser).
 const UNARMED_DAMAGE := "Frapper"
 const UNARMED_MODE_NAMES: Dictionary[StringName, String] = {
@@ -379,9 +428,12 @@ const UNARMED_MODE_NAMES: Dictionary[StringName, String] = {
 	UnarmedStrikeAction.SHOVE_ID: "Pousser",
 }
 const UNARMED_MODE_DESCRIPTIONS: Dictionary[StringName, String] = {
-	WeaponDef.UNARMED_STRIKE: "Coup de poing, de pied ou de tête : jet d'attaque (Force + maîtrise), 1 + Force dégâts contondants. Aucune main nécessaire.",
-	UnarmedStrikeAction.GRAPPLE_ID: "La cible fait un jet de sauvegarde de Force ou de Dextérité (elle choisit). Raté : agrippée (vitesse 0, désavantage contre les autres que vous ; vous la traînez, chaque case coûte double). Il faut une main libre, qui reste prise.",
-	UnarmedStrikeAction.SHOVE_ID: "La cible fait un jet de sauvegarde de Force ou de Dextérité (elle choisit). Raté : vous la repoussez d'une case ou la mettez à terre, au choix.",
+	WeaponDef.UNARMED_STRIKE:
+	"Coup de poing, de pied ou de tête : jet d'attaque (Force + maîtrise), 1 + Force dégâts contondants. Aucune main nécessaire.",
+	UnarmedStrikeAction.GRAPPLE_ID:
+	"La cible fait un jet de sauvegarde de Force ou de Dextérité (elle choisit). Raté : agrippée (vitesse 0, désavantage contre les autres que vous ; vous la traînez, chaque case coûte double). Il faut une main libre, qui reste prise.",
+	UnarmedStrikeAction.SHOVE_ID:
+	"La cible fait un jet de sauvegarde de Force ou de Dextérité (elle choisit). Raté : vous la repoussez d'une case ou la mettez à terre, au choix.",
 }
 const UNARMED_SECTION := "Mains nues"
 
@@ -552,7 +604,6 @@ static func shove_prompt(window: ShoveWindow) -> String:
 const SHOVE_PUSH := "Repousser"
 const SHOVE_PRONE := "À terre"
 
-
 ## Nom de ce qui est testé, dans les questions : « Attaque », « Discrétion »…
 const TEST_NAMES: Dictionary[StringName, String] = {
 	D20Test.ATTACK: "Attaque",
@@ -626,7 +677,10 @@ static func test_summary(test: D20Test) -> String:
 
 ## Chance du Halfelin : un d20 montre un 1.
 static func luck_prompt(test: D20Test) -> String:
-	return "%s.\n%s : relancer le 1 ? (le nouveau jet s'impose)" % [test_summary(test), TRAIT_NAMES[CharacterDef.HALFLING_LUCK]]
+	return (
+		"%s.\n%s : relancer le 1 ? (le nouveau jet s'impose)"
+		% [test_summary(test), TRAIT_NAMES[CharacterDef.HALFLING_LUCK]]
+	)
 
 
 ## Inspiration héroïque sur un d20.
@@ -637,14 +691,23 @@ static func inspiration_prompt(test: D20Test) -> String:
 ## Inspiration héroïque sur les dégâts : le plus bas des dés de l'arme.
 static func damage_inspiration_prompt(result: AttackResult) -> String:
 	var lowest := result.damage_roll.natural_rolls.min() as int
-	return "Dégâts (%s) : %s.\nRelancer le dé le plus bas (%d) grâce à l'%s ?" % [
-		result.weapon.display_name, _damage_detail(result.damage_roll), lowest, HEROIC_INSPIRATION.to_lower(),
-	]
+	return (
+		"Dégâts (%s) : %s.\nRelancer le dé le plus bas (%d) grâce à l'%s ?"
+		% [
+			result.weapon.display_name,
+			_damage_detail(result.damage_roll),
+			lowest,
+			HEROIC_INSPIRATION.to_lower(),
+		]
+	)
 
 
 ## Savage Attacker : quel jet de dégâts garder ?
 static func savage_attacker_prompt(window: SavageAttackerWindow) -> String:
-	return "%s (%s) : deux jets de dégâts. Lequel garder ?" % [TRAIT_NAMES[CharacterDef.SAVAGE_ATTACKER], window.result.weapon.display_name]
+	return (
+		"%s (%s) : deux jets de dégâts. Lequel garder ?"
+		% [TRAIT_NAMES[CharacterDef.SAVAGE_ATTACKER], window.result.weapon.display_name]
+	)
 
 
 ## Réponse possible : « 12 (2d6+3 : 5 + 4 + 3) ».
@@ -655,9 +718,17 @@ static func damage_choice(roll: DiceRoll) -> String:
 ## Repos court : dépenser le dé de vie de ce personnage ?
 static func hit_die_prompt(definition: CharacterDef, member: PartyMember) -> String:
 	var constitution := Abilities.modifier(definition.constitution)
-	return "Repos court : %s (%s %d / %d) dépense-t-il son dé de vie ?\n(d%d %s, au moins 1 PV ; il ne revient qu'au repos long)" % [
-		definition.display_name, HIT_POINTS, member.hp, definition.max_hp, definition.hit_die, signed(constitution).replace(" ", ""),
-	]
+	return (
+		"Repos court : %s (%s %d / %d) dépense-t-il son dé de vie ?\n(d%d %s, au moins 1 PV ; il ne revient qu'au repos long)"
+		% [
+			definition.display_name,
+			HIT_POINTS,
+			member.hp,
+			definition.max_hp,
+			definition.hit_die,
+			signed(constitution).replace(" ", ""),
+		]
+	)
 
 
 ## Égalité d'initiative entre personnages.
@@ -667,11 +738,14 @@ static func initiative_tie_prompt(window: InitiativeTieWindow, state: CombatStat
 
 ## « Jets contre la mort : 1 réussite, 2 échecs ».
 static func death_saves_line(combatant: Combatant) -> String:
-	return "%s : %s, %s" % [
-		DEATH_SAVES,
-		_count(combatant.death_save_successes, "réussite"),
-		_count(combatant.death_save_failures, "échec"),
-	]
+	return (
+		"%s : %s, %s"
+		% [
+			DEATH_SAVES,
+			_count(combatant.death_save_successes, "réussite"),
+			_count(combatant.death_save_failures, "échec"),
+		]
+	)
 
 
 static func _count(value: int, noun: String) -> String:
@@ -684,7 +758,16 @@ static func _count(value: int, noun: String) -> String:
 static func resources_line(combatant: Combatant, sneak_attack_used: bool = false) -> String:
 	var parts: PackedStringArray = []
 	if not combatant.definition.sneak_attack_dice.is_empty():
-		parts.append("%s (%s) : %s" % [SNEAK_ATTACK, combatant.definition.sneak_attack_dice, "utilisée ce tour-ci" if sneak_attack_used else "disponible"])
+		parts.append(
+			(
+				"%s (%s) : %s"
+				% [
+					SNEAK_ATTACK,
+					combatant.definition.sneak_attack_dice,
+					"utilisée ce tour-ci" if sneak_attack_used else "disponible"
+				]
+			)
+		)
 	if combatant.definition.second_wind_uses > 0:
 		parts.append("%s : %d / %d" % [SECOND_WIND, combatant.second_wind_uses, combatant.definition.second_wind_uses])
 	if combatant.definition.heroic_inspiration:
@@ -767,7 +850,16 @@ static func hands_plan_line(plan: HandsPlan) -> String:
 	for i in plan.steps.size():
 		var step := plan.steps[i]
 		var during := plan.during_attack and i == 0
-		parts.append("%s %s (%s)" % [_step_verb(step.kind), step.weapon.display_name.to_lower(), "pendant l'attaque" if during else "interaction gratuite"])
+		parts.append(
+			(
+				"%s %s (%s)"
+				% [
+					_step_verb(step.kind),
+					step.weapon.display_name.to_lower(),
+					"pendant l'attaque" if during else "interaction gratuite"
+				]
+			)
+		)
 	return "Avant de frapper : " + ", ".join(parts) + "."
 
 
@@ -824,21 +916,32 @@ const WEAPON_NOT_PROFICIENT := "Non maîtrisée : sans bonus de maîtrise au tou
 ## Arme Lourde sans 13 de Force (corps à corps) ou de Dextérité (distance).
 const WEAPON_TOO_HEAVY := "Trop lourde (%s sous 13) : désavantage aux attaques."
 
-
 ## Fiche d'une arme pour l'infobulle : bonus, dégâts, portée, propriétés,
 ## maîtrise, et ce qui la gêne (non maîtrisée, trop lourde).
 @warning_ignore("integer_division")
 static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
 	var expression := weapon.base_damage().with_modifier(combatant.damage_modifier(weapon))
 	var lines: PackedStringArray = [
-		"%s : %s au toucher, %s dégâts %s" % [weapon.display_name, signed(combatant.attack_bonus(weapon)), expression, damage_type(weapon.damage_type)],
+		(
+			"%s : %s au toucher, %s dégâts %s"
+			% [weapon.display_name, signed(combatant.attack_bonus(weapon)), expression, damage_type(weapon.damage_type)]
+		),
 	]
 	if weapon.has_range():
-		lines.append("Portée %d / %d ft (%s / %s)" % [
-			weapon.range_normal_feet, weapon.range_long_feet,
-			squares(weapon.range_normal_feet / CombatState.FEET_PER_SQUARE),
-			squares(weapon.range_long_feet / CombatState.FEET_PER_SQUARE),
-		])
+		(
+			lines
+			. append(
+				(
+					"Portée %d / %d ft (%s / %s)"
+					% [
+						weapon.range_normal_feet,
+						weapon.range_long_feet,
+						squares(weapon.range_normal_feet / CombatState.FEET_PER_SQUARE),
+						squares(weapon.range_long_feet / CombatState.FEET_PER_SQUARE),
+					]
+				)
+			)
+		)
 	var properties: PackedStringArray = []
 	for property in weapon.properties:
 		properties.append(PROPERTY_NAMES.get(property, str(property)))
@@ -849,7 +952,16 @@ static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
 	if not combatant.definition.is_proficient(weapon):
 		lines.append(WEAPON_NOT_PROFICIENT)
 	if AdvantageResolver.is_too_heavy(combatant, weapon):
-		lines.append(WEAPON_TOO_HEAVY % (SAVE_NAMES[Abilities.Ability.DEXTERITY] if weapon.kind == WeaponDef.Kind.RANGED else SAVE_NAMES[Abilities.Ability.STRENGTH]))
+		lines.append(
+			(
+				WEAPON_TOO_HEAVY
+				% (
+					SAVE_NAMES[Abilities.Ability.DEXTERITY]
+					if weapon.kind == WeaponDef.Kind.RANGED
+					else SAVE_NAMES[Abilities.Ability.STRENGTH]
+				)
+			)
+		)
 	return "\n".join(lines)
 
 
@@ -899,10 +1011,20 @@ static func _range_text(low: int, high: int) -> String:
 ## Prévision d'Agripper ou de Pousser, d'après le moteur : « 50 % qu'il
 ## rate sa sauvegarde (Dextérité + 2 contre DD 13) », puis l'effet.
 ## `push_possible` : il y a une case où le repousser.
-static func unarmed_tooltip(mode: StringName, dc: int, ability: Abilities.Ability, bonus: int, fail_chance: float, auto_fail: bool, push_possible: bool) -> String:
+static func unarmed_tooltip(
+	mode: StringName,
+	dc: int,
+	ability: Abilities.Ability,
+	bonus: int,
+	fail_chance: float,
+	auto_fail: bool,
+	push_possible: bool
+) -> String:
 	var lines: PackedStringArray = []
 	lines.append(colored("%s · %s" % [UNARMED_SECTION, UNARMED_MODE_NAMES[mode]], Palette.MUTED))
-	var save := "inconscient : échec d'office" if auto_fail else "%s %s contre DD %d" % [SAVE_NAMES[ability], signed(bonus), dc]
+	var save := (
+		"inconscient : échec d'office" if auto_fail else "%s %s contre DD %d" % [SAVE_NAMES[ability], signed(bonus), dc]
+	)
 	lines.append("%s qu'il rate sa sauvegarde (%s)" % [colored("[b]%s[/b]" % percent(fail_chance), Palette.GOLD), save])
 	if mode == UnarmedStrikeAction.GRAPPLE_ID:
 		lines.append("Raté : agrippé, vitesse 0 ; vous le traînez.")
@@ -920,7 +1042,9 @@ static func unarmed_mode_tooltip(combatant: Combatant, mode: StringName, dc: int
 	if mode == WeaponDef.UNARMED_STRIKE:
 		lines.append(weapon_tooltip(combatant, WeaponDef.unarmed_strike()))
 	else:
-		lines.append("DD %d (8 + Force + maîtrise). Une attaque de l'action Attaque, ou une attaque d'opportunité." % dc)
+		lines.append(
+			"DD %d (8 + Force + maîtrise). Une attaque de l'action Attaque, ou une attaque d'opportunité." % dc
+		)
 	return "\n".join(lines)
 
 
@@ -952,7 +1076,8 @@ const TERRAIN_NAMES: Dictionary[CellInfo.Terrain, String] = {
 
 const TERRAIN_RULES: Dictionary[CellInfo.Terrain, String] = {
 	CellInfo.Terrain.OBSTACLE: "Infranchissable. Bloque la vue : on ne peut ni voir ni viser à travers (abri total).",
-	CellInfo.Terrain.LOW_WALL: "Infranchissable, mais on voit par-dessus. Qui est derrière a un abri partiel : +2 CA contre les attaques qui la traversent.",
+	CellInfo.Terrain.LOW_WALL:
+	"Infranchissable, mais on voit par-dessus. Qui est derrière a un abri partiel : +2 CA contre les attaques qui la traversent.",
 	CellInfo.Terrain.DIFFICULT: "Chaque case coûte 2 cases de déplacement.",
 }
 
@@ -1011,9 +1136,18 @@ static func unit_body(combatant: Combatant, effect_ids: Array[StringName], dista
 static func attack_tooltip(weapon: WeaponDef, estimate: AttackEstimate, off_hand: bool) -> String:
 	var lines: PackedStringArray = []
 	lines.append(colored((OFF_HAND_HINT if off_hand else "") + weapon.display_name, Palette.MUTED))
-	lines.append("%s pour toucher · %s dégâts" % [
-		colored("[b]%s[/b]" % percent(estimate.hit_chance), Palette.GOLD), _range_text(estimate.damage_min, estimate.damage_max),
-	])
+	(
+		lines
+		. append(
+			(
+				"%s pour toucher · %s dégâts"
+				% [
+					colored("[b]%s[/b]" % percent(estimate.hit_chance), Palette.GOLD),
+					_range_text(estimate.damage_min, estimate.damage_max),
+				]
+			)
+		)
+	)
 	if estimate.critical_chance >= estimate.hit_chance and estimate.hit_chance > 0.0:
 		lines.append(TOOLTIP_ALWAYS_CRITICAL)
 	if estimate.graze_damage > 0:
@@ -1165,18 +1299,27 @@ const TACTICAL_HINT := "Clic droit sur un pion : sa fiche. Alt maintenu : vue ta
 
 ## Ce que fait chaque effet, en clair (SRD 5.2.1).
 const EFFECT_DESCRIPTIONS: Dictionary[StringName, String] = {
-	Effect.DODGING: "jusqu'au début de son prochain tour, les attaques contre lui ont le désavantage s'il voit l'attaquant.",
+	Effect.DODGING:
+	"jusqu'au début de son prochain tour, les attaques contre lui ont le désavantage s'il voit l'attaquant.",
 	Effect.DISENGAGED: "ses déplacements ne provoquent pas d'attaque d'opportunité jusqu'à la fin de son tour.",
-	Effect.SAPPED: "désavantage à sa prochaine attaque (maîtrise Sap), jusqu'au début du prochain tour de qui l'a touché.",
-	Effect.SLOWED: "vitesse réduite de 10 ft, soit 2 cases (maîtrise Slow), jusqu'au début du prochain tour de qui l'a touché.",
-	Effect.HIDDEN: "ses ennemis ne savent pas où il est tant qu'ils ne l'ont pas trouvé ; avantage à ses attaques, désavantage aux attaques contre lui.",
-	Effect.PRONE: "au contact, on l'attaque avec l'avantage ; à distance, avec le désavantage. Désavantage à ses attaques. Il rampe (chaque case coûte double) ou se relève pour la moitié de sa vitesse.",
+	Effect.SAPPED:
+	"désavantage à sa prochaine attaque (maîtrise Sap), jusqu'au début du prochain tour de qui l'a touché.",
+	Effect.SLOWED:
+	"vitesse réduite de 10 ft, soit 2 cases (maîtrise Slow), jusqu'au début du prochain tour de qui l'a touché.",
+	Effect.HIDDEN:
+	"ses ennemis ne savent pas où il est tant qu'ils ne l'ont pas trouvé ; avantage à ses attaques, désavantage aux attaques contre lui.",
+	Effect.PRONE:
+	"au contact, on l'attaque avec l'avantage ; à distance, avec le désavantage. Désavantage à ses attaques. Il rampe (chaque case coûte double) ou se relève pour la moitié de sa vitesse.",
 	Effect.VEXED: "la prochaine attaque de qui l'a touché contre lui a l'avantage (maîtrise Vex).",
 	Effect.HELPED: "la prochaine attaque d'un allié de l'aidant contre lui a l'avantage (action Aider).",
-	Effect.GRAPPLED: "vitesse 0 ; désavantage à ses attaques contre un autre que son agrippeur, qui peut le traîner. Il se libère par une action (Athlétisme ou Acrobaties contre le DD de la prise).",
-	Effect.READIED: "une action prête, jouée par sa réaction quand son déclencheur se produit, jusqu'au début de son prochain tour.",
-	Effect.CONCENTRATING: "garde un sort préparé jusqu'au début de son prochain tour ; des dégâts demandent une sauvegarde de Constitution (DD 10 ou la moitié des dégâts), et tomber inconscient la brise.",
-	Effect.ASSISTED: "avantage à son prochain test de la compétence choisie par l'aidant, avant le début du prochain tour de l'aidant (action Aider).",
+	Effect.GRAPPLED:
+	"vitesse 0 ; désavantage à ses attaques contre un autre que son agrippeur, qui peut le traîner. Il se libère par une action (Athlétisme ou Acrobaties contre le DD de la prise).",
+	Effect.READIED:
+	"une action prête, jouée par sa réaction quand son déclencheur se produit, jusqu'au début de son prochain tour.",
+	Effect.CONCENTRATING:
+	"garde un sort préparé jusqu'au début de son prochain tour ; des dégâts demandent une sauvegarde de Constitution (DD 10 ou la moitié des dégâts), et tomber inconscient la brise.",
+	Effect.ASSISTED:
+	"avantage à son prochain test de la compétence choisie par l'aidant, avant le début du prochain tour de l'aidant (action Aider).",
 }
 
 ## Traits de fiche qui ne sont pas des constantes de CharacterDef : on les
@@ -1201,16 +1344,20 @@ const TRAIT_NAMES: Dictionary[StringName, String] = {
 }
 
 const TRAIT_DESCRIPTIONS: Dictionary[StringName, String] = {
-	CharacterDef.GREAT_WEAPON_FIGHTING: "avec une arme de corps à corps à deux mains, chaque 1 ou 2 d'un dé de dégâts compte comme un 3.",
-	CharacterDef.SAVAGE_ATTACKER: "une fois par tour, lance deux fois les dés de dégâts de l'arme et garde le meilleur résultat.",
+	CharacterDef.GREAT_WEAPON_FIGHTING:
+	"avec une arme de corps à corps à deux mains, chaque 1 ou 2 d'un dé de dégâts compte comme un 3.",
+	CharacterDef.SAVAGE_ATTACKER:
+	"une fois par tour, lance deux fois les dés de dégâts de l'arme et garde le meilleur résultat.",
 	CharacterDef.NIMBLE_ESCAPE: "se désengager ou se cacher par une action bonus.",
-	CharacterDef.ALERT: "ajoute sa maîtrise à l'initiative, et peut échanger son initiative avec un allié au début du combat.",
+	CharacterDef.ALERT:
+	"ajoute sa maîtrise à l'initiative, et peut échanger son initiative avec un allié au début du combat.",
 	CharacterDef.HALFLING_LUCK: "un 1 au d20 d'un jet d'attaque, d'un test ou d'un jet de sauvegarde est relancé.",
 	CharacterDef.NATURALLY_STEALTHY: "peut se cacher derrière une créature plus grande que lui.",
 	CharacterDef.SKILLED: "trois compétences maîtrisées en plus (don d'origine de l'Humain).",
 	SECOND_WIND_TRAIT: "action bonus : regagne 1d10 + son niveau en PV.",
 	HEROIC_INSPIRATION_TRAIT: "relance un dé de son choix, une fois.",
-	SNEAK_ATTACK_TRAIT: "une fois par tour, dégâts en plus avec une arme de finesse ou à distance, si l'attaque a l'avantage ou si un allié est au contact de la cible.",
+	SNEAK_ATTACK_TRAIT:
+	"une fois par tour, dégâts en plus avec une arme de finesse ou à distance, si l'attaque a l'avantage ou si un allié est au contact de la cible.",
 	ADVANTAGE_DAMAGE_TRAIT: "dégâts en plus quand l'attaque a l'avantage.",
 }
 
@@ -1251,15 +1398,33 @@ static func trait_line(definition: CharacterDef, id: StringName) -> String:
 ## que ce qui se voit : son état, sa CA, ses armes.
 static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: bool, known: bool) -> String:
 	var lines: PackedStringArray = []
-	lines.append("%s  %s" % [
-		colored("[b]%s[/b]" % combatant.display_name, Palette.DANGER if is_enemy else Palette.ALLY),
-		colored("(%s)" % (SHEET_ENEMY if is_enemy else SHEET_ALLY), Palette.MUTED),
-	])
-	lines.append("%s · %s %d · Vitesse %s · Initiative %d" % [
-		health_text(combatant, known), ARMOR_CLASS, combatant.armor_class(),
-		squares(state.speed_in_squares(combatant)) if not combatant.is_down() else "0",
-		_initiative_of(combatant, state),
-	])
+	(
+		lines
+		. append(
+			(
+				"%s  %s"
+				% [
+					colored("[b]%s[/b]" % combatant.display_name, Palette.DANGER if is_enemy else Palette.ALLY),
+					colored("(%s)" % (SHEET_ENEMY if is_enemy else SHEET_ALLY), Palette.MUTED),
+				]
+			)
+		)
+	)
+	(
+		lines
+		. append(
+			(
+				"%s · %s %d · Vitesse %s · Initiative %d"
+				% [
+					health_text(combatant, known),
+					ARMOR_CLASS,
+					combatant.armor_class(),
+					squares(state.speed_in_squares(combatant)) if not combatant.is_down() else "0",
+					_initiative_of(combatant, state),
+				]
+			)
+		)
+	)
 	var effects := state.effects_on(combatant)
 	if not effects.is_empty() or (combatant.is_down() and not combatant.is_dead):
 		lines.append("")
@@ -1308,7 +1473,9 @@ static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: 
 
 ## Étiquette d'un pion en vue tactique : « Sbire 1 · En sang ».
 static func tactical_label(combatant: Combatant, exact: bool) -> String:
-	var name := combatant.definition.short_name if not combatant.definition.short_name.is_empty() else combatant.display_name
+	var name := (
+		combatant.definition.short_name if not combatant.definition.short_name.is_empty() else combatant.display_name
+	)
 	if combatant.number > 0:
 		name += " %d" % combatant.number
 	var health := health_text(combatant, exact).replace(HIT_POINTS + " ", "")
@@ -1336,9 +1503,14 @@ static func initiative_line(entries: Array[InitiativeEntry]) -> String:
 
 ## Question d'Alert, juste après l'initiative.
 static func initiative_swap_prompt(decider: Combatant, ally: Combatant, state: CombatState) -> String:
-	return "Échanger votre initiative (%d) avec celle de %s (%d) ? (Alert)" % [
-		_initiative_of(decider, state), ally.display_name, _initiative_of(ally, state),
-	]
+	return (
+		"Échanger votre initiative (%d) avec celle de %s (%d) ? (Alert)"
+		% [
+			_initiative_of(decider, state),
+			ally.display_name,
+			_initiative_of(ally, state),
+		]
+	)
 
 
 static func _initiative_of(combatant: Combatant, state: CombatState) -> int:
@@ -1376,9 +1548,18 @@ static func saving_throw_line(event: SavingThrowEvent) -> String:
 		roll = "%d [%s]" % [event.roll.natural, ", ".join(event.roll.rolls.map(str))]
 	if event.lucky:
 		roll += LUCK_NOTE
-	return "%s : sauvegarde de %s %s %s = %d contre DD %d, %s." % [
-		head, SAVE_NAMES[event.ability], roll, signed(event.bonus), event.total(), event.dc, "réussie" if event.success else "ratée",
-	]
+	return (
+		"%s : sauvegarde de %s %s %s = %d contre DD %d, %s."
+		% [
+			head,
+			SAVE_NAMES[event.ability],
+			roll,
+			signed(event.bonus),
+			event.total(),
+			event.dc,
+			"réussie" if event.success else "ratée",
+		]
+	)
 
 
 ## « Gobelin guerrier tente de se libérer : Acrobaties 11 + 2 = 13 contre
@@ -1386,9 +1567,19 @@ static func saving_throw_line(event: SavingThrowEvent) -> String:
 static func escape_line(event: EscapeAttemptedEvent) -> String:
 	var roll := str(event.roll.natural) + (LUCK_NOTE if event.lucky else "")
 	var outcome := "il se libère" if event.success else "raté"
-	return "%s tente de se libérer de %s : %s %s %s = %d contre DD %d, %s." % [
-		event.combatant.display_name, event.grappler.display_name, SKILL_NAMES[event.skill], roll, signed(event.bonus), event.total(), event.dc, outcome,
-	]
+	return (
+		"%s tente de se libérer de %s : %s %s %s = %d contre DD %d, %s."
+		% [
+			event.combatant.display_name,
+			event.grappler.display_name,
+			SKILL_NAMES[event.skill],
+			roll,
+			signed(event.bonus),
+			event.total(),
+			event.dc,
+			outcome,
+		]
+	)
 
 
 ## Fin d'une prise. Vide quand la cible s'est libérée : la ligne de sa
@@ -1427,7 +1618,11 @@ static func attack_summary(result: AttackResult) -> String:
 	elif result.is_hit:
 		var hit := "touché"
 		if result.is_critical:
-			hit = "20 naturel, coup critique" if result.d20.is_natural_20() else "coup critique (cible inconsciente au contact)"
+			hit = (
+				"20 naturel, coup critique"
+				if result.d20.is_natural_20()
+				else "coup critique (cible inconsciente au contact)"
+			)
 		outcome = "%s, %d dégâts %s" % [hit, result.damage, damage_type(result.damage_type)]
 	return "%s %s (%s) : %s" % [result.attacker.display_name, verb, result.weapon.display_name, outcome]
 
@@ -1439,7 +1634,10 @@ static func attack_detail(result: AttackResult) -> String:
 		roll = "%d [%s]" % [result.d20.natural, ", ".join(result.d20.rolls.map(str))]
 	if result.d20.luck_rerolls > 0:
 		roll += LUCK_NOTE
-	var line := "%s %s = %d contre %s %d" % [roll, signed(result.attack_bonus), result.attack_total, ARMOR_CLASS, result.target_armor_class]
+	var line := (
+		"%s %s = %d contre %s %d"
+		% [roll, signed(result.attack_bonus), result.attack_total, ARMOR_CLASS, result.target_armor_class]
+	)
 	if result.cover_bonus > 0:
 		line += " (%s)" % cover_text(result.cover_bonus)
 	if result.is_hit:
@@ -1489,9 +1687,18 @@ static func hide_line(event: HideAttemptedEvent) -> String:
 	var how := " (Nimble Escape)" if event.bonus_action else ""
 	if event.success:
 		return "%s se cache%s : invisible tant qu'on ne l'a pas trouvé." % [name, how]
-	return "%s tente de se cacher%s : Discrétion %d%s %s = %d contre DD %d, raté." % [
-		name, how, event.d20, LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total, CombatState.HIDE_DC,
-	]
+	return (
+		"%s tente de se cacher%s : Discrétion %d%s %s = %d contre DD %d, raté."
+		% [
+			name,
+			how,
+			event.d20,
+			LUCK_NOTE if event.lucky else "",
+			signed(event.bonus),
+			event.total,
+			CombatState.HIDE_DC,
+		]
+	)
 
 
 static func revealed_line(event: RevealedEvent) -> String:
@@ -1512,16 +1719,39 @@ static func revealed_line(event: RevealedEvent) -> String:
 ## « Roublard étudie Gobelin guerrier 1 (Arcanes 9 + 1 = 10 contre DD 10) :
 ## il connaît désormais les gobelins guerriers. »
 static func studied_line(event: StudiedEvent) -> String:
-	var roll := "%s %d%s %s = %d contre DD %d" % [SKILL_NAMES.get(event.skill, str(event.skill)), event.d20, LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total, event.dc]
+	var roll := (
+		"%s %d%s %s = %d contre DD %d"
+		% [
+			SKILL_NAMES.get(event.skill, str(event.skill)),
+			event.d20,
+			LUCK_NOTE if event.lucky else "",
+			signed(event.bonus),
+			event.total,
+			event.dc
+		]
+	)
 	if event.success:
-		return "%s étudie %s (%s) : sa fiche est désormais connue (%s)." % [event.combatant.display_name, event.target.display_name, roll, event.target.definition.display_name]
+		return (
+			"%s étudie %s (%s) : sa fiche est désormais connue (%s)."
+			% [event.combatant.display_name, event.target.display_name, roll, event.target.definition.display_name]
+		)
 	return "%s étudie %s (%s) : rien ne lui revient." % [event.combatant.display_name, event.target.display_name, roll]
 
 
 ## « Roublard persuade Gobelin guerrier 1 de se rendre (Persuasion 14 + 2
 ## = 16 contre DD 15, désavantage) : il quitte le combat. »
 static func influenced_line(event: InfluencedEvent) -> String:
-	var roll := "%s %d%s %s = %d contre DD %d, désavantage" % [SKILL_NAMES.get(event.skill, str(event.skill)), event.d20, LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total, event.dc]
+	var roll := (
+		"%s %d%s %s = %d contre DD %d, désavantage"
+		% [
+			SKILL_NAMES.get(event.skill, str(event.skill)),
+			event.d20,
+			LUCK_NOTE if event.lucky else "",
+			signed(event.bonus),
+			event.total,
+			event.dc
+		]
+	)
 	var name := event.target.display_name
 	if event.skill == CharacterDef.INTIMIDATION:
 		if event.success:
@@ -1544,10 +1774,17 @@ static func magic_missile_line(event: MagicMissileEvent) -> String:
 	var hits: PackedStringArray = []
 	for target: Combatant in per_target:
 		hits.append("%s %s" % [target.short_name(), " + ".join(per_target[target])])
-	var line := "%s lance Projectile magique (%s, %s, %s) : %s. Reste %s." % [
-		event.combatant.display_name, event.item.short_name.to_lower(), _count(event.charges, "charge"),
-		_count(event.targets.size(), "fléchette"), ", ".join(hits), _count(event.charges_left, "charge"),
-	]
+	var line := (
+		"%s lance Projectile magique (%s, %s, %s) : %s. Reste %s."
+		% [
+			event.combatant.display_name,
+			event.item.short_name.to_lower(),
+			_count(event.charges, "charge"),
+			_count(event.targets.size(), "fléchette"),
+			", ".join(hits),
+			_count(event.charges_left, "charge"),
+		]
+	)
 	if event.last_charge_roll > 0 and not event.destroyed:
 		line += " Dernière charge : d20 = %d, la baguette tient bon." % event.last_charge_roll
 	return line
@@ -1559,19 +1796,30 @@ static func wand_crumbled_line(event: MagicMissileEvent) -> String:
 
 ## Magie préparée : les charges partent tout de suite, le sort est gardé.
 static func charges_spent_line(event: ChargesSpentEvent) -> String:
-	var line := "%s lance Projectile magique et le garde (%s de la %s ; reste %s) : Concentration jusqu'à son prochain tour." % [
-		event.combatant.display_name, _count(event.charges, "charge"), event.item.short_name.to_lower(), _count(event.charges_left, "charge"),
-	]
+	var line := (
+		"%s lance Projectile magique et le garde (%s de la %s ; reste %s) : Concentration jusqu'à son prochain tour."
+		% [
+			event.combatant.display_name,
+			_count(event.charges, "charge"),
+			event.item.short_name.to_lower(),
+			_count(event.charges_left, "charge"),
+		]
+	)
 	if event.destroyed:
 		line += " Dernière charge : d20 = 1, la %s tombe en poussière." % event.item.short_name.to_lower()
 	elif event.last_charge_roll > 0:
-		line += " Dernière charge : d20 = %d, la %s tient bon." % [event.last_charge_roll, event.item.short_name.to_lower()]
+		line += (
+			" Dernière charge : d20 = %d, la %s tient bon." % [event.last_charge_roll, event.item.short_name.to_lower()]
+		)
 	return line
 
 
 ## « Roublard garde sa Concentration (Constitution 9 + 2 = 11 contre DD 10). »
 static func concentration_save_line(event: ConcentrationSaveEvent) -> String:
-	var roll := "Constitution %d%s %s = %d contre DD %d" % [event.d20, LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total, event.dc]
+	var roll := (
+		"Constitution %d%s %s = %d contre DD %d"
+		% [event.d20, LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total, event.dc]
+	)
 	if event.success:
 		return "%s garde sa Concentration (%s)." % [event.combatant.display_name, roll]
 	return "%s perd sa Concentration (%s)." % [event.combatant.display_name, roll]
@@ -1601,7 +1849,10 @@ static func readied_magic_hint(targets: Array[Combatant], darts: int) -> String:
 	for target in targets:
 		chosen.append(target.short_name())
 	var so_far := " (%s)" % ", ".join(chosen) if not chosen.is_empty() else ""
-	return "Projectile magique préparé : fléchette %d / %d, cliquez une cible%s ; clic droit pour garder le sort." % [targets.size() + 1, darts, so_far]
+	return (
+		"Projectile magique préparé : fléchette %d / %d, cliquez une cible%s ; clic droit pour garder le sort."
+		% [targets.size() + 1, darts, so_far]
+	)
 
 
 static func magic_aim_hint(targets: Array[Combatant], darts: int) -> String:
@@ -1609,7 +1860,10 @@ static func magic_aim_hint(targets: Array[Combatant], darts: int) -> String:
 	for target in targets:
 		chosen.append(target.short_name())
 	var so_far := " (%s)" % ", ".join(chosen) if not chosen.is_empty() else ""
-	return "Projectile magique : fléchette %d / %d, cliquez une cible%s ; clic ailleurs pour annuler." % [targets.size() + 1, darts, so_far]
+	return (
+		"Projectile magique : fléchette %d / %d, cliquez une cible%s ; clic ailleurs pour annuler."
+		% [targets.size() + 1, darts, so_far]
+	)
 
 
 ## Influencer : les deux façons, dans la barre.
@@ -1637,7 +1891,9 @@ const PREVIEW_STUDY := "Ennemis à étudier entourés."
 
 static func search_line(event: SearchedEvent) -> String:
 	var name := event.combatant.display_name
-	var roll := "Perception %d%s %s = %d" % [event.d20, LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total]
+	var roll := (
+		"Perception %d%s %s = %d" % [event.d20, LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total]
+	)
 	if event.found.is_empty():
 		return "%s cherche (%s) : rien." % [name, roll]
 	var found: PackedStringArray = []
@@ -1647,7 +1903,10 @@ static func search_line(event: SearchedEvent) -> String:
 
 
 static func empty_cell_attack_line(event: AttackedEmptyCellEvent) -> String:
-	return "%s attaque à l'aveugle (%s) : il n'y a personne, raté." % [event.attacker.display_name, event.weapon.display_name]
+	return (
+		"%s attaque à l'aveugle (%s) : il n'y a personne, raté."
+		% [event.attacker.display_name, event.weapon.display_name]
+	)
 
 
 static func death_save_line(event: DeathSaveEvent) -> String:
@@ -1663,7 +1922,10 @@ static func death_save_line(event: DeathSaveEvent) -> String:
 		outcome = "1 naturel, deux échecs"
 	elif event.natural < HitPoints.DEATH_SAVE_DC:
 		outcome = "échec"
-	return "Jet contre la mort de %s : %d%s, %s (%s)." % [name, event.natural, LUCK_NOTE if event.lucky else "", outcome, tally]
+	return (
+		"Jet contre la mort de %s : %d%s, %s (%s)."
+		% [name, event.natural, LUCK_NOTE if event.lucky else "", outcome, tally]
+	)
 
 
 static func stabilized_line(event: CombatantStabilizedEvent) -> String:
@@ -1672,20 +1934,34 @@ static func stabilized_line(event: CombatantStabilizedEvent) -> String:
 
 ## « Guerrier soigne Roublard (Médecine 9 + 1 = 10 contre DD 10) : stabilisé. »
 static func stabilize_line(event: StabilizeAttemptedEvent) -> String:
-	return "%s soigne %s (Médecine %d%s %s = %d contre DD %d) : %s" % [
-		event.helper.display_name, event.patient.display_name, event.d20, LUCK_NOTE if event.lucky else "",
-		signed(event.bonus), event.total, HelpAction.STABILIZE_DC,
-		"stabilisé, il ne fait plus de jets contre la mort." if event.success else "raté, il est toujours mourant.",
-	]
+	return (
+		"%s soigne %s (Médecine %d%s %s = %d contre DD %d) : %s"
+		% [
+			event.helper.display_name,
+			event.patient.display_name,
+			event.d20,
+			LUCK_NOTE if event.lucky else "",
+			signed(event.bonus),
+			event.total,
+			HelpAction.STABILIZE_DC,
+			"stabilisé, il ne fait plus de jets contre la mort." if event.success else "raté, il est toujours mourant.",
+		]
+	)
 
 
 ## Aide au survol d'un allié mourant au contact.
 static func stabilize_hint(helper: Combatant, patient: Combatant) -> String:
 	var bonus := helper.definition.skill_bonus(CharacterDef.MEDICINE)
 	var chance := clampf((21.0 - (HelpAction.STABILIZE_DC - bonus)) / 20.0, 0.05, 1.0)
-	return "Stabiliser %s (action Aider) : Médecine %s contre DD %d, %s de réussite." % [
-		patient.display_name, signed(bonus), HelpAction.STABILIZE_DC, percent(chance),
-	]
+	return (
+		"Stabiliser %s (action Aider) : Médecine %s contre DD %d, %s de réussite."
+		% [
+			patient.display_name,
+			signed(bonus),
+			HelpAction.STABILIZE_DC,
+			percent(chance),
+		]
+	)
 
 
 ## Repos court : « Repos court : le Guerrier panse ses plaies (dé de vie 6
@@ -1702,13 +1978,21 @@ static func short_rest_line(name: String, result: ShortRestResult) -> String:
 
 
 static func recovered_line(event: CombatantRecoveredEvent) -> String:
-	return "%s, stabilisé, reprend connaissance au bout de %d heure%s, à 1 PV." % [
-		event.combatant.display_name, event.hours, "s" if event.hours > 1 else "",
-	]
+	return (
+		"%s, stabilisé, reprend connaissance au bout de %d heure%s, à 1 PV."
+		% [
+			event.combatant.display_name,
+			event.hours,
+			"s" if event.hours > 1 else "",
+		]
+	)
 
 
 static func knocked_out_line(event: CombatantKnockedOutEvent) -> String:
-	return "%s est assommé : à 1 PV, inconscient, il ne se relèvera pas avant la fin du combat." % event.combatant.display_name
+	return (
+		"%s est assommé : à 1 PV, inconscient, il ne se relèvera pas avant la fin du combat."
+		% event.combatant.display_name
+	)
 
 
 ## Plus d'ennemi debout, des mourants à stabiliser.
@@ -1716,7 +2000,10 @@ static func aftermath_line(event: AftermathStartedEvent) -> String:
 	var names: PackedStringArray = []
 	for member in event.dying:
 		names.append(member.display_name)
-	return "Plus d'ennemi debout, mais %s se meurt : stabilisez-le (Aider, Médecine DD 10) avant ses trois échecs." % ", ".join(names)
+	return (
+		"Plus d'ennemi debout, mais %s se meurt : stabilisez-le (Aider, Médecine DD 10) avant ses trois échecs."
+		% ", ".join(names)
+	)
 
 
 static func died_line(event: CombatantDiedEvent) -> String:
@@ -1730,29 +2017,50 @@ static func effect_applied_line(event: EffectAppliedEvent) -> String:
 ## Ligne du journal pour des dégâts sans jet propre (Graze). Les dégâts
 ## d'une attaque qui touche sont déjà sur la ligne de l'attaque.
 static func graze_line(event: DamageDealtEvent) -> String:
-	return "Graze : %s subit quand même %d dégâts %s." % [event.target.display_name, event.amount, damage_type(event.damage_type)]
+	return (
+		"Graze : %s subit quand même %d dégâts %s."
+		% [event.target.display_name, event.amount, damage_type(event.damage_type)]
+	)
 
 
 static func healed_line(event: HealedEvent) -> String:
-	return "%s reprend son souffle : +%d PV (%s), %d PV." % [
-		event.combatant.display_name, event.amount, _damage_detail(event.roll), event.hp_after,
-	]
+	return (
+		"%s reprend son souffle : +%d PV (%s), %d PV."
+		% [
+			event.combatant.display_name,
+			event.amount,
+			_damage_detail(event.roll),
+			event.hp_after,
+		]
+	)
 
 
 static func inspiration_used_line(event: InspirationUsedEvent) -> String:
-	return "%s dépense son %s : le %d devient %d." % [
-		event.combatant.display_name, HEROIC_INSPIRATION.to_lower(), event.old_value, event.new_value,
-	]
+	return (
+		"%s dépense son %s : le %d devient %d."
+		% [
+			event.combatant.display_name,
+			HEROIC_INSPIRATION.to_lower(),
+			event.old_value,
+			event.new_value,
+		]
+	)
 
 
 ## « Roublard aide Guerrier : avantage à son prochain test de Perception. »
 static func assist_given_line(event: AssistGivenEvent) -> String:
-	return "%s aide %s : avantage à son prochain test de %s." % [event.helper.display_name, event.ally.display_name, SKILL_NAMES.get(event.skill, str(event.skill))]
+	return (
+		"%s aide %s : avantage à son prochain test de %s."
+		% [event.helper.display_name, event.ally.display_name, SKILL_NAMES.get(event.skill, str(event.skill))]
+	)
 
 
 ## « Guerrier, aidé par Roublard : avantage en Perception. »
 static func check_assisted_line(event: CheckAssistedEvent) -> String:
-	return "%s, aidé par %s : avantage en %s." % [event.combatant.display_name, event.helper.display_name, SKILL_NAMES.get(event.skill, str(event.skill))]
+	return (
+		"%s, aidé par %s : avantage en %s."
+		% [event.combatant.display_name, event.helper.display_name, SKILL_NAMES.get(event.skill, str(event.skill))]
+	)
 
 
 ## Question de l'action Aider sur un allié debout : la compétence.

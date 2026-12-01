@@ -5,7 +5,6 @@ extends Action
 
 const ID := &"stand_up"
 
-
 ## Déplacement nécessaire pour se relever, en cases.
 @warning_ignore("integer_division")
 static func cost(state: CombatState, combatant: Combatant) -> int:

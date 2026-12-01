@@ -11,9 +11,11 @@ func test_no_rules_script_extends_node() -> void:
 	for path in scripts:
 		var script: Script = load(path)
 		var base := script.get_instance_base_type()
-		assert_bool(ClassDB.is_parent_class(base, &"Node")) \
-			.override_failure_message("%s hérite de %s, donc de Node." % [path, base]) \
-			.is_false()
+		(
+			assert_bool(ClassDB.is_parent_class(base, &"Node"))
+			. override_failure_message("%s hérite de %s, donc de Node." % [path, base])
+			. is_false()
+		)
 
 
 func _collect_scripts(dir_path: String) -> Array[String]:

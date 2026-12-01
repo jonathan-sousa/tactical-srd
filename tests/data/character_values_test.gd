@@ -121,14 +121,20 @@ func test_rogue_matches_srd() -> void:
 	# Alert : DEX + bonus de maîtrise à l'initiative.
 	assert_int(rogue.initiative_bonus).is_equal(Abilities.modifier(rogue.dexterity) + rogue.proficiency_bonus)
 	assert_array(rogue.feats).contains_exactly([CharacterDef.ALERT])
-	assert_array(rogue.traits).contains_exactly_in_any_order([CharacterDef.HALFLING_LUCK, CharacterDef.NATURALLY_STEALTHY])
+	assert_array(rogue.traits).contains_exactly_in_any_order(
+		[CharacterDef.HALFLING_LUCK, CharacterDef.NATURALLY_STEALTHY]
+	)
 	assert_str(rogue.sneak_attack_dice).is_equal("1d6")
 	# Armure de cuir : pas de gêne. Dé de vie du Roublard : d8.
 	assert_bool(rogue.stealth_disadvantage).is_false()
 	assert_int(rogue.hit_die).is_equal(8)
 	# Expertise en Discrétion et Perception : maîtrise doublée.
-	assert_int(rogue.skill_bonus(CharacterDef.STEALTH)).is_equal(Abilities.modifier(rogue.dexterity) + 2 * rogue.proficiency_bonus)
-	assert_int(rogue.skill_bonus(CharacterDef.PERCEPTION)).is_equal(Abilities.modifier(rogue.wisdom) + 2 * rogue.proficiency_bonus)
+	assert_int(rogue.skill_bonus(CharacterDef.STEALTH)).is_equal(
+		Abilities.modifier(rogue.dexterity) + 2 * rogue.proficiency_bonus
+	)
+	assert_int(rogue.skill_bonus(CharacterDef.PERCEPTION)).is_equal(
+		Abilities.modifier(rogue.wisdom) + 2 * rogue.proficiency_bonus
+	)
 	# Équipement A : épée courte, arc court et 20 flèches, 2 dagues.
 	var weapon_ids: Array[StringName] = []
 	for weapon in rogue.weapons:
@@ -204,7 +210,9 @@ func test_weapons_match_srd() -> void:
 	assert_int(dagger.damage_type).is_equal(DamageType.Type.PIERCING)
 	assert_int(dagger.kind).is_equal(WeaponDef.Kind.MELEE)
 	assert_int(dagger.ability).is_equal(Abilities.Ability.DEXTERITY)
-	assert_array(dagger.properties).contains_exactly_in_any_order([WeaponDef.FINESSE, WeaponDef.LIGHT, WeaponDef.THROWN])
+	assert_array(dagger.properties).contains_exactly_in_any_order(
+		[WeaponDef.FINESSE, WeaponDef.LIGHT, WeaponDef.THROWN]
+	)
 	assert_int(dagger.range_normal_feet).is_equal(20)
 	assert_int(dagger.range_long_feet).is_equal(60)
 	assert_str(dagger.mastery).is_equal(WeaponDef.NICK)
@@ -229,6 +237,8 @@ func test_attack_bonuses_match_stat_blocks() -> void:
 
 func test_every_weapon_has_valid_damage_dice() -> void:
 	for id: StringName in [&"greatsword", &"flail", &"javelin", &"scimitar", &"shortbow", &"dagger"]:
-		assert_object(DiceExpression.parse(_registry.weapon(id).damage_dice)) \
-			.override_failure_message("Dés invalides pour %s" % id) \
-			.is_not_null()
+		(
+			assert_object(DiceExpression.parse(_registry.weapon(id).damage_dice))
+			. override_failure_message("Dés invalides pour %s" % id)
+			. is_not_null()
+		)

@@ -25,9 +25,11 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo) \
-		or (event is InputEventMouseButton and event.pressed) \
+	var pressed: bool = (
+		(event is InputEventKey and event.pressed and not event.echo)
+		or (event is InputEventMouseButton and event.pressed)
 		or (event is InputEventJoypadButton and event.pressed)
+	)
 	if pressed and not _leaving:
 		get_viewport().set_input_as_handled()
 		_leave()

@@ -200,7 +200,11 @@ static func _ranged_weapon(state: CombatState, actor: Combatant) -> WeaponDef:
 			continue
 		if weapon.has_property(WeaponDef.AMMUNITION) and actor.quantity(weapon) <= 0:
 			continue
-		if weapon.has_property(WeaponDef.THROWN) and actor.carried(weapon) == 1 and _melee_weapon(state, actor) == weapon:
+		if (
+			weapon.has_property(WeaponDef.THROWN)
+			and actor.carried(weapon) == 1
+			and _melee_weapon(state, actor) == weapon
+		):
 			continue
 		if _can_wield(state, actor, weapon, CombatState.AttackKind.RANGED):
 			return weapon
@@ -232,7 +236,9 @@ static func _can_wield(state: CombatState, actor: Combatant, weapon: WeaponDef, 
 ## 5. un abri partiel (muret, créature) contre la riposte de la cible ;
 ## 6. le chemin le plus court, puis la case la plus haute et la plus à gauche
 ##    (choix reproductible).
-static func _best_attack_cell(state: CombatState, actor: Combatant, target: Combatant, reachable: Dictionary[Vector2i, int]) -> Vector2i:
+static func _best_attack_cell(
+	state: CombatState, actor: Combatant, target: Combatant, reachable: Dictionary[Vector2i, int]
+) -> Vector2i:
 	var melee := _melee_weapon(state, actor)
 	var ranged := _ranged_weapon(state, actor)
 	var wants_melee := target.is_down() or ranged == null
@@ -267,7 +273,9 @@ static func _best_attack_cell(state: CombatState, actor: Combatant, target: Comb
 
 ## Peut-on tirer sur `target` depuis `cell` sans désavantage de contact ?
 ## Ligne de vue, portée longue, et aucun ennemi conscient au contact.
-static func _can_shoot_from(state: CombatState, actor: Combatant, target: Combatant, weapon: WeaponDef, cell: Vector2i) -> bool:
+static func _can_shoot_from(
+	state: CombatState, actor: Combatant, target: Combatant, weapon: WeaponDef, cell: Vector2i
+) -> bool:
 	if not state.line_of_sight.is_clear(cell, target.position):
 		return false
 	if GridPathfinder.chebyshev(cell, target.position) * CombatState.FEET_PER_SQUARE > weapon.range_long_feet:
@@ -379,8 +387,12 @@ static func _bonus_step(state: CombatState, actor: Combatant) -> Action:
 	var hide := HideAction.new(actor, true)
 	if hide.validate(state).is_empty():
 		return hide
-	if state.action_used and state.movement_left > 0 and _threatened(state, actor) \
-			and _cover_within(state, actor, actor.position, state.movement_left):
+	if (
+		state.action_used
+		and state.movement_left > 0
+		and _threatened(state, actor)
+		and _cover_within(state, actor, actor.position, state.movement_left)
+	):
 		var disengage := StandardAction.new(actor, StandardAction.DISENGAGE, true)
 		if disengage.validate(state).is_empty():
 			return disengage
@@ -423,7 +435,9 @@ static func _retreat_step(state: CombatState, actor: Combatant) -> Action:
 ## 3. le moins de PV, puis l'ordre des combattants (choix reproductible).
 static func _choose_target(state: CombatState, actor: Combatant) -> Combatant:
 	var reachable := state.reachable_from(actor, actor.position, state.movement_left)
-	var everywhere := state.reachable_from(actor, actor.position, state.encounter.grid_size.x * state.encounter.grid_size.y)
+	var everywhere := state.reachable_from(
+		actor, actor.position, state.encounter.grid_size.x * state.encounter.grid_size.y
+	)
 	var best: Combatant = null
 	var best_score: Array[int] = []
 	for enemy in state.living_enemies_of(actor):
@@ -433,7 +447,9 @@ static func _choose_target(state: CombatState, actor: Combatant) -> Combatant:
 		var tier := 0 if attackable else 2
 		if enemy.is_down():
 			tier += 1
-		var score: Array[int] = [tier, _path_length_to(actor, enemy, everywhere), enemy.hp, state.combatants.find(enemy)]
+		var score: Array[int] = [
+			tier, _path_length_to(actor, enemy, everywhere), enemy.hp, state.combatants.find(enemy)
+		]
 		if best == null or score < best_score:
 			best = enemy
 			best_score = score
@@ -442,7 +458,9 @@ static func _choose_target(state: CombatState, actor: Combatant) -> Combatant:
 
 ## Peut-on attaquer `target` ce tour-ci, d'ici ou après s'être déplacé vers
 ## une case de `reachable` ?
-static func _can_attack_this_turn(state: CombatState, actor: Combatant, target: Combatant, reachable: Dictionary[Vector2i, int]) -> bool:
+static func _can_attack_this_turn(
+	state: CombatState, actor: Combatant, target: Combatant, reachable: Dictionary[Vector2i, int]
+) -> bool:
 	if _weapon_here(state, actor, target) != null:
 		return true
 	var melee := _melee_weapon(state, actor)
@@ -486,8 +504,12 @@ static func _has_conscious_enemy(state: CombatState, actor: Combatant) -> bool:
 static func _threatened(state: CombatState, actor: Combatant) -> bool:
 	for enemy in state.living_enemies_of(actor):
 		var weapon := state.opportunity_weapon(enemy)
-		if weapon != null and enemy.reaction_available and state.can_see(enemy, actor) \
-				and state.is_cell_within_reach(enemy, actor.position, weapon):
+		if (
+			weapon != null
+			and enemy.reaction_available
+			and state.can_see(enemy, actor)
+			and state.is_cell_within_reach(enemy, actor.position, weapon)
+		):
 			return true
 	return false
 

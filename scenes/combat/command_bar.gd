@@ -347,7 +347,9 @@ func _fit_choices() -> void:
 	var separation := float(_choice_options.get_theme_constant(&"separation"))
 	var fixed := BACK_WIDTH + float(_choice_row.get_theme_constant(&"separation")) * 2.0
 	var room := size.x - get_theme_stylebox(&"panel").get_minimum_size().x - fixed
-	var width := clampf(floorf((room - separation * (buttons.size() - 1)) / buttons.size()), MIN_SLOT_WIDTH, CHOICE_MAX_WIDTH)
+	var width := clampf(
+		floorf((room - separation * (buttons.size() - 1)) / buttons.size()), MIN_SLOT_WIDTH, CHOICE_MAX_WIDTH
+	)
 	for button in buttons:
 		button.custom_minimum_size.x = width
 	# La plus grande taille de texte où tous les noms tiennent ; aucune :
@@ -374,7 +376,10 @@ func _choices_fit(buttons: Array[Button], width: float, font_size: int) -> bool:
 		if button.icon == null:
 			continue
 		var font := button.get_theme_font(&"font")
-		var needed := font.get_string_size(_choice_labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x + button.get_theme_stylebox(&"normal").get_minimum_size().x
+		var needed := (
+			font.get_string_size(_choice_labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+			+ button.get_theme_stylebox(&"normal").get_minimum_size().x
+		)
 		if needed > width:
 			return false
 	return true

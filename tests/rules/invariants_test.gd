@@ -22,7 +22,9 @@ func test_rules_hold_after_every_action() -> void:
 			for i in range(before, sim.actions.size()):
 				tracker.record(sim.state, sim.actions[i])
 			_check_state(sim.state, "graine %d, action %d" % [seed_value, sim.actions.size()], problems)
-		problems.append_array(tracker.problems.map(func(text: String) -> String: return "graine %d : %s" % [seed_value, text]))
+		problems.append_array(
+			tracker.problems.map(func(text: String) -> String: return "graine %d : %s" % [seed_value, text])
+		)
 		if not sim.refused.is_empty():
 			problems.append("graine %d : actions refusées %s" % [seed_value, sim.refused])
 		if not sim.state.is_over:
@@ -41,7 +43,12 @@ func _check_state(state: CombatState, where: String, problems: Array[String]) ->
 			problems.append("%s : %s mort avec %d PV" % [where, name, combatant.hp])
 		# Trois échecs : il est mort ; trois réussites : stabilisé (compteurs remis à zéro).
 		if not combatant.is_dead and (combatant.death_save_successes > 2 or combatant.death_save_failures > 2):
-			problems.append("%s : %s a %d réussites et %d échecs" % [where, name, combatant.death_save_successes, combatant.death_save_failures])
+			problems.append(
+				(
+					"%s : %s a %d réussites et %d échecs"
+					% [where, name, combatant.death_save_successes, combatant.death_save_failures]
+				)
+			)
 		if combatant.hp > 0 and (combatant.death_save_successes > 0 or combatant.death_save_failures > 0):
 			problems.append("%s : %s debout avec des jets contre la mort en cours" % [where, name])
 		for weapon_id: StringName in combatant.quantities:
@@ -86,8 +93,11 @@ class _Tracker:
 				problems.append("%s a réagi deux fois avant son tour" % reactor.definition.display_name)
 		elif action is EndTurnAction:
 			_reactions[state.active()] = 0
-		elif action is SecondWindAction or (action is HideAction and (action as HideAction).bonus_action) \
-				or (action is StandardAction and (action as StandardAction).bonus_action):
+		elif (
+			action is SecondWindAction
+			or (action is HideAction and (action as HideAction).bonus_action)
+			or (action is StandardAction and (action as StandardAction).bonus_action)
+		):
 			_bonus_actions += 1
 			if _bonus_actions > 1:
 				problems.append("deux actions bonus au tour %d" % _turn)

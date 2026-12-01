@@ -52,7 +52,15 @@ func _draw() -> void:
 			draw_circle(center, PIP_RADIUS, color)
 		draw_arc(center, PIP_RADIUS, 0.0, TAU, 24, color, 2.0)
 		var text_color := Palette.TEXT if available else Palette.MUTED
-		draw_string(font, Vector2(center.x + PIP_RADIUS + 6.0, baseline), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, text_color)
+		draw_string(
+			font,
+			Vector2(center.x + PIP_RADIUS + 6.0, baseline),
+			label,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			FONT_SIZE,
+			text_color
+		)
 		x += PIP_RADIUS * 2.0 + 12.0 + font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + 18.0
 
 	# Déplacement : « Déplacement 4 / 6 », puis une case de jauge par case.
@@ -66,5 +74,8 @@ func _draw() -> void:
 		return
 	var cell_width := (gauge_width - GAUGE_GAP * (squares - 1)) / squares
 	for i in squares:
-		var rect := Rect2(Vector2(gauge_x + i * (cell_width + GAUGE_GAP), row + (ROW_HEIGHT - GAUGE_HEIGHT) / 2.0), Vector2(cell_width, GAUGE_HEIGHT))
+		var rect := Rect2(
+			Vector2(gauge_x + i * (cell_width + GAUGE_GAP), row + (ROW_HEIGHT - GAUGE_HEIGHT) / 2.0),
+			Vector2(cell_width, GAUGE_HEIGHT)
+		)
 		draw_rect(rect, Palette.MOVEMENT if i < movement_left else EMPTY_GAUGE_COLOR)

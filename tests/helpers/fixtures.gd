@@ -196,13 +196,24 @@ static func full_fighter() -> CharacterDef:
 	# Soldat : Athlétisme, Intimidation ; classe : Perception, Persuasion ;
 	# Humain : Médecine (Skillful) ; Discrétion, Acrobaties, Intuition (Skilled).
 	def.skill_bonuses = {
-		CharacterDef.PERCEPTION: 3, CharacterDef.ATHLETICS: 5, CharacterDef.MEDICINE: 3,
-		CharacterDef.STEALTH: 3, CharacterDef.ACROBATICS: 3, CharacterDef.INSIGHT: 3,
-		CharacterDef.INTIMIDATION: 2, CharacterDef.PERSUASION: 2,
+		CharacterDef.PERCEPTION: 3,
+		CharacterDef.ATHLETICS: 5,
+		CharacterDef.MEDICINE: 3,
+		CharacterDef.STEALTH: 3,
+		CharacterDef.ACROBATICS: 3,
+		CharacterDef.INSIGHT: 3,
+		CharacterDef.INTIMIDATION: 2,
+		CharacterDef.PERSUASION: 2,
 	}
 	def.skill_proficiencies = [
-		CharacterDef.ATHLETICS, CharacterDef.INTIMIDATION, CharacterDef.PERCEPTION, CharacterDef.PERSUASION,
-		CharacterDef.MEDICINE, CharacterDef.STEALTH, CharacterDef.ACROBATICS, CharacterDef.INSIGHT,
+		CharacterDef.ATHLETICS,
+		CharacterDef.INTIMIDATION,
+		CharacterDef.PERCEPTION,
+		CharacterDef.PERSUASION,
+		CharacterDef.MEDICINE,
+		CharacterDef.STEALTH,
+		CharacterDef.ACROBATICS,
+		CharacterDef.INSIGHT,
 	]
 	return def
 
@@ -238,12 +249,20 @@ static func rogue() -> CharacterDef:
 	# Criminel : Escamotage, Discrétion ; classe : Perception, Acrobaties,
 	# Persuasion, Tromperie ; Expertise : Discrétion, Perception.
 	def.skill_bonuses = {
-		CharacterDef.STEALTH: 7, CharacterDef.PERCEPTION: 5, CharacterDef.ACROBATICS: 5,
-		CharacterDef.SLEIGHT_OF_HAND: 5, CharacterDef.PERSUASION: 2, CharacterDef.DECEPTION: 2,
+		CharacterDef.STEALTH: 7,
+		CharacterDef.PERCEPTION: 5,
+		CharacterDef.ACROBATICS: 5,
+		CharacterDef.SLEIGHT_OF_HAND: 5,
+		CharacterDef.PERSUASION: 2,
+		CharacterDef.DECEPTION: 2,
 	}
 	def.skill_proficiencies = [
-		CharacterDef.SLEIGHT_OF_HAND, CharacterDef.STEALTH, CharacterDef.PERCEPTION,
-		CharacterDef.ACROBATICS, CharacterDef.PERSUASION, CharacterDef.DECEPTION,
+		CharacterDef.SLEIGHT_OF_HAND,
+		CharacterDef.STEALTH,
+		CharacterDef.PERCEPTION,
+		CharacterDef.ACROBATICS,
+		CharacterDef.PERSUASION,
+		CharacterDef.DECEPTION,
 	]
 	def.saving_throws = [Abilities.Ability.DEXTERITY, Abilities.Ability.INTELLIGENCE]
 	return def

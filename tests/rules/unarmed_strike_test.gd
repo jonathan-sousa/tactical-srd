@@ -25,13 +25,21 @@ func _dice(values: Array) -> Dice:
 ## guerriers complets (40 PV) aux cases données. Initiative : Guerrier,
 ## Roublard, puis les gobelins. Sans Savage Attacker ni Inspiration, sauf
 ## `keep_feats`.
-func _fight(fighter_cell: Vector2i, rogue_cell: Vector2i, goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = [], keep_feats: bool = false) -> void:
+func _fight(
+	fighter_cell: Vector2i,
+	rogue_cell: Vector2i,
+	goblin_cells: Array[Vector2i],
+	blocked: Array[Vector2i] = [],
+	keep_feats: bool = false
+) -> void:
 	var starts: Array[Vector2i] = [fighter_cell, rogue_cell]
 	var fighter := Fixtures.full_fighter()
 	if not keep_feats:
 		fighter.feats = []
 	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
-	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked, Fixtures.full_goblin()), party)
+	_state = CombatState.create_party(
+		Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked, Fixtures.full_goblin()), party
+	)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	# Un 1 ouvrirait la Chance du Halfelin : le Roublard tire 2.
 	var rolls: Array = [20, 2]
@@ -222,7 +230,9 @@ func test_a_successful_save_avoids_the_grapple() -> void:
 
 func test_grapple_needs_the_target_within_reach() -> void:
 	_fight(Vector2i(2, 2), Vector2i(0, 6), [Vector2i(4, 2)])
-	assert_str(UnarmedStrikeAction.new(_fighter, _goblin(), GRAPPLE).validate(_state)).is_equal(Action.TARGET_OUT_OF_REACH)
+	assert_str(UnarmedStrikeAction.new(_fighter, _goblin(), GRAPPLE).validate(_state)).is_equal(
+		Action.TARGET_OUT_OF_REACH
+	)
 	assert_str(UnarmedStrikeAction.new(_fighter, _rogue, GRAPPLE).validate(_state)).is_equal(Action.TARGET_NOT_ENEMY)
 
 
@@ -242,7 +252,9 @@ func test_grappling_takes_a_hand() -> void:
 	_grapple_goblin()
 	assert_int(_state.free_hands(_fighter)).is_equal(0)
 	# L'épée à deux mains demande les deux : il faut d'abord lâcher prise.
-	var greatsword := Hands.for_attack(_state, _fighter, _weapon(_fighter, &"greatsword"), CombatState.AttackKind.MELEE, true)
+	var greatsword := Hands.for_attack(
+		_state, _fighter, _weapon(_fighter, &"greatsword"), CombatState.AttackKind.MELEE, true
+	)
 	assert_str(greatsword.reason).is_equal(Action.GRAPPLING_HAND)
 	# Le fléau, d'une main : ranger l'épée pendant l'attaque, sortir le fléau
 	# par l'interaction gratuite.
@@ -271,7 +283,9 @@ func test_cannot_grapple_the_same_target_twice() -> void:
 	_grapple_goblin()
 	_run(EndTurnAction.new(_fighter))
 	_end_turns_until(_fighter)
-	assert_str(UnarmedStrikeAction.new(_fighter, _goblin(), GRAPPLE).validate(_state)).is_equal(Action.ALREADY_GRAPPLING)
+	assert_str(UnarmedStrikeAction.new(_fighter, _goblin(), GRAPPLE).validate(_state)).is_equal(
+		Action.ALREADY_GRAPPLING
+	)
 
 
 func test_grappled_attacks_others_with_disadvantage() -> void:
@@ -289,7 +303,9 @@ func test_dodge_is_lost_at_speed_zero() -> void:
 	_grapple_goblin()
 	_state.add_effect(Effect.new(Effect.DODGING, _goblin(), _goblin(), Effect.Expiry.START_OF_SOURCE_TURN))
 	var greatsword := _weapon(_fighter, &"greatsword")
-	assert_array(AdvantageResolver.for_attack(_state, _fighter, _goblin(), greatsword).disadvantages).not_contains([AdvantageResolver.TARGET_DODGING])
+	assert_array(AdvantageResolver.for_attack(_state, _fighter, _goblin(), greatsword).disadvantages).not_contains(
+		[AdvantageResolver.TARGET_DODGING]
+	)
 	assert_int(SavingThrows.mode(_state, _goblin(), Abilities.Ability.DEXTERITY)).is_equal(Dice.RollMode.NORMAL)
 
 
@@ -365,7 +381,9 @@ func test_releasing_is_free() -> void:
 	assert_bool(_state.is_grappled(_goblin())).is_false()
 	assert_bool(_state.action_used).is_false()
 	assert_int(_state.free_hands(_fighter)).is_equal(1)
-	assert_str((_events_of(events, GrappleEndedEvent)[0] as GrappleEndedEvent).reason).is_equal(GrappleEndedEvent.RELEASED)
+	assert_str((_events_of(events, GrappleEndedEvent)[0] as GrappleEndedEvent).reason).is_equal(
+		GrappleEndedEvent.RELEASED
+	)
 	assert_str(ReleaseGrappleAction.new(_fighter, _goblin()).validate(_state)).is_equal(Action.NOT_GRAPPLING)
 
 
@@ -374,7 +392,9 @@ func test_the_grapple_ends_when_the_grappler_drops() -> void:
 	_grapple_goblin()
 	var events := HitPoints.apply_damage(_state, _fighter, _fighter.hp, DamageType.Type.SLASHING)
 	assert_bool(_state.is_grappled(_goblin())).is_false()
-	assert_str((_events_of(events, GrappleEndedEvent)[0] as GrappleEndedEvent).reason).is_equal(GrappleEndedEvent.GRAPPLER_DOWN)
+	assert_str((_events_of(events, GrappleEndedEvent)[0] as GrappleEndedEvent).reason).is_equal(
+		GrappleEndedEvent.GRAPPLER_DOWN
+	)
 
 
 func test_the_grapple_ends_when_the_target_is_pushed_away() -> void:
@@ -386,7 +406,9 @@ func test_the_grapple_ends_when_the_target_is_pushed_away() -> void:
 	var events := _run(ChooseShoveAction.new(_rogue, true))
 	assert_that(_goblin().position).is_equal(Vector2i(4, 3))
 	assert_bool(_state.is_grappled(_goblin())).is_false()
-	assert_str((_events_of(events, GrappleEndedEvent)[0] as GrappleEndedEvent).reason).is_equal(GrappleEndedEvent.DISTANCE)
+	assert_str((_events_of(events, GrappleEndedEvent)[0] as GrappleEndedEvent).reason).is_equal(
+		GrappleEndedEvent.DISTANCE
+	)
 
 
 func test_grappling_reveals_a_hidden_attacker() -> void:
@@ -555,7 +577,9 @@ func _round_trip(action: Action, actor: Combatant) -> Action:
 
 func test_unarmed_choices_are_recorded() -> void:
 	_fight(Vector2i(2, 2), Vector2i(0, 6), [Vector2i(3, 2)])
-	var punch := _round_trip(AttackAction.new(_fighter, _goblin(), WeaponDef.unarmed_strike()), _fighter) as AttackAction
+	var punch := (
+		_round_trip(AttackAction.new(_fighter, _goblin(), WeaponDef.unarmed_strike()), _fighter) as AttackAction
+	)
 	assert_object(punch.weapon).is_same(WeaponDef.unarmed_strike())
 	var grapple := _round_trip(UnarmedStrikeAction.new(_fighter, _goblin(), GRAPPLE), _fighter) as UnarmedStrikeAction
 	assert_int(grapple.mode).is_equal(GRAPPLE)
@@ -567,5 +591,8 @@ func test_unarmed_choices_are_recorded() -> void:
 	assert_object(_round_trip(EscapeGrappleAction.new(_goblin()), _goblin())).is_instanceof(EscapeGrappleAction)
 	var release := _round_trip(ReleaseGrappleAction.new(_fighter, _goblin()), _fighter) as ReleaseGrappleAction
 	assert_object(release.target).is_same(_goblin())
-	var unarmed_reaction := _round_trip(OpportunityAttackAction.new(_fighter, WeaponDef.unarmed_strike()), _fighter) as OpportunityAttackAction
+	var unarmed_reaction := (
+		_round_trip(OpportunityAttackAction.new(_fighter, WeaponDef.unarmed_strike()), _fighter)
+		as OpportunityAttackAction
+	)
 	assert_object(unarmed_reaction.weapon).is_same(WeaponDef.unarmed_strike())

@@ -72,7 +72,11 @@ func _load_folder(folder: String, into: Dictionary, expected_class: StringName) 
 			continue
 		var path := folder.path_join(file)
 		var resource := ResourceLoader.load(path)
-		if resource == null or resource.get_script() == null or resource.get_script().get_global_name() != expected_class:
+		if (
+			resource == null
+			or resource.get_script() == null
+			or resource.get_script().get_global_name() != expected_class
+		):
 			_errors.append("%s n'est pas un %s." % [path, expected_class])
 			continue
 

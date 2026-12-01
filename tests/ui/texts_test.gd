@@ -13,7 +13,9 @@ func _goblin_attacks(values: Array[int], mode: Dice.RollMode = Dice.RollMode.NOR
 
 func test_hit_lines_split_outcome_and_roll_detail() -> void:
 	var result := _goblin_attacks([14, 3])
-	assert_str(Texts.attack_summary(result)).is_equal("Gobelin guerrier attaque (Cimeterre) : touché, 5 dégâts tranchants")
+	assert_str(Texts.attack_summary(result)).is_equal(
+		"Gobelin guerrier attaque (Cimeterre) : touché, 5 dégâts tranchants"
+	)
 	assert_str(Texts.attack_detail(result)).is_equal("14 + 4 = 18 contre CA 16 ; 1d6+2 : 3 + 2")
 
 
@@ -34,7 +36,9 @@ func test_critical_line_shows_doubled_dice() -> void:
 
 
 func test_advantage_line_shows_both_dice() -> void:
-	assert_str(Texts.attack_detail(_goblin_attacks([7, 15, 3], Dice.RollMode.ADVANTAGE))).starts_with("15 [7, 15] + 4 = 19")
+	assert_str(Texts.attack_detail(_goblin_attacks([7, 15, 3], Dice.RollMode.ADVANTAGE))).starts_with(
+		"15 [7, 15] + 4 = 19"
+	)
 
 
 func test_every_action_reason_has_a_text() -> void:
@@ -50,16 +54,26 @@ func test_every_standard_action_and_effect_has_texts() -> void:
 		assert_bool(Texts.ACTION_NAMES.has(kind)).is_true()
 		assert_bool(Texts.ACTION_DESCRIPTIONS.has(kind)).is_true()
 		assert_bool(Texts.ACTION_LOG.has(kind)).is_true()
-	for id: StringName in [Effect.DODGING, Effect.DISENGAGED, Effect.SAPPED, Effect.SLOWED, Effect.HIDDEN, Effect.PRONE]:
+	for id: StringName in [
+		Effect.DODGING, Effect.DISENGAGED, Effect.SAPPED, Effect.SLOWED, Effect.HIDDEN, Effect.PRONE
+	]:
 		assert_bool(Texts.EFFECT_NAMES.has(id)).is_true()
 		assert_bool(Texts.EFFECT_APPLIED_LOG.has(id)).is_true()
 		assert_bool(Texts.EFFECT_ENDED_LOG.has(id)).is_true()
 	for constant: String in (AdvantageResolver as Script).get_script_constant_map():
 		var code: StringName = (AdvantageResolver as Script).get_script_constant_map()[constant]
-		assert_bool(Texts.ADVANTAGE_REASONS.has(code)).override_failure_message("Raison d'avantage sans texte : %s" % code).is_true()
+		(
+			assert_bool(Texts.ADVANTAGE_REASONS.has(code))
+			. override_failure_message("Raison d'avantage sans texte : %s" % code)
+			. is_true()
+		)
 	for constant: String in (CombatantDiedEvent as Script).get_script_constant_map():
 		var cause: StringName = (CombatantDiedEvent as Script).get_script_constant_map()[constant]
-		assert_bool(Texts.DEATH_CAUSES.has(cause)).override_failure_message("Cause de mort sans texte : %s" % cause).is_true()
+		(
+			assert_bool(Texts.DEATH_CAUSES.has(cause))
+			. override_failure_message("Cause de mort sans texte : %s" % cause)
+			. is_true()
+		)
 	for id: StringName in [SearchAction.ID, StandUpAction.ID, HideAction.ID]:
 		assert_bool(Texts.ACTION_NAMES.has(id)).is_true()
 		assert_bool(Texts.ACTION_DESCRIPTIONS.has(id)).is_true()
@@ -111,7 +125,9 @@ func test_every_damage_type_has_a_label() -> void:
 func test_goblin_advantage_die_is_shown() -> void:
 	var goblin := Combatant.new(Fixtures.full_goblin(), Combatant.Side.ENEMY)
 	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
-	var result := AttackResolver.resolve(goblin, fighter, Fixtures.scimitar(), FixedDice.new([7, 15, 3, 2]), Dice.RollMode.ADVANTAGE)
+	var result := AttackResolver.resolve(
+		goblin, fighter, Fixtures.scimitar(), FixedDice.new([7, 15, 3, 2]), Dice.RollMode.ADVANTAGE
+	)
 	assert_str(Texts.attack_summary(result)).ends_with("7 dégâts tranchants")
 	assert_str(Texts.attack_detail(result)).contains("1d6+2 : 3 + 2 ; avec l'avantage, 1d4 : 2")
 
@@ -119,7 +135,9 @@ func test_goblin_advantage_die_is_shown() -> void:
 func test_automatic_critical_on_an_unconscious_target_is_explained() -> void:
 	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
 	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
-	var result := AttackResolver.roll_attack(goblin, fighter, Fixtures.scimitar(), FixedDice.new([12]), Dice.RollMode.NORMAL, true)
+	var result := AttackResolver.roll_attack(
+		goblin, fighter, Fixtures.scimitar(), FixedDice.new([12]), Dice.RollMode.NORMAL, true
+	)
 	AttackResolver.roll_damage(result, FixedDice.new([1, 1]))
 	assert_str(Texts.attack_summary(result)).contains("coup critique (cible inconsciente au contact)")
 
@@ -128,10 +146,12 @@ func test_death_save_lines() -> void:
 	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
 	fighter.death_save_successes = 1
 	fighter.death_save_failures = 2
-	assert_str(Texts.death_save_line(DeathSaveEvent.new(fighter, 1))) \
-		.is_equal("Jet contre la mort de Guerrier : 1, 1 naturel, deux échecs (1 réussite, 2 échecs).")
-	assert_str(Texts.death_save_line(DeathSaveEvent.new(fighter, 0, true))) \
-		.is_equal("Guerrier est frappé à 0 PV : deux échecs (coup critique) aux jets contre la mort (1 réussite, 2 échecs).")
+	assert_str(Texts.death_save_line(DeathSaveEvent.new(fighter, 1))).is_equal(
+		"Jet contre la mort de Guerrier : 1, 1 naturel, deux échecs (1 réussite, 2 échecs)."
+	)
+	assert_str(Texts.death_save_line(DeathSaveEvent.new(fighter, 0, true))).is_equal(
+		"Guerrier est frappé à 0 PV : deux échecs (coup critique) aux jets contre la mort (1 réussite, 2 échecs)."
+	)
 	assert_str(Texts.death_saves_line(fighter)).is_equal("Jets contre la mort : 1 réussite, 2 échecs")
 
 
@@ -140,8 +160,9 @@ func test_hide_line_keeps_the_successful_total_secret() -> void:
 	var hidden := Texts.hide_line(HideAttemptedEvent.new(goblin, 12, 6, true, true))
 	assert_str(hidden).is_equal("Gobelin guerrier se cache (Nimble Escape) : invisible tant qu'on ne l'a pas trouvé.")
 	assert_str(hidden).not_contains("18")
-	assert_str(Texts.hide_line(HideAttemptedEvent.new(goblin, 5, 6, false, false))) \
-		.is_equal("Gobelin guerrier tente de se cacher : Discrétion 5 + 6 = 11 contre DD 15, raté.")
+	assert_str(Texts.hide_line(HideAttemptedEvent.new(goblin, 5, 6, false, false))).is_equal(
+		"Gobelin guerrier tente de se cacher : Discrétion 5 + 6 = 11 contre DD 15, raté."
+	)
 
 
 func test_initiative_line_explains_surprise() -> void:
@@ -149,8 +170,12 @@ func test_initiative_line_explains_surprise() -> void:
 	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
 	var surprised := InitiativeEntry.new(fighter, D20Roll.new(Dice.RollMode.DISADVANTAGE, [15, 4], 4), 1)
 	var hidden := InitiativeEntry.new(goblin, D20Roll.new(Dice.RollMode.ADVANTAGE, [3, 12], 12), 2)
-	assert_str(Texts.initiative_line([hidden, surprised])) \
-		.is_equal("Initiative : Gobelin guerrier 14 (12 [3, 12 ; caché, avantage] + 2), Guerrier 5 (4 [15, 4 ; surpris, désavantage] + 1).")
+	(
+		assert_str(Texts.initiative_line([hidden, surprised]))
+		. is_equal(
+			"Initiative : Gobelin guerrier 14 (12 [3, 12 ; caché, avantage] + 2), Guerrier 5 (4 [15, 4 ; surpris, désavantage] + 1)."
+		)
+	)
 
 
 func test_attack_tooltip_shows_the_estimate() -> void:
@@ -173,8 +198,9 @@ func test_attack_tooltip_shows_the_estimate() -> void:
 
 func test_opportunity_warning_names_the_attackers() -> void:
 	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
-	assert_str(_plain(Texts.opportunity_warning([goblin]))) \
-		.is_equal("▼ Attaque d'opportunité de Gobelin guerrier (Se désengager l'évite).")
+	assert_str(_plain(Texts.opportunity_warning([goblin]))).is_equal(
+		"▼ Attaque d'opportunité de Gobelin guerrier (Se désengager l'évite)."
+	)
 
 
 func test_chip_status_puts_the_state_before_hit_points() -> void:
@@ -255,13 +281,25 @@ func test_every_reveal_reason_has_its_own_line() -> void:
 func test_cover_is_shown_next_to_the_armor_class() -> void:
 	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
 	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
-	var result := AttackResolver.roll_attack(goblin, fighter, Fixtures.scimitar(), FixedDice.new([13]), Dice.RollMode.NORMAL, false, CombatState.HALF_COVER_BONUS)
+	var result := AttackResolver.roll_attack(
+		goblin,
+		fighter,
+		Fixtures.scimitar(),
+		FixedDice.new([13]),
+		Dice.RollMode.NORMAL,
+		false,
+		CombatState.HALF_COVER_BONUS
+	)
 	assert_str(Texts.attack_detail(result)).is_equal("13 + 4 = 17 contre CA 18 (abri partiel, +2 CA)")
 
 
 func test_every_effect_has_a_description() -> void:
 	for id: StringName in Texts.EFFECT_NAMES:
-		assert_bool(Texts.EFFECT_DESCRIPTIONS.has(id)).override_failure_message("Effet sans description : %s" % id).is_true()
+		(
+			assert_bool(Texts.EFFECT_DESCRIPTIONS.has(id))
+			. override_failure_message("Effet sans description : %s" % id)
+			. is_true()
+		)
 
 
 func test_every_trait_of_the_game_characters_has_a_name_and_a_description() -> void:
@@ -270,8 +308,16 @@ func test_every_trait_of_the_game_characters_has_a_name_and_a_description() -> v
 		var definition := registry.character(id)
 		assert_object(definition).is_not_null()
 		for trait_id in Texts.traits_of(definition):
-			assert_bool(Texts.TRAIT_NAMES.has(trait_id)).override_failure_message("%s : trait sans nom %s" % [id, trait_id]).is_true()
-			assert_bool(Texts.TRAIT_DESCRIPTIONS.has(trait_id)).override_failure_message("%s : trait sans description %s" % [id, trait_id]).is_true()
+			(
+				assert_bool(Texts.TRAIT_NAMES.has(trait_id))
+				. override_failure_message("%s : trait sans nom %s" % [id, trait_id])
+				. is_true()
+			)
+			(
+				assert_bool(Texts.TRAIT_DESCRIPTIONS.has(trait_id))
+				. override_failure_message("%s : trait sans description %s" % [id, trait_id])
+				. is_true()
+			)
 
 
 func test_traits_of_the_rogue() -> void:
@@ -298,4 +344,6 @@ func test_weapon_tooltip_tells_when_a_picked_up_weapon_is_not_proficient_or_too_
 	assert_str(tooltip).not_contains(Texts.WEAPON_NOT_PROFICIENT).not_contains("Trop lourde")
 	# Une dague ramassée : maîtrisée, mais sans sa propriété Nick.
 	tooltip = Texts.weapon_tooltip(fighter, Fixtures.dagger())
-	assert_str(tooltip).not_contains(Texts.WEAPON_NOT_PROFICIENT).not_contains(Texts.MASTERY_DESCRIPTIONS[WeaponDef.NICK])
+	assert_str(tooltip).not_contains(Texts.WEAPON_NOT_PROFICIENT).not_contains(
+		Texts.MASTERY_DESCRIPTIONS[WeaponDef.NICK]
+	)
