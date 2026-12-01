@@ -6,7 +6,7 @@ Mini jeu tactique au tour par tour pour PC, en 2D vue de dessus sur grille, bas�
 
 Le jeu enchaîne un écran titre, un menu, une intro narrative, deux combats et une outro, avec options et sauvegarde. Le joueur commande un groupe de deux personnages de niveau 1, un Guerrier et Tobin, un Roublard halfelin. Ils tombent d'abord dans l'embuscade d'un gobelin, prennent un repos court, puis affrontent une bande (un gobelin guerrier et deux sbires) retranchée derrière des palissades.
 
-Le sprint 2 a peaufiné le combat 1v1 du départ (règles complètes du Guerrier et du Gobelin, prévisions, graphismes, son, export Windows). Le sprint 3 « Escouade » a ajouté le groupe, le Roublard, la bande, l'abri partiel et l'action Aider. Le sprint 4 « Lisibilité » a rendu le combat lisible : bulles au survol, fiche des combattants, vue tactique, panneau d'actions par coût, et le terrain difficile. Le sprint 5 « Zéro écart » a rapproché le jeu du SRD : choix du joueur, armes en main et au sol, frappe à mains nues (Agripper, Pousser), jets de sauvegarde, action Préparer. Le sprint 6 « Clarté » a rangé l'interface : une barre de commandes en bas avec des icônes, les actions en trois niveaux (courantes, de situation, dans un volet), une barre d'initiative avec les PV, le bandeau du dernier jet, Préparer dans la barre et une aide qui ne parle que quand c'est utile.
+Le sprint 2 a peaufiné le combat 1v1 du départ (règles complètes du Guerrier et du Gobelin, prévisions, graphismes, son, export Windows). Le sprint 3 « Escouade » a ajouté le groupe, le Roublard, la bande, l'abri partiel et l'action Aider. Le sprint 4 « Lisibilité » a rendu le combat lisible : bulles au survol, fiche des combattants, vue tactique, panneau d'actions par coût, et le terrain difficile. Le sprint 5 « Zéro écart » a rapproché le jeu du SRD : choix du joueur, armes en main et au sol, frappe à mains nues (Agripper, Pousser), jets de sauvegarde, action Préparer. Le sprint 6 « Clarté » a rangé l'interface : une barre de commandes en bas avec des icônes, les actions en trois niveaux (courantes, de situation, dans un volet), une barre d'initiative avec les PV, le bandeau du dernier jet, Préparer dans la barre et une aide qui ne parle que quand c'est utile. La version 1.6.1 a couvert les derniers écarts au SRD : ramasser n'importe quelle arme (maîtrise, Finesse, Lourde), aider un allié à un test, étudier un monstre pour connaître sa fiche, influencer un gobelin pour qu'il fuie ou se rende, et l'action Magie avec une Baguette de projectiles magiques.
 
 ## Aperçu
 
@@ -16,15 +16,15 @@ Le sprint 2 a peaufiné le combat 1v1 du départ (règles complètes du Guerrier
 
 ![Survol du bouton Se cacher : les cases hors de vue de tous les ennemis sont en violet, les ennemis qui voient le Roublard sont entourés, et la bulle explique pourquoi il ne peut pas se cacher ici.](docs/screenshots/combat-actions.png)
 
-*La barre de commandes, en bas : l'arme choisie, les actions courantes avec leur icône et leur touche, le volet « Plus… » et Fin de tour. Survoler une action la montre sur le plateau (ici, les cases d'où se cacher et les ennemis qui voient Tobin) ; sa bulle s'ouvre sur le panneau de droite pour laisser le plateau libre. En haut, l'ordre d'initiative avec les PV ; à droite, le bandeau du dernier jet au-dessus du journal.*
+*La barre de commandes, en bas : l'arme choisie, les actions courantes avec leur icône et leur touche, Magie quand on porte la baguette, le volet « Plus… » et Fin de tour. Survoler une action la montre sur le plateau (ici, les cases d'où se cacher et les ennemis qui voient Tobin) ; sa bulle s'ouvre sur le panneau de droite pour laisser le plateau libre. En haut, l'ordre d'initiative avec les PV ; à droite, le bandeau du dernier jet au-dessus du journal.*
 
 ![Vue tactique : arbres barrés, palissades +2, broussailles x2, zones de menace hachurées en rouge, nom et état au-dessus de chaque pion.](docs/screenshots/combat-tactique.png)
 
 *Alt maintenu : la vue tactique montre ce qui bloque, ce qui abrite, ce qui ralentit, et où un ennemi frapperait au passage.*
 
-![Fiche du gobelin guerrier : état, CA, vitesse, initiative, attaques, compétences et traits expliqués.](docs/screenshots/combat-fiche.png)
+![Fiche du gobelin guerrier, une fois étudié : PV, CA, vitesse, initiative, attaques, compétences et traits expliqués.](docs/screenshots/combat-fiche.png)
 
-*Clic droit sur un pion : sa fiche complète, effets, compétences et traits expliqués.*
+*Clic droit sur un pion : sa fiche, effets, compétences et traits expliqués. Un monstre ne montre ses PV, ses attaques et ses capacités qu'une fois étudié (action Étudier) ; avant, seulement son état, sa CA et ses armes.*
 
 ![Préparer dans la barre de commandes : attaquer à l'arc, se déplacer, ou une autre action, chacune avec son icône et sa touche ; la question s'affiche juste au-dessus.](docs/screenshots/combat-preparer.png)
 
