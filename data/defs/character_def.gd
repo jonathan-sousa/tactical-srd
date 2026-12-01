@@ -5,6 +5,9 @@
 class_name CharacterDef
 extends Resource
 
+## Tailles de créature (SRD « Creature Size »).
+enum Size { TINY, SMALL, MEDIUM, LARGE, HUGE, GARGANTUAN }
+
 ## Style de combat du Guerrier : les 1 et 2 des dés de dégâts d'une arme de
 ## corps à corps tenue à deux mains comptent comme des 3.
 const GREAT_WEAPON_FIGHTING := &"great_weapon_fighting"
@@ -33,9 +36,6 @@ const SKILLED := &"skilled"
 const SIMPLE_WEAPONS := &"simple"
 const MARTIAL_WEAPONS := &"martial"
 const MARTIAL_FINESSE_OR_LIGHT := &"martial_finesse_or_light"
-
-## Tailles de créature (SRD « Creature Size »).
-enum Size { TINY, SMALL, MEDIUM, LARGE, HUGE, GARGANTUAN }
 
 # Compétences utilisées en combat, et la caractéristique de chacune.
 const STEALTH := &"stealth"

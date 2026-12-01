@@ -11,6 +11,18 @@
 class_name Effect
 extends RefCounted
 
+enum Expiry {
+	## Au début du prochain tour de `source`.
+	START_OF_SOURCE_TURN,
+	## À la fin du tour en cours de `source`.
+	END_OF_SOURCE_TURN,
+	## À la fin du prochain tour de `source` : à la fin du tour en cours,
+	## l'effet passe à END_OF_SOURCE_TURN.
+	END_OF_SOURCE_NEXT_TURN,
+	## Jamais d'elle-même : une règle la retire (trouvé, relevé…).
+	UNTIL_REMOVED,
+}
+
 ## Action Esquiver : les attaques contre ce combattant ont le désavantage
 ## s'il voit l'attaquant, jusqu'au début de son prochain tour.
 const DODGING := &"dodging"
@@ -48,18 +60,6 @@ const GRAPPLED := &"grappled"
 ## Action Préparer : une action est prête, jusqu'au début de son prochain
 ## tour (le détail est dans CombatState.readied_plan).
 const READIED := &"readied"
-
-enum Expiry {
-	## Au début du prochain tour de `source`.
-	START_OF_SOURCE_TURN,
-	## À la fin du tour en cours de `source`.
-	END_OF_SOURCE_TURN,
-	## À la fin du prochain tour de `source` : à la fin du tour en cours,
-	## l'effet passe à END_OF_SOURCE_TURN.
-	END_OF_SOURCE_NEXT_TURN,
-	## Jamais d'elle-même : une règle la retire (trouvé, relevé…).
-	UNTIL_REMOVED,
-}
 
 var id: StringName
 ## Combattant qui subit l'effet.

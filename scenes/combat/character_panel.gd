@@ -4,16 +4,16 @@
 class_name CharacterPanel
 extends VBoxContainer
 
-@onready var _name_label: Label = %NameLabel
-@onready var _hp_label: Label = %HpLabel
-@onready var _resources_label: Label = %ResourcesLabel
-@onready var _effects_label: Label = %EffectsLabel
-
 var budget: TurnBudget
 ## Ligne « Mains : … » (les gestes des mains sont dans la barre de
 ## commandes : Interagir, Ramasser, Lâcher prise).
 var hands_row: HBoxContainer
 var hands_label: Label
+
+@onready var _name_label: Label = %NameLabel
+@onready var _hp_label: Label = %HpLabel
+@onready var _resources_label: Label = %ResourcesLabel
+@onready var _effects_label: Label = %EffectsLabel
 
 
 func _ready() -> void:

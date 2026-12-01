@@ -1,3 +1,5 @@
+# Exemption temporaire (plan qualité 1.7.2) : à retirer au découpage de Q3.
+# gdlint: disable=max-file-lines
 ## Scène de combat : déroulement d'un tour, fin de combat, pause.
 ##
 ## La scène est instanciée à la main pour lui donner des dés truqués avant son

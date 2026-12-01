@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# Boîte à outils des scénarios : chaque méthode publique est une commande.
 extends SceneTree
 ## Banc de scénarios : lance la vraie scène de combat avec une carte, des PV
 ## et des dés choisis, la pilote comme un joueur (souris, clavier), prend des
@@ -24,6 +26,22 @@ extends SceneTree
 
 const NO_CELL := Vector2i(-1, -1)
 
+var scene: Node
+var registry: DataRegistry
+var encounter: EncounterDef
+var party_ids: Array[StringName] = [&"fighter_lvl1"]
+var scripted: ScriptedDice
+var out := OS.get_environment("OUT")
+var failures: Array[String] = []
+var checks := 0
+var _scenario: RefCounted
+## Réglages des choix, appliqués une fois Settings chargé (son _ready passe
+## après _initialize).
+var _choices: Dictionary[String, int] = {}
+## Vitesse des combats du scénario (Settings.CombatSpeed) : Rapide par
+## défaut, pour que les attentes en images restent celles d'avant la 1.7.1.
+var _combat_speed := 2
+
 
 ## Dés de scénario : la file donnée d'abord, puis le hasard d'une graine.
 class ScriptedDice:
@@ -48,23 +66,6 @@ class ScriptedDice:
 			value = fallback.roll_die(sides)
 			log.append("d%d=%d" % [sides, value])
 		return value
-
-
-var scene: Node
-var registry: DataRegistry
-var encounter: EncounterDef
-var party_ids: Array[StringName] = [&"fighter_lvl1"]
-var scripted: ScriptedDice
-var out := OS.get_environment("OUT")
-var failures: Array[String] = []
-var checks := 0
-var _scenario: RefCounted
-## Réglages des choix, appliqués une fois Settings chargé (son _ready passe
-## après _initialize).
-var _choices: Dictionary[String, int] = {}
-## Vitesse des combats du scénario (Settings.CombatSpeed) : Rapide par
-## défaut, pour que les attentes en images restent celles d'avant la 1.7.1.
-var _combat_speed := 2
 
 
 func _initialize() -> void:

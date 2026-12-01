@@ -1,3 +1,5 @@
+# Exemption temporaire (plan qualité 1.7.2) : à retirer au découpage de Q3.
+# gdlint: disable=max-file-lines
 ## Chef d'orchestre de la scène de combat.
 ##
 ## Il traduit les clics en actions, les fait valider et exécuter par le
@@ -18,6 +20,9 @@ signal choice_made(index: int)
 ## Émis quand le joueur choisit la case d'un déplacement préparé
 ## (BoardView.NO_CELL : il reste où il est).
 signal ready_cell_picked(cell: Vector2i)
+
+## Pas à pas : un clic ou Espace fait jouer l'action adverse suivante.
+signal step_continued
 
 ## Touches des réponses d'une question à choix, dans l'ordre des réponses.
 const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
@@ -74,8 +79,7 @@ const SHAKE_DURATION := 0.25
 @export var party_ids: Array[StringName] = [&"fighter_lvl1"]
 ## Pause avant chaque action de l'adversaire, en secondes.
 @export var enemy_action_delay := 0.45
-## Pas à pas : une action adverse attend le clic ou Espace du joueur.
-var _awaiting_step := false
+
 ## Pause avant de quitter le combat, le temps de lire la dernière ligne.
 @export var end_delay := 1.5
 
@@ -96,6 +100,10 @@ var encounter_override: EncounterDef
 ## Ce qui se passe à la fin d'un combat de l'histoire. Par défaut,
 ## GameState.finish_step ; les tests le remplacent pour ne pas changer de scène.
 var on_story_end: Callable
+
+## Pas à pas : une action adverse attend le clic ou Espace du joueur.
+var _awaiting_step := false
+
 ## Personnage joueur que l'on commande : celui dont c'est le tour, ou le
 ## dernier à avoir joué pendant le tour d'un ennemi.
 var _player: Combatant
@@ -112,27 +120,6 @@ var _record: CombatRecord
 ## Rejeu : l'enregistrement à rejouer et le prochain choix à lire.
 var _replay: CombatRecord
 var _replay_index := 0
-
-# Note Godot : `%Nom` retrouve un nœud marqué « nom unique » dans la scène,
-# sans dépendre de son chemin exact. @onready attend que la scène soit prête.
-@onready var _board: BoardView = %Board
-@onready var _tokens_root: Node2D = %Tokens
-@onready var _initiative_bar: InitiativeBar = %InitiativeBar
-@onready var _last_roll: LastRollPanel = %LastRollPanel
-@onready var _side_panel: Control = %SidePanel
-@onready var _panel: CharacterPanel = %CharacterPanel
-@onready var _log: CombatLog = %CombatLog
-@onready var _command_bar: CommandBar = %CommandBar
-@onready var _end_turn_button: Button = %EndTurnButton
-@onready var _hint_label: Label = %HintLabel
-@onready var _result_panel: PanelContainer = %ResultPanel
-@onready var _result_label: Label = %ResultLabel
-@onready var _replay_button: Button = %ReplayButton
-@onready var _decision_panel: PanelContainer = %DecisionPanel
-@onready var _decision_question: Label = %DecisionQuestionLabel
-@onready var _decision_yes: Button = %DecisionYesButton
-@onready var _decision_no: Button = %DecisionNoButton
-@onready var _board_area: Control = %BoardArea
 
 ## Boutons de la barre d'actions, par code d'action, et l'action que chacun
 ## propose (une fonction qui la construit).
@@ -192,6 +179,27 @@ var _magic_charges := 0
 var _magic_targets: Array[Combatant] = []
 ## Un déplacement préparé attend sa case : le prochain clic la donne.
 var _picking_ready_cell := false
+
+# Note Godot : `%Nom` retrouve un nœud marqué « nom unique » dans la scène,
+# sans dépendre de son chemin exact. @onready attend que la scène soit prête.
+@onready var _board: BoardView = %Board
+@onready var _tokens_root: Node2D = %Tokens
+@onready var _initiative_bar: InitiativeBar = %InitiativeBar
+@onready var _last_roll: LastRollPanel = %LastRollPanel
+@onready var _side_panel: Control = %SidePanel
+@onready var _panel: CharacterPanel = %CharacterPanel
+@onready var _log: CombatLog = %CombatLog
+@onready var _command_bar: CommandBar = %CommandBar
+@onready var _end_turn_button: Button = %EndTurnButton
+@onready var _hint_label: Label = %HintLabel
+@onready var _result_panel: PanelContainer = %ResultPanel
+@onready var _result_label: Label = %ResultLabel
+@onready var _replay_button: Button = %ReplayButton
+@onready var _decision_panel: PanelContainer = %DecisionPanel
+@onready var _decision_question: Label = %DecisionQuestionLabel
+@onready var _decision_yes: Button = %DecisionYesButton
+@onready var _decision_no: Button = %DecisionNoButton
+@onready var _board_area: Control = %BoardArea
 
 
 func _ready() -> void:
@@ -336,10 +344,6 @@ func _ready() -> void:
 	_decision_panel.hide()
 
 	_start_combat()
-
-
-## Pas à pas : un clic ou Espace fait jouer l'action adverse suivante.
-signal step_continued
 
 
 func _input(event: InputEvent) -> void:

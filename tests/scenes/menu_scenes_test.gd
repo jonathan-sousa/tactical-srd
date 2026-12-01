@@ -1,6 +1,14 @@
 ## Tests de fumée des écrans : chargement sans erreur et état initial.
 extends GdUnitTestSuite
 
+const DialogueScene := preload("res://scenes/dialogue/dialogue.tscn")
+
+const TEST_SAVE := "user://test_menu_save.json"
+const TEST_SETTINGS := "user://test_menu_settings.cfg"
+
+var _real_save_path: String
+var _real_settings_path: String
+
 
 func test_title_shows_game_name_and_prompt() -> void:
 	var runner := scene_runner("res://scenes/title/title.tscn")
@@ -8,13 +16,6 @@ func test_title_shows_game_name_and_prompt() -> void:
 	var scene := runner.scene()
 	assert_str((scene.get_node("%TitleLabel") as Label).text).is_equal("Projet Phénix")
 	assert_str((scene.get_node("%PressKeyLabel") as Label).text).is_equal(Texts.PRESS_ANY_KEY)
-
-
-const TEST_SAVE := "user://test_menu_save.json"
-const TEST_SETTINGS := "user://test_menu_settings.cfg"
-
-var _real_save_path: String
-var _real_settings_path: String
 
 
 # Les singletons pointent vers des fichiers de test pendant ces tests, pour
@@ -69,7 +70,7 @@ func test_defeat_screen_offers_retry_and_menu() -> void:
 
 
 func test_escape_opens_and_closes_pause() -> void:
-	var dialogue: Control = auto_free(load("res://scenes/dialogue/dialogue.tscn").instantiate())
+	var dialogue: Control = auto_free(DialogueScene.instantiate())
 	dialogue.set("dialogue", DataRegistry.load_from().dialogue(&"intro"))
 	var runner := scene_runner(dialogue)
 	await runner.simulate_frames(2)
@@ -122,7 +123,7 @@ func test_options_screen_changes_and_saves_volume() -> void:
 
 
 func test_pause_menu_opens_options_and_escape_comes_back() -> void:
-	var dialogue: Control = auto_free(load("res://scenes/dialogue/dialogue.tscn").instantiate())
+	var dialogue: Control = auto_free(DialogueScene.instantiate())
 	dialogue.set("dialogue", DataRegistry.load_from().dialogue(&"intro"))
 	var runner := scene_runner(dialogue)
 	await runner.simulate_frames(2)
@@ -141,7 +142,7 @@ func test_pause_menu_opens_options_and_escape_comes_back() -> void:
 
 
 func test_pause_menu_lists_the_controls() -> void:
-	var dialogue: Control = auto_free(load("res://scenes/dialogue/dialogue.tscn").instantiate())
+	var dialogue: Control = auto_free(DialogueScene.instantiate())
 	dialogue.set("dialogue", DataRegistry.load_from().dialogue(&"intro"))
 	var runner := scene_runner(dialogue)
 	await runner.simulate_frames(2)

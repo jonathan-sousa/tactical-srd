@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# Exemption temporaire (plan qualité 1.7.2) : à retirer au découpage de Q2.
 ## Un combattant pendant un combat : sa fiche (immuable) et son état courant.
 ##
 ## La fiche (`CharacterDef`) est partagée et jamais modifiée ; tout ce qui
@@ -55,6 +57,15 @@ var is_stable: bool = false
 var death_save_successes: int = 0
 var death_save_failures: int = 0
 
+## Frapper pour tuer (réglage du joueur, vrai par défaut). Avec l'option
+## « Assommer » (faux), une attaque au corps à corps qui ferait tomber une
+## créature à 0 PV la laisse à 1 PV, assommée (SRD « Knocking Out a
+## Creature »).
+var lethal := true
+## Assommé : à 1 PV, inconscient (condition Unconscious), sans jet contre
+## la mort. Se réveille s'il regagne des PV (ou après un repos court).
+var knocked_out := false
+
 
 func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_position: Vector2i = Vector2i.ZERO) -> void:
 	definition = p_definition
@@ -68,16 +79,6 @@ func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_position: Vecto
 	weapons.assign(p_definition.weapons)
 	quantities.assign(p_definition.weapon_quantities)
 	held.assign(p_definition.starting_hands())
-
-
-## Frapper pour tuer (réglage du joueur, vrai par défaut). Avec l'option
-## « Assommer » (faux), une attaque au corps à corps qui ferait tomber une
-## créature à 0 PV la laisse à 1 PV, assommée (SRD « Knocking Out a
-## Creature »).
-var lethal := true
-## Assommé : à 1 PV, inconscient (condition Unconscious), sans jet contre
-## la mort. Se réveille s'il regagne des PV (ou après un repos court).
-var knocked_out := false
 
 
 ## Hors de combat : mort, à 0 PV et inconscient, ou assommé (condition

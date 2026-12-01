@@ -12,8 +12,33 @@ extends Node
 ## s'adaptent aussitôt.
 signal large_text_changed(enabled: bool)
 
+## Vitesse des combats : le rythme des tours adverses (la pause entre deux
+## actions) et des animations des pions. Rapide est l'allure d'avant la
+## 1.7.1 ; Normale, par défaut, est deux fois plus posée. Pas à pas : allure
+## normale, et chaque action adverse attend un clic ou Espace.
+enum CombatSpeed { SLOW, NORMAL, FAST, STEP }
+
+## Choix en combat, réaction par réaction, comme dans Baldur's Gate 3 :
+## demander à chaque fois, toujours, ou jamais. Savage Attacker n'a pas de
+## « jamais » (il faut garder un des deux jets) : « toujours » y veut dire
+## « garder le meilleur ».
+enum Choice { ASK, ALWAYS, NEVER }
+
 const DEFAULT_PATH := "user://settings.cfg"
 const DEFAULT_VOLUME := 1.0
+
+const SPEED_PACES: Dictionary[CombatSpeed, float] = {
+	CombatSpeed.SLOW: 3.0,
+	CombatSpeed.NORMAL: 2.0,
+	CombatSpeed.FAST: 1.0,
+	CombatSpeed.STEP: 2.0,
+}
+
+## Clés des choix réglables, dans l'ordre des options.
+const HALFLING_LUCK := "halfling_luck"
+const SAVAGE_ATTACKER := "savage_attacker"
+const OPPORTUNITY_ATTACK := "opportunity_attack"
+const CHOICE_KEYS: Array[String] = [HALFLING_LUCK, SAVAGE_ATTACKER, OPPORTUNITY_ATTACK]
 
 var path := DEFAULT_PATH
 ## Volumes de 0.0 (muet) à 1.0 : général, puis musique et effets, qui
@@ -26,29 +51,9 @@ var fullscreen := false
 ## Texte agrandi dans le journal de combat, les aides et les dialogues.
 var large_text := false
 
-## Vitesse des combats : le rythme des tours adverses (la pause entre deux
-## actions) et des animations des pions. Rapide est l'allure d'avant la
-## 1.7.1 ; Normale, par défaut, est deux fois plus posée. Pas à pas : allure
-## normale, et chaque action adverse attend un clic ou Espace.
-enum CombatSpeed { SLOW, NORMAL, FAST, STEP }
-const SPEED_PACES: Dictionary[CombatSpeed, float] = {
-	CombatSpeed.SLOW: 3.0,
-	CombatSpeed.NORMAL: 2.0,
-	CombatSpeed.FAST: 1.0,
-	CombatSpeed.STEP: 2.0,
-}
+## Vitesse des combats (CombatSpeed), Normale par défaut.
 var combat_speed := CombatSpeed.NORMAL
 
-## Choix en combat, réaction par réaction, comme dans Baldur's Gate 3 :
-## demander à chaque fois, toujours, ou jamais. Savage Attacker n'a pas de
-## « jamais » (il faut garder un des deux jets) : « toujours » y veut dire
-## « garder le meilleur ».
-enum Choice { ASK, ALWAYS, NEVER }
-## Clés des choix réglables, dans l'ordre des options.
-const HALFLING_LUCK := "halfling_luck"
-const SAVAGE_ATTACKER := "savage_attacker"
-const OPPORTUNITY_ATTACK := "opportunity_attack"
-const CHOICE_KEYS: Array[String] = [HALFLING_LUCK, SAVAGE_ATTACKER, OPPORTUNITY_ATTACK]
 ## Choix réglés : clé → Choice. Par défaut, le jeu demande.
 var choices: Dictionary[String, Choice] = {}
 ## Quand proposer l'Inspiration héroïque (CombatState.InspirationOffer) :

@@ -8,6 +8,10 @@ extends GdUnitTestSuite
 const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
 
+## Un muret de cases bloquées : le Guerrier, en (0, 2), est hors de vue du
+## gobelin en (9, 7), mais voit le Roublard en (0, 0).
+const COVER: Array[Vector2i] = [Vector2i(1, 2), Vector2i(1, 3), Vector2i(0, 3), Vector2i(1, 1)]
+
 var _state: CombatState
 var _fighter: Combatant
 var _rogue: Combatant
@@ -103,11 +107,6 @@ func test_the_assisted_check_rolls_two_dice_and_uses_the_help() -> void:
 	assert_array(searched.found).contains_exactly([_goblin()])
 	# L'aide ne sert qu'une fois.
 	assert_object(_state.effect_on(_fighter, Effect.ASSISTED)).is_null()
-
-
-## Un muret de cases bloquées : le Guerrier, en (0, 2), est hors de vue du
-## gobelin en (9, 7), mais voit le Roublard en (0, 0).
-const COVER: Array[Vector2i] = [Vector2i(1, 2), Vector2i(1, 3), Vector2i(0, 3), Vector2i(1, 1)]
 
 
 func test_a_check_with_another_skill_keeps_the_help() -> void:

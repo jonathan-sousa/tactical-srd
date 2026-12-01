@@ -44,6 +44,17 @@ const NICK := &"nick"
 ## Ouverture : avantage à la prochaine attaque contre la cible touchée.
 const VEX := &"vex"
 
+## Identifiant de la frappe à mains nues (SRD « Unarmed Strike ») : coup de
+## poing, de pied, de tête. Ce n'est pas une arme, mais elle se joue comme
+## une attaque au corps à corps : Force + maîtrise au jet, 1 + Force en
+## dégâts contondants, allonge 5 ft. Toute créature peut la faire.
+const UNARMED_STRIKE := &"unarmed_strike"
+
+# Note GDScript : une variable `static` est partagée par toute la classe
+# (comme une variable de classe Ruby `@@x`). La frappe à mains nues n'existe
+# qu'en un exemplaire, créé au premier appel.
+static var _unarmed: WeaponDef
+
 ## Identifiant stable, utilisé par la sauvegarde et le registre de données.
 @export var id: StringName
 @export var display_name: String
@@ -110,17 +121,6 @@ func has_range() -> bool:
 
 
 # --- Frappe à mains nues -------------------------------------------------------
-
-## Identifiant de la frappe à mains nues (SRD « Unarmed Strike ») : coup de
-## poing, de pied, de tête. Ce n'est pas une arme, mais elle se joue comme
-## une attaque au corps à corps : Force + maîtrise au jet, 1 + Force en
-## dégâts contondants, allonge 5 ft. Toute créature peut la faire.
-const UNARMED_STRIKE := &"unarmed_strike"
-
-# Note GDScript : une variable `static` est partagée par toute la classe
-# (comme une variable de classe Ruby `@@x`). La frappe à mains nues n'existe
-# qu'en un exemplaire, créé au premier appel.
-static var _unarmed: WeaponDef
 
 
 ## La frappe à mains nues, la même pour tous.
