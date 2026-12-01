@@ -112,6 +112,26 @@ func test_a_bow_picked_up_without_arrows_cannot_shoot() -> void:
 	assert_str(AttackAction.new(_fighter, _goblin(), bow).validate(_state)).is_equal(Action.NO_AMMUNITION)
 
 
+func test_available_weapons_are_carried_or_within_reach_with_ammunition() -> void:
+	_fight()
+	var greatsword := _fighter.weapon_by_id(&"greatsword")
+	assert_bool(AttackAction.weapon_available(_state, _fighter, greatsword)).is_true()
+	assert_bool(AttackAction.weapon_available(_state, _fighter, WeaponDef.unarmed_strike())).is_true()
+	# L'épée lâchée, au sol hors de portée de main, puis à portée.
+	Inventory.release(_fighter, greatsword)
+	_state.ground.append(GroundItem.new(greatsword, Vector2i(5, 5), _fighter))
+	assert_bool(AttackAction.weapon_available(_state, _fighter, greatsword)).is_false()
+	_state.ground[0].cell = Vector2i(1, 0)
+	assert_bool(AttackAction.weapon_available(_state, _fighter, greatsword)).is_true()
+	# Un arc ramassé sans flèches.
+	var archer := Combatant.new(Fixtures.full_goblin(), Combatant.Side.ENEMY, Vector2i(11, 7))
+	var bow := archer.weapon_by_id(&"shortbow")
+	_state.ground.append(GroundItem.new(bow, Vector2i(1, 1), archer))
+	_fighter.held.clear()
+	_run(InteractAction.pick_up(_fighter, &"shortbow", Vector2i(1, 1)))
+	assert_bool(AttackAction.weapon_available(_state, _fighter, _fighter.weapon_by_id(&"shortbow"))).is_false()
+
+
 # --- Maîtrise, Finesse, Lourde ------------------------------------------------
 
 

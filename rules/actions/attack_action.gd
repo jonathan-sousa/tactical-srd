@@ -173,3 +173,17 @@ static func from_record(entry: Dictionary, actor: Combatant, state: CombatState)
 		attack = AttackAction.new(actor, victim, record_weapon)
 	attack.off_hand = record_off_hand
 	return attack
+
+
+## L'arme peut-elle servir à attaquer maintenant ? La frappe à mains nues,
+## toujours ; une arme portée ou à portée de main (ramassée pendant
+## l'attaque), avec des munitions si elle en demande. Un objet (baguette)
+## n'est pas une arme.
+static func weapon_available(state: CombatState, actor: Combatant, weapon: WeaponDef) -> bool:
+	if weapon.is_unarmed():
+		return true
+	if not weapon.is_weapon():
+		return false
+	if weapon.has_property(WeaponDef.AMMUNITION) and actor.quantity(weapon) <= 0:
+		return false
+	return Inventory.carried(actor, weapon) > 0 or GroundItems.item_in_reach(state, actor, weapon.id) != null

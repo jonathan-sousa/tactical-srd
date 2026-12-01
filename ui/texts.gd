@@ -196,9 +196,6 @@ const REASONS: Dictionary[StringName, String] = {
 
 ## Identifiant de Second Wind dans la barre d'actions.
 const SECOND_WIND_ID := &"second_wind"
-## Identifiant du bouton Ramasser : l'action Interagir, réduite aux armes à
-## portée de main.
-const PICK_UP_ID := &"pick_up"
 ## Option « Assommer » du volet Attaque (icône ; pas une action du moteur :
 ## elle joue SetLethalAction).
 const KNOCK_OUT_ID := &"knock_out"
@@ -217,7 +214,7 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	InfluenceAction.ID: "Influencer",
 	MagicAction.ID: "Magie",
 	InteractAction.ID: "Interagir",
-	PICK_UP_ID: "Ramasser",
+	InteractAction.PICK_UP_ID: "Ramasser",
 	EscapeGrappleAction.ID: "Se libérer",
 	ReleaseGrappleAction.ID: "Lâcher prise",
 	ReadyAction.ID: "Préparer",
@@ -241,7 +238,7 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	InfluenceAction.ID:
 	"Pousser un ennemi en sang, ou le dernier debout, à fuir (Intimidation) ou à se rendre (Persuasion) : DD 15, avec le désavantage.",
 	InteractAction.ID: "Sortir, ranger ou ramasser une arme. Gratuit une fois par tour, puis une action.",
-	PICK_UP_ID: "Ramasser une arme à portée de main. Gratuit une fois par tour, puis une action.",
+	InteractAction.PICK_UP_ID: "Ramasser une arme à portée de main. Gratuit une fois par tour, puis une action.",
 	EscapeGrappleAction.ID: "Athlétisme ou Acrobaties contre le DD de la prise : réussi, vous êtes libre.",
 	ReleaseGrappleAction.ID: "Relâcher la créature agrippée : votre main se libère.",
 	ReadyAction.ID: "Choisir une réponse et son déclencheur : vous la jouerez par votre réaction.",
@@ -526,7 +523,7 @@ const ACTION_COSTS: Dictionary[StringName, String] = {
 	InfluenceAction.ID: COST_ACTION,
 	MagicAction.ID: COST_ACTION,
 	InteractAction.ID: COST_FREE,
-	PICK_UP_ID: COST_FREE,
+	InteractAction.PICK_UP_ID: COST_FREE,
 	EscapeGrappleAction.ID: COST_ACTION,
 	ReleaseGrappleAction.ID: COST_FREE,
 	ReadyAction.ID: COST_ACTION,
@@ -665,8 +662,11 @@ static func controls_text() -> String:
 	)
 	row.call(KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY), KNOCK_OUT)
 	row.call(
-		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[PICK_UP_ID]),
-		"%s une arme à portée, sinon %s" % [ACTION_NAMES[PICK_UP_ID], ACTION_NAMES[InteractAction.ID].to_lower()]
+		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[InteractAction.PICK_UP_ID]),
+		(
+			"%s une arme à portée, sinon %s"
+			% [ACTION_NAMES[InteractAction.PICK_UP_ID], ACTION_NAMES[InteractAction.ID].to_lower()]
+		)
 	)
 	row.call(
 		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[ReleaseGrappleAction.ID]),

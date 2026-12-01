@@ -20,7 +20,7 @@ const ACTION_KEYS: Dictionary[StringName, Key] = {
 ## Touches repérées par leur position physique (R et F en QWERTY comme en
 ## AZERTY). Ramasser, quand il est proposé, passe avant Interagir.
 const PHYSICAL_ACTION_KEYS: Dictionary[StringName, Key] = {
-	Texts.PICK_UP_ID: KEY_R,
+	InteractAction.PICK_UP_ID: KEY_R,
 	InteractAction.ID: KEY_R,
 	ReleaseGrappleAction.ID: KEY_F,
 	StudyAction.ID: KEY_T,

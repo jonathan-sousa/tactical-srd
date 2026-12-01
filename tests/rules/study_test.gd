@@ -93,6 +93,14 @@ func test_knowing_a_kind_covers_every_monster_of_that_kind() -> void:
 	assert_str(StudyAction.new(_rogue, _goblin(1)).validate(_state)).is_equal(Action.ALREADY_KNOWN)
 
 
+func test_exact_hp_are_shown_for_the_party_and_studied_monsters() -> void:
+	_fight([Vector2i(6, 2)])
+	assert_bool(Knowledge.shows_exact_hp(_state, _fighter)).is_true()
+	assert_bool(Knowledge.shows_exact_hp(_state, _goblin())).is_false()
+	_run(StudyAction.new(_rogue, _goblin()), [15])
+	assert_bool(Knowledge.shows_exact_hp(_state, _goblin())).is_true()
+
+
 func test_characters_are_always_known() -> void:
 	_fight([Vector2i(6, 2)])
 	assert_bool(Knowledge.knows(_state, _fighter.definition)).is_true()
