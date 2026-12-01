@@ -1,4 +1,7 @@
 extends RefCounted
+# Le banc `r` n'a pas de type (voir scenario_runner.gd) : ses appels ne
+# sont pas vérifiés.
+@warning_ignore_start("unsafe_method_access", "unsafe_property_access")
 # Z3, vérification 1 : choisir « Assommer » dans le volet Attaque et frapper
 # un gobelin presque mort. Il est assommé, reste couché, sa bulle dit
 # « assommé ».

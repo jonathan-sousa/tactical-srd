@@ -18,7 +18,10 @@ extends SceneTree
 ##   func run(r: Variant) -> void : la partie pilotée (coroutine : await
 ##       r.begin(), r.click(case), r.check(...), r.shot("nom")...).
 ## `r` est ce banc ; il est typé Variant parce que ce script n'a pas de
-## class_name (il ne doit pas entrer dans le namespace global du jeu).
+## class_name (il ne doit pas entrer dans le namespace global du jeu). Les
+## appels à `r` ne sont donc pas vérifiés : un scénario commence par
+## `@warning_ignore_start("unsafe_method_access", "unsafe_property_access")`
+## (ces avertissements sont des erreurs dans project.godot).
 ##
 ## Note Godot : un script lancé par `-s` remplace la boucle principale
 ## (SceneTree) ; _initialize est appelé avant la première image, avant même
@@ -87,8 +90,10 @@ func _initialize() -> void:
 	root.get_node("SaveManager").set("path", out + "/save.json")
 	root.get_node("GameState").set("current_step_id", &"")
 	Engine.time_scale = 3.0
+	# Le scénario est un script libre (voir l'en-tête) : appel sans type.
+	@warning_ignore("unsafe_method_access")
 	_scenario.configure(self)
-	scene = load("res://scenes/combat/combat.tscn").instantiate()
+	scene = (load("res://scenes/combat/combat.tscn") as PackedScene).instantiate()
 	scene.set("encounter_override", encounter)
 	scene.set("party_ids", party_ids)
 	scene.set("dice", scripted)
@@ -104,6 +109,7 @@ func _main() -> void:
 		choices[key] = _choices[key]
 	root.get_node("Settings").set("combat_speed", _combat_speed)
 	await frames(4)
+	@warning_ignore("unsafe_method_access")
 	await _scenario.run(self)
 	var text := log_text()
 	# Tout libérer avant de quitter : sinon Godot signale des fuites.
@@ -198,6 +204,9 @@ func refresh() -> void:
 	scene.call("_refresh")
 	var tokens: Dictionary = scene.get("_tokens")
 	for c: Combatant in tokens:
+		# Pas de type TokenView ici : sous `-s`, il compilerait la vue avant
+		# les autoloads qu'elle utilise.
+		@warning_ignore("unsafe_method_access")
 		tokens[c].refresh()
 
 
