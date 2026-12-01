@@ -663,7 +663,7 @@ func test_situational_actions_show_only_when_they_apply() -> void:
 		assert_bool(_action_button(id).visible).override_failure_message(str(id)).is_false()
 	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
 	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().position + Vector2i(1, 0)))
-	_scene.call("_refresh")
+	_scene.get_node("%CombatHud").call("refresh")
 	assert_bool(_action_button(StandUpAction.ID).visible).is_true()
 	assert_bool(_action_button(InteractAction.PICK_UP_ID).visible).is_true()
 	# Les actions courantes restent visibles, même impossibles.
@@ -701,7 +701,7 @@ func test_a_crowded_bar_shows_icons_only() -> void:
 	# actions courantes du Guerrier.
 	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
 	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().position + Vector2i(1, 0)))
-	_scene.call("_refresh")
+	_scene.get_node("%CombatHud").call("refresh")
 	await _runner.simulate_frames(1)
 	var bar := _command_bar()
 	assert_bool(bar.is_compact()).is_true()
@@ -714,7 +714,7 @@ func test_a_crowded_bar_shows_icons_only() -> void:
 	# Debout, l'arme ramassée ailleurs : les noms reviennent.
 	Effects.remove_effect(_state(), _fighter(), Effect.PRONE)
 	_state().ground.clear()
-	_scene.call("_refresh")
+	_scene.get_node("%CombatHud").call("refresh")
 	await _runner.simulate_frames(1)
 	assert_bool(bar.is_compact()).is_false()
 	assert_str(disengage.text).is_equal(Texts.action_name(StandardAction.DISENGAGE))
@@ -1139,7 +1139,7 @@ func test_initiative_bar_has_a_chip_per_combatant_in_turn_order() -> void:
 	_fighter().hp = 0
 	_fighter().death_save_failures = 1
 	_goblin().is_dead = true
-	_scene.call("_refresh")
+	_scene.get_node("%CombatHud").call("refresh")
 	assert_str(fighter_chip.status).is_equal("Mourant")
 	assert_bool(fighter_chip.alarming).is_true()
 	assert_str(goblin_chip.status).is_equal("Mort")

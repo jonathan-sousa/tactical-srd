@@ -295,7 +295,7 @@ func _pick_readied_darts(readier: Combatant, charges: int) -> Array[Combatant]:
 	for combatant in state.combatants:
 		if combatant != readier and MagicAction.can_target(state, readier, combatant).is_empty():
 			candidates.append(combatant)
-	_board.ring_cells = session.token_cells.call(candidates)
+	_board.ring_cells = _token_cells(candidates)
 	while targets.size() < darts:
 		_set_hint(Texts.readied_magic_hint(targets, darts))
 		var cell: Vector2i = await ready_cell_picked
@@ -363,3 +363,8 @@ func _ask(question: String) -> bool:
 	var accepted: bool = await decision_answered
 	_decision_panel.hide()
 	return accepted
+
+
+## Service (voir CombatSession.token_cells).
+func _token_cells(combatants: Array[Combatant]) -> Array[Vector2i]:
+	return session.token_cells.call(combatants)

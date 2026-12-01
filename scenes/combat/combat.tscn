@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scenes/combat/combat_controller.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://scenes/combat/board_view.gd" id="2_board"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scenes/combat/command_bar.gd" id="7_bar"]
 [ext_resource type="Script" path="res://scenes/combat/last_roll_panel.gd" id="8_roll"]
 [ext_resource type="Script" path="res://scenes/combat/event_player.gd" id="9_events"]
+[ext_resource type="Script" path="res://scenes/combat/combat_hud.gd" id="14_combathud"]
 [ext_resource type="Script" path="res://scenes/combat/decision_prompt.gd" id="13_decisionprompt"]
 [ext_resource type="Script" path="res://scenes/combat/action_flows.gd" id="12_actionflows"]
 [ext_resource type="Script" path="res://scenes/combat/action_bar.gd" id="11_actionbar"]
@@ -36,6 +37,10 @@ script = ExtResource("12_actionflows")
 [node name="DecisionPrompt" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("13_decisionprompt")
+
+[node name="CombatHud" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("14_combathud")
 
 [node name="Background" type="ColorRect" parent="."]
 anchors_preset = 15

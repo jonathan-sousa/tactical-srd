@@ -119,3 +119,17 @@ var token_cells: Callable
 var clear_hover: Callable
 ## Service : voir CombatController._command.
 var command: Callable
+var pulse: Tween
+var panel: CharacterPanel
+var end_turn_button: Button
+var initiative_bar: InitiativeBar
+## Service : voir ActionBar.attack_weapons.
+var attack_weapons: Callable
+## Service : voir ActionBar.build_command_bar.
+var build_command_bar: Callable
+## Service : voir ActionBar.show_action_preview.
+var show_action_preview: Callable
+## Service : voir HoverPreview.on_cell_hovered.
+var on_cell_hovered: Callable
+## Service : voir HoverPreview.set_tactical.
+var set_tactical: Callable
