@@ -54,7 +54,7 @@ func test_natural_1_and_20_bound_the_hit_chance() -> void:
 
 func test_disadvantage_squares_the_hit_chance() -> void:
 	_start()
-	_state.add_effect(Effect.new(Effect.DODGING, _goblin, _goblin, Effect.Expiry.START_OF_SOURCE_TURN))
+	Effects.add_effect(_state, Effect.new(Effect.DODGING, _goblin, _goblin, Effect.Expiry.START_OF_SOURCE_TURN))
 	var estimate := AttackEstimate.of(_state, _fighter, _goblin, _weapon(_fighter, &"greatsword"))
 	assert_int(estimate.advantage.mode).is_equal(Dice.RollMode.DISADVANTAGE)
 	assert_float(estimate.hit_chance).is_equal_approx(0.55 * 0.55, 0.0001)
@@ -62,7 +62,7 @@ func test_disadvantage_squares_the_hit_chance() -> void:
 
 func test_goblin_with_advantage_adds_its_1d4() -> void:
 	_start()
-	_state.add_effect(Effect.new(Effect.PRONE, _fighter, _fighter, Effect.Expiry.UNTIL_REMOVED))
+	Effects.add_effect(_state, Effect.new(Effect.PRONE, _fighter, _fighter, Effect.Expiry.UNTIL_REMOVED))
 	var estimate := AttackEstimate.of(_state, _goblin, _fighter, _goblin.melee_weapon())
 	# + 4 contre CA 16 : 12 à 20, 9 chances sur 20 ; avantage : 1 − 0,55².
 	assert_float(estimate.hit_chance).is_equal_approx(1.0 - 0.55 * 0.55, 0.0001)
@@ -93,24 +93,24 @@ func test_path_leaving_reach_lists_the_opportunity_attacker() -> void:
 	_start()
 	# Gobelin en (1,1), au contact : (0,0) et (0,2) restent dans son allonge.
 	var stays: Array[Vector2i] = [Vector2i(0, 0)]
-	assert_array(_state.opportunity_attackers(_fighter, stays)).is_empty()
+	assert_array(OpportunityAttacks.opportunity_attackers(_state, _fighter, stays)).is_empty()
 	# Gobelin en (0,2) : le premier pas vers (1,0) sort de son allonge.
 	_goblin.position = Vector2i(0, 2)
 	var out: Array[Vector2i] = [Vector2i(1, 0), Vector2i(2, 0)]
-	assert_array(_state.opportunity_attackers(_fighter, out)).contains_exactly([_goblin])
+	assert_array(OpportunityAttacks.opportunity_attackers(_state, _fighter, out)).contains_exactly([_goblin])
 
 
 func test_disengaged_mover_provokes_nothing() -> void:
 	_start()
 	_goblin.position = Vector2i(0, 2)
 	var out: Array[Vector2i] = [Vector2i(1, 0), Vector2i(2, 0)]
-	_state.add_effect(Effect.new(Effect.DISENGAGED, _fighter, _fighter, Effect.Expiry.END_OF_SOURCE_TURN))
-	assert_array(_state.opportunity_attackers(_fighter, out)).is_empty()
+	Effects.add_effect(_state, Effect.new(Effect.DISENGAGED, _fighter, _fighter, Effect.Expiry.END_OF_SOURCE_TURN))
+	assert_array(OpportunityAttacks.opportunity_attackers(_state, _fighter, out)).is_empty()
 
 
 func test_hidden_mover_provokes_nothing() -> void:
 	_start()
 	_goblin.position = Vector2i(0, 2)
 	var out: Array[Vector2i] = [Vector2i(1, 0), Vector2i(2, 0)]
-	_state.add_effect(Effect.new(Effect.HIDDEN, _fighter, _fighter, Effect.Expiry.UNTIL_REMOVED, 15))
-	assert_array(_state.opportunity_attackers(_fighter, out)).is_empty()
+	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, _fighter, _fighter, Effect.Expiry.UNTIL_REMOVED, 15))
+	assert_array(OpportunityAttacks.opportunity_attackers(_state, _fighter, out)).is_empty()

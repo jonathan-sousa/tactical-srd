@@ -184,14 +184,14 @@ func test_a_javelin_is_drawn_and_thrown_with_the_free_hand() -> void:
 	assert_int(_fighter.quantity(javelin)).is_equal(7)
 	assert_array(_fighter.held).contains_exactly([_weapon(_fighter, &"greatsword")])
 	# Il tombe sur la case de la cible.
-	assert_int(_state.items_at(Vector2i(5, 0)).size()).is_equal(1)
-	assert_str(_state.items_at(Vector2i(5, 0))[0].weapon.id).is_equal("javelin")
+	assert_int(GroundItems.items_at(_state, Vector2i(5, 0)).size()).is_equal(1)
+	assert_str(GroundItems.items_at(_state, Vector2i(5, 0))[0].weapon.id).is_equal("javelin")
 
 
 func test_a_missed_throw_also_lands_on_the_target_cell() -> void:
 	_fight([Vector2i(5, 0)])
 	_run(AttackAction.new(_fighter, _goblins()[0], _weapon(_fighter, &"javelin")), [2])
-	assert_int(_state.items_at(Vector2i(5, 0)).size()).is_equal(1)
+	assert_int(GroundItems.items_at(_state, Vector2i(5, 0)).size()).is_equal(1)
 
 
 func test_throwing_needs_a_free_hand() -> void:
@@ -217,9 +217,9 @@ func test_a_dagger_in_hand_is_the_one_thrown() -> void:
 func test_a_blind_throw_lands_on_the_aimed_cell() -> void:
 	_fight([Vector2i(5, 0)])
 	var goblin := _goblins()[0]
-	_state.add_effect(Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 20))
+	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 20))
 	_run(AttackAction.at_cell(_fighter, Vector2i(4, 1), _weapon(_fighter, &"javelin")))
-	assert_int(_state.items_at(Vector2i(4, 1)).size()).is_equal(1)
+	assert_int(GroundItems.items_at(_state, Vector2i(4, 1)).size()).is_equal(1)
 
 
 # --- Ramasser ------------------------------------------------------------------
@@ -268,7 +268,7 @@ func test_any_dagger_joins_the_rogues_own() -> void:
 	_state.ground.append(GroundItem.new(Fixtures.dagger(), Vector2i(1, 0)))
 	_end_turns_until(_rogue)
 	_rogue.position = Vector2i(1, 1)
-	assert_int(_state.items_in_reach(_rogue).size()).is_equal(1)
+	assert_int(GroundItems.items_in_reach(_state, _rogue).size()).is_equal(1)
 	_run(InteractAction.pick_up(_rogue, &"dagger", Vector2i(1, 0)))
 	assert_int(_rogue.quantity(_weapon(_rogue, &"dagger"))).is_equal(3)
 
@@ -283,8 +283,8 @@ func test_an_attack_can_pick_up_its_weapon() -> void:
 	assert_int(plan.steps[0].kind).is_equal(HandStep.Kind.PICK_UP)
 	_run(AttackAction.new(_fighter, _goblins()[0], javelin), [15, 3])
 	assert_int(_fighter.quantity(javelin)).is_equal(0)
-	assert_int(_state.items_at(Vector2i(5, 0)).size()).is_equal(1)
-	assert_array(_state.items_at(Vector2i(1, 0))).is_empty()
+	assert_int(GroundItems.items_at(_state, Vector2i(5, 0)).size()).is_equal(1)
+	assert_array(GroundItems.items_at(_state, Vector2i(1, 0))).is_empty()
 
 
 func test_no_javelin_left_nor_in_reach() -> void:
@@ -309,7 +309,7 @@ func test_falling_unconscious_drops_what_is_held() -> void:
 	assert_array(dropped.weapons).contains_exactly([greatsword])
 	assert_array(_fighter.held).is_empty()
 	assert_int(_fighter.carried(greatsword)).is_equal(0)
-	assert_int(_state.items_at(Vector2i(0, 0)).size()).is_equal(1)
+	assert_int(GroundItems.items_at(_state, Vector2i(0, 0)).size()).is_equal(1)
 
 
 func test_back_on_its_feet_it_picks_its_weapon_up_while_attacking() -> void:
@@ -335,7 +335,7 @@ func test_a_knocked_out_monster_drops_its_weapon_too() -> void:
 	_run(AttackAction.new(_fighter, goblin, _weapon(_fighter, &"greatsword")), [15, 3, 3])
 	assert_bool(goblin.knocked_out).is_true()
 	assert_array(goblin.held).is_empty()
-	assert_int(_state.items_at(goblin.position).size()).is_equal(1)
+	assert_int(GroundItems.items_at(_state, goblin.position).size()).is_equal(1)
 
 
 # --- Attaque d'opportunité ------------------------------------------------------
@@ -344,11 +344,11 @@ func test_a_knocked_out_monster_drops_its_weapon_too() -> void:
 func test_an_opportunity_attack_needs_a_melee_weapon_in_hand() -> void:
 	_fight([Vector2i(1, 0)])
 	var goblin := _goblins()[0]
-	assert_object(_state.opportunity_weapon(goblin)).is_not_null()
+	assert_object(OpportunityAttacks.opportunity_weapon(_state, goblin)).is_not_null()
 	goblin.held.clear()
-	assert_object(_state.opportunity_weapon(goblin)).is_null()
+	assert_object(OpportunityAttacks.opportunity_weapon(_state, goblin)).is_null()
 	# Sans arme en main, il ne menace aucune case.
-	assert_bool(_state.threat_cells(_fighter).is_empty()).is_true()
+	assert_bool(OpportunityAttacks.threat_cells(_state, _fighter).is_empty()).is_true()
 
 
 func test_a_greatsword_with_a_full_other_hand_cannot_strike_on_reaction() -> void:
@@ -357,7 +357,7 @@ func test_a_greatsword_with_a_full_other_hand_cannot_strike_on_reaction() -> voi
 	# Une réaction se fait pendant le tour d'un autre : pas d'interaction.
 	_end_turns_until(_rogue)
 	# Le fléau, ou la frappe à mains nues ; pas l'épée.
-	assert_array(_state.opportunity_weapons(_fighter)).contains_exactly(
+	assert_array(OpportunityAttacks.opportunity_weapons(_state, _fighter)).contains_exactly(
 		[_weapon(_fighter, &"flail"), WeaponDef.unarmed_strike()]
 	)
 

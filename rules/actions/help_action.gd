@@ -66,11 +66,11 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	if not skill.is_empty():
 		var effect := Effect.new(Effect.ASSISTED, target, actor, Effect.Expiry.START_OF_SOURCE_TURN)
 		effect.skill = skill
-		state.add_effect(effect)
+		Effects.add_effect(state, effect)
 		return [ActionTakenEvent.new(actor, ID, false), AssistGivenEvent.new(actor, target, skill)]
 	if target.side == actor.side:
 		return _stabilize(state, dice)
-	state.add_effect(Effect.new(Effect.HELPED, target, actor, Effect.Expiry.START_OF_SOURCE_TURN))
+	Effects.add_effect(state, Effect.new(Effect.HELPED, target, actor, Effect.Expiry.START_OF_SOURCE_TURN))
 	return [ActionTakenEvent.new(actor, ID, false), EffectAppliedEvent.new(target, Effect.HELPED)]
 
 

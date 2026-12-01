@@ -64,11 +64,11 @@ static func _apply_damage(
 		target.take_damage(hp_before - 1)
 		var knocked: Array[CombatEvent] = [DamageDealtEvent.new(target, amount, type, target.hp, is_graze)]
 		target.knocked_out = true
-		state.add_effect(Effect.new(Effect.PRONE, target, target, Effect.Expiry.UNTIL_REMOVED))
-		state.remove_effect(target, Effect.HIDDEN)
+		Effects.add_effect(state, Effect.new(Effect.PRONE, target, target, Effect.Expiry.UNTIL_REMOVED))
+		Effects.remove_effect(state, target, Effect.HIDDEN)
 		knocked.append(CombatantKnockedOutEvent.new(target))
-		knocked.append_array(state.drop_held(target))
-		knocked.append_array(state.release_grapples_of(target, GrappleEndedEvent.GRAPPLER_DOWN))
+		knocked.append_array(GroundItems.drop_held(state, target))
+		knocked.append_array(Grappling.release_grapples_of(state, target, GrappleEndedEvent.GRAPPLER_DOWN))
 		knocked.append_array(state.check_end())
 		return knocked
 	target.take_damage(amount)
@@ -85,11 +85,11 @@ static func _apply_damage(
 		target.reset_death_saves()
 		target.is_stable = false
 		# Inconscient : à terre, et plus caché (il ne se cache plus de rien).
-		state.add_effect(Effect.new(Effect.PRONE, target, target, Effect.Expiry.UNTIL_REMOVED))
-		state.remove_effect(target, Effect.HIDDEN)
+		Effects.add_effect(state, Effect.new(Effect.PRONE, target, target, Effect.Expiry.UNTIL_REMOVED))
+		Effects.remove_effect(state, target, Effect.HIDDEN)
 		events.append(CombatantDownedEvent.new(target))
-		events.append_array(state.drop_held(target))
-		events.append_array(state.release_grapples_of(target, GrappleEndedEvent.GRAPPLER_DOWN))
+		events.append_array(GroundItems.drop_held(state, target))
+		events.append_array(Grappling.release_grapples_of(state, target, GrappleEndedEvent.GRAPPLER_DOWN))
 		events.append_array(state.check_end())
 	return events
 
@@ -153,7 +153,7 @@ static func _die(state: CombatState, combatant: Combatant, cause: StringName) ->
 	combatant.is_dead = true
 	combatant.is_stable = false
 	# Ceux qu'il agrippait sont libres ; on l'annonce avant sa mort.
-	var released := state.release_grapples_of(combatant, GrappleEndedEvent.GRAPPLER_DOWN)
+	var released := Grappling.release_grapples_of(state, combatant, GrappleEndedEvent.GRAPPLER_DOWN)
 	# Les effets sur un mort, ou qui devaient finir à son tour, n'ont plus
 	# d'objet.
 	var kept: Array[Effect] = []

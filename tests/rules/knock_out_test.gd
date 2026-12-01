@@ -49,7 +49,7 @@ func test_non_lethal_melee_attack_knocks_out() -> void:
 	assert_bool(_goblin().knocked_out).is_true()
 	assert_bool(_goblin().is_down()).is_true()
 	assert_bool(_goblin().is_dying()).is_false()
-	assert_bool(_state.has_effect(_goblin(), Effect.PRONE)).is_true()
+	assert_bool(Effects.has_effect(_state, _goblin(), Effect.PRONE)).is_true()
 	var knocked := false
 	for event: CombatEvent in events:
 		if event is CombatantKnockedOutEvent:

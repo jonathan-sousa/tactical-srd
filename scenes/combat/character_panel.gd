@@ -64,6 +64,6 @@ func refresh(combatant: Combatant, state: CombatState) -> void:
 	if combatant.is_dying():
 		_resources_label.text = Texts.death_saves_line(combatant)
 	_resources_label.visible = not _resources_label.text.is_empty()
-	var effects := state.effects_on(combatant)
+	var effects := Effects.effects_on(state, combatant)
 	_effects_label.visible = not effects.is_empty()
 	_effects_label.text = Texts.effects_line(effects)

@@ -67,7 +67,7 @@ func test_anyone_can_pick_up_a_weapon_that_is_not_on_its_sheet() -> void:
 	_fight()
 	_fighter.held.clear()
 	var dagger := _minion_dagger_at(Vector2i(1, 0))
-	assert_int(_state.items_in_reach(_fighter).size()).is_equal(1)
+	assert_int(GroundItems.items_in_reach(_state, _fighter).size()).is_equal(1)
 	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
 	assert_object(_fighter.weapon_by_id(&"dagger")).is_same(dagger)
 	assert_array(_fighter.held).contains_exactly([dagger])
@@ -95,10 +95,10 @@ func test_a_picked_up_dagger_can_be_thrown() -> void:
 	var dagger := _minion_dagger_at(Vector2i(1, 0))
 	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
 	var attack := AttackAction.new(_fighter, _goblin(), dagger)
-	assert_int(_state.attack_kind(_fighter, _goblin(), dagger)).is_equal(CombatState.AttackKind.RANGED)
+	assert_int(Targeting.attack_kind(_fighter, _goblin(), dagger)).is_equal(CombatState.AttackKind.RANGED)
 	_run(attack, [15, 2])
 	assert_int(_fighter.carried(dagger)).is_equal(0)
-	assert_int(_state.items_at(_goblin().position).size()).is_equal(1)
+	assert_int(GroundItems.items_at(_state, _goblin().position).size()).is_equal(1)
 
 
 func test_a_bow_picked_up_without_arrows_cannot_shoot() -> void:

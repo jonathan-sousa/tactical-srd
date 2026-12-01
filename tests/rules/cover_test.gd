@@ -44,46 +44,46 @@ func _dice(values: Array) -> Dice:
 
 func test_no_cover_in_the_open() -> void:
 	_fight(Vector2i(0, 3), [Vector2i(5, 3)])
-	assert_int(_state.cover_bonus(_goblin, _fighter)).is_equal(0)
+	assert_int(Cover.cover_bonus(_state, _goblin, _fighter)).is_equal(0)
 
 
 func test_a_low_wall_in_between_gives_half_cover() -> void:
 	_fight(Vector2i(0, 3), [Vector2i(5, 3)], [Vector2i(2, 3)])
-	assert_int(_state.cover_bonus(_goblin, _fighter)).is_equal(CombatState.HALF_COVER_BONUS)
-	assert_int(_state.cover_bonus(_fighter, _goblin)).is_equal(2)
+	assert_int(Cover.cover_bonus(_state, _goblin, _fighter)).is_equal(Cover.HALF_COVER_BONUS)
+	assert_int(Cover.cover_bonus(_state, _fighter, _goblin)).is_equal(2)
 
 
 func test_another_creature_in_between_gives_half_cover() -> void:
 	# Le deuxième gobelin couvre le Guerrier contre le premier, et le premier
 	# contre le Guerrier : allié ou ennemi, une créature fait écran.
 	_fight(Vector2i(0, 3), [Vector2i(6, 3), Vector2i(3, 3)])
-	assert_int(_state.cover_bonus(_goblin, _fighter)).is_equal(2)
-	assert_int(_state.cover_bonus(_fighter, _goblin)).is_equal(2)
+	assert_int(Cover.cover_bonus(_state, _goblin, _fighter)).is_equal(2)
+	assert_int(Cover.cover_bonus(_state, _fighter, _goblin)).is_equal(2)
 
 
 func test_a_dead_creature_gives_no_cover() -> void:
 	_fight(Vector2i(0, 3), [Vector2i(6, 3), Vector2i(3, 3)])
 	_state.combatants[2].is_dead = true
-	assert_int(_state.cover_bonus(_goblin, _fighter)).is_equal(0)
+	assert_int(Cover.cover_bonus(_state, _goblin, _fighter)).is_equal(0)
 
 
 func test_a_creature_hidden_from_the_attacker_is_not_counted() -> void:
 	# On ne sait pas qu'il est là : la prévision n'en dit rien.
 	_fight(Vector2i(0, 3), [Vector2i(6, 3), Vector2i(3, 3)])
 	var hidden := _state.combatants[2]
-	_state.add_effect(Effect.new(Effect.HIDDEN, hidden, hidden, Effect.Expiry.UNTIL_REMOVED, 20))
+	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, hidden, hidden, Effect.Expiry.UNTIL_REMOVED, 20))
 	assert_bool(Stealth.is_hidden_from(_state, hidden, _fighter)).is_true()
-	assert_int(_state.cover_bonus(_fighter, _goblin)).is_equal(0)
+	assert_int(Cover.cover_bonus(_state, _fighter, _goblin)).is_equal(0)
 
 
 func test_no_cover_against_an_adjacent_attacker() -> void:
 	_fight(Vector2i(3, 3), [Vector2i(4, 4)], [Vector2i(4, 3), Vector2i(3, 4)])
-	assert_int(_state.cover_bonus(_goblin, _fighter)).is_equal(0)
+	assert_int(Cover.cover_bonus(_state, _goblin, _fighter)).is_equal(0)
 
 
 func test_a_line_grazing_a_low_wall_corner_gives_no_cover() -> void:
 	_fight(Vector2i(0, 0), [Vector2i(4, 4)], [Vector2i(1, 0), Vector2i(0, 1)])
-	assert_int(_state.cover_bonus(_goblin, _fighter)).is_equal(0)
+	assert_int(Cover.cover_bonus(_state, _goblin, _fighter)).is_equal(0)
 
 
 # --- Le muret sur la carte -------------------------------------------------------------
@@ -91,9 +91,9 @@ func test_a_line_grazing_a_low_wall_corner_gives_no_cover() -> void:
 
 func test_a_low_wall_blocks_movement() -> void:
 	_fight(Vector2i(0, 3), [Vector2i(8, 3)], [Vector2i(1, 3)])
-	var reachable := _state.reachable_from(_fighter, _fighter.position, 6)
+	var reachable := Movement.reachable_from(_state, _fighter, _fighter.position, 6)
 	assert_bool(reachable.has(Vector2i(1, 3))).is_false()
-	var path := _state.find_path(_fighter, Vector2i(2, 3))
+	var path := Movement.find_path(_state, _fighter, Vector2i(2, 3))
 	assert_bool(path.has(Vector2i(1, 3))).is_false()
 	assert_array(path).is_not_empty()
 

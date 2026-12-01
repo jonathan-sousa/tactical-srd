@@ -85,7 +85,7 @@ func test_assisting_gives_the_ally_advantage_on_its_next_check_with_that_skill()
 	assert_object(given).is_not_null()
 	assert_object(given.ally).is_same(_fighter)
 	assert_str(given.skill).is_equal(CharacterDef.PERCEPTION)
-	var assist := _state.effect_on(_fighter, Effect.ASSISTED)
+	var assist := Effects.effect_on(_state, _fighter, Effect.ASSISTED)
 	assert_object(assist).is_not_null()
 	assert_str(assist.skill).is_equal(CharacterDef.PERCEPTION)
 	assert_object(assist.source).is_same(_rogue)
@@ -97,7 +97,7 @@ func test_the_assisted_check_rolls_two_dice_and_uses_the_help() -> void:
 	_end_turns_until(_fighter)
 	# Un gobelin caché (DD 15) : 4 et 13, avec l'avantage on garde 13 ;
 	# 13 + 3 = 16, trouvé.
-	_state.add_effect(Effect.new(Effect.HIDDEN, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED, 15))
+	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED, 15))
 	var events := _run(SearchAction.new(_fighter), [4, 13])
 	var assisted := _event(events, CheckAssistedEvent) as CheckAssistedEvent
 	assert_object(assisted).is_not_null()
@@ -106,7 +106,7 @@ func test_the_assisted_check_rolls_two_dice_and_uses_the_help() -> void:
 	assert_int(searched.total).is_equal(16)
 	assert_array(searched.found).contains_exactly([_goblin()])
 	# L'aide ne sert qu'une fois.
-	assert_object(_state.effect_on(_fighter, Effect.ASSISTED)).is_null()
+	assert_object(Effects.effect_on(_state, _fighter, Effect.ASSISTED)).is_null()
 
 
 func test_a_check_with_another_skill_keeps_the_help() -> void:
@@ -117,7 +117,7 @@ func test_a_check_with_another_skill_keeps_the_help() -> void:
 	# désavantage, deux d20.
 	var events := _run(HideAction.new(_fighter), [10, 10])
 	assert_object(_event(events, CheckAssistedEvent)).is_null()
-	assert_object(_state.effect_on(_fighter, Effect.ASSISTED)).is_not_null()
+	assert_object(Effects.effect_on(_state, _fighter, Effect.ASSISTED)).is_not_null()
 
 
 func test_help_cancels_the_armor_disadvantage_on_stealth() -> void:
@@ -136,7 +136,7 @@ func test_the_help_ends_at_the_start_of_the_helpers_next_turn() -> void:
 	_fight(Vector2i(0, 0), Vector2i(0, 2), [Vector2i(9, 7)])
 	_run(HelpAction.assist(_rogue, _fighter, CharacterDef.PERCEPTION))
 	_end_turns_until(_rogue)
-	assert_object(_state.effect_on(_fighter, Effect.ASSISTED)).is_null()
+	assert_object(Effects.effect_on(_state, _fighter, Effect.ASSISTED)).is_null()
 
 
 func test_one_can_only_assist_with_a_proficient_skill() -> void:

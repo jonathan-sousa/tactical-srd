@@ -57,9 +57,9 @@ static func magic_item_of(combatant: Combatant) -> WeaponDef:
 static func can_target(state: CombatState, caster: Combatant, target: Combatant) -> StringName:
 	if target == null or target.is_dead:
 		return NO_TARGET
-	if target != caster and not state.can_see(caster, target):
+	if target != caster and not Targeting.can_see(state, caster, target):
 		return TARGET_NOT_VISIBLE
-	if state.distance_feet(caster, target) > RANGE_FEET:
+	if Targeting.distance_feet(caster, target) > RANGE_FEET:
 		return TARGET_OUT_OF_RANGE
 	return &""
 
@@ -71,7 +71,7 @@ static func hands_reason_for(state: CombatState, caster: Combatant, wand: Weapon
 		return &""
 	if state.active() != caster or state.object_interaction_used:
 		return NOT_HELD
-	if state.free_hands(caster) <= 0:
+	if Grappling.free_hands(state, caster) <= 0:
 		return NO_FREE_HAND
 	return &""
 
@@ -136,7 +136,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var spent: ChargesSpentEvent = null
 	if readied:
 		# L'énergie gardée part : la Concentration n'a plus d'objet.
-		state.remove_effect(actor, Effect.CONCENTRATING)
+		Effects.remove_effect(state, actor, Effect.CONCENTRATING)
 	else:
 		events.append_array(draw_if_needed(state, actor, item))
 		spent = spend_charges(actor, item, charges, dice)

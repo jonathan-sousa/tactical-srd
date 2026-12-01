@@ -75,7 +75,7 @@ func test_character_at_zero_hp_falls_unconscious_and_prone() -> void:
 	assert_bool(_fighter.is_dead).is_false()
 	assert_bool(_fighter.is_down()).is_true()
 	assert_bool(_fighter.is_dying()).is_true()
-	assert_bool(_state.has_effect(_fighter, Effect.PRONE)).is_true()
+	assert_bool(Effects.has_effect(_state, _fighter, Effect.PRONE)).is_true()
 	assert_int(_events_of(events, CombatantDownedEvent).size()).is_equal(1)
 	# Mourant, il reste en lice et occupe sa case.
 	assert_bool(_state.is_over).is_false()
@@ -159,9 +159,9 @@ func test_natural_20_restores_1_hp_and_the_turn_is_played_prone() -> void:
 	assert_int(_fighter.death_save_failures).is_equal(0)
 	# Il joue son tour, mais il est toujours à terre.
 	assert_int(_state.movement_left).is_equal(6)
-	assert_bool(_state.has_effect(_fighter, Effect.PRONE)).is_true()
+	assert_bool(Effects.has_effect(_state, _fighter, Effect.PRONE)).is_true()
 	# À terre, il peut ramper (chaque case coûte le double).
-	assert_bool(_state.is_crawling(_fighter)).is_true()
+	assert_bool(Movement.is_crawling(_state, _fighter)).is_true()
 
 
 func test_three_successes_stabilize_and_end_the_fight_in_defeat() -> void:
@@ -282,7 +282,7 @@ func test_ranged_attack_on_unconscious_target_from_afar_is_plain() -> void:
 
 func test_unconscious_target_cannot_dodge() -> void:
 	_start()
-	_state.add_effect(Effect.new(Effect.DODGING, _fighter, _fighter, Effect.Expiry.START_OF_SOURCE_TURN))
+	Effects.add_effect(_state, Effect.new(Effect.DODGING, _fighter, _fighter, Effect.Expiry.START_OF_SOURCE_TURN))
 	_drop_fighter()
 	var advantage := AdvantageResolver.for_attack(_state, _goblin, _fighter, _goblin.melee_weapon())
 	assert_array(advantage.disadvantages).not_contains([AdvantageResolver.TARGET_DODGING])
@@ -293,25 +293,25 @@ func test_unconscious_target_cannot_dodge() -> void:
 
 func test_standing_up_costs_half_speed() -> void:
 	_start()
-	_state.add_effect(Effect.new(Effect.PRONE, _fighter, _fighter, Effect.Expiry.UNTIL_REMOVED))
+	Effects.add_effect(_state, Effect.new(Effect.PRONE, _fighter, _fighter, Effect.Expiry.UNTIL_REMOVED))
 	var stand := StandUpAction.new(_fighter)
 	assert_str(stand.validate(_state)).is_empty()
 	stand.execute(_state, _dice([]))
-	assert_bool(_state.has_effect(_fighter, Effect.PRONE)).is_false()
+	assert_bool(Effects.has_effect(_state, _fighter, Effect.PRONE)).is_false()
 	assert_int(_state.movement_left).is_equal(3)
 	assert_str(StandUpAction.new(_fighter).validate(_state)).is_equal(Action.NOT_PRONE)
 
 
 func test_standing_up_needs_enough_movement() -> void:
 	_start()
-	_state.add_effect(Effect.new(Effect.PRONE, _fighter, _fighter, Effect.Expiry.UNTIL_REMOVED))
+	Effects.add_effect(_state, Effect.new(Effect.PRONE, _fighter, _fighter, Effect.Expiry.UNTIL_REMOVED))
 	_state.movement_left = 2
 	assert_str(StandUpAction.new(_fighter).validate(_state)).is_equal(Action.NOT_ENOUGH_MOVEMENT)
 
 
 func test_prone_attacker_has_disadvantage() -> void:
 	_start()
-	_state.add_effect(Effect.new(Effect.PRONE, _fighter, _fighter, Effect.Expiry.UNTIL_REMOVED))
+	Effects.add_effect(_state, Effect.new(Effect.PRONE, _fighter, _fighter, Effect.Expiry.UNTIL_REMOVED))
 	var advantage := AdvantageResolver.for_attack(_state, _fighter, _goblin, _fighter.melee_weapon())
 	assert_array(advantage.disadvantages).contains([AdvantageResolver.ATTACKER_PRONE])
 	assert_int(advantage.mode).is_equal(Dice.RollMode.DISADVANTAGE)

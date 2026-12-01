@@ -953,9 +953,9 @@ static func hands_line(combatant: Combatant, state: CombatState) -> String:
 	var names: PackedStringArray = []
 	for weapon in combatant.held:
 		names.append(weapon.display_name)
-	for target in state.grappled_by(combatant):
+	for target in Grappling.grappled_by(state, combatant):
 		names.append("agrippe %s" % target.display_name)
-	var free := state.free_hands(combatant)
+	var free := Grappling.free_hands(state, combatant)
 	if free == 1:
 		names.append(HAND_FREE)
 	elif free >= 2:
@@ -976,7 +976,7 @@ static func weapon_whereabouts(combatant: Combatant, weapon: WeaponDef, state: C
 			parts.append("%d rangé%s" % [stowed, "s" if stowed > 1 else ""])
 		else:
 			parts.append("rangée")
-	if state.item_in_reach(combatant, weapon.id) != null:
+	if GroundItems.item_in_reach(state, combatant, weapon.id) != null:
 		parts.append("au sol à portée de main")
 	elif held == 0 and stowed == 0:
 		parts.append("au sol, hors de portée" if _lies_on_ground(state, weapon) else "plus aucune")
@@ -1442,7 +1442,7 @@ static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: 
 			)
 		)
 	)
-	var effects := state.effects_on(combatant)
+	var effects := Effects.effects_on(state, combatant)
 	if not effects.is_empty() or (combatant.is_down() and not combatant.is_dead):
 		lines.append("")
 		lines.append(colored("[b]%s[/b]" % SHEET_EFFECTS, Palette.GOLD))

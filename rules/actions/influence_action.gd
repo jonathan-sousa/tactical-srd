@@ -57,9 +57,9 @@ func _validate(state: CombatState) -> StringName:
 		return NO_TARGET
 	if not SKILLS.has(skill):
 		return INVALID_CHOICE
-	if not state.can_see(actor, target):
+	if not Targeting.can_see(state, actor, target):
 		return TARGET_NOT_VISIBLE
-	if state.influence_tried(target, skill):
+	if Knowledge.influence_tried(state, target, skill):
 		return ALREADY_TRIED
 	if not hesitates(state, target):
 		return UNWILLING
@@ -80,6 +80,6 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 			state.remove_combatant(target)
 			events.append_array(state.check_end())
 		else:
-			state.note_influence(target, skill)
+			Knowledge.note_influence(state, target, skill)
 		return events
 	return state.roll_test(test, dice)

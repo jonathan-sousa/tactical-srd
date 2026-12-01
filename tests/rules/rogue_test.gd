@@ -86,7 +86,7 @@ func test_no_sneak_attack_alone_without_advantage() -> void:
 
 func test_sneak_attack_with_advantage_even_alone() -> void:
 	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
-	_state.add_effect(Effect.new(Effect.PRONE, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED))
+	Effects.add_effect(_state, Effect.new(Effect.PRONE, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED))
 	# Cible à terre au contact : avantage, 3 et 15.
 	var result := _attack(_goblin(), &"shortsword", [3, 15, 4, 5])
 	assert_int(result.sneak_attack_roll.total).is_equal(5)
@@ -94,7 +94,7 @@ func test_sneak_attack_with_advantage_even_alone() -> void:
 
 func test_disadvantage_cancels_the_ally_condition() -> void:
 	_fight(Vector2i(4, 2), Vector2i(4, 4), [Vector2i(4, 3)])
-	_state.add_effect(Effect.new(Effect.SAPPED, _rogue, _goblin(), Effect.Expiry.START_OF_SOURCE_TURN))
+	Effects.add_effect(_state, Effect.new(Effect.SAPPED, _rogue, _goblin(), Effect.Expiry.START_OF_SOURCE_TURN))
 	var result := _attack(_goblin(), &"shortsword", [15, 18, 4])
 	assert_object(result.sneak_attack_roll).is_null()
 
@@ -143,7 +143,7 @@ func test_vex_gives_advantage_on_the_next_attack_against_that_target() -> void:
 	_goblin().definition.max_hp = 40
 	_goblin().hp = 40
 	_attack(_goblin(), &"shortsword", [15, 4])
-	assert_bool(_state.has_effect(_goblin(), Effect.VEXED)).is_true()
+	assert_bool(Effects.has_effect(_state, _goblin(), Effect.VEXED)).is_true()
 	var advantage := AdvantageResolver.for_attack(_state, _rogue, _goblin(), _weapon(&"shortsword"))
 	assert_int(advantage.mode).is_equal(Dice.RollMode.ADVANTAGE)
 	assert_array(advantage.advantages).contains([AdvantageResolver.TARGET_VEXED])
@@ -162,7 +162,7 @@ func test_vex_is_spent_by_the_next_attack() -> void:
 	# Avantage : 2 et 3, raté ; l'avantage est dépensé, touché ou non.
 	var result := _attack(_goblin(), &"shortsword", [2, 3])
 	assert_int(result.d20.mode).is_equal(Dice.RollMode.ADVANTAGE)
-	assert_bool(_state.has_effect(_goblin(), Effect.VEXED)).is_false()
+	assert_bool(Effects.has_effect(_state, _goblin(), Effect.VEXED)).is_false()
 
 
 func test_vex_lasts_until_the_end_of_the_rogues_next_turn() -> void:
@@ -171,15 +171,15 @@ func test_vex_lasts_until_the_end_of_the_rogues_next_turn() -> void:
 	_goblin().hp = 40
 	_attack(_goblin(), &"shortsword", [15, 4])
 	_end_turns_until(_rogue)
-	assert_bool(_state.has_effect(_goblin(), Effect.VEXED)).is_true()
+	assert_bool(Effects.has_effect(_state, _goblin(), Effect.VEXED)).is_true()
 	EndTurnAction.new(_rogue).execute(_state, _dice([]))
-	assert_bool(_state.has_effect(_goblin(), Effect.VEXED)).is_false()
+	assert_bool(Effects.has_effect(_state, _goblin(), Effect.VEXED)).is_false()
 
 
 func test_no_vex_without_damage() -> void:
 	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
 	_attack(_goblin(), &"shortsword", [5])
-	assert_bool(_state.has_effect(_goblin(), Effect.VEXED)).is_false()
+	assert_bool(Effects.has_effect(_state, _goblin(), Effect.VEXED)).is_false()
 
 
 # --- Chance halfeline --------------------------------------------------------------------

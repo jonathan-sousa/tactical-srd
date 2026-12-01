@@ -34,14 +34,14 @@ static func of(
 	var estimate := AttackEstimate.new()
 	estimate.advantage = AdvantageResolver.for_attack(state, attacker, target, weapon)
 	var mode := estimate.advantage.mode
-	estimate.cover_cells = state.cover_cells(attacker, target)
-	estimate.cover_bonus = CombatState.HALF_COVER_BONUS if not estimate.cover_cells.is_empty() else 0
+	estimate.cover_cells = Cover.cover_cells(state, attacker, target)
+	estimate.cover_bonus = Cover.HALF_COVER_BONUS if not estimate.cover_cells.is_empty() else 0
 	var single := _single_hit_chance(attacker.attack_bonus(weapon), target.armor_class() + estimate.cover_bonus)
 	estimate.hit_chance = _with_mode(single, mode)
-	var always_critical := AttackSequence.critical_on_hit(state, attacker, target)
+	var always_critical := AttackSequence.critical_on_hit(attacker, target)
 	estimate.critical_chance = estimate.hit_chance if always_critical else _with_mode(1.0 / 20.0, mode)
 
-	var is_ranged := state.attack_kind(attacker, target, weapon) == CombatState.AttackKind.RANGED
+	var is_ranged := Targeting.attack_kind(attacker, target, weapon) == CombatState.AttackKind.RANGED
 	var gwf := AttackSequence.uses_great_weapon_fighting(attacker, weapon, is_ranged)
 	var dice := weapon.base_damage()
 	var count := dice.count * (2 if always_critical else 1)

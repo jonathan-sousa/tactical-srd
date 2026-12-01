@@ -116,7 +116,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		plan.item = item
 		events.append_array(MagicAction.draw_if_needed(state, actor, item))
 		events.append(MagicAction.spend_charges(actor, item, charges, dice))
-	events.append_array(state.ready(plan))
+	events.append_array(Readying.ready(state, plan))
 	if response == MagicAction.ID:
-		state.add_effect(Effect.new(Effect.CONCENTRATING, actor, actor, Effect.Expiry.START_OF_SOURCE_TURN))
+		Effects.add_effect(state, Effect.new(Effect.CONCENTRATING, actor, actor, Effect.Expiry.START_OF_SOURCE_TURN))
 	return events

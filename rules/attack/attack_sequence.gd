@@ -27,11 +27,11 @@ static func begin(
 	off_hand: bool = false,
 	readied: bool = false,
 ) -> Array[CombatEvent]:
-	var kind := state.attack_kind(attacker, target, weapon)
+	var kind := Targeting.attack_kind(attacker, target, weapon)
 
 	var advantage := AdvantageResolver.for_attack(state, attacker, target, weapon)
 	var prepared := AttackResolver.prepare_attack(
-		attacker, target, weapon, critical_on_hit(state, attacker, target), state.cover_bonus(attacker, target)
+		attacker, target, weapon, critical_on_hit(attacker, target), Cover.cover_bonus(state, attacker, target)
 	)
 	prepared.advantage = advantage
 	prepared.is_opportunity = is_opportunity
@@ -45,12 +45,15 @@ static func begin(
 
 	# Sap : le désavantage ne vaut que pour une attaque. Vex : l'avantage non
 	# plus, et seulement pour celui qui a touché.
-	if state.remove_effect(attacker, Effect.SAPPED):
+	if Effects.remove_effect(state, attacker, Effect.SAPPED):
 		events.append(EffectEndedEvent.new(attacker, Effect.SAPPED))
-	if state.remove_effect_from(target, Effect.VEXED, attacker):
+	if Effects.remove_effect_from(state, target, Effect.VEXED, attacker):
 		events.append(EffectEndedEvent.new(target, Effect.VEXED))
 	# Aider : la distraction ne sert qu'à une attaque.
-	if advantage.advantages.has(AdvantageResolver.TARGET_DISTRACTED) and state.remove_effect(target, Effect.HELPED):
+	if (
+		advantage.advantages.has(AdvantageResolver.TARGET_DISTRACTED)
+		and Effects.remove_effect(state, target, Effect.HELPED)
+	):
 		events.append(EffectEndedEvent.new(target, Effect.HELPED))
 
 	var test := D20Test.new(
@@ -64,7 +67,7 @@ static func begin(
 	test.finish = func(roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
 		var result := AttackResolver.with_d20(prepared, roll)
 		var rest := finish(state, result, next_dice)
-		rest.append_array(state.resume_movement(resume))
+		rest.append_array(Movement.resume_movement(state, resume))
 		return rest
 	events.append_array(state.roll_test(test, dice))
 	return events
@@ -144,18 +147,22 @@ static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> 
 	match mastery:
 		WeaponDef.SAP:
 			events.append_array(
-				state.apply_effect(Effect.new(Effect.SAPPED, target, attacker, Effect.Expiry.START_OF_SOURCE_TURN))
+				Effects.apply_effect(
+					state, Effect.new(Effect.SAPPED, target, attacker, Effect.Expiry.START_OF_SOURCE_TURN)
+				)
 			)
 		WeaponDef.SLOW:
 			if result.damage > 0:
 				events.append_array(
-					state.apply_effect(Effect.new(Effect.SLOWED, target, attacker, Effect.Expiry.START_OF_SOURCE_TURN))
+					Effects.apply_effect(
+						state, Effect.new(Effect.SLOWED, target, attacker, Effect.Expiry.START_OF_SOURCE_TURN)
+					)
 				)
 		WeaponDef.VEX:
 			if result.damage > 0:
 				events.append_array(
-					state.apply_effect(
-						Effect.new(Effect.VEXED, target, attacker, Effect.Expiry.END_OF_SOURCE_NEXT_TURN)
+					Effects.apply_effect(
+						state, Effect.new(Effect.VEXED, target, attacker, Effect.Expiry.END_OF_SOURCE_NEXT_TURN)
 					)
 				)
 	return events
@@ -193,8 +200,8 @@ static func sneak_attack_applies(
 
 
 ## Condition Unconscious : toute touche à 5 ft ou moins est un critique.
-static func critical_on_hit(state: CombatState, attacker: Combatant, target: Combatant) -> bool:
-	return target.is_down() and state.distance_feet(attacker, target) <= CombatState.FEET_PER_SQUARE
+static func critical_on_hit(attacker: Combatant, target: Combatant) -> bool:
+	return target.is_down() and Targeting.distance_feet(attacker, target) <= CombatState.FEET_PER_SQUARE
 
 
 ## Great Weapon Fighting : arme de corps à corps à deux mains (ou

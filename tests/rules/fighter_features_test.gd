@@ -190,7 +190,7 @@ func test_sap_gives_disadvantage_on_the_next_attack_only() -> void:
 	_start_next_to_goblin()
 	_goblin.hp = 50
 	_attack(&"flail", [15, 4])
-	assert_bool(_state.has_effect(_goblin, Effect.SAPPED)).is_true()
+	assert_bool(Effects.has_effect(_state, _goblin, Effect.SAPPED)).is_true()
 	_end_turns(1)
 
 	# Désavantage : 18 et 2, on garde 2. 2 + 4 = 6, raté.
@@ -198,7 +198,7 @@ func test_sap_gives_disadvantage_on_the_next_attack_only() -> void:
 	var result := _rolled(events).result
 	assert_int(result.d20.mode).is_equal(Dice.RollMode.DISADVANTAGE)
 	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.ATTACKER_SAPPED])
-	assert_bool(_state.has_effect(_goblin, Effect.SAPPED)).is_false()
+	assert_bool(Effects.has_effect(_state, _goblin, Effect.SAPPED)).is_false()
 
 
 func test_sap_ends_at_the_start_of_the_fighter_next_turn() -> void:
@@ -206,7 +206,7 @@ func test_sap_ends_at_the_start_of_the_fighter_next_turn() -> void:
 	_goblin.hp = 50
 	_attack(&"flail", [15, 4])
 	_end_turns(2)
-	assert_bool(_state.has_effect(_goblin, Effect.SAPPED)).is_false()
+	assert_bool(Effects.has_effect(_state, _goblin, Effect.SAPPED)).is_false()
 
 
 func test_slow_reduces_speed_by_two_squares_until_the_fighter_next_turn() -> void:
@@ -214,12 +214,12 @@ func test_slow_reduces_speed_by_two_squares_until_the_fighter_next_turn() -> voi
 	# Javelot lancé à 25 ft : portée normale. 15 + 5, 1d6+3 = 7.
 	var result := _attack(&"javelin", [15, 4])
 	assert_bool(result.is_ranged).is_true()
-	assert_bool(_state.has_effect(_goblin, Effect.SLOWED)).is_true()
+	assert_bool(Effects.has_effect(_state, _goblin, Effect.SLOWED)).is_true()
 	_end_turns(1)
 	assert_object(_state.active()).is_same(_goblin)
 	assert_int(_state.movement_left).is_equal(4)
 	_end_turns(1)
-	assert_bool(_state.has_effect(_goblin, Effect.SLOWED)).is_false()
+	assert_bool(Effects.has_effect(_state, _goblin, Effect.SLOWED)).is_false()
 
 
 func test_slow_does_not_stack() -> void:
@@ -369,7 +369,7 @@ func test_declining_inspiration_finishes_the_miss_with_graze() -> void:
 func test_inspiration_rerolls_the_lower_die_with_disadvantage() -> void:
 	_definition.heroic_inspiration = true
 	_start_next_to_goblin()
-	_state.add_effect(Effect.new(Effect.DODGING, _goblin, _goblin, Effect.Expiry.START_OF_SOURCE_TURN))
+	Effects.add_effect(_state, Effect.new(Effect.DODGING, _goblin, _goblin, Effect.Expiry.START_OF_SOURCE_TURN))
 	# Désavantage : 12 et 3, on garde 3 : raté.
 	_run(AttackAction.new(_fighter, _goblin, _weapon(&"greatsword")), [12, 3])
 	# Le 3 est relancé en 19 : on garde min(12, 19) = 12, 12 + 5 = 17, touché.

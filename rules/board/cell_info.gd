@@ -45,8 +45,8 @@ static func of(state: CombatState, p_cell: Vector2i, observer: Combatant) -> Cel
 	elif state.encounter.low_walls.has(p_cell):
 		info.terrain = Terrain.LOW_WALL
 		info.blocks_movement = true
-		info.cover_bonus = CombatState.HALF_COVER_BONUS
-	elif state.is_difficult_terrain(p_cell):
+		info.cover_bonus = Cover.HALF_COVER_BONUS
+	elif Movement.is_difficult_terrain(state, p_cell):
 		info.terrain = Terrain.DIFFICULT
 	if not info.blocks_movement:
 		info.movement_cost = state.pathfinder.step_cost(p_cell)

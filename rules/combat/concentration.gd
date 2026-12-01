@@ -25,7 +25,7 @@ static func save_dc(damage: int) -> int:
 ## cesse s'il est tombé, sinon il fait sa sauvegarde de Constitution (avec
 ## les dés de l'action en cours).
 static func after_damage(state: CombatState, target: Combatant, amount: int) -> Array[CombatEvent]:
-	if not state.has_effect(target, Effect.CONCENTRATING):
+	if not Effects.has_effect(state, target, Effect.CONCENTRATING):
 		return []
 	if target.is_down() or target.is_dead:
 		return lose(state, target, ConcentrationLostEvent.DOWN)
@@ -50,7 +50,7 @@ static func after_damage(state: CombatState, target: Combatant, amount: int) -> 
 
 ## La Concentration cesse : le sort préparé se dissipe.
 static func lose(state: CombatState, combatant: Combatant, reason: StringName) -> Array[CombatEvent]:
-	if not state.remove_effect(combatant, Effect.CONCENTRATING):
+	if not Effects.remove_effect(state, combatant, Effect.CONCENTRATING):
 		return []
-	state.clear_readied(combatant)
+	Readying.clear_readied(state, combatant)
 	return [ConcentrationLostEvent.new(combatant, reason)]

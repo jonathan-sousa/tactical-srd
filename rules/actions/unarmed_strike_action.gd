@@ -81,12 +81,12 @@ func _validate(state: CombatState) -> StringName:
 		return NO_TARGET
 	if GridPathfinder.chebyshev(actor.position, victim.position) > 1:
 		return TARGET_OUT_OF_REACH
-	if not state.has_line_of_sight_to(actor, victim.position):
+	if not Targeting.has_line_of_sight_to(state, actor, victim.position):
 		return TARGET_NOT_VISIBLE
 	if victim.definition.size > actor.definition.size + 1:
 		return TARGET_TOO_LARGE
 	if mode == Mode.GRAPPLE:
-		if state.grappled_by(actor).has(victim):
+		if Grappling.grappled_by(state, actor).has(victim):
 			return ALREADY_GRAPPLING
 		return hands_plan(state).reason
 	return &""
@@ -130,14 +130,16 @@ func _after_save(
 	if not success:
 		if mode == Mode.GRAPPLE:
 			events.append_array(
-				state.apply_effect(Effect.new(Effect.GRAPPLED, victim, actor, Effect.Expiry.UNTIL_REMOVED, save_dc))
+				Effects.apply_effect(
+					state, Effect.new(Effect.GRAPPLED, victim, actor, Effect.Expiry.UNTIL_REMOVED, save_dc)
+				)
 			)
 		else:
-			var cell := state.push_cell(actor, victim)
+			var cell := Grappling.push_cell(state, actor, victim)
 			if cell != CombatState.NO_CELL:
 				# Repousser ou mettre à terre : l'attaquant choisit.
 				state.pending = ShoveWindow.new(actor, victim, cell, window)
 				return events
-			events.append_array(state.knock_prone(victim))
-	events.append_array(state.resume_movement(window))
+			events.append_array(Grappling.knock_prone(state, victim))
+	events.append_array(Movement.resume_movement(state, window))
 	return events

@@ -12,7 +12,7 @@ static func cost(state: CombatState, combatant: Combatant) -> int:
 
 
 func _validate(state: CombatState) -> StringName:
-	if not state.has_effect(actor, Effect.PRONE):
+	if not Effects.has_effect(state, actor, Effect.PRONE):
 		return NOT_PRONE
 	var squares := cost(state, actor)
 	if state.speed_in_squares(actor) == 0 or state.movement_left < squares:
@@ -22,5 +22,5 @@ func _validate(state: CombatState) -> StringName:
 
 func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	state.movement_left -= cost(state, actor)
-	state.remove_effect(actor, Effect.PRONE)
+	Effects.remove_effect(state, actor, Effect.PRONE)
 	return [EffectEndedEvent.new(actor, Effect.PRONE)]

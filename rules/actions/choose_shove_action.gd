@@ -20,8 +20,8 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	state.pending = null
 	var events: Array[CombatEvent] = []
 	if push:
-		events.append_array(state.push(window.target, window.push_cell))
+		events.append_array(Grappling.push(state, window.target, window.push_cell))
 	else:
-		events.append_array(state.knock_prone(window.target))
-	events.append_array(state.resume_movement(window.reaction))
+		events.append_array(Grappling.knock_prone(state, window.target))
+	events.append_array(Movement.resume_movement(state, window.reaction))
 	return events

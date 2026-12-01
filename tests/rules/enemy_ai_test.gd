@@ -121,7 +121,7 @@ func test_picks_the_cell_with_the_shortest_path() -> void:
 	var move := EnemyAI.next_action(_state, _goblin) as MoveAction
 	assert_object(move).is_not_null()
 	assert_that(move.destination).is_equal(Vector2i(5, 2))
-	assert_int(_state.find_path(_goblin, move.destination).size()).is_equal(5)
+	assert_int(Movement.find_path(_state, _goblin, move.destination).size()).is_equal(5)
 
 
 func test_down_actor_just_ends_its_turn() -> void:
@@ -132,7 +132,7 @@ func test_down_actor_just_ends_its_turn() -> void:
 
 func test_prone_actor_stands_up_first() -> void:
 	_goblin_turn(Vector2i(1, 3), Vector2i(8, 3))
-	_state.add_effect(Effect.new(Effect.PRONE, _goblin, _goblin, Effect.Expiry.UNTIL_REMOVED))
+	Effects.add_effect(_state, Effect.new(Effect.PRONE, _goblin, _goblin, Effect.Expiry.UNTIL_REMOVED))
 	assert_object(EnemyAI.next_action(_state, _goblin)).is_instanceof(StandUpAction)
 
 

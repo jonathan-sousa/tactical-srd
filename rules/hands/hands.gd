@@ -38,7 +38,7 @@ static func for_attack(
 	if weapon.is_unarmed():
 		return plan
 	# Mains disponibles pour des armes : celles qui n'agrippent personne.
-	var capacity := COUNT - state.grappled_by(actor).size()
+	var capacity := COUNT - Grappling.grappled_by(state, actor).size()
 	var held: Array[WeaponDef] = actor.held.duplicate()
 	var locked: Array[WeaponDef] = []
 	if busy != null and held.has(busy):
@@ -51,7 +51,7 @@ static func for_attack(
 		# L'arme n'est pas en main : rangée, ou au sol à portée de main.
 		var source: HandStep = null
 		if actor.stowed(weapon) <= 0:
-			var item := state.item_in_reach(actor, weapon.id)
+			var item := GroundItems.item_in_reach(state, actor, weapon.id)
 			if item == null:
 				plan.reason = Action.NO_WEAPON
 				return plan
@@ -102,7 +102,7 @@ static func for_attack(
 ## réaction n'a que l'interaction gratuite, et seulement pendant son tour.
 static func for_grapple(state: CombatState, actor: Combatant, in_attack_action: bool) -> HandsPlan:
 	var plan := HandsPlan.new()
-	if state.free_hands(actor) > 0:
+	if Grappling.free_hands(state, actor) > 0:
 		return plan
 	if actor.held.is_empty():
 		plan.reason = Action.GRAPPLING_HAND
@@ -138,7 +138,7 @@ static func perform(state: CombatState, actor: Combatant, step: HandStep) -> voi
 		HandStep.Kind.STOW:
 			actor.held.erase(step.weapon)
 		HandStep.Kind.PICK_UP:
-			var item := state.item_at(step.cell, step.weapon.id)
+			var item := GroundItems.item_at(state, step.cell, step.weapon.id)
 			assert(item != null, "Rien à ramasser en %s." % step.cell)
 			state.ground.erase(item)
 			var own := actor.receive(item.weapon)

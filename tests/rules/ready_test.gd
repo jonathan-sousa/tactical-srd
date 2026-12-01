@@ -96,7 +96,7 @@ func test_ready_spends_the_action_and_lasts_until_the_next_turn() -> void:
 		ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.IN_RANGE, _weapon(_fighter, &"greatsword"))
 	)
 	assert_bool(_state.action_used).is_true()
-	assert_bool(_state.has_effect(_fighter, Effect.READIED)).is_true()
+	assert_bool(Effects.has_effect(_state, _fighter, Effect.READIED)).is_true()
 	var readied := _events_of(events, ReadiedEvent)[0] as ReadiedEvent
 	assert_str(readied.plan.response).is_equal(ReadyAction.ATTACK)
 	assert_str(ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.IN_RANGE).validate(_state)).is_equal(
@@ -105,8 +105,8 @@ func test_ready_spends_the_action_and_lasts_until_the_next_turn() -> void:
 	# Au début de son prochain tour, c'est fini.
 	_run(EndTurnAction.new(_fighter))
 	_end_turns_until(_fighter)
-	assert_bool(_state.has_effect(_fighter, Effect.READIED)).is_false()
-	assert_object(_state.readied_plan(_fighter)).is_null()
+	assert_bool(Effects.has_effect(_state, _fighter, Effect.READIED)).is_false()
+	assert_object(Readying.readied_plan(_state, _fighter)).is_null()
 
 
 func test_unknown_response_or_trigger_is_refused() -> void:
@@ -133,7 +133,7 @@ func test_a_readied_attack_strikes_the_enemy_entering_reach() -> void:
 	events = _run(TriggerReadiedAction.new(_fighter, attack), [15, 3, 3])
 	assert_int(goblin.hp).is_equal(31)
 	assert_bool(_fighter.reaction_available).is_false()
-	assert_bool(_state.has_effect(_fighter, Effect.READIED)).is_false()
+	assert_bool(Effects.has_effect(_state, _fighter, Effect.READIED)).is_false()
 	# Son déplacement reprend : la réaction du Guerrier est prise, pas
 	# d'attaque d'opportunité en quittant son allonge.
 	assert_that(goblin.position).is_equal(Vector2i(0, 0))
@@ -151,7 +151,7 @@ func test_ignoring_the_trigger_keeps_the_readied_action() -> void:
 	_run(DeclineReadiedAction.new(_fighter))
 	assert_object(_state.pending).is_null()
 	assert_bool(_fighter.reaction_available).is_true()
-	assert_bool(_state.has_effect(_fighter, Effect.READIED)).is_true()
+	assert_bool(Effects.has_effect(_state, _fighter, Effect.READIED)).is_true()
 	# Il ressort (le Guerrier le laisse partir) puis revient : le
 	# déclencheur se reproduit.
 	_run(MoveAction.new(goblin, Vector2i(4, 0)))
@@ -195,7 +195,7 @@ func test_a_readied_shot_at_an_enemy_who_appears() -> void:
 	var tree: Array[Vector2i] = [Vector2i(3, 2)]
 	_fight(Vector2i(0, 7), Vector2i(0, 2), [Vector2i(4, 2)], tree)
 	var goblin := _goblin()
-	_state.add_effect(Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 10))
+	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 10))
 	_end_turns_until(_rogue)
 	_rogue.held.assign([_weapon(_rogue, &"shortbow")])
 	_run(ReadyAction.new(_rogue, ReadyAction.ATTACK, ReadyAction.APPEARS, _weapon(_rogue, &"shortbow")))
@@ -265,7 +265,7 @@ func test_readied_dodge() -> void:
 	_fighter_readies(StandardAction.DODGE, ReadyAction.ADJACENT)
 	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
 	_run(TriggerReadiedAction.new(_fighter, _readied(StandardAction.new(_fighter, StandardAction.DODGE))))
-	assert_bool(_state.has_effect(_fighter, Effect.DODGING)).is_true()
+	assert_bool(Effects.has_effect(_state, _fighter, Effect.DODGING)).is_true()
 	assert_bool(_state.action_used).is_false()
 
 
@@ -289,7 +289,7 @@ func test_readied_search_finds_a_hidden_enemy() -> void:
 	var trees: Array[Vector2i] = [Vector2i(10, 0), Vector2i(10, 1)]
 	_fight(Vector2i(2, 1), Vector2i(0, 2), [Vector2i(5, 0), Vector2i(11, 0)], trees)
 	var lurker := _goblins()[1]
-	_state.add_effect(Effect.new(Effect.HIDDEN, lurker, lurker, Effect.Expiry.UNTIL_REMOVED, 12))
+	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, lurker, lurker, Effect.Expiry.UNTIL_REMOVED, 12))
 	_run(ReadyAction.new(_fighter, SearchAction.ID, ReadyAction.ADJACENT, _weapon(_fighter, &"greatsword")))
 	_end_turns_until(_goblin())
 	assert_bool(Stealth.is_hidden(_state, lurker)).is_true()
@@ -302,13 +302,13 @@ func test_readied_search_finds_a_hidden_enemy() -> void:
 
 func test_a_readied_grapple() -> void:
 	_fighter_readies(ReadyAction.ATTACK, ReadyAction.ADJACENT)
-	_state.readied_plan(_fighter).unarmed_mode = UnarmedStrikeAction.GRAPPLE_ID
+	Readying.readied_plan(_state, _fighter).unarmed_mode = UnarmedStrikeAction.GRAPPLE_ID
 	var goblin := _goblin()
 	_run(MoveAction.new(goblin, Vector2i(0, 0)))
 	var grapple := _readied(UnarmedStrikeAction.new(_fighter, goblin, UnarmedStrikeAction.Mode.GRAPPLE))
 	# Sauvegarde du gobelin : 3 + 2 = 5 contre DD 13 : agrippé, il s'arrête.
 	_run(TriggerReadiedAction.new(_fighter, grapple), [3])
-	assert_bool(_state.is_grappled(goblin)).is_true()
+	assert_bool(Grappling.is_grappled(_state, goblin)).is_true()
 	assert_that(goblin.position).is_equal(Vector2i(3, 0))
 	assert_int(_state.movement_left).is_equal(0)
 

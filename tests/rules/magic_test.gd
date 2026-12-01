@@ -180,7 +180,7 @@ func test_the_wand_survives_the_last_charge_on_anything_but_a_one() -> void:
 
 func test_casting_from_a_wand_keeps_the_caster_hidden() -> void:
 	_fight([Vector2i(6, 2)])
-	_state.add_effect(Effect.new(Effect.HIDDEN, _rogue, _rogue, Effect.Expiry.UNTIL_REMOVED, 18))
+	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, _rogue, _rogue, Effect.Expiry.UNTIL_REMOVED, 18))
 	_run(_cast(1, [_goblin(), _goblin(), _goblin()]), [1, 1, 1])
 	assert_bool(Stealth.is_hidden(_state, _rogue)).is_true()
 
@@ -212,8 +212,8 @@ func test_a_dropped_wand_keeps_its_charges() -> void:
 	_rogue.held.clear()
 	_rogue.held.append(_wand)
 	_rogue.quantities[_wand.id] = 4
-	_state.drop_held(_rogue)
-	var item := _state.items_at(_rogue.position)[0]
+	GroundItems.drop_held(_state, _rogue)
+	var item := GroundItems.items_at(_state, _rogue.position)[0]
 	assert_int(item.charges).is_equal(4)
 	# Le Guerrier la ramasse : les charges suivent la baguette.
 	_fighter.position = Vector2i(0, 1)

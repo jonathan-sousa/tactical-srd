@@ -53,7 +53,7 @@ func test_distracting_an_enemy_gives_an_ally_advantage() -> void:
 	assert_str(help.validate(_state)).is_empty()
 	help.execute(_state, _dice([]))
 	assert_bool(_state.action_used).is_true()
-	assert_bool(_state.has_effect(_goblin(), Effect.HELPED)).is_true()
+	assert_bool(Effects.has_effect(_state, _goblin(), Effect.HELPED)).is_true()
 	var bow := _rogue.definition.weapons[1]
 	var advantage := AdvantageResolver.for_attack(_state, _rogue, _goblin(), bow)
 	assert_int(advantage.mode).is_equal(Dice.RollMode.ADVANTAGE)
@@ -71,16 +71,16 @@ func test_the_distraction_is_spent_by_the_next_ally_attack() -> void:
 	# Arc court, avantage : 3 et 4, raté. Le Guerrier est au contact de la
 	# cible : pas de désavantage, et la distraction est dépensée.
 	AttackAction.new(_rogue, _goblin(), _rogue.definition.weapons[1]).execute(_state, _dice([3, 4]))
-	assert_bool(_state.has_effect(_goblin(), Effect.HELPED)).is_false()
+	assert_bool(Effects.has_effect(_state, _goblin(), Effect.HELPED)).is_false()
 
 
 func test_the_distraction_ends_at_the_start_of_the_helpers_next_turn() -> void:
 	_fight(Vector2i(4, 3), Vector2i(0, 7), [Vector2i(5, 3)])
 	HelpAction.new(_fighter, _goblin()).execute(_state, _dice([]))
 	_end_turns_until(_rogue)
-	assert_bool(_state.has_effect(_goblin(), Effect.HELPED)).is_true()
+	assert_bool(Effects.has_effect(_state, _goblin(), Effect.HELPED)).is_true()
 	_end_turns_until(_fighter)
-	assert_bool(_state.has_effect(_goblin(), Effect.HELPED)).is_false()
+	assert_bool(Effects.has_effect(_state, _goblin(), Effect.HELPED)).is_false()
 
 
 func test_help_needs_an_enemy_within_5_feet() -> void:
@@ -96,7 +96,7 @@ func test_help_costs_the_action() -> void:
 
 func test_cannot_distract_a_hidden_enemy() -> void:
 	_fight(Vector2i(4, 3), Vector2i(0, 7), [Vector2i(5, 3)])
-	_state.add_effect(Effect.new(Effect.HIDDEN, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED, 20))
+	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED, 20))
 	assert_str(HelpAction.new(_fighter, _goblin()).validate(_state)).is_equal(Action.NO_TARGET)
 
 

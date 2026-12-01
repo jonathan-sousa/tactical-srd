@@ -139,9 +139,9 @@ static func decide(state: CombatState) -> Action:
 ## Agrippé : il frappe celui qui l'agrippe s'il le peut d'ici, sinon il se
 ## libère. `null` s'il n'est pas agrippé ou a déjà pris son action.
 static func _grappled_step(state: CombatState, actor: Combatant) -> Action:
-	if state.action_used or not state.is_grappled(actor):
+	if state.action_used or not Grappling.is_grappled(state, actor):
 		return null
-	for grappler in state.grapplers_of(actor):
+	for grappler in Grappling.grapplers_of(state, actor):
 		var weapon := _weapon_here(state, actor, grappler)
 		if weapon != null:
 			return AttackAction.new(actor, grappler, weapon)
@@ -159,7 +159,7 @@ static func _attack_step(state: CombatState, actor: Combatant, target: Combatant
 	# contact si on le peut ce tour-ci, plutôt que de tirer de loin.
 	var wants_melee := target.is_down() or _ranged_weapon(state, actor) == null
 	if wants_melee and state.movement_left > 0 and GridPathfinder.chebyshev(actor.position, target.position) > 1:
-		var melee_cell := _best_attack_cell(state, actor, target, state.reachable_cells())
+		var melee_cell := _best_attack_cell(state, actor, target, Movement.reachable_cells(state))
 		if melee_cell != NO_CELL and GridPathfinder.chebyshev(melee_cell, target.position) <= 1:
 			return MoveAction.new(actor, melee_cell)
 	var weapon := _weapon_here(state, actor, target)
@@ -167,7 +167,7 @@ static func _attack_step(state: CombatState, actor: Combatant, target: Combatant
 		return AttackAction.new(actor, target, weapon)
 	if state.movement_left <= 0:
 		return null
-	var cell := _best_attack_cell(state, actor, target, state.reachable_cells())
+	var cell := _best_attack_cell(state, actor, target, Movement.reachable_cells(state))
 	if cell == NO_CELL:
 		cell = _approach_cell(state, actor, target)
 	if cell == NO_CELL:
@@ -255,10 +255,10 @@ static func _best_attack_cell(
 		var long_range := not preferred or (not wants_melee and distance > ranged.range_normal_feet)
 		var score: Array[int] = [
 			0 if preferred else 1,
-			1 if _provokes(state, actor, state.find_path(actor, cell)) else 0,
+			1 if _provokes(state, actor, Movement.find_path(state, actor, cell)) else 0,
 			1 if long_range else 0,
 			0 if _cover_within(state, actor, cell, state.movement_left - cost) else 1,
-			0 if state.cover_between(target, target.position, actor, cell) > 0 else 1,
+			0 if Cover.cover_between(state, target, target.position, actor, cell) > 0 else 1,
 			cost,
 			cell.y,
 			cell.x,
@@ -291,23 +291,25 @@ static func _can_shoot_from(
 ## permet le déplacement.
 static func _approach_cell(state: CombatState, actor: Combatant, target: Combatant) -> Vector2i:
 	var grid := state.encounter.grid_size
-	var all_cells := state.reachable_from(actor, actor.position, GridPathfinder.DIFFICULT_COST * grid.x * grid.y)
+	var all_cells := Movement.reachable_from(
+		state, actor, actor.position, GridPathfinder.DIFFICULT_COST * grid.x * grid.y
+	)
 	var goal := _best_attack_cell(state, actor, target, all_cells)
 	if goal == NO_CELL:
 		return NO_CELL
-	var path := state.find_path(actor, goal)
+	var path := Movement.find_path(state, actor, goal)
 	# Aussi loin que le déplacement le permet (le terrain difficile coûte
 	# double)...
 	var stop := -1
 	var spent := 0
-	var difficult := state.creature_difficult_cells(actor)
+	var difficult := Movement.creature_difficult_cells(state, actor)
 	for i in path.size():
-		spent += state.pathfinder.step_cost(path[i], difficult, state.step_surcharge(actor))
+		spent += state.pathfinder.step_cost(path[i], difficult, Movement.step_surcharge(state, actor))
 		if spent > state.movement_left:
 			break
 		stop = i
 	# ... mais pas dans la case d'un allié qu'on traverse : un peu avant.
-	var pass_through := state.pass_through_cells(actor)
+	var pass_through := Movement.pass_through_cells(state, actor)
 	while stop >= 0 and pass_through.has(path[stop]):
 		stop -= 1
 	return path[stop] if stop >= 0 else NO_CELL
@@ -335,7 +337,7 @@ static func _first_aid_step(state: CombatState, actor: Combatant) -> Action:
 			return help
 		var best := NO_CELL
 		var best_cost := 0
-		var reachable := state.reachable_cells()
+		var reachable := Movement.reachable_cells(state)
 		for cell: Vector2i in reachable:
 			if GridPathfinder.chebyshev(cell, ally.position) <= 1 and (best == NO_CELL or reachable[cell] < best_cost):
 				best = cell
@@ -366,9 +368,9 @@ static func _off_hand_step(state: CombatState, actor: Combatant, target: Combata
 ## n'a plus de réserve (les dagues du Sbire). `null` sinon. Choix d'IA : il
 ## ne ramasse que les armes qu'il a déjà (celles de sa fiche).
 static func _pick_up_step(state: CombatState, actor: Combatant) -> Action:
-	if not state.action_used or state.object_interaction_used or state.free_hands(actor) <= 0:
+	if not state.action_used or state.object_interaction_used or Grappling.free_hands(state, actor) <= 0:
 		return null
-	for item in state.items_in_reach(actor):
+	for item in GroundItems.items_in_reach(state, actor):
 		var own := actor.weapon_by_id(item.weapon.id)
 		if own == null:
 			continue
@@ -407,13 +409,13 @@ static func _retreat_step(state: CombatState, actor: Combatant) -> Action:
 		return null
 	if not _has_conscious_enemy(state, actor) or Stealth.is_out_of_sight_at(state, actor, actor.position):
 		return null
-	var reachable := state.reachable_cells()
+	var reachable := Movement.reachable_cells(state)
 	var best := NO_CELL
 	var best_score: Array[int] = []
 	for cell: Vector2i in reachable:
 		if not Stealth.is_out_of_sight_at(state, actor, cell):
 			continue
-		if _provokes(state, actor, state.find_path(actor, cell)):
+		if _provokes(state, actor, Movement.find_path(state, actor, cell)):
 			continue
 		var score: Array[int] = [reachable[cell], cell.y, cell.x]
 		if best == NO_CELL or score < best_score:
@@ -434,9 +436,9 @@ static func _retreat_step(state: CombatState, actor: Combatant) -> Action:
 ## 2. le plus proche en longueur de chemin ;
 ## 3. le moins de PV, puis l'ordre des combattants (choix reproductible).
 static func _choose_target(state: CombatState, actor: Combatant) -> Combatant:
-	var reachable := state.reachable_from(actor, actor.position, state.movement_left)
-	var everywhere := state.reachable_from(
-		actor, actor.position, state.encounter.grid_size.x * state.encounter.grid_size.y
+	var reachable := Movement.reachable_from(state, actor, actor.position, state.movement_left)
+	var everywhere := Movement.reachable_from(
+		state, actor, actor.position, state.encounter.grid_size.x * state.encounter.grid_size.y
 	)
 	var best: Combatant = null
 	var best_score: Array[int] = []
@@ -503,12 +505,12 @@ static func _has_conscious_enemy(state: CombatState, actor: Combatant) -> bool:
 ## Un ennemi peut-il faire une attaque d'opportunité si `actor` s'éloigne ?
 static func _threatened(state: CombatState, actor: Combatant) -> bool:
 	for enemy in state.living_enemies_of(actor):
-		var weapon := state.opportunity_weapon(enemy)
+		var weapon := OpportunityAttacks.opportunity_weapon(state, enemy)
 		if (
 			weapon != null
 			and enemy.reaction_available
-			and state.can_see(enemy, actor)
-			and state.is_cell_within_reach(enemy, actor.position, weapon)
+			and Targeting.can_see(state, enemy, actor)
+			and Targeting.is_cell_within_reach(enemy, actor.position, weapon)
 		):
 			return true
 	return false
@@ -517,7 +519,7 @@ static func _threatened(state: CombatState, actor: Combatant) -> bool:
 ## Ce chemin fait-il sortir `actor` de l'allonge d'un ennemi capable de
 ## réagir ? Jamais après Se désengager.
 static func _provokes(state: CombatState, actor: Combatant, path: Array[Vector2i]) -> bool:
-	return not state.opportunity_attackers(actor, path).is_empty()
+	return not OpportunityAttacks.opportunity_attackers(state, actor, path).is_empty()
 
 
 ## Un abri (case hors de vue de tout ennemi conscient) est-il atteignable
@@ -527,7 +529,7 @@ static func _cover_within(state: CombatState, actor: Combatant, from: Vector2i, 
 		return true
 	if budget <= 0:
 		return false
-	for cell: Vector2i in state.reachable_from(actor, from, budget):
+	for cell: Vector2i in Movement.reachable_from(state, actor, from, budget):
 		if Stealth.is_out_of_sight_at(state, actor, cell):
 			return true
 	return false

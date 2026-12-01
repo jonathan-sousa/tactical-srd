@@ -50,35 +50,35 @@ static func for_attack(
 		result.disadvantages.append(TARGET_UNSEEN)
 	if target.is_down():
 		result.advantages.append(TARGET_UNCONSCIOUS)
-	if state.has_effect(target, Effect.PRONE):
-		if state.distance_feet(attacker, target) <= CombatState.FEET_PER_SQUARE:
+	if Effects.has_effect(state, target, Effect.PRONE):
+		if Targeting.distance_feet(attacker, target) <= CombatState.FEET_PER_SQUARE:
 			result.advantages.append(TARGET_PRONE)
 		else:
 			result.disadvantages.append(TARGET_PRONE_FAR)
-	if state.has_effect(attacker, Effect.PRONE):
+	if Effects.has_effect(state, attacker, Effect.PRONE):
 		result.disadvantages.append(ATTACKER_PRONE)
 	# Esquiver ne protège que si la cible voit l'attaquant, et pas si elle
 	# est neutralisée ou à vitesse 0 (agrippée).
 	if (
-		state.has_effect(target, Effect.DODGING)
-		and state.can_see(target, attacker)
+		Effects.has_effect(state, target, Effect.DODGING)
+		and Targeting.can_see(state, target, attacker)
 		and state.speed_in_squares(target) > 0
 	):
 		result.disadvantages.append(TARGET_DODGING)
-	var helped := state.effect_on(target, Effect.HELPED)
+	var helped := Effects.effect_on(state, target, Effect.HELPED)
 	if helped != null and helped.source != attacker and helped.source.side == attacker.side:
 		result.advantages.append(TARGET_DISTRACTED)
-	if state.has_effect_from(target, Effect.VEXED, attacker):
+	if Effects.has_effect_from(state, target, Effect.VEXED, attacker):
 		result.advantages.append(TARGET_VEXED)
-	var grapplers := state.grapplers_of(attacker)
+	var grapplers := Grappling.grapplers_of(state, attacker)
 	if not grapplers.is_empty() and not grapplers.has(target):
 		result.disadvantages.append(ATTACKER_GRAPPLED)
-	if state.has_effect(attacker, Effect.SAPPED):
+	if Effects.has_effect(state, attacker, Effect.SAPPED):
 		result.disadvantages.append(ATTACKER_SAPPED)
 	if is_too_heavy(attacker, weapon):
 		result.disadvantages.append(HEAVY_WEAPON)
-	if state.attack_kind(attacker, target, weapon) == CombatState.AttackKind.RANGED:
-		if state.distance_feet(attacker, target) > weapon.range_normal_feet:
+	if Targeting.attack_kind(attacker, target, weapon) == CombatState.AttackKind.RANGED:
+		if Targeting.distance_feet(attacker, target) > weapon.range_normal_feet:
 			result.disadvantages.append(LONG_RANGE)
 		if not state.hostiles_next_to(attacker).is_empty():
 			result.disadvantages.append(HOSTILE_NEARBY)
