@@ -55,7 +55,7 @@ Réglages du dépôt (après la fusion de la PR Q0) :
 Vérification :
 
 - [x] CI verte sur la PR #16, profil communautaire relu (71 % : code de conduite et `CONTRIBUTING` attendront l'ouverture des contributions).
-- [ ] La PR de Q1 est la première à passer par la ruleset : vérifier qu'elle reste bloquée tant que le check `tests` n'est pas vert.
+- [x] La PR de Q1 est la première à passer par la ruleset : sa fusion a bien été refusée tant que la CI tournait (« the base branch policy prohibits the merge »).
 
 ## Q1 — Lint, formatage et typage strict
 
