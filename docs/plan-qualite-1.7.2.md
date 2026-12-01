@@ -1,0 +1,115 @@
+# Plan qualité, version 1.7.2
+
+Remise en ordre du projet après la 1.7.1 : structure, qualité du code, tests, lint, formatage, conventions et configuration GitHub d'un projet public. Aucun changement de gameplay : le jeu doit se comporter exactement comme en 1.7.1.
+
+On coche chaque case au fil de l'eau, dans la PR du jalon concerné.
+
+## Décisions
+
+- Licence du code : MIT. Les contenus gardent leur licence : SRD 5.2.1 sous CC-BY-4.0, assets sous CC0 (voir `assets/CREDITS.md`), police sous OFL, gdUnit4 sous MIT.
+- Contributions : fermées pour l'instant, peut-être ouvertes plus tard (voir « Plus tard »).
+- Longueur de ligne : 120 caractères, pour gdlint comme pour gdformat (le guide officiel conseille 100 ; choix du commanditaire).
+- Version : 1.7.2 à la fin des jalons, avec tag et release.
+- Outils : gdtoolkit 4.5.0 (gdlint et gdformat), version figée, lancé en CI. C'est un outil Python, pas un addon Godot. Repli si une syntaxe de Godot 4.7 n'est pas lue : le formateur de GDQuest.
+- Couverture de code : aucun outil n'existe pour GDScript sous Godot 4 (ni gdUnit4, ni tiers). On la remplace par une matrice « règle du SRD → tests ».
+- Méthode : une branche et une PR par jalon vers `main`, fusionnée par rebase après CI verte. Plan court et validation avant chaque jalon (AGENTS.md).
+
+## État de départ (audit du 1er décembre 2026)
+
+- gdlint : 770 problèmes, dont 644 lignes de plus de 100 caractères, 78 déclarations hors de l'ordre officiel, 17 fonctions à plus de 6 `return`, 14 classes à plus de 20 méthodes publiques, 7 arguments inutilisés, 5 chargements en double, 3 fichiers de plus de 1 000 lignes.
+- gdformat : 130 fichiers sur 224 seraient reformatés.
+- Deux fichiers illisibles par gdtoolkit : un `"\n"` devenu un vrai retour à la ligne dans `ui/texts.gd` (lignes 1006 et 1034) et une chaîne sur plusieurs lignes dans `tests/autoload/settings_test.gd` (ligne 91).
+- Fichiers trop gros : `scenes/combat/combat_controller.gd` (2 698 lignes, 152 fonctions), `ui/texts.gd` (1 805 lignes), `rules/combat_state.gd` (1 442 lignes, 108 méthodes), `tests/scenes/combat_scene_test.gd` (1 299 lignes).
+- Fonctions trop longues : `CombatRecord.decode` (environ 160 lignes), `CombatController._ready` (environ 130), `CombatState.walk` (environ 100).
+- Règles calculées dans la présentation : `_can_take`, `_shows_exact_hp` et `_situation_applies` dans `combat_controller.gd`.
+- Classes de règles sans test direct : `AttackSequence`, `DiceRoll`, `HandsPlan`, `PendingDecision`, `ReadiedPlan`, `InitiativeSwappedEvent`, `ReadiedTakenEvent`.
+- GitHub : pas de licence, `main` non protégée, CI lancée seulement sur les push, suppression des branches fusionnées désactivée, mises à jour de sécurité Dependabot désactivées, wiki et Projects ouverts mais vides, pas de description, profil communautaire à 14 %, notes de release réduites au titre de la PR, pas de `CHANGELOG`.
+- `AGENTS.md` cite le « Brief agent », absent du dépôt.
+
+## Q0 — GitHub, projet public
+
+Fichiers :
+
+- [x] `LICENSE` : MIT pour le code.
+- [x] README, section « Licence et attribution » : code sous MIT, contenus sous leur licence, contributions fermées pour l'instant.
+- [x] `CHANGELOG.md` au format Keep a Changelog (section « Non publié », catégories Ajouté, Modifié, Corrigé, Retiré), reconstitué depuis la 1.2.0 à partir des tags et des PR.
+- [x] `SECURITY.md` court, qui renvoie au signalement privé de vulnérabilités.
+- [x] `.github/ISSUE_TEMPLATE/` : formulaire YAML de rapport de bug (version, système, étapes, sauvegarde ou graine), `config.yml` sans issue vierge.
+- [x] `.github/pull_request_template.md` : liste de vérification (tests, lint, démarrage sans avertissement, scénarios, écarts consignés).
+- [x] `.github/release.yml` : notes de release classées par label (nouveautés, corrections, technique, documentation), et création de ces labels.
+- [x] `.github/dependabot.yml` : mises à jour hebdomadaires des actions GitHub.
+- [x] `.gitattributes` : `addons/** linguist-vendored`, pour sortir gdUnit4 des statistiques de langage.
+- [x] Workflows : actions épinglées par SHA de commit (tag en commentaire), `permissions: contents: read` par défaut, CI lancée sur les PR, sur `main` et sur les tags.
+- [x] Ce plan, `docs/plan-qualite-1.7.2.md`.
+
+Réglages du dépôt (après la fusion de la PR Q0) :
+
+- [ ] Description et page d'accueil (dernière release).
+- [ ] Suppression automatique des branches fusionnées.
+- [ ] Fusion par rebase seulement (merge commit et squash désactivés).
+- [ ] Wiki et Projects désactivés.
+- [ ] Alertes et mises à jour de sécurité Dependabot activées.
+- [ ] Signalement privé de vulnérabilités activé.
+- [ ] Ruleset sur `main` : PR obligatoire (sans relecture requise), check `tests` obligatoire, historique linéaire, force-push et suppression interdits, contournement par l'administrateur pour les PR seulement.
+
+Vérification :
+
+- [ ] CI verte sur la PR, profil communautaire GitHub relu, une PR d'essai bloquée tant que le check `tests` n'est pas vert.
+
+## Q1 — Lint, formatage et typage strict
+
+- [ ] Corriger les deux fichiers illisibles par gdtoolkit (`ui/texts.gd`, `tests/autoload/settings_test.gd`).
+- [ ] `gdlintrc` à la racine : `max-line-length: 120`, autres seuils par défaut (1 000 lignes par fichier, 20 méthodes publiques, 6 `return`). Décider au plan du jalon du traitement des suites de tests (beaucoup de méthodes publiques par nature).
+- [ ] `gdformatrc` : longueur 120, `addons/` exclu.
+- [ ] `scripts/lint.sh` : gdformat `--check` puis gdlint, avec la version de gdtoolkit figée.
+- [ ] Reformatage complet par gdformat, dans un commit à part qui ne contient rien d'autre.
+- [ ] Corriger les alertes restantes : ordre des déclarations, arguments inutilisés, chargements en double, `return` multiples, lignes trop longues que gdformat ne coupe pas (chaînes de `texts.gd`).
+- [ ] Exemptions temporaires et commentées pour les fichiers trop gros (`combat_controller.gd`, `combat_state.gd`, `combat_scene_test.gd`), à retirer en Q2 et Q3.
+- [ ] Avertissements de typage : activer `UNSAFE_PROPERTY_ACCESS`, `UNSAFE_METHOD_ACCESS` et `UNSAFE_CAST`, mesurer, corriger, puis les passer en erreur. Vérifier comment Godot 4.7 exclut `addons/`.
+- [ ] CI : job `lint` dans `tests.yml`, ajouté aux checks obligatoires du ruleset.
+- [ ] `AGENTS.md` et README : conventions (ordre officiel des déclarations, 120 caractères, `scripts/lint.sh` avant de considérer une tâche terminée).
+
+Vérification : `scripts/lint.sh` sort avec 0, `scripts/test.sh` aussi, démarrage sans erreur ni avertissement, un scénario de combat rejoué à l'identique.
+
+## Q2 — Découpage des règles
+
+- [ ] `.git-blame-ignore-revs` avec le SHA du commit de reformatage, tel qu'il est sur `main` après la fusion de Q1 (la fusion par rebase change les SHA).
+- [ ] Extraire de `CombatState` les blocs qui vivent seuls : déplacement (`walk`), actions préparées, objets au sol, connaissances et influence. Découpage exact au plan du jalon.
+- [ ] `CombatRecord` : encodage et décodage rangés action par action, au lieu d'un `match` de 160 lignes.
+- [ ] Sous-dossiers dans `rules/` (45 fichiers à plat aujourd'hui). Les `class_name` rendent les déplacements sûrs ; vérifier les `preload` et les `.uid`.
+- [ ] Ramener dans `rules/`, avec leurs tests, les trois règles du contrôleur : `_can_take`, `_shows_exact_hp`, `_situation_applies`.
+- [ ] Retirer l'exemption de lint de `combat_state.gd`.
+
+Vérification : tests, lint, démarrage propre, scénarios ; aucun test existant modifié autrement que pour suivre un renommage.
+
+## Q3 — Découpage de la présentation
+
+- [ ] Scinder `combat_controller.gd` en nœuds enfants, chacun avec son script : déroulé des tours, lecture des événements, survols et prévisions, parcours d'actions (Magie, Influencer, Aider, Étudier, Préparer…). Le contrôleur devient un coordinateur : il appelle ses enfants, les enfants remontent par signaux et ne se parlent pas entre eux.
+- [ ] Références par nom unique (`%Nom`) ou `@export`, vérifiées dès `_ready`.
+- [ ] Scinder `ui/texts.gd` par domaine (journal, infobulles, questions, menus).
+- [ ] Scinder `tests/scenes/combat_scene_test.gd` de la même façon.
+- [ ] Un commit avant chaque déplacement de fichier ; déplacements faits de façon que le cache de Godot reste juste.
+- [ ] Retirer les exemptions de lint restantes.
+
+Vérification : tests, lint, démarrage propre, scénarios et captures comparées à la 1.7.1.
+
+## Q4 — Tests et documentation
+
+- [ ] Tests directs pour `AttackSequence`, `DiceRoll`, `HandsPlan`, `PendingDecision`, `ReadiedPlan`, `InitiativeSwappedEvent`, `ReadiedTakenEvent`.
+- [ ] Matrice « règle du SRD → tests » dans `docs/` : chaque règle implémentée, la page du SRD et les tests qui la vérifient ; les trous deviennent des tests.
+- [ ] Détection des nœuds orphelins de gdUnit4 dans les tests de scène.
+- [ ] `docs/architecture.md` : couches (`rules/`, `data/`, présentation, autoloads), flux action → événements → vues, sauvegarde et rejeu.
+- [ ] `AGENTS.md` : publier une version du brief dans `docs/`, ou retirer la référence.
+- [ ] README : badges, conventions, lien vers l'architecture et la matrice.
+
+## Clôture de la 1.7.2
+
+- [ ] `CHANGELOG.md` : section 1.7.2.
+- [ ] Version 1.7.2 dans `project.godot` et `export_presets.cfg` (`1.7.2.0`).
+- [ ] `scripts/test.sh`, `scripts/lint.sh`, démarrage sans avertissement, scénarios.
+- [ ] PR, fusion, tag `v1.7.2`, release ; vérifier que les notes sont classées par label.
+- [ ] Partie complète depuis l'exécutable (critère v1 encore ouvert).
+
+## Plus tard
+
+À l'ouverture des contributions : `CONTRIBUTING.md`, code de conduite, `CODEOWNERS` sur `.github/workflows/`, relecture obligatoire dans le ruleset, formulaire d'idée dans les issues, hooks de pré-commit (gdtoolkit les fournit).

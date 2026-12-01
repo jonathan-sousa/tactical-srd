@@ -1,0 +1,7 @@
+# Pas d'issue vierge : seulement le formulaire de bug. Les failles de
+# sécurité passent par le signalement privé (SECURITY.md).
+blank_issues_enabled: false
+contact_links:
+  - name: Signaler une faille de sécurité
+    url: https://github.com/jonathan-sousa/tactical-srd/security/advisories/new
+    about: En privé, pas dans une issue publique.

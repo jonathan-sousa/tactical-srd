@@ -214,7 +214,9 @@ git tag v1.2.0
 git push origin v1.2.0
 ```
 
-La Release « Projet Phénix 1.2.0 » apparaît avec `ProjetPhenix-1.2.0-windows.zip` et `ProjetPhenix-1.2.0-linux.tar.gz`, et des notes tirées des PR fusionnées. Le workflow refuse un tag qui ne correspond pas à la version du projet.
+La Release « Projet Phénix 1.2.0 » apparaît avec `ProjetPhenix-1.2.0-windows.zip` et `ProjetPhenix-1.2.0-linux.tar.gz`, et des notes tirées des PR fusionnées, classées selon leur label (`nouveauté`, `correction`, `technique`, `documentation` : voir `.github/release.yml`). Le workflow refuse un tag qui ne correspond pas à la version du projet.
+
+Les nouveautés de chaque version sont résumées dans `CHANGELOG.md`, à compléter dans la PR qui prépare la version.
 
 Pour vérifier l'export sans rien publier : onglet **Actions**, workflow **Release**, **Run workflow**. Les archives sont alors téléchargeables dans les artefacts du lancement.
 
@@ -269,6 +271,10 @@ Critères d'acceptation du brief :
 Les simplifications de règles sont listées dans `docs/rules-deviations.md`.
 
 ## Licence et attribution
+
+Le code du jeu (scripts GDScript, scènes, outils et tests) est publié sous licence MIT : voir `LICENSE`. Les contenus repris d'ailleurs gardent leur propre licence, détaillée ci-dessous et dans `assets/CREDITS.md` : règles du SRD 5.2.1 (CC-BY-4.0), graphismes et sons (CC0), police Pixelify Sans (OFL), gdUnit4 (MIT).
+
+Le projet n'accepte pas de contributions pour l'instant. Les rapports de bug sont les bienvenus dans les issues ; une faille de sécurité se signale en privé (voir `SECURITY.md`).
 
 Les règles proviennent du System Reference Document 5.2.1, publié sous licence Creative Commons CC-BY-4.0. Mention d'attribution officielle, recopiée telle quelle depuis le SRD :
 

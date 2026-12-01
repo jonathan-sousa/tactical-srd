@@ -1,0 +1,14 @@
+# Dependabot : propose chaque semaine une PR quand une action GitHub utilisée
+# par les workflows sort une nouvelle version (les actions sont épinglées par
+# SHA de commit, Dependabot met à jour le SHA et le commentaire de version).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "technique"
+      - "dependencies"
+    commit-message:
+      prefix: "CI"
