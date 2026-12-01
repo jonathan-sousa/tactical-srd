@@ -36,7 +36,7 @@ Le sprint 2 a peaufiné le combat 1v1 du départ (règles complètes du Guerrier
 
 ## Règles implémentées
 
-Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officielle en regard, dans `docs/rules-deviations.md`, à côté des décisions de MJ (ce que le SRD laisse au meneur de jeu ou ne définit pas sur une grille).
+Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officielle en regard, dans `docs/rules-deviations.md`, à côté des décisions de MJ (ce que le SRD laisse au meneur de jeu ou ne définit pas sur une grille). `docs/srd-tests.md` donne, pour chaque règle, les tests qui la vérifient.
 
 - **Tour de combat** : déplacement case par case, action, action bonus, réaction ; Foncer, Se désengager, Esquiver, Chercher, Se relever, Se cacher, Aider.
 - **Déplacement** : grille à 8 directions, une diagonale coûte une case, pas de coin coupé le long d'un arbre ou d'un muret ; terrain difficile (broussailles) à deux cases ; à terre, on rampe (deux cases, trois en terrain difficile) ou on se relève ; on traverse la case d'un allié, ou celle d'un ennemi neutralisé en terrain difficile, sans pouvoir s'y arrêter.
@@ -190,7 +190,7 @@ scenes/        title, menu, dialogue, combat, options, credits
 ui/            composants réutilisables, Theme commun, textes et palette
 assets/        tuiles, sprites, interface, police et sons (voir assets/CREDITS.md)
 tests/         gdUnit4, en miroir de rules/ et autoload/
-docs/          écarts de règles, notes d'architecture
+docs/          architecture, règles et tests, écarts de règles, plan qualité
 scripts/       outils en ligne de commande
 ```
 
@@ -255,6 +255,8 @@ Le combat se rejoue sous les yeux, puis la console dit s'il aboutit au même ré
 - Les options (volumes général, musique et effets, plein écran, texte agrandi, vitesse des combats, choix en combat) sont dans `user://settings.cfg`, indépendamment de la sauvegarde. Un fichier d'options plus ancien garde son volume général ; les nouveaux réglages prennent leur valeur par défaut.
 
 ## Conventions
+
+L'organisation du code (couches, flux d'une action, composants de la scène de combat) est décrite dans `docs/architecture.md`.
 
 - GDScript typé partout : les avertissements `untyped_declaration`, `unsafe_property_access` et `unsafe_method_access` sont réglés en erreur.
 - Guide de style GDScript officiel, lignes de 120 caractères au plus. `scripts/lint.sh` vérifie le formatage (gdformat) et le lint (gdlint), avec gdtoolkit 4.5.0 (`pip install "gdtoolkit==4.5.0"`) ; `scripts/lint.sh --fix` reformate d'abord. La CI fait la même vérification. Réglages : `gdlintrc`, `tests/gdlintrc`, `gdformatrc`.

@@ -101,13 +101,15 @@ Vérification : 838 tests verts, lint propre, démarrage sans erreur ni avertiss
 
 ## Q4 — Tests et documentation
 
-- [ ] Tests directs pour `AttackSequence`, `DiceRoll`, `HandsPlan`, `PendingDecision`, `ReadiedPlan`, `InitiativeSwappedEvent`, `ReadiedTakenEvent`.
-- [ ] Matrice « règle du SRD → tests » dans `docs/` : chaque règle implémentée, la page du SRD et les tests qui la vérifient ; les trous deviennent des tests.
-- [ ] Détection des nœuds orphelins de gdUnit4 dans les tests de scène.
-- [ ] Fuites à la fermeture de la suite de tests (« 18623 ObjectDB instances were leaked at exit », « 50 resources still in use at exit ») : trouver la source avec `--verbose` et corriger.
-- [ ] `docs/architecture.md` : couches (`rules/`, `data/`, présentation, autoloads), flux action → événements → vues, sauvegarde et rejeu.
-- [ ] `AGENTS.md` : publier une version du brief dans `docs/`, ou retirer la référence.
-- [ ] README : badges, conventions, lien vers l'architecture et la matrice.
+- [x] Tests directs pour `AttackSequence`, `ReadiedPlan`, `DiceRoll` et `HandsPlan` (`attack_sequence_test`, `readied_plan_test`, `roll_results_test`) ; `InitiativeSwappedEvent` et `ReadiedTakenEvent` vérifiés là où ils sont émis. `PendingDecision`, classe de base sans logique, est couverte par ses fenêtres.
+- [x] Matrice « règle du SRD → tests » dans `docs/srd-tests.md`, groupée par partie du SRD ; chaque test cité est vérifié par script.
+- [x] Détection des nœuds orphelins de gdUnit4 : active d'office (« 0 orphans » à chaque lancement).
+- [x] Fuites à la fermeture de la suite de tests (18 623 objets, 50 ressources) : des cycles de références entre l'état du combat et les fonctions de suite de ses tests d20. Corrigé : les tests d'initiative sont lâchés une fois l'ordre fixé, et `CombatState.release()` lâche les questions en suspens quand la scène de combat est quittée (sans cela, un combat abandonné en pleine question restait en mémoire). Vérifié par `memory_test`, et par la CI, qui échoue désormais sur toute fuite à la fermeture des tests.
+- [x] `docs/architecture.md` : couches, moteur de règles, flux d'une action, composants de la scène de combat et `CombatSession`, sauvegarde et rejeu.
+- [x] `AGENTS.md` : plus de renvoi au brief (absent du dépôt).
+- [x] README : liens vers l'architecture et la matrice, arborescence à jour.
+
+Vérification : 856 tests verts, aucune fuite à la fermeture, lint propre, démarrage sans erreur ni avertissement.
 
 ## Clôture de la 1.7.2
 

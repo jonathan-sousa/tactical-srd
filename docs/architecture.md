@@ -1,0 +1,79 @@
+# Architecture
+
+Projet Phénix est un jeu Godot 4.7 en GDScript typé. Le code est rangé en quatre couches, de la plus pure à la plus proche de l'écran : les règles (`rules/`), les données (`data/`), les services globaux (`autoload/`) et la présentation (`scenes/`, `ui/`). Une règle ne dépend jamais de l'écran : la présentation montre ce que le moteur a décidé, elle ne calcule jamais une règle elle-même.
+
+## Les couches
+
+| Dossier | Contenu | Dépend de |
+|---|---|---|
+| `rules/` | Moteur de règles du SRD 5.2.1 : classes `RefCounted` seulement, aucun nœud ni affichage. | `data/` (fiches en lecture) |
+| `data/` | Types de ressources (`CharacterDef`, `WeaponDef`, `EncounterDef`, `StoryDef`…) et leurs `.tres`. | rien |
+| `autoload/` | Services globaux de Godot (singletons) : enchaînement des écrans, partie en cours, sauvegarde, options, son, mode démo. | `rules/`, `data/` |
+| `scenes/`, `ui/` | Écrans, scène de combat et ses composants, textes, thème. | toutes les couches |
+
+Un test (`tests/rules/architecture_test.gd`) vérifie qu'aucun script de `rules/` n'hérite de `Node`.
+
+## Le moteur de règles (`rules/`)
+
+- `combat/` : l'état d'un combat (`CombatState` : grille, combattants, initiative, tour en cours, déroulé) et les classes de règles qui le lisent et le modifient : `Stealth`, `Readying`, `Grappling`, `Effects`, `Knowledge`, `Concentration`, `HitPoints`. Ces classes sont statiques et reçoivent l'état en paramètre (`Stealth.is_hidden(state, combattant)`).
+- `actions/` : une classe par action du joueur ou de l'IA (`AttackAction`, `MoveAction`, `ReadyAction`…). Chaque action se joue en deux temps : `validate(state)` rend un code de refus (vide si l'action est possible), `execute(state, dice)` l'applique et renvoie la liste des événements produits. Chaque action enregistrable sait aussi s'écrire et se relire (`to_record`, `from_record`).
+- `events/` : un `CombatEvent` par chose qui s'est produite (jet d'attaque, dégâts, déplacement, condition…). C'est tout ce que la présentation reçoit du moteur.
+- `decisions/` : les choix en suspens. Quand une règle demande l'avis d'un joueur (attaque d'opportunité, Chance du Halfelin, Inspiration héroïque, action préparée qui se déclenche…), le moteur pose une `PendingDecision` dans `state.pending` et attend l'action qui y répond.
+- `attack/`, `board/`, `dice/`, `hands/` : résolution des attaques, grille et chemins, dés et tests d20, objets en main et au sol.
+- `ai/` : l'IA des ennemis (`EnemyAI`) et le simulateur de combats sans affichage (`CombatSimulator`).
+- `record/` : l'enregistrement d'un combat (`CombatRecord`) et l'état du groupe entre deux combats (`PartyMember`).
+
+Les dés passent toujours par un objet `Dice` : à graine en jeu (même graine, même combat), truqués dans les tests.
+
+## Le flux d'une action
+
+```text
+clic du joueur ──► ActionFlows construit l'action
+                     │
+                     ▼
+             action.validate(state)  ── refus ──► ligne d'aide (raison)
+                     │ vide
+                     ▼
+             action.execute(state, dice) ──► Array[CombatEvent]
+                     │
+                     ▼
+             EventPlayer rejoue chaque événement
+             (journal, pions animés, textes flottants, sons)
+                     │
+                     ▼
+             state.pending ? ──► DecisionPrompt pose la question,
+                                 la réponse est une nouvelle action
+```
+
+L'IA suit le même chemin : `EnemyAI.next_action(state, combattant)` choisit une action, qui est validée et exécutée de la même façon.
+
+## La scène de combat
+
+`scenes/combat/combat.tscn` a pour racine le contrôleur (`combat_controller.gd`). Il prépare le combat, mène le déroulé (tours, IA, rejeu, décisions) et coordonne six nœuds enfants, chacun avec son script :
+
+| Composant | Rôle |
+|---|---|
+| `EventPlayer` | Rejoue les événements du moteur à l'écran. |
+| `ActionBar` | Construit la barre de commandes (armes, actions par coût, volet Plus, raccourcis, bulles des boutons). |
+| `ActionFlows` | Mène les actions du joueur : bouton pressé, clic sur le plateau, actions en plusieurs temps (Magie, Aider, Étudier, Influencer, Interagir, Préparer). |
+| `HoverPreview` | Survols et prévisions : bulles, chemin, menaces, chances de toucher, fiche au clic droit, vue tactique. |
+| `DecisionPrompt` | Questions au joueur : réactions, choix parmi plusieurs réponses, action préparée qui se déclenche. |
+| `CombatHud` | Affichage : panneaux et pions rafraîchis, ligne d'aide, bouton Fin de tour. |
+
+Les composants ne se connaissent pas entre eux. Ils partagent un objet `CombatSession` que le contrôleur leur donne : l'état du combat, le personnage commandé, l'arme et les modes choisis, la case survolée et les vues communes. Ce qu'un composant demande à un autre passe par des services de la session, des Callables que le contrôleur branche au lancement (`_wire_components`). Les réponses du joueur descendent par les signaux du contrôleur, relayés vers `DecisionPrompt` ; les choix remontent des composants vers le contrôleur.
+
+Les textes de l'interface sont dans `ui/` : `Texts` (mots, couleurs et aides communs), `LogTexts` (journal), `HudTexts` (bulles, barre, fiche, panneau) et `PromptTexts` (questions). Les règles ne renvoient que des codes (`Action.NO_AMMUNITION`) ; c'est la présentation qui choisit la phrase.
+
+## Partie, sauvegarde et rejeu
+
+- `SceneRouter` change d'écran avec un fondu. `GameState` suit l'étape courante de l'histoire (`data/story.tres`) et l'état du groupe entre deux combats (PV, ressources, armes gardées, monstres étudiés).
+- `SaveManager` écrit la partie en JSON, de façon atomique, avec un numéro de version et des migrations. Seul du JSON validé champ par champ est lu depuis `user://`, jamais une ressource Godot.
+- Chaque combat est enregistré au fil des choix du joueur (`CombatRecord`) : la graine, la situation de départ et les choix suffisent à rejouer exactement le combat, puisque l'IA et les dés sont déterministes. `Autoplay` rejoue un enregistrement ou une partie entière (mode démo).
+
+## Outils et vérifications
+
+- `scripts/test.sh` : la suite gdUnit4 (règles, données, autoloads, scènes, outils).
+- `scripts/lint.sh` : formatage (gdformat) et lint (gdlint).
+- `scripts/scenario.sh` : scénarios joués dans la vraie scène de combat, avec captures (voir `scripts/scenarios/`).
+- `docs/srd-tests.md` : chaque règle implémentée et les tests qui la vérifient.
+- `docs/rules-deviations.md` : les écarts au SRD et les décisions de MJ.
