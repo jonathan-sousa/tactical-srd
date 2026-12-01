@@ -559,15 +559,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # Note Godot : _notification reçoit les avis du moteur. Si la fenêtre perd le
 # focus (Alt+Tab), on ne recevra pas le relâchement d'Alt : on éteint la vue.
+# Note Godot : NOTIFICATION_PREDELETE arrive juste avant que le nœud soit
+# libéré (scène quittée) : un combat abandonné en pleine question y lâche
+# ses questions en suspens, sans quoi il resterait en mémoire.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _tactical:
 		_hover_preview.set_tactical(false)
-
-
-# Note Godot : _exit_tree est appelé quand le nœud quitte l'arbre (changement
-# de scène) : le combat abandonné en pleine question est libéré.
-func _exit_tree() -> void:
-	if state != null:
+	elif what == NOTIFICATION_PREDELETE and state != null:
 		state.release()
 
 

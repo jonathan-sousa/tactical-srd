@@ -5,21 +5,21 @@ extends GdUnitTestSuite
 
 
 func test_a_finished_combat_is_freed() -> void:
-	var registry := DataRegistry.load_from()
-	var encounter := registry.encounter(&"goblin_ambush")
-	var fighter := registry.character(&"fighter_lvl1")
-	var watched: Array[WeakRef] = []
 	for seed_value: int in [1, 42, 99]:
-		var state := CombatState.create(encounter, fighter)
-		var sim := CombatSimulator.new(state, Dice.seeded(seed_value))
-		sim.start()
-		sim.run_to_end()
-		watched.append(weakref(state))
-		watched.append(weakref(state.combatants[0]))
-	# Les variables de la boucle (state, sim) sont lâchées à chaque tour : seuls
-	# les WeakRef, qui ne retiennent rien, les regardent encore.
-	for ref: WeakRef in watched:
-		assert_object(ref.get_ref()).override_failure_message("Objet du combat non libéré").is_null()
+		for ref: WeakRef in _finished_combat(seed_value):
+			assert_object(ref.get_ref()).override_failure_message("Objet du combat non libéré").is_null()
+
+
+## Un combat simulé jusqu'au bout, construit dans sa propre fonction : ses
+## variables sont lâchées au retour ; seules les WeakRef, qui ne retiennent
+## rien, regardent encore l'état et un combattant.
+func _finished_combat(seed_value: int) -> Array[WeakRef]:
+	var registry := DataRegistry.load_from()
+	var state := CombatState.create(registry.encounter(&"goblin_ambush"), registry.character(&"fighter_lvl1"))
+	var sim := CombatSimulator.new(state, Dice.seeded(seed_value))
+	sim.start()
+	sim.run_to_end()
+	return [weakref(state), weakref(state.combatants[0])]
 
 
 func test_a_combat_left_on_an_open_question_is_freed_once_released() -> void:
@@ -32,7 +32,9 @@ func test_without_release_the_open_question_keeps_the_combat() -> void:
 	var watched := _abandoned_combat(false)
 	assert_object(watched.get_ref()).is_not_null()
 	# Nettoyage : on rompt le cycle à la main.
-	(watched.get_ref() as CombatState).release()
+	var kept := watched.get_ref() as CombatState
+	if kept != null:
+		kept.release()
 
 
 ## Un combat lancé puis abandonné sur une question dont la suite pointe vers

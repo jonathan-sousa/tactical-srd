@@ -466,13 +466,6 @@ func roll_saving_throw(
 	return roll_test(test, dice)
 
 
-## Termine le combat si un camp n'a plus personne en lice. Un combattant
-## mourant y est encore : ses jets contre la mort peuvent le relever. Un
-## mort ou un stabilisé n'y est plus : sans allié pour le soigner, un
-## stabilisé ne se relèvera pas pendant le combat.
-##
-## Après une victoire, les personnages restés à terre se relèvent à 1 PV
-## (voir CombatantRecoveredEvent).
 ## Lâche les décisions en suspens et les déplacements interrompus, quand le
 ## combat est abandonné (scène quittée en pleine question). Leurs fonctions
 ## de suite pointent vers cet état : sans cela, l'état et elles se
@@ -483,6 +476,13 @@ func release() -> void:
 	_initiative_tests.clear()
 
 
+## Termine le combat si un camp n'a plus personne en lice. Un combattant
+## mourant y est encore : ses jets contre la mort peuvent le relever. Un
+## mort ou un stabilisé n'y est plus : sans allié pour le soigner, un
+## stabilisé ne se relèvera pas pendant le combat.
+##
+## Après une victoire, les personnages restés à terre se relèvent à 1 PV
+## (voir CombatantRecoveredEvent).
 func check_end() -> Array[CombatEvent]:
 	if is_over:
 		return []
