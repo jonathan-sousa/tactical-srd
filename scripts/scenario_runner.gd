@@ -422,7 +422,7 @@ func open_attack_menu() -> void:
 		await click_control(command_bar().attack_button)
 
 
-## Ouvre le volet « Plus… » (Préparer, Aider, Étudier, Interagir).
+## Ouvre le volet « Plus… » (Préparer, Aider, Étudier, Influencer, Interagir).
 func open_more_menu() -> void:
 	if not command_bar().is_flyout_open():
 		await click_control(command_bar().more_button)
@@ -461,7 +461,8 @@ func enemy_moves(cell: Vector2i) -> void:
 
 
 ## Bouton d'action de la barre (id : &"dash", &"interact"…). Préparer,
-## Aider, Étudier et Interagir sont dans le volet « Plus… » (open_more_menu).
+## Aider, Étudier, Influencer et Interagir sont dans le volet « Plus… »
+## (open_more_menu).
 func action_button(id: StringName) -> Button:
 	var buttons: Dictionary = scene.get("_action_buttons")
 	return buttons.get(id)

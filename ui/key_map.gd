@@ -24,6 +24,7 @@ const PHYSICAL_ACTION_KEYS: Dictionary[StringName, Key] = {
 	InteractAction.ID: KEY_R,
 	ReleaseGrappleAction.ID: KEY_F,
 	StudyAction.ID: KEY_T,
+	InfluenceAction.ID: KEY_G,
 }
 ## Touches des armes, par position physique (les trois premières lettres de
 ## la rangée du haut : A Z E en AZERTY, Q W E en QWERTY).

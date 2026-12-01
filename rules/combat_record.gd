@@ -32,6 +32,7 @@ const STANDARD := "standard"
 const SECOND_WIND := "second_wind"
 const SEARCH := "search"
 const STUDY := "study"
+const INFLUENCE := "influence"
 const STAND_UP := "stand_up"
 const HIDE := "hide"
 const END_TURN := "end_turn"
@@ -127,6 +128,9 @@ static func encode(action: Action) -> Dictionary:
 		return {"type": SWAP_INITIATIVE, "ally": _cell_to_array((action as SwapInitiativeAction).ally.position)}
 	if action is DeclineSwapAction:
 		return {"type": DECLINE_SWAP}
+	if action is InfluenceAction:
+		var influence := action as InfluenceAction
+		return {"type": INFLUENCE, "cell": _cell_to_array(influence.target.position), "skill": str(influence.skill)}
 	if action is StudyAction:
 		return {"type": STUDY, "cell": _cell_to_array((action as StudyAction).target.position)}
 	if action is HelpAction:
@@ -234,6 +238,13 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			return SwapInitiativeAction.new(actor, ally) if ally != null else null
 		DECLINE_SWAP:
 			return DeclineSwapAction.new(actor)
+		INFLUENCE:
+			var influence_cell: Variant = _array_to_cell(entry.get("cell"))
+			var influenced := state.combatant_at(influence_cell) if influence_cell != null else null
+			var influence_skill: Variant = entry.get("skill")
+			if influenced == null or typeof(influence_skill) != TYPE_STRING or not InfluenceAction.SKILLS.has(StringName(influence_skill)):
+				return null
+			return InfluenceAction.new(actor, influenced, StringName(influence_skill))
 		STUDY:
 			var study_cell: Variant = _array_to_cell(entry.get("cell"))
 			var studied := state.combatant_at(study_cell) if study_cell != null else null
