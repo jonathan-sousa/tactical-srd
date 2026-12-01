@@ -272,7 +272,7 @@ Trois bus audio (`default_bus_layout.tres`) : Master, Music et Effects, réglabl
 
 Critères d'acceptation de la v1 :
 
-- Partie complète depuis l'exécutable exporté (titre, menu, intro, deux combats, outro, retour au menu) : l'export Windows est produit et démarre sans erreur sur un PC Windows ; la partie complète au clavier et à la souris reste à jouer à la main depuis l'exécutable.
+- Partie complète depuis l'exécutable exporté (titre, menu, intro, deux combats, outro, retour au menu) : vérifié par le commanditaire, partie jouée sur la 1.7.
 - La défaite propose de réessayer, et le réessai repart d'un combat propre : vérifié.
 - Quitter puis Continuer reprend à la dernière étape franchie : vérifié, y compris après fermeture du jeu.
 - Le journal affiche chaque jet avec son détail : vérifié et couvert par des tests.

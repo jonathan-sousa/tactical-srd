@@ -116,8 +116,8 @@ Vérification : 856 tests verts, aucune fuite à la fermeture, lint propre, dém
 - [x] `CHANGELOG.md` : section 1.7.2.
 - [x] Version 1.7.2 dans `project.godot` et `export_presets.cfg` (`1.7.2.0`).
 - [x] `scripts/test.sh` (856 tests, aucune fuite), `scripts/lint.sh`, démarrage sans avertissement, scénario d'exemple ; trois parties de démo identiques ligne à ligne à celles de la 1.7.1.
-- [ ] PR, fusion, tag `v1.7.2`, release ; vérifier que les notes sont classées par label.
-- [ ] Partie complète depuis l'exécutable (critère v1 encore ouvert).
+- [x] PR #21, fusion, tag `v1.7.2`, release « Projet Phénix 1.7.2 » (archives Windows et Linux) ; notes classées par label (« Technique »).
+- [x] Partie complète : jouée par le commanditaire sur la 1.7 (identique à la 1.7.2 côté jeu).
 
 ## Plus tard
 
