@@ -247,7 +247,7 @@ func test_pause_freezes_the_enemy_turn() -> void:
 
 func test_every_engine_event_has_a_display() -> void:
 	await _start(FIGHTER_FIRST)
-	var handlers: Dictionary = _scene.get("_event_handlers")
+	var handlers: Dictionary = (_scene.get_node("%EventPlayer") as EventPlayer).handlers
 	var checked := 0
 	# Note Godot : la liste des classes globales (`class_name`) donne pour
 	# chacune son script et sa classe parente.
@@ -1182,9 +1182,9 @@ func test_last_roll_shows_the_players_hit() -> void:
 func test_last_roll_reads_from_the_players_side() -> void:
 	await _start(FIGHTER_FIRST)
 	# Le gobelin se cache : mauvais pour le joueur ; il rate : bon.
-	_scene.call("_on_hide_attempted", HideAttemptedEvent.new(_goblin(), 15, 6, true, true))
+	_scene.get_node("%EventPlayer").call("_on_hide_attempted", HideAttemptedEvent.new(_goblin(), 15, 6, true, true))
 	assert_int(_last_roll().mood).is_equal(LastRollPanel.Mood.BAD)
-	_scene.call("_on_hide_attempted", HideAttemptedEvent.new(_goblin(), 2, 6, false, true))
+	_scene.get_node("%EventPlayer").call("_on_hide_attempted", HideAttemptedEvent.new(_goblin(), 2, 6, false, true))
 	assert_int(_last_roll().mood).is_equal(LastRollPanel.Mood.GOOD)
 	assert_str(_last_roll().headline()).contains("raté")
 

@@ -1,0 +1,464 @@
+## Lecture des événements du moteur : chaque événement (CombatEvent) est
+## rejoué à l'écran (journal, dernier jet, pions animés, textes flottants,
+## sons). Nœud enfant de la scène de combat : le contrôleur lui donne les
+## vues et l'état (« appeler vers le bas »), et il remonte par signaux ce
+## qui change (« signaler vers le haut »). Les événements qui changent le
+## déroulé du combat (début de tour, fin, actions préparées) sont rejoués
+## par le contrôleur, qui les enregistre avec `handle`.
+class_name EventPlayer
+extends Node
+
+## Les vues ont changé : panneaux et pions à rafraîchir.
+signal view_changed
+## Un type de monstre vient d'être étudié : ce qu'on en montre change.
+signal knowledge_changed
+
+const LOG_TURN_COLOR := Palette.GOLD
+const LOG_MUTED_COLOR := Palette.MUTED
+const LOG_DOWN_COLOR := Palette.DANGER
+const LOG_HEAL_COLOR := Palette.HEAL
+const FLOAT_DAMAGE_COLOR := Color(1.0, 0.45, 0.35)
+const FLOAT_HEAL_COLOR := Color(0.5, 1.0, 0.55)
+const FLOAT_MISS_COLOR := Color(0.85, 0.85, 0.9)
+const FLOAT_CRITICAL_COLOR := Palette.GOLD
+## Secousse du plateau sur un coup critique : amplitude en pixels, durée.
+const SHAKE_STRENGTH := 6.0
+const SHAKE_DURATION := 0.25
+
+## Aiguillage : type d'événement → méthode qui le rejoue.
+var handlers: Dictionary[Script, Callable] = {}
+## Position de repos du plateau, que la secousse retrouve (le contrôleur la
+## met à jour quand il place le plateau).
+var board_origin: Vector2
+
+var state: CombatState
+## Pions par combattant, partagés avec le contrôleur (même dictionnaire).
+var _tokens: Dictionary[Combatant, TokenView] = {}
+var _story_mode := false
+var _log: CombatLog
+var _last_roll: LastRollPanel
+var _initiative_bar: InitiativeBar
+var _board: BoardView
+var _tokens_root: Node2D
+
+
+func _init() -> void:
+	_register_handlers()
+
+
+## Les vues à animer.
+func bind_views(
+	log: CombatLog, last_roll: LastRollPanel, initiative_bar: InitiativeBar, board: BoardView, tokens_root: Node2D
+) -> void:
+	_log = log
+	_last_roll = last_roll
+	_initiative_bar = initiative_bar
+	_board = board
+	_tokens_root = tokens_root
+
+
+## L'état du combat qui commence, et les pions (dictionnaire partagé).
+func setup(p_state: CombatState, tokens: Dictionary[Combatant, TokenView], story_mode: bool) -> void:
+	state = p_state
+	_tokens = tokens
+	_story_mode = story_mode
+
+
+## Un autre rejoue lui-même ce type d'événement.
+func handle(event_type: Script, handler: Callable) -> void:
+	handlers[event_type] = handler
+
+
+func play(events: Array[CombatEvent]) -> void:
+	for event in events:
+		await _play_event(event)
+
+
+func _play_event(event: CombatEvent) -> void:
+	var handler: Callable = handlers.get(event.get_script(), Callable())
+	if not handler.is_valid():
+		push_error("Combat : aucun affichage pour l'événement %s." % (event.get_script() as Script).get_global_name())
+		return
+	# Note GDScript : `await` sur un appel qui n'attend rien rend la main
+	# aussitôt ; on peut donc traiter tous les gestionnaires de la même façon.
+	await handler.call(event)
+
+
+# Note Godot : un nom de classe (`class_name`) désigne aussi son script, qui
+# sert ici de clé. `event.get_script()` renvoie le script exact de l'objet.
+func _register_handlers() -> void:
+	(
+		handlers
+		. merge(
+			{
+				InitiativeRolledEvent: _on_initiative_rolled,
+				MovedEvent: _on_moved,
+				AttackRolledEvent: _on_attack_rolled,
+				DamageDealtEvent: _on_damage_dealt,
+				CombatantDownedEvent: _on_combatant_downed,
+				ActionTakenEvent: _on_action_taken,
+				EffectEndedEvent: _on_effect_ended,
+				ReactionTriggeredEvent: _on_reaction_triggered,
+				ReactionDeclinedEvent: _on_reaction_declined,
+				EffectAppliedEvent: _on_effect_applied,
+				HealedEvent: _on_healed,
+				InspirationUsedEvent: _on_inspiration_used,
+				HideAttemptedEvent: _on_hide_attempted,
+				RevealedEvent: _on_revealed,
+				SearchedEvent: _on_searched,
+				AttackedEmptyCellEvent: _on_attacked_empty_cell,
+				DeathSaveEvent: _on_death_save,
+				CombatantStabilizedEvent: _on_combatant_stabilized,
+				CombatantRecoveredEvent: _on_combatant_recovered,
+				CombatantKnockedOutEvent: _on_combatant_knocked_out,
+				AftermathStartedEvent: _on_aftermath_started,
+				CombatantDiedEvent: _on_combatant_died,
+				StabilizeAttemptedEvent: _on_stabilize_attempted,
+				InitiativeSwappedEvent: _on_initiative_swapped,
+				HandsChangedEvent: _on_hands_changed,
+				WeaponsDroppedEvent: _on_weapons_dropped,
+				SavingThrowEvent: _on_saving_throw,
+				EscapeAttemptedEvent: _on_escape_attempted,
+				GrappleEndedEvent: _on_grapple_ended,
+				AssistGivenEvent: _on_assist_given,
+				StudiedEvent: _on_studied,
+				InfluencedEvent: _on_influenced,
+				MagicMissileEvent: _on_magic_missile,
+				ChargesSpentEvent: _on_charges_spent,
+				ConcentrationSaveEvent: _on_concentration_save,
+				ConcentrationLostEvent: _on_concentration_lost,
+				CheckAssistedEvent: _on_check_assisted,
+			}
+		)
+	)
+
+
+## Magie préparée : les charges partent, le sort est gardé.
+func _on_charges_spent(event: ChargesSpentEvent) -> void:
+	_log.add_line(Texts.charges_spent_line(event))
+	view_changed.emit()
+
+
+func _on_concentration_save(event: ConcentrationSaveEvent) -> void:
+	_log.add_line(Texts.concentration_save_line(event))
+	_last_roll.show_roll(
+		Texts.concentration_save_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+	)
+	view_changed.emit()
+
+
+func _on_concentration_lost(event: ConcentrationLostEvent) -> void:
+	_log.add_line(Texts.concentration_lost_line(event), LOG_MUTED_COLOR)
+	view_changed.emit()
+
+
+## Projectile magique : le journal donne chaque fléchette ; les dégâts
+## s'affichent ensuite, cible par cible (DamageDealtEvent).
+func _on_magic_missile(event: MagicMissileEvent) -> void:
+	_log.add_line(Texts.magic_missile_line(event))
+	_last_roll.show_roll(Texts.magic_missile_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant)))
+	AudioManager.play(AudioManager.SWING)
+	if event.destroyed:
+		_log.add_line(Texts.wand_crumbled_line(event), LOG_MUTED_COLOR)
+	view_changed.emit()
+
+
+## Influencer : réussi, l'ennemi quitte le combat ; son pion et sa pastille
+## disparaissent.
+func _on_influenced(event: InfluencedEvent) -> void:
+	_log.add_line(Texts.influenced_line(event))
+	_last_roll.show_roll(
+		Texts.influenced_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+	)
+	if event.success and _tokens.has(event.target):
+		var token: TokenView = _tokens[event.target]
+		_float(
+			token.position,
+			Texts.FLOAT_FLED if event.skill == CharacterDef.INTIMIDATION else Texts.FLOAT_SURRENDERED,
+			FLOAT_HEAL_COLOR
+		)
+		_tokens.erase(event.target)
+		token.queue_free()
+		_initiative_bar.set_order(state.initiative)
+	view_changed.emit()
+
+
+## Étudier : réussi, ce type de monstre est connu (PV exacts, fiche
+## complète), et le reste pour toute l'histoire.
+func _on_studied(event: StudiedEvent) -> void:
+	_log.add_line(Texts.studied_line(event))
+	_last_roll.show_roll(
+		Texts.studied_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+	)
+	AudioManager.play(AudioManager.SEARCH)
+	if event.success:
+		if _story_mode:
+			GameState.learn_monster(event.target.definition.id)
+		knowledge_changed.emit()
+	view_changed.emit()
+
+
+## Aider à un test : l'allié est aidé (pastille sur son pion).
+func _on_assist_given(event: AssistGivenEvent) -> void:
+	_log.add_line(Texts.assist_given_line(event))
+	view_changed.emit()
+
+
+## L'aide sert : le test qui suit se lance avec l'avantage.
+func _on_check_assisted(event: CheckAssistedEvent) -> void:
+	_log.add_line(Texts.check_assisted_line(event), LOG_MUTED_COLOR)
+	view_changed.emit()
+
+
+func _on_hands_changed(event: HandsChangedEvent) -> void:
+	_log.add_line(Texts.hands_changed_line(event), LOG_MUTED_COLOR)
+
+
+func _on_weapons_dropped(event: WeaponsDroppedEvent) -> void:
+	_log.add_line(Texts.weapons_dropped_line(event), LOG_MUTED_COLOR)
+
+
+## Agripper ou Pousser : l'attaquant s'élance, la cible fait son jet.
+func _on_saving_throw(event: SavingThrowEvent) -> void:
+	_log.add_line(Texts.saving_throw_line(event))
+	_last_roll.show_roll(
+		Texts.saving_throw_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+	)
+	AudioManager.play(AudioManager.SWING)
+	await _tokens[event.source].lunge(_tokens[event.combatant].position)
+	if event.success:
+		AudioManager.play(AudioManager.MISS)
+		_float(_tokens[event.combatant].position, Texts.FLOAT_MISS, FLOAT_MISS_COLOR)
+	view_changed.emit()
+
+
+func _on_escape_attempted(event: EscapeAttemptedEvent) -> void:
+	_log.add_line(Texts.escape_line(event))
+	_last_roll.show_roll(
+		Texts.escape_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+	)
+	view_changed.emit()
+
+
+func _on_grapple_ended(event: GrappleEndedEvent) -> void:
+	var line := Texts.grapple_ended_line(event)
+	if not line.is_empty():
+		_log.add_line(line, LOG_MUTED_COLOR)
+	view_changed.emit()
+
+
+func _on_initiative_rolled(event: InitiativeRolledEvent) -> void:
+	_initiative_bar.set_order(event.entries)
+	_log.add_line(Texts.initiative_line(event.entries), LOG_MUTED_COLOR)
+
+
+func _on_stabilize_attempted(event: StabilizeAttemptedEvent) -> void:
+	_log.add_line(Texts.stabilize_line(event), LOG_HEAL_COLOR if event.success else LOG_MUTED_COLOR)
+	_last_roll.show_roll(
+		Texts.stabilize_line(event), "", LastRollPanel.mood_of(_is_ours(event.patient) == event.success)
+	)
+	if event.success:
+		AudioManager.play(AudioManager.HEAL)
+	_tokens[event.patient].refresh()
+	view_changed.emit()
+
+
+func _on_initiative_swapped(event: InitiativeSwappedEvent) -> void:
+	_log.add_line(Texts.initiative_swapped_line(event), LOG_MUTED_COLOR)
+
+
+func _on_moved(event: MovedEvent) -> void:
+	# Un ennemi caché se déplace sans être vu : son pion reste à sa
+	# dernière position connue.
+	if event.unseen and event.combatant.side != Combatant.Side.PLAYER:
+		return
+	_log.add_line(Texts.move_line(event))
+	var points: Array[Vector2] = []
+	for cell in event.path:
+		points.append(_board.cell_center(cell))
+	var token := _tokens[event.combatant]
+	token.cell = event.path.back()
+	await token.move_along(points)
+
+
+func _on_attack_rolled(event: AttackRolledEvent) -> void:
+	var result := event.result
+	_log.add_line(Texts.attack_summary(result))
+	_log.add_detail(Texts.attack_detail(result))
+	var by_player := result.attacker.side == Combatant.Side.PLAYER
+	_last_roll.show_roll(
+		Texts.attack_summary(result),
+		Texts.attack_detail(result),
+		LastRollPanel.mood_of(by_player == result.is_hit, by_player and result.is_critical)
+	)
+	var target_token := _tokens[result.target]
+	AudioManager.play(AudioManager.THROW if result.is_ranged else AudioManager.SWING)
+	await _tokens[result.attacker].lunge(target_token.position)
+	if not result.is_hit:
+		AudioManager.play(AudioManager.MISS)
+		_float(target_token.position, Texts.FLOAT_MISS, FLOAT_MISS_COLOR)
+		return
+	if result.is_critical:
+		AudioManager.play(AudioManager.CRITICAL)
+		_float(target_token.position + Vector2(0, -26), Texts.FLOAT_CRITICAL, FLOAT_CRITICAL_COLOR, 28)
+		_shake()
+	else:
+		AudioManager.play(AudioManager.HIT)
+	await target_token.flash()
+
+
+func _on_damage_dealt(event: DamageDealtEvent) -> void:
+	if event.is_graze:
+		_log.add_line(Texts.graze_line(event))
+		AudioManager.play(AudioManager.GRAZE)
+		await _tokens[event.target].flash()
+	_float(_tokens[event.target].position, "−%d" % event.amount, FLOAT_DAMAGE_COLOR)
+	_tokens[event.target].refresh()
+	view_changed.emit()
+
+
+func _on_effect_applied(event: EffectAppliedEvent) -> void:
+	_log.add_line(Texts.effect_applied_line(event))
+	view_changed.emit()
+
+
+func _on_healed(event: HealedEvent) -> void:
+	_log.add_line(Texts.healed_line(event), LOG_HEAL_COLOR)
+	_last_roll.show_roll(Texts.healed_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant)))
+	_float(_tokens[event.combatant].position, "+%d" % event.amount, FLOAT_HEAL_COLOR)
+	AudioManager.play(AudioManager.HEAL)
+	_tokens[event.combatant].refresh()
+	view_changed.emit()
+
+
+func _on_inspiration_used(event: InspirationUsedEvent) -> void:
+	AudioManager.play(AudioManager.INSPIRATION)
+	_log.add_line(Texts.inspiration_used_line(event), LOG_TURN_COLOR)
+
+
+func _on_combatant_downed(event: CombatantDownedEvent) -> void:
+	_log.add_line(Texts.downed_line(event.combatant), LOG_DOWN_COLOR)
+	AudioManager.play(AudioManager.DOWN)
+	_tokens[event.combatant].is_ghost = false
+	await _tokens[event.combatant].fall()
+	view_changed.emit()
+
+
+func _on_combatant_died(event: CombatantDiedEvent) -> void:
+	_log.add_line(Texts.died_line(event), LOG_DOWN_COLOR)
+	AudioManager.play(AudioManager.DEATH)
+	_tokens[event.combatant].is_ghost = false
+	await _tokens[event.combatant].die()
+	view_changed.emit()
+
+
+func _on_combatant_stabilized(event: CombatantStabilizedEvent) -> void:
+	_log.add_line(Texts.stabilized_line(event), LOG_MUTED_COLOR)
+	view_changed.emit()
+
+
+func _on_combatant_knocked_out(event: CombatantKnockedOutEvent) -> void:
+	_log.add_line(Texts.knocked_out_line(event), LOG_DOWN_COLOR)
+	_tokens[event.combatant].refresh()
+	await _tokens[event.combatant].fall()
+
+
+func _on_aftermath_started(event: AftermathStartedEvent) -> void:
+	_log.add_line(Texts.aftermath_line(event), LOG_TURN_COLOR)
+
+
+func _on_combatant_recovered(event: CombatantRecoveredEvent) -> void:
+	_log.add_line(Texts.recovered_line(event), LOG_HEAL_COLOR)
+	AudioManager.play(AudioManager.HEAL)
+	await _tokens[event.combatant].rise()
+	_tokens[event.combatant].refresh()
+	view_changed.emit()
+
+
+func _on_death_save(event: DeathSaveEvent) -> void:
+	var revived := event.revived
+	_log.add_line(Texts.death_save_line(event), LOG_HEAL_COLOR if revived else LOG_DOWN_COLOR)
+	# Un jet lancé, pas un échec dû à des dégâts reçus à 0 PV.
+	if event.natural > 0:
+		_last_roll.show_roll(
+			Texts.death_save_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success, revived)
+		)
+	AudioManager.play(AudioManager.HEAL if revived else AudioManager.DEATH_SAVE)
+	if revived:
+		await _tokens[event.combatant].rise()
+	_tokens[event.combatant].refresh()
+	view_changed.emit()
+
+
+func _on_hide_attempted(event: HideAttemptedEvent) -> void:
+	_log.add_line(Texts.hide_line(event), LOG_MUTED_COLOR)
+	_last_roll.show_roll(Texts.hide_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success))
+	if event.success:
+		AudioManager.play(AudioManager.HIDE)
+		_tokens[event.combatant].is_ghost = true
+	view_changed.emit()
+
+
+## Révélé : le pion quitte sa dernière position connue pour sa vraie case.
+func _on_revealed(event: RevealedEvent) -> void:
+	_log.add_line(Texts.revealed_line(event), LOG_TURN_COLOR)
+	AudioManager.play(AudioManager.REVEAL)
+	var token := _tokens[event.combatant]
+	token.cell = event.cell
+	token.position = _board.cell_center(event.cell)
+	token.is_ghost = false
+	view_changed.emit()
+
+
+func _on_searched(event: SearchedEvent) -> void:
+	_log.add_line(Texts.search_line(event))
+	_last_roll.show_roll(
+		Texts.search_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) != event.found.is_empty())
+	)
+	AudioManager.play(AudioManager.SEARCH)
+	view_changed.emit()
+
+
+func _on_attacked_empty_cell(event: AttackedEmptyCellEvent) -> void:
+	_log.add_line(Texts.empty_cell_attack_line(event))
+	AudioManager.play(AudioManager.SWING)
+	await _tokens[event.attacker].lunge(_board.cell_center(event.cell))
+	_float(_board.cell_center(event.cell), Texts.FLOAT_MISS, FLOAT_MISS_COLOR)
+	view_changed.emit()
+
+
+func _on_action_taken(event: ActionTakenEvent) -> void:
+	_log.add_line(Texts.action_line(event))
+	view_changed.emit()
+
+
+func _on_effect_ended(event: EffectEndedEvent) -> void:
+	_log.add_line(Texts.effect_ended_line(event), LOG_MUTED_COLOR)
+	view_changed.emit()
+
+
+func _on_reaction_triggered(event: ReactionTriggeredEvent) -> void:
+	_log.add_line(Texts.reaction_triggered_line(event), LOG_MUTED_COLOR)
+
+
+func _on_reaction_declined(event: ReactionDeclinedEvent) -> void:
+	_log.add_line(Texts.reaction_declined_line(event), LOG_MUTED_COLOR)
+
+
+## Texte flottant au-dessus d'un point du plateau.
+func _float(at: Vector2, text: String, color: Color, font_size: int = 24) -> void:
+	FloatingText.spawn(_tokens_root, at, text, color, font_size)
+
+
+## Petite secousse du plateau (coup critique). Ne bloque pas le jeu.
+func _shake() -> void:
+	var tween := create_tween()
+	for i in 4:
+		var offset := Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * SHAKE_STRENGTH
+		tween.tween_property(_board, "position", board_origin + offset, SHAKE_DURATION / 5.0)
+	tween.tween_property(_board, "position", board_origin, SHAKE_DURATION / 5.0)
+
+
+## Du camp du joueur ? (couleur du bandeau du dernier jet)
+static func _is_ours(combatant: Combatant) -> bool:
+	return combatant.side == Combatant.Side.PLAYER

@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scenes/combat/combat_controller.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://scenes/combat/board_view.gd" id="2_board"]
@@ -8,9 +8,14 @@
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="6_pause"]
 [ext_resource type="Script" path="res://scenes/combat/command_bar.gd" id="7_bar"]
 [ext_resource type="Script" path="res://scenes/combat/last_roll_panel.gd" id="8_roll"]
+[ext_resource type="Script" path="res://scenes/combat/event_player.gd" id="9_events"]
 
 [node name="Combat" type="Node"]
 script = ExtResource("1_ctrl")
+
+[node name="EventPlayer" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("9_events")
 
 [node name="Background" type="ColorRect" parent="."]
 anchors_preset = 15
