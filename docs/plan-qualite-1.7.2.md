@@ -89,14 +89,15 @@ Vérification : 838 tests verts, lint propre, démarrage sans erreur ni avertiss
 
 ## Q3 — Découpage de la présentation
 
-- [ ] Scinder `combat_controller.gd` en nœuds enfants, chacun avec son script : déroulé des tours, lecture des événements, survols et prévisions, parcours d'actions (Magie, Influencer, Aider, Étudier, Préparer…). Le contrôleur devient un coordinateur : il appelle ses enfants, les enfants remontent par signaux et ne se parlent pas entre eux.
-- [ ] Références par nom unique (`%Nom`) ou `@export`, vérifiées dès `_ready`.
-- [ ] Scinder `ui/texts.gd` par domaine (journal, infobulles, questions, menus).
-- [ ] Scinder `tests/scenes/combat_scene_test.gd` de la même façon.
-- [ ] Un commit avant chaque déplacement de fichier ; déplacements faits de façon que le cache de Godot reste juste.
-- [ ] Retirer les exemptions de lint restantes.
+- [x] Scinder `combat_controller.gd` (2 847 lignes) en nœuds enfants, chacun avec son script : `EventPlayer` (lecture des événements), `HoverPreview` (survols et prévisions), `ActionBar` (barre de commandes), `ActionFlows` (parcours des actions), `DecisionPrompt` (questions au joueur), `CombatHud` (affichage). Le contrôleur (927 lignes) garde le déroulé des tours, l'IA, le rejeu et les décisions, et coordonne ses enfants.
+- [x] L'état partagé (combat, personnage commandé, arme et modes choisis, survol, vues communes) vit dans `CombatSession`, que le contrôleur donne à ses enfants. Aucun composant ne connaît ses frères : ce qu'ils se demandent passe par des services de la session (Callables branchés par le contrôleur, appelés par des méthodes de redirection typées). Les signaux du contrôleur sont relayés vers le haut ou vers le bas.
+- [x] Références par nom unique (`%Nom`), vérifiées dès `_ready`.
+- [x] Scinder `ui/texts.gd` (2 110 lignes) par domaine : `Texts` (mots, couleurs et aides communs, 817 lignes), `LogTexts` (journal), `HudTexts` (bulles, barre, fiche, panneau), `PromptTexts` (questions).
+- [x] Scinder `tests/scenes/combat_scene_test.gd` (1 324 lignes) : une suite de base (`tests/helpers/combat_scene_suite.gd`) et quatre suites qui en héritent (déroulé, plateau, actions, groupe).
+- [x] Un commit par composant extrait.
+- [x] Retirer les exemptions de lint restantes : il ne reste que les exemptions permanentes et commentées (phrases des textes, commandes du banc de scénarios, `test_parameters` de gdUnit4).
 
-Vérification : tests, lint, démarrage propre, scénarios et captures comparées à la 1.7.1.
+Vérification : 838 tests verts, lint propre, démarrage sans erreur ni avertissement ; scénario d'exemple et 11 scénarios des jalons précédents rejoués (9 passent entièrement, 2 sont périmés et échouent à l'identique sur `main`) ; trois parties de démo (graines 42, 7 et 1234) identiques ligne à ligne à celles de `main`.
 
 ## Q4 — Tests et documentation
 

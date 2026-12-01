@@ -306,6 +306,10 @@ var _end_turn_button: Button:
 
 
 func _ready() -> void:
+	# Les composants de la scène (nœuds enfants à nom unique) : une scène mal
+	# montée échoue ici, tout de suite, plutôt qu'au premier clic.
+	for component: Node in [_events, _combat_hud, _decision_prompt, _action_flows, _action_bar, _hover_preview]:
+		assert(component != null, "Scène de combat : un composant manque.")
 	_combat_hud.session = _session
 	_session.panel = %CharacterPanel
 	_session.end_turn_button = %EndTurnButton
