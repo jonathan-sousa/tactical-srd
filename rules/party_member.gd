@@ -1,6 +1,7 @@
 ## Ce qu'un personnage joueur garde d'un combat à l'autre : ses PV, les
 ## ressources qui ne reviennent qu'avec un repos, absent du jeu (Second Wind,
-## Inspiration héroïque), et ses munitions (flèches).
+## Inspiration héroïque), ses munitions (flèches) et les armes trouvées
+## qu'il garde.
 ##
 ## Sert à la progression de l'histoire (GameState), à la sauvegarde
 ## (SaveManager) et aux enregistrements de combat (CombatRecord). Lu depuis un
@@ -22,6 +23,10 @@ var hit_dice: int = -1
 ## Frapper pour tuer ou pour assommer (réglage du joueur, voir
 ## Combatant.lethal).
 var lethal: bool = true
+## Armes trouvées qu'il garde, en plus de sa fiche : nombre d'exemplaires
+## par id d'arme (Combatant.found). Une arme hors de sa fiche qui ne se
+## compte pas (une épée) n'en a qu'un.
+var extra_weapons: Dictionary[StringName, int] = {}
 
 
 ## Personnage frais : PV et ressources de sa fiche.
@@ -46,6 +51,15 @@ static func of(combatant: Combatant) -> PartyMember:
 	member.lethal = combatant.lethal
 	for id in _ammunition_ids(combatant.definition):
 		member.ammunition[id] = combatant.quantity_of(id)
+	for id in combatant.found:
+		var weapon := combatant.weapon_by_id(id)
+		if weapon == null or combatant.found[id] <= 0:
+			continue
+		if weapon.has_property(WeaponDef.THROWN):
+			member.extra_weapons[id] = combatant.found[id]
+		elif combatant.definition.weapon_by_id(id) == null:
+			# Une deuxième épée de même sorte ne servirait à rien : une seule.
+			member.extra_weapons[id] = 1
 	return member
 
 
@@ -91,6 +105,10 @@ func apply_to(combatant: Combatant) -> void:
 	if hit_dice >= 0:
 		combatant.hit_dice = hit_dice
 	combatant.lethal = lethal
+	for id in extra_weapons:
+		var weapon := WeaponDef.find(id)
+		if weapon != null:
+			combatant.keep_found(weapon, extra_weapons[id])
 	for id in ammunition:
 		if combatant.quantities.has(id):
 			combatant.quantities[id] = mini(ammunition[id], combatant.definition.weapon_quantities[id])
@@ -105,13 +123,18 @@ func to_dict() -> Dictionary:
 		"ammunition": _ammunition_to_dict(),
 		"hit_dice": hit_dice,
 		"lethal": lethal,
+		"extra_weapons": _counts_to_dict(extra_weapons),
 	}
 
 
 func _ammunition_to_dict() -> Dictionary:
+	return _counts_to_dict(ammunition)
+
+
+static func _counts_to_dict(counts: Dictionary[StringName, int]) -> Dictionary:
 	var dict := {}
-	for id in ammunition:
-		dict[str(id)] = ammunition[id]
+	for id in counts:
+		dict[str(id)] = counts[id]
 	return dict
 
 
@@ -119,7 +142,9 @@ func _ammunition_to_dict() -> Dictionary:
 ## pas le bon type. Un personnage enregistré est toujours debout (1 PV ou
 ## plus) : on enregistre entre deux étapes, ou au début d'un combat.
 ## `ammunition` est facultatif (fichiers d'avant les flèches) : absent, le
-## carquois est plein.
+## carquois est plein. `extra_weapons` aussi (fichiers d'avant les armes
+## ramassées) : absent, aucune ; une arme inconnue du jeu rend le fichier
+## invalide.
 static func from_dict(raw: Variant) -> PartyMember:
 	if typeof(raw) != TYPE_DICTIONARY:
 		return null
@@ -153,6 +178,14 @@ static func from_dict(raw: Variant) -> PartyMember:
 		if typeof(key) != TYPE_STRING or not _is_whole_number(count) or int(count) < 0:
 			return null
 		member.ammunition[StringName(key)] = int(count)
+	var extras: Variant = dict.get("extra_weapons", {})
+	if typeof(extras) != TYPE_DICTIONARY:
+		return null
+	for key: Variant in extras:
+		var count: Variant = extras[key]
+		if typeof(key) != TYPE_STRING or WeaponDef.find(StringName(key)) == null 				or not _is_whole_number(count) or int(count) < 1:
+			return null
+		member.extra_weapons[StringName(key)] = int(count)
 	return member
 
 

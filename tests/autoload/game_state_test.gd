@@ -29,6 +29,18 @@ func _survivors(fighter: Combatant) -> Array[Combatant]:
 	return [fighter]
 
 
+func test_a_weapon_found_in_a_fight_is_kept_for_the_next_one() -> void:
+	_game.new_game()
+	_game.complete_step(GameStateScript.Outcome.DONE)
+	var fighter := _survivor(8)
+	fighter.keep_found(WeaponDef.find(&"dagger"), 1)
+	_game.complete_step(GameStateScript.Outcome.VICTORY, _survivors(fighter))
+	assert_dict(_game.party[0].extra_weapons).is_equal({&"dagger": 1})
+	var next := Combatant.new(_game.party_definitions()[0], Combatant.Side.PLAYER)
+	_game.party[0].apply_to(next)
+	assert_int(next.carried(next.weapon_by_id(&"dagger"))).is_equal(1)
+
+
 func test_new_game_starts_at_first_step_with_full_hp() -> void:
 	_game.new_game()
 	assert_str(_game.current_step_id).is_equal("intro")

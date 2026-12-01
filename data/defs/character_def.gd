@@ -27,6 +27,13 @@ const NATURALLY_STEALTHY := &"naturally_stealthy"
 ## plus (comptées dans `skill_bonuses`).
 const SKILLED := &"skilled"
 
+## Maîtrise des armes (SRD « Weapon Proficiency ») : armes courantes,
+## armes de guerre, ou seulement les armes de guerre Finesse ou Légères
+## (Roublard).
+const SIMPLE_WEAPONS := &"simple"
+const MARTIAL_WEAPONS := &"martial"
+const MARTIAL_FINESSE_OR_LIGHT := &"martial_finesse_or_light"
+
 ## Tailles de créature (SRD « Creature Size »).
 enum Size { TINY, SMALL, MEDIUM, LARGE, HUGE, GARGANTUAN }
 
@@ -97,6 +104,10 @@ const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 @export var fighting_style: StringName = &""
 ## Dons (constantes ci-dessus).
 @export var feats: Array[StringName] = []
+## Armes maîtrisées, par catégorie (constantes ci-dessus) : le bonus de
+## maîtrise s'ajoute au jet d'attaque. Les armes de la fiche sont toujours
+## maîtrisées (un monstre maîtrise celles de son bloc de statistiques).
+@export var weapon_training: Array[StringName] = []
 ## Armes dont le personnage peut utiliser la maîtrise, par id.
 @export var weapon_masteries: Array[StringName] = []
 ## Utilisations de Second Wind (Guerrier). 0 : pas de Second Wind.
@@ -181,6 +192,22 @@ func weapon_by_id(weapon_id: StringName) -> WeaponDef:
 		if weapon.id == weapon_id:
 			return weapon
 	return null
+
+
+## Ajoute-t-il son bonus de maîtrise aux attaques avec cette arme ? (SRD
+## « Anyone can wield a weapon, but you must have proficiency with it to
+## add your Proficiency Bonus to an attack roll you make with it. »)
+func is_proficient(weapon: WeaponDef) -> bool:
+	if weapon.is_unarmed() or weapon_by_id(weapon.id) != null:
+		return true
+	match weapon.category:
+		WeaponDef.Category.SIMPLE:
+			return weapon_training.has(SIMPLE_WEAPONS)
+		WeaponDef.Category.MARTIAL:
+			if weapon_training.has(MARTIAL_WEAPONS):
+				return true
+			return weapon_training.has(MARTIAL_FINESSE_OR_LIGHT) 					and (weapon.has_property(WeaponDef.FINESSE) or weapon.has_property(WeaponDef.LIGHT))
+	return false
 
 
 ## Le personnage peut-il utiliser la maîtrise de cette arme ?

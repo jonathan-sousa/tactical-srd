@@ -25,12 +25,21 @@ var second_wind_uses: int
 var hit_dice: int
 ## Inspiration héroïque disponible ?
 var heroic_inspiration: bool
+## Armes qu'il a : celles de sa fiche, puis celles qu'il a ramassées ou
+## gardées d'un combat précédent (SRD : on peut ramasser n'importe quel
+## objet). La fiche, partagée, ne change jamais.
+var weapons: Array[WeaponDef] = []
+## Armes trouvées qui sont à lui, par id, en plus de sa fiche : ramassées
+## sur le champ de bataille (pas lâchées par un allié) ou gardées d'un
+## combat précédent. Elles le suivent au combat suivant, même lancées :
+## tout se récupère après le combat (PartyMember.extra_weapons).
+var found: Dictionary[StringName, int] = {}
 ## Exemplaires restants des armes qui s'épuisent (javelots), par id.
 var quantities: Dictionary[StringName, int] = {}
-## Armes en main (deux mains au plus), des armes de sa fiche. Deux dagues
+## Armes en main (deux mains au plus), parmi `weapons`. Deux dagues
 ## tenues comptent deux fois.
 var held: Array[WeaponDef] = []
-## Armes de sa fiche (sauf celles qui se comptent, comme les dagues) qu'il
+## Armes de `weapons` (sauf celles qui se comptent, comme les dagues) qu'il
 ## n'a plus : lâchées au sol.
 var lost: Array[StringName] = []
 ## Numéro du dernier tour où Savage Attacker a servi (une fois par tour).
@@ -56,6 +65,7 @@ func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_position: Vecto
 	second_wind_uses = p_definition.second_wind_uses
 	hit_dice = p_definition.level
 	heroic_inspiration = p_definition.heroic_inspiration
+	weapons.assign(p_definition.weapons)
 	quantities.assign(p_definition.weapon_quantities)
 	held.assign(p_definition.starting_hands())
 
@@ -85,15 +95,24 @@ func armor_class() -> int:
 	return definition.armor_class
 
 
-## Bonus au jet d'attaque : modificateur de la caractéristique de l'arme +
-## bonus de maîtrise.
+## Bonus au jet d'attaque : modificateur de la caractéristique de l'arme,
+## plus le bonus de maîtrise s'il maîtrise l'arme.
 func attack_bonus(weapon: WeaponDef) -> int:
-	return damage_modifier(weapon) + definition.proficiency_bonus
+	var bonus := damage_modifier(weapon)
+	if definition.is_proficient(weapon):
+		bonus += definition.proficiency_bonus
+	return bonus
 
 
 ## Modificateur ajouté aux dégâts : celui de la caractéristique de l'arme.
+## Finesse : la Force ou la Dextérité, au choix (SRD « use your choice of
+## your Strength or Dexterity modifier ») ; on prend la meilleure, le même
+## modificateur servant au jet et aux dégâts.
 func damage_modifier(weapon: WeaponDef) -> int:
-	return Abilities.modifier(definition.ability_score(weapon.ability))
+	var modifier := Abilities.modifier(definition.ability_score(weapon.ability))
+	if weapon.has_property(WeaponDef.FINESSE):
+		modifier = maxi(Abilities.modifier(definition.strength), Abilities.modifier(definition.dexterity))
+	return modifier
 
 
 ## Retire des PV sans descendre sous 0. Renvoie les PV réellement perdus.
@@ -146,20 +165,28 @@ func quantity_of(id: StringName) -> int:
 	return quantities.get(id, 1)
 
 
+## Arme de `weapons` portant cet identifiant, ou `null`.
+func weapon_by_id(weapon_id: StringName) -> WeaponDef:
+	for weapon in weapons:
+		if weapon.id == weapon_id:
+			return weapon
+	return null
+
+
 ## Armes de corps à corps qu'il porte (en main ou rangées), dans l'ordre de
-## la fiche.
+## `weapons`.
 func melee_weapons() -> Array[WeaponDef]:
-	var found: Array[WeaponDef] = []
-	for weapon in definition.weapons:
+	var melee: Array[WeaponDef] = []
+	for weapon in weapons:
 		if weapon.kind == WeaponDef.Kind.MELEE and carried(weapon) > 0:
-			found.append(weapon)
-	return found
+			melee.append(weapon)
+	return melee
 
 
 ## Première arme de corps à corps qu'il porte, ou `null`.
 func melee_weapon() -> WeaponDef:
-	var found := melee_weapons()
-	return found[0] if not found.is_empty() else null
+	var melee := melee_weapons()
+	return melee[0] if not melee.is_empty() else null
 
 
 # --- Mains et objets ---------------------------------------------------------
@@ -187,12 +214,35 @@ func free_hands() -> int:
 	return Hands.COUNT - held.size()
 
 
-## Récupère une arme ramassée (de sa fiche).
-func receive(weapon: WeaponDef) -> void:
-	if stacks(weapon):
-		quantities[weapon.id] = quantity(weapon) + 1
+## Récupère une arme ramassée. Une arme qu'il n'avait pas rejoint
+## `weapons` : une arme de lancer se compte alors en exemplaires, une arme à
+## munitions arrive sans munitions. Renvoie l'exemplaire de `weapons`.
+func receive(weapon: WeaponDef) -> WeaponDef:
+	var own := _adopt(weapon)
+	if stacks(own):
+		quantities[own.id] = quantity(own) + 1
 	else:
-		lost.erase(weapon.id)
+		lost.erase(own.id)
+	return own
+
+
+## Armes gardées d'un combat précédent (PartyMember.extra_weapons) : rangées,
+## en plus de celles de sa fiche.
+func keep_found(weapon: WeaponDef, count: int) -> void:
+	var own := _adopt(weapon)
+	if stacks(own):
+		quantities[own.id] = quantity(own) + count
+	found[own.id] = count
+
+
+func _adopt(weapon: WeaponDef) -> WeaponDef:
+	var own := weapon_by_id(weapon.id)
+	if own != null:
+		return own
+	weapons.append(weapon)
+	if weapon.has_property(WeaponDef.THROWN) or weapon.has_property(WeaponDef.AMMUNITION):
+		quantities[weapon.id] = 0
+	return weapon
 
 
 ## Une arme tenue quitte ses mains et ce qu'il porte (lâchée au sol).

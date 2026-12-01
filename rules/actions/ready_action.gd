@@ -62,7 +62,7 @@ func _validate(state: CombatState) -> StringName:
 		return ACTION_ALREADY_USED
 	if not RESPONSES.has(response) or not TRIGGERS.has(trigger):
 		return INVALID_CHOICE
-	if not weapon.is_unarmed() and not actor.definition.weapons.has(weapon):
+	if not weapon.is_unarmed() and not actor.weapons.has(weapon):
 		return NO_WEAPON
 	return &""
 

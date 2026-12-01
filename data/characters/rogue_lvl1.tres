@@ -30,6 +30,7 @@ weapon_quantities = Dictionary[StringName, int]({
 species = "Halfelin"
 background = "Criminel"
 feats = Array[StringName]([&"alert"])
+weapon_training = Array[StringName]([&"simple", &"martial_finesse_or_light"])
 weapon_masteries = Array[StringName]([&"shortsword", &"shortbow"])
 traits = Array[StringName]([&"halfling_luck", &"naturally_stealthy"])
 sneak_attack_dice = "1d6"

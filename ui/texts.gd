@@ -457,6 +457,7 @@ const ADVANTAGE_REASONS: Dictionary[StringName, String] = {
 	AdvantageResolver.TARGET_VEXED: "Vex",
 	AdvantageResolver.TARGET_DISTRACTED: "cible distraite (Aider)",
 	AdvantageResolver.ATTACKER_GRAPPLED: "attaquant agrippé",
+	AdvantageResolver.HEAVY_WEAPON: "arme trop lourde",
 }
 
 ## Causes de mort, pour le journal.
@@ -763,8 +764,14 @@ static func attack_button(weapon_name: String) -> String:
 	return "%s ▲" % weapon_name
 
 
+## Arme qu'il ne maîtrise pas (ramassée) : pas de bonus de maîtrise.
+const WEAPON_NOT_PROFICIENT := "Non maîtrisée : sans bonus de maîtrise au toucher."
+## Arme Lourde sans 13 de Force (corps à corps) ou de Dextérité (distance).
+const WEAPON_TOO_HEAVY := "Trop lourde (%s sous 13) : désavantage aux attaques."
+
+
 ## Fiche d'une arme pour l'infobulle : bonus, dégâts, portée, propriétés,
-## maîtrise.
+## maîtrise, et ce qui la gêne (non maîtrisée, trop lourde).
 @warning_ignore("integer_division")
 static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
 	var expression := weapon.base_damage().with_modifier(combatant.damage_modifier(weapon))
@@ -784,6 +791,10 @@ static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
 		lines.append("Propriétés : %s" % ", ".join(properties))
 	if combatant.definition.masters(weapon):
 		lines.append(MASTERY_DESCRIPTIONS.get(weapon.mastery, str(weapon.mastery)))
+	if not combatant.definition.is_proficient(weapon):
+		lines.append(WEAPON_NOT_PROFICIENT)
+	if AdvantageResolver.is_too_heavy(combatant, weapon):
+		lines.append(WEAPON_TOO_HEAVY % (SAVE_NAMES[Abilities.Ability.DEXTERITY] if weapon.kind == WeaponDef.Kind.RANGED else SAVE_NAMES[Abilities.Ability.STRENGTH]))
 	return "\n".join(lines)
 
 
@@ -1200,7 +1211,7 @@ static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: 
 			lines.append("• %s : %s" % [colored(effect_name(id), Palette.EFFECT), EFFECT_DESCRIPTIONS.get(id, "")])
 	lines.append("")
 	lines.append(colored("[b]%s[/b]" % SHEET_ATTACKS, Palette.GOLD))
-	for weapon in combatant.definition.weapons:
+	for weapon in combatant.weapons:
 		var detail := weapon_tooltip(combatant, weapon).split("\n")
 		lines.append("• " + detail[0])
 		for i in range(1, detail.size()):

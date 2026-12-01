@@ -24,9 +24,12 @@ static func stow(p_actor: Combatant, weapon: WeaponDef) -> InteractAction:
 	return InteractAction.new(p_actor, HandStep.new(HandStep.Kind.STOW, weapon))
 
 
-## Ramasser l'arme de cet identifiant posée sur `cell` (une arme de sa fiche).
+## Ramasser l'arme de cet identifiant posée sur `cell`, la sienne ou une autre.
 static func pick_up(p_actor: Combatant, weapon_id: StringName, cell: Vector2i) -> InteractAction:
-	return InteractAction.new(p_actor, HandStep.new(HandStep.Kind.PICK_UP, p_actor.definition.weapon_by_id(weapon_id), cell))
+	var weapon := p_actor.weapon_by_id(weapon_id)
+	if weapon == null:
+		weapon = WeaponDef.find(weapon_id)
+	return InteractAction.new(p_actor, HandStep.new(HandStep.Kind.PICK_UP, weapon, cell))
 
 
 ## Ce geste prendrait-il l'action Utiliser (interaction gratuite déjà faite) ?

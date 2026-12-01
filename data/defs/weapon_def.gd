@@ -11,10 +11,19 @@ extends Resource
 ## javelot reste une arme de corps à corps : il peut aussi être lancé grâce à
 ## sa propriété Lancer.
 enum Kind { MELEE, RANGED }
+## Catégorie du SRD (« Simple » ou « Martial ») : elle dit qui maîtrise
+## l'arme (CharacterDef.weapon_training).
+enum Category { SIMPLE, MARTIAL }
+
+## Dossier des armes du jeu : `<id>.tres` (convention de DataRegistry).
+const DATA_FOLDER := "res://data/weapons"
 
 # Propriétés d'arme du SRD 5.2.1 utilisées par le jeu.
 const FINESSE := &"finesse"
 const HEAVY := &"heavy"
+## Score de Force (corps à corps) ou de Dextérité (distance) pour manier une
+## arme Lourde sans désavantage.
+const HEAVY_MINIMUM_SCORE := 13
 const LIGHT := &"light"
 const THROWN := &"thrown"
 const TWO_HANDED := &"two_handed"
@@ -39,6 +48,7 @@ const VEX := &"vex"
 ## Nom court pour les boutons (« Épée »). Vide : `display_name`.
 @export var short_name: String
 @export var kind: Kind = Kind.MELEE
+@export var category: Category = Category.SIMPLE
 ## Dés de dégâts sans modificateur, par exemple "2d6".
 @export var damage_dice: String = "1d4"
 @export var damage_type: DamageType.Type = DamageType.Type.BLUDGEONING
@@ -55,6 +65,25 @@ const VEX := &"vex"
 ## Maîtrise de l'arme, utilisable seulement par qui la maîtrise
 ## (CharacterDef.weapon_masteries). Vide si aucune.
 @export var mastery: StringName = &""
+
+
+## Arme du jeu portant cet identifiant (`res://data/weapons/<id>.tres`),
+## ou `null`. Sert à relire une arme gardée par un personnage (sauvegarde)
+## ou ramassée (enregistrement d'un combat). L'identifiant vient d'un
+## fichier : on n'accepte que des lettres minuscules, chiffres et `_`, pour
+## ne jamais sortir du dossier, et on ne charge que depuis `res://`.
+static func find(weapon_id: StringName) -> WeaponDef:
+	var text := String(weapon_id)
+	if text.is_empty():
+		return null
+	for character in text:
+		if not (character >= "a" and character <= "z") and not (character >= "0" and character <= "9") and character != "_":
+			return null
+	var path := DATA_FOLDER.path_join(text + ".tres")
+	if not ResourceLoader.exists(path):
+		return null
+	var weapon := ResourceLoader.load(path) as WeaponDef
+	return weapon if weapon != null and weapon.id == weapon_id else null
 
 
 func has_property(property: StringName) -> bool:
