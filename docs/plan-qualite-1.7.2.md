@@ -77,13 +77,15 @@ Vérification : `scripts/lint.sh` sort avec 0, `scripts/test.sh` aussi (828 test
 ## Q2 — Découpage des règles
 
 - [x] `.git-blame-ignore-revs` avec le SHA du commit de reformatage, tel qu'il est sur `main` après la fusion de Q1 (`f651cb0`).
-- [ ] Extraire de `CombatState` les blocs qui vivent seuls : déplacement (`walk`), actions préparées, objets au sol, connaissances et influence. Découpage exact au plan du jalon.
-- [ ] `CombatRecord` : encodage et décodage rangés action par action, au lieu d'un `match` de 160 lignes.
-- [ ] Sous-dossiers dans `rules/` (45 fichiers à plat aujourd'hui). Les `class_name` rendent les déplacements sûrs ; vérifier les `preload` et les `.uid`.
-- [ ] Ramener dans `rules/`, avec leurs tests, les trois règles du contrôleur : `_can_take`, `_shows_exact_hp`, `_situation_applies`.
-- [ ] Retirer l'exemption de lint de `combat_state.gd`.
+- [x] Extraire de `CombatState` ses blocs autonomes, en classes statiques qui reçoivent l'état : `Movement`, `OpportunityAttacks`, `Cover`, `Targeting`, `Stealth`, `Readying`, `Grappling`, `Effects`, `Knowledge`, `GroundItems`. `CombatState` passe de 1 495 lignes et 108 méthodes à 525 lignes et 20 méthodes publiques. Appels réécrits partout (`state.walk(...)` devient `Movement.walk(state, ...)`).
+- [x] `Combatant` : les opérations sur les armes portées passent dans `Inventory` (16 méthodes publiques au lieu de 22) ; les données restent dans `Combatant`.
+- [x] `CombatRecord` : chaque action enregistrable a son `RECORD`, un `to_record()` et un `from_record()` ; `CombatRecord` n'aiguille plus que par type (194 lignes au lieu de 509). Champs communs dans `RecordFields`. Format des enregistrements inchangé.
+- [x] Sous-dossiers dans `rules/` : `dice`, `combat`, `attack`, `board`, `hands`, `decisions`, `ai`, `record` (plus `actions` et `events`). Aucun `preload` à corriger.
+- [x] Ramener dans `rules/`, avec leurs tests, les trois règles du contrôleur : `AttackAction.weapon_available`, `Knowledge.shows_exact_hp`, `SituationalActions.applies` (9 tests de plus).
+- [x] Retirer les exemptions de lint de `combat_state.gd` et `combatant.gd`.
+- [x] Corrigé en route : le banc de scénarios ne compilait plus depuis le typage strict de Q1 (aucun test ne le chargeait). Les scénarios lèvent les avertissements d'accès avec `@warning_ignore_start` (le banc reste sans `class_name`), et `tests/tools_test.gd` compile désormais les outils de `scripts/`.
 
-Vérification : tests, lint, démarrage propre, scénarios ; aucun test existant modifié autrement que pour suivre un renommage.
+Vérification : 838 tests verts, lint propre, démarrage sans erreur ni avertissement, scénario d'exemple joué (9 vérifications) ; trois parties de démo (graines 42, 7 et 1234) identiques ligne à ligne à celles de `main`. Les tests existants n'ont changé que pour suivre les renommages.
 
 ## Q3 — Découpage de la présentation
 
