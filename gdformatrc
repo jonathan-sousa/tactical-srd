@@ -1,0 +1,6 @@
+# Configuration de gdformat (gdtoolkit, voir scripts/lint.sh).
+line_length: 120
+excluded_directories:
+  - .git
+  - .godot
+  - addons

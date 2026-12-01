@@ -1003,8 +1003,7 @@ static func unit_body(combatant: Combatant, effect_ids: Array[StringName], dista
 		lines.append(colored(", ".join(names), Palette.EFFECT))
 	if combatant.is_dying():
 		lines.append(death_saves_line(combatant))
-	return "
-".join(lines)
+	return "\n".join(lines)
 
 
 ## Prévision d'une attaque, d'après le moteur, en lignes courtes :
@@ -1031,8 +1030,7 @@ static func attack_tooltip(weapon: WeaponDef, estimate: AttackEstimate, off_hand
 			lines.append(colored("▼ Désavantage : %s" % _reasons(advantage.disadvantages), Palette.DANGER))
 		if not advantage.advantages.is_empty() and not advantage.disadvantages.is_empty():
 			lines.append(TOOLTIP_CANCELLED)
-	return "
-".join(lines)
+	return "\n".join(lines)
 
 
 ## Ligne d'alerte : le trajet provoque une attaque d'opportunité.

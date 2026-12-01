@@ -88,11 +88,7 @@ func test_music_and_effects_volumes_round_trip() -> void:
 func test_file_from_before_the_music_volume_keeps_its_master_volume() -> void:
 	# Fichier de la v1 : seulement le volume général.
 	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
-	file.store_string("[audio]
-master_volume=0.5
-[display]
-fullscreen=false
-")
+	file.store_string("[audio]\nmaster_volume=0.5\n[display]\nfullscreen=false\n")
 	file.close()
 	_settings.load_settings()
 	assert_float(_settings.master_volume).is_equal_approx(0.5, 0.001)

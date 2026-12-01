@@ -1,0 +1,9 @@
+# Configuration de gdlint pour les suites de tests (lue quand gdlint tourne
+# depuis ce dossier, voir scripts/lint.sh). Mêmes réglages que le gdlintrc
+# de la racine, plus :
+# - max-public-methods : une suite gdUnit4 a une méthode publique par test.
+max-line-length: 120
+
+disable:
+  - max-returns
+  - max-public-methods

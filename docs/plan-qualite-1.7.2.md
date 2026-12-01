@@ -44,17 +44,18 @@ Fichiers :
 
 Réglages du dépôt (après la fusion de la PR Q0) :
 
-- [ ] Description et page d'accueil (dernière release).
-- [ ] Suppression automatique des branches fusionnées.
-- [ ] Fusion par rebase seulement (merge commit et squash désactivés).
-- [ ] Wiki et Projects désactivés.
-- [ ] Alertes et mises à jour de sécurité Dependabot activées.
-- [ ] Signalement privé de vulnérabilités activé.
-- [ ] Ruleset sur `main` : PR obligatoire (sans relecture requise), check `tests` obligatoire, historique linéaire, force-push et suppression interdits, contournement par l'administrateur pour les PR seulement.
+- [x] Description et page d'accueil (dernière release).
+- [x] Suppression automatique des branches fusionnées.
+- [x] Fusion par rebase seulement (merge commit et squash désactivés).
+- [x] Wiki et Projects désactivés.
+- [x] Alertes et mises à jour de sécurité Dependabot activées.
+- [x] Signalement privé de vulnérabilités activé.
+- [x] Ruleset « main protégée » : PR obligatoire (sans relecture requise, fusion par rebase), check `tests` obligatoire, historique linéaire, force-push et suppression interdits. Sans contournement : aucune relecture n'étant requise, l'administrateur n'en a pas besoin, et le check s'impose à tous.
 
 Vérification :
 
-- [ ] CI verte sur la PR, profil communautaire GitHub relu, une PR d'essai bloquée tant que le check `tests` n'est pas vert.
+- [x] CI verte sur la PR #16, profil communautaire relu (71 % : code de conduite et `CONTRIBUTING` attendront l'ouverture des contributions).
+- [ ] La PR de Q1 est la première à passer par la ruleset : vérifier qu'elle reste bloquée tant que le check `tests` n'est pas vert.
 
 ## Q1 — Lint, formatage et typage strict
 
@@ -98,6 +99,7 @@ Vérification : tests, lint, démarrage propre, scénarios et captures comparée
 - [ ] Tests directs pour `AttackSequence`, `DiceRoll`, `HandsPlan`, `PendingDecision`, `ReadiedPlan`, `InitiativeSwappedEvent`, `ReadiedTakenEvent`.
 - [ ] Matrice « règle du SRD → tests » dans `docs/` : chaque règle implémentée, la page du SRD et les tests qui la vérifient ; les trous deviennent des tests.
 - [ ] Détection des nœuds orphelins de gdUnit4 dans les tests de scène.
+- [ ] Fuites à la fermeture de la suite de tests (« 18623 ObjectDB instances were leaked at exit », « 50 resources still in use at exit ») : trouver la source avec `--verbose` et corriger.
 - [ ] `docs/architecture.md` : couches (`rules/`, `data/`, présentation, autoloads), flux action → événements → vues, sauvegarde et rejeu.
 - [ ] `AGENTS.md` : publier une version du brief dans `docs/`, ou retirer la référence.
 - [ ] README : badges, conventions, lien vers l'architecture et la matrice.
