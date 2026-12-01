@@ -287,3 +287,15 @@ func test_tactical_label() -> void:
 	goblin.hp = 3
 	assert_str(Texts.tactical_label(goblin, false)).ends_with("2 · En sang")
 	assert_str(Texts.tactical_label(goblin, true)).ends_with("2 · 3 / 7")
+
+
+func test_weapon_tooltip_tells_when_a_picked_up_weapon_is_not_proficient_or_too_heavy() -> void:
+	var rogue := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
+	var tooltip := Texts.weapon_tooltip(rogue, Fixtures.greatsword())
+	assert_str(tooltip).contains(Texts.WEAPON_NOT_PROFICIENT).contains("Trop lourde (Force sous 13)")
+	var fighter := Combatant.new(Fixtures.full_fighter(), Combatant.Side.PLAYER)
+	tooltip = Texts.weapon_tooltip(fighter, fighter.weapon_by_id(&"greatsword"))
+	assert_str(tooltip).not_contains(Texts.WEAPON_NOT_PROFICIENT).not_contains("Trop lourde")
+	# Une dague ramassée : maîtrisée, mais sans sa propriété Nick.
+	tooltip = Texts.weapon_tooltip(fighter, Fixtures.dagger())
+	assert_str(tooltip).not_contains(Texts.WEAPON_NOT_PROFICIENT).not_contains(Texts.MASTERY_DESCRIPTIONS[WeaponDef.NICK])

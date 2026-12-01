@@ -6,6 +6,7 @@
 script = ExtResource("1_flail")
 id = &"flail"
 display_name = "Fléau"
+category = 1
 damage_dice = "1d8"
 damage_type = 1
 mastery = &"sap"

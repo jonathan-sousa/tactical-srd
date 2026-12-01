@@ -35,6 +35,9 @@ const TARGET_VEXED := &"target_vexed"
 const TARGET_DISTRACTED := &"target_distracted"
 ## L'attaquant est agrippé et vise un autre que son agrippeur.
 const ATTACKER_GRAPPLED := &"attacker_grappled"
+## Arme Lourde sans la caractéristique : Force sous 13 pour une arme de
+## corps à corps, Dextérité sous 13 pour une arme à distance.
+const HEAVY_WEAPON := &"heavy_weapon"
 
 
 static func for_attack(state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef) -> AdvantageResult:
@@ -66,6 +69,8 @@ static func for_attack(state: CombatState, attacker: Combatant, target: Combatan
 		result.disadvantages.append(ATTACKER_GRAPPLED)
 	if state.has_effect(attacker, Effect.SAPPED):
 		result.disadvantages.append(ATTACKER_SAPPED)
+	if is_too_heavy(attacker, weapon):
+		result.disadvantages.append(HEAVY_WEAPON)
 	if state.attack_kind(attacker, target, weapon) == CombatState.AttackKind.RANGED:
 		if state.distance_feet(attacker, target) > weapon.range_normal_feet:
 			result.disadvantages.append(LONG_RANGE)
@@ -73,6 +78,16 @@ static func for_attack(state: CombatState, attacker: Combatant, target: Combatan
 			result.disadvantages.append(HOSTILE_NEARBY)
 	result.mode = combine(result.advantages.size(), result.disadvantages.size())
 	return result
+
+
+## Propriété Lourde (SRD « Heavy ») : désavantage avec une arme Lourde « if
+## it's a Melee weapon and your Strength score isn't at least 13 or if it's
+## a Ranged weapon and your Dexterity score isn't at least 13 ».
+static func is_too_heavy(attacker: Combatant, weapon: WeaponDef) -> bool:
+	if not weapon.has_property(WeaponDef.HEAVY):
+		return false
+	var score := attacker.definition.dexterity if weapon.kind == WeaponDef.Kind.RANGED else attacker.definition.strength
+	return score < WeaponDef.HEAVY_MINIMUM_SCORE
 
 
 ## Règle du SRD : au moins un avantage et au moins un désavantage

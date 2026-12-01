@@ -244,7 +244,7 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			return SetLethalAction.new(actor, entry["lethal"]) if typeof(entry.get("lethal")) == TYPE_BOOL else null
 		INTERACT:
 			var kind: Variant = entry.get("kind")
-			var hand_weapon := _weapon(actor, entry.get("weapon"))
+			var hand_weapon := _weapon(actor, entry.get("weapon"), entry.get("kind") == "pick_up")
 			var item_cell: Variant = _array_to_cell(entry.get("cell"))
 			if typeof(kind) != TYPE_STRING or not HAND_STEPS.has(kind) or hand_weapon == null or item_cell == null:
 				return null
@@ -377,12 +377,15 @@ static func _array_to_cell(raw: Variant) -> Variant:
 	return Vector2i(int(raw[0]), int(raw[1]))
 
 
-static func _weapon(actor: Combatant, raw: Variant) -> WeaponDef:
+## Arme `raw` de `actor`, ou `null`. `to_pick_up` : il ne l'a peut-être
+## pas encore, puisqu'il va la ramasser ; on la cherche parmi les armes du
+## jeu.
+static func _weapon(actor: Combatant, raw: Variant, to_pick_up: bool = false) -> WeaponDef:
 	if typeof(raw) != TYPE_STRING:
 		return null
 	if raw == str(WeaponDef.UNARMED_STRIKE):
 		return WeaponDef.unarmed_strike()
-	for weapon in actor.definition.weapons:
+	for weapon in actor.weapons:
 		if str(weapon.id) == raw:
 			return weapon
-	return null
+	return WeaponDef.find(StringName(raw)) if to_pick_up else null

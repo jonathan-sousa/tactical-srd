@@ -632,7 +632,7 @@ func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Acti
 			if combatant != readier:
 				found.append(HelpAction.new(readier, combatant))
 	else:
-		for weapon in readier.definition.weapons:
+		for weapon in readier.weapons:
 			found.append(InteractAction.draw(readier, weapon))
 			found.append(InteractAction.stow(readier, weapon))
 		for item in state.items_in_reach(readier):
@@ -1158,7 +1158,7 @@ func _off_hand_or(attack: AttackAction) -> AttackAction:
 	if not state.action_used or state.light_attack_weapon == null:
 		return attack
 	var candidates: Array[WeaponDef] = [_weapon]
-	candidates.append_array(_player.definition.weapons)
+	candidates.append_array(_player.weapons)
 	var first: AttackAction = null
 	for weapon in candidates:
 		var off_hand := AttackAction.new(_player, attack.target, weapon)
@@ -1460,7 +1460,7 @@ func _build_command_bar() -> void:
 	# Armes et options à mains nues forment un seul choix.
 	var group := ButtonGroup.new()
 	_command_bar.add_attack_header(Texts.SECTION_WEAPONS)
-	var weapons := _player.definition.weapons
+	var weapons := _player.weapons
 	for i in weapons.size():
 		var weapon := weapons[i]
 		var button := _make_choice_button(group)
@@ -1596,7 +1596,7 @@ func _situation_applies(id: StringName) -> bool:
 func _interactions() -> Array[InteractAction]:
 	var found: Array[InteractAction] = []
 	var candidates: Array[InteractAction] = []
-	for weapon in _player.definition.weapons:
+	for weapon in _player.weapons:
 		candidates.append(InteractAction.draw(_player, weapon))
 	var stowable: Array[WeaponDef] = []
 	for weapon in _player.held:
@@ -1655,7 +1655,7 @@ func _release_for_button() -> Action:
 ## Deux armes légères : l'attaque de la main libre est possible.
 func _has_off_hand() -> bool:
 	var light := 0
-	for weapon in _player.definition.weapons:
+	for weapon in _player.weapons:
 		if weapon.properties.has(WeaponDef.LIGHT):
 			light += 1
 	return light >= 2
@@ -1951,6 +1951,9 @@ func _on_end_turn_pressed() -> void:
 
 
 func _refresh() -> void:
+	# Une arme ramassée rejoint le volet Attaque : on reconstruit la barre.
+	if _weapon_buttons.size() != _player.weapons.size():
+		_build_command_bar()
 	_panel.refresh(_player, state)
 	_initiative_bar.refresh(state, _player)
 	for combatant: Combatant in _tokens:
@@ -1990,7 +1993,7 @@ func _refresh() -> void:
 	if _weapon == null or not _can_take(_weapon):
 		_weapon = _player.melee_weapon()
 		if _weapon == null:
-			for weapon in _player.definition.weapons:
+			for weapon in _player.weapons:
 				if _can_take(weapon):
 					_weapon = weapon
 					break

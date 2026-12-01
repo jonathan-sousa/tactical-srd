@@ -1,0 +1,288 @@
+## Ramasser n'importe quelle arme (SRD 5.2.1) : « Anyone can wield a weapon,
+## but you must have proficiency with it to add your Proficiency Bonus ». La
+## propriété de maîtrise ne joue que pour les armes de ses Weapon Mastery,
+## Finesse laisse choisir Force ou Dextérité, Lourde donne le désavantage
+## sous 13. Une arme trouvée est gardée d'un combat à l'autre.
+extends GdUnitTestSuite
+
+const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
+const Fixtures := preload("res://tests/helpers/fixtures.gd")
+
+var _state: CombatState
+var _fighter: Combatant
+var _rogue: Combatant
+
+
+func _dice(values: Array) -> Dice:
+	var typed: Array[int] = []
+	typed.assign(values)
+	return FixedDice.new(typed)
+
+
+## Guerrier complet en (0, 0), Roublard en (0, 2), un gobelin en (6, 0)
+## (40 PV). Le Guerrier joue d'abord.
+func _fight(goblin_cell: Vector2i = Vector2i(6, 0)) -> void:
+	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
+	var fighter := Fixtures.full_fighter()
+	fighter.feats = []
+	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
+	var goblins: Array[Vector2i] = [goblin_cell]
+	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblins), party)
+	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
+	_state.start(_dice([20, 2, 1]))
+	_fighter = _state.combatants[0]
+	_rogue = _state.combatants[1]
+	if _state.pending is InitiativeSwapWindow:
+		DeclineSwapAction.new(_rogue).execute(_state, _dice([]))
+	_goblin().definition.max_hp = 40
+	_goblin().hp = 40
+
+
+func _goblin() -> Combatant:
+	return _state.combatants[2]
+
+
+func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
+	assert_str(action.validate(_state)).is_empty()
+	return action.execute(_state, _dice(rolls))
+
+
+func _end_turns_until(who: Combatant) -> void:
+	while _state.active() != who:
+		_run(EndTurnAction.new(_state.active()))
+
+
+## Un Sbire a lancé une dague : elle est au sol, sans propriétaire du groupe.
+func _minion_dagger_at(cell: Vector2i) -> WeaponDef:
+	var minion := Combatant.new(Fixtures.minion(), Combatant.Side.ENEMY, Vector2i(11, 7))
+	var dagger := minion.weapon_by_id(&"dagger")
+	_state.ground.append(GroundItem.new(dagger, cell, minion))
+	return dagger
+
+
+# --- Ramasser ----------------------------------------------------------------
+
+
+func test_anyone_can_pick_up_a_weapon_that_is_not_on_its_sheet() -> void:
+	_fight()
+	_fighter.held.clear()
+	var dagger := _minion_dagger_at(Vector2i(1, 0))
+	assert_int(_state.items_in_reach(_fighter).size()).is_equal(1)
+	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
+	assert_object(_fighter.weapon_by_id(&"dagger")).is_same(dagger)
+	assert_array(_fighter.held).contains_exactly([dagger])
+	assert_int(_fighter.carried(dagger)).is_equal(1)
+	assert_array(_state.ground).is_empty()
+	# La fiche, partagée, ne change pas.
+	assert_object(_fighter.definition.weapon_by_id(&"dagger")).is_null()
+
+
+func test_a_second_dagger_joins_the_first() -> void:
+	_fight()
+	_fighter.held.clear()
+	var dagger := _minion_dagger_at(Vector2i(1, 0))
+	_minion_dagger_at(Vector2i(1, 0))
+	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
+	_fighter.held.clear()
+	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
+	assert_int(_fighter.carried(dagger)).is_equal(2)
+	assert_int(_fighter.weapons.count(dagger)).is_equal(1)
+
+
+func test_a_picked_up_dagger_can_be_thrown() -> void:
+	_fight(Vector2i(3, 0))
+	_fighter.held.clear()
+	var dagger := _minion_dagger_at(Vector2i(1, 0))
+	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
+	var attack := AttackAction.new(_fighter, _goblin(), dagger)
+	assert_int(_state.attack_kind(_fighter, _goblin(), dagger)).is_equal(CombatState.AttackKind.RANGED)
+	_run(attack, [15, 2])
+	assert_int(_fighter.carried(dagger)).is_equal(0)
+	assert_int(_state.items_at(_goblin().position).size()).is_equal(1)
+
+
+func test_a_bow_picked_up_without_arrows_cannot_shoot() -> void:
+	_fight()
+	_fighter.held.clear()
+	var archer := Combatant.new(Fixtures.full_goblin(), Combatant.Side.ENEMY, Vector2i(11, 7))
+	var bow := archer.weapon_by_id(&"shortbow")
+	_state.ground.append(GroundItem.new(bow, Vector2i(1, 0), archer))
+	_run(InteractAction.pick_up(_fighter, &"shortbow", Vector2i(1, 0)))
+	assert_int(_fighter.carried(bow)).is_equal(1)
+	assert_str(AttackAction.new(_fighter, _goblin(), bow).validate(_state)).is_equal(Action.NO_AMMUNITION)
+
+
+# --- Maîtrise, Finesse, Lourde ------------------------------------------------
+
+
+func test_fighter_is_proficient_with_a_dagger_but_has_not_its_mastery() -> void:
+	_fight()
+	var dagger := Fixtures.dagger()
+	assert_bool(_fighter.definition.is_proficient(dagger)).is_true()
+	assert_bool(_fighter.definition.masters(dagger)).is_false()
+	# Finesse : la Force (+3) plutôt que la Dextérité (+1), plus la maîtrise.
+	assert_int(_fighter.attack_bonus(dagger)).is_equal(5)
+	assert_int(_fighter.damage_modifier(dagger)).is_equal(3)
+
+
+func test_finesse_keeps_dexterity_when_it_is_better() -> void:
+	_fight()
+	assert_int(_rogue.attack_bonus(Fixtures.dagger())).is_equal(5)
+	assert_int(_rogue.damage_modifier(Fixtures.dagger())).is_equal(3)
+
+
+func test_rogue_is_not_proficient_with_a_greatsword() -> void:
+	_fight()
+	var greatsword := Fixtures.greatsword()
+	assert_bool(_rogue.definition.is_proficient(greatsword)).is_false()
+	# Force 8 (-1), sans bonus de maîtrise.
+	assert_int(_rogue.attack_bonus(greatsword)).is_equal(-1)
+
+
+func test_rogue_is_proficient_with_martial_finesse_or_light_weapons() -> void:
+	_fight()
+	assert_bool(_rogue.definition.is_proficient(Fixtures.scimitar())).is_true()
+	assert_bool(_rogue.definition.is_proficient(Fixtures.flail())).is_false()
+	assert_bool(_rogue.definition.is_proficient(Fixtures.javelin())).is_true()
+
+
+func test_a_monster_is_proficient_with_the_weapons_of_its_stat_block() -> void:
+	_fight()
+	assert_int(_goblin().attack_bonus(_goblin().weapons[0])).is_equal(4)
+
+
+func test_a_heavy_weapon_under_strength_13_has_disadvantage() -> void:
+	_fight(Vector2i(1, 2))
+	var greatsword := _fighter.weapon_by_id(&"greatsword")
+	var rogue_attack := AdvantageResolver.for_attack(_state, _rogue, _goblin(), greatsword)
+	assert_array(rogue_attack.disadvantages).contains([AdvantageResolver.HEAVY_WEAPON])
+	var fighter_attack := AdvantageResolver.for_attack(_state, _fighter, _goblin(), greatsword)
+	assert_array(fighter_attack.disadvantages).not_contains([AdvantageResolver.HEAVY_WEAPON])
+
+
+func test_rogue_can_wield_the_greatsword_of_a_fallen_fighter() -> void:
+	_fight(Vector2i(1, 2))
+	var greatsword := _fighter.weapon_by_id(&"greatsword")
+	HitPoints.apply_damage(_state, _fighter, _fighter.hp, DamageType.Type.SLASHING)
+	_end_turns_until(_rogue)
+	_rogue.position = Vector2i(1, 1)
+	_rogue.held.clear()
+	_run(InteractAction.pick_up(_rogue, &"greatsword", Vector2i(0, 0)))
+	assert_object(_rogue.weapon_by_id(&"greatsword")).is_same(greatsword)
+	# Désavantage (Lourde, Force 8) : deux d20, le plus bas compte.
+	var events := _run(AttackAction.new(_rogue, _goblin(), greatsword), [18, 4])
+	var attack: AttackRolledEvent = null
+	for event in events:
+		if event is AttackRolledEvent:
+			attack = event
+	assert_object(attack).is_not_null()
+	assert_int(attack.result.attack_bonus).is_equal(-1)
+	assert_bool(attack.result.is_hit).is_false()
+
+
+# --- D'un combat à l'autre ------------------------------------------------------
+
+
+func test_a_found_weapon_is_kept_after_the_fight() -> void:
+	_fight()
+	_fighter.held.clear()
+	_minion_dagger_at(Vector2i(1, 0))
+	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
+	var member := PartyMember.of(_fighter)
+	assert_dict(member.extra_weapons).is_equal({&"dagger": 1})
+
+
+func test_a_found_weapon_thrown_away_is_recovered_after_the_fight() -> void:
+	_fight(Vector2i(3, 0))
+	_fighter.held.clear()
+	var dagger := _minion_dagger_at(Vector2i(1, 0))
+	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
+	_run(AttackAction.new(_fighter, _goblin(), dagger), [15, 2])
+	assert_dict(PartyMember.of(_fighter).extra_weapons).is_equal({&"dagger": 1})
+
+
+func test_an_allys_weapon_goes_back_to_its_owner() -> void:
+	_fight(Vector2i(1, 2))
+	HitPoints.apply_damage(_state, _fighter, _fighter.hp, DamageType.Type.SLASHING)
+	_end_turns_until(_rogue)
+	_rogue.position = Vector2i(1, 1)
+	_rogue.held.clear()
+	_run(InteractAction.pick_up(_rogue, &"greatsword", Vector2i(0, 0)))
+	assert_dict(PartyMember.of(_rogue).extra_weapons).is_empty()
+
+
+func test_one_more_dagger_for_the_rogue_is_kept_too() -> void:
+	_fight()
+	_end_turns_until(_rogue)
+	_rogue.held.clear()
+	_minion_dagger_at(Vector2i(1, 2))
+	_run(InteractAction.pick_up(_rogue, &"dagger", Vector2i(1, 2)))
+	assert_int(_rogue.carried(_rogue.weapon_by_id(&"dagger"))).is_equal(3)
+	assert_dict(PartyMember.of(_rogue).extra_weapons).is_equal({&"dagger": 1})
+
+
+func test_a_kept_weapon_is_carried_into_the_next_fight() -> void:
+	var member := PartyMember.fresh(Fixtures.full_fighter())
+	member.extra_weapons = {&"dagger": 2}
+	var fighter := Combatant.new(Fixtures.full_fighter(), Combatant.Side.PLAYER)
+	member.apply_to(fighter)
+	var dagger := fighter.weapon_by_id(&"dagger")
+	assert_object(dagger).is_not_null()
+	assert_int(fighter.carried(dagger)).is_equal(2)
+	assert_array(fighter.held).not_contains([dagger])
+	# Toujours à lui après le combat suivant.
+	assert_dict(PartyMember.of(fighter).extra_weapons).is_equal({&"dagger": 2})
+
+
+func test_a_kept_dagger_adds_to_the_rogues_own() -> void:
+	var member := PartyMember.fresh(Fixtures.rogue())
+	member.extra_weapons = {&"dagger": 1}
+	var rogue := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
+	member.apply_to(rogue)
+	assert_int(rogue.carried(rogue.weapon_by_id(&"dagger"))).is_equal(3)
+	assert_int(rogue.weapons.size()).is_equal(3)
+
+
+func test_kept_weapons_are_saved_and_read_back() -> void:
+	var member := PartyMember.fresh(Fixtures.full_fighter())
+	member.extra_weapons = {&"dagger": 1, &"scimitar": 1}
+	var read := PartyMember.from_dict(JSON.parse_string(JSON.stringify(member.to_dict())))
+	assert_object(read).is_not_null()
+	assert_dict(read.extra_weapons).is_equal({&"dagger": 1, &"scimitar": 1})
+
+
+func test_older_saves_have_no_kept_weapons() -> void:
+	var dict := PartyMember.fresh(Fixtures.full_fighter()).to_dict()
+	dict.erase("extra_weapons")
+	assert_dict(PartyMember.from_dict(dict).extra_weapons).is_empty()
+
+
+func test_an_unknown_kept_weapon_makes_the_save_invalid() -> void:
+	var dict := PartyMember.fresh(Fixtures.full_fighter()).to_dict()
+	dict["extra_weapons"] = {"../../user/evil": 1}
+	assert_object(PartyMember.from_dict(dict)).is_null()
+	dict["extra_weapons"] = {"dagger": 0}
+	assert_object(PartyMember.from_dict(dict)).is_null()
+	dict["extra_weapons"] = {"dagger": 1.5}
+	assert_object(PartyMember.from_dict(dict)).is_null()
+
+
+func test_weapons_are_found_by_id_in_the_game_data() -> void:
+	assert_str(WeaponDef.find(&"dagger").display_name).is_not_empty()
+	assert_object(WeaponDef.find(&"no_such_weapon")).is_null()
+	assert_object(WeaponDef.find(&"../characters/fighter_lvl1")).is_null()
+
+
+# --- Enregistrement ------------------------------------------------------------
+
+
+func test_a_recorded_pick_up_of_a_found_weapon_replays() -> void:
+	_fight()
+	_fighter.held.clear()
+	_minion_dagger_at(Vector2i(1, 0))
+	var pick_up := InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0))
+	var entry := CombatRecord.encode(pick_up)
+	var decoded := CombatRecord.decode(entry, _fighter, _state)
+	assert_object(decoded).is_not_null()
+	_run(decoded)
+	assert_object(_fighter.weapon_by_id(&"dagger")).is_not_null()

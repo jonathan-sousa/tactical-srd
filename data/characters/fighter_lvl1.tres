@@ -30,6 +30,7 @@ species = "Humain"
 background = "Soldat"
 fighting_style = &"great_weapon_fighting"
 feats = Array[StringName]([&"savage_attacker", &"skilled"])
+weapon_training = Array[StringName]([&"simple", &"martial"])
 weapon_masteries = Array[StringName]([&"greatsword", &"flail", &"javelin"])
 second_wind_uses = 2
 heroic_inspiration = true

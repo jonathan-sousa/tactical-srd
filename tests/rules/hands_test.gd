@@ -263,11 +263,9 @@ func test_an_item_two_cells_away_is_out_of_reach() -> void:
 	assert_str(far.validate(_state)).is_equal(Action.ITEM_OUT_OF_REACH)
 
 
-func test_only_weapons_from_ones_sheet_can_be_picked_up() -> void:
+func test_any_dagger_joins_the_rogues_own() -> void:
 	_fight([Vector2i(9, 7)])
 	_state.ground.append(GroundItem.new(Fixtures.dagger(), Vector2i(1, 0)))
-	assert_array(_state.items_in_reach(_fighter)).is_empty()
-	# Le Roublard, lui, a des dagues : n'importe quelle dague lui va.
 	_end_turns_until(_rogue)
 	_rogue.position = Vector2i(1, 1)
 	assert_int(_state.items_in_reach(_rogue).size()).is_equal(1)

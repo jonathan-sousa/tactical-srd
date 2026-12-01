@@ -6,6 +6,7 @@ extends RefCounted
 
 static func greatsword() -> WeaponDef:
 	var weapon := WeaponDef.new()
+	weapon.category = WeaponDef.Category.MARTIAL
 	weapon.id = &"greatsword"
 	weapon.display_name = "Épée à deux mains"
 	weapon.damage_dice = "2d6"
@@ -18,6 +19,7 @@ static func greatsword() -> WeaponDef:
 
 static func flail() -> WeaponDef:
 	var weapon := WeaponDef.new()
+	weapon.category = WeaponDef.Category.MARTIAL
 	weapon.id = &"flail"
 	weapon.display_name = "Fléau"
 	weapon.damage_dice = "1d8"
@@ -56,6 +58,7 @@ static func shortbow() -> WeaponDef:
 
 static func scimitar() -> WeaponDef:
 	var weapon := WeaponDef.new()
+	weapon.category = WeaponDef.Category.MARTIAL
 	weapon.id = &"scimitar"
 	weapon.display_name = "Cimeterre"
 	weapon.damage_dice = "1d6"
@@ -68,6 +71,7 @@ static func scimitar() -> WeaponDef:
 
 static func shortsword() -> WeaponDef:
 	var weapon := WeaponDef.new()
+	weapon.category = WeaponDef.Category.MARTIAL
 	weapon.id = &"shortsword"
 	weapon.display_name = "Épée courte"
 	weapon.damage_dice = "1d6"
@@ -109,6 +113,7 @@ static func fighter() -> CharacterDef:
 	def.proficiency_bonus = 2
 	def.initiative_bonus = 1
 	def.weapons = [greatsword()]
+	def.weapon_training = [CharacterDef.SIMPLE_WEAPONS, CharacterDef.MARTIAL_WEAPONS]
 	def.saving_throws = [Abilities.Ability.STRENGTH, Abilities.Ability.CONSTITUTION]
 	return def
 
@@ -202,6 +207,7 @@ static func rogue() -> CharacterDef:
 	def.proficiency_bonus = 2
 	def.initiative_bonus = 5
 	def.weapons = [shortsword(), shortbow(), dagger()]
+	def.weapon_training = [CharacterDef.SIMPLE_WEAPONS, CharacterDef.MARTIAL_FINESSE_OR_LIGHT]
 	def.weapon_quantities = {&"dagger": 2, &"shortbow": 20}
 	def.species = "Halfelin"
 	def.background = "Criminel"

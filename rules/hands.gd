@@ -141,8 +141,11 @@ static func perform(state: CombatState, actor: Combatant, step: HandStep) -> voi
 			var item := state.item_at(step.cell, step.weapon.id)
 			assert(item != null, "Rien à ramasser en %s." % step.cell)
 			state.ground.erase(item)
-			actor.receive(step.weapon)
-			actor.held.append(step.weapon)
+			var own := actor.receive(item.weapon)
+			# Trouvée (pas lâchée par lui ni par un allié) : elle est à lui.
+			if item.owner == null or item.owner.side != actor.side:
+				actor.found[own.id] = actor.found.get(own.id, 0) + 1
+			actor.held.append(own)
 
 
 ## Arme lancée : elle quitte la main (ou la ceinture) et tombe sur la case
@@ -152,7 +155,7 @@ static func throw(state: CombatState, actor: Combatant, weapon: WeaponDef, cell:
 	if from_hand:
 		actor.held.erase(weapon)
 	actor.quantities[weapon.id] = actor.quantity(weapon) - 1
-	state.ground.append(GroundItem.new(weapon, cell))
+	state.ground.append(GroundItem.new(weapon, cell, actor))
 
 
 ## Arme à ranger pour libérer une main : la dernière prise, sauf l'arme

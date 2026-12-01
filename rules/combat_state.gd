@@ -959,14 +959,14 @@ func items_at(cell: Vector2i) -> Array[GroundItem]:
 
 
 ## Armes que `actor` peut ramasser : dans sa case ou une case voisine (décision
-## de MJ : à portée de main), et sur sa fiche. Sa propre case d'abord.
+## de MJ : à portée de main). Sa propre case d'abord.
 func items_in_reach(actor: Combatant) -> Array[GroundItem]:
 	var found: Array[GroundItem] = []
 	for item in ground:
-		if item.cell == actor.position and actor.definition.weapon_by_id(item.weapon.id) != null:
+		if item.cell == actor.position:
 			found.append(item)
 	for item in ground:
-		if item.cell != actor.position and GridPathfinder.chebyshev(item.cell, actor.position) <= 1 				and actor.definition.weapon_by_id(item.weapon.id) != null:
+		if item.cell != actor.position and GridPathfinder.chebyshev(item.cell, actor.position) <= 1:
 			found.append(item)
 	return found
 
@@ -987,7 +987,7 @@ func drop_held(combatant: Combatant) -> Array[CombatEvent]:
 	var dropped: Array[WeaponDef] = combatant.held.duplicate()
 	for weapon in dropped:
 		combatant.release(weapon)
-		ground.append(GroundItem.new(weapon, combatant.position))
+		ground.append(GroundItem.new(weapon, combatant.position, combatant))
 	return [WeaponsDroppedEvent.new(combatant, dropped, combatant.position)]
 
 
