@@ -24,6 +24,7 @@ weapon_quantities = Dictionary[StringName, int]({
 &"dagger": 3
 })
 is_monster = true
+creature_type = &"fey"
 skill_bonuses = Dictionary[StringName, int]({
 &"stealth": 6
 })

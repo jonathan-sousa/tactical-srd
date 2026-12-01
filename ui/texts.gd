@@ -89,7 +89,6 @@ const DIALOGUE_SKIP := "Passer (Tab)"
 const DIALOGUE_HISTORY := "Historique (H)"
 const DIALOGUE_HISTORY_CLOSE := "Fermer l'historique (H)"
 const LARGE_TEXT := "Texte agrandi"
-const EXACT_ENEMY_HP := "PV ennemis exacts"
 const COMBAT_CHOICES := "Choix en combat"
 const CHOICE_ASK := "Demander"
 const CHOICE_ALWAYS := "Toujours"
@@ -109,7 +108,6 @@ const CHOICE_TOOLTIPS: Dictionary[String, String] = {
 	"opportunity_attack": "Quand un ennemi quitte l'allonge d'un personnage. Toujours : attaque avec la première arme de corps à corps.",
 	"heroic_inspiration": "Quand proposer de relancer un dé grâce à l'Inspiration héroïque du Guerrier.",
 }
-const EXACT_ENEMY_HP_TOOLTIP := "Sinon, on ne voit que l'état des ennemis : indemne, blessé, en sang (la moitié de leurs PV ou moins)."
 ## Textes flottants au-dessus des pions.
 const FLOAT_MISS := "Raté !"
 const FLOAT_CRITICAL := "Critique !"
@@ -172,6 +170,7 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.GRAPPLING_HAND: "Une main tient la créature agrippée : lâchez prise d'abord.",
 	Action.NOT_READIED: "Ce n'est pas l'action préparée.",
 	Action.INVALID_CHOICE: "Choix impossible.",
+	Action.ALREADY_KNOWN: "Ce type de monstre est déjà connu.",
 	Action.NOT_PROFICIENT: "On n'aide qu'avec une compétence que l'on maîtrise.",
 }
 
@@ -194,6 +193,7 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	StandUpAction.ID: "Se relever",
 	HideAction.ID: "Se cacher",
 	HelpAction.ID: "Aider",
+	StudyAction.ID: "Étudier",
 	InteractAction.ID: "Interagir",
 	PICK_UP_ID: "Ramasser",
 	EscapeGrappleAction.ID: "Se libérer",
@@ -211,6 +211,7 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	StandUpAction.ID: "Coûte la moitié de votre vitesse (3 cases).",
 	HideAction.ID: "Discrétion contre DD 15, hors de vue de tout ennemi.",
 	HelpAction.ID: "Au contact : distraire un ennemi (avantage à un allié) ou stabiliser un mourant (Médecine DD 10). Ou aider un allié en vue : avantage à son prochain test d'une compétence que vous maîtrisez.",
+	StudyAction.ID: "Intelligence (Arcanes) DD 10 sur un ennemi en vue : réussi, ses PV, ses attaques et ses capacités sont connus pour toute la partie.",
 	InteractAction.ID: "Sortir, ranger ou ramasser une arme. Gratuit une fois par tour, puis une action.",
 	PICK_UP_ID: "Ramasser une arme à portée de main. Gratuit une fois par tour, puis une action.",
 	EscapeGrappleAction.ID: "Athlétisme ou Acrobaties contre le DD de la prise : réussi, vous êtes libre.",
@@ -228,6 +229,7 @@ const READY_RESPONSE_NAMES: Dictionary[StringName, String] = {
 	SearchAction.ID: "Chercher",
 	HideAction.ID: "Se cacher",
 	HelpAction.ID: "Aider",
+	StudyAction.ID: "Étudier",
 	InteractAction.ID: "Interagir",
 	EscapeGrappleAction.ID: "Se libérer",
 }
@@ -257,6 +259,7 @@ static func controls_text() -> String:
 	row.call(KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY), KNOCK_OUT)
 	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[PICK_UP_ID]), "%s une arme à portée, sinon %s" % [ACTION_NAMES[PICK_UP_ID], ACTION_NAMES[InteractAction.ID].to_lower()])
 	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[ReleaseGrappleAction.ID]), ACTION_NAMES[ReleaseGrappleAction.ID])
+	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[StudyAction.ID]), "%s un ennemi" % ACTION_NAMES[StudyAction.ID])
 	row.call(END_TURN_KEY, END_TURN)
 	row.call("O / N, 1, 2…", "répondre à une question")
 	row.call(ESCAPE_KEY, "fermer un volet, revenir en arrière, ou ce menu")
@@ -524,6 +527,7 @@ const TEST_NAMES: Dictionary[StringName, String] = {
 	D20Test.STEALTH: "Discrétion",
 	D20Test.PERCEPTION: "Perception",
 	D20Test.MEDICINE: "Médecine",
+	D20Test.ARCANA: "Arcanes",
 	D20Test.DEATH_SAVE: "Jet contre la mort",
 	D20Test.INITIATIVE: "Initiative",
 	D20Test.STRENGTH_SAVE: "Sauvegarde de Force",
@@ -548,6 +552,10 @@ const SKILL_NAMES: Dictionary[StringName, String] = {
 	CharacterDef.PERSUASION: "Persuasion",
 	CharacterDef.DECEPTION: "Tromperie",
 	CharacterDef.SLEIGHT_OF_HAND: "Escamotage",
+	CharacterDef.ARCANA: "Arcanes",
+	CharacterDef.HISTORY: "Histoire",
+	CharacterDef.NATURE: "Nature",
+	CharacterDef.RELIGION: "Religion",
 }
 
 
@@ -1043,6 +1051,7 @@ const ACTION_COSTS: Dictionary[StringName, String] = {
 	StandUpAction.ID: COST_MOVEMENT,
 	HideAction.ID: COST_ACTION,
 	HelpAction.ID: COST_ACTION,
+	StudyAction.ID: COST_ACTION,
 	InteractAction.ID: COST_FREE,
 	PICK_UP_ID: COST_FREE,
 	EscapeGrappleAction.ID: COST_ACTION,
@@ -1198,14 +1207,17 @@ static func trait_line(definition: CharacterDef, id: StringName) -> String:
 
 ## Fiche complète d'un combattant, en BBCode : PV ou état, CA, vitesse,
 ## initiative ; effets expliqués ; attaques ; traits ; ressources.
-static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: bool, exact: bool) -> String:
+## `known` : PV exacts, attaques et capacités affichés (toujours pour un
+## personnage ; pour un monstre, une fois étudié). Sinon, la fiche ne montre
+## que ce qui se voit : son état, sa CA, ses armes.
+static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: bool, known: bool) -> String:
 	var lines: PackedStringArray = []
 	lines.append("%s  %s" % [
 		colored("[b]%s[/b]" % combatant.display_name, Palette.DANGER if is_enemy else Palette.ALLY),
 		colored("(%s)" % (SHEET_ENEMY if is_enemy else SHEET_ALLY), Palette.MUTED),
 	])
 	lines.append("%s · %s %d · Vitesse %s · Initiative %d" % [
-		health_text(combatant, exact), ARMOR_CLASS, combatant.armor_class(),
+		health_text(combatant, known), ARMOR_CLASS, combatant.armor_class(),
 		squares(state.speed_in_squares(combatant)) if not combatant.is_down() else "0",
 		_initiative_of(combatant, state),
 	])
@@ -1221,6 +1233,14 @@ static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: 
 			lines.append("• %s : %s" % [colored(effect_name(id), Palette.EFFECT), EFFECT_DESCRIPTIONS.get(id, "")])
 	lines.append("")
 	lines.append(colored("[b]%s[/b]" % SHEET_ATTACKS, Palette.GOLD))
+	if not known:
+		var names: PackedStringArray = []
+		for weapon in combatant.weapons:
+			names.append(weapon.display_name)
+		lines.append("• " + ", ".join(names))
+		lines.append("")
+		lines.append(colored(SHEET_UNKNOWN, Palette.MUTED))
+		return "\n".join(lines)
 	for weapon in combatant.weapons:
 		var detail := weapon_tooltip(combatant, weapon).split("\n")
 		lines.append("• " + detail[0])
@@ -1445,6 +1465,21 @@ static func revealed_line(event: RevealedEvent) -> String:
 		RevealedEvent.BUMPED:
 			return "%s heurte %s, caché sur son chemin !" % [observer, name]
 	return "%s est trouvé : il n'est plus caché." % name
+
+
+## « Roublard étudie Gobelin guerrier 1 (Arcanes 9 + 1 = 10 contre DD 10) :
+## il connaît désormais les gobelins guerriers. »
+static func studied_line(event: StudiedEvent) -> String:
+	var roll := "%s %d%s %s = %d contre DD %d" % [SKILL_NAMES.get(event.skill, str(event.skill)), event.d20, LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total, event.dc]
+	if event.success:
+		return "%s étudie %s (%s) : sa fiche est désormais connue (%s)." % [event.combatant.display_name, event.target.display_name, roll, event.target.definition.display_name]
+	return "%s étudie %s (%s) : rien ne lui revient." % [event.combatant.display_name, event.target.display_name, roll]
+
+
+## Fiche d'un monstre pas encore étudié : ce qui reste caché.
+const SHEET_UNKNOWN := "Inconnu : l'action Étudier (Intelligence (Arcanes) DD 10) révèle ses PV, ses attaques et ses capacités."
+const STUDY_ARMED_HINT := "Étudier : cliquez un ennemi en vue (clic ailleurs pour annuler)."
+const PREVIEW_STUDY := "Ennemis à étudier entourés."
 
 
 static func search_line(event: SearchedEvent) -> String:

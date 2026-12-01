@@ -31,6 +31,7 @@ const ATTACK := "attack"
 const STANDARD := "standard"
 const SECOND_WIND := "second_wind"
 const SEARCH := "search"
+const STUDY := "study"
 const STAND_UP := "stand_up"
 const HIDE := "hide"
 const END_TURN := "end_turn"
@@ -126,6 +127,8 @@ static func encode(action: Action) -> Dictionary:
 		return {"type": SWAP_INITIATIVE, "ally": _cell_to_array((action as SwapInitiativeAction).ally.position)}
 	if action is DeclineSwapAction:
 		return {"type": DECLINE_SWAP}
+	if action is StudyAction:
+		return {"type": STUDY, "cell": _cell_to_array((action as StudyAction).target.position)}
 	if action is HelpAction:
 		var help := action as HelpAction
 		var helped := {"type": HELP, "cell": _cell_to_array(help.target.position)}
@@ -231,6 +234,10 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			return SwapInitiativeAction.new(actor, ally) if ally != null else null
 		DECLINE_SWAP:
 			return DeclineSwapAction.new(actor)
+		STUDY:
+			var study_cell: Variant = _array_to_cell(entry.get("cell"))
+			var studied := state.combatant_at(study_cell) if study_cell != null else null
+			return StudyAction.new(actor, studied) if studied != null else null
 		HELP:
 			var help_cell: Variant = _array_to_cell(entry.get("cell"))
 			var helped := state.combatant_at(help_cell) if help_cell != null else null

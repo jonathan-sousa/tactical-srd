@@ -1,5 +1,5 @@
 ## État de santé d'un combattant vu de l'extérieur : ce qu'on montre des
-## ennemis quand leurs PV exacts sont masqués (réglage « PV ennemis exacts »).
+## ennemis quand leurs PV exacts sont masqués (monstre pas encore étudié).
 ##
 ## Le seuil vient du SRD (« Bloodied ») : « A creature is Bloodied while it
 ## has half its Hit Points or fewer remaining. » Au-dessus, on distingue

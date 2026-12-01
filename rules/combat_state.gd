@@ -31,6 +31,9 @@ var combatants: Array[Combatant] = []
 var initiative: Array[InitiativeEntry] = []
 ## Effets temporaires en cours sur les combattants (voir Effect).
 var effects: Array[Effect] = []
+## Types de monstres connus du groupe (action Étudier), par id de fiche :
+## leurs PV exacts, attaques et capacités s'affichent.
+var known_monsters: Array[StringName] = []
 
 var round: int = 0
 ## Nombre de tours commencés depuis le début du combat, tous combattants
@@ -94,10 +97,13 @@ static func create(p_encounter: EncounterDef, player: CharacterDef, player_hp: i
 ## Combat d'un groupe : chaque personnage part de la case de départ de même
 ## rang dans la rencontre, avec les PV et ressources de sa fiche, ou ceux de
 ## `members` (même ordre) quand il les a dépensés plus tôt dans l'histoire.
-static func create_party(p_encounter: EncounterDef, party_defs: Array[CharacterDef], members: Array[PartyMember] = []) -> CombatState:
+##
+## `known` : types de monstres déjà étudiés plus tôt dans l'histoire.
+static func create_party(p_encounter: EncounterDef, party_defs: Array[CharacterDef], members: Array[PartyMember] = [], known: Array[StringName] = []) -> CombatState:
 	assert(party_defs.size() <= p_encounter.player_starts.size(), "Rencontre « %s » : pas assez de cases de départ pour le groupe." % p_encounter.id)
 	var state := CombatState.new()
 	state.encounter = p_encounter
+	state.known_monsters.assign(known)
 	# Un muret bloque le passage comme un obstacle, mais pas la vue.
 	state.pathfinder = GridPathfinder.new(p_encounter.grid_size, p_encounter.blocked_cells + p_encounter.low_walls, p_encounter.difficult_cells)
 	state.line_of_sight = LineOfSight.new(p_encounter.blocked_cells)
@@ -252,6 +258,12 @@ func roll_test(test: D20Test, dice: Dice) -> Array[CombatEvent]:
 	test.roll = dice.roll_d20(test.mode)
 	events.append_array(continue_test(test, dice))
 	return events
+
+
+## Le groupe connaît-il ce type de créature ? Les personnages, toujours ;
+## un monstre, une fois étudié (action Étudier).
+func knows(definition: CharacterDef) -> bool:
+	return not definition.is_monster or known_monsters.has(definition.id)
 
 
 ## Aide (action Aider) qui vaut pour le prochain test de `skill` de ce

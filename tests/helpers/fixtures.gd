@@ -135,6 +135,7 @@ static func goblin() -> CharacterDef:
 	def.initiative_bonus = 2
 	def.weapons = [scimitar()]
 	def.is_monster = true
+	def.creature_type = CharacterDef.FEY
 	def.size = CharacterDef.Size.SMALL
 	return def
 
