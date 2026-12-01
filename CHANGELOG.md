@@ -4,14 +4,29 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.7.2] - 2026-12-01
+
+Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parties de démo, ligne à ligne), le code est rangé, outillé et documenté. Suivi détaillé dans `docs/plan-qualite-1.7.2.md`.
+
 ### Ajouté
 
 - Licence MIT pour le code (`LICENSE`), politique de sécurité (`SECURITY.md`), formulaire de rapport de bug, modèle de PR, notes de release classées par label, Dependabot pour les actions GitHub.
-- Ce journal des versions, et le plan qualité de la 1.7.2 (`docs/plan-qualite-1.7.2.md`).
+- Ce journal des versions.
+- Lint et formatage du GDScript (gdtoolkit : `scripts/lint.sh`, vérifié en CI).
+- `docs/architecture.md` (organisation du code) et `docs/srd-tests.md` (chaque règle du SRD et ses tests).
+- Tests : classes de règles sans test direct, actions de situation, mémoire libérée après un combat, outils de `scripts/` compilés ; 856 tests au total.
 
 ### Modifié
 
-- Intégration continue : actions épinglées par SHA de commit, droits en lecture seule par défaut, tests lancés sur les PR.
+- Code mis en forme selon le guide de style officiel (lignes de 120 caractères, ordre des déclarations) ; accès non garantis par le type refusés à la compilation.
+- Règles : `CombatState` découpé en classes de règles (`Movement`, `Stealth`, `Readying`, `Grappling`, `Effects`…), `rules/` rangé en sous-dossiers, chaque action s'écrit et se relit elle-même dans un enregistrement de combat (format inchangé).
+- Scène de combat : le contrôleur découpé en six composants (`EventPlayer`, `ActionBar`, `ActionFlows`, `HoverPreview`, `DecisionPrompt`, `CombatHud`) qui partagent une `CombatSession` ; textes rangés par domaine (`LogTexts`, `HudTexts`, `PromptTexts`).
+- Intégration continue : actions épinglées par SHA, droits en lecture seule, tests sur les PR, lint et absence de fuite mémoire obligatoires ; `main` protégée.
+
+### Corrigé
+
+- Fuites mémoire : chaque combat terminé, et un combat quitté en pleine question, restaient en mémoire (cycles de références entre l'état du combat et ses fonctions de suite).
+- Le banc de scénarios ne compilait plus avec le typage strict.
 
 ## [1.7.1] - 2026-12-01
 
@@ -114,7 +129,8 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.1...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.2...HEAD
+[1.7.2]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.5.0...v1.6.0
