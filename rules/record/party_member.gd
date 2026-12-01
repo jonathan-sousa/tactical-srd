@@ -63,7 +63,11 @@ static func of(combatant: Combatant) -> PartyMember:
 			# Une deuxième épée de même sorte ne servirait à rien : une seule.
 			member.extra_weapons[id] = 1
 	for weapon in combatant.weapons:
-		if weapon.kind == WeaponDef.Kind.ITEM and member.extra_weapons.has(weapon.id) and combatant.carried(weapon) > 0:
+		if (
+			weapon.kind == WeaponDef.Kind.ITEM
+			and member.extra_weapons.has(weapon.id)
+			and Inventory.carried(combatant, weapon) > 0
+		):
 			member.item_charges[weapon.id] = combatant.quantity_of(weapon.id)
 	return member
 
@@ -118,7 +122,7 @@ func apply_to(combatant: Combatant) -> void:
 	for id in extra_weapons:
 		var weapon := WeaponDef.find(id)
 		if weapon != null:
-			combatant.keep_found(weapon, extra_weapons[id])
+			Inventory.keep_found(combatant, weapon, extra_weapons[id])
 	for id in item_charges:
 		if combatant.weapon_by_id(id) != null:
 			combatant.quantities[id] = item_charges[id]

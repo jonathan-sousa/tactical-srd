@@ -50,7 +50,7 @@ static func drop_held(state: CombatState, combatant: Combatant) -> Array[CombatE
 		return []
 	var dropped: Array[WeaponDef] = combatant.held.duplicate()
 	for weapon in dropped:
-		combatant.release(weapon)
+		Inventory.release(combatant, weapon)
 		var item := GroundItem.new(weapon, combatant.position, combatant)
 		if weapon.kind == WeaponDef.Kind.ITEM:
 			# Les charges de la baguette restent dans la baguette.

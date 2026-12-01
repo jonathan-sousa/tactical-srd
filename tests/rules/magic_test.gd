@@ -36,7 +36,7 @@ func _fight(goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []) -> voi
 		DeclineSwapAction.new(_rogue).execute(_state, _dice([]))
 	assert_object(_state.active()).is_same(_rogue)
 	_wand = Fixtures.wand()
-	_rogue.keep_found(_wand, 1)
+	Inventory.keep_found(_rogue, _wand, 1)
 	_rogue.quantities[_wand.id] = _wand.charges
 	for goblin: Combatant in _state.combatants.slice(2):
 		goblin.definition.max_hp = 40

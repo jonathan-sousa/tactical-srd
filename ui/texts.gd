@@ -942,7 +942,7 @@ static func resources_line(combatant: Combatant, sneak_attack_used: bool = false
 	if combatant.definition.heroic_inspiration:
 		parts.append("%s : %s" % ["Inspiration", "oui" if combatant.heroic_inspiration else "non"])
 	for weapon in combatant.weapons:
-		if weapon.kind == WeaponDef.Kind.ITEM and combatant.carried(weapon) > 0:
+		if weapon.kind == WeaponDef.Kind.ITEM and Inventory.carried(combatant, weapon) > 0:
 			parts.append("%s : %s" % [weapon.short_name, _count(combatant.quantity_of(weapon.id), "charge")])
 	return " · ".join(parts)
 
@@ -968,11 +968,11 @@ static func hands_line(combatant: Combatant, state: CombatState) -> String:
 static func weapon_whereabouts(combatant: Combatant, weapon: WeaponDef, state: CombatState) -> String:
 	var parts: PackedStringArray = []
 	var held := combatant.held.count(weapon)
-	var stowed := combatant.stowed(weapon)
+	var stowed := Inventory.stowed(combatant, weapon)
 	if held > 0:
 		parts.append("en main" if held == 1 else "%d en main" % held)
 	if stowed > 0:
-		if combatant.stacks(weapon):
+		if Inventory.stacks(combatant, weapon):
 			parts.append("%d rangé%s" % [stowed, "s" if stowed > 1 else ""])
 		else:
 			parts.append("rangée")
