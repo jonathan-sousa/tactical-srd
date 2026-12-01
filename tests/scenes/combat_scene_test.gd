@@ -103,7 +103,7 @@ func _goblin() -> Combatant:
 func _settle() -> void:
 	for _frame: int in 300:
 		await _runner.simulate_frames(1, 50)
-		if not _scene.get("_busy") and (_state().is_over or _scene.call("_is_player_turn")):
+		if not _scene.get("_busy") and (_state().is_over or _scene.get_node("%ActionFlows").call("is_player_turn")):
 			return
 		if _reaction_panel().visible:
 			return
@@ -144,13 +144,13 @@ func test_player_moves_then_ends_turn_and_goblin_plays() -> void:
 	var destination := _fighter().position + Vector2i(1, 0)
 	assert_bool(reachable.has(destination)).is_true()
 
-	_scene.call("_on_cell_clicked", destination)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", destination)
 	await _settle()
 	assert_that(_fighter().position).is_equal(destination)
 	assert_int(_state().movement_left).is_equal(_state().speed_in_squares(_fighter()) - 1)
 
 	var goblin_start := _goblin().position
-	_scene.call("_on_end_turn_pressed")
+	_scene.get_node("%ActionFlows").call("on_end_turn_pressed")
 	await _settle()
 	# Le Gobelin a joué son tour, puis la main revient au Guerrier au round 2.
 	assert_that(_goblin().position).is_not_equal(goblin_start)
@@ -161,7 +161,7 @@ func test_player_moves_then_ends_turn_and_goblin_plays() -> void:
 func test_refused_click_explains_why() -> void:
 	await _start(FIGHTER_FIRST)
 	var far := Vector2i(11, 7)
-	_scene.call("_on_cell_clicked", far)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", far)
 	await _runner.simulate_frames(1)
 	var hint: Label = _scene.get_node("%HintLabel")
 	assert_str(hint.text).is_equal(Texts.reason(MoveAction.new(_fighter(), far).validate(_state())))
@@ -173,7 +173,7 @@ func test_standalone_victory_shows_result_panel() -> void:
 	# 27 dégâts, le Gobelin tombe.
 	await _start(FIGHTER_FIRST + [20, 6, 6, 6, 6, 6, 6, 6, 6])
 	_put_goblin_next_to_fighter()
-	_scene.call("_on_cell_clicked", _goblin().position)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", _goblin().position)
 	await _settle()
 	assert_bool(_state().is_over).is_true()
 	assert_int(_state().winner).is_equal(Combatant.Side.PLAYER)
@@ -221,7 +221,7 @@ func test_story_victory_reports_remaining_hp_without_result_panel() -> void:
 	goblin.position = cell
 	var token: TokenView = _scene.get("_tokens")[goblin]
 	token.cell = cell
-	_scene.call("_on_cell_clicked", goblin.position)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", goblin.position)
 	await _settle()
 	await _runner.simulate_frames(2)
 	assert_array(reported).is_equal([[GameState.Outcome.VICTORY, 7, 2]])
@@ -281,7 +281,7 @@ func test_goblin_reacts_when_the_fighter_walks_away() -> void:
 	await _start(FIGHTER_FIRST + [1])
 	_put_goblin_next_to_fighter()
 	var away := _fighter().position + Vector2i(-1, 0)
-	_scene.call("_on_cell_clicked", away)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", away)
 	await _settle()
 	assert_that(_fighter().position).is_equal(away)
 	assert_bool(_goblin().reaction_available).is_false()
@@ -345,7 +345,7 @@ func test_savage_attacker_asks_which_roll_to_keep() -> void:
 	await _start(FIGHTER_FIRST + [15, 4, 4, 6, 6])
 	_put_goblin_next_to_fighter()
 	_goblin().hp = 30
-	_scene.call("_on_cell_clicked", _goblin().position)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", _goblin().position)
 	await _settle()
 	assert_bool(_reaction_panel().visible).is_true()
 	assert_object(_state().pending).is_instanceof(SavageAttackerWindow)
@@ -370,7 +370,7 @@ func test_missed_attack_offers_heroic_inspiration() -> void:
 	# 2 + 5 = 7 : raté. Relance : 15, touché, 2d6 à 4 et 4 deux fois : 11.
 	await _start(FIGHTER_FIRST + [2, 15, 4, 4, 4, 4])
 	_put_goblin_next_to_fighter()
-	_scene.call("_on_cell_clicked", _goblin().position)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", _goblin().position)
 	await _settle()
 	assert_bool(_reaction_panel().visible).is_true()
 	var question: Label = _scene.get_node("%DecisionQuestionLabel")
@@ -387,8 +387,8 @@ func test_choosing_the_javelin_throws_it_at_range() -> void:
 	await _start(FIGHTER_FIRST + [15, 1, 1])
 	_place_goblin(_fighter().position + Vector2i(5, 1))
 	var javelin: WeaponDef = _fighter().definition.weapons[2]
-	_scene.call("_on_weapon_pressed", javelin)
-	_scene.call("_on_cell_clicked", _goblin().position)
+	_scene.get_node("%ActionBar").call("on_weapon_pressed", javelin)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", _goblin().position)
 	await _settle()
 	assert_int(_fighter().quantity(javelin)).is_equal(7)
 	assert_int(_goblin().hp).is_equal(6)
@@ -413,7 +413,7 @@ func test_clicking_the_ghost_attacks_blindly() -> void:
 	await _start(AMBUSHED_FIGHTER_FIRST + [10, 10, 6, 6, 6, 6])
 	var cell := _fighter().position + Vector2i(1, 0)
 	_place_goblin(cell)
-	_scene.call("_on_cell_clicked", cell)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", cell)
 	await _settle()
 	assert_bool(_goblin().is_dead).is_true()
 	assert_bool(_state().is_over).is_true()
@@ -523,7 +523,7 @@ func test_aiming_from_afar_draws_the_line_of_fire() -> void:
 	for weapon in _fighter().definition.weapons:
 		if weapon.id == &"javelin":
 			javelin = weapon
-	_scene.call("_on_weapon_pressed", javelin)
+	_scene.get_node("%ActionBar").call("on_weapon_pressed", javelin)
 	_scene.get_node("%HoverPreview").call("on_cell_hovered", _goblin().position)
 	assert_array(_board().aim).contains_exactly([_fighter().position, _goblin().position])
 	assert_str(_tooltip().text()).contains("Javelot")
@@ -605,7 +605,7 @@ func test_turn_budget_pips_follow_the_turn() -> void:
 	assert_bool(_budget().action_available).is_true()
 	assert_bool(_budget().bonus_available).is_true()
 	assert_int(_budget().movement_left).is_equal(6)
-	_scene.call("_on_cell_clicked", _fighter().position + Vector2i(2, 0))
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", _fighter().position + Vector2i(2, 0))
 	await _settle()
 	assert_int(_budget().movement_left).is_equal(4)
 	_runner.simulate_key_pressed(KEY_3)
@@ -615,20 +615,20 @@ func test_turn_budget_pips_follow_the_turn() -> void:
 
 func test_hovering_dash_previews_the_extended_reach() -> void:
 	await _start(FIGHTER_FIRST)
-	_scene.call("_on_action_hovered", StandardAction.DASH, _action_button(StandardAction.DASH))
+	_scene.get_node("%ActionBar").call("on_action_hovered", StandardAction.DASH, _action_button(StandardAction.DASH))
 	assert_array(_board().reach_preview).is_not_empty()
 	var far := _board().reach_preview[0]
 	assert_bool(_board().reachable.has(far)).is_false()
 	assert_bool(_action_tip().visible).is_true()
 	assert_str(_action_tip().text()).contains("6 cases → 12 cases")
-	_scene.call("_on_action_unhovered", _action_button(StandardAction.DASH))
+	_scene.get_node("%ActionBar").call("on_action_unhovered", _action_button(StandardAction.DASH))
 	assert_array(_board().reach_preview).is_empty()
 	assert_bool(_action_tip().visible).is_false()
 
 
 func test_hovering_hide_shows_the_cells_out_of_sight() -> void:
 	await _start(FIGHTER_FIRST)
-	_scene.call("_on_action_hovered", HideAction.ID, _action_button(HideAction.ID))
+	_scene.get_node("%ActionBar").call("on_action_hovered", HideAction.ID, _action_button(HideAction.ID))
 	assert_array(_board().hiding_preview).is_equal(Stealth.hiding_cells(_state(), _fighter()))
 	assert_str(_action_tip().text()).contains(Texts.PREVIEW_HIDE_CELLS)
 
@@ -639,7 +639,7 @@ func test_a_disabled_action_explains_why() -> void:
 	await _settle()
 	var dash := _action_button(StandardAction.DASH)
 	assert_bool(dash.disabled).is_true()
-	_scene.call("_on_action_hovered", StandardAction.DASH, dash)
+	_scene.get_node("%ActionBar").call("on_action_hovered", StandardAction.DASH, dash)
 	assert_str(_action_tip().text()).contains(
 		Texts.reason(StandardAction.new(_fighter(), StandardAction.DASH).validate(_state()))
 	)
@@ -709,7 +709,7 @@ func test_a_crowded_bar_shows_icons_only() -> void:
 	assert_str(disengage.text).is_empty()
 	assert_object(disengage.icon).is_not_null()
 	# Le nom reste dans la bulle.
-	_scene.call("_on_action_hovered", StandardAction.DISENGAGE, disengage)
+	_scene.get_node("%ActionBar").call("on_action_hovered", StandardAction.DISENGAGE, disengage)
 	assert_str(_action_tip().text()).contains(Texts.action_name(StandardAction.DISENGAGE))
 	# Debout, l'arme ramassée ailleurs : les noms reviennent.
 	Effects.remove_effect(_state(), _fighter(), Effect.PRONE)
@@ -898,7 +898,7 @@ func test_escape_closes_a_flyout_without_pausing() -> void:
 func test_a_bar_button_tip_sits_on_the_side_panel() -> void:
 	await _start(FIGHTER_FIRST)
 	var hide := _action_button(HideAction.ID)
-	_scene.call("_on_action_hovered", HideAction.ID, hide)
+	_scene.get_node("%ActionBar").call("on_action_hovered", HideAction.ID, hide)
 	await _runner.simulate_frames(2)
 	var tip := _action_tip()
 	assert_bool(tip.visible).is_true()
@@ -912,7 +912,7 @@ func test_a_bar_button_tip_sits_on_the_side_panel() -> void:
 	_command_bar().more_button.pressed.emit()
 	await _runner.simulate_frames(2)
 	var ready := _action_button(ReadyAction.ID)
-	_scene.call("_on_action_hovered", ReadyAction.ID, ready)
+	_scene.get_node("%ActionBar").call("on_action_hovered", ReadyAction.ID, ready)
 	await _runner.simulate_frames(2)
 	assert_float(tip.get_global_rect().end.y).is_less_equal(_command_bar().open_flyout_rect().position.y)
 
@@ -971,7 +971,7 @@ func test_hovering_during_the_enemy_turn_keeps_its_message() -> void:
 func test_hit_shows_floating_damage() -> void:
 	await _start(FIGHTER_FIRST + [15, 1, 1, 1, 1])
 	_put_goblin_next_to_fighter()
-	_scene.call("_on_cell_clicked", _goblin().position)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", _goblin().position)
 	# Élan puis clignotement (environ 0,45 s), puis le « −9 » apparaît.
 	await _runner.simulate_frames(12, 50)
 	var floating := 0
@@ -1001,7 +1001,7 @@ func test_combat_plays_its_music_and_hit_sounds() -> void:
 	await _start(FIGHTER_FIRST + [15, 1, 1, 1, 1])
 	assert_object(AudioManager.current_music()).is_same(AudioManager.COMBAT_MUSIC)
 	_put_goblin_next_to_fighter()
-	_scene.call("_on_cell_clicked", _goblin().position)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", _goblin().position)
 	await _settle()
 	assert_str(AudioManager.last_effect).is_equal(AudioManager.HIT)
 
@@ -1036,7 +1036,7 @@ func test_player_choices_are_recorded_with_the_seed() -> void:
 	_runner = scene_runner(_scene)
 	await _settle()
 	if _state().active() == _fighter() and not _state().is_over:
-		_scene.call("_on_end_turn_pressed")
+		_scene.get_node("%ActionFlows").call("on_end_turn_pressed")
 		await _settle()
 	var recorded := CombatRecord.from_json(FileAccess.get_file_as_string(TEST_RECORD_PATH))
 	assert_object(recorded).is_not_null()
@@ -1091,13 +1091,13 @@ func test_party_members_take_turns_under_the_players_command() -> void:
 	assert_bool("_party_list" in _scene).is_false()
 	assert_str(_initiative_bar().chip_of(party[1]).status).is_equal("12 / 12")
 
-	_scene.call("_on_end_turn_pressed")
+	_scene.get_node("%ActionFlows").call("on_end_turn_pressed")
 	await _settle()
 	assert_object(_state().active()).is_same(party[1])
 	assert_object(_scene.get("_player")).is_same(party[1])
 
 	# Le gobelin joue (il approche), puis la main revient au premier.
-	_scene.call("_on_end_turn_pressed")
+	_scene.get_node("%ActionFlows").call("on_end_turn_pressed")
 	await _settle()
 	assert_int(_state().round).is_equal(2)
 	assert_object(_state().active()).is_same(party[0])
@@ -1107,10 +1107,10 @@ func test_party_members_take_turns_under_the_players_command() -> void:
 func test_clicking_past_an_ally_walks_through_it() -> void:
 	await _start_party()
 	var party := _state().party()
-	_scene.call("_on_cell_clicked", Vector2i(1, 0))
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", Vector2i(1, 0))
 	await _runner.simulate_frames(1)
 	assert_that(party[0].position).is_equal(Vector2i(0, 0))
-	_scene.call("_on_cell_clicked", Vector2i(2, 0))
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", Vector2i(2, 0))
 	await _settle()
 	assert_that(party[0].position).is_equal(Vector2i(2, 0))
 
@@ -1171,7 +1171,7 @@ func test_right_clicking_a_chip_opens_the_sheet() -> void:
 func test_last_roll_shows_the_players_hit() -> void:
 	await _start(FIGHTER_FIRST + [15, 1, 1, 1, 1])
 	_put_goblin_next_to_fighter()
-	_scene.call("_on_cell_clicked", _goblin().position)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", _goblin().position)
 	await _settle()
 	assert_bool(_last_roll().visible).is_true()
 	assert_int(_last_roll().mood).is_equal(LastRollPanel.Mood.GOOD)
@@ -1246,7 +1246,7 @@ func test_clicking_a_dying_ally_next_to_you_stabilizes_it() -> void:
 	await _start_two_fighters([15])
 	var party := _state().party()
 	party[1].hp = 0
-	_scene.call("_on_cell_clicked", Vector2i(1, 0))
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", Vector2i(1, 0))
 	await _settle()
 	assert_bool(party[1].is_stable).is_true()
 	assert_bool(_state().action_used).is_true()
@@ -1260,10 +1260,10 @@ func test_help_button_then_a_click_distracts_an_enemy_in_reach() -> void:
 	token.cell = goblin.position
 	# Deux cibles : le gobelin (distraire) et l'autre Guerrier, en vue
 	# (aider à un test). On désigne le gobelin.
-	_scene.call("_on_action_pressed", HelpAction.ID)
+	_scene.get_node("%ActionFlows").call("on_action_pressed", HelpAction.ID)
 	await _settle()
 	assert_str(_hint()).is_equal(Texts.HELP_ARMED_HINT)
-	_scene.call("_on_cell_clicked", goblin.position)
+	_scene.get_node("%ActionFlows").call("on_cell_clicked", goblin.position)
 	await _settle()
 	assert_bool(Effects.has_effect(_state(), goblin, Effect.HELPED)).is_true()
 
@@ -1273,7 +1273,7 @@ func test_helping_a_standing_ally_asks_the_skill_in_the_bar() -> void:
 	var party := _state().party()
 	var bar := _command_bar()
 	# Seule cible : l'autre Guerrier, en vue. La barre demande la compétence.
-	_scene.call("_on_action_pressed", HelpAction.ID)
+	_scene.get_node("%ActionFlows").call("on_action_pressed", HelpAction.ID)
 	await _runner.simulate_frames(2)
 	assert_bool(bar.is_choosing()).is_true()
 	assert_str(_hint()).is_equal(Texts.assist_prompt(party[1]))
@@ -1309,12 +1309,12 @@ func test_step_by_step_waits_for_space_before_each_enemy_action() -> void:
 	Settings.combat_speed = Settings.CombatSpeed.FAST
 	# Les attentes suivantes : Espace jusqu'à la main du joueur.
 	for _i: int in 10:
-		if _scene.call("_is_player_turn"):
+		if _scene.get_node("%ActionFlows").call("is_player_turn"):
 			break
 		if _scene.get("_awaiting_step"):
 			_runner.simulate_key_pressed(KEY_SPACE)
 		await _runner.simulate_frames(10, 20)
-	assert_bool(_scene.call("_is_player_turn")).is_true()
+	assert_bool(_scene.get_node("%ActionFlows").call("is_player_turn")).is_true()
 
 
 func test_the_pace_scales_the_enemy_pause() -> void:

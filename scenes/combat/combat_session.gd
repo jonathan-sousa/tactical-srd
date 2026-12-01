@@ -77,3 +77,43 @@ var idle_hint: Callable
 var is_player_turn: Callable
 ## Service : voir CombatController._set_hint.
 var set_hint: Callable
+## Service : voir CombatController._help_for_button.
+var help_for_button: Callable
+## Service : voir CombatController._help_targets.
+var help_targets: Callable
+## Service : voir CombatController._influence_for_button.
+var influence_for_button: Callable
+## Service : voir CombatController._influence_targets.
+var influence_targets: Callable
+## Service : voir CombatController._interaction_for_button.
+var interaction_for_button: Callable
+## Service : voir CombatController._interactions.
+var interactions: Callable
+## Service : voir CombatController._magic_for_button.
+var magic_for_button: Callable
+## Service : voir CombatController._on_action_pressed.
+var on_action_pressed: Callable
+## Service : voir CombatController._on_knock_out_pressed.
+var on_knock_out_pressed: Callable
+## Service : voir CombatController._pick_up_for_button.
+var pick_up_for_button: Callable
+## Service : voir CombatController._pick_ups.
+var pick_ups: Callable
+## Service : voir CombatController._refresh.
+var refresh: Callable
+## Service : voir CombatController._release_for_button.
+var release_for_button: Callable
+## Service : voir CombatController._study_for_button.
+var study_for_button: Callable
+## Service : voir CombatController._action_from_factory.
+var action_from_factory: Callable
+## Service : voir CombatController._ask_choice.
+var ask_choice: Callable
+## Service : voir CombatController._perform.
+var perform: Callable
+## Service : voir ActionBar.clear_action_preview.
+var clear_action_preview: Callable
+## Service : voir ActionBar.token_cells.
+var token_cells: Callable
+## Service : voir HoverPreview.clear_hover.
+var clear_hover: Callable

@@ -26,44 +26,10 @@ signal step_continued
 
 ## Touches des réponses d'une question à choix, dans l'ordre des réponses.
 const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
-## Rangs des actions dans la barre (voir CommandBar.Tier), dans l'ordre
-## d'affichage. Les actions bonus de classe suivent les actions courantes.
-const COMMON_ACTIONS: Array[StringName] = [
-	StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE, HideAction.ID
-]
-const SITUATIONAL_ACTIONS: Array[StringName] = [
-	MagicAction.ID,
-	SearchAction.ID,
-	InteractAction.PICK_UP_ID,
-	StandUpAction.ID,
-	EscapeGrappleAction.ID,
-	ReleaseGrappleAction.ID
-]
-## Préparer : la réponse « Se déplacer… » regroupe ces trois-là.
-const READY_MOVE_GROUP := &"ready_move_group"
-const READY_MOVES: Array[StringName] = [ReadyAction.MOVE, StandardAction.DASH, StandardAction.DISENGAGE]
-const MORE_ACTIONS: Array[StringName] = [
-	ReadyAction.ID, HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID
-]
-## Compétences proposées pour aider un allié à un test : celles des tests du
-## combat (se cacher, chercher, se libérer, stabiliser).
-const ASSIST_SKILLS: Array[StringName] = [
-	CharacterDef.PERCEPTION,
-	CharacterDef.STEALTH,
-	CharacterDef.ATHLETICS,
-	CharacterDef.ACROBATICS,
-	CharacterDef.MEDICINE,
-	CharacterDef.INTIMIDATION,
-	CharacterDef.PERSUASION,
-]
 ## Un refus reste affiché ce temps-là sous le plateau, puis s'efface.
 const HINT_WARNING_SECONDS := 3.0
 ## Rounds pendant lesquels le rappel des gestes s'affiche sous le plateau.
 const HINT_GESTURE_ROUNDS := 2
-## Options de la frappe à mains nues : Dégâts (« Frapper »), Agripper, Pousser.
-const UNARMED_MODES: Array[StringName] = [
-	WeaponDef.UNARMED_STRIKE, UnarmedStrikeAction.GRAPPLE_ID, UnarmedStrikeAction.SHOVE_ID
-]
 
 # Note Godot : @export rend la variable réglable dans l'inspecteur, pour
 # chaque instance de la scène.
@@ -316,12 +282,15 @@ var _board_area: Control:
 
 ## Lecture des événements du moteur (journal, pions, textes flottants).
 @onready var _events: EventPlayer = %EventPlayer
+## Voir ActionFlows.
+@onready var _action_flows: ActionFlows = %ActionFlows
+## Voir ActionBar.
+@onready var _action_bar: ActionBar = %ActionBar
 ## Voir HoverPreview.
 @onready var _hover_preview: HoverPreview = %HoverPreview
 @onready var _tokens_root: Node2D = %Tokens
 @onready var _initiative_bar: InitiativeBar = %InitiativeBar
 @onready var _last_roll: LastRollPanel = %LastRollPanel
-@onready var _side_panel: Control = %SidePanel
 @onready var _panel: CharacterPanel = %CharacterPanel
 @onready var _log: CombatLog = %CombatLog
 
@@ -335,13 +304,36 @@ var _board_area: Control:
 
 
 func _ready() -> void:
+	_action_flows.session = _session
+	_action_flows.ready_cell_picked.connect(ready_cell_picked.emit)
+	_session.action_from_factory = _action_from_factory
+	_session.ask_choice = _ask_choice
+	_session.perform = _perform
+	_action_bar.session = _session
+	_session.help_for_button = _action_flows.help_for_button
+	_session.help_targets = _action_flows.help_targets
+	_session.influence_for_button = _action_flows.influence_for_button
+	_session.influence_targets = _action_flows.influence_targets
+	_session.interaction_for_button = _action_flows.interaction_for_button
+	_session.interactions = _action_flows.interactions
+	_session.magic_for_button = _action_flows.magic_for_button
+	_session.on_action_pressed = _action_flows.on_action_pressed
+	_session.on_knock_out_pressed = _on_knock_out_pressed
+	_session.pick_up_for_button = _action_flows.pick_up_for_button
+	_session.pick_ups = _action_flows.pick_ups
+	_session.refresh = _refresh
+	_session.release_for_button = _action_flows.release_for_button
+	_session.study_for_button = _action_flows.study_for_button
 	_hover_preview.session = _session
 	_hover_preview.ready_cell_picked.connect(ready_cell_picked.emit)
-	_session.action_for_cell = _action_for_cell
-	_session.enemy_token_at = _enemy_token_at
+	_session.action_for_cell = _action_flows.action_for_cell
+	_session.enemy_token_at = _action_flows.enemy_token_at
 	_session.idle_hint = _idle_hint
-	_session.is_player_turn = _is_player_turn
+	_session.is_player_turn = _action_flows.is_player_turn
 	_session.set_hint = _set_hint
+	_session.clear_action_preview = _action_bar.clear_action_preview
+	_session.token_cells = _action_bar.token_cells
+	_session.clear_hover = _hover_preview.clear_hover
 	_session.board = %Board
 	_session.command_bar = %CommandBar
 	_session.hint_label = %HintLabel
@@ -476,25 +468,25 @@ func _ready() -> void:
 		token.stepped.connect(AudioManager.play.bind(AudioManager.STEP))
 
 	# Note Godot : connecter un signal = s'abonner à un événement (callback).
-	_board.cell_clicked.connect(_on_cell_clicked)
+	_board.cell_clicked.connect(_action_flows.on_cell_clicked)
 	_board.cell_hovered.connect(_hover_preview.on_cell_hovered)
 	_board.cell_right_clicked.connect(_hover_preview.on_cell_right_clicked)
 	_initiative_bar.chip_hovered.connect(_hover_preview.on_chip_hovered)
 	_initiative_bar.chip_unhovered.connect(_hover_preview.on_chip_unhovered)
 	_initiative_bar.chip_right_clicked.connect(_hover_preview.open_sheet)
-	_end_turn_button.pressed.connect(_on_end_turn_pressed)
-	_command_bar.attack_button.mouse_entered.connect(_on_attack_hovered)
+	_end_turn_button.pressed.connect(_action_flows.on_end_turn_pressed)
+	_command_bar.attack_button.mouse_entered.connect(_action_bar.on_attack_hovered)
 	_command_bar.attack_button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
 	_command_bar.attack_button.pressed.connect(func() -> void: _action_tip.hide_content())
-	_command_bar.flyout_closed.connect(_clear_action_preview)
+	_command_bar.flyout_closed.connect(_action_bar.clear_action_preview)
 	_replay_button.text = Texts.REPLAY
 	_replay_button.pressed.connect(_on_replay_pressed)
 	_result_panel.hide()
-	_build_command_bar()
+	_action_bar.build_command_bar()
 	_decision_yes.text = "%s (O)" % Texts.YES
 	_decision_no.text = "%s (N)" % Texts.NO
-	_decision_yes.shortcut = _key_shortcut(KEY_O)
-	_decision_no.shortcut = _key_shortcut(KEY_N)
+	_decision_yes.shortcut = ActionBar.key_shortcut(KEY_O)
+	_decision_no.shortcut = ActionBar.key_shortcut(KEY_N)
 	_decision_yes.pressed.connect(func() -> void: decision_answered.emit(true))
 	_decision_no.pressed.connect(func() -> void: decision_answered.emit(false))
 	_decision_panel.hide()
@@ -529,7 +521,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("end_turn"):
 		get_viewport().set_input_as_handled()
-		_on_end_turn_pressed()
+		_action_flows.on_end_turn_pressed()
 
 
 # Note Godot : _notification reçoit les avis du moteur. Si la fenêtre perd le
@@ -774,7 +766,7 @@ func _ask_player(decision: PendingDecision) -> Action:
 		var strike := UnarmedStrikeAction.reaction(decider, mode)
 		if strike.validate(state).is_empty():
 			answers.append(strike)
-			labels.append(Texts.UNARMED_MODE_NAMES[UNARMED_MODES[mode + 1]])
+			labels.append(Texts.UNARMED_MODE_NAMES[ActionBar.UNARMED_MODES[mode + 1]])
 	var picked_answer := await _ask_choice(prefix + Texts.reaction_weapon_prompt(mover), labels, true)
 	if picked_answer < 0:
 		return DeclineReactionAction.new(decider)
@@ -937,7 +929,7 @@ func _pick_readied_darts(readier: Combatant, charges: int) -> Array[Combatant]:
 	for combatant in state.combatants:
 		if combatant != readier and MagicAction.can_target(state, readier, combatant).is_empty():
 			candidates.append(combatant)
-	_board.ring_cells = _token_cells(candidates)
+	_board.ring_cells = _action_bar.token_cells(candidates)
 	while targets.size() < darts:
 		_set_hint(Texts.readied_magic_hint(targets, darts))
 		var cell: Vector2i = await ready_cell_picked
@@ -951,93 +943,6 @@ func _pick_readied_darts(readier: Combatant, charges: int) -> Array[Combatant]:
 	_board.ring_cells = []
 	_set_hint("")
 	return targets
-
-
-## Préparer, en deux étapes dans la barre de commandes (le plateau reste
-## visible) : la réponse (l'attaque avec l'arme choisie, se déplacer, une
-## action), puis le déclencheur. Échap : l'étape d'avant, ou renoncer.
-func _choose_ready() -> void:
-	var weapon := _weapon if _weapon != null else WeaponDef.unarmed_strike()
-	var mode := _unarmed_mode if weapon.is_unarmed() else &""
-	var responses: Array[StringName] = [ReadyAction.ATTACK]
-	var labels: PackedStringArray = [Texts.ready_attack_option(weapon, mode)]
-	var attack_icon := mode if weapon.is_unarmed() else weapon.id
-	var icons: Array[Texture2D] = [Icons.of(attack_icon) if Icons.has_icon(attack_icon) else null]
-	# Les trois déplacements : une seule réponse, précisée ensuite.
-	responses.append(READY_MOVE_GROUP)
-	labels.append(Texts.READY_MOVE_GROUP)
-	icons.append(Icons.of(ReadyAction.MOVE))
-	var wand := MagicAction.magic_item_of(_player)
-	for id: StringName in Texts.READY_RESPONSE_NAMES:
-		if id == EscapeGrappleAction.ID and not Grappling.is_grappled(state, _player):
-			continue
-		if id in READY_MOVES:
-			continue
-		if id == MagicAction.ID and (wand == null or _player.quantity_of(wand.id) <= 0):
-			continue
-		responses.append(id)
-		labels.append(Texts.READY_RESPONSE_NAMES[id])
-		icons.append(Icons.of(id) if Icons.has_icon(id) else null)
-	var triggers: PackedStringArray = []
-	for trigger: StringName in ReadyAction.TRIGGERS:
-		triggers.append(Texts.ready_trigger_option(trigger, weapon))
-	# Pendant la question, le plateau ne répond plus aux clics.
-	var was_busy := _busy
-	_busy = true
-	_hover_preview.clear_hover()
-	_clear_action_preview()
-	_refresh()
-	var picked := -1
-	var when := -1
-	var response: StringName = &""
-	var charges := 0
-	var no_icons: Array[Texture2D] = []
-	while true:
-		_set_hint(Texts.READY_RESPONSE_PROMPT)
-		picked = await _command_bar.choose(labels, icons, Texts.CHOICE_CANCEL)
-		if picked < 0:
-			break
-		response = responses[picked]
-		var chosen_label := labels[picked]
-		charges = 0
-		if response == READY_MOVE_GROUP:
-			# Se déplacer, Foncer ou Se désengager.
-			var move_labels: PackedStringArray = []
-			var move_icons: Array[Texture2D] = []
-			for id in READY_MOVES:
-				move_labels.append(Texts.READY_RESPONSE_NAMES[id])
-				move_icons.append(Icons.of(id) if Icons.has_icon(id) else null)
-			_set_hint(Texts.READY_MOVE_PROMPT)
-			var move := await _command_bar.choose(move_labels, move_icons, Texts.CHOICE_BACK)
-			if move < 0:
-				continue
-			response = READY_MOVES[move]
-			chosen_label = move_labels[move]
-		elif response == MagicAction.ID:
-			# Le sort se lance maintenant : combien de charges ?
-			var charge_labels: PackedStringArray = []
-			for count in range(1, mini(MagicAction.MAX_CHARGES, _player.quantity_of(wand.id)) + 1):
-				charge_labels.append(Texts.magic_charges_option(count, MagicAction.darts_for(count)))
-			_set_hint(Texts.READY_MAGIC_PROMPT)
-			var count_picked := await _command_bar.choose(charge_labels, no_icons, Texts.CHOICE_BACK)
-			if count_picked < 0:
-				continue
-			charges = count_picked + 1
-			chosen_label = charge_labels[count_picked]
-		_set_hint(Texts.ready_trigger_prompt(chosen_label))
-		when = await _command_bar.choose(triggers, no_icons, Texts.CHOICE_BACK)
-		if when >= 0:
-			break
-	_set_hint("")
-	_busy = was_busy
-	_refresh()
-	if picked >= 0 and when >= 0:
-		var ready := ReadyAction.new(_player, response, ReadyAction.TRIGGERS[when], weapon, mode, charges)
-		var reason := ready.validate(state)
-		if reason.is_empty():
-			_perform(ready)
-		else:
-			_set_hint(Texts.reason(reason), true)
 
 
 ## Affiche une question avec une réponse par option (touches 1, 2…), plus
@@ -1057,7 +962,7 @@ func _ask_choice(question: String, options: PackedStringArray, can_decline: bool
 		button.text = "%s (%d)" % [options[i], i + 1]
 		button.custom_minimum_size = Vector2(120, 44)
 		if i < CHOICE_KEYS.size():
-			button.shortcut = _key_shortcut(CHOICE_KEYS[i])
+			button.shortcut = ActionBar.key_shortcut(CHOICE_KEYS[i])
 		else:
 			button.text = options[i]
 		button.pressed.connect(func() -> void: choice_made.emit(i))
@@ -1144,13 +1049,13 @@ func _command(member: Combatant) -> void:
 	_player = member
 	_weapon = _chosen_weapons[member]
 	_unarmed_mode = _chosen_unarmed.get(member, WeaponDef.UNARMED_STRIKE)
-	_build_command_bar()
+	_action_bar.build_command_bar()
 
 
 ## Option « Assommer » du volet Attaque : une intention, enregistrée comme
 ## un choix. Bascule l'intention du personnage (action gratuite).
 func _on_knock_out_pressed() -> void:
-	if _is_player_turn():
+	if _action_flows.is_player_turn():
 		_perform(SetLethalAction.new(_player, not _player.lethal))
 
 
@@ -1187,104 +1092,6 @@ func _on_combat_ended(event: CombatEndedEvent) -> void:
 # --- Saisie du joueur ----------------------------------------------------------
 
 
-func _is_player_turn() -> bool:
-	return not _busy and not state.is_over and state.active() == _player
-
-
-func _on_cell_clicked(cell: Vector2i) -> void:
-	if _picking_ready_cell:
-		ready_cell_picked.emit(cell)
-		return
-	if not _is_player_turn():
-		return
-	if _magic_charges > 0:
-		_aim_dart(cell)
-		return
-	if _influence_armed:
-		_influence_armed = false
-		var urged := _enemy_token_at(cell)
-		if urged != null:
-			await _influence(urged)
-		else:
-			_set_hint("")
-		return
-	if _study_armed:
-		_study_armed = false
-		var studied := _enemy_token_at(cell)
-		if studied != null:
-			_perform(StudyAction.new(_player, studied))
-		else:
-			_set_hint("")
-		return
-	if _help_armed:
-		_help_armed = false
-		var occupant := state.combatant_at(cell)
-		if occupant != null and not Stealth.is_hidden_from(state, occupant, _player):
-			await _help(occupant)
-		else:
-			_set_hint("")
-		return
-	var action := _action_for_cell(cell)
-	if action != null:
-		_perform(action)
-
-
-## Ce que fait un clic sur une case, d'après ce que le joueur voit :
-## attaquer l'ennemi affiché, attaquer à l'aveugle la dernière position
-## connue d'un ennemi caché (ou toute case avec Maj), sinon s'y déplacer.
-func _action_for_cell(cell: Vector2i) -> Action:
-	if cell == _player.position:
-		return null
-	# Un allié mourant au contact : on le stabilise (action Aider).
-	var ally := state.combatant_at(cell)
-	if ally != null and ally.side == _player.side and ally.is_dying():
-		return HelpAction.new(_player, ally)
-	var shown := _enemy_token_at(cell)
-	# Agripper ou Pousser : seulement un ennemi qu'on voit.
-	if _weapon.is_unarmed() and _unarmed_mode != WeaponDef.UNARMED_STRIKE and shown != null:
-		var mode := (
-			UnarmedStrikeAction.Mode.GRAPPLE
-			if _unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID
-			else UnarmedStrikeAction.Mode.SHOVE
-		)
-		return UnarmedStrikeAction.new(_player, shown, mode)
-	if shown != null and not Stealth.is_hidden_from(state, shown, _player):
-		return _off_hand_or(AttackAction.new(_player, shown, _weapon))
-	var hidden_enemy := not Stealth.hidden_enemies_of(state, _player).is_empty()
-	if shown != null or (hidden_enemy and Input.is_key_pressed(KEY_SHIFT)):
-		return _off_hand_or(AttackAction.at_cell(_player, cell, _weapon))
-	return MoveAction.new(_player, cell)
-
-
-## Action déjà utilisée : la même attaque, de la main libre (propriété
-## Light), avec l'arme choisie si elle convient, sinon la première autre
-## arme Légère possible. Sinon `attack`, refusée avec sa raison.
-func _off_hand_or(attack: AttackAction) -> AttackAction:
-	if not state.action_used or state.light_attack_weapon == null:
-		return attack
-	var candidates: Array[WeaponDef] = [_weapon]
-	candidates.append_array(_player.weapons)
-	var first: AttackAction = null
-	for weapon in candidates:
-		var off_hand := AttackAction.new(_player, attack.target, weapon)
-		off_hand.cell = attack.cell
-		off_hand.off_hand = true
-		if first == null:
-			first = off_hand
-		if off_hand.validate(state).is_empty():
-			return off_hand
-	return first
-
-
-## Ennemi vivant dont le pion est affiché sur cette case (éventuellement à
-## sa dernière position connue, s'il est caché), ou `null`.
-func _enemy_token_at(cell: Vector2i) -> Combatant:
-	for combatant: Combatant in _tokens:
-		if combatant.side != _player.side and not combatant.is_dead and _tokens[combatant].cell == cell:
-			return combatant
-	return null
-
-
 ## Un type de monstre vient d'être étudié : ses PV s'affichent en chiffres
 ## partout.
 func _on_knowledge_changed() -> void:
@@ -1297,805 +1104,20 @@ func _on_knowledge_changed() -> void:
 			_hover_preview.set_tactical(true)
 
 
-## Barre de commandes du personnage commandé (voir CommandBar) : le volet
-## Attaque (ses armes, puis la frappe à mains nues et ses options), puis les
-## actions à leur rang, chacune avec sa touche fixe. L'arme choisie sert à
-## attaquer ; en changer ne coûte rien (voir docs/rules-deviations.md).
-func _build_command_bar() -> void:
-	_command_bar.clear()
-	_weapon_buttons.clear()
-	_unarmed_buttons.clear()
-	_action_buttons.clear()
-	_action_factories.clear()
-	_clear_action_preview()
-	# Armes et options à mains nues forment un seul choix.
-	var group := ButtonGroup.new()
-	_command_bar.add_attack_header(Texts.SECTION_WEAPONS)
-	var weapons := _attack_weapons()
-	for i in weapons.size():
-		var weapon := weapons[i]
-		var button := _make_choice_button(group)
-		if Icons.has_icon(weapon.id):
-			button.icon = Icons.of(weapon.id)
-		button.pressed.connect(_on_weapon_pressed.bind(weapon))
-		button.mouse_entered.connect(_on_weapon_hovered.bind(weapon, button))
-		if i < KeyMap.WEAPON_KEYS.size():
-			_command_bar.add_action(
-				button,
-				CommandBar.Tier.ATTACK,
-				_key_shortcut(KeyMap.WEAPON_KEYS[i], true),
-				KeyMap.physical_label(KeyMap.WEAPON_KEYS[i])
-			)
-		else:
-			_command_bar.add_action(button, CommandBar.Tier.ATTACK, null, "")
-		_weapon_buttons[weapon] = button
-	_command_bar.add_attack_header(Texts.UNARMED_SECTION)
-	for i in UNARMED_MODES.size():
-		var mode := UNARMED_MODES[i]
-		var button := _make_choice_button(group)
-		button.text = Texts.UNARMED_DAMAGE if mode == WeaponDef.UNARMED_STRIKE else Texts.UNARMED_MODE_NAMES[mode]
-		button.icon = Icons.of(mode)
-		button.pressed.connect(_on_unarmed_pressed.bind(mode))
-		button.mouse_entered.connect(_on_unarmed_hovered.bind(mode, button))
-		_command_bar.add_action(
-			button,
-			CommandBar.Tier.ATTACK,
-			_key_shortcut(KeyMap.UNARMED_KEYS[i], true),
-			KeyMap.physical_label(KeyMap.UNARMED_KEYS[i])
-		)
-		_unarmed_buttons[mode] = button
-	# Option : assommer plutôt que tuer. Hors du choix d'arme (pas de groupe).
-	_command_bar.add_attack_header(Texts.SECTION_ATTACK_OPTION)
-	_knock_out_button = _make_bar_button()
-	_knock_out_button.toggle_mode = true
-	_knock_out_button.text = Texts.KNOCK_OUT
-	_knock_out_button.icon = Icons.of(Texts.KNOCK_OUT_ID)
-	_knock_out_button.add_child(_cost_stripe(Palette.FREE))
-	_knock_out_button.pressed.connect(_on_knock_out_pressed)
-	_knock_out_button.mouse_entered.connect(
-		func() -> void:
-			_show_button_tip(
-				Texts.action_tip_title(Texts.KNOCK_OUT, Texts.COST_FREE, Palette.FREE),
-				Texts.KNOCK_OUT_TOOLTIP,
-				_knock_out_button
-			)
-	)
-	_knock_out_button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
-	_command_bar.add_action(
-		_knock_out_button,
-		CommandBar.Tier.ATTACK,
-		_key_shortcut(KeyMap.KNOCK_OUT_KEY, true),
-		KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY)
-	)
-
-	for kind in StandardAction.ALL:
-		_action_factories[kind] = func() -> Action: return StandardAction.new(_player, kind)
-	_action_factories[SearchAction.ID] = func() -> Action: return SearchAction.new(_player)
-	_action_factories[HideAction.ID] = func() -> Action: return HideAction.new(_player)
-	_action_factories[HelpAction.ID] = _help_for_button
-	_action_factories[StandUpAction.ID] = func() -> Action: return StandUpAction.new(_player)
-	_action_factories[InteractAction.ID] = _interaction_for_button
-	_action_factories[InteractAction.PICK_UP_ID] = _pick_up_for_button
-	_action_factories[EscapeGrappleAction.ID] = func() -> Action: return EscapeGrappleAction.new(_player)
-	_action_factories[StudyAction.ID] = _study_for_button
-	_action_factories[InfluenceAction.ID] = _influence_for_button
-	_action_factories[MagicAction.ID] = _magic_for_button
-	_action_factories[ReleaseGrappleAction.ID] = _release_for_button
-	# Préparer : sa réponse et son déclencheur se choisissent ensuite ; le
-	# bouton ne vérifie que l'action du tour.
-	_action_factories[ReadyAction.ID] = func() -> Action:
-		return ReadyAction.new(_player, ReadyAction.ATTACK, ReadyAction.ADJACENT)
-	var common: Array[StringName] = COMMON_ACTIONS.duplicate()
-	if _player.definition.second_wind_uses > 0:
-		_action_factories[Texts.SECOND_WIND_ID] = func() -> Action: return SecondWindAction.new(_player)
-		common.append(Texts.SECOND_WIND_ID)
-	for id in common:
-		_add_action_button(id, CommandBar.Tier.COMMON)
-	for id in SITUATIONAL_ACTIONS:
-		_add_action_button(id, CommandBar.Tier.SITUATIONAL)
-	for id in MORE_ACTIONS:
-		_add_action_button(id, CommandBar.Tier.MORE)
-
-
-## Bouton d'arme ou d'option à mains nues, dans le volet Attaque.
-func _make_choice_button(group: ButtonGroup) -> Button:
-	var button := _make_bar_button()
-	button.toggle_mode = true
-	button.button_group = group
-	button.add_child(_cost_stripe(Palette.FREE))
-	button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
-	return button
-
-
-func _on_unarmed_pressed(mode: StringName) -> void:
-	_weapon = WeaponDef.unarmed_strike()
-	_unarmed_mode = mode
-	_refresh()
-
-
-func _on_unarmed_hovered(mode: StringName, button: Button) -> void:
-	_clear_action_preview()
-	var title := Texts.action_tip_title(Texts.UNARMED_MODE_NAMES[mode], Texts.COST_FREE, Palette.FREE)
-	var body := Texts.unarmed_mode_tooltip(_player, mode, UnarmedStrikeAction.dc(_player))
-	_show_button_tip(title, body, button)
-
-
-## Survol du bouton Attaque : l'arme ou l'option choisie, et comment s'en
-## servir. Rien quand son volet est ouvert (la bulle le cacherait).
-func _on_attack_hovered() -> void:
-	if _command_bar.is_flyout_open() or state == null:
-		return
-	_clear_action_preview()
-	var body := ""
-	if _weapon.is_unarmed():
-		body = Texts.unarmed_mode_tooltip(_player, _unarmed_mode, UnarmedStrikeAction.dc(_player))
-	else:
-		body = Texts.weapon_tooltip(_player, _weapon)
-	body += "\n" + Texts.colored(Texts.ATTACK_SLOT_HINT, Palette.MUTED)
-	if _has_off_hand():
-		body += "\n" + Texts.colored(Texts.OFF_HAND_REMINDER_TOOLTIP, Palette.MUTED)
-	_show_button_tip(
-		Texts.action_tip_title(Texts.ATTACK_TITLE, Texts.COST_ACTION, Palette.ACTION), body, _command_bar.attack_button
-	)
-
-
-## Bulle d'un bouton de la barre : au-dessus du bouton, ou à droite de son
-## volet.
-## Bulle d'un bouton de la barre : en bas du panneau droit, jamais sur le
-## plateau (l'aperçu de l'action s'y dessine). Au-dessus d'un volet ouvert
-## qui déborde sur le panneau.
-func _show_button_tip(title: String, body: String, _button: Button) -> void:
-	var area := _side_panel.get_global_rect()
-	var flyout := _command_bar.open_flyout_rect()
-	if flyout.has_area() and flyout.intersects(area):
-		area.size.y = minf(area.size.y, flyout.position.y - area.position.y)
-	_action_tip.show_in(title, body, area)
-
-
-## Gestes possibles avec le bouton Interagir : sortir une arme rangée,
-## ranger une arme tenue, ramasser une arme à portée de main.
-func _interactions() -> Array[InteractAction]:
-	var found: Array[InteractAction] = []
-	var candidates: Array[InteractAction] = []
-	for weapon in _player.weapons:
-		candidates.append(InteractAction.draw(_player, weapon))
-	var stowable: Array[WeaponDef] = []
-	for weapon in _player.held:
-		if not stowable.has(weapon):
-			stowable.append(weapon)
-			candidates.append(InteractAction.stow(_player, weapon))
-	var offered: Dictionary[String, bool] = {}
-	for item in GroundItems.items_in_reach(state, _player):
-		var key := "%s %s" % [item.weapon.id, item.cell]
-		if not offered.has(key):
-			offered[key] = true
-			candidates.append(InteractAction.pick_up(_player, item.weapon.id, item.cell))
-	for action in candidates:
-		if action.validate(state).is_empty():
-			found.append(action)
-	return found
-
-
-## Pour le bouton Interagir : un geste possible s'il y en a, sinon un
-## ramassage sans objet, refusé avec sa raison.
-func _interaction_for_button() -> Action:
-	var possible := _interactions()
-	if not possible.is_empty():
-		return possible[0]
-	return InteractAction.new(_player, HandStep.new(HandStep.Kind.PICK_UP, null, _player.position))
-
-
-## Ramassages possibles maintenant (une arme à portée de main).
-func _pick_ups() -> Array[InteractAction]:
-	var found: Array[InteractAction] = []
-	for action in _interactions():
-		if action.step.kind == HandStep.Kind.PICK_UP:
-			found.append(action)
-	return found
-
-
-## Pour le bouton Ramasser : un ramassage possible s'il y en a, sinon celui
-## d'une arme à portée, refusé avec sa raison (interaction déjà faite…).
-func _pick_up_for_button() -> Action:
-	var possible := _pick_ups()
-	if not possible.is_empty():
-		return possible[0]
-	var items := GroundItems.items_in_reach(state, _player)
-	if not items.is_empty():
-		return InteractAction.pick_up(_player, items[0].weapon.id, items[0].cell)
-	return InteractAction.new(_player, HandStep.new(HandStep.Kind.PICK_UP, null, _player.position))
-
-
-## Pour le bouton Lâcher prise : la première créature agrippée, ou aucune
-## (refusé avec sa raison).
-func _release_for_button() -> Action:
-	var held := Grappling.grappled_by(state, _player)
-	return ReleaseGrappleAction.new(_player, held[0] if not held.is_empty() else null)
-
-
-## Deux armes légères : l'attaque de la main libre est possible.
-func _has_off_hand() -> bool:
-	var light := 0
-	for weapon in _player.weapons:
-		if weapon.properties.has(WeaponDef.LIGHT):
-			light += 1
-	return light >= 2
-
-
-## Couleur du coût d'une action : son liseré et le titre de sa bulle.
-static func _cost_color(id: StringName) -> Color:
-	match Texts.ACTION_COSTS[id]:
-		Texts.COST_ACTION:
-			return Palette.ACTION
-		Texts.COST_BONUS:
-			return Palette.BONUS_ACTION
-		Texts.COST_FREE:
-			return Palette.FREE
-	return Palette.MOVEMENT
-
-
-## Bouton d'une action, rangé à son rang dans la barre, avec sa touche fixe
-## et un liseré à la couleur de son coût.
-func _add_action_button(id: StringName, tier: CommandBar.Tier) -> Button:
-	var button := _make_bar_button()
-	button.text = Texts.action_name(id)
-	button.icon = Icons.of(id)
-	button.add_child(_cost_stripe(_cost_color(id)))
-	button.pressed.connect(_on_action_pressed.bind(id))
-	button.mouse_entered.connect(_on_action_hovered.bind(id, button))
-	button.mouse_exited.connect(_on_action_unhovered.bind(button))
-	if KeyMap.ACTION_KEYS.has(id):
-		_command_bar.add_action(
-			button, tier, _key_shortcut(KeyMap.ACTION_KEYS[id]), OS.get_keycode_string(KeyMap.ACTION_KEYS[id])
-		)
-	elif KeyMap.PHYSICAL_ACTION_KEYS.has(id):
-		_command_bar.add_action(
-			button,
-			tier,
-			_key_shortcut(KeyMap.PHYSICAL_ACTION_KEYS[id], true),
-			KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[id])
-		)
-	else:
-		_command_bar.add_action(button, tier, null, "")
-	_action_buttons[id] = button
-	return button
-
-
-## Liseré coloré sur le bord gauche d'un bouton : le coût se lit sans texte.
-static func _cost_stripe(color: Color) -> ColorRect:
-	var stripe := ColorRect.new()
-	stripe.color = color
-	stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Note Godot : les ancres collent le liseré au bord gauche, sur toute la
-	# hauteur du bouton, quelle que soit sa taille.
-	stripe.anchor_bottom = 1.0
-	stripe.offset_left = 3.0
-	stripe.offset_top = 4.0
-	stripe.offset_right = 7.0
-	stripe.offset_bottom = -4.0
-	return stripe
-
-
-## Survol d'un bouton d'action : sa bulle (coût, effet, raison d'un refus) et
-## son aperçu sur le plateau.
-func _on_action_hovered(id: StringName, button: Button) -> void:
-	_hovered_action = id
-	_hovered_action_button = button
-	_show_action_preview()
-
-
-func _on_action_unhovered(button: Button) -> void:
-	if button == _hovered_action_button:
-		_clear_action_preview()
-
-
-func _clear_action_preview() -> void:
-	_hovered_action = &""
-	_hovered_action_button = null
-	if _action_tip != null:
-		_action_tip.hide_content()
-	_board.reach_preview = []
-	_board.hiding_preview = []
-	_board.ring_cells = []
-	_board.threats_faded = false
-	_board.threat_preview = []
-
-
-func _show_action_preview() -> void:
-	var id := _hovered_action
-	if id.is_empty() or state == null:
-		return
-	_board.reach_preview = []
-	_board.hiding_preview = []
-	_board.ring_cells = []
-	_board.threats_faded = false
-	_board.threat_preview = []
-	var action: Action = _action_factories[id].call()
-	var reason := action.validate(state)
-	var lines: PackedStringArray = [Texts.ACTION_DESCRIPTIONS[id]]
-	if _is_player_turn():
-		var preview := _action_preview_text(id)
-		if not preview.is_empty():
-			lines.append(Texts.colored(preview, Palette.ALLY))
-	if not reason.is_empty():
-		lines.append(Texts.refusal(reason))
-	var cost: String = Texts.ACTION_COSTS[id]
-	var color := _cost_color(id)
-	if id == InteractAction.ID or id == InteractAction.PICK_UP_ID:
-		var utilize := InteractAction.needs_utilize(state)
-		cost = Texts.COST_UTILIZE if utilize else Texts.COST_FREE
-		color = Palette.ACTION if utilize else Palette.FREE
-	_show_button_tip(
-		Texts.action_tip_title(Texts.action_name(id), cost, color), "\n".join(lines), _hovered_action_button
-	)
-
-
-## Aperçu d'une action sur le plateau, et sa phrase pour la bulle. Tout vient
-## du moteur : portée, menaces, qui nous voit, cases pour se cacher.
-func _action_preview_text(id: StringName) -> String:
-	match id:
-		StandardAction.DASH:
-			var speed := state.speed_in_squares(_player)
-			var current := Movement.reachable_cells(state)
-			var extended := Movement.reachable_from(state, _player, _player.position, state.movement_left + speed)
-			var extra: Array[Vector2i] = []
-			for cell: Vector2i in extended:
-				if not current.has(cell):
-					extra.append(cell)
-			_board.reach_preview = extra
-			return Texts.preview_dash(state.movement_left, state.movement_left + speed)
-		StandardAction.DISENGAGE:
-			var threats := OpportunityAttacks.threat_cells(state, _player)
-			var cells: Array[Vector2i] = []
-			var threatening: Array[Combatant] = []
-			for cell: Vector2i in threats:
-				cells.append(cell)
-				for enemy: Combatant in threats[cell]:
-					if not threatening.has(enemy):
-						threatening.append(enemy)
-			_board.threat_preview = cells
-			_board.threats_faded = true
-			return Texts.preview_disengage(threatening)
-		StandardAction.DODGE:
-			var seeing := Stealth.enemies_seeing(state, _player)
-			_board.ring_cells = _token_cells(seeing)
-			return Texts.preview_dodge(seeing)
-		HideAction.ID:
-			_board.hiding_preview = Stealth.hiding_cells(state, _player)
-			var seeing := Stealth.enemies_seeing(state, _player)
-			_board.ring_cells = _token_cells(seeing)
-			var here := Texts.PREVIEW_HIDE_HERE if seeing.is_empty() else Texts.preview_hide_seen(seeing)
-			return "%s\n%s" % [Texts.PREVIEW_HIDE_CELLS, here]
-		InfluenceAction.ID:
-			var urged := _influence_targets()
-			_board.ring_cells = _token_cells(urged)
-			return Texts.PREVIEW_INFLUENCE if not urged.is_empty() else ""
-		StudyAction.ID:
-			var unknown: Array[Combatant] = []
-			for enemy in state.living_enemies_of(_player):
-				if Targeting.can_see(state, _player, enemy) and not Knowledge.knows(state, enemy.definition):
-					unknown.append(enemy)
-			_board.ring_cells = _token_cells(unknown)
-			return Texts.PREVIEW_STUDY if not unknown.is_empty() else ""
-		HelpAction.ID:
-			var targets: Array[Combatant] = []
-			for help in _help_targets():
-				targets.append(help.target)
-			_board.ring_cells = _token_cells(targets)
-			return Texts.PREVIEW_HELP if not targets.is_empty() else ""
-		SearchAction.ID:
-			var hidden := Stealth.hidden_enemies_of(state, _player)
-			_board.ring_cells = _token_cells(hidden)
-			return Texts.preview_search(hidden.size())
-		StandUpAction.ID:
-			return Texts.preview_stand_up(StandUpAction.cost(state, _player))
-		InteractAction.ID, InteractAction.PICK_UP_ID:
-			var options: PackedStringArray = []
-			var cells: Array[Vector2i] = []
-			for action in _interactions() if id == InteractAction.ID else _pick_ups():
-				options.append(Texts.hand_step_option(action.step))
-				if action.step.kind == HandStep.Kind.PICK_UP:
-					cells.append(action.step.cell)
-			_board.reach_preview = cells
-			return "\n".join(options)
-	return ""
-
-
-## Cases où sont affichés les pions de ces combattants (la dernière position
-## connue pour un caché).
-func _token_cells(combatants: Array[Combatant]) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	for combatant in combatants:
-		cells.append(_tokens[combatant].cell)
-	return cells
-
-
-## Vide une barre de boutons avant de la reconstruire pour un autre
-## personnage.
-##
-## Note Godot : queue_free libère le nœud à la fin de l'image en cours ; on
-## le retire d'abord de la barre pour qu'il n'y prenne plus de place.
-static func _clear_bar(bar: Container) -> void:
-	for child in bar.get_children():
-		bar.remove_child(child)
-		child.queue_free()
-
-
-func _make_bar_button() -> Button:
-	var button := Button.new()
-	button.focus_mode = Control.FOCUS_NONE
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.custom_minimum_size = Vector2(0, CommandBar.BUTTON_HEIGHT)
-	button.add_theme_font_size_override(&"font_size", 16)
-	# Le texte ne fixe pas la largeur : trop long, il est coupé par « … ».
-	button.clip_text = true
-	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	return button
-
-
-# Note Godot : un Shortcut associé à un bouton le déclenche quand la touche
-# est pressée, même sans focus, tant que le bouton est actif et visible.
-# `physical` : la touche est repérée par sa position sur le clavier, quelle
-# que soit la disposition (AZERTY, QWERTY…).
-static func _key_shortcut(key: Key, physical: bool = false) -> Shortcut:
-	var event := InputEventKey.new()
-	if physical:
-		event.physical_keycode = key
-	else:
-		event.keycode = key
-	var shortcut := Shortcut.new()
-	shortcut.events = [event]
-	return shortcut
-
-
-func _on_action_pressed(id: StringName) -> void:
-	if not _is_player_turn():
-		return
-	if id == InteractAction.ID or id == InteractAction.PICK_UP_ID:
-		var possible := _interactions() if id == InteractAction.ID else _pick_ups()
-		if possible.size() == 1:
-			_perform(possible[0])
-		elif possible.size() > 1:
-			var options: PackedStringArray = []
-			for action in possible:
-				options.append(Texts.hand_step_option(action.step))
-			var picked := await _ask_choice(Texts.INTERACT_PROMPT, options, true)
-			if picked >= 0:
-				_perform(possible[picked])
-		else:
-			_set_hint(Texts.reason(_action_from_factory(id).validate(state)), true)
-		return
-	if id == ReadyAction.ID:
-		if _action_from_factory(id).validate(state).is_empty():
-			await _choose_ready()
-		else:
-			_set_hint(Texts.reason(_action_from_factory(id).validate(state)), true)
-		return
-	if id == MagicAction.ID:
-		await _choose_magic()
-		return
-	if id == InfluenceAction.ID:
-		# Un seul ennemi prêt à céder : on lui parle. Sinon, on le désigne.
-		var urged := _influence_targets()
-		if urged.size() == 1:
-			await _influence(urged[0])
-		else:
-			_influence_armed = not urged.is_empty()
-			_set_hint(
-				(
-					Texts.INFLUENCE_ARMED_HINT
-					if _influence_armed
-					else Texts.reason(_influence_for_button().validate(state))
-				),
-				not _influence_armed
-			)
-		return
-	if id == StudyAction.ID:
-		# Un seul ennemi à étudier : on l'étudie. Sinon, on le désigne.
-		var studies := _study_targets()
-		if studies.size() == 1:
-			_perform(studies[0])
-		else:
-			_study_armed = not studies.is_empty()
-			_set_hint(
-				Texts.STUDY_ARMED_HINT if _study_armed else Texts.reason(_study_for_button().validate(state)),
-				not _study_armed
-			)
-		return
-	if id == HelpAction.ID:
-		# Une seule créature à aider : on l'aide. Sinon, on la désigne.
-		var targets := _help_targets()
-		if targets.size() == 1:
-			await _help(targets[0].target)
-		else:
-			_help_armed = not targets.is_empty()
-			_set_hint(
-				Texts.HELP_ARMED_HINT if _help_armed else Texts.reason(_help_for_button().validate(state)),
-				not _help_armed
-			)
-		return
-	_perform(_action_factories[id].call())
-
-
-## Pour le bouton Magie : une action valide (une charge, toutes les
-## fléchettes sur le premier ennemi possible) s'il y en a une, sinon une
-## action refusée avec sa raison.
-func _magic_for_button() -> Action:
-	var item := MagicAction.magic_item_of(_player)
-	var targets: Array[Combatant] = []
-	for enemy in state.living_enemies_of(_player):
-		if MagicAction.can_target(state, _player, enemy).is_empty():
-			for i in MagicAction.darts_for(1):
-				targets.append(enemy)
-			break
-	return MagicAction.new(_player, item, 1, targets)
-
-
-## Magie : les charges se choisissent dans la barre, puis on clique une
-## cible par fléchette.
-func _choose_magic() -> void:
-	var item := MagicAction.magic_item_of(_player)
-	var probe := _magic_for_button()
-	var reason := probe.validate(state)
-	if not reason.is_empty() and reason != Action.INVALID_CHOICE:
-		_set_hint(Texts.reason(reason), true)
-		return
-	var labels: PackedStringArray = []
-	var no_icons: Array[Texture2D] = []
-	for charges in range(1, mini(MagicAction.MAX_CHARGES, _player.quantity_of(item.id)) + 1):
-		labels.append(Texts.magic_charges_option(charges, MagicAction.darts_for(charges)))
-	var was_busy := _busy
-	_busy = true
-	_hover_preview.clear_hover()
-	_clear_action_preview()
-	_refresh()
-	_set_hint(Texts.magic_prompt(_player.quantity_of(item.id)))
-	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
-	_busy = was_busy
-	_refresh()
-	if picked < 0:
-		_set_hint("")
-		return
-	_magic_charges = picked + 1
-	_magic_targets.clear()
-	_set_hint(Texts.magic_aim_hint(_magic_targets, MagicAction.darts_for(_magic_charges)))
-	_board.ring_cells = _token_cells(_magic_candidates())
-
-
-## Créatures que les fléchettes peuvent viser maintenant.
-func _magic_candidates() -> Array[Combatant]:
-	var found: Array[Combatant] = []
-	for combatant in state.combatants:
-		if combatant != _player and MagicAction.can_target(state, _player, combatant).is_empty():
-			found.append(combatant)
-	return found
-
-
-## Une fléchette de plus sur la créature de cette case ; toutes visées, le
-## sort part. Un clic sans cible possible annule.
-func _aim_dart(cell: Vector2i) -> void:
-	var target := state.combatant_at(cell)
-	if target == null or target == _player or not MagicAction.can_target(state, _player, target).is_empty():
-		_magic_charges = 0
-		_magic_targets.clear()
-		_board.ring_cells = []
-		_set_hint("")
-		return
-	_magic_targets.append(target)
-	var darts := MagicAction.darts_for(_magic_charges)
-	if _magic_targets.size() < darts:
-		_set_hint(Texts.magic_aim_hint(_magic_targets, darts))
-		return
-	var cast := MagicAction.new(_player, MagicAction.magic_item_of(_player), _magic_charges, _magic_targets.duplicate())
-	_magic_charges = 0
-	_magic_targets.clear()
-	_board.ring_cells = []
-	_set_hint("")
-	_perform(cast)
-
-
-## Façons possibles d'influencer `target` maintenant (Intimidation,
-## Persuasion).
-func _influences(target: Combatant) -> Array[InfluenceAction]:
-	var found: Array[InfluenceAction] = []
-	for skill in InfluenceAction.SKILLS:
-		var influence := InfluenceAction.new(_player, target, skill)
-		if influence.validate(state).is_empty():
-			found.append(influence)
-	return found
-
-
-## Ennemis que l'on peut influencer maintenant.
-func _influence_targets() -> Array[Combatant]:
-	var found: Array[Combatant] = []
-	for enemy in state.living_enemies_of(_player):
-		if not _influences(enemy).is_empty():
-			found.append(enemy)
-	return found
-
-
-## Pour le bouton Influencer : une action valide s'il y en a, sinon une
-## action refusée avec sa raison (personne ne cèdera, action prise…).
-func _influence_for_button() -> Action:
-	for enemy in _influence_targets():
-		return _influences(enemy)[0]
-	for enemy in state.living_enemies_of(_player):
-		if Targeting.can_see(state, _player, enemy) and not enemy.is_down():
-			return InfluenceAction.new(_player, enemy, InfluenceAction.SKILLS[0])
-	return InfluenceAction.new(_player, null, InfluenceAction.SKILLS[0])
-
-
-## Influence `target` : la façon (Intimider ou Persuader) se choisit dans la
-## barre de commandes.
-func _influence(target: Combatant) -> void:
-	var options := _influences(target)
-	if options.is_empty():
-		_set_hint(Texts.reason(InfluenceAction.new(_player, target, InfluenceAction.SKILLS[0]).validate(state)), true)
-		return
-	var labels: PackedStringArray = []
-	var no_icons: Array[Texture2D] = []
-	for option in options:
-		labels.append(
-			(
-				"%s (%s)"
-				% [Texts.INFLUENCE_OPTIONS[option.skill], Texts.signed(_player.definition.skill_bonus(option.skill))]
-			)
-		)
-	var was_busy := _busy
-	_busy = true
-	_hover_preview.clear_hover()
-	_clear_action_preview()
-	_refresh()
-	_set_hint(Texts.influence_prompt(target))
-	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
-	_set_hint("")
-	_busy = was_busy
-	_refresh()
-	if picked >= 0:
-		_perform(options[picked])
-
-
-## Actions Étudier possibles maintenant : un ennemi en vue par type de
-## monstre encore inconnu.
-func _study_targets() -> Array[StudyAction]:
-	var found: Array[StudyAction] = []
-	var kinds: Array[StringName] = []
-	for enemy in state.living_enemies_of(_player):
-		var study := StudyAction.new(_player, enemy)
-		if not kinds.has(enemy.definition.id) and study.validate(state).is_empty():
-			kinds.append(enemy.definition.id)
-			found.append(study)
-	return found
-
-
-## Pour le bouton Étudier : une action valide s'il y en a, sinon une
-## action refusée avec sa raison (action prise, tous connus…).
-func _study_for_button() -> Action:
-	var studies := _study_targets()
-	if not studies.is_empty():
-		return studies[0]
-	for enemy in state.living_enemies_of(_player):
-		if Targeting.can_see(state, _player, enemy):
-			return StudyAction.new(_player, enemy)
-	return StudyAction.new(_player, null)
-
-
-## Actions Aider possibles maintenant, une par créature : distraire un
-## ennemi ou stabiliser un mourant au contact, ou aider un allié en vue à
-## un test (avec la première compétence possible).
-func _help_targets() -> Array[HelpAction]:
-	var found: Array[HelpAction] = []
-	for combatant in state.combatants:
-		if combatant == _player:
-			continue
-		var help := HelpAction.new(_player, combatant)
-		if help.validate(state).is_empty():
-			found.append(help)
-			continue
-		var assists := _assists(combatant)
-		if not assists.is_empty():
-			found.append(assists[0])
-	return found
-
-
-## Aider à un test : une action par compétence de l'aidant que l'allié
-## peut utiliser en combat (ASSIST_SKILLS), dans cet ordre.
-func _assists(ally: Combatant) -> Array[HelpAction]:
-	var found: Array[HelpAction] = []
-	for skill in ASSIST_SKILLS:
-		var assist := HelpAction.assist(_player, ally, skill)
-		if assist.validate(state).is_empty():
-			found.append(assist)
-	return found
-
-
-## Aide `target` : un ennemi ou un mourant directement, un allié debout
-## après le choix de la compétence, dans la barre de commandes.
-func _help(target: Combatant) -> void:
-	var direct := HelpAction.new(_player, target)
-	if direct.validate(state).is_empty():
-		_perform(direct)
-		return
-	var assists := _assists(target)
-	if assists.is_empty():
-		_set_hint(Texts.reason(direct.validate(state)), true)
-		return
-	var labels: PackedStringArray = []
-	var no_icons: Array[Texture2D] = []
-	for assist in assists:
-		labels.append(Texts.SKILL_NAMES[assist.skill])
-	var was_busy := _busy
-	_busy = true
-	_hover_preview.clear_hover()
-	_clear_action_preview()
-	_refresh()
-	_set_hint(Texts.assist_prompt(target))
-	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
-	_set_hint("")
-	_busy = was_busy
-	_refresh()
-	if picked >= 0:
-		_perform(assists[picked])
-
-
-## Pour le bouton Aider : une action valide s'il y en a, sinon une action
-## sans cible, refusée avec sa raison (action déjà prise, personne à aider).
-func _help_for_button() -> Action:
-	var targets := _help_targets()
-	return targets[0] if not targets.is_empty() else HelpAction.new(_player, null)
-
-
-func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:
-	_clear_action_preview()
-	var title := Texts.action_tip_title(weapon.display_name, Texts.COST_FREE, Palette.FREE)
-	var body := (
-		Texts.weapon_tooltip(_player, weapon)
-		+ "\n"
-		+ Texts.colored(Texts.weapon_whereabouts(_player, weapon, state), Palette.ALLY)
-	)
-	_show_button_tip(title, body, button)
-
-
-## L'arme est-elle sous la main : portée, ou au sol à portée de main ?
-## Armes du volet Attaque : celles du personnage, sans ses objets (la
-## baguette).
-func _attack_weapons() -> Array[WeaponDef]:
-	var found: Array[WeaponDef] = []
-	for weapon in _player.weapons:
-		if weapon.is_weapon():
-			found.append(weapon)
-	return found
-
-
-func _on_weapon_pressed(weapon: WeaponDef) -> void:
-	_weapon = weapon
-	_unarmed_mode = WeaponDef.UNARMED_STRIKE
-	_refresh()
-
-
-func _on_end_turn_pressed() -> void:
-	_help_armed = false
-	_magic_charges = 0
-	_study_armed = false
-	_influence_armed = false
-	if _is_player_turn():
-		_perform(EndTurnAction.new(_player))
-
-
 # --- Affichage -----------------------------------------------------------------
 
 
 func _refresh() -> void:
 	# Une arme ramassée rejoint le volet Attaque : on reconstruit la barre.
-	if _weapon_buttons.size() != _attack_weapons().size():
-		_build_command_bar()
+	if _weapon_buttons.size() != _action_bar.attack_weapons().size():
+		_action_bar.build_command_bar()
 	_panel.refresh(_player, state)
 	_initiative_bar.refresh(state, _player)
 	for combatant: Combatant in _tokens:
 		_tokens[combatant].conditions = Effects.effects_on(state, combatant)
 	_spread_shared_tokens()
 
-	var player_turn := _is_player_turn()
+	var player_turn := _action_flows.is_player_turn()
 	var reachable: Dictionary[Vector2i, int] = {}
 	if player_turn:
 		reachable = Movement.reachable_cells(state)
@@ -2104,7 +1126,7 @@ func _refresh() -> void:
 	if player_turn:
 		for enemy in state.living_enemies_of(_player):
 			var cell := _tokens[enemy].cell
-			var action := _action_for_cell(cell)
+			var action := _action_flows.action_for_cell(cell)
 			if (action is AttackAction or action is UnarmedStrikeAction) and action.validate(state).is_empty():
 				attackable.append(cell)
 	_board.attackable = attackable
@@ -2152,7 +1174,7 @@ func _refresh() -> void:
 	)
 	_command_bar.set_attack_note(Texts.KNOCK_OUT if not _player.lethal else "")
 	# Actions de situation : seulement quand elles servent.
-	for id in SITUATIONAL_ACTIONS:
+	for id in ActionBar.SITUATIONAL_ACTIONS:
 		_action_buttons[id].visible = SituationalActions.applies(state, _player, id)
 	_command_bar.fit()
 
@@ -2164,7 +1186,7 @@ func _refresh() -> void:
 	# La bulle et les aperçus suivent le nouvel état.
 	_hover_preview.on_cell_hovered(_hovered_cell)
 	if not _hovered_action.is_empty() and is_instance_valid(_hovered_action_button):
-		_show_action_preview()
+		_action_bar.show_action_preview()
 	if _tactical:
 		_hover_preview.set_tactical(true)
 
@@ -2235,7 +1257,7 @@ func _set_hint(text: String, warning: bool = false) -> void:
 ## les HINT_GESTURE_ROUNDS premiers rounds, le rappel des gestes (ensuite,
 ## il est dans le menu Pause, page « Commandes ») ; sinon rien.
 func _idle_hint() -> String:
-	if state == null or not _is_player_turn():
+	if state == null or not _action_flows.is_player_turn():
 		return ""
 	if state.aftermath:
 		return Texts.AFTERMATH_HINT
