@@ -1,0 +1,502 @@
+# Phrases du jeu : une ligne par texte, même au-delà de 120 caractères.
+# gdlint: disable=max-line-length
+## Textes de l'interface du combat : bulles au survol, barre d'actions,
+## fiche au clic droit, vue tactique, panneau du personnage et pastilles
+## d'initiative (voir Texts pour les mots et les couleurs communs).
+class_name HudTexts
+extends RefCounted
+
+
+## Liste des effets d'un combattant : « Effets : Esquive, Désengagé ».
+static func effects_line(ids: Array[StringName]) -> String:
+	var names: PackedStringArray = []
+	for id in ids:
+		names.append(Texts.effect_name(id))
+	return "%s : %s" % [Texts.EFFECTS, ", ".join(names)]
+
+
+## Compétences d'une fiche, avec leur bonus : « Acrobaties + 3, Athlétisme
+## + 5… » (par ordre alphabétique). Vide sans compétence notée.
+static func skills_line(definition: CharacterDef) -> String:
+	var parts: PackedStringArray = []
+	for skill: StringName in definition.skill_bonuses:
+		parts.append(
+			"%s %s" % [Texts.SKILL_NAMES.get(skill, str(skill)), LogTexts.signed(definition.skill_bonus(skill))]
+		)
+	parts.sort()
+	return ", ".join(parts)
+
+
+## « Jets contre la mort : 1 réussite, 2 échecs ».
+static func death_saves_line(combatant: Combatant) -> String:
+	return (
+		"%s : %s, %s"
+		% [
+			Texts.DEATH_SAVES,
+			count(combatant.death_save_successes, "réussite"),
+			count(combatant.death_save_failures, "échec"),
+		]
+	)
+
+
+static func count(value: int, noun: String) -> String:
+	return "%d %s%s" % [value, noun, "" if value <= 1 else "s"]
+
+
+## « Second souffle : 2 / 2 · Inspiration héroïque : oui ». Pour le
+## Roublard : « Attaque sournoise : disponible ». `sneak_attack_used` : déjà
+## servie ce tour-ci.
+static func resources_line(combatant: Combatant, sneak_attack_used: bool = false) -> String:
+	var parts: PackedStringArray = []
+	if not combatant.definition.sneak_attack_dice.is_empty():
+		parts.append(
+			(
+				"%s (%s) : %s"
+				% [
+					Texts.SNEAK_ATTACK,
+					combatant.definition.sneak_attack_dice,
+					"utilisée ce tour-ci" if sneak_attack_used else "disponible"
+				]
+			)
+		)
+	if combatant.definition.second_wind_uses > 0:
+		parts.append(
+			"%s : %d / %d" % [Texts.SECOND_WIND, combatant.second_wind_uses, combatant.definition.second_wind_uses]
+		)
+	if combatant.definition.heroic_inspiration:
+		parts.append("%s : %s" % ["Inspiration", "oui" if combatant.heroic_inspiration else "non"])
+	for weapon in combatant.weapons:
+		if weapon.kind == WeaponDef.Kind.ITEM and Inventory.carried(combatant, weapon) > 0:
+			parts.append("%s : %s" % [weapon.short_name, count(combatant.quantity_of(weapon.id), "charge")])
+	return " · ".join(parts)
+
+
+## Ce qu'il tient : « Mains : Épée à deux mains · libre », « Mains : Épée
+## à deux mains · agrippe Gobelin guerrier ».
+static func hands_line(combatant: Combatant, state: CombatState) -> String:
+	var names: PackedStringArray = []
+	for weapon in combatant.held:
+		names.append(weapon.display_name)
+	for target in Grappling.grappled_by(state, combatant):
+		names.append("agrippe %s" % target.display_name)
+	var free := Grappling.free_hands(state, combatant)
+	if free == 1:
+		names.append(Texts.HAND_FREE)
+	elif free >= 2:
+		names.append(Texts.HANDS_FREE)
+	return "%s : %s" % [Texts.HANDS_LABEL, " · ".join(names)]
+
+
+## Où est cette arme : « En main. », « 7 rangés. », « Au sol, à portée de
+## main. »
+static func weapon_whereabouts(combatant: Combatant, weapon: WeaponDef, state: CombatState) -> String:
+	var parts: PackedStringArray = []
+	var held := combatant.held.count(weapon)
+	var stowed := Inventory.stowed(combatant, weapon)
+	if held > 0:
+		parts.append("en main" if held == 1 else "%d en main" % held)
+	if stowed > 0:
+		if Inventory.stacks(combatant, weapon):
+			parts.append("%d rangé%s" % [stowed, "s" if stowed > 1 else ""])
+		else:
+			parts.append("rangée")
+	if GroundItems.item_in_reach(state, combatant, weapon.id) != null:
+		parts.append("au sol à portée de main")
+	elif held == 0 and stowed == 0:
+		parts.append("au sol, hors de portée" if _lies_on_ground(state, weapon) else "plus aucune")
+	var text := ", ".join(parts)
+	return text.left(1).to_upper() + text.substr(1) + "."
+
+
+static func _lies_on_ground(state: CombatState, weapon: WeaponDef) -> bool:
+	for item in state.ground:
+		if item.weapon.id == weapon.id:
+			return true
+	return false
+
+
+## Armes posées sur une case : « Au sol : Javelot ×2, Dague ».
+static func ground_line(items: Array[GroundItem]) -> String:
+	var counts: Dictionary[String, int] = {}
+	for item in items:
+		counts[item.weapon.display_name] = counts.get(item.weapon.display_name, 0) + 1
+	var names: PackedStringArray = []
+	for name: String in counts:
+		names.append(name if counts[name] == 1 else "%s ×%d" % [name, counts[name]])
+	return "%s : %s" % [Texts.GROUND_LABEL, ", ".join(names)]
+
+
+## Gestes faits avant une attaque, pour sa bulle : « Range le fléau
+## (pendant l'attaque) ».
+static func hands_plan_line(plan: HandsPlan) -> String:
+	var parts: PackedStringArray = []
+	for i in plan.steps.size():
+		var step := plan.steps[i]
+		var during := plan.during_attack and i == 0
+		parts.append(
+			(
+				"%s %s (%s)"
+				% [
+					_step_verb(step.kind),
+					step.weapon.display_name.to_lower(),
+					"pendant l'attaque" if during else "interaction gratuite"
+				]
+			)
+		)
+	return "Avant de frapper : " + ", ".join(parts) + "."
+
+
+static func _step_verb(kind: HandStep.Kind) -> String:
+	match kind:
+		HandStep.Kind.DRAW:
+			return "sort"
+		HandStep.Kind.STOW:
+			return "range"
+	return "ramasse"
+
+
+## Texte d'un bouton d'arme : « Javelot ×8 ».
+static func weapon_button(combatant: Combatant, weapon: WeaponDef) -> String:
+	var name := weapon.short_name if not weapon.short_name.is_empty() else weapon.display_name
+	if combatant.quantities.has(weapon.id):
+		return "%s ×%d" % [name, combatant.quantity(weapon)]
+	return name
+
+
+## Texte du bouton Attaque de la barre : l'arme choisie, et la flèche de
+## son volet (« Arc ×20 ▲ »).
+static func attack_button(weapon_name: String) -> String:
+	return "%s ▲" % weapon_name
+
+
+## Fiche d'une arme pour l'infobulle : bonus, dégâts, portée, propriétés,
+## maîtrise, et ce qui la gêne (non maîtrisée, trop lourde).
+@warning_ignore("integer_division")
+static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
+	var expression := weapon.base_damage().with_modifier(combatant.damage_modifier(weapon))
+	var lines: PackedStringArray = [
+		(
+			"%s : %s au toucher, %s dégâts %s"
+			% [
+				weapon.display_name,
+				LogTexts.signed(combatant.attack_bonus(weapon)),
+				expression,
+				Texts.damage_type(weapon.damage_type)
+			]
+		),
+	]
+	if weapon.has_range():
+		(
+			lines
+			. append(
+				(
+					"Portée %d / %d ft (%s / %s)"
+					% [
+						weapon.range_normal_feet,
+						weapon.range_long_feet,
+						Texts.squares(weapon.range_normal_feet / CombatState.FEET_PER_SQUARE),
+						Texts.squares(weapon.range_long_feet / CombatState.FEET_PER_SQUARE),
+					]
+				)
+			)
+		)
+	var properties: PackedStringArray = []
+	for property in weapon.properties:
+		properties.append(Texts.PROPERTY_NAMES.get(property, str(property)))
+	if not properties.is_empty():
+		lines.append("Propriétés : %s" % ", ".join(properties))
+	if combatant.definition.masters(weapon):
+		lines.append(Texts.MASTERY_DESCRIPTIONS.get(weapon.mastery, str(weapon.mastery)))
+	if not combatant.definition.is_proficient(weapon):
+		lines.append(Texts.WEAPON_NOT_PROFICIENT)
+	if AdvantageResolver.is_too_heavy(combatant, weapon):
+		lines.append(
+			(
+				Texts.WEAPON_TOO_HEAVY
+				% (
+					Texts.SAVE_NAMES[Abilities.Ability.DEXTERITY]
+					if weapon.kind == WeaponDef.Kind.RANGED
+					else Texts.SAVE_NAMES[Abilities.Ability.STRENGTH]
+				)
+			)
+		)
+	return "\n".join(lines)
+
+
+## État d'un combattant sur sa pastille d'initiative, sous sa barre de PV :
+## ce qui prime (mort, assommé, caché, stabilisé, mourant et ses jets contre
+## la mort, dessinés en cases à la place de la barre), sinon ses PV exacts ou
+## approximatifs.
+static func chip_status(combatant: Combatant, exact: bool, hidden: bool) -> String:
+	if combatant.is_dead:
+		return "Mort"
+	if combatant.knocked_out:
+		return "Assommé"
+	if hidden:
+		return "Caché"
+	if combatant.is_stable:
+		return "Stabilisé"
+	if combatant.is_dying():
+		return "Mourant"
+	if not exact:
+		return Texts.HEALTH_STATUS_NAMES[HealthStatus.of_combatant(combatant)]
+	return "%d / %d" % [combatant.hp, combatant.definition.max_hp]
+
+
+## « abri partiel, +2 CA ».
+static func cover_text(bonus: int) -> String:
+	return "abri partiel, +%d %s" % [bonus, Texts.ARMOR_CLASS]
+
+
+static func range_text(low: int, high: int) -> String:
+	return str(low) if low == high else "%d à %d" % [low, high]
+
+
+## Prévision d'Agripper ou de Pousser, d'après le moteur : « 50 % qu'il
+## rate sa sauvegarde (Dextérité + 2 contre DD 13) », puis l'effet.
+## `push_possible` : il y a une case où le repousser.
+static func unarmed_tooltip(
+	mode: StringName,
+	dc: int,
+	ability: Abilities.Ability,
+	bonus: int,
+	fail_chance: float,
+	auto_fail: bool,
+	push_possible: bool
+) -> String:
+	var lines: PackedStringArray = []
+	lines.append(Texts.colored("%s · %s" % [Texts.UNARMED_SECTION, Texts.UNARMED_MODE_NAMES[mode]], Palette.MUTED))
+	var save := (
+		"inconscient : échec d'office"
+		if auto_fail
+		else "%s %s contre DD %d" % [Texts.SAVE_NAMES[ability], LogTexts.signed(bonus), dc]
+	)
+	lines.append(
+		(
+			"%s qu'il rate sa sauvegarde (%s)"
+			% [Texts.colored("[b]%s[/b]" % Texts.percent(fail_chance), Palette.GOLD), save]
+		)
+	)
+	if mode == UnarmedStrikeAction.GRAPPLE_ID:
+		lines.append("Raté : agrippé, vitesse 0 ; vous le traînez.")
+	elif push_possible:
+		lines.append("Raté : repoussé d'une case ou à terre, au choix.")
+	else:
+		lines.append("Raté : à terre (pas de place pour le repousser).")
+	return "\n".join(lines)
+
+
+## Bulle d'un bouton « Mains nues » : ce que fait l'option, avec les
+## nombres du personnage.
+static func unarmed_mode_tooltip(combatant: Combatant, mode: StringName, dc: int) -> String:
+	var lines: PackedStringArray = [Texts.UNARMED_MODE_DESCRIPTIONS[mode]]
+	if mode == WeaponDef.UNARMED_STRIKE:
+		lines.append(weapon_tooltip(combatant, WeaponDef.unarmed_strike()))
+	else:
+		lines.append(
+			"DD %d (8 + Force + maîtrise). Une attaque de l'action Attaque, ou une attaque d'opportunité." % dc
+		)
+	return "\n".join(lines)
+
+
+## Bulle d'un trajet en traînant une créature agrippée.
+static func drag_note(dragged: Array[Combatant]) -> String:
+	return "Vous traînez %s : chaque case coûte 1 de plus." % _names(dragged)
+
+
+## Aide au survol de la dernière position connue d'un ennemi caché.
+static func blind_attack_hint(weapon: WeaponDef) -> String:
+	return "Attaque à l'aveugle (%s) : désavantage, et ratée si personne n'est là." % weapon.display_name
+
+
+## Ligne d'alerte : le trajet provoque une attaque d'opportunité.
+static func opportunity_warning(attackers: Array[Combatant]) -> String:
+	var names: PackedStringArray = []
+	for attacker in attackers:
+		names.append(attacker.display_name)
+	return Texts.colored("▼ Attaque d'opportunité de %s (Se désengager l'évite)." % ", ".join(names), Palette.DANGER)
+
+
+## Ligne d'erreur dans la bulle : la raison d'un refus.
+static func refusal(code: StringName) -> String:
+	return Texts.colored(Texts.reason(code), Palette.DANGER)
+
+
+static func terrain_title(terrain: CellInfo.Terrain) -> String:
+	return Texts.colored("[b]%s[/b]" % Texts.TERRAIN_NAMES[terrain], Palette.TERRAIN)
+
+
+static func terrain_rule(terrain: CellInfo.Terrain) -> String:
+	return Texts.TERRAIN_RULES[terrain]
+
+
+## « Déplacement 4 / 6 ».
+static func budget_movement(left: int, speed: int) -> String:
+	return "%s %d / %d" % [Texts.MOVEMENT, left, speed]
+
+
+## Titre de la bulle d'un bouton : « Foncer · Action ».
+static func action_tip_title(name: String, cost: String, color: Color) -> String:
+	return "%s · %s" % [Texts.colored("[b]%s[/b]" % name, Palette.GOLD), Texts.colored(cost, color)]
+
+
+static func preview_dash(left: int, extended: int) -> String:
+	return "Portée : %s → %s." % [Texts.squares(left), Texts.squares(extended)]
+
+
+static func preview_disengage(threatening: Array[Combatant]) -> String:
+	if threatening.is_empty():
+		return Texts.PREVIEW_NO_THREAT
+	return "Plus d'attaque d'opportunité de : %s." % _names(threatening)
+
+
+static func preview_dodge(seeing: Array[Combatant]) -> String:
+	if seeing.is_empty():
+		return "Aucun ennemi ne vous voit : Esquiver ne servirait à rien d'ici."
+	return "%s : %s attaquera avec le désavantage." % [_names(seeing), "chacun" if seeing.size() > 1 else "il"]
+
+
+static func preview_hide_seen(seeing: Array[Combatant]) -> String:
+	return "Ici, vous êtes vu par : %s." % _names(seeing)
+
+
+static func preview_search(hidden_count: int) -> String:
+	if hidden_count == 0:
+		return Texts.PREVIEW_NO_HIDDEN
+	return "%d ennemi%s caché%s." % [hidden_count, "s" if hidden_count > 1 else "", "s" if hidden_count > 1 else ""]
+
+
+static func preview_stand_up(cost_squares: int) -> String:
+	return "Coûte %s de déplacement." % Texts.squares(cost_squares)
+
+
+static func _names(combatants: Array[Combatant]) -> String:
+	var names: PackedStringArray = []
+	for combatant in combatants:
+		names.append(combatant.display_name)
+	return ", ".join(names)
+
+
+## Traits d'une fiche, dans un ordre stable : style de combat, dons, traits,
+## puis capacités de classe.
+static func traits_of(definition: CharacterDef) -> Array[StringName]:
+	var found: Array[StringName] = []
+	if not definition.fighting_style.is_empty():
+		found.append(definition.fighting_style)
+	found.append_array(definition.feats)
+	found.append_array(definition.traits)
+	if not definition.sneak_attack_dice.is_empty():
+		found.append(Texts.SNEAK_ATTACK_TRAIT)
+	if definition.second_wind_uses > 0:
+		found.append(Texts.SECOND_WIND_TRAIT)
+	if definition.heroic_inspiration:
+		found.append(Texts.HEROIC_INSPIRATION_TRAIT)
+	if not definition.advantage_damage_dice.is_empty():
+		found.append(Texts.ADVANTAGE_DAMAGE_TRAIT)
+	return found
+
+
+## « Attaque sournoise (1d6) : une fois par tour… ».
+static func trait_line(definition: CharacterDef, id: StringName) -> String:
+	var name: String = Texts.TRAIT_NAMES.get(id, str(id))
+	if id == Texts.SNEAK_ATTACK_TRAIT:
+		name += " (%s)" % definition.sneak_attack_dice
+	elif id == Texts.ADVANTAGE_DAMAGE_TRAIT:
+		name += " (+%s)" % definition.advantage_damage_dice
+	return "%s : %s" % [Texts.colored(name, Palette.GOLD), Texts.TRAIT_DESCRIPTIONS.get(id, "")]
+
+
+## Fiche complète d'un combattant, en BBCode : PV ou état, CA, vitesse,
+## initiative ; effets expliqués ; attaques ; traits ; ressources.
+## `known` : PV exacts, attaques et capacités affichés (toujours pour un
+## personnage ; pour un monstre, une fois étudié). Sinon, la fiche ne montre
+## que ce qui se voit : son état, sa CA, ses armes.
+static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: bool, known: bool) -> String:
+	var lines: PackedStringArray = []
+	(
+		lines
+		. append(
+			(
+				"%s  %s"
+				% [
+					Texts.colored("[b]%s[/b]" % combatant.display_name, Palette.DANGER if is_enemy else Palette.ALLY),
+					Texts.colored("(%s)" % (Texts.SHEET_ENEMY if is_enemy else Texts.SHEET_ALLY), Palette.MUTED),
+				]
+			)
+		)
+	)
+	(
+		lines
+		. append(
+			(
+				"%s · %s %d · Vitesse %s · Initiative %d"
+				% [
+					Texts.health_text(combatant, known),
+					Texts.ARMOR_CLASS,
+					combatant.armor_class(),
+					Texts.squares(state.speed_in_squares(combatant)) if not combatant.is_down() else "0",
+					LogTexts.initiative_of(combatant, state),
+				]
+			)
+		)
+	)
+	var effects := Effects.effects_on(state, combatant)
+	if not effects.is_empty() or (combatant.is_down() and not combatant.is_dead):
+		lines.append("")
+		lines.append(Texts.colored("[b]%s[/b]" % Texts.SHEET_EFFECTS, Palette.GOLD))
+		if combatant.knocked_out:
+			lines.append("• " + Texts.SHEET_KNOCKED_OUT)
+		elif combatant.is_down() and not combatant.is_dead:
+			lines.append("• " + Texts.SHEET_DOWN)
+		for id in effects:
+			lines.append(
+				(
+					"• %s : %s"
+					% [Texts.colored(Texts.effect_name(id), Palette.EFFECT), Texts.EFFECT_DESCRIPTIONS.get(id, "")]
+				)
+			)
+	lines.append("")
+	lines.append(Texts.colored("[b]%s[/b]" % Texts.SHEET_ATTACKS, Palette.GOLD))
+	if not known:
+		var names: PackedStringArray = []
+		for weapon in combatant.weapons:
+			if weapon.is_weapon():
+				names.append(weapon.display_name)
+		lines.append("• " + ", ".join(names))
+		lines.append("")
+		lines.append(Texts.colored(Texts.SHEET_UNKNOWN, Palette.MUTED))
+		return "\n".join(lines)
+	for weapon in combatant.weapons:
+		if not weapon.is_weapon():
+			continue
+		var detail := weapon_tooltip(combatant, weapon).split("\n")
+		lines.append("• " + detail[0])
+		for i in range(1, detail.size()):
+			lines.append("   " + Texts.colored(detail[i], Palette.MUTED))
+	var skills := skills_line(combatant.definition)
+	if not skills.is_empty():
+		lines.append("")
+		lines.append("%s : %s" % [Texts.colored("[b]%s[/b]" % Texts.SHEET_SKILLS, Palette.GOLD), skills])
+	var traits := traits_of(combatant.definition)
+	if not traits.is_empty():
+		lines.append("")
+		lines.append(Texts.colored("[b]%s[/b]" % Texts.SHEET_TRAITS, Palette.GOLD))
+		for id in traits:
+			lines.append("• " + trait_line(combatant.definition, id))
+	if not is_enemy:
+		var resources := resources_line(combatant)
+		if not resources.is_empty():
+			lines.append("")
+			lines.append("%s : %s" % [Texts.colored("[b]%s[/b]" % Texts.SHEET_RESOURCES, Palette.GOLD), resources])
+	return "\n".join(lines)
+
+
+## Étiquette d'un pion en vue tactique : « Sbire 1 · En sang ».
+static func tactical_label(combatant: Combatant, exact: bool) -> String:
+	var name := (
+		combatant.definition.short_name if not combatant.definition.short_name.is_empty() else combatant.display_name
+	)
+	if combatant.number > 0:
+		name += " %d" % combatant.number
+	var health := Texts.health_text(combatant, exact).replace(Texts.HIT_POINTS + " ", "")
+	return "%s · %s" % [name, health]

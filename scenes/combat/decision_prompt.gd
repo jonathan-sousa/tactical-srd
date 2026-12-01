@@ -98,7 +98,7 @@ func ask_player(decision: PendingDecision) -> Action:
 			_command(decider)
 		_refresh()
 		for ally in (decision as InitiativeSwapWindow).allies:
-			if await _ask(prefix + Texts.initiative_swap_prompt(decider, ally, state)):
+			if await _ask(prefix + LogTexts.initiative_swap_prompt(decider, ally, state)):
 				return SwapInitiativeAction.new(decider, ally)
 		return DeclineSwapAction.new(decider)
 	if decision is InitiativeTieWindow:
@@ -106,32 +106,34 @@ func ask_player(decision: PendingDecision) -> Action:
 		var names: PackedStringArray = []
 		for combatant in tie.tied:
 			names.append(combatant.display_name)
-		var first := await ask_choice(Texts.initiative_tie_prompt(tie, state), names)
+		var first := await ask_choice(PromptTexts.initiative_tie_prompt(tie, state), names)
 		return OrderInitiativeAction.new(decider, tie.tied[maxi(first, 0)])
 	if decision is LuckWindow:
-		if await _ask(prefix + Texts.luck_prompt((decision as LuckWindow).test)):
+		if await _ask(prefix + PromptTexts.luck_prompt((decision as LuckWindow).test)):
 			return UseLuckAction.new(decider)
 		return DeclineLuckAction.new(decider)
 	if decision is InspirationWindow:
 		var window := decision as InspirationWindow
 		var question := (
-			Texts.inspiration_prompt(window.test)
+			PromptTexts.inspiration_prompt(window.test)
 			if window.test != null
-			else Texts.damage_inspiration_prompt(window.damage)
+			else PromptTexts.damage_inspiration_prompt(window.damage)
 		)
 		if await _ask(prefix + question):
 			return UseInspirationAction.new(decider)
 		return DeclineInspirationAction.new(decider)
 	if decision is SavageAttackerWindow:
 		var savage := decision as SavageAttackerWindow
-		var rolls: PackedStringArray = [Texts.damage_choice(savage.rolls[0]), Texts.damage_choice(savage.rolls[1])]
-		var kept := await ask_choice(prefix + Texts.savage_attacker_prompt(savage), rolls)
+		var rolls: PackedStringArray = [
+			PromptTexts.damage_choice(savage.rolls[0]), PromptTexts.damage_choice(savage.rolls[1])
+		]
+		var kept := await ask_choice(prefix + PromptTexts.savage_attacker_prompt(savage), rolls)
 		return KeepDamageRollAction.new(decider, maxi(kept, 0))
 	if decision is ReadyWindow:
 		return await _ask_readied(decision as ReadyWindow, prefix)
 	if decision is ShoveWindow:
 		var options: PackedStringArray = [Texts.SHOVE_PUSH, Texts.SHOVE_PRONE]
-		var picked := await ask_choice(prefix + Texts.shove_prompt(decision as ShoveWindow), options)
+		var picked := await ask_choice(prefix + PromptTexts.shove_prompt(decision as ShoveWindow), options)
 		return ChooseShoveAction.new(decider, picked == 0)
 	# Attaque d'opportunité : une arme en main, la frappe à mains nues, ou
 	# Agripper et Pousser quand ils sont possibles ; ou ne pas réagir.
@@ -140,13 +142,13 @@ func ask_player(decision: PendingDecision) -> Action:
 	var labels: PackedStringArray = []
 	for weapon in OpportunityAttacks.opportunity_weapons(state, decider):
 		answers.append(OpportunityAttackAction.new(decider, weapon))
-		labels.append(Texts.reaction_option(weapon))
+		labels.append(PromptTexts.reaction_option(weapon))
 	for mode: UnarmedStrikeAction.Mode in [UnarmedStrikeAction.Mode.GRAPPLE, UnarmedStrikeAction.Mode.SHOVE]:
 		var strike := UnarmedStrikeAction.reaction(decider, mode)
 		if strike.validate(state).is_empty():
 			answers.append(strike)
 			labels.append(Texts.UNARMED_MODE_NAMES[ActionBar.UNARMED_MODES[mode + 1]])
-	var picked_answer := await ask_choice(prefix + Texts.reaction_weapon_prompt(mover), labels, true)
+	var picked_answer := await ask_choice(prefix + PromptTexts.reaction_weapon_prompt(mover), labels, true)
 	if picked_answer < 0:
 		return DeclineReactionAction.new(decider)
 	return answers[picked_answer]
@@ -160,7 +162,7 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 	var readier := window.decider
 	var plan := window.plan
 	var decline := DeclineReadiedAction.new(readier)
-	var question := prefix + Texts.ready_prompt(window)
+	var question := prefix + PromptTexts.ready_prompt(window)
 	match plan.response:
 		MagicAction.ID:
 			if not await _ask(question):
@@ -239,7 +241,7 @@ static func _readied_choice_label(response: Action) -> String:
 	if response is InfluenceAction:
 		var influence := response as InfluenceAction
 		return "%s : %s" % [Texts.INFLUENCE_OPTIONS[influence.skill], influence.target.display_name]
-	return Texts.hand_step_option((response as InteractAction).step)
+	return PromptTexts.hand_step_option((response as InteractAction).step)
 
 
 ## Réponses possibles d'Aider ou d'Étudier (une par créature) ou
@@ -297,7 +299,7 @@ func _pick_readied_darts(readier: Combatant, charges: int) -> Array[Combatant]:
 			candidates.append(combatant)
 	_board.ring_cells = _token_cells(candidates)
 	while targets.size() < darts:
-		_set_hint(Texts.readied_magic_hint(targets, darts))
+		_set_hint(LogTexts.readied_magic_hint(targets, darts))
 		var cell: Vector2i = await ready_cell_picked
 		if cell == BoardView.NO_CELL:
 			targets.clear()

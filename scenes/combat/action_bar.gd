@@ -242,7 +242,7 @@ func build_command_bar() -> void:
 	_knock_out_button.mouse_entered.connect(
 		func() -> void:
 			_show_button_tip(
-				Texts.action_tip_title(Texts.KNOCK_OUT, Texts.COST_FREE, Palette.FREE),
+				HudTexts.action_tip_title(Texts.KNOCK_OUT, Texts.COST_FREE, Palette.FREE),
 				Texts.KNOCK_OUT_TOOLTIP,
 				_knock_out_button
 			)
@@ -302,8 +302,8 @@ func _on_unarmed_pressed(mode: StringName) -> void:
 
 func _on_unarmed_hovered(mode: StringName, button: Button) -> void:
 	clear_action_preview()
-	var title := Texts.action_tip_title(Texts.UNARMED_MODE_NAMES[mode], Texts.COST_FREE, Palette.FREE)
-	var body := Texts.unarmed_mode_tooltip(_player, mode, UnarmedStrikeAction.dc(_player))
+	var title := HudTexts.action_tip_title(Texts.UNARMED_MODE_NAMES[mode], Texts.COST_FREE, Palette.FREE)
+	var body := HudTexts.unarmed_mode_tooltip(_player, mode, UnarmedStrikeAction.dc(_player))
 	_show_button_tip(title, body, button)
 
 
@@ -315,14 +315,16 @@ func on_attack_hovered() -> void:
 	clear_action_preview()
 	var body := ""
 	if _weapon.is_unarmed():
-		body = Texts.unarmed_mode_tooltip(_player, _unarmed_mode, UnarmedStrikeAction.dc(_player))
+		body = HudTexts.unarmed_mode_tooltip(_player, _unarmed_mode, UnarmedStrikeAction.dc(_player))
 	else:
-		body = Texts.weapon_tooltip(_player, _weapon)
+		body = HudTexts.weapon_tooltip(_player, _weapon)
 	body += "\n" + Texts.colored(Texts.ATTACK_SLOT_HINT, Palette.MUTED)
 	if _has_off_hand():
 		body += "\n" + Texts.colored(Texts.OFF_HAND_REMINDER_TOOLTIP, Palette.MUTED)
 	_show_button_tip(
-		Texts.action_tip_title(Texts.ATTACK_TITLE, Texts.COST_ACTION, Palette.ACTION), body, _command_bar.attack_button
+		HudTexts.action_tip_title(Texts.ATTACK_TITLE, Texts.COST_ACTION, Palette.ACTION),
+		body,
+		_command_bar.attack_button
 	)
 
 
@@ -435,7 +437,7 @@ func show_action_preview() -> void:
 		if not preview.is_empty():
 			lines.append(Texts.colored(preview, Palette.ALLY))
 	if not reason.is_empty():
-		lines.append(Texts.refusal(reason))
+		lines.append(HudTexts.refusal(reason))
 	var cost: String = Texts.ACTION_COSTS[id]
 	var color := _cost_color(id)
 	if id == InteractAction.ID or id == InteractAction.PICK_UP_ID:
@@ -443,7 +445,7 @@ func show_action_preview() -> void:
 		cost = Texts.COST_UTILIZE if utilize else Texts.COST_FREE
 		color = Palette.ACTION if utilize else Palette.FREE
 	_show_button_tip(
-		Texts.action_tip_title(Texts.action_name(id), cost, color), "\n".join(lines), _hovered_action_button
+		HudTexts.action_tip_title(Texts.action_name(id), cost, color), "\n".join(lines), _hovered_action_button
 	)
 
 
@@ -460,7 +462,7 @@ func _action_preview_text(id: StringName) -> String:
 				if not current.has(cell):
 					extra.append(cell)
 			_board.reach_preview = extra
-			return Texts.preview_dash(state.movement_left, state.movement_left + speed)
+			return HudTexts.preview_dash(state.movement_left, state.movement_left + speed)
 		StandardAction.DISENGAGE:
 			var threats := OpportunityAttacks.threat_cells(state, _player)
 			var cells: Array[Vector2i] = []
@@ -472,16 +474,16 @@ func _action_preview_text(id: StringName) -> String:
 						threatening.append(enemy)
 			_board.threat_preview = cells
 			_board.threats_faded = true
-			return Texts.preview_disengage(threatening)
+			return HudTexts.preview_disengage(threatening)
 		StandardAction.DODGE:
 			var seeing := Stealth.enemies_seeing(state, _player)
 			_board.ring_cells = token_cells(seeing)
-			return Texts.preview_dodge(seeing)
+			return HudTexts.preview_dodge(seeing)
 		HideAction.ID:
 			_board.hiding_preview = Stealth.hiding_cells(state, _player)
 			var seeing := Stealth.enemies_seeing(state, _player)
 			_board.ring_cells = token_cells(seeing)
-			var here := Texts.PREVIEW_HIDE_HERE if seeing.is_empty() else Texts.preview_hide_seen(seeing)
+			var here := Texts.PREVIEW_HIDE_HERE if seeing.is_empty() else HudTexts.preview_hide_seen(seeing)
 			return "%s\n%s" % [Texts.PREVIEW_HIDE_CELLS, here]
 		InfluenceAction.ID:
 			var urged := _influence_targets()
@@ -503,14 +505,14 @@ func _action_preview_text(id: StringName) -> String:
 		SearchAction.ID:
 			var hidden := Stealth.hidden_enemies_of(state, _player)
 			_board.ring_cells = token_cells(hidden)
-			return Texts.preview_search(hidden.size())
+			return HudTexts.preview_search(hidden.size())
 		StandUpAction.ID:
-			return Texts.preview_stand_up(StandUpAction.cost(state, _player))
+			return HudTexts.preview_stand_up(StandUpAction.cost(state, _player))
 		InteractAction.ID, InteractAction.PICK_UP_ID:
 			var options: PackedStringArray = []
 			var cells: Array[Vector2i] = []
 			for action in _interactions() if id == InteractAction.ID else _pick_ups():
-				options.append(Texts.hand_step_option(action.step))
+				options.append(PromptTexts.hand_step_option(action.step))
 				if action.step.kind == HandStep.Kind.PICK_UP:
 					cells.append(action.step.cell)
 			_board.reach_preview = cells
@@ -567,11 +569,11 @@ static func key_shortcut(key: Key, physical: bool = false) -> Shortcut:
 
 func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:
 	clear_action_preview()
-	var title := Texts.action_tip_title(weapon.display_name, Texts.COST_FREE, Palette.FREE)
+	var title := HudTexts.action_tip_title(weapon.display_name, Texts.COST_FREE, Palette.FREE)
 	var body := (
-		Texts.weapon_tooltip(_player, weapon)
+		HudTexts.weapon_tooltip(_player, weapon)
 		+ "\n"
-		+ Texts.colored(Texts.weapon_whereabouts(_player, weapon, state), Palette.ALLY)
+		+ Texts.colored(HudTexts.weapon_whereabouts(_player, weapon, state), Palette.ALLY)
 	)
 	_show_button_tip(title, body, button)
 

@@ -184,15 +184,15 @@ func refresh() -> void:
 					break
 	for weapon: WeaponDef in _weapon_buttons:
 		var button := _weapon_buttons[weapon]
-		button.text = Texts.weapon_button(_player, weapon)
+		button.text = HudTexts.weapon_button(_player, weapon)
 		button.set_pressed_no_signal(weapon == _weapon)
 		button.disabled = not AttackAction.weapon_available(state, _player, weapon)
 	for mode: StringName in _unarmed_buttons:
 		_unarmed_buttons[mode].set_pressed_no_signal(_weapon.is_unarmed() and _unarmed_mode == mode)
 	var attack_name: String = (
-		Texts.UNARMED_MODE_NAMES[_unarmed_mode] if _weapon.is_unarmed() else Texts.weapon_button(_player, _weapon)
+		Texts.UNARMED_MODE_NAMES[_unarmed_mode] if _weapon.is_unarmed() else HudTexts.weapon_button(_player, _weapon)
 	)
-	_command_bar.attack_button.text = Texts.attack_button(attack_name)
+	_command_bar.attack_button.text = HudTexts.attack_button(attack_name)
 	var attack_icon := _unarmed_mode if _weapon.is_unarmed() else _weapon.id
 	_command_bar.attack_button.icon = Icons.of(attack_icon) if Icons.has_icon(attack_icon) else null
 	# Assommer : la case suit l'intention ; le bouton Attaque la rappelle.

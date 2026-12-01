@@ -723,16 +723,16 @@ func _automatic_answer(decision: PendingDecision) -> Action:
 
 
 func _on_readied(event: ReadiedEvent) -> void:
-	_log.add_line(Texts.readied_line(event))
+	_log.add_line(LogTexts.readied_line(event))
 	_combat_hud.refresh()
 
 
 func _on_ready_triggered(event: ReadyTriggeredEvent) -> void:
-	_log.add_line(Texts.ready_triggered_line(event), EventPlayer.LOG_MUTED_COLOR)
+	_log.add_line(LogTexts.ready_triggered_line(event), EventPlayer.LOG_MUTED_COLOR)
 
 
 func _on_readied_taken(event: ReadiedTakenEvent) -> void:
-	_log.add_line(Texts.readied_taken_line(event))
+	_log.add_line(LogTexts.readied_taken_line(event))
 
 
 ## Le joueur tente une action : refusée avec sa raison, ou jouée.
@@ -768,8 +768,8 @@ func _on_turn_started(event: TurnStartedEvent) -> void:
 	_influence_armed = false
 	if event.round != _logged_round:
 		_logged_round = event.round
-		_log.add_header(Texts.round_header(event.round))
-	_log.add_line(Texts.turn_line(event), EventPlayer.LOG_TURN_COLOR)
+		_log.add_header(LogTexts.round_header(event.round))
+	_log.add_line(LogTexts.turn_line(event), EventPlayer.LOG_TURN_COLOR)
 	for combatant: Combatant in _tokens:
 		_tokens[combatant].is_active = combatant == event.combatant
 	if event.combatant.side == Combatant.Side.PLAYER and event.combatant != _player:
@@ -818,7 +818,7 @@ func _on_combat_ended(event: CombatEndedEvent) -> void:
 		_save_record()
 	if _replay != null:
 		_check_replay_outcome()
-	_log.add_line(Texts.end_line(event.winner), EventPlayer.LOG_TURN_COLOR)
+	_log.add_line(LogTexts.end_line(event.winner), EventPlayer.LOG_TURN_COLOR)
 	AudioManager.play_jingle(
 		AudioManager.VICTORY_JINGLE if event.winner == Combatant.Side.PLAYER else AudioManager.DEFEAT_JINGLE
 	)

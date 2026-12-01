@@ -58,12 +58,12 @@ func refresh(combatant: Combatant, state: CombatState) -> void:
 		movement,
 		speed
 	)
-	hands_label.text = Texts.hands_line(combatant, state)
+	hands_label.text = HudTexts.hands_line(combatant, state)
 	hands_label.tooltip_text = hands_label.text
-	_resources_label.text = Texts.resources_line(combatant, combatant.sneak_attack_turn == state.turn_count)
+	_resources_label.text = HudTexts.resources_line(combatant, combatant.sneak_attack_turn == state.turn_count)
 	if combatant.is_dying():
-		_resources_label.text = Texts.death_saves_line(combatant)
+		_resources_label.text = HudTexts.death_saves_line(combatant)
 	_resources_label.visible = not _resources_label.text.is_empty()
 	var effects := Effects.effects_on(state, combatant)
 	_effects_label.visible = not effects.is_empty()
-	_effects_label.text = Texts.effects_line(effects)
+	_effects_label.text = HudTexts.effects_line(effects)
