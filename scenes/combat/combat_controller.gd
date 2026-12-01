@@ -32,7 +32,12 @@ const COMMON_ACTIONS: Array[StringName] = [
 	StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE, HideAction.ID
 ]
 const SITUATIONAL_ACTIONS: Array[StringName] = [
-	MagicAction.ID, SearchAction.ID, Texts.PICK_UP_ID, StandUpAction.ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID
+	MagicAction.ID,
+	SearchAction.ID,
+	InteractAction.PICK_UP_ID,
+	StandUpAction.ID,
+	EscapeGrappleAction.ID,
+	ReleaseGrappleAction.ID
 ]
 ## Préparer : la réponse « Se déplacer… » regroupe ces trois-là.
 const READY_MOVE_GROUP := &"ready_move_group"
@@ -316,7 +321,7 @@ func _ready() -> void:
 		token.setup(combatant, combatant.position, _board.cell_center(combatant.position))
 		_tokens_root.add_child(token)
 		_tokens[combatant] = token
-		token.exact_hp = _shows_exact_hp(combatant)
+		token.exact_hp = Knowledge.shows_exact_hp(state, combatant)
 		token.stepped.connect(AudioManager.play.bind(AudioManager.STEP))
 
 	# Note Godot : connecter un signal = s'abonner à un événement (callback).
@@ -1552,7 +1557,8 @@ func _open_sheet(combatant: Combatant) -> void:
 	_tooltip.hide_content()
 	_action_tip.hide_content()
 	_sheet.open(
-		Texts.combatant_sheet(combatant, state, is_enemy, _shows_exact_hp(combatant)), _board_area.get_global_rect()
+		Texts.combatant_sheet(combatant, state, is_enemy, Knowledge.shows_exact_hp(state, combatant)),
+		_board_area.get_global_rect()
 	)
 
 
@@ -1566,7 +1572,7 @@ func _on_chip_hovered(combatant: Combatant, rect: Rect2) -> void:
 		combatant,
 		Effects.effects_on(state, combatant),
 		GridPathfinder.chebyshev(_player.position, token.cell),
-		_shows_exact_hp(combatant)
+		Knowledge.shows_exact_hp(state, combatant)
 	)
 	if combatant.side != _player.side and Stealth.is_hidden_from(state, combatant, _player):
 		body = Texts.TOOLTIP_HIDDEN
@@ -1591,7 +1597,9 @@ func _set_tactical(enabled: bool) -> void:
 	for combatant: Combatant in _tokens:
 		var visible_token := not combatant.is_dead and not Stealth.is_hidden_from(state, combatant, _player)
 		_tokens[combatant].label_text = (
-			Texts.tactical_label(combatant, _shows_exact_hp(combatant)) if _tactical and visible_token else ""
+			Texts.tactical_label(combatant, Knowledge.shows_exact_hp(state, combatant))
+			if _tactical and visible_token
+			else ""
 		)
 		_tokens[combatant].label_below = _tokens[combatant].cell.y == 0
 	if _tactical:
@@ -1631,7 +1639,7 @@ func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 		enemy,
 		Effects.effects_on(state, enemy),
 		GridPathfinder.chebyshev(_player.position, cell),
-		_shows_exact_hp(enemy)
+		Knowledge.shows_exact_hp(state, enemy)
 	)
 	if Stealth.is_hidden_from(state, enemy, _player):
 		body = Texts.TOOLTIP_HIDDEN
@@ -1780,15 +1788,9 @@ static func _is_ours(combatant: Combatant) -> bool:
 	return combatant.side == Combatant.Side.PLAYER
 
 
-## Les PV de ce combattant sont-ils montrés en chiffres ? Toujours pour les
-## personnages du joueur ; pour un monstre, une fois son type étudié.
-func _shows_exact_hp(combatant: Combatant) -> bool:
-	return combatant.side == Combatant.Side.PLAYER or Knowledge.knows(state, combatant.definition)
-
-
 ## Remplissage de la barre de PV montrée pour ce combattant.
 func _hp_fraction(combatant: Combatant) -> float:
-	if _shows_exact_hp(combatant):
+	if Knowledge.shows_exact_hp(state, combatant):
 		return clampf(float(combatant.hp) / combatant.definition.max_hp, 0.0, 1.0)
 	return HealthStatus.bar_fraction(HealthStatus.of_combatant(combatant))
 
@@ -1797,7 +1799,7 @@ func _hp_fraction(combatant: Combatant) -> float:
 ## partout.
 func _on_knowledge_changed() -> void:
 	for combatant: Combatant in _tokens:
-		_tokens[combatant].exact_hp = _shows_exact_hp(combatant)
+		_tokens[combatant].exact_hp = Knowledge.shows_exact_hp(state, combatant)
 	if state != null:
 		_initiative_bar.refresh(state, _player)
 		_on_cell_hovered(_hovered_cell)
@@ -1883,7 +1885,7 @@ func _build_command_bar() -> void:
 	_action_factories[HelpAction.ID] = _help_for_button
 	_action_factories[StandUpAction.ID] = func() -> Action: return StandUpAction.new(_player)
 	_action_factories[InteractAction.ID] = _interaction_for_button
-	_action_factories[Texts.PICK_UP_ID] = _pick_up_for_button
+	_action_factories[InteractAction.PICK_UP_ID] = _pick_up_for_button
 	_action_factories[EscapeGrappleAction.ID] = func() -> Action: return EscapeGrappleAction.new(_player)
 	_action_factories[StudyAction.ID] = _study_for_button
 	_action_factories[InfluenceAction.ID] = _influence_for_button
@@ -1958,25 +1960,6 @@ func _show_button_tip(title: String, body: String, _button: Button) -> void:
 	if flyout.has_area() and flyout.intersects(area):
 		area.size.y = minf(area.size.y, flyout.position.y - area.position.y)
 	_action_tip.show_in(title, body, area)
-
-
-## Une action de situation se présente-t-elle ? Sinon son bouton est
-## masqué. On ne fait que lire l'état : la règle reste dans `validate`.
-func _situation_applies(id: StringName) -> bool:
-	match id:
-		SearchAction.ID:
-			return not Stealth.hidden_enemies_of(state, _player).is_empty()
-		Texts.PICK_UP_ID:
-			return not GroundItems.items_in_reach(state, _player).is_empty()
-		StandUpAction.ID:
-			return Effects.has_effect(state, _player, Effect.PRONE)
-		MagicAction.ID:
-			return MagicAction.magic_item_of(_player) != null
-		EscapeGrappleAction.ID:
-			return Grappling.is_grappled(state, _player)
-		ReleaseGrappleAction.ID:
-			return not Grappling.grappled_by(state, _player).is_empty()
-	return true
 
 
 ## Gestes possibles avec le bouton Interagir : sortir une arme rangée,
@@ -2148,7 +2131,7 @@ func _show_action_preview() -> void:
 		lines.append(Texts.refusal(reason))
 	var cost: String = Texts.ACTION_COSTS[id]
 	var color := _cost_color(id)
-	if id == InteractAction.ID or id == Texts.PICK_UP_ID:
+	if id == InteractAction.ID or id == InteractAction.PICK_UP_ID:
 		var utilize := InteractAction.needs_utilize(state)
 		cost = Texts.COST_UTILIZE if utilize else Texts.COST_FREE
 		color = Palette.ACTION if utilize else Palette.FREE
@@ -2216,7 +2199,7 @@ func _action_preview_text(id: StringName) -> String:
 			return Texts.preview_search(hidden.size())
 		StandUpAction.ID:
 			return Texts.preview_stand_up(StandUpAction.cost(state, _player))
-		InteractAction.ID, Texts.PICK_UP_ID:
+		InteractAction.ID, InteractAction.PICK_UP_ID:
 			var options: PackedStringArray = []
 			var cells: Array[Vector2i] = []
 			for action in _interactions() if id == InteractAction.ID else _pick_ups():
@@ -2278,7 +2261,7 @@ static func _key_shortcut(key: Key, physical: bool = false) -> Shortcut:
 func _on_action_pressed(id: StringName) -> void:
 	if not _is_player_turn():
 		return
-	if id == InteractAction.ID or id == Texts.PICK_UP_ID:
+	if id == InteractAction.ID or id == InteractAction.PICK_UP_ID:
 		var possible := _interactions() if id == InteractAction.ID else _pick_ups()
 		if possible.size() == 1:
 			_perform(possible[0])
@@ -2594,16 +2577,6 @@ func _attack_weapons() -> Array[WeaponDef]:
 	return found
 
 
-func _can_take(weapon: WeaponDef) -> bool:
-	if weapon.is_unarmed():
-		return true
-	if not weapon.is_weapon():
-		return false
-	if weapon.has_property(WeaponDef.AMMUNITION) and _player.quantity(weapon) <= 0:
-		return false
-	return Inventory.carried(_player, weapon) > 0 or GroundItems.item_in_reach(state, _player, weapon.id) != null
-
-
 func _on_weapon_pressed(weapon: WeaponDef) -> void:
 	_weapon = weapon
 	_unarmed_mode = WeaponDef.UNARMED_STRIKE
@@ -2662,18 +2635,18 @@ func _refresh() -> void:
 	_board.ground_items = ground_map
 
 	# Armes : plus de javelots, on revient à l'arme de corps à corps.
-	if _weapon == null or not _can_take(_weapon):
+	if _weapon == null or not AttackAction.weapon_available(state, _player, _weapon):
 		_weapon = _player.melee_weapon()
 		if _weapon == null:
 			for weapon in _player.weapons:
-				if _can_take(weapon):
+				if AttackAction.weapon_available(state, _player, weapon):
 					_weapon = weapon
 					break
 	for weapon: WeaponDef in _weapon_buttons:
 		var button := _weapon_buttons[weapon]
 		button.text = Texts.weapon_button(_player, weapon)
 		button.set_pressed_no_signal(weapon == _weapon)
-		button.disabled = not _can_take(weapon)
+		button.disabled = not AttackAction.weapon_available(state, _player, weapon)
 	for mode: StringName in _unarmed_buttons:
 		_unarmed_buttons[mode].set_pressed_no_signal(_weapon.is_unarmed() and _unarmed_mode == mode)
 	var attack_name: String = (
@@ -2690,7 +2663,7 @@ func _refresh() -> void:
 	_command_bar.set_attack_note(Texts.KNOCK_OUT if not _player.lethal else "")
 	# Actions de situation : seulement quand elles servent.
 	for id in SITUATIONAL_ACTIONS:
-		_action_buttons[id].visible = _situation_applies(id)
+		_action_buttons[id].visible = SituationalActions.applies(state, _player, id)
 	_command_bar.fit()
 
 	# Bouton « Fin de tour » grisé hors du tour du joueur, avec la raison.

@@ -20,7 +20,7 @@ const INDEX: Dictionary[StringName, int] = {
 	HideAction.ID: 3,
 	Texts.SECOND_WIND_ID: 4,
 	SearchAction.ID: 5,
-	Texts.PICK_UP_ID: 6,
+	InteractAction.PICK_UP_ID: 6,
 	StandUpAction.ID: 7,
 	EscapeGrappleAction.ID: 8,
 	ReleaseGrappleAction.ID: 9,

@@ -658,14 +658,14 @@ func _badge(button: Button) -> String:
 func test_situational_actions_show_only_when_they_apply() -> void:
 	await _start(FIGHTER_FIRST)
 	for id: StringName in [
-		StandUpAction.ID, SearchAction.ID, Texts.PICK_UP_ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID
+		StandUpAction.ID, SearchAction.ID, InteractAction.PICK_UP_ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID
 	]:
 		assert_bool(_action_button(id).visible).override_failure_message(str(id)).is_false()
 	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
 	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().position + Vector2i(1, 0)))
 	_scene.call("_refresh")
 	assert_bool(_action_button(StandUpAction.ID).visible).is_true()
-	assert_bool(_action_button(Texts.PICK_UP_ID).visible).is_true()
+	assert_bool(_action_button(InteractAction.PICK_UP_ID).visible).is_true()
 	# Les actions courantes restent visibles, même impossibles.
 	_runner.simulate_key_pressed(KEY_3)
 	await _settle()

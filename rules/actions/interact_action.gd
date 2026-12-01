@@ -7,6 +7,9 @@ class_name InteractAction
 extends Action
 
 const ID := &"interact"
+## Ramasser : l'action Interagir, réduite aux armes à portée de main (un
+## bouton à part dans la barre de commandes).
+const PICK_UP_ID := &"pick_up"
 
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "interact"
