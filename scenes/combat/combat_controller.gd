@@ -26,6 +26,11 @@ const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7
 const COMMON_ACTIONS: Array[StringName] = [StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE, HideAction.ID]
 const SITUATIONAL_ACTIONS: Array[StringName] = [SearchAction.ID, Texts.PICK_UP_ID, StandUpAction.ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID]
 const MORE_ACTIONS: Array[StringName] = [ReadyAction.ID, HelpAction.ID, InteractAction.ID]
+## Compétences proposées pour aider un allié à un test : celles des tests du
+## combat (se cacher, chercher, se libérer, stabiliser).
+const ASSIST_SKILLS: Array[StringName] = [
+	CharacterDef.PERCEPTION, CharacterDef.STEALTH, CharacterDef.ATHLETICS, CharacterDef.ACROBATICS, CharacterDef.MEDICINE,
+]
 ## Un refus reste affiché ce temps-là sous le plateau, puis s'efface.
 const HINT_WARNING_SECONDS := 3.0
 ## Rounds pendant lesquels le rappel des gestes s'affiche sous le plateau.
@@ -828,7 +833,21 @@ func _register_event_handlers() -> void:
 		SavingThrowEvent: _on_saving_throw,
 		EscapeAttemptedEvent: _on_escape_attempted,
 		GrappleEndedEvent: _on_grapple_ended,
+		AssistGivenEvent: _on_assist_given,
+		CheckAssistedEvent: _on_check_assisted,
 	}
+
+
+## Aider à un test : l'allié est aidé (pastille sur son pion).
+func _on_assist_given(event: AssistGivenEvent) -> void:
+	_log.add_line(Texts.assist_given_line(event))
+	_refresh()
+
+
+## L'aide sert : le test qui suit se lance avec l'avantage.
+func _on_check_assisted(event: CheckAssistedEvent) -> void:
+	_log.add_line(Texts.check_assisted_line(event), LOG_MUTED_COLOR)
+	_refresh()
 
 
 func _on_hands_changed(event: HandsChangedEvent) -> void:
@@ -1119,7 +1138,7 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 		_help_armed = false
 		var occupant := state.combatant_at(cell)
 		if occupant != null and not state.is_hidden_from(occupant, _player):
-			_perform(HelpAction.new(_player, occupant))
+			await _help(occupant)
 		else:
 			_set_hint("")
 		return
@@ -1894,7 +1913,7 @@ func _on_action_pressed(id: StringName) -> void:
 		# Une seule créature à aider : on l'aide. Sinon, on la désigne.
 		var targets := _help_targets()
 		if targets.size() == 1:
-			_perform(targets[0])
+			await _help(targets[0].target)
 		else:
 			_help_armed = not targets.is_empty()
 			_set_hint(Texts.HELP_ARMED_HINT if _help_armed else Texts.reason(_help_for_button().validate(state)), not _help_armed)
@@ -1902,14 +1921,62 @@ func _on_action_pressed(id: StringName) -> void:
 	_perform(_action_factories[id].call())
 
 
-## Actions Aider possibles maintenant, une par créature au contact.
+## Actions Aider possibles maintenant, une par créature : distraire un
+## ennemi ou stabiliser un mourant au contact, ou aider un allié en vue à
+## un test (avec la première compétence possible).
 func _help_targets() -> Array[HelpAction]:
 	var found: Array[HelpAction] = []
 	for combatant in state.combatants:
+		if combatant == _player:
+			continue
 		var help := HelpAction.new(_player, combatant)
-		if combatant != _player and help.validate(state).is_empty():
+		if help.validate(state).is_empty():
 			found.append(help)
+			continue
+		var assists := _assists(combatant)
+		if not assists.is_empty():
+			found.append(assists[0])
 	return found
+
+
+## Aider à un test : une action par compétence de l'aidant que l'allié
+## peut utiliser en combat (ASSIST_SKILLS), dans cet ordre.
+func _assists(ally: Combatant) -> Array[HelpAction]:
+	var found: Array[HelpAction] = []
+	for skill in ASSIST_SKILLS:
+		var assist := HelpAction.assist(_player, ally, skill)
+		if assist.validate(state).is_empty():
+			found.append(assist)
+	return found
+
+
+## Aide `target` : un ennemi ou un mourant directement, un allié debout
+## après le choix de la compétence, dans la barre de commandes.
+func _help(target: Combatant) -> void:
+	var direct := HelpAction.new(_player, target)
+	if direct.validate(state).is_empty():
+		_perform(direct)
+		return
+	var assists := _assists(target)
+	if assists.is_empty():
+		_set_hint(Texts.reason(direct.validate(state)), true)
+		return
+	var labels: PackedStringArray = []
+	var no_icons: Array[Texture2D] = []
+	for assist in assists:
+		labels.append(Texts.SKILL_NAMES[assist.skill])
+	var was_busy := _busy
+	_busy = true
+	_clear_hover()
+	_clear_action_preview()
+	_refresh()
+	_set_hint(Texts.assist_prompt(target))
+	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
+	_set_hint("")
+	_busy = was_busy
+	_refresh()
+	if picked >= 0:
+		_perform(assists[picked])
 
 
 ## Pour le bouton Aider : une action valide s'il y en a, sinon une action

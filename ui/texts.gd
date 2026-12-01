@@ -21,7 +21,7 @@ const HEROIC_INSPIRATION := "Inspiration héroïque"
 const SNEAK_ATTACK := "Attaque sournoise"
 const LUCK_NOTE := " (Chance : 1 relancé)"
 const OFF_HAND_HINT := "Main libre (action bonus) : "
-const HELP_ARMED_HINT := "Aider : cliquez un ennemi ou un allié mourant au contact (clic ailleurs pour annuler)."
+const HELP_ARMED_HINT := "Aider : cliquez un ennemi ou un allié mourant au contact, ou un allié en vue (clic ailleurs pour annuler)."
 const DEATH_SAVES := "Jets contre la mort"
 const UNCONSCIOUS_TURN := "Inconscient : jet contre la mort au début de chaque tour."
 const EFFECTS := "Effets"
@@ -172,6 +172,7 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.GRAPPLING_HAND: "Une main tient la créature agrippée : lâchez prise d'abord.",
 	Action.NOT_READIED: "Ce n'est pas l'action préparée.",
 	Action.INVALID_CHOICE: "Choix impossible.",
+	Action.NOT_PROFICIENT: "On n'aide qu'avec une compétence que l'on maîtrise.",
 }
 
 ## Identifiant de Second Wind dans la barre d'actions.
@@ -209,7 +210,7 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	SearchAction.ID: "Perception contre la Discrétion de chaque ennemi caché : atteinte, il est trouvé.",
 	StandUpAction.ID: "Coûte la moitié de votre vitesse (3 cases).",
 	HideAction.ID: "Discrétion contre DD 15, hors de vue de tout ennemi.",
-	HelpAction.ID: "Au contact : donner l'avantage à un allié contre un ennemi, ou stabiliser un mourant (Médecine DD 10).",
+	HelpAction.ID: "Au contact : distraire un ennemi (avantage à un allié) ou stabiliser un mourant (Médecine DD 10). Ou aider un allié en vue : avantage à son prochain test d'une compétence que vous maîtrisez.",
 	InteractAction.ID: "Sortir, ranger ou ramasser une arme. Gratuit une fois par tour, puis une action.",
 	PICK_UP_ID: "Ramasser une arme à portée de main. Gratuit une fois par tour, puis une action.",
 	EscapeGrappleAction.ID: "Athlétisme ou Acrobaties contre le DD de la prise : réussi, vous êtes libre.",
@@ -381,6 +382,7 @@ const EFFECT_NAMES: Dictionary[StringName, String] = {
 	Effect.HELPED: "Distrait",
 	Effect.GRAPPLED: "Agrippé",
 	Effect.READIED: "Préparé",
+	Effect.ASSISTED: "Aidé",
 }
 
 const EFFECT_APPLIED_LOG: Dictionary[StringName, String] = {
@@ -394,6 +396,7 @@ const EFFECT_APPLIED_LOG: Dictionary[StringName, String] = {
 	Effect.HELPED: "%s est distrait : la prochaine attaque d'un allié contre lui aura l'avantage.",
 	Effect.GRAPPLED: "%s est agrippé : vitesse 0.",
 	Effect.READIED: "%s prépare son action.",
+	Effect.ASSISTED: "%s est aidé.",
 }
 
 const EFFECT_ENDED_LOG: Dictionary[StringName, String] = {
@@ -407,6 +410,7 @@ const EFFECT_ENDED_LOG: Dictionary[StringName, String] = {
 	Effect.HELPED: "%s n'est plus distrait.",
 	Effect.GRAPPLED: "%s n'est plus agrippé.",
 	Effect.READIED: "%s n'a plus d'action préparée.",
+	Effect.ASSISTED: "%s n'est plus aidé.",
 }
 
 ## Maîtrises d'arme, nommées comme dans le SRD 5.2.1 (en anglais).
@@ -440,6 +444,7 @@ const EFFECT_BADGES: Dictionary[StringName, String] = {
 	Effect.HELPED: "A",
 	Effect.GRAPPLED: "G",
 	Effect.READIED: "P",
+	Effect.ASSISTED: "+",
 }
 
 ## Raisons d'avantage ou de désavantage, affichées après le jet.
@@ -539,6 +544,10 @@ const SKILL_NAMES: Dictionary[StringName, String] = {
 	CharacterDef.PERCEPTION: "Perception",
 	CharacterDef.MEDICINE: "Médecine",
 	CharacterDef.INSIGHT: "Intuition",
+	CharacterDef.INTIMIDATION: "Intimidation",
+	CharacterDef.PERSUASION: "Persuasion",
+	CharacterDef.DECEPTION: "Tromperie",
+	CharacterDef.SLEIGHT_OF_HAND: "Escamotage",
 }
 
 
@@ -1119,6 +1128,7 @@ const EFFECT_DESCRIPTIONS: Dictionary[StringName, String] = {
 	Effect.HELPED: "la prochaine attaque d'un allié de l'aidant contre lui a l'avantage (action Aider).",
 	Effect.GRAPPLED: "vitesse 0 ; désavantage à ses attaques contre un autre que son agrippeur, qui peut le traîner. Il se libère par une action (Athlétisme ou Acrobaties contre le DD de la prise).",
 	Effect.READIED: "une action prête, jouée par sa réaction quand son déclencheur se produit, jusqu'au début de son prochain tour.",
+	Effect.ASSISTED: "avantage à son prochain test de la compétence choisie par l'aidant, avant le début du prochain tour de l'aidant (action Aider).",
 }
 
 ## Traits de fiche qui ne sont pas des constantes de CharacterDef : on les
@@ -1545,6 +1555,21 @@ static func inspiration_used_line(event: InspirationUsedEvent) -> String:
 	return "%s dépense son %s : le %d devient %d." % [
 		event.combatant.display_name, HEROIC_INSPIRATION.to_lower(), event.old_value, event.new_value,
 	]
+
+
+## « Roublard aide Guerrier : avantage à son prochain test de Perception. »
+static func assist_given_line(event: AssistGivenEvent) -> String:
+	return "%s aide %s : avantage à son prochain test de %s." % [event.helper.display_name, event.ally.display_name, SKILL_NAMES.get(event.skill, str(event.skill))]
+
+
+## « Guerrier, aidé par Roublard : avantage en Perception. »
+static func check_assisted_line(event: CheckAssistedEvent) -> String:
+	return "%s, aidé par %s : avantage en %s." % [event.combatant.display_name, event.helper.display_name, SKILL_NAMES.get(event.skill, str(event.skill))]
+
+
+## Question de l'action Aider sur un allié debout : la compétence.
+static func assist_prompt(ally: Combatant) -> String:
+	return "Aider %s : avec quelle compétence ?" % ally.display_name
 
 
 static func effect_ended_line(event: EffectEndedEvent) -> String:

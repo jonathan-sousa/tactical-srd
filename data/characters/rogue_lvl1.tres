@@ -35,7 +35,12 @@ weapon_masteries = Array[StringName]([&"shortsword", &"shortbow"])
 traits = Array[StringName]([&"halfling_luck", &"naturally_stealthy"])
 sneak_attack_dice = "1d6"
 skill_bonuses = Dictionary[StringName, int]({
+&"acrobatics": 5,
+&"deception": 2,
 &"perception": 5,
+&"persuasion": 2,
+&"sleight_of_hand": 5,
 &"stealth": 7
 })
+skill_proficiencies = Array[StringName]([&"sleight_of_hand", &"stealth", &"perception", &"acrobatics", &"persuasion", &"deception"])
 saving_throws = Array[int]([1, 3])
