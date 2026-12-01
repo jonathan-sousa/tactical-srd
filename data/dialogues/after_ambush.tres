@@ -17,6 +17,12 @@ speaker = "Roublard"
 portrait = ExtResource("8_rogue")
 text = "Une bourse vide, une dague ébréchée… et un sifflet. Pourquoi un gobelin aurait-il un sifflet ?"
 
+[sub_resource type="Resource" id="Line_after_ambush_wand"]
+script = ExtResource("1_line")
+speaker = "Roublard"
+portrait = ExtResource("8_rogue")
+text = "Et ça, sous les caisses : une baguette gravée de runes. Elle crépite quand je la tiens. Projectile magique, je parie : sept charges, pas une de plus."
+
 [sub_resource type="Resource" id="Line_after_ambush_3"]
 script = ExtResource("1_line")
 speaker = "Guerrier"
@@ -31,4 +37,4 @@ text = "Plus haut sur la crête, derrière des palissades, la bande les attend."
 [resource]
 script = ExtResource("2_dialogue")
 id = &"after_ambush"
-lines = Array[ExtResource("1_line")]([SubResource("Line_after_ambush_1"), SubResource("Line_after_ambush_2"), SubResource("Line_after_ambush_3"), SubResource("Line_after_ambush_4")])
+lines = Array[ExtResource("1_line")]([SubResource("Line_after_ambush_1"), SubResource("Line_after_ambush_2"), SubResource("Line_after_ambush_wand"), SubResource("Line_after_ambush_3"), SubResource("Line_after_ambush_4")])

@@ -142,6 +142,8 @@ static func perform(state: CombatState, actor: Combatant, step: HandStep) -> voi
 			assert(item != null, "Rien à ramasser en %s." % step.cell)
 			state.ground.erase(item)
 			var own := actor.receive(item.weapon)
+			if item.charges >= 0:
+				actor.quantities[own.id] = item.charges
 			# Trouvée (pas lâchée par lui ni par un allié) : elle est à lui.
 			if item.owner == null or item.owner.side != actor.side:
 				actor.found[own.id] = actor.found.get(own.id, 0) + 1

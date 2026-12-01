@@ -1049,7 +1049,12 @@ func drop_held(combatant: Combatant) -> Array[CombatEvent]:
 	var dropped: Array[WeaponDef] = combatant.held.duplicate()
 	for weapon in dropped:
 		combatant.release(weapon)
-		ground.append(GroundItem.new(weapon, combatant.position, combatant))
+		var item := GroundItem.new(weapon, combatant.position, combatant)
+		if weapon.kind == WeaponDef.Kind.ITEM:
+			# Les charges de la baguette restent dans la baguette.
+			item.charges = combatant.quantity_of(weapon.id)
+			combatant.quantities.erase(weapon.id)
+		ground.append(item)
 	return [WeaponsDroppedEvent.new(combatant, dropped, combatant.position)]
 
 

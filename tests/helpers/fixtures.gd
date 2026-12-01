@@ -96,6 +96,19 @@ static func dagger() -> WeaponDef:
 	return weapon
 
 
+## Baguette de projectiles magiques, conforme à
+## data/weapons/wand_of_magic_missiles.tres : un objet tenu en main, 7 charges.
+static func wand() -> WeaponDef:
+	var wand := WeaponDef.new()
+	wand.id = &"wand_of_magic_missiles"
+	wand.display_name = "Baguette de projectiles magiques"
+	wand.short_name = "Baguette"
+	wand.kind = WeaponDef.Kind.ITEM
+	wand.damage_dice = ""
+	wand.charges = 7
+	return wand
+
+
 static func fighter() -> CharacterDef:
 	var def := CharacterDef.new()
 	def.id = &"fighter_lvl1"

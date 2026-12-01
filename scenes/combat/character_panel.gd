@@ -17,6 +17,9 @@ var hands_label: Label
 
 
 func _ready() -> void:
+	# Les ressources (Attaque sournoise, charges de la baguette…) passent à la
+	# ligne plutôt que d'élargir le panneau, et l'écran avec lui.
+	_resources_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	budget = TurnBudget.new()
 	add_child(budget)
 	move_child(budget, _hp_label.get_index() + 1)

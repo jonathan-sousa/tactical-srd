@@ -41,6 +41,21 @@ func test_a_weapon_found_in_a_fight_is_kept_for_the_next_one() -> void:
 	assert_int(next.carried(next.weapon_by_id(&"dagger"))).is_equal(1)
 
 
+func test_the_rogue_finds_the_wand_after_the_ambush() -> void:
+	_game.new_game()
+	_game.complete_step(GameStateScript.Outcome.DONE)
+	assert_dict(_game.party[1].extra_weapons).is_empty()
+	_game.complete_step(GameStateScript.Outcome.VICTORY, _survivors(_survivor(12)))
+	assert_str(_game.current_step_id).is_equal("after_ambush")
+	assert_dict(_game.party[1].extra_weapons).is_equal({&"wand_of_magic_missiles": 1})
+	assert_dict(_game.party[1].item_charges).is_equal({&"wand_of_magic_missiles": 7})
+	assert_dict(_game.party[0].extra_weapons).is_empty()
+	var rogue := Combatant.new(_game.party_definitions()[1], Combatant.Side.PLAYER)
+	_game.party[1].apply_to(rogue)
+	assert_object(MagicAction.magic_item_of(rogue)).is_not_null()
+	assert_int(rogue.quantity_of(&"wand_of_magic_missiles")).is_equal(7)
+
+
 func test_new_game_starts_at_first_step_with_full_hp() -> void:
 	_game.new_game()
 	assert_str(_game.current_step_id).is_equal("intro")
