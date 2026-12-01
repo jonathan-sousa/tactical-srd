@@ -171,7 +171,15 @@ puis recopier les graines dans `tests/rules/reference_combats_test.gd`.
 autoload/      singletons : SceneRouter, GameState, SaveManager, Settings, AudioManager, Autoplay
 rules/         moteur de règles pur (RefCounted, aucun Node)
   actions/     actions du joueur et de l'IA (déplacement, attaque, se cacher…)
+  ai/          IA des ennemis et simulateur de combats
+  attack/      résolution et prévision des attaques
+  board/       grille : chemins, ligne de vue, cases
+  combat/      état du combat, combattants, initiative, effets, PV
+  decisions/   choix en suspens (réactions, fenêtres de décision, actions préparées)
+  dice/        dés, tests d20, caractéristiques, jets de sauvegarde, avantage
   events/      événements émis par le moteur, rejoués par la présentation
+  hands/       objets en main et au sol
+  record/      enregistrement des combats, état du groupe entre deux combats
 data/
   defs/        scripts des types de Resource (CharacterDef, WeaponDef…)
   characters/  .tres des personnages et monstres
