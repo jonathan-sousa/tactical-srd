@@ -65,20 +65,56 @@ static func can_target(state: CombatState, caster: Combatant, target: Combatant)
 
 
 ## Faut-il sortir la baguette avant de lancer ? Vide si elle est en main ou
-## si l'interaction gratuite peut la sortir, sinon la raison du refus.
-func hands_reason(state: CombatState) -> StringName:
-	if actor.held.has(item):
+## si l'interaction gratuite de son tour peut la sortir, sinon la raison.
+static func hands_reason_for(state: CombatState, caster: Combatant, wand: WeaponDef) -> StringName:
+	if caster.held.has(wand):
 		return &""
-	if readied or state.active() != actor or state.object_interaction_used:
+	if state.active() != caster or state.object_interaction_used:
 		return NOT_HELD
-	if state.free_hands(actor) <= 0:
+	if state.free_hands(caster) <= 0:
 		return NO_FREE_HAND
 	return &""
+
+
+## La baguette passe en main si elle n'y est pas (interaction gratuite).
+static func draw_if_needed(state: CombatState, caster: Combatant, wand: WeaponDef) -> Array[CombatEvent]:
+	if caster.held.has(wand):
+		return []
+	state.object_interaction_used = true
+	var draw := HandStep.new(HandStep.Kind.DRAW, wand)
+	Hands.perform(state, caster, draw)
+	return [HandsChangedEvent.new(caster, draw)]
+
+
+## Dépense des charges ; la dernière dépensée, 1d20 : sur un 1, la baguette
+## tombe en poussière (elle quitte les mains et l'inventaire).
+static func spend_charges(caster: Combatant, wand: WeaponDef, spent: int, dice: Dice) -> ChargesSpentEvent:
+	var left := caster.quantity_of(wand.id) - spent
+	caster.quantities[wand.id] = left
+	var event := ChargesSpentEvent.new(caster, wand, spent, left)
+	if left == 0:
+		event.last_charge_roll = dice.roll_die(20)
+		if event.last_charge_roll == 1:
+			event.destroyed = true
+			caster.held.erase(wand)
+			caster.weapons.erase(wand)
+			caster.found.erase(wand.id)
+			caster.quantities.erase(wand.id)
+	return event
 
 
 func _validate(state: CombatState) -> StringName:
 	if _action_spent(state):
 		return ACTION_ALREADY_USED
+	if readied:
+		# Sort préparé : déjà lancé (charges dépensées), on libère son énergie.
+		if charges < 1 or charges > MAX_CHARGES or targets.size() != darts_for(charges):
+			return INVALID_CHOICE
+		for target in targets:
+			var reason := can_target(state, actor, target)
+			if not reason.is_empty():
+				return reason
+		return &""
 	if item == null or item.kind != WeaponDef.Kind.ITEM or actor.carried(item) <= 0:
 		return NO_WEAPON
 	if charges < 1 or charges > MAX_CHARGES:
@@ -91,19 +127,20 @@ func _validate(state: CombatState) -> StringName:
 		var reason := can_target(state, actor, target)
 		if not reason.is_empty():
 			return reason
-	return hands_reason(state)
+	return hands_reason_for(state, actor, item)
 
 
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	_spend_action(state)
 	var events: Array[CombatEvent] = []
-	if not actor.held.has(item):
-		state.object_interaction_used = true
-		var draw := HandStep.new(HandStep.Kind.DRAW, item)
-		Hands.perform(state, actor, draw)
-		events.append(HandsChangedEvent.new(actor, draw))
-	var left := actor.quantity_of(item.id) - charges
-	actor.quantities[item.id] = left
+	var spent: ChargesSpentEvent = null
+	if readied:
+		# L'énergie gardée part : la Concentration n'a plus d'objet.
+		state.remove_effect(actor, Effect.CONCENTRATING)
+	else:
+		events.append_array(draw_if_needed(state, actor, item))
+		spent = spend_charges(actor, item, charges, dice)
+	var left := actor.quantity_of(item.id) if spent == null else spent.charges_left
 	var damage: Array[int] = []
 	var totals: Dictionary[Combatant, int] = {}
 	for target in targets:
@@ -111,14 +148,10 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		damage.append(dart)
 		totals[target] = totals.get(target, 0) + dart
 	var missile := MagicMissileEvent.new(actor, item, charges, targets, damage, left)
-	if left == 0:
-		missile.last_charge_roll = dice.roll_die(20)
-		if missile.last_charge_roll == 1:
-			missile.destroyed = true
-			actor.held.erase(item)
-			actor.weapons.erase(item)
-			actor.found.erase(item.id)
-			actor.quantities.erase(item.id)
+	if spent != null:
+		missile.last_charge_roll = spent.last_charge_roll
+		missile.destroyed = spent.destroyed
+	missile.readied = readied
 	events.append(missile)
 	# Les fléchettes frappent en même temps : chaque cible subit leur somme.
 	for target: Combatant in totals:

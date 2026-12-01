@@ -171,7 +171,10 @@ static func encode(action: Action) -> Dictionary:
 		return {"type": ESCAPE}
 	if action is ReadyAction:
 		var ready := action as ReadyAction
-		return {"type": READY, "response": str(ready.response), "trigger": str(ready.trigger), "weapon": str(ready.weapon.id), "mode": str(ready.unarmed_mode)}
+		var readied_entry := {"type": READY, "response": str(ready.response), "trigger": str(ready.trigger), "weapon": str(ready.weapon.id), "mode": str(ready.unarmed_mode)}
+		if ready.charges > 0:
+			readied_entry["charges"] = ready.charges
+		return readied_entry
 	if action is TriggerReadiedAction:
 		return {"type": TRIGGER_READIED, "response": encode((action as TriggerReadiedAction).response)}
 	if action is DeclineReadiedAction:
@@ -246,7 +249,9 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 		DECLINE_SWAP:
 			return DeclineSwapAction.new(actor)
 		MAGIC:
-			var magic_item := _weapon(actor, entry.get("item"))
+			# Une baguette tombée en poussière en préparant le sort : on la
+			# retrouve parmi les armes du jeu.
+			var magic_item := _weapon(actor, entry.get("item"), true)
 			var magic_charges: Variant = entry.get("charges")
 			var magic_cells: Variant = entry.get("targets")
 			if magic_item == null or not _is_whole_number(magic_charges) or typeof(magic_cells) != TYPE_ARRAY:
@@ -323,7 +328,10 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			var unarmed_mode: Variant = entry.get("mode", "")
 			if typeof(response) != TYPE_STRING or typeof(trigger) != TYPE_STRING or ready_weapon == null or typeof(unarmed_mode) != TYPE_STRING:
 				return null
-			return ReadyAction.new(actor, StringName(response), StringName(trigger), ready_weapon, StringName(unarmed_mode))
+			var ready_charges: Variant = entry.get("charges", 0)
+			if not _is_whole_number(ready_charges):
+				return null
+			return ReadyAction.new(actor, StringName(response), StringName(trigger), ready_weapon, StringName(unarmed_mode), int(ready_charges))
 		TRIGGER_READIED:
 			if typeof(entry.get("response")) != TYPE_DICTIONARY:
 				return null

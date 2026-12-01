@@ -14,6 +14,8 @@ var charges_left: int
 ## elle tombe en poussière.
 var last_charge_roll: int = 0
 var destroyed: bool = false
+## Sort préparé, libéré par la réaction : ses charges étaient déjà dépensées.
+var readied: bool = false
 
 
 func _init(p_combatant: Combatant, p_item: WeaponDef, p_charges: int, p_targets: Array[Combatant], p_dart_damage: Array[int], p_charges_left: int) -> void:

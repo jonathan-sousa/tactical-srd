@@ -20,6 +20,10 @@ var unarmed_mode: StringName = &""
 ## Ennemis qui remplissaient déjà le déclencheur au dernier coup d'œil : le
 ## déclencheur, c'est un ennemi qui le remplit et n'y était pas.
 var seen: Array[Combatant] = []
+## Magie préparée : les charges déjà dépensées (le sort est lancé, gardé par
+## Concentration), et l'objet qui l'a lancé.
+var charges: int = 0
+var item: WeaponDef
 
 
 func _init(p_combatant: Combatant, p_response: StringName, p_trigger: StringName, p_weapon: WeaponDef, p_unarmed_mode: StringName = &"") -> void:
@@ -64,6 +68,8 @@ func accepts(action: Action, trigger_creature: Combatant) -> bool:
 			return action is HelpAction
 		StudyAction.ID:
 			return action is StudyAction
+		MagicAction.ID:
+			return action is MagicAction and (action as MagicAction).charges == charges
 		InfluenceAction.ID:
 			return action is InfluenceAction
 		InteractAction.ID:
