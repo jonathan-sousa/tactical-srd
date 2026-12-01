@@ -564,6 +564,13 @@ func _notification(what: int) -> void:
 		_hover_preview.set_tactical(false)
 
 
+# Note Godot : _exit_tree est appelé quand le nœud quitte l'arbre (changement
+# de scène) : le combat abandonné en pleine question est libéré.
+func _exit_tree() -> void:
+	if state != null:
+		state.release()
+
+
 # --- Déroulement -------------------------------------------------------------
 
 

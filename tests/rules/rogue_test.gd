@@ -477,3 +477,10 @@ func test_a_member_saved_without_arrows_has_a_full_quiver() -> void:
 	assert_object(member).is_not_null()
 	member.clamp_to(Fixtures.rogue())
 	assert_int(member.ammunition[&"shortbow"]).is_equal(20)
+
+
+## Un test peut finir sur une question laissée ouverte (state.pending) : on la
+## lâche, sinon sa fonction de suite retiendrait l'état du combat.
+func after_test() -> void:
+	if _state != null:
+		_state.release()

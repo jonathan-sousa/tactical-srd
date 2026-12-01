@@ -49,7 +49,18 @@ jobs:
           mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
 
       - name: Tests gdUnit4
-        run: GODOT_BIN="$HOME/godot/godot" scripts/test.sh
+        run: |
+          set -o pipefail
+          GODOT_BIN="$HOME/godot/godot" scripts/test.sh 2>&1 | tee tests.log
+
+      # Un objet du moteur retenu par un cycle de références (RefCounted) ne
+      # se libère jamais : Godot le signale à la fermeture.
+      - name: Aucune fuite à la fermeture des tests
+        run: |
+          if grep -E "leaked at exit|still in use at exit" tests.log; then
+            echo "::error::Des objets ne sont pas libérés à la fermeture des tests (voir tests/rules/memory_test.gd)."
+            exit 1
+          fi
 
       - name: Démarrage sans erreur ni avertissement
         run: |

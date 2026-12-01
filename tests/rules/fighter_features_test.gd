@@ -392,3 +392,10 @@ func test_opportunity_attack_miss_then_inspiration_then_the_move_resumes() -> vo
 	assert_that(_goblin.position).is_equal(Vector2i(3, 1))
 	# Graze sur l'attaque d'opportunité ratée.
 	assert_int(_goblin.hp).is_equal(7)
+
+
+## Un test peut finir sur une question laissée ouverte (state.pending) : on la
+## lâche, sinon sa fonction de suite retiendrait l'état du combat.
+func after_test() -> void:
+	if _state != null:
+		_state.release()

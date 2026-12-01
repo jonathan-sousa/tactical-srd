@@ -207,6 +207,10 @@ func _sort_initiative() -> Array[CombatEvent]:
 	var entries: Array[InitiativeEntry] = []
 	for test in _initiative_tests:
 		entries.append(InitiativeEntry.new(test.combatant, test.roll, test.bonus))
+	# Chaque test garde une fonction de suite qui pointe vers cet état : on
+	# les lâche, sinon l'état et ses tests se retiendraient l'un l'autre (un
+	# cycle de références que RefCounted ne libère jamais).
+	_initiative_tests.clear()
 	initiative = Initiative.sort(entries)
 	round = 1
 	_active_index = 0
@@ -469,6 +473,16 @@ func roll_saving_throw(
 ##
 ## Après une victoire, les personnages restés à terre se relèvent à 1 PV
 ## (voir CombatantRecoveredEvent).
+## Lâche les décisions en suspens et les déplacements interrompus, quand le
+## combat est abandonné (scène quittée en pleine question). Leurs fonctions
+## de suite pointent vers cet état : sans cela, l'état et elles se
+## retiendraient l'un l'autre, et RefCounted ne les libérerait jamais.
+func release() -> void:
+	pending = null
+	suspended_moves.clear()
+	_initiative_tests.clear()
+
+
 func check_end() -> Array[CombatEvent]:
 	if is_over:
 		return []
