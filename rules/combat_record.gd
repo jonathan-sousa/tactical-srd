@@ -33,6 +33,7 @@ const SECOND_WIND := "second_wind"
 const SEARCH := "search"
 const STUDY := "study"
 const INFLUENCE := "influence"
+const MAGIC := "magic"
 const STAND_UP := "stand_up"
 const HIDE := "hide"
 const END_TURN := "end_turn"
@@ -128,6 +129,12 @@ static func encode(action: Action) -> Dictionary:
 		return {"type": SWAP_INITIATIVE, "ally": _cell_to_array((action as SwapInitiativeAction).ally.position)}
 	if action is DeclineSwapAction:
 		return {"type": DECLINE_SWAP}
+	if action is MagicAction:
+		var magic := action as MagicAction
+		var cells: Array = []
+		for target in magic.targets:
+			cells.append(_cell_to_array(target.position))
+		return {"type": MAGIC, "item": str(magic.item.id), "charges": magic.charges, "targets": cells}
 	if action is InfluenceAction:
 		var influence := action as InfluenceAction
 		return {"type": INFLUENCE, "cell": _cell_to_array(influence.target.position), "skill": str(influence.skill)}
@@ -238,6 +245,20 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			return SwapInitiativeAction.new(actor, ally) if ally != null else null
 		DECLINE_SWAP:
 			return DeclineSwapAction.new(actor)
+		MAGIC:
+			var magic_item := _weapon(actor, entry.get("item"))
+			var magic_charges: Variant = entry.get("charges")
+			var magic_cells: Variant = entry.get("targets")
+			if magic_item == null or not _is_whole_number(magic_charges) or typeof(magic_cells) != TYPE_ARRAY:
+				return null
+			var magic_targets: Array[Combatant] = []
+			for raw_cell: Variant in magic_cells:
+				var magic_cell: Variant = _array_to_cell(raw_cell)
+				var magic_target := state.combatant_at(magic_cell) if magic_cell != null else null
+				if magic_target == null:
+					return null
+				magic_targets.append(magic_target)
+			return MagicAction.new(actor, magic_item, int(magic_charges), magic_targets)
 		INFLUENCE:
 			var influence_cell: Variant = _array_to_cell(entry.get("cell"))
 			var influenced := state.combatant_at(influence_cell) if influence_cell != null else null

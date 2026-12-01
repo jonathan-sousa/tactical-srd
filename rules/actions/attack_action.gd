@@ -53,7 +53,7 @@ func _validate(state: CombatState) -> StringName:
 			return reason
 	elif _action_spent(state):
 		return ACTION_ALREADY_USED
-	if weapon == null or (not weapon.is_unarmed() and not actor.weapons.has(weapon)):
+	if weapon == null or (not weapon.is_unarmed() and (not actor.weapons.has(weapon) or not weapon.is_weapon())):
 		return NO_WEAPON
 	if weapon.has_property(WeaponDef.AMMUNITION) and actor.quantity(weapon) <= 0:
 		return NO_AMMUNITION

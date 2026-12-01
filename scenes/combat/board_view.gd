@@ -351,6 +351,9 @@ func _draw_ground_items() -> void:
 			var id: StringName = ids[i]
 			if WEAPON_SPRITE_INDEX.has(id):
 				layer.draw_texture_rect_region(WEAPON_SPRITES, at, Rect2(WEAPON_SPRITE_INDEX[id] * 16, 0, 16, 16))
+			elif id != &"shortbow" and Icons.has_icon(id):
+				# Un objet (la baguette) : son icône de la barre.
+				layer.draw_texture_rect(Icons.of(id), at, false)
 			else:
 				# Pas de tuile d'arc : un arc tracé.
 				var center := at.get_center()

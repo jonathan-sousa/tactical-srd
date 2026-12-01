@@ -24,7 +24,7 @@ const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7
 ## Rangs des actions dans la barre (voir CommandBar.Tier), dans l'ordre
 ## d'affichage. Les actions bonus de classe suivent les actions courantes.
 const COMMON_ACTIONS: Array[StringName] = [StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE, HideAction.ID]
-const SITUATIONAL_ACTIONS: Array[StringName] = [SearchAction.ID, Texts.PICK_UP_ID, StandUpAction.ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID]
+const SITUATIONAL_ACTIONS: Array[StringName] = [MagicAction.ID, SearchAction.ID, Texts.PICK_UP_ID, StandUpAction.ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID]
 const MORE_ACTIONS: Array[StringName] = [ReadyAction.ID, HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID]
 ## Compétences proposées pour aider un allié à un test : celles des tests du
 ## combat (se cacher, chercher, se libérer, stabiliser).
@@ -168,6 +168,10 @@ var _help_armed := false
 var _study_armed := false
 ## Influencer attend un clic sur l'ennemi à influencer.
 var _influence_armed := false
+## Projectile magique : charges choisies, et les cibles des fléchettes déjà
+## désignées. 0 charge : on ne vise pas.
+var _magic_charges := 0
+var _magic_targets: Array[Combatant] = []
 ## Un déplacement préparé attend sa case : le prochain clic la donne.
 var _picking_ready_cell := false
 
@@ -866,8 +870,20 @@ func _register_event_handlers() -> void:
 		AssistGivenEvent: _on_assist_given,
 		StudiedEvent: _on_studied,
 		InfluencedEvent: _on_influenced,
+		MagicMissileEvent: _on_magic_missile,
 		CheckAssistedEvent: _on_check_assisted,
 	}
+
+
+## Projectile magique : le journal donne chaque fléchette ; les dégâts
+## s'affichent ensuite, cible par cible (DamageDealtEvent).
+func _on_magic_missile(event: MagicMissileEvent) -> void:
+	_log.add_line(Texts.magic_missile_line(event))
+	_last_roll.show_roll(Texts.magic_missile_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant)))
+	AudioManager.play(AudioManager.SWING)
+	if event.destroyed:
+		_log.add_line(Texts.wand_crumbled_line(event), LOG_MUTED_COLOR)
+	_refresh()
 
 
 ## Influencer : réussi, l'ennemi quitte le combat ; son pion et sa pastille
@@ -962,6 +978,7 @@ func _on_initiative_swapped(event: InitiativeSwappedEvent) -> void:
 
 func _on_turn_started(event: TurnStartedEvent) -> void:
 	_help_armed = false
+	_magic_charges = 0
 	_study_armed = false
 	_influence_armed = false
 	if event.round != _logged_round:
@@ -1195,6 +1212,9 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 		return
 	if not _is_player_turn():
 		return
+	if _magic_charges > 0:
+		_aim_dart(cell)
+		return
 	if _influence_armed:
 		_influence_armed = false
 		var urged := _enemy_token_at(cell)
@@ -1288,6 +1308,9 @@ func _on_cell_hovered(cell: Vector2i) -> void:
 		return
 	if _study_armed:
 		_set_hint(Texts.STUDY_ARMED_HINT)
+		return
+	if _magic_charges > 0:
+		_set_hint(Texts.magic_aim_hint(_magic_targets, MagicAction.darts_for(_magic_charges)))
 		return
 	if _influence_armed:
 		_set_hint(Texts.INFLUENCE_ARMED_HINT)
@@ -1564,7 +1587,7 @@ func _build_command_bar() -> void:
 	# Armes et options à mains nues forment un seul choix.
 	var group := ButtonGroup.new()
 	_command_bar.add_attack_header(Texts.SECTION_WEAPONS)
-	var weapons := _player.weapons
+	var weapons := _attack_weapons()
 	for i in weapons.size():
 		var weapon := weapons[i]
 		var button := _make_choice_button(group)
@@ -1611,6 +1634,7 @@ func _build_command_bar() -> void:
 	_action_factories[EscapeGrappleAction.ID] = func() -> Action: return EscapeGrappleAction.new(_player)
 	_action_factories[StudyAction.ID] = _study_for_button
 	_action_factories[InfluenceAction.ID] = _influence_for_button
+	_action_factories[MagicAction.ID] = _magic_for_button
 	_action_factories[ReleaseGrappleAction.ID] = _release_for_button
 	# Préparer : sa réponse et son déclencheur se choisissent ensuite ; le
 	# bouton ne vérifie que l'action du tour.
@@ -1690,6 +1714,8 @@ func _situation_applies(id: StringName) -> bool:
 			return not state.items_in_reach(_player).is_empty()
 		StandUpAction.ID:
 			return state.has_effect(_player, Effect.PRONE)
+		MagicAction.ID:
+			return MagicAction.magic_item_of(_player) != null
 		EscapeGrappleAction.ID:
 			return state.is_grappled(_player)
 		ReleaseGrappleAction.ID:
@@ -2007,6 +2033,9 @@ func _on_action_pressed(id: StringName) -> void:
 		else:
 			_set_hint(Texts.reason(_action_factories[id].call().validate(state)), true)
 		return
+	if id == MagicAction.ID:
+		await _choose_magic()
+		return
 	if id == InfluenceAction.ID:
 		# Un seul ennemi prêt à céder : on lui parle. Sinon, on le désigne.
 		var urged := _influence_targets()
@@ -2035,6 +2064,83 @@ func _on_action_pressed(id: StringName) -> void:
 			_set_hint(Texts.HELP_ARMED_HINT if _help_armed else Texts.reason(_help_for_button().validate(state)), not _help_armed)
 		return
 	_perform(_action_factories[id].call())
+
+
+## Pour le bouton Magie : une action valide (une charge, toutes les
+## fléchettes sur le premier ennemi possible) s'il y en a une, sinon une
+## action refusée avec sa raison.
+func _magic_for_button() -> Action:
+	var item := MagicAction.magic_item_of(_player)
+	var targets: Array[Combatant] = []
+	for enemy in state.living_enemies_of(_player):
+		if MagicAction.can_target(state, _player, enemy).is_empty():
+			for i in MagicAction.darts_for(1):
+				targets.append(enemy)
+			break
+	return MagicAction.new(_player, item, 1, targets)
+
+
+## Magie : les charges se choisissent dans la barre, puis on clique une
+## cible par fléchette.
+func _choose_magic() -> void:
+	var item := MagicAction.magic_item_of(_player)
+	var probe := _magic_for_button()
+	var reason := probe.validate(state)
+	if not reason.is_empty() and reason != Action.INVALID_CHOICE:
+		_set_hint(Texts.reason(reason), true)
+		return
+	var labels: PackedStringArray = []
+	var no_icons: Array[Texture2D] = []
+	for charges in range(1, mini(MagicAction.MAX_CHARGES, _player.quantity_of(item.id)) + 1):
+		labels.append(Texts.magic_charges_option(charges, MagicAction.darts_for(charges)))
+	var was_busy := _busy
+	_busy = true
+	_clear_hover()
+	_clear_action_preview()
+	_refresh()
+	_set_hint(Texts.magic_prompt(_player.quantity_of(item.id)))
+	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
+	_busy = was_busy
+	_refresh()
+	if picked < 0:
+		_set_hint("")
+		return
+	_magic_charges = picked + 1
+	_magic_targets.clear()
+	_set_hint(Texts.magic_aim_hint(_magic_targets, MagicAction.darts_for(_magic_charges)))
+	_board.ring_cells = _token_cells(_magic_candidates())
+
+
+## Créatures que les fléchettes peuvent viser maintenant.
+func _magic_candidates() -> Array[Combatant]:
+	var found: Array[Combatant] = []
+	for combatant in state.combatants:
+		if combatant != _player and MagicAction.can_target(state, _player, combatant).is_empty():
+			found.append(combatant)
+	return found
+
+
+## Une fléchette de plus sur la créature de cette case ; toutes visées, le
+## sort part. Un clic sans cible possible annule.
+func _aim_dart(cell: Vector2i) -> void:
+	var target := state.combatant_at(cell)
+	if target == null or target == _player or not MagicAction.can_target(state, _player, target).is_empty():
+		_magic_charges = 0
+		_magic_targets.clear()
+		_board.ring_cells = []
+		_set_hint("")
+		return
+	_magic_targets.append(target)
+	var darts := MagicAction.darts_for(_magic_charges)
+	if _magic_targets.size() < darts:
+		_set_hint(Texts.magic_aim_hint(_magic_targets, darts))
+		return
+	var cast := MagicAction.new(_player, MagicAction.magic_item_of(_player), _magic_charges, _magic_targets.duplicate())
+	_magic_charges = 0
+	_magic_targets.clear()
+	_board.ring_cells = []
+	_set_hint("")
+	_perform(cast)
 
 
 ## Façons possibles d'influencer `target` maintenant (Intimidation,
@@ -2191,9 +2297,21 @@ func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:
 
 
 ## L'arme est-elle sous la main : portée, ou au sol à portée de main ?
+## Armes du volet Attaque : celles du personnage, sans ses objets (la
+## baguette).
+func _attack_weapons() -> Array[WeaponDef]:
+	var found: Array[WeaponDef] = []
+	for weapon in _player.weapons:
+		if weapon.is_weapon():
+			found.append(weapon)
+	return found
+
+
 func _can_take(weapon: WeaponDef) -> bool:
 	if weapon.is_unarmed():
 		return true
+	if not weapon.is_weapon():
+		return false
 	if weapon.has_property(WeaponDef.AMMUNITION) and _player.quantity(weapon) <= 0:
 		return false
 	return _player.carried(weapon) > 0 or state.item_in_reach(_player, weapon.id) != null
@@ -2207,6 +2325,7 @@ func _on_weapon_pressed(weapon: WeaponDef) -> void:
 
 func _on_end_turn_pressed() -> void:
 	_help_armed = false
+	_magic_charges = 0
 	_study_armed = false
 	_influence_armed = false
 	if _is_player_turn():
@@ -2218,7 +2337,7 @@ func _on_end_turn_pressed() -> void:
 
 func _refresh() -> void:
 	# Une arme ramassée rejoint le volet Attaque : on reconstruit la barre.
-	if _weapon_buttons.size() != _player.weapons.size():
+	if _weapon_buttons.size() != _attack_weapons().size():
 		_build_command_bar()
 	_panel.refresh(_player, state)
 	_initiative_bar.refresh(state, _player)

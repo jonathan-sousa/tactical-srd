@@ -9,8 +9,10 @@ extends Resource
 
 ## Arme de corps à corps (épée, javelot…) ou arme à distance (arc…). Un
 ## javelot reste une arme de corps à corps : il peut aussi être lancé grâce à
-## sa propriété Lancer.
-enum Kind { MELEE, RANGED }
+## sa propriété Lancer. ITEM : un objet tenu en main qui n'est pas une arme
+## (la Baguette de projectiles magiques) ; il se sort, se range, tombe et se
+## ramasse comme une arme, mais ne sert pas à attaquer.
+enum Kind { MELEE, RANGED, ITEM }
 ## Catégorie du SRD (« Simple » ou « Martial ») : elle dit qui maîtrise
 ## l'arme (CharacterDef.weapon_training).
 enum Category { SIMPLE, MARTIAL }
@@ -65,6 +67,9 @@ const VEX := &"vex"
 ## Maîtrise de l'arme, utilisable seulement par qui la maîtrise
 ## (CharacterDef.weapon_masteries). Vide si aucune.
 @export var mastery: StringName = &""
+## Objet magique à charges (ITEM) : charges au départ (7 pour la baguette).
+## Elles se comptent dans Combatant.quantities.
+@export var charges: int = 0
 
 
 ## Arme du jeu portant cet identifiant (`res://data/weapons/<id>.tres`),
@@ -84,6 +89,11 @@ static func find(weapon_id: StringName) -> WeaponDef:
 		return null
 	var weapon := ResourceLoader.load(path) as WeaponDef
 	return weapon if weapon != null and weapon.id == weapon_id else null
+
+
+## Une arme, avec laquelle on attaque (pas un objet comme la baguette) ?
+func is_weapon() -> bool:
+	return kind != Kind.ITEM
 
 
 func has_property(property: StringName) -> bool:

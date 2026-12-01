@@ -197,6 +197,7 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	HelpAction.ID: "Aider",
 	StudyAction.ID: "Étudier",
 	InfluenceAction.ID: "Influencer",
+	MagicAction.ID: "Magie",
 	InteractAction.ID: "Interagir",
 	PICK_UP_ID: "Ramasser",
 	EscapeGrappleAction.ID: "Se libérer",
@@ -215,6 +216,7 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	HideAction.ID: "Discrétion contre DD 15, hors de vue de tout ennemi.",
 	HelpAction.ID: "Au contact : distraire un ennemi (avantage à un allié) ou stabiliser un mourant (Médecine DD 10). Ou aider un allié en vue : avantage à son prochain test d'une compétence que vous maîtrisez.",
 	StudyAction.ID: "Intelligence (Arcanes) DD 10 sur un ennemi en vue : réussi, ses PV, ses attaques et ses capacités sont connus pour toute la partie.",
+	MagicAction.ID: "Baguette : Projectile magique, 1 à 3 charges, 3 à 5 fléchettes de 1d4 + 1 qui touchent toujours, à répartir entre les créatures en vue (24 cases).",
 	InfluenceAction.ID: "Pousser un ennemi en sang, ou le dernier debout, à fuir (Intimidation) ou à se rendre (Persuasion) : DD 15, avec le désavantage.",
 	InteractAction.ID: "Sortir, ranger ou ramasser une arme. Gratuit une fois par tour, puis une action.",
 	PICK_UP_ID: "Ramasser une arme à portée de main. Gratuit une fois par tour, puis une action.",
@@ -266,6 +268,7 @@ static func controls_text() -> String:
 	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[ReleaseGrappleAction.ID]), ACTION_NAMES[ReleaseGrappleAction.ID])
 	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[StudyAction.ID]), "%s un ennemi" % ACTION_NAMES[StudyAction.ID])
 	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[InfluenceAction.ID]), "%s un ennemi (fuir ou se rendre)" % ACTION_NAMES[InfluenceAction.ID])
+	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[MagicAction.ID]), "%s : la baguette (Projectile magique)" % ACTION_NAMES[MagicAction.ID])
 	row.call(END_TURN_KEY, END_TURN)
 	row.call("O / N, 1, 2…", "répondre à une question")
 	row.call(ESCAPE_KEY, "fermer un volet, revenir en arrière, ou ce menu")
@@ -662,6 +665,9 @@ static func resources_line(combatant: Combatant, sneak_attack_used: bool = false
 		parts.append("%s : %d / %d" % [SECOND_WIND, combatant.second_wind_uses, combatant.definition.second_wind_uses])
 	if combatant.definition.heroic_inspiration:
 		parts.append("%s : %s" % ["Inspiration", "oui" if combatant.heroic_inspiration else "non"])
+	for weapon in combatant.weapons:
+		if weapon.kind == WeaponDef.Kind.ITEM and combatant.carried(weapon) > 0:
+			parts.append("%s : %s" % [weapon.short_name, _count(combatant.quantity_of(weapon.id), "charge")])
 	return " · ".join(parts)
 
 
@@ -1061,6 +1067,7 @@ const ACTION_COSTS: Dictionary[StringName, String] = {
 	HelpAction.ID: COST_ACTION,
 	StudyAction.ID: COST_ACTION,
 	InfluenceAction.ID: COST_ACTION,
+	MagicAction.ID: COST_ACTION,
 	InteractAction.ID: COST_FREE,
 	PICK_UP_ID: COST_FREE,
 	EscapeGrappleAction.ID: COST_ACTION,
@@ -1245,12 +1252,15 @@ static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: 
 	if not known:
 		var names: PackedStringArray = []
 		for weapon in combatant.weapons:
-			names.append(weapon.display_name)
+			if weapon.is_weapon():
+				names.append(weapon.display_name)
 		lines.append("• " + ", ".join(names))
 		lines.append("")
 		lines.append(colored(SHEET_UNKNOWN, Palette.MUTED))
 		return "\n".join(lines)
 	for weapon in combatant.weapons:
+		if not weapon.is_weapon():
+			continue
 		var detail := weapon_tooltip(combatant, weapon).split("\n")
 		lines.append("• " + detail[0])
 		for i in range(1, detail.size()):
@@ -1497,6 +1507,50 @@ static func influenced_line(event: InfluencedEvent) -> String:
 	if event.success:
 		return "%s persuade %s de se rendre (%s) : il quitte le combat." % [event.combatant.display_name, name, roll]
 	return "%s tente de persuader %s de se rendre (%s) : il refuse." % [event.combatant.display_name, name, roll]
+
+
+## « Roublard lance Projectile magique (baguette, 2 charges) : Gobelin 1
+## 3 + 5, Gobelin 2 4 + 2. Reste 5 charges. »
+static func magic_missile_line(event: MagicMissileEvent) -> String:
+	var per_target: Dictionary[Combatant, PackedStringArray] = {}
+	for i in event.targets.size():
+		var target := event.targets[i]
+		if not per_target.has(target):
+			per_target[target] = PackedStringArray()
+		per_target[target].append(str(event.dart_damage[i]))
+	var hits: PackedStringArray = []
+	for target: Combatant in per_target:
+		hits.append("%s %s" % [target.short_name(), " + ".join(per_target[target])])
+	var line := "%s lance Projectile magique (%s, %s, %s) : %s. Reste %s." % [
+		event.combatant.display_name, event.item.short_name.to_lower(), _count(event.charges, "charge"),
+		_count(event.targets.size(), "fléchette"), ", ".join(hits), _count(event.charges_left, "charge"),
+	]
+	if event.last_charge_roll > 0 and not event.destroyed:
+		line += " Dernière charge : d20 = %d, la baguette tient bon." % event.last_charge_roll
+	return line
+
+
+static func wand_crumbled_line(event: MagicMissileEvent) -> String:
+	return "Dernière charge : d20 = 1, la %s tombe en poussière." % event.item.short_name.to_lower()
+
+
+## Magie : le nombre de charges, dans la barre.
+static func magic_charges_option(charges: int, darts: int) -> String:
+	return "%s : %s" % [_count(charges, "charge"), _count(darts, "fléchette")]
+
+
+static func magic_prompt(left: int) -> String:
+	return "Projectile magique : combien de charges ? (il en reste %d)" % left
+
+
+## Visée des fléchettes : « Projectile magique : fléchette 2 / 4, cliquez
+## une cible (Gobelin 1) ; clic ailleurs pour annuler. »
+static func magic_aim_hint(targets: Array[Combatant], darts: int) -> String:
+	var chosen: PackedStringArray = []
+	for target in targets:
+		chosen.append(target.short_name())
+	var so_far := " (%s)" % ", ".join(chosen) if not chosen.is_empty() else ""
+	return "Projectile magique : fléchette %d / %d, cliquez une cible%s ; clic ailleurs pour annuler." % [targets.size() + 1, darts, so_far]
 
 
 ## Influencer : les deux façons, dans la barre.

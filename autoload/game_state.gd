@@ -116,6 +116,17 @@ func restore(step_id: StringName, members: Array[PartyMember], completed: bool, 
 	return true
 
 
+## Objet trouvé dans l'histoire : il rejoint les armes gardées du
+## personnage (PartyMember.extra_weapons), avec toutes ses charges. Une
+## seule fois.
+func _give(item: WeaponDef, to: StringName) -> void:
+	for member in party:
+		if member.id == to and not member.extra_weapons.has(item.id):
+			member.extra_weapons[item.id] = 1
+			if item.charges > 0:
+				member.item_charges[item.id] = item.charges
+
+
 ## Un type de monstre vient d'être étudié : il le reste pour toute la partie.
 func learn_monster(id: StringName) -> void:
 	if not known_monsters.has(id):
@@ -153,6 +164,8 @@ func complete_step(outcome: Outcome, survivors: Array[Combatant] = []) -> Next:
 	var next_step := current_step()
 	if next_step != null and next_step.short_rest:
 		pending_rest = true
+	if next_step != null and next_step.gift != null:
+		_give(next_step.gift, next_step.gift_to)
 	progress_changed.emit()
 	return Next.STEP
 

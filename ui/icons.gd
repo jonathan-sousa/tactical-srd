@@ -41,6 +41,8 @@ const INDEX: Dictionary[StringName, int] = {
 	ReadyAction.MOVE: 24,
 	StudyAction.ID: 25,
 	InfluenceAction.ID: 26,
+	&"wand_of_magic_missiles": 27,
+	MagicAction.ID: 28,
 }
 
 static var _cache: Dictionary[StringName, Texture2D] = {}

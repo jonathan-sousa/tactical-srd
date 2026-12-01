@@ -27,6 +27,8 @@ var lethal: bool = true
 ## par id d'arme (Combatant.found). Une arme hors de sa fiche qui ne se
 ## compte pas (une épée) n'en a qu'un.
 var extra_weapons: Dictionary[StringName, int] = {}
+## Charges restantes des objets magiques qu'il porte (la baguette), par id.
+var item_charges: Dictionary[StringName, int] = {}
 
 
 ## Personnage frais : PV et ressources de sa fiche.
@@ -60,6 +62,9 @@ static func of(combatant: Combatant) -> PartyMember:
 		elif combatant.definition.weapon_by_id(id) == null:
 			# Une deuxième épée de même sorte ne servirait à rien : une seule.
 			member.extra_weapons[id] = 1
+	for weapon in combatant.weapons:
+		if weapon.kind == WeaponDef.Kind.ITEM and member.extra_weapons.has(weapon.id) and combatant.carried(weapon) > 0:
+			member.item_charges[weapon.id] = combatant.quantity_of(weapon.id)
 	return member
 
 
@@ -68,6 +73,11 @@ static func of(combatant: Combatant) -> PartyMember:
 ## début du combat.
 static func after_combat(before: PartyMember, combatant: Combatant) -> PartyMember:
 	var member := of(combatant)
+	# Un objet magique lâché (inconscient) et repris par un allié revient à
+	# son porteur : ses charges, inconnues ici, restent celles du début.
+	for id in before.item_charges:
+		if member.extra_weapons.has(id) and not member.item_charges.has(id):
+			member.item_charges[id] = before.item_charges[id]
 	for id in member.ammunition:
 		var spent := maxi(before.ammunition.get(id, member.ammunition[id]) - member.ammunition[id], 0)
 		member.ammunition[id] += spent / 2
@@ -109,6 +119,9 @@ func apply_to(combatant: Combatant) -> void:
 		var weapon := WeaponDef.find(id)
 		if weapon != null:
 			combatant.keep_found(weapon, extra_weapons[id])
+	for id in item_charges:
+		if combatant.weapon_by_id(id) != null:
+			combatant.quantities[id] = item_charges[id]
 	for id in ammunition:
 		if combatant.quantities.has(id):
 			combatant.quantities[id] = mini(ammunition[id], combatant.definition.weapon_quantities[id])
@@ -124,6 +137,7 @@ func to_dict() -> Dictionary:
 		"hit_dice": hit_dice,
 		"lethal": lethal,
 		"extra_weapons": _counts_to_dict(extra_weapons),
+		"item_charges": _counts_to_dict(item_charges),
 	}
 
 
@@ -183,9 +197,20 @@ static func from_dict(raw: Variant) -> PartyMember:
 		return null
 	for key: Variant in extras:
 		var count: Variant = extras[key]
-		if typeof(key) != TYPE_STRING or WeaponDef.find(StringName(key)) == null 				or not _is_whole_number(count) or int(count) < 1:
+		if typeof(key) != TYPE_STRING or WeaponDef.find(StringName(key)) == null \
+				or not _is_whole_number(count) or int(count) < 1:
 			return null
 		member.extra_weapons[StringName(key)] = int(count)
+	# `item_charges` : absent des fichiers d'avant la baguette.
+	var charges: Variant = dict.get("item_charges", {})
+	if typeof(charges) != TYPE_DICTIONARY:
+		return null
+	for key: Variant in charges:
+		var left: Variant = charges[key]
+		if typeof(key) != TYPE_STRING or WeaponDef.find(StringName(key)) == null \
+				or not _is_whole_number(left) or int(left) < 0:
+			return null
+		member.item_charges[StringName(key)] = int(left)
 	return member
 
 

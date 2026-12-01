@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/dialogues/after_ambush.tres" id="5_after"]
 [ext_resource type="Resource" path="res://data/encounters/goblin_band.tres" id="6_band"]
 [ext_resource type="Resource" path="res://data/dialogues/victory.tres" id="7_victory"]
+[ext_resource type="Resource" path="res://data/weapons/wand_of_magic_missiles.tres" id="8_wand"]
 
 [sub_resource type="Resource" id="Resource_intro"]
 script = ExtResource("2_1fs8j")
@@ -26,6 +27,8 @@ script = ExtResource("2_1fs8j")
 id = &"after_ambush"
 dialogue = ExtResource("5_after")
 short_rest = true
+gift = ExtResource("8_wand")
+gift_to = &"rogue_lvl1"
 next_step = &"goblin_band"
 
 [sub_resource type="Resource" id="Resource_band"]
