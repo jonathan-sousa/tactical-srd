@@ -3,6 +3,9 @@
 class_name UseLuckAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "use_luck"
+
 
 func answers() -> Script:
 	return LuckWindow
@@ -19,3 +22,13 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	test.luck_used = true
 	test.reroll_ones(dice)
 	return state.continue_test(test, dice)
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(_entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	return UseLuckAction.new(actor)

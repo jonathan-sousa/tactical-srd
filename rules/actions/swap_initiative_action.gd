@@ -3,6 +3,9 @@
 class_name SwapInitiativeAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "swap_initiative"
+
 var ally: Combatant
 
 
@@ -41,3 +44,16 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	]
 	events.append_array(state.begin_first_turn())
 	return events
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD, "ally": RecordFields.cell_to_array(ally.position)}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+	# L'allié est désigné par sa case : au début du combat, chacun est sur sa
+	# case de départ.
+	var swap_ally := RecordFields.combatant_at(state, entry.get("ally"))
+	return SwapInitiativeAction.new(actor, swap_ally) if swap_ally != null else null

@@ -49,6 +49,9 @@ const IN_RANGE := &"in_range"
 const APPEARS := &"appears"
 const TRIGGERS: Array[StringName] = [ADJACENT, IN_RANGE, APPEARS]
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "ready"
+
 var response: StringName
 var trigger: StringName
 ## Arme de l'attaque préparée et de « à portée » ; par défaut, la première
@@ -120,3 +123,43 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	if response == MagicAction.ID:
 		Effects.add_effect(state, Effect.new(Effect.CONCENTRATING, actor, actor, Effect.Expiry.START_OF_SOURCE_TURN))
 	return events
+
+
+func to_record() -> Dictionary:
+	var entry := {
+		"type": RECORD,
+		"response": str(response),
+		"trigger": str(trigger),
+		"weapon": str(weapon.id),
+		"mode": str(unarmed_mode),
+	}
+	if charges > 0:
+		entry["charges"] = charges
+	return entry
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	var record_response: Variant = entry.get("response")
+	var record_trigger: Variant = entry.get("trigger")
+	var ready_weapon := RecordFields.weapon(actor, entry.get("weapon"))
+	var record_mode: Variant = entry.get("mode", "")
+	if (
+		typeof(record_response) != TYPE_STRING
+		or typeof(record_trigger) != TYPE_STRING
+		or ready_weapon == null
+		or typeof(record_mode) != TYPE_STRING
+	):
+		return null
+	var ready_charges: Variant = entry.get("charges", 0)
+	if not RecordFields.is_whole_number(ready_charges):
+		return null
+	return ReadyAction.new(
+		actor,
+		StringName(record_response),
+		StringName(record_trigger),
+		ready_weapon,
+		StringName(record_mode),
+		int(ready_charges)
+	)

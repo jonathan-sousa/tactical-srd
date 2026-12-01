@@ -5,6 +5,9 @@
 class_name SetLethalAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "set_lethal"
+
 var lethal: bool
 
 
@@ -21,3 +24,13 @@ func usable_while_incapacitated() -> bool:
 func _execute(_state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	actor.lethal = lethal
 	return []
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD, "lethal": lethal}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	return SetLethalAction.new(actor, entry["lethal"]) if typeof(entry.get("lethal")) == TYPE_BOOL else null

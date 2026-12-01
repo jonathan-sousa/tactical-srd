@@ -2,6 +2,9 @@
 class_name DeclineSwapAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "decline_swap"
+
 
 func answers() -> Script:
 	return InitiativeSwapWindow
@@ -10,3 +13,13 @@ func answers() -> Script:
 func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	state.pending = null
 	return state.begin_first_turn()
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(_entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	return DeclineSwapAction.new(actor)

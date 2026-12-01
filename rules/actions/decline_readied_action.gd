@@ -3,6 +3,9 @@
 class_name DeclineReadiedAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "decline_readied"
+
 
 func answers() -> Script:
 	return ReadyWindow
@@ -14,3 +17,13 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	if window.move != null:
 		state.suspended_moves.append(window.move)
 	return [ReactionDeclinedEvent.new(actor, window.trigger)]
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(_entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	return DeclineReadiedAction.new(actor)

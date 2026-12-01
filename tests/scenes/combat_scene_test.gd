@@ -1044,7 +1044,7 @@ func test_player_choices_are_recorded_with_the_seed() -> void:
 	assert_str(recorded.encounter_id).is_equal(&"goblin_ambush")
 	assert_int(recorded.party.size()).is_equal(1)
 	assert_int(recorded.party[0].hp).is_equal(12)
-	assert_bool(recorded.entries.has({"type": CombatRecord.END_TURN})).is_true()
+	assert_bool(recorded.entries.has({"type": EndTurnAction.RECORD})).is_true()
 
 
 func test_replay_mode_reproduces_the_recorded_combat() -> void:

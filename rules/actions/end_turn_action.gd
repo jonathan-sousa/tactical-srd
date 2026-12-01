@@ -2,6 +2,9 @@
 class_name EndTurnAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "end_turn"
+
 
 func usable_while_incapacitated() -> bool:
 	return true
@@ -9,3 +12,13 @@ func usable_while_incapacitated() -> bool:
 
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	return state.advance_turn(dice)
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(_entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	return EndTurnAction.new(actor)

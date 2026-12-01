@@ -189,7 +189,7 @@ func test_assisting_is_recorded_and_read_back() -> void:
 	assert_object(decoded.target).is_same(_fighter)
 	assert_str(decoded.skill).is_equal(CharacterDef.STEALTH)
 	(
-		assert_object(CombatRecord.decode({"type": CombatRecord.HELP, "cell": [0, 2], "skill": "nope"}, _rogue, _state))
+		assert_object(CombatRecord.decode({"type": HelpAction.RECORD, "cell": [0, 2], "skill": "nope"}, _rogue, _state))
 		. is_null()
 	)
 

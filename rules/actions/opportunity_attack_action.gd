@@ -11,6 +11,9 @@
 class_name OpportunityAttackAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "opportunity_attack"
+
 ## Arme de corps à corps choisie (ou la frappe à mains nues). Par défaut, la
 ## première arme de corps à corps en main ; sans arme en main, la frappe à
 ## mains nues, sauf pour un monstre (voir CombatState.opportunity_weapon).
@@ -44,3 +47,17 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	state.pending = null
 	actor.reaction_available = false
 	return AttackSequence.begin(state, actor, window.mover, weapon, dice, true, window)
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD, "weapon": str(weapon.id)}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	# `weapon` : absent avant la v3, la première arme de corps à corps.
+	if not entry.has("weapon"):
+		return OpportunityAttackAction.new(actor)
+	var reaction_weapon := RecordFields.weapon(actor, entry.get("weapon"))
+	return OpportunityAttackAction.new(actor, reaction_weapon) if reaction_weapon != null else null

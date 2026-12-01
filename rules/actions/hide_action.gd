@@ -11,6 +11,9 @@ extends Action
 
 const ID := &"hide"
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "hide"
+
 ## Par une action bonus (Nimble Escape) plutôt que par l'action du tour.
 var bonus_action: bool
 
@@ -41,3 +44,13 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	else:
 		_spend_action(state)
 	return Stealth.roll_hide(state, actor, dice, bonus_action)
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD, "bonus": bonus_action}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	return HideAction.new(actor, entry["bonus"]) if typeof(entry.get("bonus")) == TYPE_BOOL else null

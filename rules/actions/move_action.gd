@@ -5,6 +5,9 @@
 class_name MoveAction
 extends Action
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "move"
+
 var destination: Vector2i
 ## Déplacement préparé avec Se désengager : il ne provoque pas d'attaque
 ## d'opportunité (décision de MJ, voir ReadyAction).
@@ -46,3 +49,22 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 			state, Effect.new(Effect.DISENGAGED, actor, state.active(), Effect.Expiry.END_OF_SOURCE_TURN)
 		)
 	return Movement.walk(state, actor, Movement.find_path(state, actor, destination), [], not readied)
+
+
+func to_record() -> Dictionary:
+	var entry := {"type": RECORD, "cell": RecordFields.cell_to_array(destination)}
+	if disengage:
+		entry["disengage"] = true
+	return entry
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+	var cell: Variant = RecordFields.array_to_cell(entry.get("cell"))
+	var disengage_flag: Variant = entry.get("disengage", false)
+	if cell == null or typeof(disengage_flag) != TYPE_BOOL:
+		return null
+	var move := MoveAction.new(actor, cell)
+	move.disengage = disengage_flag
+	return move

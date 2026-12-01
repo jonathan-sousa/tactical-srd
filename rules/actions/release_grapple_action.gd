@@ -6,6 +6,9 @@ extends Action
 
 const ID := &"release_grapple"
 
+## Type de l'action dans un enregistrement de combat (CombatRecord).
+const RECORD := "release"
+
 var target: Combatant
 
 
@@ -22,3 +25,14 @@ func _validate(state: CombatState) -> StringName:
 
 func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	return Grappling.end_grapple(state, target, actor, GrappleEndedEvent.RELEASED)
+
+
+func to_record() -> Dictionary:
+	return {"type": RECORD, "cell": RecordFields.cell_to_array(target.position)}
+
+
+## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## invalide.
+static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+	var held_target := RecordFields.combatant_at(state, entry.get("cell"))
+	return ReleaseGrappleAction.new(actor, held_target) if held_target != null else null
