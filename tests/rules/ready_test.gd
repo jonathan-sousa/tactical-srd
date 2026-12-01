@@ -131,6 +131,11 @@ func test_a_readied_attack_strikes_the_enemy_entering_reach() -> void:
 	# 15 + 5 = 20 : touché ; 2d6 à 3 et 3, + 3 : 9 dégâts.
 	var attack := _readied(AttackAction.new(_fighter, goblin, _weapon(_fighter, &"greatsword")))
 	events = _run(TriggerReadiedAction.new(_fighter, attack), [15, 3, 3])
+	var taken := _events_of(events, ReadiedTakenEvent)
+	assert_int(taken.size()).is_equal(1)
+	assert_object((taken[0] as ReadiedTakenEvent).combatant).is_same(_fighter)
+	assert_object((taken[0] as ReadiedTakenEvent).trigger).is_same(goblin)
+	assert_str((taken[0] as ReadiedTakenEvent).plan.response).is_equal(ReadyAction.ATTACK)
 	assert_int(goblin.hp).is_equal(31)
 	assert_bool(_fighter.reaction_available).is_false()
 	assert_bool(Effects.has_effect(_state, _fighter, Effect.READIED)).is_false()
