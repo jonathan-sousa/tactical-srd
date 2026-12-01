@@ -2601,7 +2601,7 @@ func _can_take(weapon: WeaponDef) -> bool:
 		return false
 	if weapon.has_property(WeaponDef.AMMUNITION) and _player.quantity(weapon) <= 0:
 		return false
-	return _player.carried(weapon) > 0 or GroundItems.item_in_reach(state, _player, weapon.id) != null
+	return Inventory.carried(_player, weapon) > 0 or GroundItems.item_in_reach(state, _player, weapon.id) != null
 
 
 func _on_weapon_pressed(weapon: WeaponDef) -> void:

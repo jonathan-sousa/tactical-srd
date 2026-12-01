@@ -50,7 +50,7 @@ static func for_attack(
 	else:
 		# L'arme n'est pas en main : rangée, ou au sol à portée de main.
 		var source: HandStep = null
-		if actor.stowed(weapon) <= 0:
+		if Inventory.stowed(actor, weapon) <= 0:
 			var item := GroundItems.item_in_reach(state, actor, weapon.id)
 			if item == null:
 				plan.reason = Action.NO_WEAPON
@@ -141,7 +141,7 @@ static func perform(state: CombatState, actor: Combatant, step: HandStep) -> voi
 			var item := GroundItems.item_at(state, step.cell, step.weapon.id)
 			assert(item != null, "Rien à ramasser en %s." % step.cell)
 			state.ground.erase(item)
-			var own := actor.receive(item.weapon)
+			var own := Inventory.receive(actor, item.weapon)
 			if item.charges >= 0:
 				actor.quantities[own.id] = item.charges
 			# Trouvée (pas lâchée par lui ni par un allié) : elle est à lui.

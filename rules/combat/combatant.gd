@@ -1,5 +1,3 @@
-# gdlint: disable=max-public-methods
-# Exemption temporaire (plan qualité 1.7.2) : à retirer au découpage de Q2.
 ## Un combattant pendant un combat : sa fiche (immuable) et son état courant.
 ##
 ## La fiche (`CharacterDef`) est partagée et jamais modifiée ; tout ce qui
@@ -179,7 +177,7 @@ func weapon_by_id(weapon_id: StringName) -> WeaponDef:
 func melee_weapons() -> Array[WeaponDef]:
 	var melee: Array[WeaponDef] = []
 	for weapon in weapons:
-		if weapon.kind == WeaponDef.Kind.MELEE and carried(weapon) > 0:
+		if weapon.kind == WeaponDef.Kind.MELEE and Inventory.carried(self, weapon) > 0:
 			melee.append(weapon)
 	return melee
 
@@ -190,66 +188,7 @@ func melee_weapon() -> WeaponDef:
 	return melee[0] if not melee.is_empty() else null
 
 
-# --- Mains et objets ---------------------------------------------------------
-
-
-## Arme qui se compte en exemplaires (javelots, dagues) ? Les munitions
-## d'un arc, elles, ne sont pas l'arc.
-func stacks(weapon: WeaponDef) -> bool:
-	return weapon.has_property(WeaponDef.THROWN) and quantities.has(weapon.id)
-
-
-## Exemplaires portés, en main ou rangés.
-func carried(weapon: WeaponDef) -> int:
-	if stacks(weapon):
-		return quantity(weapon)
-	return 0 if lost.has(weapon.id) else 1
-
-
-## Exemplaires rangés (portés, mais pas en main).
-func stowed(weapon: WeaponDef) -> int:
-	return carried(weapon) - held.count(weapon)
-
-
+## Mains libres : deux, moins les armes tenues (voir aussi
+## Grappling.free_hands, qui retire les créatures agrippées).
 func free_hands() -> int:
 	return Hands.COUNT - held.size()
-
-
-## Récupère une arme ramassée. Une arme qu'il n'avait pas rejoint
-## `weapons` : une arme de lancer se compte alors en exemplaires, une arme à
-## munitions arrive sans munitions. Renvoie l'exemplaire de `weapons`.
-func receive(weapon: WeaponDef) -> WeaponDef:
-	var own := _adopt(weapon)
-	if stacks(own):
-		quantities[own.id] = quantity(own) + 1
-	else:
-		lost.erase(own.id)
-	return own
-
-
-## Armes gardées d'un combat précédent (PartyMember.extra_weapons) : rangées,
-## en plus de celles de sa fiche.
-func keep_found(weapon: WeaponDef, count: int) -> void:
-	var own := _adopt(weapon)
-	if stacks(own):
-		quantities[own.id] = quantity(own) + count
-	found[own.id] = count
-
-
-func _adopt(weapon: WeaponDef) -> WeaponDef:
-	var own := weapon_by_id(weapon.id)
-	if own != null:
-		return own
-	weapons.append(weapon)
-	if weapon.has_property(WeaponDef.THROWN) or weapon.has_property(WeaponDef.AMMUNITION):
-		quantities[weapon.id] = 0
-	return weapon
-
-
-## Une arme tenue quitte ses mains et ce qu'il porte (lâchée au sol).
-func release(weapon: WeaponDef) -> void:
-	held.erase(weapon)
-	if stacks(weapon):
-		quantities[weapon.id] = quantity(weapon) - 1
-	elif not lost.has(weapon.id):
-		lost.append(weapon.id)

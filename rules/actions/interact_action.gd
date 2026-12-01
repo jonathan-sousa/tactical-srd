@@ -44,7 +44,7 @@ func _validate(state: CombatState) -> StringName:
 		return NOTHING_TO_HANDLE
 	match step.kind:
 		HandStep.Kind.DRAW:
-			if actor.stowed(step.weapon) <= 0:
+			if Inventory.stowed(actor, step.weapon) <= 0:
 				return NO_WEAPON
 			if Grappling.free_hands(state, actor) <= 0:
 				return NO_FREE_HAND

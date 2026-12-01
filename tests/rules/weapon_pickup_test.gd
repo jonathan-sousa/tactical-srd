@@ -71,7 +71,7 @@ func test_anyone_can_pick_up_a_weapon_that_is_not_on_its_sheet() -> void:
 	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
 	assert_object(_fighter.weapon_by_id(&"dagger")).is_same(dagger)
 	assert_array(_fighter.held).contains_exactly([dagger])
-	assert_int(_fighter.carried(dagger)).is_equal(1)
+	assert_int(Inventory.carried(_fighter, dagger)).is_equal(1)
 	assert_array(_state.ground).is_empty()
 	# La fiche, partagée, ne change pas.
 	assert_object(_fighter.definition.weapon_by_id(&"dagger")).is_null()
@@ -85,7 +85,7 @@ func test_a_second_dagger_joins_the_first() -> void:
 	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
 	_fighter.held.clear()
 	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
-	assert_int(_fighter.carried(dagger)).is_equal(2)
+	assert_int(Inventory.carried(_fighter, dagger)).is_equal(2)
 	assert_int(_fighter.weapons.count(dagger)).is_equal(1)
 
 
@@ -97,7 +97,7 @@ func test_a_picked_up_dagger_can_be_thrown() -> void:
 	var attack := AttackAction.new(_fighter, _goblin(), dagger)
 	assert_int(Targeting.attack_kind(_fighter, _goblin(), dagger)).is_equal(CombatState.AttackKind.RANGED)
 	_run(attack, [15, 2])
-	assert_int(_fighter.carried(dagger)).is_equal(0)
+	assert_int(Inventory.carried(_fighter, dagger)).is_equal(0)
 	assert_int(GroundItems.items_at(_state, _goblin().position).size()).is_equal(1)
 
 
@@ -108,7 +108,7 @@ func test_a_bow_picked_up_without_arrows_cannot_shoot() -> void:
 	var bow := archer.weapon_by_id(&"shortbow")
 	_state.ground.append(GroundItem.new(bow, Vector2i(1, 0), archer))
 	_run(InteractAction.pick_up(_fighter, &"shortbow", Vector2i(1, 0)))
-	assert_int(_fighter.carried(bow)).is_equal(1)
+	assert_int(Inventory.carried(_fighter, bow)).is_equal(1)
 	assert_str(AttackAction.new(_fighter, _goblin(), bow).validate(_state)).is_equal(Action.NO_AMMUNITION)
 
 
@@ -217,7 +217,7 @@ func test_one_more_dagger_for_the_rogue_is_kept_too() -> void:
 	_rogue.held.clear()
 	_minion_dagger_at(Vector2i(1, 2))
 	_run(InteractAction.pick_up(_rogue, &"dagger", Vector2i(1, 2)))
-	assert_int(_rogue.carried(_rogue.weapon_by_id(&"dagger"))).is_equal(3)
+	assert_int(Inventory.carried(_rogue, _rogue.weapon_by_id(&"dagger"))).is_equal(3)
 	assert_dict(PartyMember.of(_rogue).extra_weapons).is_equal({&"dagger": 1})
 
 
@@ -228,7 +228,7 @@ func test_a_kept_weapon_is_carried_into_the_next_fight() -> void:
 	member.apply_to(fighter)
 	var dagger := fighter.weapon_by_id(&"dagger")
 	assert_object(dagger).is_not_null()
-	assert_int(fighter.carried(dagger)).is_equal(2)
+	assert_int(Inventory.carried(fighter, dagger)).is_equal(2)
 	assert_array(fighter.held).not_contains([dagger])
 	# Toujours à lui après le combat suivant.
 	assert_dict(PartyMember.of(fighter).extra_weapons).is_equal({&"dagger": 2})
@@ -239,7 +239,7 @@ func test_a_kept_dagger_adds_to_the_rogues_own() -> void:
 	member.extra_weapons = {&"dagger": 1}
 	var rogue := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
 	member.apply_to(rogue)
-	assert_int(rogue.carried(rogue.weapon_by_id(&"dagger"))).is_equal(3)
+	assert_int(Inventory.carried(rogue, rogue.weapon_by_id(&"dagger"))).is_equal(3)
 	assert_int(rogue.weapons.size()).is_equal(3)
 
 

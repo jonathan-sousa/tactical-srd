@@ -114,7 +114,7 @@ func test_a_two_handed_attack_frees_the_other_hand() -> void:
 	assert_object(plan.steps[0].weapon).is_same(flail)
 	_run(AttackAction.new(_fighter, _goblins()[0], greatsword), [5])
 	assert_array(_fighter.held).contains_exactly([greatsword])
-	assert_int(_fighter.stowed(flail)).is_equal(1)
+	assert_int(Inventory.stowed(_fighter, flail)).is_equal(1)
 
 
 func test_a_second_change_takes_the_free_interaction() -> void:
@@ -308,7 +308,7 @@ func test_falling_unconscious_drops_what_is_held() -> void:
 	assert_object(dropped).is_not_null()
 	assert_array(dropped.weapons).contains_exactly([greatsword])
 	assert_array(_fighter.held).is_empty()
-	assert_int(_fighter.carried(greatsword)).is_equal(0)
+	assert_int(Inventory.carried(_fighter, greatsword)).is_equal(0)
 	assert_int(GroundItems.items_at(_state, Vector2i(0, 0)).size()).is_equal(1)
 
 
@@ -323,7 +323,7 @@ func test_back_on_its_feet_it_picks_its_weapon_up_while_attacking() -> void:
 	# À terre : désavantage, deux d20.
 	_run(AttackAction.new(_fighter, _goblins()[0], greatsword), [5, 5])
 	assert_array(_fighter.held).contains_exactly([greatsword])
-	assert_int(_fighter.carried(greatsword)).is_equal(1)
+	assert_int(Inventory.carried(_fighter, greatsword)).is_equal(1)
 	assert_array(_state.ground).is_empty()
 
 

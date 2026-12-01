@@ -36,7 +36,7 @@ func _fight(goblin_cell: Vector2i = Vector2i(6, 2)) -> void:
 		DeclineSwapAction.new(_rogue).execute(_state, _dice([]))
 	assert_object(_state.active()).is_same(_rogue)
 	_wand = Fixtures.wand()
-	_rogue.keep_found(_wand, 1)
+	Inventory.keep_found(_rogue, _wand, 1)
 	_rogue.quantities[_wand.id] = _wand.charges
 	_rogue.held.clear()
 	_rogue.held.append(_wand)

@@ -202,7 +202,7 @@ static func _ranged_weapon(state: CombatState, actor: Combatant) -> WeaponDef:
 			continue
 		if (
 			weapon.has_property(WeaponDef.THROWN)
-			and actor.carried(weapon) == 1
+			and Inventory.carried(actor, weapon) == 1
 			and _melee_weapon(state, actor) == weapon
 		):
 			continue
@@ -374,7 +374,7 @@ static func _pick_up_step(state: CombatState, actor: Combatant) -> Action:
 		var own := actor.weapon_by_id(item.weapon.id)
 		if own == null:
 			continue
-		if actor.carried(own) == 0 or (actor.stacks(own) and actor.stowed(own) == 0):
+		if Inventory.carried(actor, own) == 0 or (Inventory.stacks(actor, own) and Inventory.stowed(actor, own) == 0):
 			var pick_up := InteractAction.pick_up(actor, own.id, item.cell)
 			if pick_up.validate(state).is_empty():
 				return pick_up
