@@ -25,6 +25,9 @@ const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7
 ## d'affichage. Les actions bonus de classe suivent les actions courantes.
 const COMMON_ACTIONS: Array[StringName] = [StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE, HideAction.ID]
 const SITUATIONAL_ACTIONS: Array[StringName] = [MagicAction.ID, SearchAction.ID, Texts.PICK_UP_ID, StandUpAction.ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID]
+## Préparer : la réponse « Se déplacer… » regroupe ces trois-là.
+const READY_MOVE_GROUP := &"ready_move_group"
+const READY_MOVES: Array[StringName] = [ReadyAction.MOVE, StandardAction.DASH, StandardAction.DISENGAGE]
 const MORE_ACTIONS: Array[StringName] = [ReadyAction.ID, HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID]
 ## Compétences proposées pour aider un allié à un test : celles des tests du
 ## combat (se cacher, chercher, se libérer, stabiliser).
@@ -586,6 +589,15 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 	var decline := DeclineReadiedAction.new(readier)
 	var question := prefix + Texts.ready_prompt(window)
 	match plan.response:
+		MagicAction.ID:
+			if not await _ask(question):
+				return decline
+			var darts := await _pick_readied_darts(readier, plan.charges)
+			if darts.is_empty():
+				return decline
+			var release := MagicAction.new(readier, plan.item, plan.charges, darts)
+			release.readied = true
+			return TriggerReadiedAction.new(readier, release)
 		ReadyAction.MOVE, StandardAction.DASH, StandardAction.DISENGAGE:
 			if state.speed_in_squares(readier) <= 0 or not await _ask(question):
 				return decline
@@ -695,6 +707,33 @@ func _pick_ready_cell(readier: Combatant) -> Vector2i:
 	return cell
 
 
+## Sort préparé, au déclencheur : une cible par fléchette, d'un clic sur le
+## plateau. Clic droit : garder le sort (liste vide).
+func _pick_readied_darts(readier: Combatant, charges: int) -> Array[Combatant]:
+	var darts := MagicAction.darts_for(charges)
+	var targets: Array[Combatant] = []
+	_picking_ready_cell = true
+	_action_tip.hide_content()
+	var candidates: Array[Combatant] = []
+	for combatant in state.combatants:
+		if combatant != readier and MagicAction.can_target(state, readier, combatant).is_empty():
+			candidates.append(combatant)
+	_board.ring_cells = _token_cells(candidates)
+	while targets.size() < darts:
+		_set_hint(Texts.readied_magic_hint(targets, darts))
+		var cell: Vector2i = await ready_cell_picked
+		if cell == BoardView.NO_CELL:
+			targets.clear()
+			break
+		var target := state.combatant_at(cell)
+		if target != null and candidates.has(target):
+			targets.append(target)
+	_picking_ready_cell = false
+	_board.ring_cells = []
+	_set_hint("")
+	return targets
+
+
 ## Préparer, en deux étapes dans la barre de commandes (le plateau reste
 ## visible) : la réponse (l'attaque avec l'arme choisie, se déplacer, une
 ## action), puis le déclencheur. Échap : l'étape d'avant, ou renoncer.
@@ -705,8 +744,17 @@ func _choose_ready() -> void:
 	var labels: PackedStringArray = [Texts.ready_attack_option(weapon, mode)]
 	var attack_icon := mode if weapon.is_unarmed() else weapon.id
 	var icons: Array[Texture2D] = [Icons.of(attack_icon) if Icons.has_icon(attack_icon) else null]
+	# Les trois déplacements : une seule réponse, précisée ensuite.
+	responses.append(READY_MOVE_GROUP)
+	labels.append(Texts.READY_MOVE_GROUP)
+	icons.append(Icons.of(ReadyAction.MOVE))
+	var wand := MagicAction.magic_item_of(_player)
 	for id: StringName in Texts.READY_RESPONSE_NAMES:
 		if id == EscapeGrappleAction.ID and not state.is_grappled(_player):
+			continue
+		if id in READY_MOVES:
+			continue
+		if id == MagicAction.ID and (wand == null or _player.quantity_of(wand.id) <= 0):
 			continue
 		responses.append(id)
 		labels.append(Texts.READY_RESPONSE_NAMES[id])
@@ -722,13 +770,42 @@ func _choose_ready() -> void:
 	_refresh()
 	var picked := -1
 	var when := -1
+	var response: StringName = &""
+	var charges := 0
+	var no_icons: Array[Texture2D] = []
 	while true:
 		_set_hint(Texts.READY_RESPONSE_PROMPT)
 		picked = await _command_bar.choose(labels, icons, Texts.CHOICE_CANCEL)
 		if picked < 0:
 			break
-		var no_icons: Array[Texture2D] = []
-		_set_hint(Texts.ready_trigger_prompt(labels[picked]))
+		response = responses[picked]
+		var chosen_label := labels[picked]
+		charges = 0
+		if response == READY_MOVE_GROUP:
+			# Se déplacer, Foncer ou Se désengager.
+			var move_labels: PackedStringArray = []
+			var move_icons: Array[Texture2D] = []
+			for id in READY_MOVES:
+				move_labels.append(Texts.READY_RESPONSE_NAMES[id])
+				move_icons.append(Icons.of(id) if Icons.has_icon(id) else null)
+			_set_hint(Texts.READY_MOVE_PROMPT)
+			var move := await _command_bar.choose(move_labels, move_icons, Texts.CHOICE_BACK)
+			if move < 0:
+				continue
+			response = READY_MOVES[move]
+			chosen_label = move_labels[move]
+		elif response == MagicAction.ID:
+			# Le sort se lance maintenant : combien de charges ?
+			var charge_labels: PackedStringArray = []
+			for count in range(1, mini(MagicAction.MAX_CHARGES, _player.quantity_of(wand.id)) + 1):
+				charge_labels.append(Texts.magic_charges_option(count, MagicAction.darts_for(count)))
+			_set_hint(Texts.READY_MAGIC_PROMPT)
+			var count_picked := await _command_bar.choose(charge_labels, no_icons, Texts.CHOICE_BACK)
+			if count_picked < 0:
+				continue
+			charges = count_picked + 1
+			chosen_label = charge_labels[count_picked]
+		_set_hint(Texts.ready_trigger_prompt(chosen_label))
 		when = await _command_bar.choose(triggers, no_icons, Texts.CHOICE_BACK)
 		if when >= 0:
 			break
@@ -736,7 +813,12 @@ func _choose_ready() -> void:
 	_busy = was_busy
 	_refresh()
 	if picked >= 0 and when >= 0:
-		_perform(ReadyAction.new(_player, responses[picked], ReadyAction.TRIGGERS[when], weapon, mode))
+		var ready := ReadyAction.new(_player, response, ReadyAction.TRIGGERS[when], weapon, mode, charges)
+		var reason := ready.validate(state)
+		if reason.is_empty():
+			_perform(ready)
+		else:
+			_set_hint(Texts.reason(reason), true)
 
 
 ## Affiche une question avec une réponse par option (touches 1, 2…), plus
@@ -871,8 +953,28 @@ func _register_event_handlers() -> void:
 		StudiedEvent: _on_studied,
 		InfluencedEvent: _on_influenced,
 		MagicMissileEvent: _on_magic_missile,
+		ChargesSpentEvent: _on_charges_spent,
+		ConcentrationSaveEvent: _on_concentration_save,
+		ConcentrationLostEvent: _on_concentration_lost,
 		CheckAssistedEvent: _on_check_assisted,
 	}
+
+
+## Magie préparée : les charges partent, le sort est gardé.
+func _on_charges_spent(event: ChargesSpentEvent) -> void:
+	_log.add_line(Texts.charges_spent_line(event))
+	_refresh()
+
+
+func _on_concentration_save(event: ConcentrationSaveEvent) -> void:
+	_log.add_line(Texts.concentration_save_line(event))
+	_last_roll.show_roll(Texts.concentration_save_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success))
+	_refresh()
+
+
+func _on_concentration_lost(event: ConcentrationLostEvent) -> void:
+	_log.add_line(Texts.concentration_lost_line(event), LOG_MUTED_COLOR)
+	_refresh()
 
 
 ## Projectile magique : le journal donne chaque fléchette ; les dégâts

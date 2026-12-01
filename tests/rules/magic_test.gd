@@ -146,7 +146,7 @@ func test_a_wand_is_not_a_weapon() -> void:
 func test_the_last_charge_may_destroy_the_wand() -> void:
 	_fight([Vector2i(6, 2)])
 	_rogue.quantities[_wand.id] = 1
-	# Fléchettes 1, 1, 1 ; dernière charge : 1d20 = 1, poussière.
+	# Dernière charge : 1d20 = 1, poussière ; puis les fléchettes, 1, 1, 1.
 	var missile := _missile(_run(_cast(1, [_goblin(), _goblin(), _goblin()]), [1, 1, 1, 1]))
 	assert_int(missile.last_charge_roll).is_equal(1)
 	assert_bool(missile.destroyed).is_true()
@@ -158,7 +158,8 @@ func test_the_last_charge_may_destroy_the_wand() -> void:
 func test_the_wand_survives_the_last_charge_on_anything_but_a_one() -> void:
 	_fight([Vector2i(6, 2)])
 	_rogue.quantities[_wand.id] = 1
-	var missile := _missile(_run(_cast(1, [_goblin(), _goblin(), _goblin()]), [1, 1, 1, 2]))
+	# La charge se dépense au lancer : le d20 (2) d'abord, puis les fléchettes.
+	var missile := _missile(_run(_cast(1, [_goblin(), _goblin(), _goblin()]), [2, 1, 1, 1]))
 	assert_bool(missile.destroyed).is_false()
 	assert_object(_rogue.weapon_by_id(_wand.id)).is_not_null()
 	assert_int(_rogue.quantity_of(_wand.id)).is_equal(0)

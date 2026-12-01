@@ -38,6 +38,9 @@ const HELPED := &"helped"
 ## Action Aider, aide à un test : avantage au prochain test de compétence
 ## `skill`, avant le début du prochain tour de `source`, l'aidant.
 const ASSISTED := &"assisted"
+## Concentration : garde un sort préparé (action Préparer avec Magie),
+## jusqu'au début de son prochain tour. Voir Concentration.
+const CONCENTRATING := &"concentrating"
 ## Condition Agrippé (Grappled) : vitesse 0, désavantage aux attaques
 ## contre un autre que `source`, son agrippeur, qui peut le traîner.
 ## `value` garde le DD pour se libérer.

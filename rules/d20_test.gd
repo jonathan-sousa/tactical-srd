@@ -27,6 +27,7 @@ const ACROBATICS := &"acrobatics"
 const ARCANA := &"arcana"
 const INTIMIDATION := &"intimidation"
 const PERSUASION := &"persuasion"
+const CONSTITUTION_SAVE := &"constitution_save"
 
 var combatant: Combatant
 var kind: Kind

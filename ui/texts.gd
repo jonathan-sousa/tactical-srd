@@ -237,9 +237,15 @@ const READY_RESPONSE_NAMES: Dictionary[StringName, String] = {
 	HelpAction.ID: "Aider",
 	StudyAction.ID: "Étudier",
 	InfluenceAction.ID: "Influencer",
+	MagicAction.ID: "Magie",
 	InteractAction.ID: "Interagir",
 	EscapeGrappleAction.ID: "Se libérer",
 }
+## Préparer : les trois déplacements tiennent en une réponse, précisée
+## ensuite (pour que la question garde au plus dix réponses).
+const READY_MOVE_GROUP := "Se déplacer…"
+const READY_MOVE_PROMPT := "Préparer un déplacement : lequel ?"
+const READY_MAGIC_PROMPT := "Préparer Projectile magique : combien de charges ? Elles se dépensent tout de suite ; la Concentration garde le sort jusqu'à votre prochain tour."
 const READY_RESPONSE_PROMPT := "Préparer : quelle réponse ?"
 ## Page « Commandes » du menu Pause : un geste par ligne, la touche en or.
 ## Les touches des armes suivent la disposition du clavier.
@@ -294,6 +300,8 @@ static func ready_response(plan: ReadiedPlan) -> String:
 		if plan.is_grapple_or_shove():
 			return UNARMED_MODE_NAMES[plan.unarmed_mode].to_lower()
 		return "attaquer (%s)" % plan.weapon.display_name
+	if plan.response == MagicAction.ID:
+		return "Projectile magique (%s, %s)" % [_count(plan.charges, "charge"), _count(MagicAction.darts_for(plan.charges), "fléchette")]
 	return READY_RESPONSE_NAMES[plan.response].to_lower()
 
 
@@ -395,6 +403,7 @@ const EFFECT_NAMES: Dictionary[StringName, String] = {
 	Effect.GRAPPLED: "Agrippé",
 	Effect.READIED: "Préparé",
 	Effect.ASSISTED: "Aidé",
+	Effect.CONCENTRATING: "Concentration",
 }
 
 const EFFECT_APPLIED_LOG: Dictionary[StringName, String] = {
@@ -409,6 +418,7 @@ const EFFECT_APPLIED_LOG: Dictionary[StringName, String] = {
 	Effect.GRAPPLED: "%s est agrippé : vitesse 0.",
 	Effect.READIED: "%s prépare son action.",
 	Effect.ASSISTED: "%s est aidé.",
+	Effect.CONCENTRATING: "%s se concentre sur son sort préparé.",
 }
 
 const EFFECT_ENDED_LOG: Dictionary[StringName, String] = {
@@ -423,6 +433,7 @@ const EFFECT_ENDED_LOG: Dictionary[StringName, String] = {
 	Effect.GRAPPLED: "%s n'est plus agrippé.",
 	Effect.READIED: "%s n'a plus d'action préparée.",
 	Effect.ASSISTED: "%s n'est plus aidé.",
+	Effect.CONCENTRATING: "%s relâche sa Concentration : le sort préparé se dissipe.",
 }
 
 ## Maîtrises d'arme, nommées comme dans le SRD 5.2.1 (en anglais).
@@ -457,6 +468,7 @@ const EFFECT_BADGES: Dictionary[StringName, String] = {
 	Effect.GRAPPLED: "G",
 	Effect.READIED: "P",
 	Effect.ASSISTED: "+",
+	Effect.CONCENTRATING: "*",
 }
 
 ## Raisons d'avantage ou de désavantage, affichées après le jet.
@@ -539,6 +551,7 @@ const TEST_NAMES: Dictionary[StringName, String] = {
 	D20Test.ARCANA: "Arcanes",
 	D20Test.INTIMIDATION: "Intimidation",
 	D20Test.PERSUASION: "Persuasion",
+	D20Test.CONSTITUTION_SAVE: "Sauvegarde de Constitution",
 	D20Test.DEATH_SAVE: "Jet contre la mort",
 	D20Test.INITIATIVE: "Initiative",
 	D20Test.STRENGTH_SAVE: "Sauvegarde de Force",
@@ -1153,6 +1166,7 @@ const EFFECT_DESCRIPTIONS: Dictionary[StringName, String] = {
 	Effect.HELPED: "la prochaine attaque d'un allié de l'aidant contre lui a l'avantage (action Aider).",
 	Effect.GRAPPLED: "vitesse 0 ; désavantage à ses attaques contre un autre que son agrippeur, qui peut le traîner. Il se libère par une action (Athlétisme ou Acrobaties contre le DD de la prise).",
 	Effect.READIED: "une action prête, jouée par sa réaction quand son déclencheur se produit, jusqu'au début de son prochain tour.",
+	Effect.CONCENTRATING: "garde un sort préparé jusqu'au début de son prochain tour ; des dégâts demandent une sauvegarde de Constitution (DD 10 ou la moitié des dégâts), et tomber inconscient la brise.",
 	Effect.ASSISTED: "avantage à son prochain test de la compétence choisie par l'aidant, avant le début du prochain tour de l'aidant (action Aider).",
 }
 
@@ -1534,6 +1548,32 @@ static func wand_crumbled_line(event: MagicMissileEvent) -> String:
 	return "Dernière charge : d20 = 1, la %s tombe en poussière." % event.item.short_name.to_lower()
 
 
+## Magie préparée : les charges partent tout de suite, le sort est gardé.
+static func charges_spent_line(event: ChargesSpentEvent) -> String:
+	var line := "%s lance Projectile magique et le garde (%s de la %s ; reste %s) : Concentration jusqu'à son prochain tour." % [
+		event.combatant.display_name, _count(event.charges, "charge"), event.item.short_name.to_lower(), _count(event.charges_left, "charge"),
+	]
+	if event.destroyed:
+		line += " Dernière charge : d20 = 1, la %s tombe en poussière." % event.item.short_name.to_lower()
+	elif event.last_charge_roll > 0:
+		line += " Dernière charge : d20 = %d, la %s tient bon." % [event.last_charge_roll, event.item.short_name.to_lower()]
+	return line
+
+
+## « Roublard garde sa Concentration (Constitution 9 + 2 = 11 contre DD 10). »
+static func concentration_save_line(event: ConcentrationSaveEvent) -> String:
+	var roll := "Constitution %d%s %s = %d contre DD %d" % [event.d20, LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total, event.dc]
+	if event.success:
+		return "%s garde sa Concentration (%s)." % [event.combatant.display_name, roll]
+	return "%s perd sa Concentration (%s)." % [event.combatant.display_name, roll]
+
+
+static func concentration_lost_line(event: ConcentrationLostEvent) -> String:
+	if event.reason == ConcentrationLostEvent.DOWN:
+		return "%s tombe : sa Concentration cesse, le sort préparé se dissipe." % event.combatant.display_name
+	return "Le sort préparé de %s se dissipe." % event.combatant.display_name
+
+
 ## Magie : le nombre de charges, dans la barre.
 static func magic_charges_option(charges: int, darts: int) -> String:
 	return "%s : %s" % [_count(charges, "charge"), _count(darts, "fléchette")]
@@ -1545,6 +1585,16 @@ static func magic_prompt(left: int) -> String:
 
 ## Visée des fléchettes : « Projectile magique : fléchette 2 / 4, cliquez
 ## une cible (Gobelin 1) ; clic ailleurs pour annuler. »
+## Sort préparé, au déclencheur : « fléchette 1 / 3, cliquez une cible ;
+## clic droit pour garder le sort ».
+static func readied_magic_hint(targets: Array[Combatant], darts: int) -> String:
+	var chosen: PackedStringArray = []
+	for target in targets:
+		chosen.append(target.short_name())
+	var so_far := " (%s)" % ", ".join(chosen) if not chosen.is_empty() else ""
+	return "Projectile magique préparé : fléchette %d / %d, cliquez une cible%s ; clic droit pour garder le sort." % [targets.size() + 1, darts, so_far]
+
+
 static func magic_aim_hint(targets: Array[Combatant], darts: int) -> String:
 	var chosen: PackedStringArray = []
 	for target in targets:

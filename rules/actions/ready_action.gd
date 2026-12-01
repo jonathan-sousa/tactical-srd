@@ -29,7 +29,8 @@ const ATTACK := &"attack"
 const MOVE := &"move"
 const RESPONSES: Array[StringName] = [
 	ATTACK, MOVE, StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE,
-	SearchAction.ID, HideAction.ID, HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID, EscapeGrappleAction.ID,
+	SearchAction.ID, HideAction.ID, HelpAction.ID, StudyAction.ID, InfluenceAction.ID, MagicAction.ID, InteractAction.ID,
+	EscapeGrappleAction.ID,
 ]
 
 ## Déclencheurs.
@@ -45,12 +46,18 @@ var trigger: StringName
 var weapon: WeaponDef
 ## Agripper ou Pousser avec la frappe à mains nues (voir ReadiedPlan).
 var unarmed_mode: StringName
+## Magie préparée (SRD « When you Ready a spell, you cast it as normal
+## (expending any resources used to cast it) but hold its energy ») : les
+## charges de la baguette, dépensées tout de suite ; la Concentration garde
+## le sort (voir Concentration).
+var charges: int = 0
 
 
-func _init(p_actor: Combatant, p_response: StringName, p_trigger: StringName, p_weapon: WeaponDef = null, p_unarmed_mode: StringName = &"") -> void:
+func _init(p_actor: Combatant, p_response: StringName, p_trigger: StringName, p_weapon: WeaponDef = null, p_unarmed_mode: StringName = &"", p_charges: int = 0) -> void:
 	super(p_actor)
 	response = p_response
 	trigger = p_trigger
+	charges = p_charges
 	weapon = p_weapon
 	if weapon == null:
 		weapon = p_actor.melee_weapon() if p_actor.melee_weapon() != null else WeaponDef.unarmed_strike()
@@ -64,9 +71,35 @@ func _validate(state: CombatState) -> StringName:
 		return INVALID_CHOICE
 	if not weapon.is_unarmed() and not actor.weapons.has(weapon):
 		return NO_WEAPON
+	if response == MagicAction.ID:
+		return _validate_magic(state)
 	return &""
 
 
-func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
+## Magie préparée : lancer le sort maintenant, comme l'action Magie (la
+## baguette en main ou sortie par l'interaction gratuite, assez de charges).
+func _validate_magic(state: CombatState) -> StringName:
+	var item := MagicAction.magic_item_of(actor)
+	if item == null:
+		return NO_WEAPON
+	if charges < 1 or charges > MagicAction.MAX_CHARGES:
+		return INVALID_CHOICE
+	if actor.quantity_of(item.id) < charges:
+		return NO_USES_LEFT
+	return MagicAction.hands_reason_for(state, actor, item)
+
+
+func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	state.action_used = true
-	return state.ready(ReadiedPlan.new(actor, response, trigger, weapon, unarmed_mode))
+	var plan := ReadiedPlan.new(actor, response, trigger, weapon, unarmed_mode)
+	var events: Array[CombatEvent] = []
+	if response == MagicAction.ID:
+		var item := MagicAction.magic_item_of(actor)
+		plan.charges = charges
+		plan.item = item
+		events.append_array(MagicAction.draw_if_needed(state, actor, item))
+		events.append(MagicAction.spend_charges(actor, item, charges, dice))
+	events.append_array(state.ready(plan))
+	if response == MagicAction.ID:
+		state.add_effect(Effect.new(Effect.CONCENTRATING, actor, actor, Effect.Expiry.START_OF_SOURCE_TURN))
+	return events

@@ -779,8 +779,10 @@ func test_ready_is_chosen_in_two_steps_in_the_bar() -> void:
 	assert_bool(_reaction_panel().visible).is_false()
 	assert_str(_hint()).is_equal(Texts.READY_RESPONSE_PROMPT)
 	var responses := bar.choice_buttons()
-	# Les dix réponses gardent leur nom.
-	assert_str(responses[3].text).is_equal(Texts.READY_RESPONSE_NAMES[StandardAction.DISENGAGE])
+	# Neuf réponses (les déplacements regroupés), qui gardent leur nom.
+	assert_int(responses.size()).is_equal(9)
+	assert_str(responses[1].text).is_equal(Texts.READY_MOVE_GROUP)
+	assert_str(responses[2].text).is_equal(Texts.READY_RESPONSE_NAMES[StandardAction.DODGE])
 	assert_object(responses[0].icon).is_same(Icons.of(_fighter().definition.weapons[0].id))
 	# 1 : attaquer ; étape 2 : le déclencheur.
 	_runner.simulate_key_pressed(KEY_1)
@@ -800,6 +802,25 @@ func test_ready_is_chosen_in_two_steps_in_the_bar() -> void:
 	assert_object(plan).is_not_null()
 	assert_str(plan.response).is_equal(ReadyAction.ATTACK)
 	assert_str(plan.trigger).is_equal(ReadyAction.ADJACENT)
+
+
+func test_ready_moves_are_grouped_then_chosen() -> void:
+	await _start(FIGHTER_FIRST)
+	var bar := _command_bar()
+	_runner.simulate_key_pressed(KEY_9)
+	await _runner.simulate_frames(2)
+	# 2 : « Se déplacer… », puis lequel : 3, Se désengager ; puis le déclencheur.
+	_runner.simulate_key_pressed(KEY_2)
+	await _runner.simulate_frames(2)
+	assert_str(_hint()).is_equal(Texts.READY_MOVE_PROMPT)
+	var moves := bar.choice_buttons()
+	assert_str(moves[2].text).is_equal(Texts.READY_RESPONSE_NAMES[StandardAction.DISENGAGE])
+	_runner.simulate_key_pressed(KEY_3)
+	await _runner.simulate_frames(2)
+	assert_str(_hint()).contains(Texts.READY_RESPONSE_NAMES[StandardAction.DISENGAGE])
+	_runner.simulate_key_pressed(KEY_1)
+	await _settle()
+	assert_str(_state().readied_plan(_fighter()).response).is_equal(StandardAction.DISENGAGE)
 
 
 func _hint() -> String:

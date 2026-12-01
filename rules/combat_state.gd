@@ -903,6 +903,7 @@ func readied_plan(combatant: Combatant) -> ReadiedPlan:
 ## L'action préparée est jouée : elle n'est plus prête.
 func clear_readied(combatant: Combatant) -> void:
 	remove_effect(combatant, Effect.READIED)
+	remove_effect(combatant, Effect.CONCENTRATING)
 	readied_plans.erase(combatant)
 
 

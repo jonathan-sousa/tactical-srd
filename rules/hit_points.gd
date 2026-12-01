@@ -27,6 +27,21 @@ static func apply_damage(
 	is_critical: bool = false,
 	knock_out: bool = false,
 ) -> Array[CombatEvent]:
+	var events := _apply_damage(state, target, amount, type, is_graze, is_critical, knock_out)
+	# Un sort préparé : les dégâts mettent la Concentration à l'épreuve.
+	events.append_array(Concentration.after_damage(state, target, amount))
+	return events
+
+
+static func _apply_damage(
+	state: CombatState,
+	target: Combatant,
+	amount: int,
+	type: DamageType.Type,
+	is_graze: bool,
+	is_critical: bool,
+	knock_out: bool,
+) -> Array[CombatEvent]:
 	var max_hp := target.definition.max_hp
 	if target.is_dead or target.hp <= 0:
 		var at_zero: Array[CombatEvent] = [DamageDealtEvent.new(target, amount, type, 0, is_graze)]
