@@ -61,6 +61,8 @@ const SHAKE_DURATION := 0.25
 @export var party_ids: Array[StringName] = [&"fighter_lvl1"]
 ## Pause avant chaque action de l'adversaire, en secondes.
 @export var enemy_action_delay := 0.45
+## Pas à pas : une action adverse attend le clic ou Espace du joueur.
+var _awaiting_step := false
 ## Pause avant de quitter le combat, le temps de lire la dernière ligne.
 @export var end_delay := 1.5
 
@@ -309,6 +311,22 @@ func _ready() -> void:
 	_start_combat()
 
 
+## Pas à pas : un clic ou Espace fait jouer l'action adverse suivante.
+signal step_continued
+
+
+func _input(event: InputEvent) -> void:
+	if not _awaiting_step:
+		return
+	var click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
+			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	var key := event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and ((event as InputEventKey).keycode == KEY_SPACE or (event as InputEventKey).keycode == KEY_ENTER)
+	if click or key:
+		get_viewport().set_input_as_handled()
+		step_continued.emit()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Alt maintenu : vue tactique, tant que la touche reste enfoncée.
 	if event.is_action("tactical_view") and not event.is_echo():
@@ -373,7 +391,7 @@ func _play_ai_turn() -> void:
 	for i in EnemyAI.MAX_ACTIONS_PER_TURN:
 		if state.is_over or state.active() != actor:
 			break
-		await _wait(enemy_action_delay)
+		await _enemy_pause()
 		var action := EnemyAI.next_action(state, actor)
 		var reason := action.validate(state)
 		if not reason.is_empty():
@@ -2658,6 +2676,22 @@ func _on_replay_pressed() -> void:
 ## pause comme le reste de la scène, et disparaît avec elle : si le joueur
 ## quitte le combat pendant l'attente, la suite de la fonction ne reprend
 ## jamais sur un nœud détruit. Un timer de SceneTree, lui, continuerait.
+## Pause avant une action de l'IA, au rythme de la vitesse des combats
+## (Settings.pace) ; en Pas à pas, elle attend aussi un clic ou Espace.
+## Sans délai (tests), ni pause ni attente.
+func _enemy_pause() -> void:
+	if enemy_action_delay <= 0.0:
+		return
+	await _wait(enemy_action_delay * Settings.pace())
+	if Settings.is_step_by_step() and not Autoplay.enabled and _replay == null:
+		var hint := _hint_label.text
+		_awaiting_step = true
+		_set_hint(Texts.STEP_HINT)
+		await step_continued
+		_awaiting_step = false
+		_set_hint(hint)
+
+
 func _wait(seconds: float) -> void:
 	if seconds <= 0.0:
 		return

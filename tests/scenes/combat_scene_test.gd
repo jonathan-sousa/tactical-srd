@@ -25,6 +25,7 @@ var _saved_step: StringName
 var _saved_party: Array[PartyMember]
 var _saved_choices: Dictionary
 var _saved_offer: CombatState.InspirationOffer
+var _saved_speed: Settings.CombatSpeed
 
 
 func before_test() -> void:
@@ -41,6 +42,9 @@ func before_test() -> void:
 		Settings.choices[key] = Settings.Choice.ASK
 	Settings.choices[Settings.SAVAGE_ATTACKER] = Settings.Choice.ALWAYS
 	Settings.inspiration_offer = CombatState.InspirationOffer.ON_FAILURE
+	# Allure d'avant la 1.7.1 : les tests attendent les animations en images.
+	_saved_speed = Settings.combat_speed
+	Settings.combat_speed = Settings.CombatSpeed.FAST
 
 
 func after_test() -> void:
@@ -53,6 +57,7 @@ func after_test() -> void:
 	GameState.party = _saved_party
 	Settings.choices.assign(_saved_choices)
 	Settings.inspiration_offer = _saved_offer
+	Settings.combat_speed = _saved_speed
 
 
 ## Instancie la scène avec ces dés, sans délais, et attend la main du joueur
@@ -1258,3 +1263,37 @@ func test_helping_a_standing_ally_asks_the_skill_in_the_bar() -> void:
 	assert_bool(_state().action_used).is_true()
 	assert_object(_state().assist_for(party[1], CharacterDef.STEALTH)).is_not_null()
 	assert_str((_scene.get_node("%CombatLog") as RichTextLabel).get_parsed_text()).contains(Texts.SKILL_NAMES[CharacterDef.STEALTH])
+
+
+func test_step_by_step_waits_for_space_before_each_enemy_action() -> void:
+	Settings.combat_speed = Settings.CombatSpeed.STEP
+	# Le gobelin commence ; une petite pause, puis l'attente du joueur.
+	await _start(GOBLIN_FIRST + [10, 10, 10, 10, 10, 10], 0.01)
+	for _frame: int in 60:
+		await _runner.simulate_frames(1, 20)
+		if _scene.get("_awaiting_step"):
+			break
+	assert_bool(_scene.get("_awaiting_step")).is_true()
+	assert_str(_hint()).is_equal(Texts.STEP_HINT)
+	var turn := _state().turn_count
+	# Rien ne bouge tant que le joueur ne continue pas.
+	await _runner.simulate_frames(10, 20)
+	assert_int(_state().turn_count).is_equal(turn)
+	_runner.simulate_key_pressed(KEY_SPACE)
+	await _runner.simulate_frames(5, 20)
+	Settings.combat_speed = Settings.CombatSpeed.FAST
+	# Les attentes suivantes : Espace jusqu'à la main du joueur.
+	for _i: int in 10:
+		if _scene.call("_is_player_turn"):
+			break
+		if _scene.get("_awaiting_step"):
+			_runner.simulate_key_pressed(KEY_SPACE)
+		await _runner.simulate_frames(10, 20)
+	assert_bool(_scene.call("_is_player_turn")).is_true()
+
+
+func test_the_pace_scales_the_enemy_pause() -> void:
+	Settings.combat_speed = Settings.CombatSpeed.SLOW
+	assert_float(Settings.pace()).is_equal(3.0)
+	Settings.combat_speed = Settings.CombatSpeed.FAST
+	assert_float(Settings.pace()).is_equal(1.0)

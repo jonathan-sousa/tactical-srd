@@ -61,6 +61,9 @@ var _scenario: RefCounted
 ## Réglages des choix, appliqués une fois Settings chargé (son _ready passe
 ## après _initialize).
 var _choices: Dictionary[String, int] = {}
+## Vitesse des combats du scénario (Settings.CombatSpeed) : Rapide par
+## défaut, pour que les attentes en images restent celles d'avant la 1.7.1.
+var _combat_speed := 2
 
 
 func _initialize() -> void:
@@ -97,6 +100,7 @@ func _main() -> void:
 	var choices: Dictionary = root.get_node("Settings").get("choices")
 	for key in _choices:
 		choices[key] = _choices[key]
+	root.get_node("Settings").set("combat_speed", _combat_speed)
 	await frames(4)
 	await _scenario.run(self)
 	var text := log_text()
@@ -369,6 +373,12 @@ func fail(label: String) -> void:
 
 
 # --- Raccourcis ----------------------------------------------------------------
+
+
+## Vitesse des combats : 0 Lente, 1 Normale, 2 Rapide (défaut du banc),
+## 3 Pas à pas.
+func set_speed(value: int) -> void:
+	_combat_speed = value
 
 
 ## Réglage d'un choix en combat : 0 Demander, 1 Toujours, 2 Jamais.
