@@ -8,9 +8,14 @@ extends Action
 const ID := &"escape_grapple"
 
 
-## Compétence la plus sûre pour se libérer : Acrobaties si son bonus est
-## plus grand, sinon Athlétisme.
-static func skill(combatant: Combatant) -> StringName:
+## Compétence la plus sûre pour se libérer : celle où un allié l'aide
+## (action Aider, `state` donné), sinon Acrobaties si son bonus est plus
+## grand, sinon Athlétisme.
+static func skill(combatant: Combatant, state: CombatState = null) -> StringName:
+	if state != null:
+		for helped: StringName in [CharacterDef.ACROBATICS, CharacterDef.ATHLETICS]:
+			if state.assist_for(combatant, helped) != null:
+				return helped
 	var definition := combatant.definition
 	if definition.skill_bonus(CharacterDef.ACROBATICS) > definition.skill_bonus(CharacterDef.ATHLETICS):
 		return CharacterDef.ACROBATICS
@@ -40,7 +45,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var grapple := state.effect_on(actor, Effect.GRAPPLED)
 	var grappler := grapple.source
 	var dc := grapple.value
-	var used := skill(actor)
+	var used := skill(actor, state)
 	var bonus := actor.definition.skill_bonus(used)
 	var label := D20Test.ACROBATICS if used == CharacterDef.ACROBATICS else D20Test.ATHLETICS
 	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, label, Dice.RollMode.NORMAL, bonus, dc)

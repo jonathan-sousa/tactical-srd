@@ -50,6 +50,8 @@ const NOT_GRAPPLING := &"not_grappling"
 const GRAPPLING_HAND := &"grappling_hand"
 const NOT_READIED := &"not_readied"
 const INVALID_CHOICE := &"invalid_choice"
+## Aider à un test : une compétence que l'aidant ne maîtrise pas.
+const NOT_PROFICIENT := &"not_proficient"
 
 var actor: Combatant
 ## Jouée en réaction, comme action préparée (voir ReadyAction) : elle ne

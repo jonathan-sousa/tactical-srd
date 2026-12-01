@@ -38,8 +38,11 @@ skill_bonuses = Dictionary[StringName, int]({
 &"acrobatics": 3,
 &"athletics": 5,
 &"insight": 3,
+&"intimidation": 2,
 &"medicine": 3,
 &"perception": 3,
+&"persuasion": 2,
 &"stealth": 3
 })
+skill_proficiencies = Array[StringName]([&"athletics", &"intimidation", &"perception", &"persuasion", &"medicine", &"stealth", &"acrobatics", &"insight"])
 saving_throws = Array[int]([0, 2])

@@ -127,7 +127,11 @@ static func encode(action: Action) -> Dictionary:
 	if action is DeclineSwapAction:
 		return {"type": DECLINE_SWAP}
 	if action is HelpAction:
-		return {"type": HELP, "cell": _cell_to_array((action as HelpAction).target.position)}
+		var help := action as HelpAction
+		var helped := {"type": HELP, "cell": _cell_to_array(help.target.position)}
+		if not help.skill.is_empty():
+			helped["skill"] = str(help.skill)
+		return helped
 	if action is UseLuckAction:
 		return {"type": USE_LUCK}
 	if action is DeclineLuckAction:
@@ -230,7 +234,14 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 		HELP:
 			var help_cell: Variant = _array_to_cell(entry.get("cell"))
 			var helped := state.combatant_at(help_cell) if help_cell != null else null
-			return HelpAction.new(actor, helped) if helped != null else null
+			if helped == null:
+				return null
+			if not entry.has("skill"):
+				return HelpAction.new(actor, helped)
+			var help_skill: Variant = entry["skill"]
+			if typeof(help_skill) != TYPE_STRING or not CharacterDef.SKILL_ABILITIES.has(StringName(help_skill)):
+				return null
+			return HelpAction.assist(actor, helped, StringName(help_skill))
 		USE_LUCK:
 			return UseLuckAction.new(actor)
 		DECLINE_LUCK:

@@ -45,8 +45,14 @@ const MEDICINE := &"medicine"
 ## Dextérité (Acrobaties).
 const ATHLETICS := &"athletics"
 const ACROBATICS := &"acrobatics"
-## Sans usage en combat : sur la fiche seulement (Skilled du Guerrier).
+## Pour influencer un monstre (SRD « Influence »).
+const INTIMIDATION := &"intimidation"
+const PERSUASION := &"persuasion"
+## Sans usage en combat : sur la fiche seulement, mais on peut aider un
+## allié avec (action Aider).
 const INSIGHT := &"insight"
+const DECEPTION := &"deception"
+const SLEIGHT_OF_HAND := &"sleight_of_hand"
 const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 	STEALTH: Abilities.Ability.DEXTERITY,
 	PERCEPTION: Abilities.Ability.WISDOM,
@@ -54,6 +60,10 @@ const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 	ATHLETICS: Abilities.Ability.STRENGTH,
 	ACROBATICS: Abilities.Ability.DEXTERITY,
 	INSIGHT: Abilities.Ability.WISDOM,
+	INTIMIDATION: Abilities.Ability.CHARISMA,
+	PERSUASION: Abilities.Ability.CHARISMA,
+	DECEPTION: Abilities.Ability.CHARISMA,
+	SLEIGHT_OF_HAND: Abilities.Ability.DEXTERITY,
 }
 
 ## Identifiant stable, utilisé par la sauvegarde et le registre de données.
@@ -127,6 +137,10 @@ const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 ## (Discrétion +6). Une compétence absente vaut le modificateur de sa
 ## caractéristique.
 @export var skill_bonuses: Dictionary[StringName, int] = {}
+## Compétences maîtrisées (historique, classe, espèce, dons) : on peut
+## aider un allié avec elles (action Aider). Leur bonus est dans
+## `skill_bonuses`.
+@export var skill_proficiencies: Array[StringName] = []
 ## Jets de sauvegarde maîtrisés (maîtrise de classe : Force et Constitution
 ## pour le Guerrier, Dextérité et Intelligence pour le Roublard). Un
 ## gobelin n'en a aucun.
@@ -158,6 +172,10 @@ func has_feat(feat: StringName) -> bool:
 
 func has_trait(trait_id: StringName) -> bool:
 	return traits.has(trait_id)
+
+
+func is_skill_proficient(skill: StringName) -> bool:
+	return skill_proficiencies.has(skill)
 
 
 ## Bonus d'un test de compétence (d20 + ce bonus).

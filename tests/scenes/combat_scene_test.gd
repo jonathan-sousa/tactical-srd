@@ -1197,12 +1197,37 @@ func test_clicking_a_dying_ally_next_to_you_stabilizes_it() -> void:
 	assert_bool(_state().action_used).is_true()
 
 
-func test_help_button_distracts_the_only_enemy_in_reach() -> void:
+func test_help_button_then_a_click_distracts_an_enemy_in_reach() -> void:
 	await _start_two_fighters([])
 	var goblin := _state().combatants[2]
 	goblin.position = Vector2i(0, 1)
 	var token: TokenView = _scene.get("_tokens")[goblin]
 	token.cell = goblin.position
+	# Deux cibles : le gobelin (distraire) et l'autre Guerrier, en vue
+	# (aider à un test). On désigne le gobelin.
 	_scene.call("_on_action_pressed", HelpAction.ID)
 	await _settle()
+	assert_str(_hint()).is_equal(Texts.HELP_ARMED_HINT)
+	_scene.call("_on_cell_clicked", goblin.position)
+	await _settle()
 	assert_bool(_state().has_effect(goblin, Effect.HELPED)).is_true()
+
+
+func test_helping_a_standing_ally_asks_the_skill_in_the_bar() -> void:
+	await _start_two_fighters([])
+	var party := _state().party()
+	var bar := _command_bar()
+	# Seule cible : l'autre Guerrier, en vue. La barre demande la compétence.
+	_scene.call("_on_action_pressed", HelpAction.ID)
+	await _runner.simulate_frames(2)
+	assert_bool(bar.is_choosing()).is_true()
+	assert_str(_hint()).is_equal(Texts.assist_prompt(party[1]))
+	var skills := bar.choice_buttons()
+	assert_str(skills[0].text).is_equal(Texts.SKILL_NAMES[CharacterDef.PERCEPTION])
+	# 2 : Discrétion.
+	_runner.simulate_key_pressed(KEY_2)
+	await _settle()
+	assert_bool(bar.is_choosing()).is_false()
+	assert_bool(_state().action_used).is_true()
+	assert_object(_state().assist_for(party[1], CharacterDef.STEALTH)).is_not_null()
+	assert_str((_scene.get_node("%CombatLog") as RichTextLabel).get_parsed_text()).contains(Texts.SKILL_NAMES[CharacterDef.STEALTH])

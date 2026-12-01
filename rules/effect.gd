@@ -35,6 +35,9 @@ const VEXED := &"vexed"
 ## `source` contre ce combattant a l'avantage, jusqu'au début du prochain
 ## tour de `source`.
 const HELPED := &"helped"
+## Action Aider, aide à un test : avantage au prochain test de compétence
+## `skill`, avant le début du prochain tour de `source`, l'aidant.
+const ASSISTED := &"assisted"
 ## Condition Agrippé (Grappled) : vitesse 0, désavantage aux attaques
 ## contre un autre que `source`, son agrippeur, qui peut le traîner.
 ## `value` garde le DD pour se libérer.
@@ -63,6 +66,8 @@ var source: Combatant
 var expiry: Expiry
 ## Valeur propre à l'effet (DD d'une cachette ou d'une prise), 0 sinon.
 var value: int
+## Compétence concernée (aide à un test), vide sinon.
+var skill: StringName = &""
 
 
 func _init(p_id: StringName, p_target: Combatant, p_source: Combatant, p_expiry: Expiry, p_value: int = 0) -> void:

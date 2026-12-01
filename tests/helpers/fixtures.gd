@@ -179,11 +179,17 @@ static func full_fighter() -> CharacterDef:
 	def.weapon_masteries = [&"greatsword", &"flail", &"javelin"]
 	def.second_wind_uses = 2
 	def.heroic_inspiration = true
+	# Soldat : Athlétisme, Intimidation ; classe : Perception, Persuasion ;
 	# Humain : Médecine (Skillful) ; Discrétion, Acrobaties, Intuition (Skilled).
 	def.skill_bonuses = {
 		CharacterDef.PERCEPTION: 3, CharacterDef.ATHLETICS: 5, CharacterDef.MEDICINE: 3,
 		CharacterDef.STEALTH: 3, CharacterDef.ACROBATICS: 3, CharacterDef.INSIGHT: 3,
+		CharacterDef.INTIMIDATION: 2, CharacterDef.PERSUASION: 2,
 	}
+	def.skill_proficiencies = [
+		CharacterDef.ATHLETICS, CharacterDef.INTIMIDATION, CharacterDef.PERCEPTION, CharacterDef.PERSUASION,
+		CharacterDef.MEDICINE, CharacterDef.STEALTH, CharacterDef.ACROBATICS, CharacterDef.INSIGHT,
+	]
 	return def
 
 
@@ -215,7 +221,16 @@ static func rogue() -> CharacterDef:
 	def.weapon_masteries = [&"shortsword", &"shortbow"]
 	def.traits = [CharacterDef.HALFLING_LUCK, CharacterDef.NATURALLY_STEALTHY]
 	def.sneak_attack_dice = "1d6"
-	def.skill_bonuses = {CharacterDef.STEALTH: 7, CharacterDef.PERCEPTION: 5}
+	# Criminel : Escamotage, Discrétion ; classe : Perception, Acrobaties,
+	# Persuasion, Tromperie ; Expertise : Discrétion, Perception.
+	def.skill_bonuses = {
+		CharacterDef.STEALTH: 7, CharacterDef.PERCEPTION: 5, CharacterDef.ACROBATICS: 5,
+		CharacterDef.SLEIGHT_OF_HAND: 5, CharacterDef.PERSUASION: 2, CharacterDef.DECEPTION: 2,
+	}
+	def.skill_proficiencies = [
+		CharacterDef.SLEIGHT_OF_HAND, CharacterDef.STEALTH, CharacterDef.PERCEPTION,
+		CharacterDef.ACROBATICS, CharacterDef.PERSUASION, CharacterDef.DECEPTION,
+	]
 	def.saving_throws = [Abilities.Ability.DEXTERITY, Abilities.Ability.INTELLIGENCE]
 	return def
 

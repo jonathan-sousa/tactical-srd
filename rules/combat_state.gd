@@ -241,8 +241,26 @@ func put_first_among(first: Combatant, tied: Array[Combatant]) -> void:
 ## Lance un test d20 et le joue jusqu'au bout, sauf si son lanceur peut
 ## encore changer le dé : la décision attend alors (voir D20Test).
 func roll_test(test: D20Test, dice: Dice) -> Array[CombatEvent]:
+	var events: Array[CombatEvent] = []
+	var assist := assist_for(test.combatant, test.label) if test.kind == D20Test.Kind.ABILITY_CHECK else null
+	if assist != null:
+		# Action Aider : avantage, qui annule un désavantage (armure lourde).
+		effects.erase(assist)
+		var disadvantage := 1 if test.mode == Dice.RollMode.DISADVANTAGE else 0
+		test.mode = AdvantageResolver.combine(1, disadvantage)
+		events.append(CheckAssistedEvent.new(test.combatant, assist.source, assist.skill))
 	test.roll = dice.roll_d20(test.mode)
-	return continue_test(test, dice)
+	events.append_array(continue_test(test, dice))
+	return events
+
+
+## Aide (action Aider) qui vaut pour le prochain test de `skill` de ce
+## combattant, ou `null`.
+func assist_for(combatant: Combatant, skill: StringName) -> Effect:
+	for effect in effects:
+		if effect.id == Effect.ASSISTED and effect.target == combatant and effect.skill == skill:
+			return effect
+	return null
 
 
 ## Reprend un test d20 : Chance du Halfelin sur un 1, puis Inspiration
