@@ -14,7 +14,9 @@ var _goblin: Combatant
 ## donnée. Le Gobelin commence (5 + 1 contre 10 + 2).
 func _start(goblin_cell: Vector2i) -> void:
 	var cells: Array[Vector2i] = [goblin_cell]
-	_state = CombatState.create(Fixtures.encounter(Vector2i(30, 3), Vector2i(0, 1), cells, [], Fixtures.full_goblin()), Fixtures.fighter())
+	_state = CombatState.create(
+		Fixtures.encounter(Vector2i(30, 3), Vector2i(0, 1), cells, [], Fixtures.full_goblin()), Fixtures.fighter()
+	)
 	_state.start(_dice([5, 10]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
@@ -129,14 +131,20 @@ func test_nimble_escape_disengages_with_the_bonus_action() -> void:
 
 func test_nimble_escape_is_only_disengage_or_hide() -> void:
 	_start(Vector2i(1, 1))
-	assert_str(StandardAction.new(_goblin, StandardAction.DASH, true).validate(_state)).is_equal(Action.FEATURE_UNAVAILABLE)
-	assert_str(StandardAction.new(_goblin, StandardAction.DODGE, true).validate(_state)).is_equal(Action.FEATURE_UNAVAILABLE)
+	assert_str(StandardAction.new(_goblin, StandardAction.DASH, true).validate(_state)).is_equal(
+		Action.FEATURE_UNAVAILABLE
+	)
+	assert_str(StandardAction.new(_goblin, StandardAction.DODGE, true).validate(_state)).is_equal(
+		Action.FEATURE_UNAVAILABLE
+	)
 
 
 func test_fighter_has_no_nimble_escape() -> void:
 	_start(Vector2i(1, 1))
 	_run_end_turn()
-	assert_str(StandardAction.new(_fighter, StandardAction.DISENGAGE, true).validate(_state)).is_equal(Action.FEATURE_UNAVAILABLE)
+	assert_str(StandardAction.new(_fighter, StandardAction.DISENGAGE, true).validate(_state)).is_equal(
+		Action.FEATURE_UNAVAILABLE
+	)
 
 
 func test_skill_bonuses() -> void:

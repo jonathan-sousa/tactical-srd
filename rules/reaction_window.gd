@@ -25,7 +25,9 @@ var crawling: bool = false
 var spend_movement: bool = true
 
 
-func _init(p_reactor: Combatant, p_mover: Combatant, p_remaining_path: Array[Vector2i], p_asked: Array[Combatant]) -> void:
+func _init(
+	p_reactor: Combatant, p_mover: Combatant, p_remaining_path: Array[Vector2i], p_asked: Array[Combatant]
+) -> void:
 	reactor = p_reactor
 	decider = p_reactor
 	mover = p_mover

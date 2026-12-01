@@ -94,7 +94,13 @@ func new_game() -> void:
 ## si le groupe sauvegardé n'est pas celui du jeu (mêmes fiches, même ordre).
 ## Les valeurs sont ramenées dans ce que permettent les fiches.
 ## Les monstres étudiés qui n'existent plus dans les données sont oubliés.
-func restore(step_id: StringName, members: Array[PartyMember], completed: bool, rest_waiting: bool = false, known: Array[StringName] = []) -> bool:
+func restore(
+	step_id: StringName,
+	members: Array[PartyMember],
+	completed: bool,
+	rest_waiting: bool = false,
+	known: Array[StringName] = []
+) -> bool:
 	if not step_id.is_empty() and story.get_step(step_id) == null:
 		return false
 	var definitions := party_definitions()

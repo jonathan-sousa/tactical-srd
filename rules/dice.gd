@@ -43,7 +43,7 @@ func roll_die(sides: int) -> int:
 func roll_d20(mode: RollMode = RollMode.NORMAL, lucky: bool = false) -> D20Roll:
 	var luck_rerolls := 0
 	var rolls: Array[int] = []
-	for i in (1 if mode == RollMode.NORMAL else 2):
+	for i in 1 if mode == RollMode.NORMAL else 2:
 		var value := roll_die(20)
 		if lucky and value == 1:
 			value = roll_die(20)

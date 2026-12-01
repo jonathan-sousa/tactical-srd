@@ -90,7 +90,9 @@ func test_after_a_short_rest_the_narrator_tells_what_each_one_recovered() -> voi
 	var told: DialogueDef = story_scene.get("dialogue")
 	var written := DataRegistry.load_from().dialogue(&"after_ambush")
 	assert_int(told.lines.size()).is_equal(written.lines.size() + 2)
-	assert_str(told.lines[-2].text).is_equal("Repos court : Guerrier panse ses plaies (dé de vie 6, +8 PV) et retrouve une utilisation de Second souffle.")
+	assert_str(told.lines[-2].text).is_equal(
+		"Repos court : Guerrier panse ses plaies (dé de vie 6, +8 PV) et retrouve une utilisation de Second souffle."
+	)
 	assert_str(told.lines[-1].text).is_equal("Repos court : Roublard n'a besoin de rien.")
 	# Le dialogue de l'histoire n'est pas modifié, et le compte rendu est lu.
 	assert_int(written.lines.size()).is_equal(5)

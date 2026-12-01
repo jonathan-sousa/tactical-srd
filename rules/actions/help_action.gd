@@ -76,7 +76,9 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 
 func _stabilize(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var bonus := actor.definition.skill_bonus(CharacterDef.MEDICINE)
-	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, D20Test.MEDICINE, Dice.RollMode.NORMAL, bonus, STABILIZE_DC)
+	var test := D20Test.new(
+		actor, D20Test.Kind.ABILITY_CHECK, D20Test.MEDICINE, Dice.RollMode.NORMAL, bonus, STABILIZE_DC
+	)
 	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= STABILIZE_DC
 		var event := StabilizeAttemptedEvent.new(actor, target, roll.natural, bonus, success)

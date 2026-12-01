@@ -15,7 +15,9 @@ var _rogue: Combatant
 
 ## Roublard (joue en premier, refuse l'échange d'Alert) et Guerrier complet,
 ## contre des gobelins (40 PV).
-func _fight(rogue_cell: Vector2i, fighter_cell: Vector2i, goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []) -> void:
+func _fight(
+	rogue_cell: Vector2i, fighter_cell: Vector2i, goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []
+) -> void:
 	var starts: Array[Vector2i] = [fighter_cell, rogue_cell]
 	var encounter := Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked)
 	var fighter := Fixtures.full_fighter()
@@ -141,7 +143,9 @@ func test_the_help_ends_at_the_start_of_the_helpers_next_turn() -> void:
 func test_one_can_only_assist_with_a_proficient_skill() -> void:
 	_fight(Vector2i(0, 0), Vector2i(0, 2), [Vector2i(9, 7)])
 	# Le Roublard ne maîtrise pas l'Athlétisme.
-	assert_str(HelpAction.assist(_rogue, _fighter, CharacterDef.ATHLETICS).validate(_state)).is_equal(Action.NOT_PROFICIENT)
+	assert_str(HelpAction.assist(_rogue, _fighter, CharacterDef.ATHLETICS).validate(_state)).is_equal(
+		Action.NOT_PROFICIENT
+	)
 	assert_str(HelpAction.assist(_rogue, _fighter, CharacterDef.ACROBATICS).validate(_state)).is_empty()
 
 
@@ -149,7 +153,9 @@ func test_helper_and_ally_must_see_each_other() -> void:
 	# Un mur entre les deux.
 	var wall: Array[Vector2i] = [Vector2i(1, 0), Vector2i(1, 1), Vector2i(1, 2), Vector2i(1, 3), Vector2i(1, 4)]
 	_fight(Vector2i(0, 0), Vector2i(3, 0), [Vector2i(9, 7)], wall)
-	assert_str(HelpAction.assist(_rogue, _fighter, CharacterDef.PERCEPTION).validate(_state)).is_equal(Action.TARGET_NOT_VISIBLE)
+	assert_str(HelpAction.assist(_rogue, _fighter, CharacterDef.PERCEPTION).validate(_state)).is_equal(
+		Action.TARGET_NOT_VISIBLE
+	)
 
 
 func test_far_away_but_in_sight_is_enough() -> void:
@@ -160,7 +166,9 @@ func test_far_away_but_in_sight_is_enough() -> void:
 func test_no_help_for_oneself_an_enemy_or_an_unconscious_ally() -> void:
 	_fight(Vector2i(0, 0), Vector2i(0, 2), [Vector2i(9, 7)])
 	assert_str(HelpAction.assist(_rogue, _rogue, CharacterDef.PERCEPTION).validate(_state)).is_equal(Action.NO_TARGET)
-	assert_str(HelpAction.assist(_rogue, _goblin(), CharacterDef.PERCEPTION).validate(_state)).is_equal(Action.NO_TARGET)
+	assert_str(HelpAction.assist(_rogue, _goblin(), CharacterDef.PERCEPTION).validate(_state)).is_equal(
+		Action.NO_TARGET
+	)
 	HitPoints.apply_damage(_state, _fighter, _fighter.hp, DamageType.Type.SLASHING)
 	assert_str(HelpAction.assist(_rogue, _fighter, CharacterDef.PERCEPTION).validate(_state)).is_equal(Action.NO_TARGET)
 
@@ -181,7 +189,10 @@ func test_assisting_is_recorded_and_read_back() -> void:
 	assert_object(decoded).is_not_null()
 	assert_object(decoded.target).is_same(_fighter)
 	assert_str(decoded.skill).is_equal(CharacterDef.STEALTH)
-	assert_object(CombatRecord.decode({"type": CombatRecord.HELP, "cell": [0, 2], "skill": "nope"}, _rogue, _state)).is_null()
+	(
+		assert_object(CombatRecord.decode({"type": CombatRecord.HELP, "cell": [0, 2], "skill": "nope"}, _rogue, _state))
+		. is_null()
+	)
 
 
 # --- Fiches --------------------------------------------------------------------
@@ -189,13 +200,27 @@ func test_assisting_is_recorded_and_read_back() -> void:
 
 func test_sheets_list_their_skill_proficiencies() -> void:
 	var fighter := Fixtures.full_fighter()
-	for skill: StringName in [CharacterDef.ATHLETICS, CharacterDef.INTIMIDATION, CharacterDef.PERCEPTION, CharacterDef.PERSUASION,
-			CharacterDef.MEDICINE, CharacterDef.STEALTH, CharacterDef.ACROBATICS, CharacterDef.INSIGHT]:
+	for skill: StringName in [
+		CharacterDef.ATHLETICS,
+		CharacterDef.INTIMIDATION,
+		CharacterDef.PERCEPTION,
+		CharacterDef.PERSUASION,
+		CharacterDef.MEDICINE,
+		CharacterDef.STEALTH,
+		CharacterDef.ACROBATICS,
+		CharacterDef.INSIGHT
+	]:
 		assert_bool(fighter.is_skill_proficient(skill)).override_failure_message("Guerrier : %s" % skill).is_true()
 	assert_int(fighter.skill_proficiencies.size()).is_equal(8)
 	var rogue := Fixtures.rogue()
-	for skill: StringName in [CharacterDef.SLEIGHT_OF_HAND, CharacterDef.STEALTH, CharacterDef.PERCEPTION, CharacterDef.ACROBATICS,
-			CharacterDef.PERSUASION, CharacterDef.DECEPTION]:
+	for skill: StringName in [
+		CharacterDef.SLEIGHT_OF_HAND,
+		CharacterDef.STEALTH,
+		CharacterDef.PERCEPTION,
+		CharacterDef.ACROBATICS,
+		CharacterDef.PERSUASION,
+		CharacterDef.DECEPTION
+	]:
 		assert_bool(rogue.is_skill_proficient(skill)).override_failure_message("Roublard : %s" % skill).is_true()
 	assert_int(rogue.skill_proficiencies.size()).is_equal(6)
 	assert_bool(rogue.is_skill_proficient(CharacterDef.ATHLETICS)).is_false()

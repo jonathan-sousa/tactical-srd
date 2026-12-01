@@ -166,8 +166,14 @@ static func from_dict(raw: Variant) -> PartyMember:
 	var hp_value: Variant = dict.get("hp_current")
 	var uses: Variant = dict.get("second_wind_uses")
 	var inspiration: Variant = dict.get("heroic_inspiration")
-	if typeof(dict.get("def_id")) != TYPE_STRING or not _is_whole_number(hp_value) or int(hp_value) < 1 \
-			or not _is_whole_number(uses) or int(uses) < 0 or typeof(inspiration) != TYPE_BOOL:
+	if (
+		typeof(dict.get("def_id")) != TYPE_STRING
+		or not _is_whole_number(hp_value)
+		or int(hp_value) < 1
+		or not _is_whole_number(uses)
+		or int(uses) < 0
+		or typeof(inspiration) != TYPE_BOOL
+	):
 		return null
 	var member := PartyMember.new()
 	member.id = StringName(dict["def_id"])
@@ -197,8 +203,12 @@ static func from_dict(raw: Variant) -> PartyMember:
 		return null
 	for key: Variant in extras:
 		var count: Variant = extras[key]
-		if typeof(key) != TYPE_STRING or WeaponDef.find(StringName(key)) == null \
-				or not _is_whole_number(count) or int(count) < 1:
+		if (
+			typeof(key) != TYPE_STRING
+			or WeaponDef.find(StringName(key)) == null
+			or not _is_whole_number(count)
+			or int(count) < 1
+		):
 			return null
 		member.extra_weapons[StringName(key)] = int(count)
 	# `item_charges` : absent des fichiers d'avant la baguette.
@@ -207,8 +217,12 @@ static func from_dict(raw: Variant) -> PartyMember:
 		return null
 	for key: Variant in charges:
 		var left: Variant = charges[key]
-		if typeof(key) != TYPE_STRING or WeaponDef.find(StringName(key)) == null \
-				or not _is_whole_number(left) or int(left) < 0:
+		if (
+			typeof(key) != TYPE_STRING
+			or WeaponDef.find(StringName(key)) == null
+			or not _is_whole_number(left)
+			or int(left) < 0
+		):
 			return null
 		member.item_charges[StringName(key)] = int(left)
 	return member

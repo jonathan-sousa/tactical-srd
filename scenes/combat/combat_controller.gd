@@ -23,24 +23,37 @@ signal ready_cell_picked(cell: Vector2i)
 const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
 ## Rangs des actions dans la barre (voir CommandBar.Tier), dans l'ordre
 ## d'affichage. Les actions bonus de classe suivent les actions courantes.
-const COMMON_ACTIONS: Array[StringName] = [StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE, HideAction.ID]
-const SITUATIONAL_ACTIONS: Array[StringName] = [MagicAction.ID, SearchAction.ID, Texts.PICK_UP_ID, StandUpAction.ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID]
+const COMMON_ACTIONS: Array[StringName] = [
+	StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE, HideAction.ID
+]
+const SITUATIONAL_ACTIONS: Array[StringName] = [
+	MagicAction.ID, SearchAction.ID, Texts.PICK_UP_ID, StandUpAction.ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID
+]
 ## Préparer : la réponse « Se déplacer… » regroupe ces trois-là.
 const READY_MOVE_GROUP := &"ready_move_group"
 const READY_MOVES: Array[StringName] = [ReadyAction.MOVE, StandardAction.DASH, StandardAction.DISENGAGE]
-const MORE_ACTIONS: Array[StringName] = [ReadyAction.ID, HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID]
+const MORE_ACTIONS: Array[StringName] = [
+	ReadyAction.ID, HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID
+]
 ## Compétences proposées pour aider un allié à un test : celles des tests du
 ## combat (se cacher, chercher, se libérer, stabiliser).
 const ASSIST_SKILLS: Array[StringName] = [
-	CharacterDef.PERCEPTION, CharacterDef.STEALTH, CharacterDef.ATHLETICS, CharacterDef.ACROBATICS, CharacterDef.MEDICINE,
-	CharacterDef.INTIMIDATION, CharacterDef.PERSUASION,
+	CharacterDef.PERCEPTION,
+	CharacterDef.STEALTH,
+	CharacterDef.ATHLETICS,
+	CharacterDef.ACROBATICS,
+	CharacterDef.MEDICINE,
+	CharacterDef.INTIMIDATION,
+	CharacterDef.PERSUASION,
 ]
 ## Un refus reste affiché ce temps-là sous le plateau, puis s'efface.
 const HINT_WARNING_SECONDS := 3.0
 ## Rounds pendant lesquels le rappel des gestes s'affiche sous le plateau.
 const HINT_GESTURE_ROUNDS := 2
 ## Options de la frappe à mains nues : Dégâts (« Frapper »), Agripper, Pousser.
-const UNARMED_MODES: Array[StringName] = [WeaponDef.UNARMED_STRIKE, UnarmedStrikeAction.GRAPPLE_ID, UnarmedStrikeAction.SHOVE_ID]
+const UNARMED_MODES: Array[StringName] = [
+	WeaponDef.UNARMED_STRIKE, UnarmedStrikeAction.GRAPPLE_ID, UnarmedStrikeAction.SHOVE_ID
+]
 
 const LOG_TURN_COLOR := Palette.GOLD
 const LOG_MUTED_COLOR := Palette.MUTED
@@ -212,12 +225,26 @@ func _ready() -> void:
 	for id in ids:
 		if registry.character(id) != null:
 			definitions.append(registry.character(id))
-	if encounter == null or definitions.size() != ids.size() or ids.is_empty() \
-			or encounter.player_starts.size() < ids.size():
+	if (
+		encounter == null
+		or definitions.size() != ids.size()
+		or ids.is_empty()
+		or encounter.player_starts.size() < ids.size()
+	):
 		if _story_mode:
-			push_error("Combat : l'étape « %s » n'a pas de rencontre, ou une fiche du groupe est introuvable." % GameState.current_step_id)
+			push_error(
+				(
+					"Combat : l'étape « %s » n'a pas de rencontre, ou une fiche du groupe est introuvable."
+					% GameState.current_step_id
+				)
+			)
 		else:
-			push_error("Combat : rencontre « %s » introuvable, sans assez de cases de départ, ou fiche introuvable parmi %s." % [encounter_id if Autoplay.encounter_id.is_empty() else Autoplay.encounter_id, ids])
+			push_error(
+				(
+					"Combat : rencontre « %s » introuvable, sans assez de cases de départ, ou fiche introuvable parmi %s."
+					% [encounter_id if Autoplay.encounter_id.is_empty() else Autoplay.encounter_id, ids]
+				)
+			)
 		return
 	if not on_story_end.is_valid():
 		on_story_end = GameState.finish_step
@@ -318,10 +345,17 @@ signal step_continued
 func _input(event: InputEvent) -> void:
 	if not _awaiting_step:
 		return
-	var click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
-			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
-	var key := event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
-			and ((event as InputEventKey).keycode == KEY_SPACE or (event as InputEventKey).keycode == KEY_ENTER)
+	var click := (
+		event is InputEventMouseButton
+		and (event as InputEventMouseButton).pressed
+		and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	)
+	var key := (
+		event is InputEventKey
+		and (event as InputEventKey).pressed
+		and not (event as InputEventKey).echo
+		and ((event as InputEventKey).keycode == KEY_SPACE or (event as InputEventKey).keycode == KEY_ENTER)
+	)
 	if click or key:
 		get_viewport().set_input_as_handled()
 		step_continued.emit()
@@ -549,8 +583,11 @@ func _ask_player(decision: PendingDecision) -> Action:
 		return DeclineLuckAction.new(decider)
 	if decision is InspirationWindow:
 		var window := decision as InspirationWindow
-		var question := Texts.inspiration_prompt(window.test) if window.test != null \
+		var question := (
+			Texts.inspiration_prompt(window.test)
+			if window.test != null
 			else Texts.damage_inspiration_prompt(window.damage)
+		)
 		if await _ask(prefix + question):
 			return UseInspirationAction.new(decider)
 		return DeclineInspirationAction.new(decider)
@@ -654,7 +691,11 @@ func _readied_response(readier: Combatant, window: ReadyWindow) -> Action:
 	match plan.response:
 		ReadyAction.ATTACK:
 			if plan.is_grapple_or_shove():
-				var mode := UnarmedStrikeAction.Mode.GRAPPLE if plan.unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID else UnarmedStrikeAction.Mode.SHOVE
+				var mode := (
+					UnarmedStrikeAction.Mode.GRAPPLE
+					if plan.unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID
+					else UnarmedStrikeAction.Mode.SHOVE
+				)
 				response = UnarmedStrikeAction.new(readier, window.trigger, mode)
 			else:
 				response = AttackAction.new(readier, window.trigger, plan.weapon)
@@ -986,7 +1027,9 @@ func _on_charges_spent(event: ChargesSpentEvent) -> void:
 
 func _on_concentration_save(event: ConcentrationSaveEvent) -> void:
 	_log.add_line(Texts.concentration_save_line(event))
-	_last_roll.show_roll(Texts.concentration_save_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success))
+	_last_roll.show_roll(
+		Texts.concentration_save_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+	)
 	_refresh()
 
 
@@ -1010,10 +1053,16 @@ func _on_magic_missile(event: MagicMissileEvent) -> void:
 ## disparaissent.
 func _on_influenced(event: InfluencedEvent) -> void:
 	_log.add_line(Texts.influenced_line(event))
-	_last_roll.show_roll(Texts.influenced_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success))
+	_last_roll.show_roll(
+		Texts.influenced_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+	)
 	if event.success and _tokens.has(event.target):
 		var token: TokenView = _tokens[event.target]
-		_float(token.position, Texts.FLOAT_FLED if event.skill == CharacterDef.INTIMIDATION else Texts.FLOAT_SURRENDERED, FLOAT_HEAL_COLOR)
+		_float(
+			token.position,
+			Texts.FLOAT_FLED if event.skill == CharacterDef.INTIMIDATION else Texts.FLOAT_SURRENDERED,
+			FLOAT_HEAL_COLOR
+		)
 		_tokens.erase(event.target)
 		token.queue_free()
 		_initiative_bar.set_order(state.initiative)
@@ -1024,7 +1073,9 @@ func _on_influenced(event: InfluencedEvent) -> void:
 ## complète), et le reste pour toute l'histoire.
 func _on_studied(event: StudiedEvent) -> void:
 	_log.add_line(Texts.studied_line(event))
-	_last_roll.show_roll(Texts.studied_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success))
+	_last_roll.show_roll(
+		Texts.studied_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+	)
 	AudioManager.play(AudioManager.SEARCH)
 	if event.success:
 		if _story_mode:
@@ -1056,7 +1107,9 @@ func _on_weapons_dropped(event: WeaponsDroppedEvent) -> void:
 ## Agripper ou Pousser : l'attaquant s'élance, la cible fait son jet.
 func _on_saving_throw(event: SavingThrowEvent) -> void:
 	_log.add_line(Texts.saving_throw_line(event))
-	_last_roll.show_roll(Texts.saving_throw_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success))
+	_last_roll.show_roll(
+		Texts.saving_throw_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+	)
 	AudioManager.play(AudioManager.SWING)
 	await _tokens[event.source].lunge(_tokens[event.combatant].position)
 	if event.success:
@@ -1067,7 +1120,9 @@ func _on_saving_throw(event: SavingThrowEvent) -> void:
 
 func _on_escape_attempted(event: EscapeAttemptedEvent) -> void:
 	_log.add_line(Texts.escape_line(event))
-	_last_roll.show_roll(Texts.escape_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success))
+	_last_roll.show_roll(
+		Texts.escape_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+	)
 	_refresh()
 
 
@@ -1085,7 +1140,9 @@ func _on_initiative_rolled(event: InitiativeRolledEvent) -> void:
 
 func _on_stabilize_attempted(event: StabilizeAttemptedEvent) -> void:
 	_log.add_line(Texts.stabilize_line(event), LOG_HEAL_COLOR if event.success else LOG_MUTED_COLOR)
-	_last_roll.show_roll(Texts.stabilize_line(event), "", LastRollPanel.mood_of(_is_ours(event.patient) == event.success))
+	_last_roll.show_roll(
+		Texts.stabilize_line(event), "", LastRollPanel.mood_of(_is_ours(event.patient) == event.success)
+	)
 	if event.success:
 		AudioManager.play(AudioManager.HEAL)
 	_tokens[event.patient].refresh()
@@ -1142,7 +1199,11 @@ func _on_attack_rolled(event: AttackRolledEvent) -> void:
 	_log.add_line(Texts.attack_summary(result))
 	_log.add_detail(Texts.attack_detail(result))
 	var by_player := result.attacker.side == Combatant.Side.PLAYER
-	_last_roll.show_roll(Texts.attack_summary(result), Texts.attack_detail(result), LastRollPanel.mood_of(by_player == result.is_hit, by_player and result.is_critical))
+	_last_roll.show_roll(
+		Texts.attack_summary(result),
+		Texts.attack_detail(result),
+		LastRollPanel.mood_of(by_player == result.is_hit, by_player and result.is_critical)
+	)
 	var target_token := _tokens[result.target]
 	AudioManager.play(AudioManager.THROW if result.is_ranged else AudioManager.SWING)
 	await _tokens[result.attacker].lunge(target_token.position)
@@ -1239,7 +1300,9 @@ func _on_death_save(event: DeathSaveEvent) -> void:
 	_log.add_line(Texts.death_save_line(event), LOG_HEAL_COLOR if revived else LOG_DOWN_COLOR)
 	# Un jet lancé, pas un échec dû à des dégâts reçus à 0 PV.
 	if event.natural > 0:
-		_last_roll.show_roll(Texts.death_save_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success, revived))
+		_last_roll.show_roll(
+			Texts.death_save_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success, revived)
+		)
 	AudioManager.play(AudioManager.HEAL if revived else AudioManager.DEATH_SAVE)
 	if revived:
 		await _tokens[event.combatant].rise()
@@ -1269,7 +1332,9 @@ func _on_revealed(event: RevealedEvent) -> void:
 
 func _on_searched(event: SearchedEvent) -> void:
 	_log.add_line(Texts.search_line(event))
-	_last_roll.show_roll(Texts.search_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) != event.found.is_empty()))
+	_last_roll.show_roll(
+		Texts.search_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) != event.found.is_empty())
+	)
 	AudioManager.play(AudioManager.SEARCH)
 	_refresh()
 
@@ -1305,17 +1370,28 @@ func _on_combat_ended(event: CombatEndedEvent) -> void:
 		var standings: Array[String] = []
 		for combatant in state.combatants:
 			standings.append("%s %d / %d PV" % [combatant.display_name, combatant.hp, combatant.definition.max_hp])
-		Autoplay.report("Résumé : %s au round %d, %s." % [
-			(Texts.VICTORY if event.winner == Combatant.Side.PLAYER else Texts.DEFEAT).to_lower(), state.round,
-			", ".join(standings),
-		])
+		(
+			Autoplay
+			. report(
+				(
+					"Résumé : %s au round %d, %s."
+					% [
+						(Texts.VICTORY if event.winner == Combatant.Side.PLAYER else Texts.DEFEAT).to_lower(),
+						state.round,
+						", ".join(standings),
+					]
+				)
+			)
+		)
 	if _record != null:
 		_record.outcome = CombatRecord.outcome_of(state)
 		_save_record()
 	if _replay != null:
 		_check_replay_outcome()
 	_log.add_line(Texts.end_line(event.winner), LOG_TURN_COLOR)
-	AudioManager.play_jingle(AudioManager.VICTORY_JINGLE if event.winner == Combatant.Side.PLAYER else AudioManager.DEFEAT_JINGLE)
+	AudioManager.play_jingle(
+		AudioManager.VICTORY_JINGLE if event.winner == Combatant.Side.PLAYER else AudioManager.DEFEAT_JINGLE
+	)
 	combat_finished.emit(event.winner)
 
 
@@ -1377,7 +1453,11 @@ func _action_for_cell(cell: Vector2i) -> Action:
 	var shown := _enemy_token_at(cell)
 	# Agripper ou Pousser : seulement un ennemi qu'on voit.
 	if _weapon.is_unarmed() and _unarmed_mode != WeaponDef.UNARMED_STRIKE and shown != null:
-		var mode := UnarmedStrikeAction.Mode.GRAPPLE if _unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID else UnarmedStrikeAction.Mode.SHOVE
+		var mode := (
+			UnarmedStrikeAction.Mode.GRAPPLE
+			if _unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID
+			else UnarmedStrikeAction.Mode.SHOVE
+		)
 		return UnarmedStrikeAction.new(_player, shown, mode)
 	if shown != null and not state.is_hidden_from(shown, _player):
 		return _off_hand_or(AttackAction.new(_player, shown, _weapon))
@@ -1467,7 +1547,9 @@ func _open_sheet(combatant: Combatant) -> void:
 	var is_enemy := combatant.side != _player.side
 	_tooltip.hide_content()
 	_action_tip.hide_content()
-	_sheet.open(Texts.combatant_sheet(combatant, state, is_enemy, _shows_exact_hp(combatant)), _board_area.get_global_rect())
+	_sheet.open(
+		Texts.combatant_sheet(combatant, state, is_enemy, _shows_exact_hp(combatant)), _board_area.get_global_rect()
+	)
 
 
 ## Survol d'une pastille d'initiative : son pion s'illumine, et une bulle
@@ -1476,7 +1558,12 @@ func _on_chip_hovered(combatant: Combatant, rect: Rect2) -> void:
 	_on_chip_unhovered()
 	var token := _tokens[combatant]
 	token.highlighted = true
-	var body := Texts.unit_body(combatant, state.effects_on(combatant), GridPathfinder.chebyshev(_player.position, token.cell), _shows_exact_hp(combatant))
+	var body := Texts.unit_body(
+		combatant,
+		state.effects_on(combatant),
+		GridPathfinder.chebyshev(_player.position, token.cell),
+		_shows_exact_hp(combatant)
+	)
 	if combatant.side != _player.side and state.is_hidden_from(combatant, _player):
 		body = Texts.TOOLTIP_HIDDEN
 	_action_tip.show_near(Texts.unit_title(combatant, combatant.side != _player.side), body, rect)
@@ -1499,7 +1586,9 @@ func _set_tactical(enabled: bool) -> void:
 	_board.tactical_threats = threats
 	for combatant: Combatant in _tokens:
 		var visible_token := not combatant.is_dead and not state.is_hidden_from(combatant, _player)
-		_tokens[combatant].label_text = Texts.tactical_label(combatant, _shows_exact_hp(combatant)) if _tactical and visible_token else ""
+		_tokens[combatant].label_text = (
+			Texts.tactical_label(combatant, _shows_exact_hp(combatant)) if _tactical and visible_token else ""
+		)
 		_tokens[combatant].label_below = _tokens[combatant].cell.y == 0
 	if _tactical:
 		_set_hint(Texts.TACTICAL_LEGEND)
@@ -1534,7 +1623,9 @@ func _clear_hover(clear_hint: bool = true) -> void:
 ## qui il est, puis la prévision de l'attaque avec l'arme choisie. Tout vient
 ## du moteur (AttackEstimate).
 func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
-	var body := Texts.unit_body(enemy, state.effects_on(enemy), GridPathfinder.chebyshev(_player.position, cell), _shows_exact_hp(enemy))
+	var body := Texts.unit_body(
+		enemy, state.effects_on(enemy), GridPathfinder.chebyshev(_player.position, cell), _shows_exact_hp(enemy)
+	)
 	if state.is_hidden_from(enemy, _player):
 		body = Texts.TOOLTIP_HIDDEN
 	var action := _action_for_cell(cell)
@@ -1567,9 +1658,15 @@ func _unarmed_estimate(strike: UnarmedStrikeAction) -> String:
 	var target := strike.target
 	var dc := UnarmedStrikeAction.dc(_player)
 	var ability := SavingThrows.choice(state, target, dc)
-	var text := Texts.unarmed_tooltip(_unarmed_mode, dc, ability, SavingThrows.bonus(target, ability),
-		SavingThrows.fail_chance(state, target, dc), SavingThrows.auto_fails(target, ability),
-		state.push_cell(_player, target) != CombatState.NO_CELL)
+	var text := Texts.unarmed_tooltip(
+		_unarmed_mode,
+		dc,
+		ability,
+		SavingThrows.bonus(target, ability),
+		SavingThrows.fail_chance(state, target, dc),
+		SavingThrows.auto_fails(target, ability),
+		state.push_cell(_player, target) != CombatState.NO_CELL
+	)
 	var plan := strike.hands_plan(state)
 	if not plan.steps.is_empty():
 		text += "\n" + Texts.colored(Texts.hands_plan_line(plan), Palette.MUTED)
@@ -1597,7 +1694,9 @@ func _show_unit_tooltip(combatant: Combatant, body: String) -> void:
 	if not items.is_empty() and not state.is_hidden_from(combatant, _player):
 		body += "\n" + Texts.colored(Texts.ground_line(items), Palette.MUTED)
 	var fraction := _hp_fraction(combatant)
-	_tooltip.show_content(Texts.unit_title(combatant, combatant.side != _player.side), body, fraction, TokenView.hp_color(fraction))
+	_tooltip.show_content(
+		Texts.unit_title(combatant, combatant.side != _player.side), body, fraction, TokenView.hp_color(fraction)
+	)
 
 
 ## Survol d'une case sans combattant visible : le trajet et son coût sur le
@@ -1638,7 +1737,11 @@ func _hover_ground(cell: Vector2i) -> void:
 		hints.append(Texts.BLIND_ATTACK_SHIFT_HINT)
 		_set_hint("\n".join(hints))
 	if not lines.is_empty():
-		var title := Texts.terrain_title(info.terrain) if info.has_rule() else (Texts.GROUND_LABEL if not items.is_empty() else "")
+		var title := (
+			Texts.terrain_title(info.terrain)
+			if info.has_rule()
+			else (Texts.GROUND_LABEL if not items.is_empty() else "")
+		)
 		_tooltip.show_content(title, "\n".join(lines))
 
 
@@ -1647,7 +1750,9 @@ func _hover_ground(cell: Vector2i) -> void:
 func _cells_rect(cells: Array[Vector2i]) -> Rect2:
 	var rect := Rect2(_board.to_global(Vector2(cells[0]) * BoardView.CELL_SIZE), Vector2.ONE * BoardView.CELL_SIZE)
 	for cell in cells:
-		rect = rect.merge(Rect2(_board.to_global(Vector2(cell) * BoardView.CELL_SIZE), Vector2.ONE * BoardView.CELL_SIZE))
+		rect = rect.merge(
+			Rect2(_board.to_global(Vector2(cell) * BoardView.CELL_SIZE), Vector2.ONE * BoardView.CELL_SIZE)
+		)
 	return rect
 
 
@@ -1716,7 +1821,12 @@ func _build_command_bar() -> void:
 		button.pressed.connect(_on_weapon_pressed.bind(weapon))
 		button.mouse_entered.connect(_on_weapon_hovered.bind(weapon, button))
 		if i < KeyMap.WEAPON_KEYS.size():
-			_command_bar.add_action(button, CommandBar.Tier.ATTACK, _key_shortcut(KeyMap.WEAPON_KEYS[i], true), KeyMap.physical_label(KeyMap.WEAPON_KEYS[i]))
+			_command_bar.add_action(
+				button,
+				CommandBar.Tier.ATTACK,
+				_key_shortcut(KeyMap.WEAPON_KEYS[i], true),
+				KeyMap.physical_label(KeyMap.WEAPON_KEYS[i])
+			)
 		else:
 			_command_bar.add_action(button, CommandBar.Tier.ATTACK, null, "")
 		_weapon_buttons[weapon] = button
@@ -1728,7 +1838,12 @@ func _build_command_bar() -> void:
 		button.icon = Icons.of(mode)
 		button.pressed.connect(_on_unarmed_pressed.bind(mode))
 		button.mouse_entered.connect(_on_unarmed_hovered.bind(mode, button))
-		_command_bar.add_action(button, CommandBar.Tier.ATTACK, _key_shortcut(KeyMap.UNARMED_KEYS[i], true), KeyMap.physical_label(KeyMap.UNARMED_KEYS[i]))
+		_command_bar.add_action(
+			button,
+			CommandBar.Tier.ATTACK,
+			_key_shortcut(KeyMap.UNARMED_KEYS[i], true),
+			KeyMap.physical_label(KeyMap.UNARMED_KEYS[i])
+		)
 		_unarmed_buttons[mode] = button
 	# Option : assommer plutôt que tuer. Hors du choix d'arme (pas de groupe).
 	_command_bar.add_attack_header(Texts.SECTION_ATTACK_OPTION)
@@ -1738,10 +1853,21 @@ func _build_command_bar() -> void:
 	_knock_out_button.icon = Icons.of(Texts.KNOCK_OUT_ID)
 	_knock_out_button.add_child(_cost_stripe(Palette.FREE))
 	_knock_out_button.pressed.connect(_on_knock_out_pressed)
-	_knock_out_button.mouse_entered.connect(func() -> void:
-		_show_button_tip(Texts.action_tip_title(Texts.KNOCK_OUT, Texts.COST_FREE, Palette.FREE), Texts.KNOCK_OUT_TOOLTIP, _knock_out_button))
+	_knock_out_button.mouse_entered.connect(
+		func() -> void:
+			_show_button_tip(
+				Texts.action_tip_title(Texts.KNOCK_OUT, Texts.COST_FREE, Palette.FREE),
+				Texts.KNOCK_OUT_TOOLTIP,
+				_knock_out_button
+			)
+	)
 	_knock_out_button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
-	_command_bar.add_action(_knock_out_button, CommandBar.Tier.ATTACK, _key_shortcut(KeyMap.KNOCK_OUT_KEY, true), KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY))
+	_command_bar.add_action(
+		_knock_out_button,
+		CommandBar.Tier.ATTACK,
+		_key_shortcut(KeyMap.KNOCK_OUT_KEY, true),
+		KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY)
+	)
 
 	for kind in StandardAction.ALL:
 		_action_factories[kind] = func() -> Action: return StandardAction.new(_player, kind)
@@ -1758,7 +1884,8 @@ func _build_command_bar() -> void:
 	_action_factories[ReleaseGrappleAction.ID] = _release_for_button
 	# Préparer : sa réponse et son déclencheur se choisissent ensuite ; le
 	# bouton ne vérifie que l'action du tour.
-	_action_factories[ReadyAction.ID] = func() -> Action: return ReadyAction.new(_player, ReadyAction.ATTACK, ReadyAction.ADJACENT)
+	_action_factories[ReadyAction.ID] = func() -> Action:
+		return ReadyAction.new(_player, ReadyAction.ATTACK, ReadyAction.ADJACENT)
 	var common: Array[StringName] = COMMON_ACTIONS.duplicate()
 	if _player.definition.second_wind_uses > 0:
 		_action_factories[Texts.SECOND_WIND_ID] = func() -> Action: return SecondWindAction.new(_player)
@@ -1808,7 +1935,9 @@ func _on_attack_hovered() -> void:
 	body += "\n" + Texts.colored(Texts.ATTACK_SLOT_HINT, Palette.MUTED)
 	if _has_off_hand():
 		body += "\n" + Texts.colored(Texts.OFF_HAND_REMINDER_TOOLTIP, Palette.MUTED)
-	_show_button_tip(Texts.action_tip_title(Texts.ATTACK_TITLE, Texts.COST_ACTION, Palette.ACTION), body, _command_bar.attack_button)
+	_show_button_tip(
+		Texts.action_tip_title(Texts.ATTACK_TITLE, Texts.COST_ACTION, Palette.ACTION), body, _command_bar.attack_button
+	)
 
 
 ## Bulle d'un bouton de la barre : au-dessus du bouton, ou à droite de son
@@ -1936,9 +2065,16 @@ func _add_action_button(id: StringName, tier: CommandBar.Tier) -> Button:
 	button.mouse_entered.connect(_on_action_hovered.bind(id, button))
 	button.mouse_exited.connect(_on_action_unhovered.bind(button))
 	if KeyMap.ACTION_KEYS.has(id):
-		_command_bar.add_action(button, tier, _key_shortcut(KeyMap.ACTION_KEYS[id]), OS.get_keycode_string(KeyMap.ACTION_KEYS[id]))
+		_command_bar.add_action(
+			button, tier, _key_shortcut(KeyMap.ACTION_KEYS[id]), OS.get_keycode_string(KeyMap.ACTION_KEYS[id])
+		)
 	elif KeyMap.PHYSICAL_ACTION_KEYS.has(id):
-		_command_bar.add_action(button, tier, _key_shortcut(KeyMap.PHYSICAL_ACTION_KEYS[id], true), KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[id]))
+		_command_bar.add_action(
+			button,
+			tier,
+			_key_shortcut(KeyMap.PHYSICAL_ACTION_KEYS[id], true),
+			KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[id])
+		)
 	else:
 		_command_bar.add_action(button, tier, null, "")
 	_action_buttons[id] = button
@@ -2009,7 +2145,9 @@ func _show_action_preview() -> void:
 		var utilize := InteractAction.needs_utilize(state)
 		cost = Texts.COST_UTILIZE if utilize else Texts.COST_FREE
 		color = Palette.ACTION if utilize else Palette.FREE
-	_show_button_tip(Texts.action_tip_title(Texts.action_name(id), cost, color), "\n".join(lines), _hovered_action_button)
+	_show_button_tip(
+		Texts.action_tip_title(Texts.action_name(id), cost, color), "\n".join(lines), _hovered_action_button
+	)
 
 
 ## Aperçu d'une action sur le plateau, et sa phrase pour la bulle. Tout vient
@@ -2074,7 +2212,7 @@ func _action_preview_text(id: StringName) -> String:
 		InteractAction.ID, Texts.PICK_UP_ID:
 			var options: PackedStringArray = []
 			var cells: Array[Vector2i] = []
-			for action in (_interactions() if id == InteractAction.ID else _pick_ups()):
+			for action in _interactions() if id == InteractAction.ID else _pick_ups():
 				options.append(Texts.hand_step_option(action.step))
 				if action.step.kind == HandStep.Kind.PICK_UP:
 					cells.append(action.step.cell)
@@ -2163,7 +2301,14 @@ func _on_action_pressed(id: StringName) -> void:
 			await _influence(urged[0])
 		else:
 			_influence_armed = not urged.is_empty()
-			_set_hint(Texts.INFLUENCE_ARMED_HINT if _influence_armed else Texts.reason(_influence_for_button().validate(state)), not _influence_armed)
+			_set_hint(
+				(
+					Texts.INFLUENCE_ARMED_HINT
+					if _influence_armed
+					else Texts.reason(_influence_for_button().validate(state))
+				),
+				not _influence_armed
+			)
 		return
 	if id == StudyAction.ID:
 		# Un seul ennemi à étudier : on l'étudie. Sinon, on le désigne.
@@ -2172,7 +2317,10 @@ func _on_action_pressed(id: StringName) -> void:
 			_perform(studies[0])
 		else:
 			_study_armed = not studies.is_empty()
-			_set_hint(Texts.STUDY_ARMED_HINT if _study_armed else Texts.reason(_study_for_button().validate(state)), not _study_armed)
+			_set_hint(
+				Texts.STUDY_ARMED_HINT if _study_armed else Texts.reason(_study_for_button().validate(state)),
+				not _study_armed
+			)
 		return
 	if id == HelpAction.ID:
 		# Une seule créature à aider : on l'aide. Sinon, on la désigne.
@@ -2181,7 +2329,10 @@ func _on_action_pressed(id: StringName) -> void:
 			await _help(targets[0].target)
 		else:
 			_help_armed = not targets.is_empty()
-			_set_hint(Texts.HELP_ARMED_HINT if _help_armed else Texts.reason(_help_for_button().validate(state)), not _help_armed)
+			_set_hint(
+				Texts.HELP_ARMED_HINT if _help_armed else Texts.reason(_help_for_button().validate(state)),
+				not _help_armed
+			)
 		return
 	_perform(_action_factories[id].call())
 
@@ -2304,7 +2455,12 @@ func _influence(target: Combatant) -> void:
 	var labels: PackedStringArray = []
 	var no_icons: Array[Texture2D] = []
 	for option in options:
-		labels.append("%s (%s)" % [Texts.INFLUENCE_OPTIONS[option.skill], Texts.signed(_player.definition.skill_bonus(option.skill))])
+		labels.append(
+			(
+				"%s (%s)"
+				% [Texts.INFLUENCE_OPTIONS[option.skill], Texts.signed(_player.definition.skill_bonus(option.skill))]
+			)
+		)
 	var was_busy := _busy
 	_busy = true
 	_clear_hover()
@@ -2412,7 +2568,11 @@ func _help_for_button() -> Action:
 func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:
 	_clear_action_preview()
 	var title := Texts.action_tip_title(weapon.display_name, Texts.COST_FREE, Palette.FREE)
-	var body := Texts.weapon_tooltip(_player, weapon) + "\n" + Texts.colored(Texts.weapon_whereabouts(_player, weapon, state), Palette.ALLY)
+	var body := (
+		Texts.weapon_tooltip(_player, weapon)
+		+ "\n"
+		+ Texts.colored(Texts.weapon_whereabouts(_player, weapon, state), Palette.ALLY)
+	)
 	_show_button_tip(title, body, button)
 
 
@@ -2509,13 +2669,17 @@ func _refresh() -> void:
 		button.disabled = not _can_take(weapon)
 	for mode: StringName in _unarmed_buttons:
 		_unarmed_buttons[mode].set_pressed_no_signal(_weapon.is_unarmed() and _unarmed_mode == mode)
-	var attack_name: String = Texts.UNARMED_MODE_NAMES[_unarmed_mode] if _weapon.is_unarmed() else Texts.weapon_button(_player, _weapon)
+	var attack_name: String = (
+		Texts.UNARMED_MODE_NAMES[_unarmed_mode] if _weapon.is_unarmed() else Texts.weapon_button(_player, _weapon)
+	)
 	_command_bar.attack_button.text = Texts.attack_button(attack_name)
 	var attack_icon := _unarmed_mode if _weapon.is_unarmed() else _weapon.id
 	_command_bar.attack_button.icon = Icons.of(attack_icon) if Icons.has_icon(attack_icon) else null
 	# Assommer : la case suit l'intention ; le bouton Attaque la rappelle.
 	_knock_out_button.set_pressed_no_signal(not _player.lethal)
-	_knock_out_button.disabled = not player_turn or not SetLethalAction.new(_player, not _player.lethal).validate(state).is_empty()
+	_knock_out_button.disabled = (
+		not player_turn or not SetLethalAction.new(_player, not _player.lethal).validate(state).is_empty()
+	)
 	_command_bar.set_attack_note(Texts.KNOCK_OUT if not _player.lethal else "")
 	# Actions de situation : seulement quand elles servent.
 	for id in SITUATIONAL_ACTIONS:

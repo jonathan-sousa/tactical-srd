@@ -18,7 +18,14 @@ var destroyed: bool = false
 var readied: bool = false
 
 
-func _init(p_combatant: Combatant, p_item: WeaponDef, p_charges: int, p_targets: Array[Combatant], p_dart_damage: Array[int], p_charges_left: int) -> void:
+func _init(
+	p_combatant: Combatant,
+	p_item: WeaponDef,
+	p_charges: int,
+	p_targets: Array[Combatant],
+	p_dart_damage: Array[int],
+	p_charges_left: int
+) -> void:
 	combatant = p_combatant
 	item = p_item
 	charges = p_charges

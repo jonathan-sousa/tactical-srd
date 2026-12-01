@@ -357,7 +357,9 @@ func test_a_greatsword_with_a_full_other_hand_cannot_strike_on_reaction() -> voi
 	# Une réaction se fait pendant le tour d'un autre : pas d'interaction.
 	_end_turns_until(_rogue)
 	# Le fléau, ou la frappe à mains nues ; pas l'épée.
-	assert_array(_state.opportunity_weapons(_fighter)).contains_exactly([_weapon(_fighter, &"flail"), WeaponDef.unarmed_strike()])
+	assert_array(_state.opportunity_weapons(_fighter)).contains_exactly(
+		[_weapon(_fighter, &"flail"), WeaponDef.unarmed_strike()]
+	)
 
 
 # --- Enregistrement --------------------------------------------------------------

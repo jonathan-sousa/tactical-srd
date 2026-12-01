@@ -108,8 +108,9 @@ func _build_choices() -> void:
 	_speed_picker.tooltip_text = Texts.COMBAT_SPEED_TOOLTIP
 	for speed: int in Texts.COMBAT_SPEED_NAMES:
 		_speed_picker.add_item(Texts.COMBAT_SPEED_NAMES[speed], speed)
-	_speed_picker.item_selected.connect(func(index: int) -> void:
-		Settings.set_combat_speed(_speed_picker.get_item_id(index) as Settings.CombatSpeed))
+	_speed_picker.item_selected.connect(
+		func(index: int) -> void: Settings.set_combat_speed(_speed_picker.get_item_id(index) as Settings.CombatSpeed)
+	)
 	speed_line.add_child(_speed_picker)
 	content.add_child(speed_line)
 	content.move_child(speed_line, _back_button.get_index())
@@ -119,10 +120,34 @@ func _build_choices() -> void:
 	content.add_child(header)
 	content.move_child(header, _back_button.get_index())
 	var rows: Array = [
-		[Settings.HALFLING_LUCK, [[Texts.CHOICE_ASK, Settings.Choice.ASK], [Texts.CHOICE_ALWAYS, Settings.Choice.ALWAYS], [Texts.CHOICE_NEVER, Settings.Choice.NEVER]]],
-		[Settings.SAVAGE_ATTACKER, [[Texts.CHOICE_ASK, Settings.Choice.ASK], [Texts.CHOICE_KEEP_BEST, Settings.Choice.ALWAYS]]],
-		[Settings.OPPORTUNITY_ATTACK, [[Texts.CHOICE_ASK, Settings.Choice.ASK], [Texts.CHOICE_ALWAYS, Settings.Choice.ALWAYS], [Texts.CHOICE_NEVER, Settings.Choice.NEVER]]],
-		[INSPIRATION_KEY, [[Texts.INSPIRATION_ON_FAILURE, CombatState.InspirationOffer.ON_FAILURE], [Texts.INSPIRATION_ON_EVERY_DIE, CombatState.InspirationOffer.ON_EVERY_DIE], [Texts.CHOICE_NEVER, CombatState.InspirationOffer.NEVER]]],
+		[
+			Settings.HALFLING_LUCK,
+			[
+				[Texts.CHOICE_ASK, Settings.Choice.ASK],
+				[Texts.CHOICE_ALWAYS, Settings.Choice.ALWAYS],
+				[Texts.CHOICE_NEVER, Settings.Choice.NEVER]
+			]
+		],
+		[
+			Settings.SAVAGE_ATTACKER,
+			[[Texts.CHOICE_ASK, Settings.Choice.ASK], [Texts.CHOICE_KEEP_BEST, Settings.Choice.ALWAYS]]
+		],
+		[
+			Settings.OPPORTUNITY_ATTACK,
+			[
+				[Texts.CHOICE_ASK, Settings.Choice.ASK],
+				[Texts.CHOICE_ALWAYS, Settings.Choice.ALWAYS],
+				[Texts.CHOICE_NEVER, Settings.Choice.NEVER]
+			]
+		],
+		[
+			INSPIRATION_KEY,
+			[
+				[Texts.INSPIRATION_ON_FAILURE, CombatState.InspirationOffer.ON_FAILURE],
+				[Texts.INSPIRATION_ON_EVERY_DIE, CombatState.InspirationOffer.ON_EVERY_DIE],
+				[Texts.CHOICE_NEVER, CombatState.InspirationOffer.NEVER]
+			]
+		],
 	]
 	for row: Array in rows:
 		var key: String = row[0]

@@ -19,7 +19,9 @@ static func _second_fighter() -> CharacterDef:
 	return def
 
 
-func _party_state(starts: Array[Vector2i], enemy_cells: Array[Vector2i], blocked: Array[Vector2i] = [], grid := Vector2i(7, 1)) -> CombatState:
+func _party_state(
+	starts: Array[Vector2i], enemy_cells: Array[Vector2i], blocked: Array[Vector2i] = [], grid := Vector2i(7, 1)
+) -> CombatState:
 	var party: Array[CharacterDef] = [Fixtures.fighter(), _second_fighter()]
 	var state := CombatState.create_party(Fixtures.party_encounter(grid, starts, enemy_cells, blocked), party)
 	var dice := FixedDice.new(FIRST_PC_STARTS.slice(0, state.combatants.size()))
@@ -57,7 +59,9 @@ func test_party_members_start_on_their_cells_in_order() -> void:
 
 
 func test_single_player_creation_still_works() -> void:
-	var state := CombatState.create(Fixtures.encounter(Vector2i(7, 1), Vector2i(0, 0), [Vector2i(6, 0)]), Fixtures.fighter(), 5)
+	var state := CombatState.create(
+		Fixtures.encounter(Vector2i(7, 1), Vector2i(0, 0), [Vector2i(6, 0)]), Fixtures.fighter(), 5
+	)
 	assert_int(state.party().size()).is_equal(1)
 	assert_int(state.party()[0].hp).is_equal(5)
 
@@ -205,7 +209,9 @@ func test_no_enemy_left_but_a_dying_companion_keeps_the_fight_going() -> void:
 	state.add_effect(Effect.new(Effect.PRONE, party[1], party[1], Effect.Expiry.UNTIL_REMOVED))
 	goblin.hp = 1
 	# 15 + 5 touche ; 1 + 1 + 3 = 5 dégâts.
-	var events := _run(state, AttackAction.new(party[0], goblin, party[0].definition.weapons[0]), FixedDice.new([15, 1, 1]))
+	var events := _run(
+		state, AttackAction.new(party[0], goblin, party[0].definition.weapons[0]), FixedDice.new([15, 1, 1])
+	)
 	assert_bool(state.is_over).is_false()
 	assert_bool(state.aftermath).is_true()
 	var started := false

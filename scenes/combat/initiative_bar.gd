@@ -147,8 +147,24 @@ class Chip:
 		var score_width := font.get_string_size(score, HORIZONTAL_ALIGNMENT_LEFT, -1.0, SMALL_FONT_SIZE).x
 		var name_color := Palette.GOLD if is_active else Palette.TEXT
 		var baseline := PADDING + font.get_ascent(NAME_FONT_SIZE)
-		draw_string(font, Vector2(left, baseline), combatant.short_name(), HORIZONTAL_ALIGNMENT_LEFT, right - left - score_width - 4.0, NAME_FONT_SIZE, name_color * fade)
-		draw_string(font, Vector2(right - score_width, baseline), score, HORIZONTAL_ALIGNMENT_LEFT, -1.0, SMALL_FONT_SIZE, Palette.MUTED * fade)
+		draw_string(
+			font,
+			Vector2(left, baseline),
+			combatant.short_name(),
+			HORIZONTAL_ALIGNMENT_LEFT,
+			right - left - score_width - 4.0,
+			NAME_FONT_SIZE,
+			name_color * fade
+		)
+		draw_string(
+			font,
+			Vector2(right - score_width, baseline),
+			score,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1.0,
+			SMALL_FONT_SIZE,
+			Palette.MUTED * fade
+		)
 		# Ligne 2 : barre de PV ; mourant, ses jets contre la mort à la place.
 		var bar := Rect2(left, baseline + 4.0, right - left, BAR_HEIGHT)
 		if combatant.is_dying():
@@ -156,10 +172,20 @@ class Chip:
 		else:
 			draw_rect(bar, TokenView.HP_BACK_COLOR)
 			if not combatant.is_dead:
-				draw_rect(Rect2(bar.position, Vector2(bar.size.x * hp_fraction, bar.size.y)), TokenView.hp_color(hp_fraction))
+				draw_rect(
+					Rect2(bar.position, Vector2(bar.size.x * hp_fraction, bar.size.y)), TokenView.hp_color(hp_fraction)
+				)
 		# Ligne 3 : état.
 		var status_color := Palette.DANGER if alarming else Palette.MUTED
-		draw_string(font, Vector2(left, size.y - PADDING - 1.0), status, HORIZONTAL_ALIGNMENT_LEFT, right - left, SMALL_FONT_SIZE, status_color * fade)
+		draw_string(
+			font,
+			Vector2(left, size.y - PADDING - 1.0),
+			status,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			right - left,
+			SMALL_FONT_SIZE,
+			status_color * fade
+		)
 
 	## Trois cases de réussites (vertes), puis trois d'échecs (rouges),
 	## pleines quand le jet est acquis.

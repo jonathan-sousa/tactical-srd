@@ -102,13 +102,23 @@ static func create(p_encounter: EncounterDef, player: CharacterDef, player_hp: i
 ## `members` (même ordre) quand il les a dépensés plus tôt dans l'histoire.
 ##
 ## `known` : types de monstres déjà étudiés plus tôt dans l'histoire.
-static func create_party(p_encounter: EncounterDef, party_defs: Array[CharacterDef], members: Array[PartyMember] = [], known: Array[StringName] = []) -> CombatState:
-	assert(party_defs.size() <= p_encounter.player_starts.size(), "Rencontre « %s » : pas assez de cases de départ pour le groupe." % p_encounter.id)
+static func create_party(
+	p_encounter: EncounterDef,
+	party_defs: Array[CharacterDef],
+	members: Array[PartyMember] = [],
+	known: Array[StringName] = []
+) -> CombatState:
+	assert(
+		party_defs.size() <= p_encounter.player_starts.size(),
+		"Rencontre « %s » : pas assez de cases de départ pour le groupe." % p_encounter.id
+	)
 	var state := CombatState.new()
 	state.encounter = p_encounter
 	state.known_monsters.assign(known)
 	# Un muret bloque le passage comme un obstacle, mais pas la vue.
-	state.pathfinder = GridPathfinder.new(p_encounter.grid_size, p_encounter.blocked_cells + p_encounter.low_walls, p_encounter.difficult_cells)
+	state.pathfinder = GridPathfinder.new(
+		p_encounter.grid_size, p_encounter.blocked_cells + p_encounter.low_walls, p_encounter.difficult_cells
+	)
 	state.line_of_sight = LineOfSight.new(p_encounter.blocked_cells)
 	for i in party_defs.size():
 		var member := Combatant.new(party_defs[i], Combatant.Side.PLAYER, p_encounter.player_starts[i])
@@ -180,7 +190,9 @@ func start(dice: Dice) -> Array[CombatEvent]:
 			mode = Dice.RollMode.ADVANTAGE
 		elif not hidden_enemies_of(combatant).is_empty():
 			mode = Dice.RollMode.DISADVANTAGE
-		var test := D20Test.new(combatant, D20Test.Kind.INITIATIVE, D20Test.INITIATIVE, mode, combatant.definition.initiative_bonus, 0)
+		var test := D20Test.new(
+			combatant, D20Test.Kind.INITIATIVE, D20Test.INITIATIVE, mode, combatant.definition.initiative_bonus, 0
+		)
 		test.roll = dice.roll_d20(mode)
 		_initiative_tests.append(test)
 	events.append_array(_next_initiative_test(0, dice))
@@ -193,7 +205,8 @@ func _next_initiative_test(index: int, dice: Dice) -> Array[CombatEvent]:
 	if index >= _initiative_tests.size():
 		return _sort_initiative()
 	var test := _initiative_tests[index]
-	test.finish = func(_roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]: return _next_initiative_test(index + 1, next_dice)
+	test.finish = func(_roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
+		return _next_initiative_test(index + 1, next_dice)
 	return continue_test(test, dice)
 
 
@@ -450,7 +463,14 @@ func _is_known_enemy(mover: Combatant, other: Combatant) -> bool:
 
 
 func find_path(mover: Combatant, destination: Vector2i) -> Array[Vector2i]:
-	return pathfinder.find_path(mover.position, destination, blocking_cells(mover), pass_through_cells(mover), creature_difficult_cells(mover), step_surcharge(mover))
+	return pathfinder.find_path(
+		mover.position,
+		destination,
+		blocking_cells(mover),
+		pass_through_cells(mover),
+		creature_difficult_cells(mover),
+		step_surcharge(mover)
+	)
 
 
 ## Coût en cases de `path` pour `mover` (terrain difficile, reptation et
@@ -492,7 +512,14 @@ func reachable_cells() -> Dictionary[Vector2i, int]:
 ## Cases où `mover` pourrait finir un déplacement d'au plus `budget` cases
 ## parti de `from`, avec leur coût.
 func reachable_from(mover: Combatant, from: Vector2i, budget: int) -> Dictionary[Vector2i, int]:
-	return pathfinder.reachable_cells(from, budget, blocking_cells(mover), pass_through_cells(mover), creature_difficult_cells(mover), step_surcharge(mover))
+	return pathfinder.reachable_cells(
+		from,
+		budget,
+		blocking_cells(mover),
+		pass_through_cells(mover),
+		creature_difficult_cells(mover),
+		step_surcharge(mover)
+	)
 
 
 ## Allonge de l'arme en cases : 5 ft = cases adjacentes, diagonales comprises.
@@ -610,7 +637,12 @@ func sees_cell_of(observer: Combatant, hider: Combatant, cell: Vector2i) -> bool
 		return true
 	var screens: Array[Vector2i] = []
 	for combatant in combatants:
-		if combatant != hider and combatant != observer and not combatant.is_dead 				and combatant.definition.size > hider.definition.size:
+		if (
+			combatant != hider
+			and combatant != observer
+			and not combatant.is_dead
+			and combatant.definition.size > hider.definition.size
+		):
 			screens.append(combatant.position)
 	return not LineOfSight.crosses_any(observer.position, cell, screens)
 
@@ -668,8 +700,7 @@ func reveal_exposed(skip: Combatant = null) -> Array[CombatEvent]:
 ## remarque. `null` si personne ne le remarque.
 func _noticer(hidden: Combatant, cell: Vector2i) -> Combatant:
 	for enemy in living_enemies_of(hidden):
-		if not enemy.is_down() and sees_cell_of(enemy, hidden, cell) \
-				and passive_perception(enemy) >= hide_dc(hidden):
+		if not enemy.is_down() and sees_cell_of(enemy, hidden, cell) and passive_perception(enemy) >= hide_dc(hidden):
 			return enemy
 	return null
 
@@ -762,7 +793,9 @@ func apply_effect(effect: Effect) -> Array[CombatEvent]:
 ## - un caché qui passe en vue d'un ennemi à la Perception passive
 ##   suffisante est remarqué sur cette case, et la suite du trajet est vue ;
 ## - à la fin du déplacement, les cachés que `mover` voit sont trouvés.
-func walk(mover: Combatant, path: Array[Vector2i], already_asked: Array[Combatant] = [], spend: bool = true) -> Array[CombatEvent]:
+func walk(
+	mover: Combatant, path: Array[Vector2i], already_asked: Array[Combatant] = [], spend: bool = true
+) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
 	var trip := _Trip.new(mover, is_hidden(mover), grappled_by(mover))
 	var difficult := creature_difficult_cells(mover)
@@ -1080,7 +1113,10 @@ func opportunity_weapon(combatant: Combatant) -> WeaponDef:
 func opportunity_weapons(combatant: Combatant) -> Array[WeaponDef]:
 	var found: Array[WeaponDef] = []
 	for weapon in combatant.melee_weapons():
-		if combatant.held.has(weapon) and Hands.for_attack(self, combatant, weapon, AttackKind.MELEE, false).is_possible():
+		if (
+			combatant.held.has(weapon)
+			and Hands.for_attack(self, combatant, weapon, AttackKind.MELEE, false).is_possible()
+		):
 			found.append(weapon)
 	found.append(WeaponDef.unarmed_strike())
 	return found
@@ -1139,7 +1175,10 @@ func release_grapples_of(grappler: Combatant, reason: StringName) -> Array[Comba
 func end_distant_grapples() -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
 	for effect: Effect in effects.duplicate():
-		if effect.id == Effect.GRAPPLED and GridPathfinder.chebyshev(effect.source.position, effect.target.position) > 1:
+		if (
+			effect.id == Effect.GRAPPLED
+			and GridPathfinder.chebyshev(effect.source.position, effect.target.position) > 1
+		):
 			events.append_array(end_grapple(effect.target, effect.source, GrappleEndedEvent.DISTANCE))
 	return events
 
@@ -1150,7 +1189,9 @@ func end_distant_grapples() -> Array[CombatEvent]:
 ## de cette direction (puis la plus haute, la plus à gauche). NO_CELL s'il
 ## n'y en a pas.
 func push_cell(pusher: Combatant, target: Combatant) -> Vector2i:
-	var direction := Vector2i(signi(target.position.x - pusher.position.x), signi(target.position.y - pusher.position.y))
+	var direction := Vector2i(
+		signi(target.position.x - pusher.position.x), signi(target.position.y - pusher.position.y)
+	)
 	var straight := target.position + direction
 	var distance := GridPathfinder.chebyshev(pusher.position, target.position)
 	var best := NO_CELL
@@ -1194,15 +1235,28 @@ func knock_prone(target: Combatant) -> Array[CombatEvent]:
 ## Array[CombatEvent]. C'est un test d20 : la Chance du Halfelin et
 ## l'Inspiration héroïque peuvent le suspendre. Inconscient, l'échec est
 ## automatique, sans jet.
-func roll_saving_throw(combatant: Combatant, ability: Abilities.Ability, dc: int, cause: StringName, source: Combatant, dice: Dice, then: Callable) -> Array[CombatEvent]:
-	assert(ability == Abilities.Ability.STRENGTH or ability == Abilities.Ability.DEXTERITY, "Jet de sauvegarde non prévu : %d" % ability)
+func roll_saving_throw(
+	combatant: Combatant,
+	ability: Abilities.Ability,
+	dc: int,
+	cause: StringName,
+	source: Combatant,
+	dice: Dice,
+	then: Callable
+) -> Array[CombatEvent]:
+	assert(
+		ability == Abilities.Ability.STRENGTH or ability == Abilities.Ability.DEXTERITY,
+		"Jet de sauvegarde non prévu : %d" % ability
+	)
 	if SavingThrows.auto_fails(combatant, ability):
 		var failed: Array[CombatEvent] = [SavingThrowEvent.new(combatant, ability, null, 0, dc, false, cause, source)]
 		failed.append_array(then.call(false, dice))
 		return failed
 	var bonus := SavingThrows.bonus(combatant, ability)
 	var label := D20Test.STRENGTH_SAVE if ability == Abilities.Ability.STRENGTH else D20Test.DEXTERITY_SAVE
-	var test := D20Test.new(combatant, D20Test.Kind.SAVING_THROW, label, SavingThrows.mode(self, combatant, ability), bonus, dc)
+	var test := D20Test.new(
+		combatant, D20Test.Kind.SAVING_THROW, label, SavingThrows.mode(self, combatant, ability), bonus, dc
+	)
 	test.finish = func(roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= dc
 		var event := SavingThrowEvent.new(combatant, ability, roll, bonus, dc, success, cause, source)

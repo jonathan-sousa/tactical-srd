@@ -40,7 +40,9 @@ const ATTACKER_GRAPPLED := &"attacker_grappled"
 const HEAVY_WEAPON := &"heavy_weapon"
 
 
-static func for_attack(state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef) -> AdvantageResult:
+static func for_attack(
+	state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef
+) -> AdvantageResult:
 	var result := AdvantageResult.new()
 	if state.is_hidden_from(attacker, target):
 		result.advantages.append(ATTACKER_HIDDEN)
@@ -57,7 +59,11 @@ static func for_attack(state: CombatState, attacker: Combatant, target: Combatan
 		result.disadvantages.append(ATTACKER_PRONE)
 	# Esquiver ne protège que si la cible voit l'attaquant, et pas si elle
 	# est neutralisée ou à vitesse 0 (agrippée).
-	if state.has_effect(target, Effect.DODGING) and state.can_see(target, attacker) and state.speed_in_squares(target) > 0:
+	if (
+		state.has_effect(target, Effect.DODGING)
+		and state.can_see(target, attacker)
+		and state.speed_in_squares(target) > 0
+	):
 		result.disadvantages.append(TARGET_DODGING)
 	var helped := state.effect_on(target, Effect.HELPED)
 	if helped != null and helped.source != attacker and helped.source.side == attacker.side:

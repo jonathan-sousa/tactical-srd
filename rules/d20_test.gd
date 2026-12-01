@@ -46,7 +46,9 @@ var inspiration_used := false
 var finish: Callable
 
 
-func _init(p_combatant: Combatant, p_kind: Kind, p_label: StringName, p_mode: Dice.RollMode, p_bonus: int, p_target_number: int) -> void:
+func _init(
+	p_combatant: Combatant, p_kind: Kind, p_label: StringName, p_mode: Dice.RollMode, p_bonus: int, p_target_number: int
+) -> void:
 	combatant = p_combatant
 	kind = p_kind
 	label = p_label

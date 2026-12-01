@@ -19,7 +19,9 @@ func test_sequence_is_intro_ambush_rest_band_victory() -> void:
 	assert_array(ids).contains_exactly(&"intro", &"goblin_ambush", &"after_ambush", &"goblin_band", &"victory")
 	# Le repos court a lieu entre les deux combats, et seulement là.
 	for each in _story.steps:
-		assert_bool(each.short_rest).override_failure_message("Repos court : %s" % each.id).is_equal(each.id == &"after_ambush")
+		assert_bool(each.short_rest).override_failure_message("Repos court : %s" % each.id).is_equal(
+			each.id == &"after_ambush"
+		)
 
 
 func test_step_ids_are_unique() -> void:
@@ -34,9 +36,11 @@ func test_every_link_points_to_an_existing_step() -> void:
 	for step in _story.steps:
 		for target: StringName in [step.next_step, step.defeat_step]:
 			if not target.is_empty():
-				assert_object(_story.get_step(target)) \
-					.override_failure_message("%s pointe vers une étape inconnue : %s" % [step.id, target]) \
-					.is_not_null()
+				(
+					assert_object(_story.get_step(target))
+					. override_failure_message("%s pointe vers une étape inconnue : %s" % [step.id, target])
+					. is_not_null()
+				)
 
 
 func test_every_step_is_reachable_and_there_is_exactly_one_end() -> void:
@@ -66,7 +70,11 @@ func test_each_step_has_the_content_of_its_kind() -> void:
 			StoryStep.Kind.DIALOGUE:
 				assert_object(step.dialogue).override_failure_message("%s : dialogue manquant" % step.id).is_not_null()
 			StoryStep.Kind.ENCOUNTER:
-				assert_object(step.encounter).override_failure_message("%s : rencontre manquante" % step.id).is_not_null()
+				(
+					assert_object(step.encounter)
+					. override_failure_message("%s : rencontre manquante" % step.id)
+					. is_not_null()
+				)
 
 
 func test_steps_use_registry_files() -> void:

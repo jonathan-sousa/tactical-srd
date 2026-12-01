@@ -26,7 +26,13 @@ var charges: int = 0
 var item: WeaponDef
 
 
-func _init(p_combatant: Combatant, p_response: StringName, p_trigger: StringName, p_weapon: WeaponDef, p_unarmed_mode: StringName = &"") -> void:
+func _init(
+	p_combatant: Combatant,
+	p_response: StringName,
+	p_trigger: StringName,
+	p_weapon: WeaponDef,
+	p_unarmed_mode: StringName = &""
+) -> void:
 	combatant = p_combatant
 	response = p_response
 	trigger = p_trigger
@@ -50,10 +56,21 @@ func accepts(action: Action, trigger_creature: Combatant) -> bool:
 		ReadyAction.ATTACK:
 			if is_grapple_or_shove():
 				var strike := action as UnarmedStrikeAction
-				var mode := UnarmedStrikeAction.Mode.GRAPPLE if unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID else UnarmedStrikeAction.Mode.SHOVE
-				return strike != null and not strike.is_reaction and strike.mode == mode and strike.target == trigger_creature
+				var mode := (
+					UnarmedStrikeAction.Mode.GRAPPLE
+					if unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID
+					else UnarmedStrikeAction.Mode.SHOVE
+				)
+				return (
+					strike != null
+					and not strike.is_reaction
+					and strike.mode == mode
+					and strike.target == trigger_creature
+				)
 			var attack := action as AttackAction
-			return attack != null and not attack.off_hand and attack.weapon == weapon and attack.target == trigger_creature
+			return (
+				attack != null and not attack.off_hand and attack.weapon == weapon and attack.target == trigger_creature
+			)
 		ReadyAction.MOVE, StandardAction.DASH:
 			return action is MoveAction and not (action as MoveAction).disengage
 		StandardAction.DISENGAGE:

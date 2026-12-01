@@ -100,7 +100,16 @@ func test_characters_are_always_known() -> void:
 
 
 func test_one_can_only_study_a_creature_one_sees() -> void:
-	var wall: Array[Vector2i] = [Vector2i(3, 0), Vector2i(3, 1), Vector2i(3, 2), Vector2i(3, 3), Vector2i(3, 4), Vector2i(3, 5), Vector2i(3, 6), Vector2i(3, 7)]
+	var wall: Array[Vector2i] = [
+		Vector2i(3, 0),
+		Vector2i(3, 1),
+		Vector2i(3, 2),
+		Vector2i(3, 3),
+		Vector2i(3, 4),
+		Vector2i(3, 5),
+		Vector2i(3, 6),
+		Vector2i(3, 7)
+	]
 	_fight([Vector2i(6, 2)], wall)
 	assert_str(StudyAction.new(_rogue, _goblin()).validate(_state)).is_equal(Action.TARGET_NOT_VISIBLE)
 

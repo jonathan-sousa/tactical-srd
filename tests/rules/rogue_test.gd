@@ -13,7 +13,9 @@ var _rogue: Combatant
 ## Guerrier et Roublard contre des gobelins de base. Le Roublard joue en
 ## premier (20 à l'initiative, 1 pour les autres) ; il refuse l'échange
 ## d'initiative d'Alert.
-func _fight(fighter_cell: Vector2i, rogue_cell: Vector2i, goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []) -> void:
+func _fight(
+	fighter_cell: Vector2i, rogue_cell: Vector2i, goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []
+) -> void:
 	var starts: Array[Vector2i] = [fighter_cell, rogue_cell]
 	var encounter := Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked)
 	var party: Array[CharacterDef] = [Fixtures.fighter(), Fixtures.rogue()]
@@ -146,7 +148,9 @@ func test_vex_gives_advantage_on_the_next_attack_against_that_target() -> void:
 	assert_int(advantage.mode).is_equal(Dice.RollMode.ADVANTAGE)
 	assert_array(advantage.advantages).contains([AdvantageResolver.TARGET_VEXED])
 	# Le Guerrier n'en profite pas.
-	assert_int(AdvantageResolver.for_attack(_state, _fighter, _goblin(), _fighter.definition.weapons[0]).mode).is_equal(Dice.RollMode.NORMAL)
+	assert_int(AdvantageResolver.for_attack(_state, _fighter, _goblin(), _fighter.definition.weapons[0]).mode).is_equal(
+		Dice.RollMode.NORMAL
+	)
 
 
 func test_vex_is_spent_by_the_next_attack() -> void:

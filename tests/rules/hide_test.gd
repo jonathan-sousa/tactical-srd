@@ -389,7 +389,9 @@ func test_blind_attack_cannot_target_a_cell_behind_an_obstacle() -> void:
 	_goblin_hides(12)
 	_end_turn()
 	var javelin: WeaponDef = _fighter.definition.weapons[2]
-	assert_str(AttackAction.at_cell(_fighter, Vector2i(8, 2), javelin).validate(_state)).is_equal(Action.TARGET_NOT_VISIBLE)
+	assert_str(AttackAction.at_cell(_fighter, Vector2i(8, 2), javelin).validate(_state)).is_equal(
+		Action.TARGET_NOT_VISIBLE
+	)
 
 
 func test_a_hidden_enemy_cannot_be_targeted_directly() -> void:
@@ -435,10 +437,15 @@ func test_no_ambush_from_a_goblin_in_plain_sight() -> void:
 
 func test_chain_mail_gives_disadvantage_on_stealth() -> void:
 	var fighter := Combatant.new(DataRegistry.load_from().character(&"fighter_lvl1"), Combatant.Side.PLAYER)
-	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), [Vector2i(11, 7)] as Array[Vector2i]), fighter.definition)
+	var state := CombatState.create(
+		Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), [Vector2i(11, 7)] as Array[Vector2i]), fighter.definition
+	)
 	# Désavantage : 18 et 3, on garde 3.
 	# Raté : l'Inspiration héroïque est proposée ; il la refuse.
 	assert_array(state.roll_hide(state.combatants[0], FixedDice.new([18, 3] as Array[int]), false)).is_empty()
-	var event := DeclineInspirationAction.new(state.combatants[0]).execute(state, FixedDice.new([] as Array[int]))[0] as HideAttemptedEvent
+	var event := (
+		DeclineInspirationAction.new(state.combatants[0]).execute(state, FixedDice.new([] as Array[int]))[0]
+		as HideAttemptedEvent
+	)
 	assert_int(event.d20).is_equal(3)
 	assert_bool(event.success).is_false()

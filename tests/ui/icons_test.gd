@@ -35,5 +35,9 @@ func test_each_icon_has_its_own_tile() -> void:
 	var seen: Dictionary[int, StringName] = {}
 	for id: StringName in Icons.INDEX:
 		var index := Icons.INDEX[id]
-		assert_bool(seen.has(index)).override_failure_message("%s et %s partagent une tuile" % [id, seen.get(index)]).is_false()
+		(
+			assert_bool(seen.has(index))
+			. override_failure_message("%s et %s partagent une tuile" % [id, seen.get(index)])
+			. is_false()
+		)
 		seen[index] = id

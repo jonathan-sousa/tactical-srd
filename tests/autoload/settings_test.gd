@@ -45,7 +45,7 @@ func test_round_trip() -> void:
 
 func test_invalid_values_fall_back_to_defaults() -> void:
 	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
-	file.store_string("[audio]\nmaster_volume=\"fort\"\n[display]\nfullscreen=12\n")
+	file.store_string('[audio]\nmaster_volume="fort"\n[display]\nfullscreen=12\n')
 	file.close()
 	_settings.load_settings()
 	assert_float(_settings.master_volume).is_equal(1.0)
@@ -101,7 +101,9 @@ func test_volumes_are_applied_to_their_bus() -> void:
 	_settings.music_volume = 0.5
 	_settings.effects_volume = 0.0
 	_settings.apply_volume()
-	assert_float(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music"))).is_equal_approx(linear_to_db(0.5), 0.01)
+	assert_float(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music"))).is_equal_approx(
+		linear_to_db(0.5), 0.01
+	)
 	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Effects"))).is_true()
 	# Remet les volumes du jeu.
 	Settings.music_volume = saved_music
@@ -144,7 +146,7 @@ func test_combat_choices_round_trip() -> void:
 
 func test_invalid_combat_choice_falls_back_to_ask() -> void:
 	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
-	file.store_string("[choices]\nhalfling_luck=9\nheroic_inspiration=\"souvent\"\n")
+	file.store_string('[choices]\nhalfling_luck=9\nheroic_inspiration="souvent"\n')
 	file.close()
 	_settings.load_settings()
 	assert_int(_settings.choice(SettingsScript.HALFLING_LUCK)).is_equal(SettingsScript.Choice.ASK)

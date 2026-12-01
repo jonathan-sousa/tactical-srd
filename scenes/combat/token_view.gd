@@ -137,7 +137,12 @@ func refresh() -> void:
 	if _hp_tween != null:
 		_hp_tween.kill()
 	_hp_tween = create_tween()
-	_hp_tween.tween_property(self, "_shown_hp", float(combatant.hp), HP_BAR_DURATION * Settings.pace()).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	(
+		_hp_tween
+		. tween_property(self, "_shown_hp", float(combatant.hp), HP_BAR_DURATION * Settings.pace())
+		. set_trans(Tween.TRANS_CUBIC)
+		. set_ease(Tween.EASE_OUT)
+	)
 
 
 ## Déplacement case par case le long des points donnés. Les durées des
@@ -224,7 +229,10 @@ func _draw() -> void:
 	if sprite != null:
 		_draw_feet_ring(color)
 		var standing := not combatant.is_down()
-		var rect := Rect2(Vector2(-SPRITE_SIZE / 2.0, -SPRITE_SIZE / 2.0 - 4.0 + (_bob if standing else 0.0)), Vector2.ONE * SPRITE_SIZE)
+		var rect := Rect2(
+			Vector2(-SPRITE_SIZE / 2.0, -SPRITE_SIZE / 2.0 - 4.0 + (_bob if standing else 0.0)),
+			Vector2.ONE * SPRITE_SIZE
+		)
 		if not standing:
 			# Inconscient ou mort : le personnage est couché.
 			draw_set_transform(Vector2(0, 8), PI / 2.0)
@@ -239,11 +247,23 @@ func _draw() -> void:
 		# Deux lettres pour distinguer Guerrier (Gu) et Gobelin (Go).
 		var initial := combatant.display_name.left(2)
 		var text_size := font.get_string_size(initial, HORIZONTAL_ALIGNMENT_CENTER, -1, 20)
-		draw_string(font, Vector2(-text_size.x / 2.0, text_size.y / 3.0), initial, HORIZONTAL_ALIGNMENT_CENTER, -1, 20, Color.WHITE)
+		draw_string(
+			font,
+			Vector2(-text_size.x / 2.0, text_size.y / 3.0),
+			initial,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			-1,
+			20,
+			Color.WHITE
+		)
 
 	var ratio := clampf(_shown_hp / combatant.definition.max_hp, 0.0, 1.0)
 	if not exact_hp:
-		var status := HealthStatus.Status.DOWN if combatant.is_dead else HealthStatus.of(roundi(_shown_hp), combatant.definition.max_hp)
+		var status := (
+			HealthStatus.Status.DOWN
+			if combatant.is_dead
+			else HealthStatus.of(roundi(_shown_hp), combatant.definition.max_hp)
+		)
 		ratio = HealthStatus.bar_fraction(status)
 	var bar := Rect2(Vector2(-RADIUS, RADIUS + 4.0), Vector2(RADIUS * 2.0, 6.0))
 	draw_rect(bar, HP_BACK_COLOR)
@@ -256,7 +276,15 @@ func _draw() -> void:
 		draw_circle(number_center, BADGE_RADIUS, color.darkened(0.3))
 		draw_arc(number_center, BADGE_RADIUS, 0.0, TAU, 24, Color(0.05, 0.05, 0.08), 1.5)
 		var number_size := font.get_string_size(number, HORIZONTAL_ALIGNMENT_CENTER, -1, 14)
-		draw_string(font, number_center + Vector2(-number_size.x / 2.0, 5.0), number, HORIZONTAL_ALIGNMENT_CENTER, -1, 14, Color.WHITE)
+		draw_string(
+			font,
+			number_center + Vector2(-number_size.x / 2.0, 5.0),
+			number,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			-1,
+			14,
+			Color.WHITE
+		)
 
 	# Pastilles d'effets en haut à droite, de droite à gauche.
 	var badge_center := Vector2(RADIUS - 2.0, -RADIUS + 2.0)
@@ -265,7 +293,15 @@ func _draw() -> void:
 		draw_arc(badge_center, BADGE_RADIUS, 0.0, TAU, 24, Color(0.05, 0.05, 0.08), 1.5)
 		var letter: String = Texts.EFFECT_BADGES.get(id, "?")
 		var letter_size := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_CENTER, -1, 13)
-		draw_string(font, badge_center + Vector2(-letter_size.x / 2.0, 4.5), letter, HORIZONTAL_ALIGNMENT_CENTER, -1, 13, Color.WHITE)
+		draw_string(
+			font,
+			badge_center + Vector2(-letter_size.x / 2.0, 4.5),
+			letter,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			-1,
+			13,
+			Color.WHITE
+		)
 		badge_center.x -= BADGE_RADIUS * 2.0 + 2.0
 
 	if not label_text.is_empty():

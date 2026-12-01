@@ -31,13 +31,14 @@ static func sort(entries: Array[InitiativeEntry]) -> Array[InitiativeEntry]:
 	for i in entries.size():
 		original_index[entries[i]] = i
 
-	entries.sort_custom(func(a: InitiativeEntry, b: InitiativeEntry) -> bool:
-		if a.total != b.total:
-			return a.total > b.total
-		var a_is_player := a.combatant.side == Combatant.Side.PLAYER
-		var b_is_player := b.combatant.side == Combatant.Side.PLAYER
-		if a_is_player != b_is_player:
-			return a_is_player
-		return original_index[a] < original_index[b]
+	entries.sort_custom(
+		func(a: InitiativeEntry, b: InitiativeEntry) -> bool:
+			if a.total != b.total:
+				return a.total > b.total
+			var a_is_player := a.combatant.side == Combatant.Side.PLAYER
+			var b_is_player := b.combatant.side == Combatant.Side.PLAYER
+			if a_is_player != b_is_player:
+				return a_is_player
+			return original_index[a] < original_index[b]
 	)
 	return entries

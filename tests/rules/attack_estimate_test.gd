@@ -14,7 +14,9 @@ var _goblin: Combatant
 ## donnée. Le Guerrier commence.
 func _start(goblin_cell: Vector2i = Vector2i(1, 1)) -> void:
 	var cells: Array[Vector2i] = [goblin_cell]
-	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 3), Vector2i(0, 1), cells, [], Fixtures.full_goblin()), Fixtures.full_fighter())
+	_state = CombatState.create(
+		Fixtures.encounter(Vector2i(12, 3), Vector2i(0, 1), cells, [], Fixtures.full_goblin()), Fixtures.full_fighter()
+	)
 	_state.start(FixedDice.new([10, 5]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]

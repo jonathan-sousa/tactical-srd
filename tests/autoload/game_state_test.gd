@@ -92,7 +92,9 @@ func test_defeat_without_defeat_step_shows_defeat_screen_and_stays() -> void:
 func test_victory_keeps_remaining_hp_then_a_short_rest() -> void:
 	_game.new_game()
 	_game.complete_step(GameStateScript.Outcome.DONE)
-	assert_int(_game.complete_step(GameStateScript.Outcome.VICTORY, _survivors(_survivor(3, 0, false)))).is_equal(GameStateScript.Next.STEP)
+	assert_int(_game.complete_step(GameStateScript.Outcome.VICTORY, _survivors(_survivor(3, 0, false)))).is_equal(
+		GameStateScript.Next.STEP
+	)
 	assert_str(_game.current_step_id).is_equal("after_ambush")
 	# Repos court avant le dialogue : il attend le choix du joueur. Seul le
 	# Guerrier, blessé, peut dépenser son dé de vie.

@@ -69,7 +69,9 @@ func test_a_bloodied_goblin_hesitates() -> void:
 	_goblin().hp = 5
 	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION).validate(_state)).is_empty()
 	_goblin().hp = 6
-	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION).validate(_state)).is_equal(Action.UNWILLING)
+	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION).validate(_state)).is_equal(
+		Action.UNWILLING
+	)
 
 
 func test_the_last_goblin_standing_hesitates() -> void:
@@ -103,7 +105,9 @@ func test_a_failure_forbids_the_same_way_but_not_the_other() -> void:
 	assert_bool(_influenced(events).success).is_false()
 	assert_bool(_state.combatants.has(_goblin())).is_true()
 	_state.action_used = false
-	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION).validate(_state)).is_equal(Action.ALREADY_TRIED)
+	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION).validate(_state)).is_equal(
+		Action.ALREADY_TRIED
+	)
 	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.INTIMIDATION).validate(_state)).is_empty()
 	# Personne ne peut reprendre la même façon : c'est le gobelin qui retient.
 	assert_bool(_state.influence_tried(_goblin(), CharacterDef.PERSUASION)).is_true()
@@ -135,15 +139,32 @@ func test_turn_order_skips_a_goblin_that_left() -> void:
 
 
 func test_only_intimidation_or_persuasion_on_an_enemy_in_sight() -> void:
-	var wall: Array[Vector2i] = [Vector2i(3, 0), Vector2i(3, 1), Vector2i(3, 2), Vector2i(3, 3), Vector2i(3, 4), Vector2i(3, 5), Vector2i(3, 6), Vector2i(3, 7)]
+	var wall: Array[Vector2i] = [
+		Vector2i(3, 0),
+		Vector2i(3, 1),
+		Vector2i(3, 2),
+		Vector2i(3, 3),
+		Vector2i(3, 4),
+		Vector2i(3, 5),
+		Vector2i(3, 6),
+		Vector2i(3, 7)
+	]
 	_fight([Vector2i(6, 2)], wall)
-	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.INTIMIDATION).validate(_state)).is_equal(Action.TARGET_NOT_VISIBLE)
+	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.INTIMIDATION).validate(_state)).is_equal(
+		Action.TARGET_NOT_VISIBLE
+	)
 	_fight([Vector2i(6, 2)])
-	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.STEALTH).validate(_state)).is_equal(Action.INVALID_CHOICE)
-	assert_str(InfluenceAction.new(_rogue, _fighter, CharacterDef.PERSUASION).validate(_state)).is_equal(Action.TARGET_NOT_ENEMY)
+	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.STEALTH).validate(_state)).is_equal(
+		Action.INVALID_CHOICE
+	)
+	assert_str(InfluenceAction.new(_rogue, _fighter, CharacterDef.PERSUASION).validate(_state)).is_equal(
+		Action.TARGET_NOT_ENEMY
+	)
 	_goblin().hp = 0
 	_goblin().knocked_out = true
-	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION).validate(_state)).is_equal(Action.NO_TARGET)
+	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION).validate(_state)).is_equal(
+		Action.NO_TARGET
+	)
 
 
 func test_dc_is_fifteen_or_the_intelligence_score() -> void:

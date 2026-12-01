@@ -103,7 +103,13 @@ static func encode(action: Action) -> Dictionary:
 		return moved
 	if action is AttackAction:
 		var attack := action as AttackAction
-		return {"type": ATTACK, "cell": _cell_to_array(attack.cell), "weapon": str(attack.weapon.id), "blind": attack.is_blind(), "off_hand": attack.off_hand}
+		return {
+			"type": ATTACK,
+			"cell": _cell_to_array(attack.cell),
+			"weapon": str(attack.weapon.id),
+			"blind": attack.is_blind(),
+			"off_hand": attack.off_hand
+		}
 	if action is StandardAction:
 		var standard := action as StandardAction
 		return {"type": STANDARD, "kind": str(standard.kind), "bonus": standard.bonus_action}
@@ -156,7 +162,12 @@ static func encode(action: Action) -> Dictionary:
 		return {"type": SET_LETHAL, "lethal": (action as SetLethalAction).lethal}
 	if action is InteractAction:
 		var step := (action as InteractAction).step
-		return {"type": INTERACT, "kind": HAND_STEPS.find_key(step.kind), "weapon": str(step.weapon.id), "cell": _cell_to_array(step.cell)}
+		return {
+			"type": INTERACT,
+			"kind": HAND_STEPS.find_key(step.kind),
+			"weapon": str(step.weapon.id),
+			"cell": _cell_to_array(step.cell)
+		}
 	if action is OrderInitiativeAction:
 		return {"type": ORDER_INITIATIVE, "first": _cell_to_array((action as OrderInitiativeAction).first.position)}
 	if action is UnarmedStrikeAction:
@@ -171,7 +182,13 @@ static func encode(action: Action) -> Dictionary:
 		return {"type": ESCAPE}
 	if action is ReadyAction:
 		var ready := action as ReadyAction
-		var readied_entry := {"type": READY, "response": str(ready.response), "trigger": str(ready.trigger), "weapon": str(ready.weapon.id), "mode": str(ready.unarmed_mode)}
+		var readied_entry := {
+			"type": READY,
+			"response": str(ready.response),
+			"trigger": str(ready.trigger),
+			"weapon": str(ready.weapon.id),
+			"mode": str(ready.unarmed_mode)
+		}
 		if ready.charges > 0:
 			readied_entry["charges"] = ready.charges
 		return readied_entry
@@ -201,7 +218,12 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			var weapon := _weapon(actor, entry.get("weapon"))
 			# `off_hand` : absent des enregistrements d'avant le Roublard.
 			var off_hand: Variant = entry.get("off_hand", false)
-			if cell == null or weapon == null or typeof(entry.get("blind")) != TYPE_BOOL or typeof(off_hand) != TYPE_BOOL:
+			if (
+				cell == null
+				or weapon == null
+				or typeof(entry.get("blind")) != TYPE_BOOL
+				or typeof(off_hand) != TYPE_BOOL
+			):
 				return null
 			var attack: AttackAction
 			if entry["blind"]:
@@ -215,7 +237,11 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			return attack
 		STANDARD:
 			var kind: Variant = entry.get("kind")
-			if typeof(kind) != TYPE_STRING or not StandardAction.ALL.has(StringName(kind)) or typeof(entry.get("bonus")) != TYPE_BOOL:
+			if (
+				typeof(kind) != TYPE_STRING
+				or not StandardAction.ALL.has(StringName(kind))
+				or typeof(entry.get("bonus")) != TYPE_BOOL
+			):
 				return null
 			return StandardAction.new(actor, StringName(kind), entry["bonus"])
 		HIDE:
@@ -268,7 +294,11 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			var influence_cell: Variant = _array_to_cell(entry.get("cell"))
 			var influenced := state.combatant_at(influence_cell) if influence_cell != null else null
 			var influence_skill: Variant = entry.get("skill")
-			if influenced == null or typeof(influence_skill) != TYPE_STRING or not InfluenceAction.SKILLS.has(StringName(influence_skill)):
+			if (
+				influenced == null
+				or typeof(influence_skill) != TYPE_STRING
+				or not InfluenceAction.SKILLS.has(StringName(influence_skill))
+			):
 				return null
 			return InfluenceAction.new(actor, influenced, StringName(influence_skill))
 		STUDY:
@@ -326,12 +356,24 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 			var trigger: Variant = entry.get("trigger")
 			var ready_weapon := _weapon(actor, entry.get("weapon"))
 			var unarmed_mode: Variant = entry.get("mode", "")
-			if typeof(response) != TYPE_STRING or typeof(trigger) != TYPE_STRING or ready_weapon == null or typeof(unarmed_mode) != TYPE_STRING:
+			if (
+				typeof(response) != TYPE_STRING
+				or typeof(trigger) != TYPE_STRING
+				or ready_weapon == null
+				or typeof(unarmed_mode) != TYPE_STRING
+			):
 				return null
 			var ready_charges: Variant = entry.get("charges", 0)
 			if not _is_whole_number(ready_charges):
 				return null
-			return ReadyAction.new(actor, StringName(response), StringName(trigger), ready_weapon, StringName(unarmed_mode), int(ready_charges))
+			return ReadyAction.new(
+				actor,
+				StringName(response),
+				StringName(trigger),
+				ready_weapon,
+				StringName(unarmed_mode),
+				int(ready_charges)
+			)
 		TRIGGER_READIED:
 			if typeof(entry.get("response")) != TYPE_DICTIONARY:
 				return null
@@ -350,15 +392,21 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 
 
 func to_json() -> String:
-	return JSON.stringify({
-		"version": VERSION,
-		"seed": seed_value,
-		"encounter": str(encounter_id),
-		"party": PartyMember.list_to(party),
-		"entries": entries,
-		"outcome": outcome,
-		"inspiration_offer": int(inspiration_offer),
-	}, "  ")
+	return (
+		JSON
+		. stringify(
+			{
+				"version": VERSION,
+				"seed": seed_value,
+				"encounter": str(encounter_id),
+				"party": PartyMember.list_to(party),
+				"entries": entries,
+				"outcome": outcome,
+				"inspiration_offer": int(inspiration_offer),
+			},
+			"  "
+		)
+	)
 
 
 ## Lit un enregistrement. `null` si le texte n'en est pas un valide.
@@ -371,8 +419,12 @@ static func from_json(text: String) -> CombatRecord:
 		data = _upgrade_v1(data)
 	elif not [2.0, 3.0, 4.0, 5.0, float(VERSION)].has(data.get("version")):
 		return null
-	if not _is_whole_number(data.get("seed")) or typeof(data.get("encounter")) != TYPE_STRING \
-			or typeof(data.get("entries")) != TYPE_ARRAY or typeof(data.get("outcome")) != TYPE_DICTIONARY:
+	if (
+		not _is_whole_number(data.get("seed"))
+		or typeof(data.get("encounter")) != TYPE_STRING
+		or typeof(data.get("entries")) != TYPE_ARRAY
+		or typeof(data.get("outcome")) != TYPE_DICTIONARY
+	):
 		return null
 	var members := PartyMember.list_from(data.get("party"))
 	if members.is_empty():
@@ -397,19 +449,25 @@ static func from_json(text: String) -> CombatRecord:
 ## v1 : le Guerrier seul, décrit par des champs à part.
 static func _upgrade_v1(data: Dictionary) -> Dictionary:
 	var upgraded := data.duplicate()
-	upgraded["party"] = [{
-		"def_id": data.get("player"),
-		"hp_current": data.get("player_hp"),
-		"second_wind_uses": data.get("second_wind_uses"),
-		"heroic_inspiration": data.get("heroic_inspiration"),
-	}]
+	upgraded["party"] = [
+		{
+			"def_id": data.get("player"),
+			"hp_current": data.get("player_hp"),
+			"second_wind_uses": data.get("second_wind_uses"),
+			"heroic_inspiration": data.get("heroic_inspiration"),
+		}
+	]
 	return upgraded
 
 
 # Le JSON lit tous les nombres en flottants : on remet des entiers.
 static func _normalize_outcome(raw: Dictionary) -> Dictionary:
-	if raw.is_empty() or not _is_whole_number(raw.get("winner")) or not _is_whole_number(raw.get("round")) \
-			or typeof(raw.get("hp")) != TYPE_ARRAY:
+	if (
+		raw.is_empty()
+		or not _is_whole_number(raw.get("winner"))
+		or not _is_whole_number(raw.get("round"))
+		or typeof(raw.get("hp")) != TYPE_ARRAY
+	):
 		return {}
 	var hp: Array[int] = []
 	for value: Variant in raw["hp"]:

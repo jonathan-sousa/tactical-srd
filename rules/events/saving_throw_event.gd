@@ -19,7 +19,16 @@ var source: Combatant
 var lucky: bool = false
 
 
-func _init(p_combatant: Combatant, p_ability: Abilities.Ability, p_roll: D20Roll, p_bonus: int, p_dc: int, p_success: bool, p_cause: StringName, p_source: Combatant) -> void:
+func _init(
+	p_combatant: Combatant,
+	p_ability: Abilities.Ability,
+	p_roll: D20Roll,
+	p_bonus: int,
+	p_dc: int,
+	p_success: bool,
+	p_cause: StringName,
+	p_source: Combatant
+) -> void:
 	combatant = p_combatant
 	ability = p_ability
 	roll = p_roll

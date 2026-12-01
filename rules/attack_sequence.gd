@@ -30,7 +30,9 @@ static func begin(
 	var kind := state.attack_kind(attacker, target, weapon)
 
 	var advantage := AdvantageResolver.for_attack(state, attacker, target, weapon)
-	var prepared := AttackResolver.prepare_attack(attacker, target, weapon, critical_on_hit(state, attacker, target), state.cover_bonus(attacker, target))
+	var prepared := AttackResolver.prepare_attack(
+		attacker, target, weapon, critical_on_hit(state, attacker, target), state.cover_bonus(attacker, target)
+	)
 	prepared.advantage = advantage
 	prepared.is_opportunity = is_opportunity
 	prepared.is_ranged = kind == CombatState.AttackKind.RANGED
@@ -51,7 +53,14 @@ static func begin(
 	if advantage.advantages.has(AdvantageResolver.TARGET_DISTRACTED) and state.remove_effect(target, Effect.HELPED):
 		events.append(EffectEndedEvent.new(target, Effect.HELPED))
 
-	var test := D20Test.new(attacker, D20Test.Kind.ATTACK, D20Test.ATTACK, advantage.mode, prepared.attack_bonus, prepared.target_armor_class)
+	var test := D20Test.new(
+		attacker,
+		D20Test.Kind.ATTACK,
+		D20Test.ATTACK,
+		advantage.mode,
+		prepared.attack_bonus,
+		prepared.target_armor_class
+	)
 	test.finish = func(roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
 		var result := AttackResolver.with_d20(prepared, roll)
 		var rest := finish(state, result, next_dice)
@@ -75,20 +84,26 @@ static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Arra
 		var graze := attacker.damage_modifier(weapon)
 		if mastery == WeaponDef.GRAZE and graze > 0:
 			result.graze_damage = graze
-			events.append_array(HitPoints.apply_damage(state, target, graze, result.damage_type, true, false, knocks_out(result)))
+			events.append_array(
+				HitPoints.apply_damage(state, target, graze, result.damage_type, true, false, knocks_out(result))
+			)
 		return events
 
 	var great_weapon_fighting := uses_great_weapon_fighting(attacker, weapon, result.is_ranged)
 	var first := AttackResolver.roll_weapon_damage(result, dice, great_weapon_fighting)
 	# Savage Attacker : « when you hit a target with a weapon » ; la frappe à
 	# mains nues n'en est pas une (et n'a pas de dé).
-	var savage_attacker := attacker.definition.has_feat(CharacterDef.SAVAGE_ATTACKER) \
-		and attacker.savage_attacker_turn != state.turn_count and not weapon.is_unarmed()
+	var savage_attacker := (
+		attacker.definition.has_feat(CharacterDef.SAVAGE_ATTACKER)
+		and attacker.savage_attacker_turn != state.turn_count
+		and not weapon.is_unarmed()
+	)
 	if savage_attacker:
 		# Savage Attacker : deux jets, l'attaquant choisit celui qu'il garde.
 		attacker.savage_attacker_turn = state.turn_count
 		var second := AttackResolver.roll_weapon_damage(result, dice, great_weapon_fighting)
-		var resume := func(kept: DiceRoll, next_dice: Dice) -> Array[CombatEvent]: return _after_weapon_damage(state, result, kept, next_dice)
+		var resume := func(kept: DiceRoll, next_dice: Dice) -> Array[CombatEvent]:
+			return _after_weapon_damage(state, result, kept, next_dice)
 		state.pending = SavageAttackerWindow.new(result, first, second, resume)
 		return []
 	return _after_weapon_damage(state, result, first, dice)
@@ -96,7 +111,9 @@ static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Arra
 
 # Le jet des dés de l'arme est choisi : Inspiration héroïque possible sur un
 # dé de dégâts (réglage « après chaque dé »), puis le reste de la touche.
-static func _after_weapon_damage(state: CombatState, result: AttackResult, roll: DiceRoll, dice: Dice) -> Array[CombatEvent]:
+static func _after_weapon_damage(
+	state: CombatState, result: AttackResult, roll: DiceRoll, dice: Dice
+) -> Array[CombatEvent]:
 	AttackResolver.set_weapon_damage(result, roll)
 	if not roll.rolls.is_empty() and state.offers_damage_inspiration(result.attacker):
 		var resume := func(next_dice: Dice) -> Array[CombatEvent]: return _apply_hit(state, result, next_dice)
@@ -116,19 +133,31 @@ static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> 
 		attacker.sneak_attack_turn = state.turn_count
 		AttackResolver.roll_sneak_attack(result, dice)
 	var events: Array[CombatEvent] = [AttackRolledEvent.new(result)]
-	events.append_array(HitPoints.apply_damage(state, target, result.damage, result.damage_type, false, result.is_critical, knocks_out(result)))
+	events.append_array(
+		HitPoints.apply_damage(
+			state, target, result.damage, result.damage_type, false, result.is_critical, knocks_out(result)
+		)
+	)
 	if target.is_down():
 		return events
 
 	match mastery:
 		WeaponDef.SAP:
-			events.append_array(state.apply_effect(Effect.new(Effect.SAPPED, target, attacker, Effect.Expiry.START_OF_SOURCE_TURN)))
+			events.append_array(
+				state.apply_effect(Effect.new(Effect.SAPPED, target, attacker, Effect.Expiry.START_OF_SOURCE_TURN))
+			)
 		WeaponDef.SLOW:
 			if result.damage > 0:
-				events.append_array(state.apply_effect(Effect.new(Effect.SLOWED, target, attacker, Effect.Expiry.START_OF_SOURCE_TURN)))
+				events.append_array(
+					state.apply_effect(Effect.new(Effect.SLOWED, target, attacker, Effect.Expiry.START_OF_SOURCE_TURN))
+				)
 		WeaponDef.VEX:
 			if result.damage > 0:
-				events.append_array(state.apply_effect(Effect.new(Effect.VEXED, target, attacker, Effect.Expiry.END_OF_SOURCE_NEXT_TURN)))
+				events.append_array(
+					state.apply_effect(
+						Effect.new(Effect.VEXED, target, attacker, Effect.Expiry.END_OF_SOURCE_NEXT_TURN)
+					)
+				)
 	return events
 
 
@@ -141,7 +170,9 @@ static func knocks_out(result: AttackResult) -> bool:
 ## Attaque sournoise (Roublard), une fois par tour : arme Finesse ou à
 ## distance, et l'avantage, ou bien un allié non neutralisé à 5 ft de la
 ## cible sans désavantage. `mode` : avantage ou désavantage du jet.
-static func sneak_attack_applies(state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef, mode: Dice.RollMode) -> bool:
+static func sneak_attack_applies(
+	state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef, mode: Dice.RollMode
+) -> bool:
 	if attacker.definition.sneak_attack_dice.is_empty() or attacker.sneak_attack_turn == state.turn_count:
 		return false
 	if not weapon.has_property(WeaponDef.FINESSE) and weapon.kind != WeaponDef.Kind.RANGED:
@@ -151,8 +182,12 @@ static func sneak_attack_applies(state: CombatState, attacker: Combatant, target
 	if mode == Dice.RollMode.DISADVANTAGE:
 		return false
 	for ally in state.combatants:
-		if ally != attacker and ally.side == attacker.side and not ally.is_down() \
-				and GridPathfinder.chebyshev(ally.position, target.position) <= 1:
+		if (
+			ally != attacker
+			and ally.side == attacker.side
+			and not ally.is_down()
+			and GridPathfinder.chebyshev(ally.position, target.position) <= 1
+		):
 			return true
 	return false
 
@@ -165,7 +200,8 @@ static func critical_on_hit(state: CombatState, attacker: Combatant, target: Com
 ## Great Weapon Fighting : arme de corps à corps à deux mains (ou
 ## polyvalente), maniée au corps à corps.
 static func uses_great_weapon_fighting(attacker: Combatant, weapon: WeaponDef, is_ranged: bool) -> bool:
-	return attacker.definition.fighting_style == CharacterDef.GREAT_WEAPON_FIGHTING \
-		and not is_ranged \
+	return (
+		attacker.definition.fighting_style == CharacterDef.GREAT_WEAPON_FIGHTING
+		and not is_ranged
 		and (weapon.has_property(WeaponDef.TWO_HANDED) or weapon.has_property(WeaponDef.VERSATILE))
-
+	)

@@ -28,8 +28,18 @@ const ID := &"ready"
 const ATTACK := &"attack"
 const MOVE := &"move"
 const RESPONSES: Array[StringName] = [
-	ATTACK, MOVE, StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE,
-	SearchAction.ID, HideAction.ID, HelpAction.ID, StudyAction.ID, InfluenceAction.ID, MagicAction.ID, InteractAction.ID,
+	ATTACK,
+	MOVE,
+	StandardAction.DASH,
+	StandardAction.DISENGAGE,
+	StandardAction.DODGE,
+	SearchAction.ID,
+	HideAction.ID,
+	HelpAction.ID,
+	StudyAction.ID,
+	InfluenceAction.ID,
+	MagicAction.ID,
+	InteractAction.ID,
 	EscapeGrappleAction.ID,
 ]
 
@@ -53,7 +63,14 @@ var unarmed_mode: StringName
 var charges: int = 0
 
 
-func _init(p_actor: Combatant, p_response: StringName, p_trigger: StringName, p_weapon: WeaponDef = null, p_unarmed_mode: StringName = &"", p_charges: int = 0) -> void:
+func _init(
+	p_actor: Combatant,
+	p_response: StringName,
+	p_trigger: StringName,
+	p_weapon: WeaponDef = null,
+	p_unarmed_mode: StringName = &"",
+	p_charges: int = 0
+) -> void:
 	super(p_actor)
 	response = p_response
 	trigger = p_trigger

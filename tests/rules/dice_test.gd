@@ -2,7 +2,6 @@ extends GdUnitTestSuite
 
 const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
 
-
 # --- Lancers simples -------------------------------------------------------
 
 
@@ -17,20 +16,28 @@ func test_same_seed_gives_same_results() -> void:
 	var second := Dice.seeded(42)
 	for i in 50:
 		assert_int(first.roll_die(20)).is_equal(second.roll_die(20))
-	assert_int(first.roll(DiceExpression.parse("3d6+2")).total).is_equal(second.roll(DiceExpression.parse("3d6+2")).total)
+	assert_int(first.roll(DiceExpression.parse("3d6+2")).total).is_equal(
+		second.roll(DiceExpression.parse("3d6+2")).total
+	)
 
 
 # --- Expressions -------------------------------------------------------------
 
 
-func test_parse_valid_expression(text: String, count: int, sides: int, modifier: int, test_parameters := [
-	["2d6+3", 2, 6, 3],
-	["1d8", 1, 8, 0],
-	["d20", 1, 20, 0],
-	["1d6-1", 1, 6, -1],
-	[" 2d6 + 3 ", 2, 6, 3],
-	["4D4", 4, 4, 0],
-]) -> void:
+func test_parse_valid_expression(
+	text: String,
+	count: int,
+	sides: int,
+	modifier: int,
+	test_parameters := [
+		["2d6+3", 2, 6, 3],
+		["1d8", 1, 8, 0],
+		["d20", 1, 20, 0],
+		["1d6-1", 1, 6, -1],
+		[" 2d6 + 3 ", 2, 6, 3],
+		["4D4", 4, 4, 0],
+	]
+) -> void:
 	var expression := DiceExpression.parse(text)
 	assert_object(expression).is_not_null()
 	assert_int(expression.count).is_equal(count)
@@ -38,7 +45,9 @@ func test_parse_valid_expression(text: String, count: int, sides: int, modifier:
 	assert_int(expression.modifier).is_equal(modifier)
 
 
-func test_parse_invalid_expression(text: String, test_parameters := [[""], ["abc"], ["2d7"], ["0d6"], ["2d6+"], ["2x6"], ["2d6+3+1"]]) -> void:
+func test_parse_invalid_expression(
+	text: String, test_parameters := [[""], ["abc"], ["2d7"], ["0d6"], ["2d6+"], ["2x6"], ["2d6+3+1"]]
+) -> void:
 	assert_object(DiceExpression.parse(text)).is_null()
 
 

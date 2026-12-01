@@ -28,7 +28,9 @@ var advantage: AdvantageResult
 
 
 ## `off_hand` : attaque de la main libre, sans modificateur aux dégâts.
-static func of(state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef, off_hand: bool = false) -> AttackEstimate:
+static func of(
+	state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef, off_hand: bool = false
+) -> AttackEstimate:
 	var estimate := AttackEstimate.new()
 	estimate.advantage = AdvantageResolver.for_attack(state, attacker, target, weapon)
 	var mode := estimate.advantage.mode

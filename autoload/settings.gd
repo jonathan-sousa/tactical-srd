@@ -92,7 +92,11 @@ func load_settings() -> void:
 		if typeof(choice) == TYPE_INT and choice >= Choice.ASK and choice <= Choice.NEVER:
 			choices[key] = choice
 	var offer: Variant = config.get_value("choices", "heroic_inspiration", CombatState.InspirationOffer.ON_FAILURE)
-	if typeof(offer) == TYPE_INT and offer >= CombatState.InspirationOffer.ON_FAILURE and offer <= CombatState.InspirationOffer.NEVER:
+	if (
+		typeof(offer) == TYPE_INT
+		and offer >= CombatState.InspirationOffer.ON_FAILURE
+		and offer <= CombatState.InspirationOffer.NEVER
+	):
 		inspiration_offer = offer
 
 

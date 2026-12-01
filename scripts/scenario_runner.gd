@@ -26,7 +26,8 @@ const NO_CELL := Vector2i(-1, -1)
 
 
 ## Dés de scénario : la file donnée d'abord, puis le hasard d'une graine.
-class ScriptedDice extends Dice:
+class ScriptedDice:
+	extends Dice
 	var queue: Array[int] = []
 	var fallback: Dice
 	var log: Array[String] = []
@@ -133,7 +134,13 @@ func character(id: StringName) -> CharacterDef:
 
 
 ## Carte construite dans le scénario. `enemies` : [[id, case], ...].
-func make_encounter(size: Vector2i, starts: Array[Vector2i], enemies: Array, blocked: Array[Vector2i] = [], difficult: Array[Vector2i] = []) -> EncounterDef:
+func make_encounter(
+	size: Vector2i,
+	starts: Array[Vector2i],
+	enemies: Array,
+	blocked: Array[Vector2i] = [],
+	difficult: Array[Vector2i] = []
+) -> EncounterDef:
 	var def := EncounterDef.new()
 	def.id = &"scenario"
 	def.grid_size = size
@@ -499,6 +506,11 @@ func choices() -> PackedStringArray:
 	var found: PackedStringArray = []
 	var row: Node = (scene.get_node("%DecisionYesButton") as Node).get_parent()
 	for child in row.get_children():
-		if child is Button and (child as Button).visible and child != scene.get_node("%DecisionYesButton") and child != scene.get_node("%DecisionNoButton"):
+		if (
+			child is Button
+			and (child as Button).visible
+			and child != scene.get_node("%DecisionYesButton")
+			and child != scene.get_node("%DecisionNoButton")
+		):
 			found.append((child as Button).text)
 	return found

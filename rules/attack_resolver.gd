@@ -90,7 +90,9 @@ static func with_d20(previous: AttackResult, d20: D20Roll) -> AttackResult:
 ## l'arme sont lancés deux fois et le meilleur total est gardé. Si le jet
 ## d'attaque avait l'avantage, les dés de `advantage_damage_dice` de
 ## l'attaquant s'ajoutent (doublés eux aussi au critique).
-static func roll_damage(result: AttackResult, dice: Dice, great_weapon_fighting: bool = false, savage_attacker: bool = false) -> void:
+static func roll_damage(
+	result: AttackResult, dice: Dice, great_weapon_fighting: bool = false, savage_attacker: bool = false
+) -> void:
 	var roll := roll_weapon_damage(result, dice, great_weapon_fighting)
 	if savage_attacker:
 		var second := roll_weapon_damage(result, dice, great_weapon_fighting)
