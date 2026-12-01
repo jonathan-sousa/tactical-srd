@@ -5,7 +5,7 @@
 ## tient encore debout.
 ##
 ## Une réaction ne fait pas partie de l'action Attaque : l'arme doit déjà
-## être en main (voir CombatState.opportunity_weapons). La frappe à mains
+## être en main (voir OpportunityAttacks.opportunity_weapons). La frappe à mains
 ## nues, elle, est toujours possible ; Agripper et Pousser en attaque
 ## d'opportunité : UnarmedStrikeAction.reaction.
 class_name OpportunityAttackAction
@@ -16,7 +16,7 @@ const RECORD := "opportunity_attack"
 
 ## Arme de corps à corps choisie (ou la frappe à mains nues). Par défaut, la
 ## première arme de corps à corps en main ; sans arme en main, la frappe à
-## mains nues, sauf pour un monstre (voir CombatState.opportunity_weapon).
+## mains nues, sauf pour un monstre (voir OpportunityAttacks.opportunity_weapon).
 var weapon: WeaponDef
 
 

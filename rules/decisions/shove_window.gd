@@ -6,7 +6,7 @@ class_name ShoveWindow
 extends PendingDecision
 
 var target: Combatant
-## Case où la repousser (voir CombatState.push_cell).
+## Case où la repousser (voir Grappling.push_cell).
 var push_cell: Vector2i
 ## Déplacement suspendu par une attaque d'opportunité, à reprendre ensuite,
 ## ou `null`.

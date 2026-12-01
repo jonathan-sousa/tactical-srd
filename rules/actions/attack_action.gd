@@ -1,5 +1,5 @@
 ## Action Attaque : une attaque avec l'arme choisie, au corps à corps ou à
-## distance selon l'arme et la distance (voir CombatState.attack_kind).
+## distance selon l'arme et la distance (voir Targeting.attack_kind).
 ##
 ## On vise une case. D'habitude, c'est celle d'un ennemi qu'on voit. Contre
 ## un ennemi caché, on vise à l'aveugle la case où on le croit (SRD « Unseen

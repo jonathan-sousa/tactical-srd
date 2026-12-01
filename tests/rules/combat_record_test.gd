@@ -68,6 +68,8 @@ func test_bad_entries_decode_to_null() -> void:
 	var entries: Array[Dictionary] = [
 		{},
 		{"type": "fly"},
+		{"type": 3},
+		{"type": ["move"]},
 		{"type": "move", "cell": [1]},
 		{"type": "move", "cell": ["a", 2]},
 		{"type": "attack", "cell": [3, 1], "weapon": "bazooka", "blind": false},

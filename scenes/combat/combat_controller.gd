@@ -1668,7 +1668,7 @@ func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 
 ## Prévision d'Agripper ou de Pousser : chance que la cible rate sa
 ## sauvegarde (avec le jet qu'elle choisira), et ce qui l'attend. Tout vient
-## du moteur (SavingThrows, CombatState.push_cell).
+## du moteur (SavingThrows, Grappling.push_cell).
 func _unarmed_estimate(strike: UnarmedStrikeAction) -> String:
 	var target := strike.target
 	var dc := UnarmedStrikeAction.dc(_player)

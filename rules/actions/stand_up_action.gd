@@ -4,13 +4,11 @@ class_name StandUpAction
 extends Action
 
 const ID := &"stand_up"
-
-## Déplacement nécessaire pour se relever, en cases.
-@warning_ignore("integer_division")
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "stand_up"
 
-
+## Déplacement nécessaire pour se relever, en cases.
+@warning_ignore("integer_division")
 static func cost(state: CombatState, combatant: Combatant) -> int:
 	return state.speed_in_squares(combatant) / 2
 

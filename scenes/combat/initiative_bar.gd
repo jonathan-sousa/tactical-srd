@@ -56,7 +56,7 @@ func refresh(state: CombatState, viewer: Combatant) -> void:
 		var hidden := (
 			viewer != null and combatant.side != viewer.side and Stealth.is_hidden_from(state, combatant, viewer)
 		)
-		var exact := combatant.side == Combatant.Side.PLAYER or Knowledge.knows(state, combatant.definition)
+		var exact := Knowledge.shows_exact_hp(state, combatant)
 		chip.is_active = combatant == active
 		chip.status = Texts.chip_status(combatant, exact, hidden)
 		chip.alarming = combatant.is_dying() or combatant.is_dead
