@@ -106,27 +106,27 @@ var _weapon: WeaponDef:
 		session.weapon = value
 
 
-## Service du contrôleur (voir CombatSession.action_from_factory).
+## Service (voir CombatSession.action_from_factory).
 func _action_from_factory(id: StringName) -> Action:
 	return session.action_from_factory.call(id)
 
 
-## Service du contrôleur (voir CombatSession.ask_choice).
+## Service (voir CombatSession.ask_choice).
 func _ask_choice(question: String, options: PackedStringArray, can_decline: bool = false) -> int:
 	return await session.ask_choice.call(question, options, can_decline)
 
 
-## Service du contrôleur (voir CombatSession.perform).
+## Service (voir CombatSession.perform).
 func _perform(action: Action) -> void:
 	await session.perform.call(action)
 
 
-## Service du contrôleur (voir CombatSession.refresh).
+## Service (voir CombatSession.refresh).
 func _refresh() -> void:
 	session.refresh.call()
 
 
-## Service du contrôleur (voir CombatSession.set_hint).
+## Service (voir CombatSession.set_hint).
 func _set_hint(text: String, warning: bool = false) -> void:
 	await session.set_hint.call(text, warning)
 

@@ -1,52 +1,36 @@
 ## État partagé par le contrôleur de combat et ses composants (lecture des
-## événements, survol, barre de commandes, questions) : le combat, le
-## personnage commandé, l'arme et les modes choisis, et les vues communes.
-## Le contrôleur la crée et la donne à ses enfants (« appeler vers le bas ») ;
-## aucun composant ne connaît ses frères.
+## événements, survol, barre de commandes, parcours des actions, questions,
+## affichage) : le combat, le personnage commandé, l'arme et les modes
+## choisis, et les vues communes. Le contrôleur la crée et la donne à ses
+## enfants (« appeler vers le bas ») ; aucun composant ne connaît ses frères.
+##
+## Ce qu'un composant demande à un autre passe par les services ci-dessous :
+## des Callables que le contrôleur branche au lancement de la scène.
+##
+## Note Godot : un Callable est une référence à une méthode d'un objet
+## précis (`_combat_hud.refresh`), qu'on appelle plus tard avec `call()`.
+## C'est l'équivalent d'un `method(:refresh)` de Ruby lié à son objet.
 class_name CombatSession
 extends RefCounted
+
+# --- État du combat -------------------------------------------------------------
 
 var state: CombatState
 ## Personnage joueur que l'on commande : celui dont c'est le tour, ou le
 ## dernier à avoir joué pendant le tour d'un ennemi.
 var player: Combatant
+## Pions par combattant (le même dictionnaire pour tous les composants).
 var tokens: Dictionary[Combatant, TokenView] = {}
 ## Vrai pendant qu'une action se joue : les clics sont ignorés.
 var busy: bool = false
-## Boutons de la barre d'actions, par code d'action, et l'action que chacun
-## propose (une fonction qui la construit).
-var action_buttons: Dictionary[StringName, Button] = {}
-var action_factories: Dictionary[StringName, Callable] = {}
-## Arme choisie pour attaquer par le personnage commandé, et les boutons
-## des armes. Chaque personnage retrouve l'arme qu'il avait choisie.
+
+# --- Choix en cours du joueur -----------------------------------------------------
+
+## Arme choisie pour attaquer par le personnage commandé.
 var weapon: WeaponDef
-var weapon_buttons: Dictionary[WeaponDef, Button] = {}
-## Option de la frappe à mains nues choisie, quand `_weapon` est la frappe à
-## mains nues (une de UNARMED_MODES), et celle de chaque personnage.
+## Option de la frappe à mains nues choisie, quand `weapon` est la frappe à
+## mains nues (Frapper, Agripper ou Pousser).
 var unarmed_mode: StringName = WeaponDef.UNARMED_STRIKE
-## Boutons des options à mains nues, dans le volet Attaque.
-var unarmed_buttons: Dictionary[StringName, Button] = {}
-## Un refus est-il affiché (le survol ne l'efface pas avant son délai) ?
-var hint_warning: bool = false
-## Option « Assommer » du volet Attaque (au lieu de tuer, au corps à corps).
-var knock_out_button: Button
-## Case survolée sur le plateau (BoardView.NO_CELL hors du plateau) : la
-## bulle et les aperçus sont recalculés quand l'état change.
-var hovered_cell: Vector2i = BoardView.NO_CELL
-## Bulle d'information au survol (voir BoardTooltip).
-var tooltip: BoardTooltip
-## Fiche d'un combattant, au clic droit (voir CombatantSheet).
-var sheet: CombatantSheet
-## Vue tactique affichée (touche Alt maintenue).
-var tactical: bool = false
-## Bulle d'un bouton de la barre : au-dessus du bouton, ou à droite de son
-## volet.
-var action_tip: BoardTooltip
-## Bouton d'action survolé (ou qui a le focus), et son code ; vide sinon.
-var hovered_action: StringName = &""
-var hovered_action_button: Button
-## Liste du groupe (PV et état de chaque personnage), au-dessus de la fiche
-## du personnage commandé. Cachée quand il est seul.
 ## Bouton Aider pressé : le prochain clic désigne l'ennemi à distraire ou
 ## l'allié à stabiliser.
 var help_armed: bool = false
@@ -60,76 +44,90 @@ var magic_charges: int = 0
 var magic_targets: Array[Combatant] = []
 ## Un déplacement préparé attend sa case : le prochain clic la donne.
 var picking_ready_cell: bool = false
+
+# --- Survol -------------------------------------------------------------------
+
+## Case survolée sur le plateau (BoardView.NO_CELL hors du plateau) : la
+## bulle et les aperçus sont recalculés quand l'état change.
+var hovered_cell: Vector2i = BoardView.NO_CELL
+## Vue tactique affichée (touche Alt maintenue).
+var tactical: bool = false
+## Bouton d'action survolé (ou qui a le focus), et son code ; vide sinon.
+var hovered_action: StringName = &""
+var hovered_action_button: Button
+## Un refus est-il affiché (le survol ne l'efface pas avant son délai) ?
+var hint_warning: bool = false
+
+# --- Vues communes ----------------------------------------------------------------
+
 var board: BoardView
+var board_area: Control
 var command_bar: CommandBar
 var hint_label: Label
+var panel: CharacterPanel
+var initiative_bar: InitiativeBar
+var end_turn_button: Button
 var decision_panel: PanelContainer
 var decision_yes: Button
 var decision_no: Button
-var board_area: Control
-## Service : voir CombatController._action_for_cell.
-var action_for_cell: Callable
-## Service : voir CombatController._enemy_token_at.
-var enemy_token_at: Callable
-## Service : voir CombatController._idle_hint.
-var idle_hint: Callable
-## Service : voir CombatController._is_player_turn.
-var is_player_turn: Callable
-## Service : voir CombatController._set_hint.
-var set_hint: Callable
-## Service : voir CombatController._help_for_button.
-var help_for_button: Callable
-## Service : voir CombatController._help_targets.
-var help_targets: Callable
-## Service : voir CombatController._influence_for_button.
-var influence_for_button: Callable
-## Service : voir CombatController._influence_targets.
-var influence_targets: Callable
-## Service : voir CombatController._interaction_for_button.
-var interaction_for_button: Callable
-## Service : voir CombatController._interactions.
-var interactions: Callable
-## Service : voir CombatController._magic_for_button.
-var magic_for_button: Callable
-## Service : voir CombatController._on_action_pressed.
-var on_action_pressed: Callable
-## Service : voir CombatController._on_knock_out_pressed.
-var on_knock_out_pressed: Callable
-## Service : voir CombatController._pick_up_for_button.
-var pick_up_for_button: Callable
-## Service : voir CombatController._pick_ups.
-var pick_ups: Callable
-## Service : voir CombatController._refresh.
-var refresh: Callable
-## Service : voir CombatController._release_for_button.
-var release_for_button: Callable
-## Service : voir CombatController._study_for_button.
-var study_for_button: Callable
-## Service : voir CombatController._action_from_factory.
-var action_from_factory: Callable
-## Service : voir CombatController._ask_choice.
-var ask_choice: Callable
-## Service : voir CombatController._perform.
-var perform: Callable
-## Service : voir ActionBar.clear_action_preview.
-var clear_action_preview: Callable
-## Service : voir ActionBar.token_cells.
-var token_cells: Callable
-## Service : voir HoverPreview.clear_hover.
-var clear_hover: Callable
-## Service : voir CombatController._command.
-var command: Callable
+## Bulle d'information au survol du plateau (voir BoardTooltip).
+var tooltip: BoardTooltip
+## Bulle d'un bouton de la barre, en bas du panneau de droite.
+var action_tip: BoardTooltip
+## Fiche d'un combattant, au clic droit (voir CombatantSheet).
+var sheet: CombatantSheet
+## Boutons de la barre d'actions, par code d'action, et l'action que chacun
+## propose (une fonction qui la construit).
+var action_buttons: Dictionary[StringName, Button] = {}
+var action_factories: Dictionary[StringName, Callable] = {}
+## Boutons des armes, des options à mains nues et de l'option « Assommer »
+## (volet Attaque).
+var weapon_buttons: Dictionary[WeaponDef, Button] = {}
+var unarmed_buttons: Dictionary[StringName, Button] = {}
+var knock_out_button: Button
+## Pulsation du bouton Fin de tour (voir CombatHud.set_pulse).
 var pulse: Tween
-var panel: CharacterPanel
-var end_turn_button: Button
-var initiative_bar: InitiativeBar
-## Service : voir ActionBar.attack_weapons.
-var attack_weapons: Callable
-## Service : voir ActionBar.build_command_bar.
+
+# --- Services : contrôleur ----------------------------------------------------
+
+## Voir le contrôleur : _perform (joue une action), _command (change de
+## personnage commandé), _action_from_factory, _on_knock_out_pressed.
+var perform: Callable
+var command: Callable
+var action_from_factory: Callable
+var on_knock_out_pressed: Callable
+
+# --- Services : composants ------------------------------------------------------
+
+## Voir CombatHud.
+var refresh: Callable
+var set_hint: Callable
+var idle_hint: Callable
+## Voir DecisionPrompt.
+var ask_choice: Callable
+## Voir ActionBar.
 var build_command_bar: Callable
-## Service : voir ActionBar.show_action_preview.
+var attack_weapons: Callable
 var show_action_preview: Callable
-## Service : voir HoverPreview.on_cell_hovered.
+var clear_action_preview: Callable
+var token_cells: Callable
+## Voir HoverPreview.
+var clear_hover: Callable
 var on_cell_hovered: Callable
-## Service : voir HoverPreview.set_tactical.
 var set_tactical: Callable
+## Voir ActionFlows.
+var on_action_pressed: Callable
+var action_for_cell: Callable
+var enemy_token_at: Callable
+var is_player_turn: Callable
+var interactions: Callable
+var interaction_for_button: Callable
+var pick_ups: Callable
+var pick_up_for_button: Callable
+var release_for_button: Callable
+var magic_for_button: Callable
+var help_targets: Callable
+var help_for_button: Callable
+var influence_targets: Callable
+var influence_for_button: Callable
+var study_for_button: Callable

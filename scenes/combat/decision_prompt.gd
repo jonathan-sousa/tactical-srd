@@ -70,17 +70,17 @@ var _player: Combatant:
 @onready var _decision_question: Label = %DecisionQuestionLabel
 
 
-## Service du contrôleur (voir CombatSession.command).
+## Service (voir CombatSession.command).
 func _command(member: Combatant) -> void:
 	session.command.call(member)
 
 
-## Service du contrôleur (voir CombatSession.refresh).
+## Service (voir CombatSession.refresh).
 func _refresh() -> void:
 	session.refresh.call()
 
 
-## Service du contrôleur (voir CombatSession.set_hint).
+## Service (voir CombatSession.set_hint).
 func _set_hint(text: String, warning: bool = false) -> void:
 	await session.set_hint.call(text, warning)
 

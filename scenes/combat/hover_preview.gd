@@ -114,27 +114,27 @@ var _unarmed_mode: StringName:
 		session.unarmed_mode = value
 
 
-## Service du contrôleur (voir CombatSession.action_for_cell).
+## Service (voir CombatSession.action_for_cell).
 func _action_for_cell(cell: Vector2i) -> Action:
 	return session.action_for_cell.call(cell)
 
 
-## Service du contrôleur (voir CombatSession.enemy_token_at).
+## Service (voir CombatSession.enemy_token_at).
 func _enemy_token_at(cell: Vector2i) -> Combatant:
 	return session.enemy_token_at.call(cell)
 
 
-## Service du contrôleur (voir CombatSession.idle_hint).
+## Service (voir CombatSession.idle_hint).
 func _idle_hint() -> String:
 	return session.idle_hint.call()
 
 
-## Service du contrôleur (voir CombatSession.is_player_turn).
+## Service (voir CombatSession.is_player_turn).
 func _is_player_turn() -> bool:
 	return session.is_player_turn.call()
 
 
-## Service du contrôleur (voir CombatSession.set_hint).
+## Service (voir CombatSession.set_hint).
 func _set_hint(text: String, warning: bool = false) -> void:
 	await session.set_hint.call(text, warning)
 

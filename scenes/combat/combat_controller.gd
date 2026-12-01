@@ -212,8 +212,6 @@ var _magic_charges: int:
 	set(value):
 		_session.magic_charges = value
 
-# Note Godot : `%Nom` retrouve un nœud marqué « nom unique » dans la scène,
-# sans dépendre de son chemin exact. @onready attend que la scène soit prête.
 ## Voir CombatSession.board.
 var _board: BoardView:
 	get:
@@ -282,6 +280,8 @@ var _end_turn_button: Button:
 	set(value):
 		_session.end_turn_button = value
 
+# Note Godot : `%Nom` retrouve un nœud marqué « nom unique » dans la scène,
+# sans dépendre de son chemin exact. @onready attend que la scène soit prête.
 ## Lecture des événements du moteur (journal, pions, textes flottants).
 @onready var _events: EventPlayer = %EventPlayer
 ## Voir CombatHud.
@@ -305,55 +305,19 @@ var _end_turn_button: Button:
 @onready var _replay_button: Button = %ReplayButton
 
 
-func _ready() -> void:
-	# Les composants de la scène (nœuds enfants à nom unique) : une scène mal
-	# montée échoue ici, tout de suite, plutôt qu'au premier clic.
+## Branche les composants de la scène (nœuds enfants à nom unique) : les
+## vues communes et l'état partagé (CombatSession), les signaux relayés et
+## les services que les composants se rendent par la session.
+func _wire_components() -> void:
+	# Une scène mal montée échoue ici, tout de suite, plutôt qu'au premier
+	# clic (assert disparaît des exports : push_error reste).
 	for component: Node in [_events, _combat_hud, _decision_prompt, _action_flows, _action_bar, _hover_preview]:
-		assert(component != null, "Scène de combat : un composant manque.")
-	_combat_hud.session = _session
+		if component == null:
+			push_error("Scène de combat : un composant manque.")
+			return
 	_session.panel = %CharacterPanel
 	_session.end_turn_button = %EndTurnButton
 	_session.initiative_bar = %InitiativeBar
-	_decision_prompt.session = _session
-	decision_answered.connect(_decision_prompt.decision_answered.emit)
-	_decision_prompt.choice_made.connect(choice_made.emit)
-	ready_cell_picked.connect(_decision_prompt.ready_cell_picked.emit)
-	_session.command = _command
-	_action_flows.session = _session
-	_action_flows.ready_cell_picked.connect(ready_cell_picked.emit)
-	_session.action_from_factory = _action_from_factory
-	_session.ask_choice = _decision_prompt.ask_choice
-	_session.perform = _perform
-	_action_bar.session = _session
-	_session.help_for_button = _action_flows.help_for_button
-	_session.help_targets = _action_flows.help_targets
-	_session.influence_for_button = _action_flows.influence_for_button
-	_session.influence_targets = _action_flows.influence_targets
-	_session.interaction_for_button = _action_flows.interaction_for_button
-	_session.interactions = _action_flows.interactions
-	_session.magic_for_button = _action_flows.magic_for_button
-	_session.on_action_pressed = _action_flows.on_action_pressed
-	_session.on_knock_out_pressed = _on_knock_out_pressed
-	_session.pick_up_for_button = _action_flows.pick_up_for_button
-	_session.pick_ups = _action_flows.pick_ups
-	_session.refresh = _combat_hud.refresh
-	_session.release_for_button = _action_flows.release_for_button
-	_session.study_for_button = _action_flows.study_for_button
-	_hover_preview.session = _session
-	_hover_preview.ready_cell_picked.connect(ready_cell_picked.emit)
-	_session.action_for_cell = _action_flows.action_for_cell
-	_session.enemy_token_at = _action_flows.enemy_token_at
-	_session.idle_hint = _combat_hud.idle_hint
-	_session.is_player_turn = _action_flows.is_player_turn
-	_session.set_hint = _combat_hud.set_hint
-	_session.clear_action_preview = _action_bar.clear_action_preview
-	_session.token_cells = _action_bar.token_cells
-	_session.clear_hover = _hover_preview.clear_hover
-	_session.attack_weapons = _action_bar.attack_weapons
-	_session.build_command_bar = _action_bar.build_command_bar
-	_session.show_action_preview = _action_bar.show_action_preview
-	_session.on_cell_hovered = _hover_preview.on_cell_hovered
-	_session.set_tactical = _hover_preview.set_tactical
 	_session.board = %Board
 	_session.command_bar = %CommandBar
 	_session.hint_label = %HintLabel
@@ -361,6 +325,55 @@ func _ready() -> void:
 	_session.decision_yes = %DecisionYesButton
 	_session.decision_no = %DecisionNoButton
 	_session.board_area = %BoardArea
+	_combat_hud.session = _session
+	_decision_prompt.session = _session
+	_action_flows.session = _session
+	_action_bar.session = _session
+	_hover_preview.session = _session
+	# Note Godot : un signal se connecte à n'importe quel Callable, y compris
+	# `emit` d'un autre signal : il est alors relayé. Les réponses du joueur
+	# descendent du contrôleur vers DecisionPrompt ; les cases choisies et les
+	# choix remontent des composants vers le contrôleur.
+	decision_answered.connect(_decision_prompt.decision_answered.emit)
+	_decision_prompt.choice_made.connect(choice_made.emit)
+	ready_cell_picked.connect(_decision_prompt.ready_cell_picked.emit)
+	_action_flows.ready_cell_picked.connect(ready_cell_picked.emit)
+	_hover_preview.ready_cell_picked.connect(ready_cell_picked.emit)
+	_session.action_for_cell = _action_flows.action_for_cell
+	_session.action_from_factory = _action_from_factory
+	_session.ask_choice = _decision_prompt.ask_choice
+	_session.attack_weapons = _action_bar.attack_weapons
+	_session.build_command_bar = _action_bar.build_command_bar
+	_session.clear_action_preview = _action_bar.clear_action_preview
+	_session.clear_hover = _hover_preview.clear_hover
+	_session.command = _command
+	_session.enemy_token_at = _action_flows.enemy_token_at
+	_session.help_for_button = _action_flows.help_for_button
+	_session.help_targets = _action_flows.help_targets
+	_session.idle_hint = _combat_hud.idle_hint
+	_session.influence_for_button = _action_flows.influence_for_button
+	_session.influence_targets = _action_flows.influence_targets
+	_session.interaction_for_button = _action_flows.interaction_for_button
+	_session.interactions = _action_flows.interactions
+	_session.is_player_turn = _action_flows.is_player_turn
+	_session.magic_for_button = _action_flows.magic_for_button
+	_session.on_action_pressed = _action_flows.on_action_pressed
+	_session.on_cell_hovered = _hover_preview.on_cell_hovered
+	_session.on_knock_out_pressed = _on_knock_out_pressed
+	_session.perform = _perform
+	_session.pick_up_for_button = _action_flows.pick_up_for_button
+	_session.pick_ups = _action_flows.pick_ups
+	_session.refresh = _combat_hud.refresh
+	_session.release_for_button = _action_flows.release_for_button
+	_session.set_hint = _combat_hud.set_hint
+	_session.set_tactical = _hover_preview.set_tactical
+	_session.show_action_preview = _action_bar.show_action_preview
+	_session.study_for_button = _action_flows.study_for_button
+	_session.token_cells = _action_bar.token_cells
+
+
+func _ready() -> void:
+	_wire_components()
 	var encounter: EncounterDef
 	var registry := GameState.registry
 	var ids: Array[StringName] = party_ids

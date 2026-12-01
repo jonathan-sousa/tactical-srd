@@ -178,6 +178,7 @@ func _on_influenced(event: InfluencedEvent) -> void:
 			FLOAT_HEAL_COLOR
 		)
 		_tokens.erase(event.target)
+		# Note Godot : queue_free libère le nœud à la fin de l'image en cours.
 		token.queue_free()
 		_initiative_bar.set_order(state.initiative)
 	view_changed.emit()
