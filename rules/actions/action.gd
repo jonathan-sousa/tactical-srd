@@ -54,6 +54,10 @@ const INVALID_CHOICE := &"invalid_choice"
 const NOT_PROFICIENT := &"not_proficient"
 ## Étudier : ce type de monstre est déjà connu.
 const ALREADY_KNOWN := &"already_known"
+## Influencer : il ne cèdera pas (ni en sang, ni le dernier debout).
+const UNWILLING := &"unwilling"
+## Influencer : cette façon a déjà échoué sur lui pendant ce combat.
+const ALREADY_TRIED := &"already_tried"
 
 var actor: Combatant
 ## Jouée en réaction, comme action préparée (voir ReadyAction) : elle ne

@@ -171,6 +171,8 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.NOT_READIED: "Ce n'est pas l'action préparée.",
 	Action.INVALID_CHOICE: "Choix impossible.",
 	Action.ALREADY_KNOWN: "Ce type de monstre est déjà connu.",
+	Action.UNWILLING: "Il ne cèdera pas : ni en sang, ni le dernier debout.",
+	Action.ALREADY_TRIED: "Cette façon a déjà échoué sur lui pendant ce combat.",
 	Action.NOT_PROFICIENT: "On n'aide qu'avec une compétence que l'on maîtrise.",
 }
 
@@ -194,6 +196,7 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	HideAction.ID: "Se cacher",
 	HelpAction.ID: "Aider",
 	StudyAction.ID: "Étudier",
+	InfluenceAction.ID: "Influencer",
 	InteractAction.ID: "Interagir",
 	PICK_UP_ID: "Ramasser",
 	EscapeGrappleAction.ID: "Se libérer",
@@ -212,6 +215,7 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	HideAction.ID: "Discrétion contre DD 15, hors de vue de tout ennemi.",
 	HelpAction.ID: "Au contact : distraire un ennemi (avantage à un allié) ou stabiliser un mourant (Médecine DD 10). Ou aider un allié en vue : avantage à son prochain test d'une compétence que vous maîtrisez.",
 	StudyAction.ID: "Intelligence (Arcanes) DD 10 sur un ennemi en vue : réussi, ses PV, ses attaques et ses capacités sont connus pour toute la partie.",
+	InfluenceAction.ID: "Pousser un ennemi en sang, ou le dernier debout, à fuir (Intimidation) ou à se rendre (Persuasion) : DD 15, avec le désavantage.",
 	InteractAction.ID: "Sortir, ranger ou ramasser une arme. Gratuit une fois par tour, puis une action.",
 	PICK_UP_ID: "Ramasser une arme à portée de main. Gratuit une fois par tour, puis une action.",
 	EscapeGrappleAction.ID: "Athlétisme ou Acrobaties contre le DD de la prise : réussi, vous êtes libre.",
@@ -230,6 +234,7 @@ const READY_RESPONSE_NAMES: Dictionary[StringName, String] = {
 	HideAction.ID: "Se cacher",
 	HelpAction.ID: "Aider",
 	StudyAction.ID: "Étudier",
+	InfluenceAction.ID: "Influencer",
 	InteractAction.ID: "Interagir",
 	EscapeGrappleAction.ID: "Se libérer",
 }
@@ -260,6 +265,7 @@ static func controls_text() -> String:
 	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[PICK_UP_ID]), "%s une arme à portée, sinon %s" % [ACTION_NAMES[PICK_UP_ID], ACTION_NAMES[InteractAction.ID].to_lower()])
 	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[ReleaseGrappleAction.ID]), ACTION_NAMES[ReleaseGrappleAction.ID])
 	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[StudyAction.ID]), "%s un ennemi" % ACTION_NAMES[StudyAction.ID])
+	row.call(KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[InfluenceAction.ID]), "%s un ennemi (fuir ou se rendre)" % ACTION_NAMES[InfluenceAction.ID])
 	row.call(END_TURN_KEY, END_TURN)
 	row.call("O / N, 1, 2…", "répondre à une question")
 	row.call(ESCAPE_KEY, "fermer un volet, revenir en arrière, ou ce menu")
@@ -528,6 +534,8 @@ const TEST_NAMES: Dictionary[StringName, String] = {
 	D20Test.PERCEPTION: "Perception",
 	D20Test.MEDICINE: "Médecine",
 	D20Test.ARCANA: "Arcanes",
+	D20Test.INTIMIDATION: "Intimidation",
+	D20Test.PERSUASION: "Persuasion",
 	D20Test.DEATH_SAVE: "Jet contre la mort",
 	D20Test.INITIATIVE: "Initiative",
 	D20Test.STRENGTH_SAVE: "Sauvegarde de Force",
@@ -1052,6 +1060,7 @@ const ACTION_COSTS: Dictionary[StringName, String] = {
 	HideAction.ID: COST_ACTION,
 	HelpAction.ID: COST_ACTION,
 	StudyAction.ID: COST_ACTION,
+	InfluenceAction.ID: COST_ACTION,
 	InteractAction.ID: COST_FREE,
 	PICK_UP_ID: COST_FREE,
 	EscapeGrappleAction.ID: COST_ACTION,
@@ -1474,6 +1483,37 @@ static func studied_line(event: StudiedEvent) -> String:
 	if event.success:
 		return "%s étudie %s (%s) : sa fiche est désormais connue (%s)." % [event.combatant.display_name, event.target.display_name, roll, event.target.definition.display_name]
 	return "%s étudie %s (%s) : rien ne lui revient." % [event.combatant.display_name, event.target.display_name, roll]
+
+
+## « Roublard persuade Gobelin guerrier 1 de se rendre (Persuasion 14 + 2
+## = 16 contre DD 15, désavantage) : il quitte le combat. »
+static func influenced_line(event: InfluencedEvent) -> String:
+	var roll := "%s %d%s %s = %d contre DD %d, désavantage" % [SKILL_NAMES.get(event.skill, str(event.skill)), event.d20, LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total, event.dc]
+	var name := event.target.display_name
+	if event.skill == CharacterDef.INTIMIDATION:
+		if event.success:
+			return "%s intimide %s (%s) : il s'enfuit et quitte le combat." % [event.combatant.display_name, name, roll]
+		return "%s tente d'intimider %s (%s) : il tient bon." % [event.combatant.display_name, name, roll]
+	if event.success:
+		return "%s persuade %s de se rendre (%s) : il quitte le combat." % [event.combatant.display_name, name, roll]
+	return "%s tente de persuader %s de se rendre (%s) : il refuse." % [event.combatant.display_name, name, roll]
+
+
+## Influencer : les deux façons, dans la barre.
+const INFLUENCE_OPTIONS: Dictionary[StringName, String] = {
+	CharacterDef.INTIMIDATION: "Intimider : fuir",
+	CharacterDef.PERSUASION: "Persuader : se rendre",
+}
+const INFLUENCE_ARMED_HINT := "Influencer : cliquez un ennemi en sang, ou le dernier debout (clic ailleurs pour annuler)."
+const PREVIEW_INFLUENCE := "Ennemis prêts à céder entourés."
+## Texte flottant au-dessus d'un ennemi qui quitte le combat.
+const FLOAT_FLED := "Fuit !"
+const FLOAT_SURRENDERED := "Se rend !"
+
+
+## Question d'Influencer : la façon.
+static func influence_prompt(target: Combatant) -> String:
+	return "Influencer %s : comment ?" % target.display_name
 
 
 ## Fiche d'un monstre pas encore étudié : ce qui reste caché.

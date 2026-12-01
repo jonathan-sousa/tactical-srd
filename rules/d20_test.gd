@@ -25,6 +25,8 @@ const DEXTERITY_SAVE := &"dexterity_save"
 const ATHLETICS := &"athletics"
 const ACROBATICS := &"acrobatics"
 const ARCANA := &"arcana"
+const INTIMIDATION := &"intimidation"
+const PERSUASION := &"persuasion"
 
 var combatant: Combatant
 var kind: Kind

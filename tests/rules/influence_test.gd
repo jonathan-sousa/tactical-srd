@@ -1,0 +1,162 @@
+## Action Influencer (SRD « Influence ») : pousser un gobelin à fuir
+## (Intimidation) ou à se rendre (Persuasion). Décisions de MJ : il hésite
+## (test) seulement s'il est en sang ou le dernier de son camp debout, sinon
+## il refuse (l'action n'est pas prise) ; DD 15 ou son Intelligence, la plus
+## haute ; désavantage, car il est hostile ; réussi, il quitte le combat ;
+## raté, on ne réessaie pas de la même façon sur lui pendant ce combat.
+extends GdUnitTestSuite
+
+const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
+const Fixtures := preload("res://tests/helpers/fixtures.gd")
+
+var _state: CombatState
+var _fighter: Combatant
+var _rogue: Combatant
+
+
+## Roublard (joue en premier) et Guerrier contre des gobelins (10 PV).
+func _fight(goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []) -> void:
+	var starts: Array[Vector2i] = [Vector2i(0, 2), Vector2i(0, 0)]
+	var encounter := Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked)
+	var fighter := Fixtures.full_fighter()
+	fighter.feats = []
+	fighter.heroic_inspiration = false
+	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
+	_state = CombatState.create_party(encounter, party)
+	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
+	var rolls: Array = [2, 20]
+	for cell in goblin_cells:
+		rolls.append(2)
+	_state.start(_dice(rolls))
+	_fighter = _state.combatants[0]
+	_rogue = _state.combatants[1]
+	if _state.pending is InitiativeSwapWindow:
+		DeclineSwapAction.new(_rogue).execute(_state, _dice([]))
+	assert_object(_state.active()).is_same(_rogue)
+
+
+func _goblin(index: int = 0) -> Combatant:
+	return _state.combatants[2 + index]
+
+
+func _dice(values: Array) -> Dice:
+	var typed: Array[int] = []
+	typed.assign(values)
+	return FixedDice.new(typed)
+
+
+func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
+	assert_str(action.validate(_state)).is_empty()
+	return action.execute(_state, _dice(rolls))
+
+
+func _influenced(events: Array[CombatEvent]) -> InfluencedEvent:
+	for event in events:
+		if event is InfluencedEvent:
+			return event
+	return null
+
+
+func test_an_unhurt_goblin_with_friends_refuses_without_a_roll() -> void:
+	_fight([Vector2i(6, 2), Vector2i(8, 4)])
+	var influence := InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION)
+	assert_str(influence.validate(_state)).is_equal(Action.UNWILLING)
+	assert_bool(_state.action_used).is_false()
+
+
+func test_a_bloodied_goblin_hesitates() -> void:
+	_fight([Vector2i(6, 2), Vector2i(8, 4)])
+	_goblin().hp = 5
+	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION).validate(_state)).is_empty()
+	_goblin().hp = 6
+	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION).validate(_state)).is_equal(Action.UNWILLING)
+
+
+func test_the_last_goblin_standing_hesitates() -> void:
+	_fight([Vector2i(6, 2), Vector2i(8, 4)])
+	_goblin(1).hp = 0
+	_goblin(1).is_dead = true
+	assert_str(InfluenceAction.new(_rogue, _goblin(0), CharacterDef.INTIMIDATION).validate(_state)).is_empty()
+
+
+func test_success_with_disadvantage_makes_it_leave_the_fight() -> void:
+	_fight([Vector2i(6, 2), Vector2i(8, 4)])
+	var goblin := _goblin()
+	goblin.hp = 4
+	# Désavantage : 18 et 14, on garde 14 ; Persuasion + 2 = 16 contre DD 15.
+	var events := _run(InfluenceAction.new(_rogue, goblin, CharacterDef.PERSUASION), [18, 14])
+	var influenced := _influenced(events)
+	assert_object(influenced).is_not_null()
+	assert_int(influenced.total).is_equal(16)
+	assert_int(influenced.dc).is_equal(15)
+	assert_bool(influenced.success).is_true()
+	assert_bool(_state.action_used).is_true()
+	assert_bool(_state.combatants.has(goblin)).is_false()
+	assert_bool(_state.combatant_at(Vector2i(6, 2)) == null).is_true()
+	assert_bool(_state.is_over).is_false()
+
+
+func test_a_failure_forbids_the_same_way_but_not_the_other() -> void:
+	_fight([Vector2i(6, 2), Vector2i(8, 4)])
+	_goblin().hp = 4
+	var events := _run(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION), [18, 3])
+	assert_bool(_influenced(events).success).is_false()
+	assert_bool(_state.combatants.has(_goblin())).is_true()
+	_state.action_used = false
+	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION).validate(_state)).is_equal(Action.ALREADY_TRIED)
+	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.INTIMIDATION).validate(_state)).is_empty()
+	# Personne ne peut reprendre la même façon : c'est le gobelin qui retient.
+	assert_bool(_state.influence_tried(_goblin(), CharacterDef.PERSUASION)).is_true()
+
+
+func test_the_last_one_leaving_ends_the_fight() -> void:
+	_fight([Vector2i(6, 2)])
+	# Le dernier debout hésite : Persuasion 14 + 2 = 16 contre DD 15.
+	var events := _run(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION), [18, 14])
+	assert_bool(_influenced(events).success).is_true()
+	assert_bool(_state.is_over).is_true()
+	assert_int(_state.winner).is_equal(Combatant.Side.PLAYER)
+
+
+func test_turn_order_skips_a_goblin_that_left() -> void:
+	_fight([Vector2i(6, 2), Vector2i(8, 4)])
+	var leaving := _goblin(0)
+	var staying := _goblin(1)
+	leaving.hp = 4
+	_run(InfluenceAction.new(_rogue, leaving, CharacterDef.PERSUASION), [18, 14])
+	# Initiative : Roublard 25, gobelins 4 et 4, Guerrier 3. Le premier
+	# gobelin est parti : après le Roublard, le second, puis le Guerrier.
+	_run(EndTurnAction.new(_rogue), [10])
+	assert_object(_state.active()).is_same(staying)
+	_run(EndTurnAction.new(staying), [10])
+	assert_object(_state.active()).is_same(_fighter)
+	_run(EndTurnAction.new(_fighter), [10])
+	assert_object(_state.active()).is_same(_rogue)
+
+
+func test_only_intimidation_or_persuasion_on_an_enemy_in_sight() -> void:
+	var wall: Array[Vector2i] = [Vector2i(3, 0), Vector2i(3, 1), Vector2i(3, 2), Vector2i(3, 3), Vector2i(3, 4), Vector2i(3, 5), Vector2i(3, 6), Vector2i(3, 7)]
+	_fight([Vector2i(6, 2)], wall)
+	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.INTIMIDATION).validate(_state)).is_equal(Action.TARGET_NOT_VISIBLE)
+	_fight([Vector2i(6, 2)])
+	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.STEALTH).validate(_state)).is_equal(Action.INVALID_CHOICE)
+	assert_str(InfluenceAction.new(_rogue, _fighter, CharacterDef.PERSUASION).validate(_state)).is_equal(Action.TARGET_NOT_ENEMY)
+	_goblin().hp = 0
+	_goblin().knocked_out = true
+	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION).validate(_state)).is_equal(Action.NO_TARGET)
+
+
+func test_dc_is_fifteen_or_the_intelligence_score() -> void:
+	_fight([Vector2i(6, 2)])
+	assert_int(InfluenceAction.dc_for(_goblin())).is_equal(15)
+	_goblin().definition.intelligence = 17
+	assert_int(InfluenceAction.dc_for(_goblin())).is_equal(17)
+
+
+func test_influencing_is_recorded_and_read_back() -> void:
+	_fight([Vector2i(6, 2)])
+	var entry := CombatRecord.encode(InfluenceAction.new(_rogue, _goblin(), CharacterDef.INTIMIDATION))
+	var decoded := CombatRecord.decode(entry, _rogue, _state) as InfluenceAction
+	assert_object(decoded).is_not_null()
+	assert_object(decoded.target).is_same(_goblin())
+	assert_str(decoded.skill).is_equal(CharacterDef.INTIMIDATION)

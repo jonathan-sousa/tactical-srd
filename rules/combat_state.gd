@@ -34,6 +34,9 @@ var effects: Array[Effect] = []
 ## Types de monstres connus du groupe (action Étudier), par id de fiche :
 ## leurs PV exacts, attaques et capacités s'affichent.
 var known_monsters: Array[StringName] = []
+## Influencer : les façons (compétences) qui ont échoué sur chaque ennemi
+## pendant ce combat.
+var influence_attempts: Dictionary[Combatant, Array] = {}
 
 var round: int = 0
 ## Nombre de tours commencés depuis le début du combat, tous combattants
@@ -258,6 +261,35 @@ func roll_test(test: D20Test, dice: Dice) -> Array[CombatEvent]:
 	test.roll = dice.roll_d20(test.mode)
 	events.append_array(continue_test(test, dice))
 	return events
+
+
+## Cette façon d'influencer `target` a-t-elle déjà échoué ?
+func influence_tried(target: Combatant, skill: StringName) -> bool:
+	return influence_attempts.has(target) and (influence_attempts[target] as Array).has(skill)
+
+
+func note_influence(target: Combatant, skill: StringName) -> void:
+	if not influence_attempts.has(target):
+		influence_attempts[target] = []
+	(influence_attempts[target] as Array).append(skill)
+
+
+## Un combattant quitte le combat (il s'enfuit ou se rend, action
+## Influencer) : il disparaît du plateau et de l'initiative, avec ses effets
+## et ceux qu'il a donnés (une prise cesse).
+func remove_combatant(combatant: Combatant) -> void:
+	for i in initiative.size():
+		if initiative[i].combatant == combatant:
+			if i < _active_index:
+				_active_index -= 1
+			initiative.remove_at(i)
+			break
+	combatants.erase(combatant)
+	for effect: Effect in effects.duplicate():
+		if effect.target == combatant or effect.source == combatant:
+			effects.erase(effect)
+	readied_plans.erase(combatant)
+	influence_attempts.erase(combatant)
 
 
 ## Le groupe connaît-il ce type de créature ? Les personnages, toujours ;

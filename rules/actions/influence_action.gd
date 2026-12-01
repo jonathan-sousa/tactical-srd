@@ -1,0 +1,85 @@
+## Action Influencer (SRD « Influence ») : « you urge a monster to do
+## something ». Ici, pousser un ennemi à quitter le combat : fuir
+## (Intimidation) ou se rendre (Persuasion).
+##
+## Le SRD laisse au MJ l'attitude du monstre. Décisions de MJ
+## (docs/rules-deviations.md) :
+## - il hésite (test) s'il est en sang (la moitié de ses PV ou moins) ou le
+##   dernier de son camp debout ; sinon il refuse, sans test, et l'action
+##   n'est pas prise ;
+## - on influence un ennemi en vue (les gobelins parlent le commun) ;
+## - test avec le désavantage : il est hostile (« Hostile [Attitude] ») ;
+##   DD 15 ou son Intelligence, la plus haute (SRD) ;
+## - raté, on ne réessaie pas de la même façon (même compétence) sur lui
+##   pendant ce combat (le SRD dit 24 heures).
+class_name InfluenceAction
+extends Action
+
+const ID := &"influence"
+## Compétences proposées : Intimidation (fuir), Persuasion (se rendre).
+const SKILLS: Array[StringName] = [CharacterDef.INTIMIDATION, CharacterDef.PERSUASION]
+## DD minimal du SRD.
+const BASE_DC := 15
+
+var target: Combatant
+var skill: StringName
+
+
+func _init(p_actor: Combatant, p_target: Combatant, p_skill: StringName) -> void:
+	super(p_actor)
+	target = p_target
+	skill = p_skill
+
+
+## DD : 15 ou le score d'Intelligence du monstre, le plus haut.
+static func dc_for(monster: Combatant) -> int:
+	return maxi(BASE_DC, monster.definition.intelligence)
+
+
+## Hésite-t-il (test possible) ? En sang, ou le dernier de son camp debout.
+static func hesitates(state: CombatState, monster: Combatant) -> bool:
+	if HealthStatus.of_combatant(monster) == HealthStatus.Status.BLOODIED:
+		return true
+	for other in state.combatants:
+		if other != monster and other.side == monster.side and not other.is_down():
+			return false
+	return true
+
+
+func _validate(state: CombatState) -> StringName:
+	if _action_spent(state):
+		return ACTION_ALREADY_USED
+	if target == null or target.is_dead:
+		return NO_TARGET
+	if target.side == actor.side:
+		return TARGET_NOT_ENEMY
+	if target.is_down():
+		return NO_TARGET
+	if not SKILLS.has(skill):
+		return INVALID_CHOICE
+	if not state.can_see(actor, target):
+		return TARGET_NOT_VISIBLE
+	if state.influence_tried(target, skill):
+		return ALREADY_TRIED
+	if not hesitates(state, target):
+		return UNWILLING
+	return &""
+
+
+func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
+	_spend_action(state)
+	var bonus := actor.definition.skill_bonus(skill)
+	var dc := dc_for(target)
+	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, skill, Dice.RollMode.DISADVANTAGE, bonus, dc)
+	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
+		var success := roll.natural + bonus >= dc
+		var event := InfluencedEvent.new(actor, target, skill, roll.natural, bonus, dc, success)
+		event.lucky = roll.luck_rerolls > 0
+		var events: Array[CombatEvent] = [event]
+		if success:
+			state.remove_combatant(target)
+			events.append_array(state.check_end())
+		else:
+			state.note_influence(target, skill)
+		return events
+	return state.roll_test(test, dice)

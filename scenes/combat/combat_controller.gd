@@ -25,11 +25,12 @@ const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7
 ## d'affichage. Les actions bonus de classe suivent les actions courantes.
 const COMMON_ACTIONS: Array[StringName] = [StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE, HideAction.ID]
 const SITUATIONAL_ACTIONS: Array[StringName] = [SearchAction.ID, Texts.PICK_UP_ID, StandUpAction.ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID]
-const MORE_ACTIONS: Array[StringName] = [ReadyAction.ID, HelpAction.ID, StudyAction.ID, InteractAction.ID]
+const MORE_ACTIONS: Array[StringName] = [ReadyAction.ID, HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID]
 ## Compétences proposées pour aider un allié à un test : celles des tests du
 ## combat (se cacher, chercher, se libérer, stabiliser).
 const ASSIST_SKILLS: Array[StringName] = [
 	CharacterDef.PERCEPTION, CharacterDef.STEALTH, CharacterDef.ATHLETICS, CharacterDef.ACROBATICS, CharacterDef.MEDICINE,
+	CharacterDef.INTIMIDATION, CharacterDef.PERSUASION,
 ]
 ## Un refus reste affiché ce temps-là sous le plateau, puis s'efface.
 const HINT_WARNING_SECONDS := 3.0
@@ -165,6 +166,8 @@ var _board_origin: Vector2
 var _help_armed := false
 ## Étudier attend un clic sur l'ennemi à étudier.
 var _study_armed := false
+## Influencer attend un clic sur l'ennemi à influencer.
+var _influence_armed := false
 ## Un déplacement préparé attend sa case : le prochain clic la donne.
 var _picking_ready_cell := false
 
@@ -591,7 +594,7 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 				if move.validate(state).is_empty():
 					return move
 				_set_hint(Texts.READY_CELL_REFUSED, true)
-		HelpAction.ID, StudyAction.ID, InteractAction.ID:
+		HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID:
 			var answers: Array[Action] = []
 			var labels: PackedStringArray = []
 			for response in _readied_choices(readier, plan.response):
@@ -640,6 +643,9 @@ static func _readied_choice_label(response: Action) -> String:
 		return (response as HelpAction).target.display_name
 	if response is StudyAction:
 		return (response as StudyAction).target.display_name
+	if response is InfluenceAction:
+		var influence := response as InfluenceAction
+		return "%s : %s" % [Texts.INFLUENCE_OPTIONS[influence.skill], influence.target.display_name]
 	return Texts.hand_step_option((response as InteractAction).step)
 
 
@@ -655,6 +661,11 @@ func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Acti
 		for combatant in state.combatants:
 			if combatant != readier:
 				found.append(StudyAction.new(readier, combatant))
+	elif response_id == InfluenceAction.ID:
+		for combatant in state.combatants:
+			for skill in InfluenceAction.SKILLS:
+				if combatant != readier:
+					found.append(InfluenceAction.new(readier, combatant, skill))
 	else:
 		for weapon in readier.weapons:
 			found.append(InteractAction.draw(readier, weapon))
@@ -854,8 +865,23 @@ func _register_event_handlers() -> void:
 		GrappleEndedEvent: _on_grapple_ended,
 		AssistGivenEvent: _on_assist_given,
 		StudiedEvent: _on_studied,
+		InfluencedEvent: _on_influenced,
 		CheckAssistedEvent: _on_check_assisted,
 	}
+
+
+## Influencer : réussi, l'ennemi quitte le combat ; son pion et sa pastille
+## disparaissent.
+func _on_influenced(event: InfluencedEvent) -> void:
+	_log.add_line(Texts.influenced_line(event))
+	_last_roll.show_roll(Texts.influenced_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success))
+	if event.success and _tokens.has(event.target):
+		var token: TokenView = _tokens[event.target]
+		_float(token.position, Texts.FLOAT_FLED if event.skill == CharacterDef.INTIMIDATION else Texts.FLOAT_SURRENDERED, FLOAT_HEAL_COLOR)
+		_tokens.erase(event.target)
+		token.queue_free()
+		_initiative_bar.set_order(state.initiative)
+	_refresh()
 
 
 ## Étudier : réussi, ce type de monstre est connu (PV exacts, fiche
@@ -937,6 +963,7 @@ func _on_initiative_swapped(event: InitiativeSwappedEvent) -> void:
 func _on_turn_started(event: TurnStartedEvent) -> void:
 	_help_armed = false
 	_study_armed = false
+	_influence_armed = false
 	if event.round != _logged_round:
 		_logged_round = event.round
 		_log.add_header(Texts.round_header(event.round))
@@ -1168,6 +1195,14 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 		return
 	if not _is_player_turn():
 		return
+	if _influence_armed:
+		_influence_armed = false
+		var urged := _enemy_token_at(cell)
+		if urged != null:
+			await _influence(urged)
+		else:
+			_set_hint("")
+		return
 	if _study_armed:
 		_study_armed = false
 		var studied := _enemy_token_at(cell)
@@ -1253,6 +1288,9 @@ func _on_cell_hovered(cell: Vector2i) -> void:
 		return
 	if _study_armed:
 		_set_hint(Texts.STUDY_ARMED_HINT)
+		return
+	if _influence_armed:
+		_set_hint(Texts.INFLUENCE_ARMED_HINT)
 		return
 	var shown := _enemy_token_at(cell)
 	if shown != null:
@@ -1572,6 +1610,7 @@ func _build_command_bar() -> void:
 	_action_factories[Texts.PICK_UP_ID] = _pick_up_for_button
 	_action_factories[EscapeGrappleAction.ID] = func() -> Action: return EscapeGrappleAction.new(_player)
 	_action_factories[StudyAction.ID] = _study_for_button
+	_action_factories[InfluenceAction.ID] = _influence_for_button
 	_action_factories[ReleaseGrappleAction.ID] = _release_for_button
 	# Préparer : sa réponse et son déclencheur se choisissent ensuite ; le
 	# bouton ne vérifie que l'action du tour.
@@ -1863,6 +1902,10 @@ func _action_preview_text(id: StringName) -> String:
 			_board.ring_cells = _token_cells(seeing)
 			var here := Texts.PREVIEW_HIDE_HERE if seeing.is_empty() else Texts.preview_hide_seen(seeing)
 			return "%s\n%s" % [Texts.PREVIEW_HIDE_CELLS, here]
+		InfluenceAction.ID:
+			var urged := _influence_targets()
+			_board.ring_cells = _token_cells(urged)
+			return Texts.PREVIEW_INFLUENCE if not urged.is_empty() else ""
 		StudyAction.ID:
 			var unknown: Array[Combatant] = []
 			for enemy in state.living_enemies_of(_player):
@@ -1964,6 +2007,15 @@ func _on_action_pressed(id: StringName) -> void:
 		else:
 			_set_hint(Texts.reason(_action_factories[id].call().validate(state)), true)
 		return
+	if id == InfluenceAction.ID:
+		# Un seul ennemi prêt à céder : on lui parle. Sinon, on le désigne.
+		var urged := _influence_targets()
+		if urged.size() == 1:
+			await _influence(urged[0])
+		else:
+			_influence_armed = not urged.is_empty()
+			_set_hint(Texts.INFLUENCE_ARMED_HINT if _influence_armed else Texts.reason(_influence_for_button().validate(state)), not _influence_armed)
+		return
 	if id == StudyAction.ID:
 		# Un seul ennemi à étudier : on l'étudie. Sinon, on le désigne.
 		var studies := _study_targets()
@@ -1983,6 +2035,62 @@ func _on_action_pressed(id: StringName) -> void:
 			_set_hint(Texts.HELP_ARMED_HINT if _help_armed else Texts.reason(_help_for_button().validate(state)), not _help_armed)
 		return
 	_perform(_action_factories[id].call())
+
+
+## Façons possibles d'influencer `target` maintenant (Intimidation,
+## Persuasion).
+func _influences(target: Combatant) -> Array[InfluenceAction]:
+	var found: Array[InfluenceAction] = []
+	for skill in InfluenceAction.SKILLS:
+		var influence := InfluenceAction.new(_player, target, skill)
+		if influence.validate(state).is_empty():
+			found.append(influence)
+	return found
+
+
+## Ennemis que l'on peut influencer maintenant.
+func _influence_targets() -> Array[Combatant]:
+	var found: Array[Combatant] = []
+	for enemy in state.living_enemies_of(_player):
+		if not _influences(enemy).is_empty():
+			found.append(enemy)
+	return found
+
+
+## Pour le bouton Influencer : une action valide s'il y en a, sinon une
+## action refusée avec sa raison (personne ne cèdera, action prise…).
+func _influence_for_button() -> Action:
+	for enemy in _influence_targets():
+		return _influences(enemy)[0]
+	for enemy in state.living_enemies_of(_player):
+		if state.can_see(_player, enemy) and not enemy.is_down():
+			return InfluenceAction.new(_player, enemy, InfluenceAction.SKILLS[0])
+	return InfluenceAction.new(_player, null, InfluenceAction.SKILLS[0])
+
+
+## Influence `target` : la façon (Intimider ou Persuader) se choisit dans la
+## barre de commandes.
+func _influence(target: Combatant) -> void:
+	var options := _influences(target)
+	if options.is_empty():
+		_set_hint(Texts.reason(InfluenceAction.new(_player, target, InfluenceAction.SKILLS[0]).validate(state)), true)
+		return
+	var labels: PackedStringArray = []
+	var no_icons: Array[Texture2D] = []
+	for option in options:
+		labels.append("%s (%s)" % [Texts.INFLUENCE_OPTIONS[option.skill], Texts.signed(_player.definition.skill_bonus(option.skill))])
+	var was_busy := _busy
+	_busy = true
+	_clear_hover()
+	_clear_action_preview()
+	_refresh()
+	_set_hint(Texts.influence_prompt(target))
+	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
+	_set_hint("")
+	_busy = was_busy
+	_refresh()
+	if picked >= 0:
+		_perform(options[picked])
 
 
 ## Actions Étudier possibles maintenant : un ennemi en vue par type de
@@ -2100,6 +2208,7 @@ func _on_weapon_pressed(weapon: WeaponDef) -> void:
 func _on_end_turn_pressed() -> void:
 	_help_armed = false
 	_study_armed = false
+	_influence_armed = false
 	if _is_player_turn():
 		_perform(EndTurnAction.new(_player))
 

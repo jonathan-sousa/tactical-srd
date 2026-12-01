@@ -64,6 +64,8 @@ func accepts(action: Action, trigger_creature: Combatant) -> bool:
 			return action is HelpAction
 		StudyAction.ID:
 			return action is StudyAction
+		InfluenceAction.ID:
+			return action is InfluenceAction
 		InteractAction.ID:
 			return action is InteractAction
 		EscapeGrappleAction.ID:
