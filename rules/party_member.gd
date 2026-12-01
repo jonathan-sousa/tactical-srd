@@ -19,7 +19,8 @@ var ammunition: Dictionary[StringName, int] = {}
 ## Dés de vie restants (un par niveau ; ils reviennent au repos long, absent
 ## du jeu). -1 : pas encore connu, la fiche donne le compte (`clamp_to`).
 var hit_dice: int = -1
-## Attaque létale (réglage du joueur, voir Combatant.lethal).
+## Frapper pour tuer ou pour assommer (réglage du joueur, voir
+## Combatant.lethal).
 var lethal: bool = true
 
 

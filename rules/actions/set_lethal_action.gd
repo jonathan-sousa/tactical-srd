@@ -1,7 +1,7 @@
-## Coche ou décoche « Attaque létale » pour le personnage dont c'est le
-## tour. Gratuit : ce n'est pas une action de jeu, juste une intention qui
-## vaudra pour ses prochaines attaques au corps à corps (y compris les
-## attaques d'opportunité).
+## Frapper pour tuer ou pour assommer (option « Assommer » du volet Attaque),
+## pour le personnage dont c'est le tour. Gratuit : ce n'est pas une action
+## de jeu, juste une intention qui vaudra pour ses prochaines attaques au
+## corps à corps (y compris les attaques d'opportunité).
 class_name SetLethalAction
 extends Action
 

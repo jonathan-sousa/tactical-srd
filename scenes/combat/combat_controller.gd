@@ -992,8 +992,8 @@ func _on_combatant_stabilized(event: CombatantStabilizedEvent) -> void:
 	_refresh()
 
 
-## Case « Attaque létale » : une intention, enregistrée comme un choix.
-## « Assommer » : bascule l'intention du personnage (action gratuite).
+## Option « Assommer » du volet Attaque : une intention, enregistrée comme
+## un choix. Bascule l'intention du personnage (action gratuite).
 func _on_knock_out_pressed() -> void:
 	if _is_player_turn():
 		_perform(SetLethalAction.new(_player, not _player.lethal))

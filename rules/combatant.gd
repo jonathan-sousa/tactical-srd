@@ -60,9 +60,10 @@ func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_position: Vecto
 	held.assign(p_definition.starting_hands())
 
 
-## Attaque létale (réglage du joueur, coché par défaut). Décochée, une
-## attaque au corps à corps qui ferait tomber une créature à 0 PV la laisse
-## à 1 PV, assommée (SRD « Knocking Out a Creature »).
+## Frapper pour tuer (réglage du joueur, vrai par défaut). Avec l'option
+## « Assommer » (faux), une attaque au corps à corps qui ferait tomber une
+## créature à 0 PV la laisse à 1 PV, assommée (SRD « Knocking Out a
+## Creature »).
 var lethal := true
 ## Assommé : à 1 PV, inconscient (condition Unconscious), sans jet contre
 ## la mort. Se réveille s'il regagne des PV (ou après un repos court).
