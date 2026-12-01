@@ -1,0 +1,6 @@
+# Commits de pure mise en forme, ignorés par git blame :
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# (GitHub les ignore d'office dans sa vue Blame.)
+
+# Q1 : reformatage par gdformat (plan qualité 1.7.2)
+f651cb036890a4322a4cda1c047b6d5adb564595
