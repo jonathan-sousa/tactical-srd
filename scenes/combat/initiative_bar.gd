@@ -49,7 +49,7 @@ func set_order(entries: Array[InitiativeEntry]) -> void:
 ## Met les pastilles à jour, vues par `viewer` (le personnage commandé) :
 ## un ennemi qui lui est caché est marqué « Caché ».
 func refresh(state: CombatState, viewer: Combatant) -> void:
-	_round_label.text = Texts.round_header(maxi(state.round, 1))
+	_round_label.text = LogTexts.round_header(maxi(state.round, 1))
 	var active := state.active()
 	for chip in _chips:
 		var combatant := chip.combatant
@@ -58,7 +58,7 @@ func refresh(state: CombatState, viewer: Combatant) -> void:
 		)
 		var exact := Knowledge.shows_exact_hp(state, combatant)
 		chip.is_active = combatant == active
-		chip.status = Texts.chip_status(combatant, exact, hidden)
+		chip.status = HudTexts.chip_status(combatant, exact, hidden)
 		chip.alarming = combatant.is_dying() or combatant.is_dead
 		if exact:
 			chip.hp_fraction = clampf(float(combatant.hp) / combatant.definition.max_hp, 0.0, 1.0)

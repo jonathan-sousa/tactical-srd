@@ -153,7 +153,7 @@ func on_cell_hovered(cell: Vector2i) -> void:
 		_set_hint(Texts.STUDY_ARMED_HINT)
 		return
 	if _magic_charges > 0:
-		_set_hint(Texts.magic_aim_hint(_magic_targets, MagicAction.darts_for(_magic_charges)))
+		_set_hint(LogTexts.magic_aim_hint(_magic_targets, MagicAction.darts_for(_magic_charges)))
 		return
 	if _influence_armed:
 		_set_hint(Texts.INFLUENCE_ARMED_HINT)
@@ -191,7 +191,7 @@ func open_sheet(combatant: Combatant) -> void:
 	_tooltip.hide_content()
 	_action_tip.hide_content()
 	_sheet.open(
-		Texts.combatant_sheet(combatant, state, is_enemy, Knowledge.shows_exact_hp(state, combatant)),
+		HudTexts.combatant_sheet(combatant, state, is_enemy, Knowledge.shows_exact_hp(state, combatant)),
 		_board_area.get_global_rect()
 	)
 
@@ -231,7 +231,7 @@ func set_tactical(enabled: bool) -> void:
 	for combatant: Combatant in _tokens:
 		var visible_token := not combatant.is_dead and not Stealth.is_hidden_from(state, combatant, _player)
 		_tokens[combatant].label_text = (
-			Texts.tactical_label(combatant, Knowledge.shows_exact_hp(state, combatant))
+			HudTexts.tactical_label(combatant, Knowledge.shows_exact_hp(state, combatant))
 			if _tactical and visible_token
 			else ""
 		)
@@ -282,17 +282,17 @@ func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 	var reason := action.validate(state)
 	_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
 	if not reason.is_empty():
-		body += "\n" + Texts.refusal(reason)
+		body += "\n" + HudTexts.refusal(reason)
 	elif action is UnarmedStrikeAction:
 		body += "\n" + _unarmed_estimate(action as UnarmedStrikeAction)
 	elif attack.is_blind():
-		body += "\n" + Texts.blind_attack_hint(attack.weapon)
+		body += "\n" + HudTexts.blind_attack_hint(attack.weapon)
 	else:
 		var estimate := AttackEstimate.of(state, _player, attack.target, attack.weapon, attack.off_hand)
 		body += "\n" + Texts.attack_tooltip(attack.weapon, estimate, attack.off_hand)
 		var plan := attack.hands_plan(state)
 		if not plan.steps.is_empty():
-			body += "\n" + Texts.colored(Texts.hands_plan_line(plan), Palette.MUTED)
+			body += "\n" + Texts.colored(HudTexts.hands_plan_line(plan), Palette.MUTED)
 		if GridPathfinder.chebyshev(_player.position, enemy.position) > 1:
 			_board.aim = [_player.position, enemy.position]
 		_board.cover_marks = estimate.cover_cells
@@ -307,7 +307,7 @@ func _unarmed_estimate(strike: UnarmedStrikeAction) -> String:
 	var target := strike.target
 	var dc := UnarmedStrikeAction.dc(_player)
 	var ability := SavingThrows.choice(state, target, dc)
-	var text := Texts.unarmed_tooltip(
+	var text := HudTexts.unarmed_tooltip(
 		_unarmed_mode,
 		dc,
 		ability,
@@ -318,7 +318,7 @@ func _unarmed_estimate(strike: UnarmedStrikeAction) -> String:
 	)
 	var plan := strike.hands_plan(state)
 	if not plan.steps.is_empty():
-		text += "\n" + Texts.colored(Texts.hands_plan_line(plan), Palette.MUTED)
+		text += "\n" + Texts.colored(HudTexts.hands_plan_line(plan), Palette.MUTED)
 	return text
 
 
@@ -333,7 +333,7 @@ func _hover_ally(ally: Combatant) -> void:
 		var action := _action_for_cell(ally.position)
 		if action is HelpAction:
 			var reason := action.validate(state)
-			body += "\n" + (Texts.stabilize_hint(_player, ally) if reason.is_empty() else Texts.refusal(reason))
+			body += "\n" + (LogTexts.stabilize_hint(_player, ally) if reason.is_empty() else HudTexts.refusal(reason))
 			_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
 	_show_unit_tooltip(ally, body)
 
@@ -341,7 +341,7 @@ func _hover_ally(ally: Combatant) -> void:
 func _show_unit_tooltip(combatant: Combatant, body: String) -> void:
 	var items := GroundItems.items_at(state, combatant.position)
 	if not items.is_empty() and not Stealth.is_hidden_from(state, combatant, _player):
-		body += "\n" + Texts.colored(Texts.ground_line(items), Palette.MUTED)
+		body += "\n" + Texts.colored(HudTexts.ground_line(items), Palette.MUTED)
 	var fraction := _hp_fraction(combatant)
 	_tooltip.show_content(
 		Texts.unit_title(combatant, combatant.side != _player.side), body, fraction, TokenView.hp_color(fraction)
@@ -355,10 +355,10 @@ func _hover_ground(cell: Vector2i) -> void:
 	var info := CellInfo.of(state, cell, _player)
 	var lines: PackedStringArray = []
 	if info.has_rule():
-		lines.append(Texts.terrain_rule(info.terrain))
+		lines.append(HudTexts.terrain_rule(info.terrain))
 	var items := GroundItems.items_at(state, cell)
 	if not items.is_empty():
-		lines.append(Texts.ground_line(items))
+		lines.append(HudTexts.ground_line(items))
 	var move := _action_for_cell(cell)
 	var reason := move.validate(state)
 	_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
@@ -372,11 +372,11 @@ func _hover_ground(cell: Vector2i) -> void:
 		shown.append_array(path)
 		_tooltip.keep_clear = _cells_rect(shown)
 		if not attackers.is_empty():
-			lines.append(Texts.opportunity_warning(attackers))
+			lines.append(HudTexts.opportunity_warning(attackers))
 			_board.threat_preview = _threat_cells_of(attackers)
 		var dragged := Grappling.grappled_by(state, _player)
 		if not dragged.is_empty():
-			lines.append(Texts.drag_note(dragged))
+			lines.append(HudTexts.drag_note(dragged))
 	elif not info.blocks_movement:
 		_set_hint(Texts.reason(reason))
 	if not Stealth.hidden_enemies_of(state, _player).is_empty():
@@ -387,7 +387,7 @@ func _hover_ground(cell: Vector2i) -> void:
 		_set_hint("\n".join(hints))
 	if not lines.is_empty():
 		var title := (
-			Texts.terrain_title(info.terrain)
+			HudTexts.terrain_title(info.terrain)
 			if info.has_rule()
 			else (Texts.GROUND_LABEL if not items.is_empty() else "")
 		)

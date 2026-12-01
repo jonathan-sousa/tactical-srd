@@ -75,7 +75,7 @@ func _ask_short_rest() -> void:
 		if Autoplay.enabled:
 			spend[i] = true
 			continue
-		spend[i] = await _ask_rest_question(Texts.hit_die_prompt(definitions[i], GameState.party[i]))
+		spend[i] = await _ask_rest_question(PromptTexts.hit_die_prompt(definitions[i], GameState.party[i]))
 	GameState.take_short_rest(spend)
 
 
@@ -128,7 +128,7 @@ func _with_rest_report(source: DialogueDef) -> DialogueDef:
 	for i in report.size():
 		var narration := DialogueLine.new()
 		narration.speaker = Texts.NARRATOR
-		narration.text = Texts.short_rest_line(definitions[i].display_name, report[i])
+		narration.text = LogTexts.short_rest_line(definitions[i].display_name, report[i])
 		told.lines.append(narration)
 	return told
 

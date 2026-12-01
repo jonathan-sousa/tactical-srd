@@ -1,0 +1,155 @@
+# Phrases du jeu : une ligne par texte, même au-delà de 120 caractères.
+# gdlint: disable=max-line-length
+## Questions posées au joueur pendant le combat : réactions, choix des
+## jets, action préparée qui se déclenche, gestes avec les mains (voir
+## Texts pour les mots communs).
+class_name PromptTexts
+extends RefCounted
+
+
+## Deuxième étape de Préparer, avec la réponse choisie.
+static func ready_trigger_prompt(response: String) -> String:
+	return "%s : quand ?" % response
+
+
+## Réponse préparée, en clair : « attaquer (Épée à deux mains) », « agripper »,
+## « se déplacer ».
+static func ready_response(plan: ReadiedPlan) -> String:
+	if plan.response == ReadyAction.ATTACK:
+		if plan.is_grapple_or_shove():
+			return Texts.UNARMED_MODE_NAMES[plan.unarmed_mode].to_lower()
+		return "attaquer (%s)" % plan.weapon.display_name
+	if plan.response == MagicAction.ID:
+		return (
+			"Projectile magique (%s, %s)"
+			% [HudTexts.count(plan.charges, "charge"), HudTexts.count(MagicAction.darts_for(plan.charges), "fléchette")]
+		)
+	return Texts.READY_RESPONSE_NAMES[plan.response].to_lower()
+
+
+## Option « Attaquer » de la question Préparer : l'arme choisie se lit sur
+## son icône (et dans le déclencheur « à portée ») ; Agripper ou Pousser
+## sont nommés.
+static func ready_attack_option(weapon: WeaponDef, unarmed_mode: StringName) -> String:
+	if weapon.is_unarmed() and Texts.UNARMED_MODE_NAMES.has(unarmed_mode) and unarmed_mode != WeaponDef.UNARMED_STRIKE:
+		return Texts.UNARMED_MODE_NAMES[unarmed_mode]
+	return "Attaquer"
+
+
+## Option « à portée » de la question Préparer : « Un ennemi entre à portée
+## (Arc court) ».
+static func ready_trigger_option(trigger: StringName, weapon: WeaponDef) -> String:
+	if trigger == ReadyAction.IN_RANGE:
+		return "%s (%s)" % [Texts.READY_TRIGGER_NAMES[trigger], weapon.display_name]
+	return Texts.READY_TRIGGER_NAMES[trigger]
+
+
+## Déclencheur en clair, pour le journal.
+static func ready_trigger(plan: ReadiedPlan) -> String:
+	match plan.trigger:
+		ReadyAction.ADJACENT:
+			return "si un ennemi arrive à son contact"
+		ReadyAction.IN_RANGE:
+			return "si un ennemi entre à portée (%s)" % plan.weapon.display_name
+	return "si un ennemi apparaît"
+
+
+## Question du déclencheur : « Gobelin guerrier 1 entre à portée.
+## Action préparée : attaquer (Arc court) ? »
+static func ready_prompt(window: ReadyWindow) -> String:
+	return (
+		"%s.\nAction préparée : %s ?"
+		% [LogTexts.trigger_happened(window.plan, window.trigger), ready_response(window.plan)]
+	)
+
+
+## Question posée au joueur quand un ennemi quitte son allonge : avec
+## quelle arme, ou quelle option de la frappe à mains nues.
+static func reaction_weapon_prompt(mover: Combatant) -> String:
+	return "%s quitte votre allonge.\nAttaque d'opportunité : avec quoi ?" % mover.display_name
+
+
+## Une réponse à l'attaque d'opportunité : « Épée à deux mains »,
+## « Mains nues : frapper », « Agripper », « Pousser ».
+static func reaction_option(weapon: WeaponDef) -> String:
+	return (
+		"%s : %s" % [weapon.display_name, Texts.UNARMED_DAMAGE.to_lower()]
+		if weapon.is_unarmed()
+		else weapon.display_name
+	)
+
+
+## Pousser : la cible a raté sa sauvegarde.
+static func shove_prompt(window: ShoveWindow) -> String:
+	return "%s rate sa sauvegarde.\nLe repousser d'une case, ou le mettre à terre ?" % window.target.display_name
+
+
+## Chance du Halfelin : un d20 montre un 1.
+static func luck_prompt(test: D20Test) -> String:
+	return (
+		"%s.\n%s : relancer le 1 ? (le nouveau jet s'impose)"
+		% [LogTexts.test_summary(test), Texts.TRAIT_NAMES[CharacterDef.HALFLING_LUCK]]
+	)
+
+
+## Inspiration héroïque sur un d20.
+static func inspiration_prompt(test: D20Test) -> String:
+	return "%s.\nRelancer le d20 grâce à l'%s ?" % [LogTexts.test_summary(test), Texts.HEROIC_INSPIRATION.to_lower()]
+
+
+## Inspiration héroïque sur les dégâts : le plus bas des dés de l'arme.
+static func damage_inspiration_prompt(result: AttackResult) -> String:
+	var lowest := result.damage_roll.natural_rolls.min() as int
+	return (
+		"Dégâts (%s) : %s.\nRelancer le dé le plus bas (%d) grâce à l'%s ?"
+		% [
+			result.weapon.display_name,
+			LogTexts.damage_detail(result.damage_roll),
+			lowest,
+			Texts.HEROIC_INSPIRATION.to_lower(),
+		]
+	)
+
+
+## Savage Attacker : quel jet de dégâts garder ?
+static func savage_attacker_prompt(window: SavageAttackerWindow) -> String:
+	return (
+		"%s (%s) : deux jets de dégâts. Lequel garder ?"
+		% [Texts.TRAIT_NAMES[CharacterDef.SAVAGE_ATTACKER], window.result.weapon.display_name]
+	)
+
+
+## Réponse possible : « 12 (2d6+3 : 5 + 4 + 3) ».
+static func damage_choice(roll: DiceRoll) -> String:
+	return "%d (%s)" % [roll.total, LogTexts.damage_detail(roll)]
+
+
+## Repos court : dépenser le dé de vie de ce personnage ?
+static func hit_die_prompt(definition: CharacterDef, member: PartyMember) -> String:
+	var constitution := Abilities.modifier(definition.constitution)
+	return (
+		"Repos court : %s (%s %d / %d) dépense-t-il son dé de vie ?\n(d%d %s, au moins 1 PV ; il ne revient qu'au repos long)"
+		% [
+			definition.display_name,
+			Texts.HIT_POINTS,
+			member.hp,
+			definition.max_hp,
+			definition.hit_die,
+			LogTexts.signed(constitution).replace(" ", ""),
+		]
+	)
+
+
+## Égalité d'initiative entre personnages.
+static func initiative_tie_prompt(window: InitiativeTieWindow, state: CombatState) -> String:
+	return "Égalité d'initiative (%d) : qui joue en premier ?" % LogTexts.initiative_of(window.tied[0], state)
+
+
+## Un geste proposé par le bouton Interagir : « Ramasser : Javelot ».
+static func hand_step_option(step: HandStep) -> String:
+	match step.kind:
+		HandStep.Kind.DRAW:
+			return "Sortir : %s" % step.weapon.display_name
+		HandStep.Kind.STOW:
+			return "Ranger : %s" % step.weapon.display_name
+	return "Ramasser : %s" % step.weapon.display_name

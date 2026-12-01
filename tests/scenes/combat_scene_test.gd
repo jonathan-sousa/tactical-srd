@@ -310,7 +310,7 @@ func test_player_is_asked_and_accepts_the_opportunity_attack() -> void:
 	assert_bool(_reaction_panel().visible).is_true()
 	var question: Label = _scene.get_node("%DecisionQuestionLabel")
 	# L'épée en main, la frappe à mains nues, Agripper, Pousser : au choix.
-	assert_str(question.text).contains(Texts.reaction_weapon_prompt(_goblin()))
+	assert_str(question.text).contains(PromptTexts.reaction_weapon_prompt(_goblin()))
 
 	_runner.simulate_key_pressed(KEY_1)
 	await _runner.simulate_frames(40, 50)
@@ -470,11 +470,11 @@ func test_enemy_hit_points_are_approximate_until_the_monster_is_studied() -> voi
 
 func test_an_unknown_monster_sheet_hides_its_attacks_and_traits() -> void:
 	await _start(FIGHTER_FIRST)
-	var sheet := Texts.combatant_sheet(_goblin(), _state(), true, false)
+	var sheet := HudTexts.combatant_sheet(_goblin(), _state(), true, false)
 	assert_str(sheet).contains(Texts.SHEET_UNKNOWN).not_contains("au toucher")
 	assert_str(sheet).contains("CA 15")
 	_state().known_monsters.append(_goblin().definition.id)
-	sheet = Texts.combatant_sheet(_goblin(), _state(), true, true)
+	sheet = HudTexts.combatant_sheet(_goblin(), _state(), true, true)
 	assert_str(sheet).not_contains(Texts.SHEET_UNKNOWN).contains("au toucher")
 
 
@@ -762,7 +762,7 @@ func test_the_attack_flyout_changes_the_weapon() -> void:
 	(buttons[javelin] as Button).pressed.emit()
 	assert_bool(bar.is_flyout_open()).is_false()
 	assert_object(_scene.get("_weapon")).is_same(javelin)
-	assert_str(bar.attack_button.text).contains(Texts.weapon_button(_fighter(), javelin))
+	assert_str(bar.attack_button.text).contains(HudTexts.weapon_button(_fighter(), javelin))
 
 
 func test_weapon_keys_work_with_the_flyout_closed() -> void:
@@ -1276,7 +1276,7 @@ func test_helping_a_standing_ally_asks_the_skill_in_the_bar() -> void:
 	_scene.get_node("%ActionFlows").call("on_action_pressed", HelpAction.ID)
 	await _runner.simulate_frames(2)
 	assert_bool(bar.is_choosing()).is_true()
-	assert_str(_hint()).is_equal(Texts.assist_prompt(party[1]))
+	assert_str(_hint()).is_equal(LogTexts.assist_prompt(party[1]))
 	var skills := bar.choice_buttons()
 	assert_str(skills[0].text).is_equal(Texts.SKILL_NAMES[CharacterDef.PERCEPTION])
 	# 2 : Discrétion.

@@ -64,7 +64,7 @@ func _draw() -> void:
 		x += PIP_RADIUS * 2.0 + 12.0 + font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + 18.0
 
 	# Déplacement : « Déplacement 4 / 6 », puis une case de jauge par case.
-	var movement_text := Texts.budget_movement(movement_left, speed)
+	var movement_text := HudTexts.budget_movement(movement_left, speed)
 	var row := ROW_HEIGHT + 4.0
 	draw_string(font, Vector2(0, row + baseline), movement_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Palette.TEXT)
 	var gauge_x := font.get_string_size(movement_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + 12.0

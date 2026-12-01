@@ -141,7 +141,7 @@ func on_action_pressed(id: StringName) -> void:
 		elif possible.size() > 1:
 			var options: PackedStringArray = []
 			for action in possible:
-				options.append(Texts.hand_step_option(action.step))
+				options.append(PromptTexts.hand_step_option(action.step))
 			var picked := await _ask_choice(Texts.INTERACT_PROMPT, options, true)
 			if picked >= 0:
 				_perform(possible[picked])
@@ -287,13 +287,13 @@ func _choose_magic() -> void:
 	var labels: PackedStringArray = []
 	var no_icons: Array[Texture2D] = []
 	for charges in range(1, mini(MagicAction.MAX_CHARGES, _player.quantity_of(item.id)) + 1):
-		labels.append(Texts.magic_charges_option(charges, MagicAction.darts_for(charges)))
+		labels.append(LogTexts.magic_charges_option(charges, MagicAction.darts_for(charges)))
 	var was_busy := _busy
 	_busy = true
 	_clear_hover()
 	_clear_action_preview()
 	_refresh()
-	_set_hint(Texts.magic_prompt(_player.quantity_of(item.id)))
+	_set_hint(LogTexts.magic_prompt(_player.quantity_of(item.id)))
 	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
 	_busy = was_busy
 	_refresh()
@@ -302,7 +302,7 @@ func _choose_magic() -> void:
 		return
 	_magic_charges = picked + 1
 	_magic_targets.clear()
-	_set_hint(Texts.magic_aim_hint(_magic_targets, MagicAction.darts_for(_magic_charges)))
+	_set_hint(LogTexts.magic_aim_hint(_magic_targets, MagicAction.darts_for(_magic_charges)))
 	_board.ring_cells = _token_cells(_magic_candidates())
 
 
@@ -328,7 +328,7 @@ func _aim_dart(cell: Vector2i) -> void:
 	_magic_targets.append(target)
 	var darts := MagicAction.darts_for(_magic_charges)
 	if _magic_targets.size() < darts:
-		_set_hint(Texts.magic_aim_hint(_magic_targets, darts))
+		_set_hint(LogTexts.magic_aim_hint(_magic_targets, darts))
 		return
 	var cast := MagicAction.new(_player, MagicAction.magic_item_of(_player), _magic_charges, _magic_targets.duplicate())
 	_magic_charges = 0
@@ -382,7 +382,7 @@ func _influence(target: Combatant) -> void:
 		labels.append(
 			(
 				"%s (%s)"
-				% [Texts.INFLUENCE_OPTIONS[option.skill], Texts.signed(_player.definition.skill_bonus(option.skill))]
+				% [Texts.INFLUENCE_OPTIONS[option.skill], LogTexts.signed(_player.definition.skill_bonus(option.skill))]
 			)
 		)
 	var was_busy := _busy
@@ -390,7 +390,7 @@ func _influence(target: Combatant) -> void:
 	_clear_hover()
 	_clear_action_preview()
 	_refresh()
-	_set_hint(Texts.influence_prompt(target))
+	_set_hint(LogTexts.influence_prompt(target))
 	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
 	_set_hint("")
 	_busy = was_busy
@@ -473,7 +473,7 @@ func _help(target: Combatant) -> void:
 	_clear_hover()
 	_clear_action_preview()
 	_refresh()
-	_set_hint(Texts.assist_prompt(target))
+	_set_hint(LogTexts.assist_prompt(target))
 	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
 	_set_hint("")
 	_busy = was_busy
@@ -599,7 +599,7 @@ func _choose_ready() -> void:
 	var weapon := _weapon if _weapon != null else WeaponDef.unarmed_strike()
 	var mode := _unarmed_mode if weapon.is_unarmed() else &""
 	var responses: Array[StringName] = [ReadyAction.ATTACK]
-	var labels: PackedStringArray = [Texts.ready_attack_option(weapon, mode)]
+	var labels: PackedStringArray = [PromptTexts.ready_attack_option(weapon, mode)]
 	var attack_icon := mode if weapon.is_unarmed() else weapon.id
 	var icons: Array[Texture2D] = [Icons.of(attack_icon) if Icons.has_icon(attack_icon) else null]
 	# Les trois déplacements : une seule réponse, précisée ensuite.
@@ -619,7 +619,7 @@ func _choose_ready() -> void:
 		icons.append(Icons.of(id) if Icons.has_icon(id) else null)
 	var triggers: PackedStringArray = []
 	for trigger: StringName in ReadyAction.TRIGGERS:
-		triggers.append(Texts.ready_trigger_option(trigger, weapon))
+		triggers.append(PromptTexts.ready_trigger_option(trigger, weapon))
 	# Pendant la question, le plateau ne répond plus aux clics.
 	var was_busy := _busy
 	_busy = true
@@ -656,14 +656,14 @@ func _choose_ready() -> void:
 			# Le sort se lance maintenant : combien de charges ?
 			var charge_labels: PackedStringArray = []
 			for count in range(1, mini(MagicAction.MAX_CHARGES, _player.quantity_of(wand.id)) + 1):
-				charge_labels.append(Texts.magic_charges_option(count, MagicAction.darts_for(count)))
+				charge_labels.append(LogTexts.magic_charges_option(count, MagicAction.darts_for(count)))
 			_set_hint(Texts.READY_MAGIC_PROMPT)
 			var count_picked := await _command_bar.choose(charge_labels, no_icons, Texts.CHOICE_BACK)
 			if count_picked < 0:
 				continue
 			charges = count_picked + 1
 			chosen_label = charge_labels[count_picked]
-		_set_hint(Texts.ready_trigger_prompt(chosen_label))
+		_set_hint(PromptTexts.ready_trigger_prompt(chosen_label))
 		when = await _command_bar.choose(triggers, no_icons, Texts.CHOICE_BACK)
 		if when >= 0:
 			break
