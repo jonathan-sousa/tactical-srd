@@ -66,6 +66,8 @@ const EFFECTS: Dictionary[StringName, Array] = {
 	HIDE: [preload("res://assets/audio/sfx/cloth3.ogg")],
 	REVEAL: [preload("res://assets/audio/sfx/question_001.ogg")],
 	SEARCH: [preload("res://assets/audio/sfx/scroll_001.ogg")],
+	# Même son que CRITICAL, voulu.
+	# gdlint:ignore=duplicated-load
 	DOWN: [preload("res://assets/audio/sfx/impactPunch_heavy_000.ogg")],
 	DEATH: [preload("res://assets/audio/sfx/impactPlate_heavy_000.ogg")],
 	DEATH_SAVE: [preload("res://assets/audio/sfx/tick_001.ogg")],
@@ -74,13 +76,15 @@ const EFFECTS: Dictionary[StringName, Array] = {
 	REFUSED: [preload("res://assets/audio/sfx/error_004.ogg")],
 }
 
+## Dernier bruitage demandé, pour les tests.
+var last_effect: StringName = &""
+
 var _music_players: Array[AudioStreamPlayer] = []
 ## Lecteur de la musique en cours (0 ou 1).
 var _current := 0
 var _effect_players: Array[AudioStreamPlayer] = []
 var _next_effect := 0
-## Dernier bruitage demandé, pour les tests.
-var last_effect: StringName = &""
+
 ## Musique demandée en dernier (`null` après un arrêt).
 var _music: AudioStream
 ## Sans écran (tests, intégration continue), le pilote audio factice ne

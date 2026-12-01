@@ -5,10 +5,10 @@
 ## attaché à une vue, mais le Node *est* l'objet affiché.
 extends Control
 
+var _leaving := false
+
 @onready var _title_label: Label = %TitleLabel
 @onready var _press_key_label: Label = %PressKeyLabel
-
-var _leaving := false
 
 
 func _ready() -> void:

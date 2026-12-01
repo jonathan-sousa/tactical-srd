@@ -170,12 +170,11 @@ func test_initiative_line_explains_surprise() -> void:
 	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
 	var surprised := InitiativeEntry.new(fighter, D20Roll.new(Dice.RollMode.DISADVANTAGE, [15, 4], 4), 1)
 	var hidden := InitiativeEntry.new(goblin, D20Roll.new(Dice.RollMode.ADVANTAGE, [3, 12], 12), 2)
-	(
-		assert_str(Texts.initiative_line([hidden, surprised]))
-		. is_equal(
-			"Initiative : Gobelin guerrier 14 (12 [3, 12 ; caché, avantage] + 2), Guerrier 5 (4 [15, 4 ; surpris, désavantage] + 1)."
-		)
+	var expected := (
+		"Initiative : Gobelin guerrier 14 (12 [3, 12 ; caché, avantage] + 2), "
+		+ "Guerrier 5 (4 [15, 4 ; surpris, désavantage] + 1)."
 	)
+	assert_str(Texts.initiative_line([hidden, surprised])).is_equal(expected)
 
 
 func test_attack_tooltip_shows_the_estimate() -> void:

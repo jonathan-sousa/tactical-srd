@@ -1,3 +1,7 @@
+# Phrases du jeu : une ligne par texte, même au-delà de 120 caractères.
+# gdlint: disable=max-line-length
+# Exemption temporaire (plan qualité 1.7.2) : à retirer au découpage de Q3.
+# gdlint: disable=max-file-lines
 ## Tous les textes affichés par l'interface de combat, au même endroit pour
 ## faciliter une traduction plus tard. Le moteur ne produit que des codes et
 ## des nombres ; c'est ici qu'ils deviennent des phrases.
@@ -266,74 +270,6 @@ const READY_MOVE_PROMPT := "Préparer un déplacement : lequel ?"
 const READY_MAGIC_PROMPT := "Préparer Projectile magique : combien de charges ? Elles se dépensent tout de suite ; la Concentration garde le sort jusqu'à votre prochain tour."
 const READY_RESPONSE_PROMPT := "Préparer : quelle réponse ?"
 
-
-## Page « Commandes » du menu Pause : un geste par ligne, la touche en or.
-## Les touches des armes suivent la disposition du clavier.
-static func controls_text() -> String:
-	var lines: PackedStringArray = []
-	var row := func(keys: String, what: String) -> void: lines.append("%s : %s" % [colored(keys, Palette.GOLD), what])
-	row.call(
-		"Clic",
-		"se déplacer sur une case bleue, attaquer un ennemi avec l'arme choisie, stabiliser un allié mourant au contact"
-	)
-	row.call("Maj + clic", "attaquer une case à l'aveugle (ennemi caché)")
-	row.call("Clic droit", "la fiche d'un pion ou d'une pastille d'initiative")
-	row.call("Alt maintenu", "la vue tactique (terrain, zones de menace)")
-	var actions: PackedStringArray = []
-	for id: StringName in KeyMap.ACTION_KEYS:
-		actions.append("%s %s" % [OS.get_keycode_string(KeyMap.ACTION_KEYS[id]), ACTION_NAMES[id]])
-	row.call("1 à 0", ", ".join(actions))
-	var weapons: PackedStringArray = []
-	for key in KeyMap.WEAPON_KEYS:
-		weapons.append(KeyMap.physical_label(key))
-	row.call(" ".join(weapons), "choisir la première, deuxième ou troisième arme")
-	var unarmed: PackedStringArray = []
-	for key in KeyMap.UNARMED_KEYS:
-		unarmed.append(KeyMap.physical_label(key))
-	row.call(
-		" ".join(unarmed),
-		(
-			"%s, %s, %s (mains nues)"
-			% [
-				UNARMED_DAMAGE,
-				UNARMED_MODE_NAMES[UnarmedStrikeAction.GRAPPLE_ID],
-				UNARMED_MODE_NAMES[UnarmedStrikeAction.SHOVE_ID]
-			]
-		)
-	)
-	row.call(KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY), KNOCK_OUT)
-	row.call(
-		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[PICK_UP_ID]),
-		"%s une arme à portée, sinon %s" % [ACTION_NAMES[PICK_UP_ID], ACTION_NAMES[InteractAction.ID].to_lower()]
-	)
-	row.call(
-		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[ReleaseGrappleAction.ID]),
-		ACTION_NAMES[ReleaseGrappleAction.ID]
-	)
-	row.call(
-		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[StudyAction.ID]),
-		"%s un ennemi" % ACTION_NAMES[StudyAction.ID]
-	)
-	row.call(
-		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[InfluenceAction.ID]),
-		"%s un ennemi (fuir ou se rendre)" % ACTION_NAMES[InfluenceAction.ID]
-	)
-	row.call(
-		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[MagicAction.ID]),
-		"%s : la baguette (Projectile magique)" % ACTION_NAMES[MagicAction.ID]
-	)
-	row.call(END_TURN_KEY, END_TURN)
-	row.call("Clic ou %s" % END_TURN_KEY, "action adverse suivante, en vitesse Pas à pas (Options)")
-	row.call("O / N, 1, 2…", "répondre à une question")
-	row.call(ESCAPE_KEY, "fermer un volet, revenir en arrière, ou ce menu")
-	return "\n".join(lines)
-
-
-## Deuxième étape de Préparer, avec la réponse choisie.
-static func ready_trigger_prompt(response: String) -> String:
-	return "%s : quand ?" % response
-
-
 const READY_TRIGGER_NAMES: Dictionary[StringName, String] = {
 	ReadyAction.ADJACENT: "Un ennemi arrive à mon contact",
 	ReadyAction.IN_RANGE: "Un ennemi entre à portée",
@@ -341,84 +277,6 @@ const READY_TRIGGER_NAMES: Dictionary[StringName, String] = {
 }
 const READY_CELL_HINT := "Action préparée : cliquez la case où aller (case bleue) ; clic droit pour rester."
 const READY_CELL_REFUSED := "Case hors de portée : choisissez une case bleue."
-
-
-## Réponse préparée, en clair : « attaquer (Épée à deux mains) », « agripper »,
-## « se déplacer ».
-static func ready_response(plan: ReadiedPlan) -> String:
-	if plan.response == ReadyAction.ATTACK:
-		if plan.is_grapple_or_shove():
-			return UNARMED_MODE_NAMES[plan.unarmed_mode].to_lower()
-		return "attaquer (%s)" % plan.weapon.display_name
-	if plan.response == MagicAction.ID:
-		return (
-			"Projectile magique (%s, %s)"
-			% [_count(plan.charges, "charge"), _count(MagicAction.darts_for(plan.charges), "fléchette")]
-		)
-	return READY_RESPONSE_NAMES[plan.response].to_lower()
-
-
-## Option « Attaquer » de la question Préparer : l'arme choisie se lit sur
-## son icône (et dans le déclencheur « à portée ») ; Agripper ou Pousser
-## sont nommés.
-static func ready_attack_option(weapon: WeaponDef, unarmed_mode: StringName) -> String:
-	if weapon.is_unarmed() and UNARMED_MODE_NAMES.has(unarmed_mode) and unarmed_mode != WeaponDef.UNARMED_STRIKE:
-		return UNARMED_MODE_NAMES[unarmed_mode]
-	return "Attaquer"
-
-
-## Option « à portée » de la question Préparer : « Un ennemi entre à portée
-## (Arc court) ».
-static func ready_trigger_option(trigger: StringName, weapon: WeaponDef) -> String:
-	if trigger == ReadyAction.IN_RANGE:
-		return "%s (%s)" % [READY_TRIGGER_NAMES[trigger], weapon.display_name]
-	return READY_TRIGGER_NAMES[trigger]
-
-
-## Déclencheur en clair, pour le journal.
-static func ready_trigger(plan: ReadiedPlan) -> String:
-	match plan.trigger:
-		ReadyAction.ADJACENT:
-			return "si un ennemi arrive à son contact"
-		ReadyAction.IN_RANGE:
-			return "si un ennemi entre à portée (%s)" % plan.weapon.display_name
-	return "si un ennemi apparaît"
-
-
-## Journal : « Roublard prépare son action : attaquer (Arc court), si un
-## ennemi apparaît. »
-static func readied_line(event: ReadiedEvent) -> String:
-	return (
-		"%s prépare son action : %s, %s."
-		% [event.plan.combatant.display_name, ready_response(event.plan), ready_trigger(event.plan)]
-	)
-
-
-static func ready_triggered_line(event: ReadyTriggeredEvent) -> String:
-	return (
-		"Déclencheur : %s. %s peut réagir (action préparée)."
-		% [_trigger_happened(event.plan, event.trigger), event.readier.display_name]
-	)
-
-
-static func _trigger_happened(plan: ReadiedPlan, trigger: Combatant) -> String:
-	match plan.trigger:
-		ReadyAction.ADJACENT:
-			return "%s arrive au contact de %s" % [trigger.display_name, plan.combatant.display_name]
-		ReadyAction.IN_RANGE:
-			return "%s entre à portée de %s" % [trigger.display_name, plan.combatant.display_name]
-	return "%s apparaît : %s le voit" % [trigger.display_name, plan.combatant.display_name]
-
-
-static func readied_taken_line(event: ReadiedTakenEvent) -> String:
-	return "%s réagit : %s (action préparée)." % [event.combatant.display_name, ready_response(event.plan)]
-
-
-## Question du déclencheur : « Gobelin guerrier 1 entre à portée.
-## Action préparée : attaquer (Arc court) ? »
-static func ready_prompt(window: ReadyWindow) -> String:
-	return "%s.\nAction préparée : %s ?" % [_trigger_happened(window.plan, window.trigger), ready_response(window.plan)]
-
 
 ## Mains nues : la barre sous les armes (Frapper, Agripper, Pousser).
 const UNARMED_DAMAGE := "Frapper"
@@ -559,48 +417,6 @@ const DEATH_CAUSES: Dictionary[StringName, String] = {
 	CombatantDiedEvent.DEATH_SAVES: "Troisième échec : %s meurt.",
 }
 
-
-static func reason(code: StringName) -> String:
-	return REASONS.get(code, str(code))
-
-
-static func damage_type(type: DamageType.Type) -> String:
-	return DAMAGE_TYPES[type]
-
-
-static func action_name(kind: StringName) -> String:
-	return ACTION_NAMES[kind]
-
-
-static func effect_name(id: StringName) -> String:
-	return EFFECT_NAMES.get(id, str(id))
-
-
-## Liste des effets d'un combattant : « Effets : Esquive, Désengagé ».
-static func effects_line(ids: Array[StringName]) -> String:
-	var names: PackedStringArray = []
-	for id in ids:
-		names.append(effect_name(id))
-	return "%s : %s" % [EFFECTS, ", ".join(names)]
-
-
-## Question posée au joueur quand un ennemi quitte son allonge : avec
-## quelle arme, ou quelle option de la frappe à mains nues.
-static func reaction_weapon_prompt(mover: Combatant) -> String:
-	return "%s quitte votre allonge.\nAttaque d'opportunité : avec quoi ?" % mover.display_name
-
-
-## Une réponse à l'attaque d'opportunité : « Épée à deux mains »,
-## « Mains nues : frapper », « Agripper », « Pousser ».
-static func reaction_option(weapon: WeaponDef) -> String:
-	return "%s : %s" % [weapon.display_name, UNARMED_DAMAGE.to_lower()] if weapon.is_unarmed() else weapon.display_name
-
-
-## Pousser : la cible a raté sa sauvegarde.
-static func shove_prompt(window: ShoveWindow) -> String:
-	return "%s rate sa sauvegarde.\nLe repousser d'une case, ou le mettre à terre ?" % window.target.display_name
-
-
 const SHOVE_PUSH := "Repousser"
 const SHOVE_PRONE := "À terre"
 
@@ -643,6 +459,359 @@ const SKILL_NAMES: Dictionary[StringName, String] = {
 	CharacterDef.NATURE: "Nature",
 	CharacterDef.RELIGION: "Religion",
 }
+
+## Arme qu'il ne maîtrise pas (ramassée) : pas de bonus de maîtrise.
+const WEAPON_NOT_PROFICIENT := "Non maîtrisée : sans bonus de maîtrise au toucher."
+## Arme Lourde sans 13 de Force (corps à corps) ou de Dextérité (distance).
+const WEAPON_TOO_HEAVY := "Trop lourde (%s sous 13) : désavantage aux attaques."
+
+## État de santé d'un ennemi quand ses PV exacts sont masqués.
+const HEALTH_STATUS_NAMES: Dictionary[HealthStatus.Status, String] = {
+	HealthStatus.Status.UNHURT: "Indemne",
+	HealthStatus.Status.WOUNDED: "Blessé",
+	HealthStatus.Status.BLOODIED: "En sang",
+	HealthStatus.Status.DOWN: "Hors de combat",
+}
+
+const TERRAIN_NAMES: Dictionary[CellInfo.Terrain, String] = {
+	CellInfo.Terrain.OBSTACLE: "Arbre",
+	CellInfo.Terrain.LOW_WALL: "Palissade (muret)",
+	CellInfo.Terrain.DIFFICULT: "Broussailles (terrain difficile)",
+}
+
+const TERRAIN_RULES: Dictionary[CellInfo.Terrain, String] = {
+	CellInfo.Terrain.OBSTACLE: "Infranchissable. Bloque la vue : on ne peut ni voir ni viser à travers (abri total).",
+	CellInfo.Terrain.LOW_WALL:
+	"Infranchissable, mais on voit par-dessus. Qui est derrière a un abri partiel : +2 CA contre les attaques qui la traversent.",
+	CellInfo.Terrain.DIFFICULT: "Chaque case coûte 2 cases de déplacement.",
+}
+
+const TOOLTIP_YOUR_TURN := "C'est son tour : ses ressources sont dans le panneau."
+const TOOLTIP_HIDDEN := "Caché : dernière position connue."
+const TOOLTIP_ALWAYS_CRITICAL := "Toute touche est critique."
+const TOOLTIP_CANCELLED := "Avantage et désavantage s'annulent."
+
+const BUDGET_ACTION := "Action"
+const BUDGET_BONUS := "Bonus"
+const BUDGET_REACTION := "Réaction"
+const SECTION_WEAPONS := "Armes"
+const SECTION_ATTACK_OPTION := "Option"
+## Bouton « Plus… » de la barre : le volet des actions rares.
+const MORE_ACTIONS := "Plus…"
+## Bulle du bouton Attaque.
+const ATTACK_TITLE := "Attaque"
+const ATTACK_SLOT_HINT := "Clic sur un ennemi : attaquer. Clic ici : changer d'arme (gratuit)."
+const COST_ACTION := "Action"
+const COST_BONUS := "Action bonus"
+const COST_MOVEMENT := "Déplacement"
+const COST_FREE := "Gratuit"
+const OFF_HAND_REMINDER_TOOLTIP := "Après une attaque avec une arme légère, cliquez à nouveau sur l'ennemi : attaque de la main libre, par une action bonus."
+const PREVIEW_HIDE_CELLS := "Cases violettes : hors de vue de tous les ennemis."
+const PREVIEW_HIDE_HERE := "Ici, personne ne vous voit : vous pouvez vous cacher."
+const PREVIEW_HELP := "Cibles possibles entourées."
+const PREVIEW_NO_THREAT := "Aucun ennemi ne vous menace en ce moment."
+const PREVIEW_NO_HIDDEN := "Aucun ennemi caché."
+
+## Ce que coûte chaque action de la barre.
+const ACTION_COSTS: Dictionary[StringName, String] = {
+	StandardAction.DASH: COST_ACTION,
+	StandardAction.DISENGAGE: COST_ACTION,
+	StandardAction.DODGE: COST_ACTION,
+	SECOND_WIND_ID: COST_BONUS,
+	SearchAction.ID: COST_ACTION,
+	StandUpAction.ID: COST_MOVEMENT,
+	HideAction.ID: COST_ACTION,
+	HelpAction.ID: COST_ACTION,
+	StudyAction.ID: COST_ACTION,
+	InfluenceAction.ID: COST_ACTION,
+	MagicAction.ID: COST_ACTION,
+	InteractAction.ID: COST_FREE,
+	PICK_UP_ID: COST_FREE,
+	EscapeGrappleAction.ID: COST_ACTION,
+	ReleaseGrappleAction.ID: COST_FREE,
+	ReadyAction.ID: COST_ACTION,
+}
+
+const SHEET_CLOSE := "Échap, clic ou clic droit pour fermer"
+const SHEET_EFFECTS := "Effets"
+const SHEET_ATTACKS := "Attaques"
+const SHEET_TRAITS := "Traits"
+const SHEET_RESOURCES := "Ressources"
+const SHEET_SKILLS := "Compétences"
+const SHEET_ENEMY := "ennemi"
+const SHEET_ALLY := "allié"
+const SHEET_DOWN := "Inconscient : vitesse 0, ne peut pas agir ; au contact, toute touche contre lui est critique."
+const SHEET_KNOCKED_OUT := "Assommé : à 1 PV et inconscient, sans jet contre la mort ; il se réveille s'il regagne des PV, ou après un repos court."
+const KNOCK_OUT := "Assommer"
+const KNOCK_OUT_TOOLTIP := "Au corps à corps, une attaque qui ferait tomber la cible à 0 PV la laisse à 1 PV, assommée. Reste actif jusqu'à ce que vous le retiriez."
+const AFTERMATH_HINT := "Plus d'ennemi debout : stabilisez le mourant (Aider au contact, Médecine DD 10)."
+const TACTICAL_LEGEND := "Vue tactique : sombre = arbre (bloque passage et vue), « +2 » = palissade (abri partiel), « x2 » = broussailles (2 cases), rouge = zone de menace."
+const TACTICAL_HINT := "Clic droit sur un pion : sa fiche. Alt maintenu : vue tactique."
+
+## Ce que fait chaque effet, en clair (SRD 5.2.1).
+const EFFECT_DESCRIPTIONS: Dictionary[StringName, String] = {
+	Effect.DODGING:
+	"jusqu'au début de son prochain tour, les attaques contre lui ont le désavantage s'il voit l'attaquant.",
+	Effect.DISENGAGED: "ses déplacements ne provoquent pas d'attaque d'opportunité jusqu'à la fin de son tour.",
+	Effect.SAPPED:
+	"désavantage à sa prochaine attaque (maîtrise Sap), jusqu'au début du prochain tour de qui l'a touché.",
+	Effect.SLOWED:
+	"vitesse réduite de 10 ft, soit 2 cases (maîtrise Slow), jusqu'au début du prochain tour de qui l'a touché.",
+	Effect.HIDDEN:
+	"ses ennemis ne savent pas où il est tant qu'ils ne l'ont pas trouvé ; avantage à ses attaques, désavantage aux attaques contre lui.",
+	Effect.PRONE:
+	"au contact, on l'attaque avec l'avantage ; à distance, avec le désavantage. Désavantage à ses attaques. Il rampe (chaque case coûte double) ou se relève pour la moitié de sa vitesse.",
+	Effect.VEXED: "la prochaine attaque de qui l'a touché contre lui a l'avantage (maîtrise Vex).",
+	Effect.HELPED: "la prochaine attaque d'un allié de l'aidant contre lui a l'avantage (action Aider).",
+	Effect.GRAPPLED:
+	"vitesse 0 ; désavantage à ses attaques contre un autre que son agrippeur, qui peut le traîner. Il se libère par une action (Athlétisme ou Acrobaties contre le DD de la prise).",
+	Effect.READIED:
+	"une action prête, jouée par sa réaction quand son déclencheur se produit, jusqu'au début de son prochain tour.",
+	Effect.CONCENTRATING:
+	"garde un sort préparé jusqu'au début de son prochain tour ; des dégâts demandent une sauvegarde de Constitution (DD 10 ou la moitié des dégâts), et tomber inconscient la brise.",
+	Effect.ASSISTED:
+	"avantage à son prochain test de la compétence choisie par l'aidant, avant le début du prochain tour de l'aidant (action Aider).",
+}
+
+## Traits de fiche qui ne sont pas des constantes de CharacterDef : on les
+## déduit des champs de la fiche (voir `traits_of`).
+const SECOND_WIND_TRAIT := &"second_wind"
+const HEROIC_INSPIRATION_TRAIT := &"heroic_inspiration"
+const SNEAK_ATTACK_TRAIT := &"sneak_attack"
+const ADVANTAGE_DAMAGE_TRAIT := &"advantage_damage"
+
+const TRAIT_NAMES: Dictionary[StringName, String] = {
+	CharacterDef.GREAT_WEAPON_FIGHTING: "Great Weapon Fighting",
+	CharacterDef.SAVAGE_ATTACKER: "Savage Attacker",
+	CharacterDef.NIMBLE_ESCAPE: "Fuite agile (Nimble Escape)",
+	CharacterDef.ALERT: "Alert",
+	CharacterDef.HALFLING_LUCK: "Chance du Halfelin",
+	CharacterDef.NATURALLY_STEALTHY: "Discrétion naturelle",
+	CharacterDef.SKILLED: "Skilled",
+	SECOND_WIND_TRAIT: SECOND_WIND,
+	HEROIC_INSPIRATION_TRAIT: HEROIC_INSPIRATION,
+	SNEAK_ATTACK_TRAIT: SNEAK_ATTACK,
+	ADVANTAGE_DAMAGE_TRAIT: "Dégâts avec l'avantage",
+}
+
+const TRAIT_DESCRIPTIONS: Dictionary[StringName, String] = {
+	CharacterDef.GREAT_WEAPON_FIGHTING:
+	"avec une arme de corps à corps à deux mains, chaque 1 ou 2 d'un dé de dégâts compte comme un 3.",
+	CharacterDef.SAVAGE_ATTACKER:
+	"une fois par tour, lance deux fois les dés de dégâts de l'arme et garde le meilleur résultat.",
+	CharacterDef.NIMBLE_ESCAPE: "se désengager ou se cacher par une action bonus.",
+	CharacterDef.ALERT:
+	"ajoute sa maîtrise à l'initiative, et peut échanger son initiative avec un allié au début du combat.",
+	CharacterDef.HALFLING_LUCK: "un 1 au d20 d'un jet d'attaque, d'un test ou d'un jet de sauvegarde est relancé.",
+	CharacterDef.NATURALLY_STEALTHY: "peut se cacher derrière une créature plus grande que lui.",
+	CharacterDef.SKILLED: "trois compétences maîtrisées en plus (don d'origine de l'Humain).",
+	SECOND_WIND_TRAIT: "action bonus : regagne 1d10 + son niveau en PV.",
+	HEROIC_INSPIRATION_TRAIT: "relance un dé de son choix, une fois.",
+	SNEAK_ATTACK_TRAIT:
+	"une fois par tour, dégâts en plus avec une arme de finesse ou à distance, si l'attaque a l'avantage ou si un allié est au contact de la cible.",
+	ADVANTAGE_DAMAGE_TRAIT: "dégâts en plus quand l'attaque a l'avantage.",
+}
+
+## Influencer : les deux façons, dans la barre.
+const INFLUENCE_OPTIONS: Dictionary[StringName, String] = {
+	CharacterDef.INTIMIDATION: "Intimider : fuir",
+	CharacterDef.PERSUASION: "Persuader : se rendre",
+}
+const INFLUENCE_ARMED_HINT := "Influencer : cliquez un ennemi en sang, ou le dernier debout (clic ailleurs pour annuler)."
+const PREVIEW_INFLUENCE := "Ennemis prêts à céder entourés."
+## Texte flottant au-dessus d'un ennemi qui quitte le combat.
+const FLOAT_FLED := "Fuit !"
+const FLOAT_SURRENDERED := "Se rend !"
+
+## Fiche d'un monstre pas encore étudié : ce qui reste caché.
+const SHEET_UNKNOWN := "Inconnu : l'action Étudier (Intelligence (Arcanes) DD 10) révèle ses PV, ses attaques et ses capacités."
+const STUDY_ARMED_HINT := "Étudier : cliquez un ennemi en vue (clic ailleurs pour annuler)."
+const PREVIEW_STUDY := "Ennemis à étudier entourés."
+
+
+## Page « Commandes » du menu Pause : un geste par ligne, la touche en or.
+## Les touches des armes suivent la disposition du clavier.
+static func controls_text() -> String:
+	var lines: PackedStringArray = []
+	var row := func(keys: String, what: String) -> void: lines.append("%s : %s" % [colored(keys, Palette.GOLD), what])
+	row.call(
+		"Clic",
+		"se déplacer sur une case bleue, attaquer un ennemi avec l'arme choisie, stabiliser un allié mourant au contact"
+	)
+	row.call("Maj + clic", "attaquer une case à l'aveugle (ennemi caché)")
+	row.call("Clic droit", "la fiche d'un pion ou d'une pastille d'initiative")
+	row.call("Alt maintenu", "la vue tactique (terrain, zones de menace)")
+	var actions: PackedStringArray = []
+	for id: StringName in KeyMap.ACTION_KEYS:
+		actions.append("%s %s" % [OS.get_keycode_string(KeyMap.ACTION_KEYS[id]), ACTION_NAMES[id]])
+	row.call("1 à 0", ", ".join(actions))
+	var weapons: PackedStringArray = []
+	for key in KeyMap.WEAPON_KEYS:
+		weapons.append(KeyMap.physical_label(key))
+	row.call(" ".join(weapons), "choisir la première, deuxième ou troisième arme")
+	var unarmed: PackedStringArray = []
+	for key in KeyMap.UNARMED_KEYS:
+		unarmed.append(KeyMap.physical_label(key))
+	row.call(
+		" ".join(unarmed),
+		(
+			"%s, %s, %s (mains nues)"
+			% [
+				UNARMED_DAMAGE,
+				UNARMED_MODE_NAMES[UnarmedStrikeAction.GRAPPLE_ID],
+				UNARMED_MODE_NAMES[UnarmedStrikeAction.SHOVE_ID]
+			]
+		)
+	)
+	row.call(KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY), KNOCK_OUT)
+	row.call(
+		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[PICK_UP_ID]),
+		"%s une arme à portée, sinon %s" % [ACTION_NAMES[PICK_UP_ID], ACTION_NAMES[InteractAction.ID].to_lower()]
+	)
+	row.call(
+		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[ReleaseGrappleAction.ID]),
+		ACTION_NAMES[ReleaseGrappleAction.ID]
+	)
+	row.call(
+		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[StudyAction.ID]),
+		"%s un ennemi" % ACTION_NAMES[StudyAction.ID]
+	)
+	row.call(
+		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[InfluenceAction.ID]),
+		"%s un ennemi (fuir ou se rendre)" % ACTION_NAMES[InfluenceAction.ID]
+	)
+	row.call(
+		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[MagicAction.ID]),
+		"%s : la baguette (Projectile magique)" % ACTION_NAMES[MagicAction.ID]
+	)
+	row.call(END_TURN_KEY, END_TURN)
+	row.call("Clic ou %s" % END_TURN_KEY, "action adverse suivante, en vitesse Pas à pas (Options)")
+	row.call("O / N, 1, 2…", "répondre à une question")
+	row.call(ESCAPE_KEY, "fermer un volet, revenir en arrière, ou ce menu")
+	return "\n".join(lines)
+
+
+## Deuxième étape de Préparer, avec la réponse choisie.
+static func ready_trigger_prompt(response: String) -> String:
+	return "%s : quand ?" % response
+
+
+## Réponse préparée, en clair : « attaquer (Épée à deux mains) », « agripper »,
+## « se déplacer ».
+static func ready_response(plan: ReadiedPlan) -> String:
+	if plan.response == ReadyAction.ATTACK:
+		if plan.is_grapple_or_shove():
+			return UNARMED_MODE_NAMES[plan.unarmed_mode].to_lower()
+		return "attaquer (%s)" % plan.weapon.display_name
+	if plan.response == MagicAction.ID:
+		return (
+			"Projectile magique (%s, %s)"
+			% [_count(plan.charges, "charge"), _count(MagicAction.darts_for(plan.charges), "fléchette")]
+		)
+	return READY_RESPONSE_NAMES[plan.response].to_lower()
+
+
+## Option « Attaquer » de la question Préparer : l'arme choisie se lit sur
+## son icône (et dans le déclencheur « à portée ») ; Agripper ou Pousser
+## sont nommés.
+static func ready_attack_option(weapon: WeaponDef, unarmed_mode: StringName) -> String:
+	if weapon.is_unarmed() and UNARMED_MODE_NAMES.has(unarmed_mode) and unarmed_mode != WeaponDef.UNARMED_STRIKE:
+		return UNARMED_MODE_NAMES[unarmed_mode]
+	return "Attaquer"
+
+
+## Option « à portée » de la question Préparer : « Un ennemi entre à portée
+## (Arc court) ».
+static func ready_trigger_option(trigger: StringName, weapon: WeaponDef) -> String:
+	if trigger == ReadyAction.IN_RANGE:
+		return "%s (%s)" % [READY_TRIGGER_NAMES[trigger], weapon.display_name]
+	return READY_TRIGGER_NAMES[trigger]
+
+
+## Déclencheur en clair, pour le journal.
+static func ready_trigger(plan: ReadiedPlan) -> String:
+	match plan.trigger:
+		ReadyAction.ADJACENT:
+			return "si un ennemi arrive à son contact"
+		ReadyAction.IN_RANGE:
+			return "si un ennemi entre à portée (%s)" % plan.weapon.display_name
+	return "si un ennemi apparaît"
+
+
+## Journal : « Roublard prépare son action : attaquer (Arc court), si un
+## ennemi apparaît. »
+static func readied_line(event: ReadiedEvent) -> String:
+	return (
+		"%s prépare son action : %s, %s."
+		% [event.plan.combatant.display_name, ready_response(event.plan), ready_trigger(event.plan)]
+	)
+
+
+static func ready_triggered_line(event: ReadyTriggeredEvent) -> String:
+	return (
+		"Déclencheur : %s. %s peut réagir (action préparée)."
+		% [_trigger_happened(event.plan, event.trigger), event.readier.display_name]
+	)
+
+
+static func _trigger_happened(plan: ReadiedPlan, trigger: Combatant) -> String:
+	match plan.trigger:
+		ReadyAction.ADJACENT:
+			return "%s arrive au contact de %s" % [trigger.display_name, plan.combatant.display_name]
+		ReadyAction.IN_RANGE:
+			return "%s entre à portée de %s" % [trigger.display_name, plan.combatant.display_name]
+	return "%s apparaît : %s le voit" % [trigger.display_name, plan.combatant.display_name]
+
+
+static func readied_taken_line(event: ReadiedTakenEvent) -> String:
+	return "%s réagit : %s (action préparée)." % [event.combatant.display_name, ready_response(event.plan)]
+
+
+## Question du déclencheur : « Gobelin guerrier 1 entre à portée.
+## Action préparée : attaquer (Arc court) ? »
+static func ready_prompt(window: ReadyWindow) -> String:
+	return "%s.\nAction préparée : %s ?" % [_trigger_happened(window.plan, window.trigger), ready_response(window.plan)]
+
+
+static func reason(code: StringName) -> String:
+	return REASONS.get(code, str(code))
+
+
+static func damage_type(type: DamageType.Type) -> String:
+	return DAMAGE_TYPES[type]
+
+
+static func action_name(kind: StringName) -> String:
+	return ACTION_NAMES[kind]
+
+
+static func effect_name(id: StringName) -> String:
+	return EFFECT_NAMES.get(id, str(id))
+
+
+## Liste des effets d'un combattant : « Effets : Esquive, Désengagé ».
+static func effects_line(ids: Array[StringName]) -> String:
+	var names: PackedStringArray = []
+	for id in ids:
+		names.append(effect_name(id))
+	return "%s : %s" % [EFFECTS, ", ".join(names)]
+
+
+## Question posée au joueur quand un ennemi quitte son allonge : avec
+## quelle arme, ou quelle option de la frappe à mains nues.
+static func reaction_weapon_prompt(mover: Combatant) -> String:
+	return "%s quitte votre allonge.\nAttaque d'opportunité : avec quoi ?" % mover.display_name
+
+
+## Une réponse à l'attaque d'opportunité : « Épée à deux mains »,
+## « Mains nues : frapper », « Agripper », « Pousser ».
+static func reaction_option(weapon: WeaponDef) -> String:
+	return "%s : %s" % [weapon.display_name, UNARMED_DAMAGE.to_lower()] if weapon.is_unarmed() else weapon.display_name
+
+
+## Pousser : la cible a raté sa sauvegarde.
+static func shove_prompt(window: ShoveWindow) -> String:
+	return "%s rate sa sauvegarde.\nLe repousser d'une case, ou le mettre à terre ?" % window.target.display_name
 
 
 ## Compétences d'une fiche, avec leur bonus : « Acrobaties + 3, Athlétisme
@@ -911,11 +1080,6 @@ static func attack_button(weapon_name: String) -> String:
 	return "%s ▲" % weapon_name
 
 
-## Arme qu'il ne maîtrise pas (ramassée) : pas de bonus de maîtrise.
-const WEAPON_NOT_PROFICIENT := "Non maîtrisée : sans bonus de maîtrise au toucher."
-## Arme Lourde sans 13 de Force (corps à corps) ou de Dextérité (distance).
-const WEAPON_TOO_HEAVY := "Trop lourde (%s sous 13) : désavantage aux attaques."
-
 ## Fiche d'une arme pour l'infobulle : bonus, dégâts, portée, propriétés,
 ## maîtrise, et ce qui la gêne (non maîtrisée, trop lourde).
 @warning_ignore("integer_division")
@@ -1060,32 +1224,6 @@ static func blind_attack_hint(weapon: WeaponDef) -> String:
 
 # --- Bulle au survol du plateau ------------------------------------------------
 
-## État de santé d'un ennemi quand ses PV exacts sont masqués.
-const HEALTH_STATUS_NAMES: Dictionary[HealthStatus.Status, String] = {
-	HealthStatus.Status.UNHURT: "Indemne",
-	HealthStatus.Status.WOUNDED: "Blessé",
-	HealthStatus.Status.BLOODIED: "En sang",
-	HealthStatus.Status.DOWN: "Hors de combat",
-}
-
-const TERRAIN_NAMES: Dictionary[CellInfo.Terrain, String] = {
-	CellInfo.Terrain.OBSTACLE: "Arbre",
-	CellInfo.Terrain.LOW_WALL: "Palissade (muret)",
-	CellInfo.Terrain.DIFFICULT: "Broussailles (terrain difficile)",
-}
-
-const TERRAIN_RULES: Dictionary[CellInfo.Terrain, String] = {
-	CellInfo.Terrain.OBSTACLE: "Infranchissable. Bloque la vue : on ne peut ni voir ni viser à travers (abri total).",
-	CellInfo.Terrain.LOW_WALL:
-	"Infranchissable, mais on voit par-dessus. Qui est derrière a un abri partiel : +2 CA contre les attaques qui la traversent.",
-	CellInfo.Terrain.DIFFICULT: "Chaque case coûte 2 cases de déplacement.",
-}
-
-const TOOLTIP_YOUR_TURN := "C'est son tour : ses ressources sont dans le panneau."
-const TOOLTIP_HIDDEN := "Caché : dernière position connue."
-const TOOLTIP_ALWAYS_CRITICAL := "Toute touche est critique."
-const TOOLTIP_CANCELLED := "Avantage et désavantage s'annulent."
-
 
 ## Couleur en BBCode : « [color=#ffd94d]texte[/color] ».
 static func colored(text: String, color: Color) -> String:
@@ -1190,47 +1328,6 @@ static func terrain_rule(terrain: CellInfo.Terrain) -> String:
 
 # --- Panneau d'actions ---------------------------------------------------------
 
-const BUDGET_ACTION := "Action"
-const BUDGET_BONUS := "Bonus"
-const BUDGET_REACTION := "Réaction"
-const SECTION_WEAPONS := "Armes"
-const SECTION_ATTACK_OPTION := "Option"
-## Bouton « Plus… » de la barre : le volet des actions rares.
-const MORE_ACTIONS := "Plus…"
-## Bulle du bouton Attaque.
-const ATTACK_TITLE := "Attaque"
-const ATTACK_SLOT_HINT := "Clic sur un ennemi : attaquer. Clic ici : changer d'arme (gratuit)."
-const COST_ACTION := "Action"
-const COST_BONUS := "Action bonus"
-const COST_MOVEMENT := "Déplacement"
-const COST_FREE := "Gratuit"
-const OFF_HAND_REMINDER_TOOLTIP := "Après une attaque avec une arme légère, cliquez à nouveau sur l'ennemi : attaque de la main libre, par une action bonus."
-const PREVIEW_HIDE_CELLS := "Cases violettes : hors de vue de tous les ennemis."
-const PREVIEW_HIDE_HERE := "Ici, personne ne vous voit : vous pouvez vous cacher."
-const PREVIEW_HELP := "Cibles possibles entourées."
-const PREVIEW_NO_THREAT := "Aucun ennemi ne vous menace en ce moment."
-const PREVIEW_NO_HIDDEN := "Aucun ennemi caché."
-
-## Ce que coûte chaque action de la barre.
-const ACTION_COSTS: Dictionary[StringName, String] = {
-	StandardAction.DASH: COST_ACTION,
-	StandardAction.DISENGAGE: COST_ACTION,
-	StandardAction.DODGE: COST_ACTION,
-	SECOND_WIND_ID: COST_BONUS,
-	SearchAction.ID: COST_ACTION,
-	StandUpAction.ID: COST_MOVEMENT,
-	HideAction.ID: COST_ACTION,
-	HelpAction.ID: COST_ACTION,
-	StudyAction.ID: COST_ACTION,
-	InfluenceAction.ID: COST_ACTION,
-	MagicAction.ID: COST_ACTION,
-	InteractAction.ID: COST_FREE,
-	PICK_UP_ID: COST_FREE,
-	EscapeGrappleAction.ID: COST_ACTION,
-	ReleaseGrappleAction.ID: COST_FREE,
-	ReadyAction.ID: COST_ACTION,
-}
-
 
 ## « Déplacement 4 / 6 ».
 static func budget_movement(left: int, speed: int) -> String:
@@ -1280,86 +1377,6 @@ static func _names(combatants: Array[Combatant]) -> String:
 
 
 # --- Fiche au clic droit et vue tactique -----------------------------------
-
-const SHEET_CLOSE := "Échap, clic ou clic droit pour fermer"
-const SHEET_EFFECTS := "Effets"
-const SHEET_ATTACKS := "Attaques"
-const SHEET_TRAITS := "Traits"
-const SHEET_RESOURCES := "Ressources"
-const SHEET_SKILLS := "Compétences"
-const SHEET_ENEMY := "ennemi"
-const SHEET_ALLY := "allié"
-const SHEET_DOWN := "Inconscient : vitesse 0, ne peut pas agir ; au contact, toute touche contre lui est critique."
-const SHEET_KNOCKED_OUT := "Assommé : à 1 PV et inconscient, sans jet contre la mort ; il se réveille s'il regagne des PV, ou après un repos court."
-const KNOCK_OUT := "Assommer"
-const KNOCK_OUT_TOOLTIP := "Au corps à corps, une attaque qui ferait tomber la cible à 0 PV la laisse à 1 PV, assommée. Reste actif jusqu'à ce que vous le retiriez."
-const AFTERMATH_HINT := "Plus d'ennemi debout : stabilisez le mourant (Aider au contact, Médecine DD 10)."
-const TACTICAL_LEGEND := "Vue tactique : sombre = arbre (bloque passage et vue), « +2 » = palissade (abri partiel), « x2 » = broussailles (2 cases), rouge = zone de menace."
-const TACTICAL_HINT := "Clic droit sur un pion : sa fiche. Alt maintenu : vue tactique."
-
-## Ce que fait chaque effet, en clair (SRD 5.2.1).
-const EFFECT_DESCRIPTIONS: Dictionary[StringName, String] = {
-	Effect.DODGING:
-	"jusqu'au début de son prochain tour, les attaques contre lui ont le désavantage s'il voit l'attaquant.",
-	Effect.DISENGAGED: "ses déplacements ne provoquent pas d'attaque d'opportunité jusqu'à la fin de son tour.",
-	Effect.SAPPED:
-	"désavantage à sa prochaine attaque (maîtrise Sap), jusqu'au début du prochain tour de qui l'a touché.",
-	Effect.SLOWED:
-	"vitesse réduite de 10 ft, soit 2 cases (maîtrise Slow), jusqu'au début du prochain tour de qui l'a touché.",
-	Effect.HIDDEN:
-	"ses ennemis ne savent pas où il est tant qu'ils ne l'ont pas trouvé ; avantage à ses attaques, désavantage aux attaques contre lui.",
-	Effect.PRONE:
-	"au contact, on l'attaque avec l'avantage ; à distance, avec le désavantage. Désavantage à ses attaques. Il rampe (chaque case coûte double) ou se relève pour la moitié de sa vitesse.",
-	Effect.VEXED: "la prochaine attaque de qui l'a touché contre lui a l'avantage (maîtrise Vex).",
-	Effect.HELPED: "la prochaine attaque d'un allié de l'aidant contre lui a l'avantage (action Aider).",
-	Effect.GRAPPLED:
-	"vitesse 0 ; désavantage à ses attaques contre un autre que son agrippeur, qui peut le traîner. Il se libère par une action (Athlétisme ou Acrobaties contre le DD de la prise).",
-	Effect.READIED:
-	"une action prête, jouée par sa réaction quand son déclencheur se produit, jusqu'au début de son prochain tour.",
-	Effect.CONCENTRATING:
-	"garde un sort préparé jusqu'au début de son prochain tour ; des dégâts demandent une sauvegarde de Constitution (DD 10 ou la moitié des dégâts), et tomber inconscient la brise.",
-	Effect.ASSISTED:
-	"avantage à son prochain test de la compétence choisie par l'aidant, avant le début du prochain tour de l'aidant (action Aider).",
-}
-
-## Traits de fiche qui ne sont pas des constantes de CharacterDef : on les
-## déduit des champs de la fiche (voir `traits_of`).
-const SECOND_WIND_TRAIT := &"second_wind"
-const HEROIC_INSPIRATION_TRAIT := &"heroic_inspiration"
-const SNEAK_ATTACK_TRAIT := &"sneak_attack"
-const ADVANTAGE_DAMAGE_TRAIT := &"advantage_damage"
-
-const TRAIT_NAMES: Dictionary[StringName, String] = {
-	CharacterDef.GREAT_WEAPON_FIGHTING: "Great Weapon Fighting",
-	CharacterDef.SAVAGE_ATTACKER: "Savage Attacker",
-	CharacterDef.NIMBLE_ESCAPE: "Fuite agile (Nimble Escape)",
-	CharacterDef.ALERT: "Alert",
-	CharacterDef.HALFLING_LUCK: "Chance du Halfelin",
-	CharacterDef.NATURALLY_STEALTHY: "Discrétion naturelle",
-	CharacterDef.SKILLED: "Skilled",
-	SECOND_WIND_TRAIT: SECOND_WIND,
-	HEROIC_INSPIRATION_TRAIT: HEROIC_INSPIRATION,
-	SNEAK_ATTACK_TRAIT: SNEAK_ATTACK,
-	ADVANTAGE_DAMAGE_TRAIT: "Dégâts avec l'avantage",
-}
-
-const TRAIT_DESCRIPTIONS: Dictionary[StringName, String] = {
-	CharacterDef.GREAT_WEAPON_FIGHTING:
-	"avec une arme de corps à corps à deux mains, chaque 1 ou 2 d'un dé de dégâts compte comme un 3.",
-	CharacterDef.SAVAGE_ATTACKER:
-	"une fois par tour, lance deux fois les dés de dégâts de l'arme et garde le meilleur résultat.",
-	CharacterDef.NIMBLE_ESCAPE: "se désengager ou se cacher par une action bonus.",
-	CharacterDef.ALERT:
-	"ajoute sa maîtrise à l'initiative, et peut échanger son initiative avec un allié au début du combat.",
-	CharacterDef.HALFLING_LUCK: "un 1 au d20 d'un jet d'attaque, d'un test ou d'un jet de sauvegarde est relancé.",
-	CharacterDef.NATURALLY_STEALTHY: "peut se cacher derrière une créature plus grande que lui.",
-	CharacterDef.SKILLED: "trois compétences maîtrisées en plus (don d'origine de l'Humain).",
-	SECOND_WIND_TRAIT: "action bonus : regagne 1d10 + son niveau en PV.",
-	HEROIC_INSPIRATION_TRAIT: "relance un dé de son choix, une fois.",
-	SNEAK_ATTACK_TRAIT:
-	"une fois par tour, dégâts en plus avec une arme de finesse ou à distance, si l'attaque a l'avantage ou si un allié est au contact de la cible.",
-	ADVANTAGE_DAMAGE_TRAIT: "dégâts en plus quand l'attaque a l'avantage.",
-}
 
 
 ## Traits d'une fiche, dans un ordre stable : style de combat, dons, traits,
@@ -1866,27 +1883,9 @@ static func magic_aim_hint(targets: Array[Combatant], darts: int) -> String:
 	)
 
 
-## Influencer : les deux façons, dans la barre.
-const INFLUENCE_OPTIONS: Dictionary[StringName, String] = {
-	CharacterDef.INTIMIDATION: "Intimider : fuir",
-	CharacterDef.PERSUASION: "Persuader : se rendre",
-}
-const INFLUENCE_ARMED_HINT := "Influencer : cliquez un ennemi en sang, ou le dernier debout (clic ailleurs pour annuler)."
-const PREVIEW_INFLUENCE := "Ennemis prêts à céder entourés."
-## Texte flottant au-dessus d'un ennemi qui quitte le combat.
-const FLOAT_FLED := "Fuit !"
-const FLOAT_SURRENDERED := "Se rend !"
-
-
 ## Question d'Influencer : la façon.
 static func influence_prompt(target: Combatant) -> String:
 	return "Influencer %s : comment ?" % target.display_name
-
-
-## Fiche d'un monstre pas encore étudié : ce qui reste caché.
-const SHEET_UNKNOWN := "Inconnu : l'action Étudier (Intelligence (Arcanes) DD 10) révèle ses PV, ses attaques et ses capacités."
-const STUDY_ARMED_HINT := "Étudier : cliquez un ennemi en vue (clic ailleurs pour annuler)."
-const PREVIEW_STUDY := "Ennemis à étudier entourés."
 
 
 static func search_line(event: SearchedEvent) -> String:

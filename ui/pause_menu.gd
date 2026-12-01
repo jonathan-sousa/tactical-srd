@@ -5,6 +5,10 @@
 ## est en `process_mode = ALWAYS` pour continuer à répondre pendant la pause.
 extends CanvasLayer
 
+var _controls_button: Button
+var _controls_center: CenterContainer
+var _controls_panel: ControlsPanel
+
 @onready var _title_label: Label = %PauseTitle
 @onready var _resume_button: Button = %ResumeButton
 @onready var _options_button: Button = %PauseOptionsButton
@@ -12,10 +16,6 @@ extends CanvasLayer
 @onready var _panel: PanelContainer = %Panel
 @onready var _options_center: CenterContainer = %OptionsCenter
 @onready var _options_panel: PanelContainer = %PauseOptionsPanel
-
-var _controls_button: Button
-var _controls_center: CenterContainer
-var _controls_panel: ControlsPanel
 
 
 func _ready() -> void:

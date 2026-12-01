@@ -2,6 +2,8 @@
 ## puis passer à la réplique suivante, signal `finished` à la fin.
 extends GdUnitTestSuite
 
+const DialogueScene := preload("res://scenes/dialogue/dialogue.tscn")
+
 var _runner: GdUnitSceneRunner
 var _scene: Control
 var _dialogue: DialogueDef
@@ -9,7 +11,7 @@ var _dialogue: DialogueDef
 
 func before_test() -> void:
 	_dialogue = DataRegistry.load_from().dialogue(&"intro")
-	_scene = auto_free(load("res://scenes/dialogue/dialogue.tscn").instantiate())
+	_scene = auto_free(DialogueScene.instantiate())
 	_scene.set("dialogue", _dialogue)
 	_runner = scene_runner(_scene)
 	await _runner.simulate_frames(2)
@@ -84,7 +86,7 @@ func test_after_a_short_rest_the_narrator_tells_what_each_one_recovered() -> voi
 	healed.second_wind_regained = true
 	var report: Array[ShortRestResult] = [healed, ShortRestResult.new()]
 	GameState.rest_report = report
-	var story_scene: Control = auto_free(load("res://scenes/dialogue/dialogue.tscn").instantiate())
+	var story_scene: Control = auto_free(DialogueScene.instantiate())
 	scene_runner(story_scene)
 	GameState.current_step_id = saved_step
 	var told: DialogueDef = story_scene.get("dialogue")
@@ -114,7 +116,7 @@ func test_a_pending_short_rest_asks_who_spends_a_hit_die() -> void:
 	GameState.party = party
 	GameState.pending_rest = true
 	GameState.rest_dice = Dice.seeded(1)
-	var story_scene: Control = auto_free(load("res://scenes/dialogue/dialogue.tscn").instantiate())
+	var story_scene: Control = auto_free(DialogueScene.instantiate())
 	var runner := scene_runner(story_scene)
 	await runner.simulate_frames(2)
 	# Une seule question : le Roublard n'est pas blessé.

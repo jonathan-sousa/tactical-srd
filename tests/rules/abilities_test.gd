@@ -1,3 +1,5 @@
+# test_parameters est imposé par gdUnit4 (tests paramétrés), sans être lu.
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 
 

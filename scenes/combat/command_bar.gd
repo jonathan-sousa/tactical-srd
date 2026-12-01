@@ -21,6 +21,11 @@
 class_name CommandBar
 extends PanelContainer
 
+## Émis quand un volet se ferme (la bulle d'un de ses boutons doit partir).
+signal flyout_closed
+## Réponse à la question en cours : son indice, ou -1 (retour, Échap).
+signal choice_picked(index: int)
+
 ## Rang d'un bouton : toujours visible, visible quand la situation se
 ## présente, ou rangé dans le volet « Plus… ». ATTACK : dans le volet Attaque.
 enum Tier { COMMON, SITUATIONAL, MORE, ATTACK }
@@ -55,11 +60,6 @@ const CHOICE_MIN_FONT_SIZE := 11
 const CHOICE_MARGIN := 6.0
 ## Touches des réponses d'une question, dans l'ordre.
 const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0]
-
-## Émis quand un volet se ferme (la bulle d'un de ses boutons doit partir).
-signal flyout_closed
-## Réponse à la question en cours : son indice, ou -1 (retour, Échap).
-signal choice_picked(index: int)
 
 var attack_button: Button
 ## Rappel sur le bouton Attaque (« Assommer »), dans son coin haut-droit.

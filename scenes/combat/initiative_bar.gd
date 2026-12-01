@@ -7,13 +7,13 @@
 class_name InitiativeBar
 extends HBoxContainer
 
-const CHIP_WIDTH := 150.0
-const MIN_CHIP_WIDTH := 96.0
-const ROUND_FONT_SIZE := 15
-
 signal chip_hovered(combatant: Combatant, rect: Rect2)
 signal chip_unhovered
 signal chip_right_clicked(combatant: Combatant)
+
+const CHIP_WIDTH := 150.0
+const MIN_CHIP_WIDTH := 96.0
+const ROUND_FONT_SIZE := 15
 
 var _entries: Array[InitiativeEntry] = []
 var _round_label: Label
@@ -93,6 +93,8 @@ func _fit() -> void:
 class Chip:
 	extends Control
 
+	signal right_clicked
+
 	const SPRITE_SIZE := 32.0
 	const NAME_FONT_SIZE := 14
 	const SMALL_FONT_SIZE := 12
@@ -101,8 +103,6 @@ class Chip:
 	const PADDING := 5.0
 	const BACK_COLOR := Color(0.13, 0.1, 0.09)
 	const DEAD_ALPHA := 0.5
-
-	signal right_clicked
 
 	var combatant: Combatant
 	var initiative := 0

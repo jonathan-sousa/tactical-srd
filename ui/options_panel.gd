@@ -5,6 +5,13 @@ extends PanelContainer
 ## Émis quand le joueur quitte le panneau (bouton Retour ou Échap).
 signal closed
 
+## Clé du réglage de l'Inspiration héroïque (une proposition, pas un Choice).
+const INSPIRATION_KEY := "heroic_inspiration"
+## Listes de la section « Choix en combat », par clé.
+var _choice_pickers: Dictionary[String, OptionButton] = {}
+## Liste de la vitesse des combats.
+var _speed_picker: OptionButton
+
 @onready var _title_label: Label = %OptionsTitle
 @onready var _volume_label: Label = %VolumeLabel
 @onready var _volume_slider: HSlider = %VolumeSlider
@@ -18,13 +25,6 @@ signal closed
 @onready var _fullscreen_check: CheckButton = %FullscreenCheck
 @onready var _large_text_check: CheckButton = %LargeTextCheck
 @onready var _back_button: Button = %OptionsBackButton
-
-## Clé du réglage de l'Inspiration héroïque (une proposition, pas un Choice).
-const INSPIRATION_KEY := "heroic_inspiration"
-## Listes de la section « Choix en combat », par clé.
-var _choice_pickers: Dictionary[String, OptionButton] = {}
-## Liste de la vitesse des combats.
-var _speed_picker: OptionButton
 
 
 func _ready() -> void:

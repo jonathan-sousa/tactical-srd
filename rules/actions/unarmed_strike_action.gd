@@ -124,7 +124,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 # La sauvegarde est jouée : la prise ou la poussée, puis le déplacement
 # suspendu reprend (attaque d'opportunité), s'il le peut encore.
 func _after_save(
-	state: CombatState, victim: Combatant, success: bool, save_dc: int, window: ReactionWindow, dice: Dice
+	state: CombatState, victim: Combatant, success: bool, save_dc: int, window: ReactionWindow, _dice: Dice
 ) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
 	if not success:

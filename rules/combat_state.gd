@@ -1,3 +1,5 @@
+# gdlint: disable=max-file-lines, max-public-methods
+# Exemption temporaire (plan qualité 1.7.2) : à retirer au découpage de Q2.
 ## État complet d'un combat : grille, combattants, initiative, tour en cours.
 ##
 ## Ne contient aucune référence à un Node : il pourra être sérialisé plus
@@ -5,12 +7,6 @@
 ## On ne le modifie qu'à travers les actions (rules/actions/).
 class_name CombatState
 extends RefCounted
-
-const FEET_PER_SQUARE := 5
-## Le Ralentissement (maîtrise Slow) retire 10 ft de vitesse, soit 2 cases.
-const SLOW_SQUARES := 2
-## Pas de case (Pousser sans place où repousser…).
-const NO_CELL := Vector2i(-1, -1)
 
 ## Nature d'une attaque selon l'arme et la distance : au corps à corps (dans
 ## l'allonge), à distance (tir ou lancer, dans la portée longue), ou
@@ -21,6 +17,18 @@ enum AttackKind { NONE, MELEE, RANGED }
 ## échec (attaque ratée, test raté, jet contre la mort raté), après chaque
 ## dé (d20 et dégâts), ou jamais.
 enum InspirationOffer { ON_FAILURE, ON_EVERY_DIE, NEVER }
+
+const FEET_PER_SQUARE := 5
+## Le Ralentissement (maîtrise Slow) retire 10 ft de vitesse, soit 2 cases.
+const SLOW_SQUARES := 2
+## Pas de case (Pousser sans place où repousser…).
+const NO_CELL := Vector2i(-1, -1)
+
+## Abri partiel (SRD « Cover ») : +2 à la CA.
+const HALF_COVER_BONUS := 2
+
+## DD de l'action Se cacher (SRD « Hide »).
+const HIDE_DC := 15
 
 var encounter: EncounterDef
 var pathfinder: GridPathfinder
@@ -71,10 +79,6 @@ var suspended_moves: Array[ReactionWindow] = []
 ## Quand proposer l'Inspiration héroïque (voir InspirationOffer).
 var inspiration_offer := InspirationOffer.ON_FAILURE
 
-# Tests d'initiative du début du combat, un par combattant, dans l'ordre de
-# la liste : ils peuvent attendre une décision (Chance du Halfelin).
-var _initiative_tests: Array[D20Test] = []
-
 var is_over: bool = false
 ## Plus d'ennemi debout, mais des personnages encore mourants : le combat
 ## continue le temps de les stabiliser (voir `check_end`).
@@ -83,6 +87,10 @@ var aftermath: bool = false
 var current_dice: Dice
 ## Camp vainqueur, valable seulement quand `is_over` est vrai.
 var winner: Combatant.Side = Combatant.Side.PLAYER
+
+# Tests d'initiative du début du combat, un par combattant, dans l'ordre de
+# la liste : ils peuvent attendre une décision (Chance du Halfelin).
+var _initiative_tests: Array[D20Test] = []
 
 var _active_index: int = -1
 
@@ -160,13 +168,6 @@ func party() -> Array[Combatant]:
 		if combatant.side == Combatant.Side.PLAYER:
 			members.append(combatant)
 	return members
-
-
-## Abri partiel (SRD « Cover ») : +2 à la CA.
-const HALF_COVER_BONUS := 2
-
-## DD de l'action Se cacher (SRD « Hide »).
-const HIDE_DC := 15
 
 
 ## Tire l'initiative et commence le premier tour.

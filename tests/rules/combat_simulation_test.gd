@@ -1,3 +1,5 @@
+# test_parameters est imposé par gdUnit4 (tests paramétrés), sans être lu.
+# gdlint: disable=unused-argument
 ## Combats complets avec les vraies données, les deux camps joués par l'IA.
 ## Preuve que le moteur fait tourner un combat de bout en bout sans scène,
 ## embuscade, cachettes et jets contre la mort compris.
