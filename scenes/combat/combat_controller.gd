@@ -25,7 +25,7 @@ const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7
 ## d'affichage. Les actions bonus de classe suivent les actions courantes.
 const COMMON_ACTIONS: Array[StringName] = [StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE, HideAction.ID]
 const SITUATIONAL_ACTIONS: Array[StringName] = [SearchAction.ID, Texts.PICK_UP_ID, StandUpAction.ID, EscapeGrappleAction.ID, ReleaseGrappleAction.ID]
-const MORE_ACTIONS: Array[StringName] = [ReadyAction.ID, HelpAction.ID, InteractAction.ID]
+const MORE_ACTIONS: Array[StringName] = [ReadyAction.ID, HelpAction.ID, StudyAction.ID, InteractAction.ID]
 ## Compétences proposées pour aider un allié à un test : celles des tests du
 ## combat (se cacher, chercher, se libérer, stabiliser).
 const ASSIST_SKILLS: Array[StringName] = [
@@ -163,6 +163,8 @@ var _board_origin: Vector2
 ## Bouton Aider pressé : le prochain clic désigne l'ennemi à distraire ou
 ## l'allié à stabiliser.
 var _help_armed := false
+## Étudier attend un clic sur l'ennemi à étudier.
+var _study_armed := false
 ## Un déplacement préparé attend sa case : le prochain clic la donne.
 var _picking_ready_cell := false
 
@@ -218,7 +220,11 @@ func _ready() -> void:
 		dice = Dice.seeded(seed_value)
 	_register_event_handlers()
 
-	state = CombatState.create_party(encounter, definitions, members)
+	# Les monstres étudiés plus tôt dans l'histoire restent connus.
+	var known: Array[StringName] = []
+	if _story_mode:
+		known = GameState.known_monsters
+	state = CombatState.create_party(encounter, definitions, members, known)
 	# Quand proposer l'Inspiration héroïque : le réglage du joueur, celui de
 	# l'enregistrement en rejeu, le réglage par défaut en mode démo (le
 	# combat doit rester celui du simulateur).
@@ -258,7 +264,6 @@ func _ready() -> void:
 	_place_board()
 	_apply_text_size()
 	Settings.large_text_changed.connect(func(_enabled: bool) -> void: _apply_text_size())
-	Settings.exact_enemy_hp_changed.connect(func(_enabled: bool) -> void: _on_exact_hp_changed())
 	for combatant in state.combatants:
 		var token := TokenView.new()
 		token.setup(combatant, combatant.position, _board.cell_center(combatant.position))
@@ -586,14 +591,14 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 				if move.validate(state).is_empty():
 					return move
 				_set_hint(Texts.READY_CELL_REFUSED, true)
-		HelpAction.ID, InteractAction.ID:
+		HelpAction.ID, StudyAction.ID, InteractAction.ID:
 			var answers: Array[Action] = []
 			var labels: PackedStringArray = []
 			for response in _readied_choices(readier, plan.response):
 				var answer := TriggerReadiedAction.new(readier, response)
 				if answer.validate(state).is_empty():
 					answers.append(answer)
-					labels.append((response as HelpAction).target.display_name if response is HelpAction else Texts.hand_step_option((response as InteractAction).step))
+					labels.append(_readied_choice_label(response))
 			if answers.is_empty():
 				return decline
 			var picked := await _ask_choice(question, labels, true)
@@ -628,14 +633,28 @@ func _readied_response(readier: Combatant, window: ReadyWindow) -> Action:
 	return response
 
 
-## Réponses possibles d'Aider (une par créature) ou d'Interagir (un geste
-## par arme), marquées `readied`.
+## Nom d'une réponse préparée à choisir : la créature aidée ou étudiée, ou
+## le geste.
+static func _readied_choice_label(response: Action) -> String:
+	if response is HelpAction:
+		return (response as HelpAction).target.display_name
+	if response is StudyAction:
+		return (response as StudyAction).target.display_name
+	return Texts.hand_step_option((response as InteractAction).step)
+
+
+## Réponses possibles d'Aider ou d'Étudier (une par créature) ou
+## d'Interagir (un geste par arme), marquées `readied`.
 func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Action]:
 	var found: Array[Action] = []
 	if response_id == HelpAction.ID:
 		for combatant in state.combatants:
 			if combatant != readier:
 				found.append(HelpAction.new(readier, combatant))
+	elif response_id == StudyAction.ID:
+		for combatant in state.combatants:
+			if combatant != readier:
+				found.append(StudyAction.new(readier, combatant))
 	else:
 		for weapon in readier.weapons:
 			found.append(InteractAction.draw(readier, weapon))
@@ -834,8 +853,22 @@ func _register_event_handlers() -> void:
 		EscapeAttemptedEvent: _on_escape_attempted,
 		GrappleEndedEvent: _on_grapple_ended,
 		AssistGivenEvent: _on_assist_given,
+		StudiedEvent: _on_studied,
 		CheckAssistedEvent: _on_check_assisted,
 	}
+
+
+## Étudier : réussi, ce type de monstre est connu (PV exacts, fiche
+## complète), et le reste pour toute l'histoire.
+func _on_studied(event: StudiedEvent) -> void:
+	_log.add_line(Texts.studied_line(event))
+	_last_roll.show_roll(Texts.studied_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success))
+	AudioManager.play(AudioManager.SEARCH)
+	if event.success:
+		if _story_mode:
+			GameState.learn_monster(event.target.definition.id)
+		_on_knowledge_changed()
+	_refresh()
 
 
 ## Aider à un test : l'allié est aidé (pastille sur son pion).
@@ -903,6 +936,7 @@ func _on_initiative_swapped(event: InitiativeSwappedEvent) -> void:
 
 func _on_turn_started(event: TurnStartedEvent) -> void:
 	_help_armed = false
+	_study_armed = false
 	if event.round != _logged_round:
 		_logged_round = event.round
 		_log.add_header(Texts.round_header(event.round))
@@ -1134,6 +1168,14 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 		return
 	if not _is_player_turn():
 		return
+	if _study_armed:
+		_study_armed = false
+		var studied := _enemy_token_at(cell)
+		if studied != null:
+			_perform(StudyAction.new(_player, studied))
+		else:
+			_set_hint("")
+		return
 	if _help_armed:
 		_help_armed = false
 		var occupant := state.combatant_at(cell)
@@ -1208,6 +1250,9 @@ func _on_cell_hovered(cell: Vector2i) -> void:
 		return
 	if _help_armed:
 		_set_hint(Texts.HELP_ARMED_HINT)
+		return
+	if _study_armed:
+		_set_hint(Texts.STUDY_ARMED_HINT)
 		return
 	var shown := _enemy_token_at(cell)
 	if shown != null:
@@ -1443,9 +1488,9 @@ static func _is_ours(combatant: Combatant) -> bool:
 
 
 ## Les PV de ce combattant sont-ils montrés en chiffres ? Toujours pour les
-## personnages du joueur ; pour les ennemis, selon le réglage.
+## personnages du joueur ; pour un monstre, une fois son type étudié.
 func _shows_exact_hp(combatant: Combatant) -> bool:
-	return combatant.side == Combatant.Side.PLAYER or Settings.exact_enemy_hp
+	return combatant.side == Combatant.Side.PLAYER or state.knows(combatant.definition)
 
 
 ## Remplissage de la barre de PV montrée pour ce combattant.
@@ -1455,7 +1500,9 @@ func _hp_fraction(combatant: Combatant) -> float:
 	return HealthStatus.bar_fraction(HealthStatus.of_combatant(combatant))
 
 
-func _on_exact_hp_changed() -> void:
+## Un type de monstre vient d'être étudié : ses PV s'affichent en chiffres
+## partout.
+func _on_knowledge_changed() -> void:
 	for combatant: Combatant in _tokens:
 		_tokens[combatant].exact_hp = _shows_exact_hp(combatant)
 	if state != null:
@@ -1524,6 +1571,7 @@ func _build_command_bar() -> void:
 	_action_factories[InteractAction.ID] = _interaction_for_button
 	_action_factories[Texts.PICK_UP_ID] = _pick_up_for_button
 	_action_factories[EscapeGrappleAction.ID] = func() -> Action: return EscapeGrappleAction.new(_player)
+	_action_factories[StudyAction.ID] = _study_for_button
 	_action_factories[ReleaseGrappleAction.ID] = _release_for_button
 	# Préparer : sa réponse et son déclencheur se choisissent ensuite ; le
 	# bouton ne vérifie que l'action du tour.
@@ -1815,6 +1863,13 @@ func _action_preview_text(id: StringName) -> String:
 			_board.ring_cells = _token_cells(seeing)
 			var here := Texts.PREVIEW_HIDE_HERE if seeing.is_empty() else Texts.preview_hide_seen(seeing)
 			return "%s\n%s" % [Texts.PREVIEW_HIDE_CELLS, here]
+		StudyAction.ID:
+			var unknown: Array[Combatant] = []
+			for enemy in state.living_enemies_of(_player):
+				if state.can_see(_player, enemy) and not state.knows(enemy.definition):
+					unknown.append(enemy)
+			_board.ring_cells = _token_cells(unknown)
+			return Texts.PREVIEW_STUDY if not unknown.is_empty() else ""
 		HelpAction.ID:
 			var targets: Array[Combatant] = []
 			for help in _help_targets():
@@ -1909,6 +1964,15 @@ func _on_action_pressed(id: StringName) -> void:
 		else:
 			_set_hint(Texts.reason(_action_factories[id].call().validate(state)), true)
 		return
+	if id == StudyAction.ID:
+		# Un seul ennemi à étudier : on l'étudie. Sinon, on le désigne.
+		var studies := _study_targets()
+		if studies.size() == 1:
+			_perform(studies[0])
+		else:
+			_study_armed = not studies.is_empty()
+			_set_hint(Texts.STUDY_ARMED_HINT if _study_armed else Texts.reason(_study_for_button().validate(state)), not _study_armed)
+		return
 	if id == HelpAction.ID:
 		# Une seule créature à aider : on l'aide. Sinon, on la désigne.
 		var targets := _help_targets()
@@ -1919,6 +1983,31 @@ func _on_action_pressed(id: StringName) -> void:
 			_set_hint(Texts.HELP_ARMED_HINT if _help_armed else Texts.reason(_help_for_button().validate(state)), not _help_armed)
 		return
 	_perform(_action_factories[id].call())
+
+
+## Actions Étudier possibles maintenant : un ennemi en vue par type de
+## monstre encore inconnu.
+func _study_targets() -> Array[StudyAction]:
+	var found: Array[StudyAction] = []
+	var kinds: Array[StringName] = []
+	for enemy in state.living_enemies_of(_player):
+		var study := StudyAction.new(_player, enemy)
+		if not kinds.has(enemy.definition.id) and study.validate(state).is_empty():
+			kinds.append(enemy.definition.id)
+			found.append(study)
+	return found
+
+
+## Pour le bouton Étudier : une action valide s'il y en a, sinon une
+## action refusée avec sa raison (action prise, tous connus…).
+func _study_for_button() -> Action:
+	var studies := _study_targets()
+	if not studies.is_empty():
+		return studies[0]
+	for enemy in state.living_enemies_of(_player):
+		if state.can_see(_player, enemy):
+			return StudyAction.new(_player, enemy)
+	return StudyAction.new(_player, null)
 
 
 ## Actions Aider possibles maintenant, une par créature : distraire un
@@ -2010,6 +2099,7 @@ func _on_weapon_pressed(weapon: WeaponDef) -> void:
 
 func _on_end_turn_pressed() -> void:
 	_help_armed = false
+	_study_armed = false
 	if _is_player_turn():
 		_perform(EndTurnAction.new(_player))
 

@@ -47,8 +47,11 @@ const FLYOUT_GAP := 6.0
 const BACK_WIDTH := 104.0
 const CHOICE_MAX_WIDTH := 320.0
 ## Réponses : texte plus petit et marges plus fines que la barre, pour que
-## les neuf réponses de Préparer gardent leur nom.
+## les réponses de Préparer gardent leur nom. S'il manque de la place, le
+## texte descend jusqu'à CHOICE_MIN_FONT_SIZE avant de passer en icônes
+## seules.
 const CHOICE_FONT_SIZE := 13
+const CHOICE_MIN_FONT_SIZE := 11
 const CHOICE_MARGIN := 6.0
 ## Touches des réponses d'une question, dans l'ordre.
 const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0]
@@ -345,19 +348,36 @@ func _fit_choices() -> void:
 	var fixed := BACK_WIDTH + float(_choice_row.get_theme_constant(&"separation")) * 2.0
 	var room := size.x - get_theme_stylebox(&"panel").get_minimum_size().x - fixed
 	var width := clampf(floorf((room - separation * (buttons.size() - 1)) / buttons.size()), MIN_SLOT_WIDTH, CHOICE_MAX_WIDTH)
-	var compact := false
-	for i in buttons.size():
-		var button := buttons[i]
+	for button in buttons:
 		button.custom_minimum_size.x = width
-		var font := button.get_theme_font(&"font")
-		var needed := font.get_string_size(_choice_labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0, CHOICE_FONT_SIZE).x + button.get_theme_stylebox(&"normal").get_minimum_size().x
-		if button.icon != null and needed > width:
-			compact = true
+	# La plus grande taille de texte où tous les noms tiennent ; aucune :
+	# icônes seules (tout ou rien, pour une rangée régulière).
+	var compact := true
+	var font_size := CHOICE_FONT_SIZE
+	while font_size >= CHOICE_MIN_FONT_SIZE:
+		if _choices_fit(buttons, width, font_size):
+			compact = false
+			break
+		font_size -= 1
 	for i in buttons.size():
 		var button := buttons[i]
+		button.add_theme_font_size_override(&"font_size", maxi(font_size, CHOICE_MIN_FONT_SIZE))
 		if button.icon != null:
 			button.text = "" if compact else _choice_labels[i]
 			button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER if compact else VERTICAL_ALIGNMENT_TOP
+
+
+## Les noms des réponses à icône tiennent-ils dans `width`, à cette taille ?
+func _choices_fit(buttons: Array[Button], width: float, font_size: int) -> bool:
+	for i in buttons.size():
+		var button := buttons[i]
+		if button.icon == null:
+			continue
+		var font := button.get_theme_font(&"font")
+		var needed := font.get_string_size(_choice_labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x + button.get_theme_stylebox(&"normal").get_minimum_size().x
+		if needed > width:
+			return false
+	return true
 
 
 func _build_choice_row() -> void:

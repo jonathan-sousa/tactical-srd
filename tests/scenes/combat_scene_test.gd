@@ -25,7 +25,6 @@ var _saved_step: StringName
 var _saved_party: Array[PartyMember]
 var _saved_choices: Dictionary
 var _saved_offer: CombatState.InspirationOffer
-var _saved_exact_hp: bool
 
 
 func before_test() -> void:
@@ -42,7 +41,6 @@ func before_test() -> void:
 		Settings.choices[key] = Settings.Choice.ASK
 	Settings.choices[Settings.SAVAGE_ATTACKER] = Settings.Choice.ALWAYS
 	Settings.inspiration_offer = CombatState.InspirationOffer.ON_FAILURE
-	_saved_exact_hp = Settings.exact_enemy_hp
 
 
 func after_test() -> void:
@@ -55,7 +53,6 @@ func after_test() -> void:
 	GameState.party = _saved_party
 	Settings.choices.assign(_saved_choices)
 	Settings.inspiration_offer = _saved_offer
-	Settings.exact_enemy_hp = _saved_exact_hp
 
 
 ## Instancie la scène avec ces dés, sans délais, et attend la main du joueur
@@ -442,7 +439,7 @@ func test_hovering_an_enemy_shows_the_tooltip_with_hit_chance() -> void:
 	assert_str(text).contains("55 % pour toucher · 9 à 15 dégâts")
 
 
-func test_enemy_hit_points_are_approximate_unless_the_option_is_set() -> void:
+func test_enemy_hit_points_are_approximate_until_the_monster_is_studied() -> void:
 	await _start(FIGHTER_FIRST)
 	_put_goblin_next_to_fighter()
 	_goblin().hp = 7
@@ -451,12 +448,21 @@ func test_enemy_hit_points_are_approximate_unless_the_option_is_set() -> void:
 	_scene.call("_on_cell_hovered", _goblin().position)
 	assert_str(_tooltip().text()).contains("Blessé")
 	assert_str(_tooltip().text()).not_contains("7 / 10")
-	var saved: bool = Settings.exact_enemy_hp
-	Settings.exact_enemy_hp = true
-	_scene.call("_on_exact_hp_changed")
-	Settings.exact_enemy_hp = saved
+	# Étudié : ses PV s'affichent en chiffres.
+	_state().known_monsters.append(_goblin().definition.id)
+	_scene.call("_on_knowledge_changed")
 	assert_bool(token.exact_hp).is_true()
 	assert_str(_tooltip().text()).contains("PV 7 / 10")
+
+
+func test_an_unknown_monster_sheet_hides_its_attacks_and_traits() -> void:
+	await _start(FIGHTER_FIRST)
+	var sheet := Texts.combatant_sheet(_goblin(), _state(), true, false)
+	assert_str(sheet).contains(Texts.SHEET_UNKNOWN).not_contains("au toucher")
+	assert_str(sheet).contains("CA 15")
+	_state().known_monsters.append(_goblin().definition.id)
+	sheet = Texts.combatant_sheet(_goblin(), _state(), true, true)
+	assert_str(sheet).not_contains(Texts.SHEET_UNKNOWN).contains("au toucher")
 
 
 func test_hovering_open_grass_shows_only_the_path_cost() -> void:
@@ -530,7 +536,8 @@ func test_right_click_opens_the_enemy_sheet_and_escape_closes_it() -> void:
 	assert_str(text).contains("Gobelin guerrier")
 	assert_str(text).contains("Cimeterre")
 	assert_str(text).contains("Arc court")
-	assert_str(text).contains(Texts.TRAIT_NAMES[CharacterDef.NIMBLE_ESCAPE])
+	# Pas encore étudié : ses capacités restent inconnues.
+	assert_str(text).not_contains(Texts.TRAIT_NAMES[CharacterDef.NIMBLE_ESCAPE]).contains(Texts.SHEET_UNKNOWN)
 	# Échap ferme la fiche sans ouvrir le menu pause.
 	_runner.simulate_action_pressed("ui_cancel")
 	await _runner.simulate_frames(2)
@@ -772,7 +779,7 @@ func test_ready_is_chosen_in_two_steps_in_the_bar() -> void:
 	assert_bool(_reaction_panel().visible).is_false()
 	assert_str(_hint()).is_equal(Texts.READY_RESPONSE_PROMPT)
 	var responses := bar.choice_buttons()
-	# Les neuf réponses gardent leur nom.
+	# Les dix réponses gardent leur nom.
 	assert_str(responses[3].text).is_equal(Texts.READY_RESPONSE_NAMES[StandardAction.DISENGAGE])
 	assert_object(responses[0].icon).is_same(Icons.of(_fighter().definition.weapons[0].id))
 	# 1 : attaquer ; étape 2 : le déclencheur.
@@ -1068,7 +1075,6 @@ func _last_roll() -> LastRollPanel:
 
 
 func test_initiative_bar_has_a_chip_per_combatant_in_turn_order() -> void:
-	Settings.exact_enemy_hp = false
 	await _start(FIGHTER_FIRST)
 	var bar := _initiative_bar()
 	var fighter_chip := bar.chip_of(_fighter())

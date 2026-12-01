@@ -53,6 +53,11 @@ const PERSUASION := &"persuasion"
 const INSIGHT := &"insight"
 const DECEPTION := &"deception"
 const SLEIGHT_OF_HAND := &"sleight_of_hand"
+## Connaissances (action Étudier) : table « Areas of Knowledge » du SRD.
+const ARCANA := &"arcana"
+const HISTORY := &"history"
+const NATURE := &"nature"
+const RELIGION := &"religion"
 const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 	STEALTH: Abilities.Ability.DEXTERITY,
 	PERCEPTION: Abilities.Ability.WISDOM,
@@ -64,6 +69,22 @@ const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 	PERSUASION: Abilities.Ability.CHARISMA,
 	DECEPTION: Abilities.Ability.CHARISMA,
 	SLEIGHT_OF_HAND: Abilities.Ability.DEXTERITY,
+	ARCANA: Abilities.Ability.INTELLIGENCE,
+	HISTORY: Abilities.Ability.INTELLIGENCE,
+	NATURE: Abilities.Ability.INTELLIGENCE,
+	RELIGION: Abilities.Ability.INTELLIGENCE,
+}
+
+## Types de créature (SRD « Creature Type ») utilisés par le jeu.
+const HUMANOID := &"humanoid"
+const FEY := &"fey"
+## Compétence qui renseigne sur chaque type de créature (table « Areas of
+## Knowledge » du SRD, action Étudier).
+const KNOWLEDGE_SKILLS: Dictionary[StringName, StringName] = {
+	&"aberration": ARCANA, &"construct": ARCANA, &"elemental": ARCANA, FEY: ARCANA, &"monstrosity": ARCANA,
+	&"giant": HISTORY, HUMANOID: HISTORY,
+	&"beast": NATURE, &"dragon": NATURE, &"ooze": NATURE, &"plant": NATURE,
+	&"celestial": RELIGION, &"fiend": RELIGION, &"undead": RELIGION,
 }
 
 ## Identifiant stable, utilisé par la sauvegarde et le registre de données.
@@ -85,6 +106,8 @@ const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 
 @export_group("Combat")
 @export var size: Size = Size.MEDIUM
+## Type de créature (constantes ci-dessus) : Fée pour les gobelins.
+@export var creature_type: StringName = HUMANOID
 @export var max_hp: int = 1
 ## Dé de vie de la classe, en nombre de faces (d10 Guerrier, d8 Roublard).
 ## Un dé de vie par niveau, dépensé au repos court.

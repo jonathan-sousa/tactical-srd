@@ -179,6 +179,13 @@ func _validate(raw: Dictionary) -> Dictionary:
 	var pending_rest: Variant = raw.get("pending_rest", false)
 	if typeof(pending_rest) != TYPE_BOOL:
 		return {}
+	# `known_monsters` : absent des fichiers d'avant l'action Étudier.
+	var known: Variant = raw.get("known_monsters", [])
+	if typeof(known) != TYPE_ARRAY:
+		return {}
+	for id: Variant in known:
+		if typeof(id) != TYPE_STRING:
+			return {}
 	return {
 		"version": CURRENT_VERSION,
 		"saved_at": saved_at if typeof(saved_at) == TYPE_STRING else "",
@@ -186,6 +193,7 @@ func _validate(raw: Dictionary) -> Dictionary:
 		"story_completed": completed,
 		"party": PartyMember.list_to(members),
 		"pending_rest": pending_rest,
+		"known_monsters": (known as Array).duplicate(),
 	}
 
 
@@ -207,6 +215,7 @@ func restore_into(game: Node) -> bool:
 		PartyMember.list_from(data["party"]),
 		data["story_completed"],
 		data["pending_rest"],
+		_known_from(data["known_monsters"]),
 	)
 	if not restored:
 		status = Status.CORRUPT
@@ -226,7 +235,22 @@ static func snapshot(game: Node) -> Dictionary:
 		"story_completed": game.story_completed,
 		"party": PartyMember.list_to(game.party),
 		"pending_rest": game.pending_rest,
+		"known_monsters": _known_to(game.known_monsters),
 	}
+
+
+static func _known_to(known: Array[StringName]) -> Array[String]:
+	var ids: Array[String] = []
+	for id in known:
+		ids.append(str(id))
+	return ids
+
+
+static func _known_from(raw: Array) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for id: Variant in raw:
+		ids.append(StringName(id))
+	return ids
 
 
 func save_game(game: Node) -> Error:

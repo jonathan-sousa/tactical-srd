@@ -22,6 +22,7 @@ armor_class = 15
 initiative_bonus = 2
 weapons = Array[ExtResource("2_3wrra")]([ExtResource("3_ulwa0"), ExtResource("4_sbow")])
 is_monster = true
+creature_type = &"fey"
 skill_bonuses = Dictionary[StringName, int]({
 &"stealth": 6
 })

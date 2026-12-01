@@ -52,6 +52,8 @@ const NOT_READIED := &"not_readied"
 const INVALID_CHOICE := &"invalid_choice"
 ## Aider à un test : une compétence que l'aidant ne maîtrise pas.
 const NOT_PROFICIENT := &"not_proficient"
+## Étudier : ce type de monstre est déjà connu.
+const ALREADY_KNOWN := &"already_known"
 
 var actor: Combatant
 ## Jouée en réaction, comme action préparée (voir ReadyAction) : elle ne

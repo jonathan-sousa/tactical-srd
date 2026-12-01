@@ -29,7 +29,7 @@ const ATTACK := &"attack"
 const MOVE := &"move"
 const RESPONSES: Array[StringName] = [
 	ATTACK, MOVE, StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE,
-	SearchAction.ID, HideAction.ID, HelpAction.ID, InteractAction.ID, EscapeGrappleAction.ID,
+	SearchAction.ID, HideAction.ID, HelpAction.ID, StudyAction.ID, InteractAction.ID, EscapeGrappleAction.ID,
 ]
 
 ## Déclencheurs.

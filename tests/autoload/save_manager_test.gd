@@ -271,3 +271,36 @@ func test_pending_rest_is_saved_and_read_back() -> void:
 func test_invalid_pending_rest_is_corrupt() -> void:
 	_write_raw(JSON.stringify(_valid_save({"version": 5, "pending_rest": "oui"})))
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.CORRUPT)
+
+
+func test_known_monsters_are_saved_and_read_back() -> void:
+	var game: Node = auto_free(GameStateScript.new())
+	game.setup(DataRegistry.load_from())
+	game.new_game()
+	game.learn_monster(&"goblin_warrior")
+	_saves.write(SaveManagerScript.snapshot(game))
+	_saves.reload()
+	var restored: Node = auto_free(GameStateScript.new())
+	restored.setup(DataRegistry.load_from())
+	assert_bool(_saves.restore_into(restored)).is_true()
+	assert_array(restored.known_monsters).contains_exactly([&"goblin_warrior"])
+
+
+func test_older_saves_know_no_monster_and_unknown_ids_are_forgotten() -> void:
+	_saves.write(_valid_save())
+	_saves.reload()
+	var game: Node = auto_free(GameStateScript.new())
+	game.setup(DataRegistry.load_from())
+	assert_bool(_saves.restore_into(game)).is_true()
+	assert_array(game.known_monsters).is_empty()
+	_saves.write(_valid_save({"known_monsters": ["goblin_minion", "dragon_rouge"]}))
+	_saves.reload()
+	assert_bool(_saves.restore_into(game)).is_true()
+	assert_array(game.known_monsters).contains_exactly([&"goblin_minion"])
+
+
+func test_invalid_known_monsters_are_corrupt() -> void:
+	_write_raw(JSON.stringify(_valid_save({"known_monsters": "goblin_warrior"})))
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.CORRUPT)
+	_write_raw(JSON.stringify(_valid_save({"known_monsters": [3]})))
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.CORRUPT)

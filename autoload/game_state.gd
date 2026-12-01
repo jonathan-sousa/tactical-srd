@@ -35,6 +35,9 @@ var rest_report: Array[ShortRestResult] = []
 ## Repos court en attente : le joueur doit encore dire qui dépense son dé de
 ## vie (question posée au début du dialogue). Sauvegardé.
 var pending_rest := false
+## Types de monstres étudiés (action Étudier), par id de fiche : connus pour
+## toute la partie. Sauvegardé.
+var known_monsters: Array[StringName] = []
 ## Dés du repos court. Aléatoires, sauf en mode démo (graine) et en test.
 var rest_dice: Dice
 
@@ -80,6 +83,7 @@ func new_game() -> void:
 	current_step_id = story.first_step
 	story_completed = false
 	pending_rest = false
+	known_monsters.clear()
 	party.clear()
 	for definition in party_definitions():
 		party.append(PartyMember.fresh(definition))
@@ -89,7 +93,8 @@ func new_game() -> void:
 ## Reprend une partie sauvegardée. Renvoie faux si l'étape n'existe plus ou
 ## si le groupe sauvegardé n'est pas celui du jeu (mêmes fiches, même ordre).
 ## Les valeurs sont ramenées dans ce que permettent les fiches.
-func restore(step_id: StringName, members: Array[PartyMember], completed: bool, rest_waiting: bool = false) -> bool:
+## Les monstres étudiés qui n'existent plus dans les données sont oubliés.
+func restore(step_id: StringName, members: Array[PartyMember], completed: bool, rest_waiting: bool = false, known: Array[StringName] = []) -> bool:
 	if not step_id.is_empty() and story.get_step(step_id) == null:
 		return false
 	var definitions := party_definitions()
@@ -104,7 +109,17 @@ func restore(step_id: StringName, members: Array[PartyMember], completed: bool, 
 	party = members
 	story_completed = completed
 	pending_rest = rest_waiting
+	known_monsters.clear()
+	for id in known:
+		if registry.character(id) != null and not known_monsters.has(id):
+			known_monsters.append(id)
 	return true
+
+
+## Un type de monstre vient d'être étudié : il le reste pour toute la partie.
+func learn_monster(id: StringName) -> void:
+	if not known_monsters.has(id):
+		known_monsters.append(id)
 
 
 ## L'étape courante est terminée avec ce résultat. Renvoie ce qu'il faut
