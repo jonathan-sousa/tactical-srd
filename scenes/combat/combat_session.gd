@@ -117,3 +117,5 @@ var clear_action_preview: Callable
 var token_cells: Callable
 ## Service : voir HoverPreview.clear_hover.
 var clear_hover: Callable
+## Service : voir CombatController._command.
+var command: Callable

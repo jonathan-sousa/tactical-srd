@@ -24,8 +24,6 @@ signal ready_cell_picked(cell: Vector2i)
 ## Pas à pas : un clic ou Espace fait jouer l'action adverse suivante.
 signal step_continued
 
-## Touches des réponses d'une question à choix, dans l'ordre des réponses.
-const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
 ## Un refus reste affiché ce temps-là sous le plateau, puis s'efface.
 const HINT_WARNING_SECONDS := 3.0
 ## Rounds pendant lesquels le rappel des gestes s'affiche sous le plateau.
@@ -282,6 +280,8 @@ var _board_area: Control:
 
 ## Lecture des événements du moteur (journal, pions, textes flottants).
 @onready var _events: EventPlayer = %EventPlayer
+## Voir DecisionPrompt.
+@onready var _decision_prompt: DecisionPrompt = %DecisionPrompt
 ## Voir ActionFlows.
 @onready var _action_flows: ActionFlows = %ActionFlows
 ## Voir ActionBar.
@@ -300,14 +300,17 @@ var _board_area: Control:
 @onready var _result_label: Label = %ResultLabel
 @onready var _replay_button: Button = %ReplayButton
 
-@onready var _decision_question: Label = %DecisionQuestionLabel
-
 
 func _ready() -> void:
+	_decision_prompt.session = _session
+	decision_answered.connect(_decision_prompt.decision_answered.emit)
+	_decision_prompt.choice_made.connect(choice_made.emit)
+	ready_cell_picked.connect(_decision_prompt.ready_cell_picked.emit)
+	_session.command = _command
 	_action_flows.session = _session
 	_action_flows.ready_cell_picked.connect(ready_cell_picked.emit)
 	_session.action_from_factory = _action_from_factory
-	_session.ask_choice = _ask_choice
+	_session.ask_choice = _decision_prompt.ask_choice
 	_session.perform = _perform
 	_action_bar.session = _session
 	_session.help_for_button = _action_flows.help_for_button
@@ -676,7 +679,7 @@ func _resolve_decisions() -> void:
 			# Réglage « toujours » ou « jamais » : réponse sans question.
 			answer = _automatic_answer(decision)
 			if answer == null:
-				answer = await _ask_player(decision)
+				answer = await _decision_prompt.ask_player(decision)
 			_remember(answer)
 		else:
 			await _wait(enemy_action_delay)
@@ -706,73 +709,6 @@ func _automatic_answer(decision: PendingDecision) -> Action:
 	return null
 
 
-## Pose au joueur la question qui correspond à la décision, et renvoie
-## l'action qui traduit sa réponse. La question nomme le personnage qui
-## décide quand le groupe en compte plusieurs.
-func _ask_player(decision: PendingDecision) -> Action:
-	var decider := decision.decider
-	var prefix := "%s : " % decider.display_name if state.party().size() > 1 else ""
-	if decision is InitiativeSwapWindow:
-		# Avant le premier tour : on montre la fiche de celui qui décide. Un
-		# allié à la fois, dans l'ordre d'initiative.
-		if decider != _player:
-			_command(decider)
-		_refresh()
-		for ally in (decision as InitiativeSwapWindow).allies:
-			if await _ask(prefix + Texts.initiative_swap_prompt(decider, ally, state)):
-				return SwapInitiativeAction.new(decider, ally)
-		return DeclineSwapAction.new(decider)
-	if decision is InitiativeTieWindow:
-		var tie := decision as InitiativeTieWindow
-		var names: PackedStringArray = []
-		for combatant in tie.tied:
-			names.append(combatant.display_name)
-		var first := await _ask_choice(Texts.initiative_tie_prompt(tie, state), names)
-		return OrderInitiativeAction.new(decider, tie.tied[maxi(first, 0)])
-	if decision is LuckWindow:
-		if await _ask(prefix + Texts.luck_prompt((decision as LuckWindow).test)):
-			return UseLuckAction.new(decider)
-		return DeclineLuckAction.new(decider)
-	if decision is InspirationWindow:
-		var window := decision as InspirationWindow
-		var question := (
-			Texts.inspiration_prompt(window.test)
-			if window.test != null
-			else Texts.damage_inspiration_prompt(window.damage)
-		)
-		if await _ask(prefix + question):
-			return UseInspirationAction.new(decider)
-		return DeclineInspirationAction.new(decider)
-	if decision is SavageAttackerWindow:
-		var savage := decision as SavageAttackerWindow
-		var rolls: PackedStringArray = [Texts.damage_choice(savage.rolls[0]), Texts.damage_choice(savage.rolls[1])]
-		var kept := await _ask_choice(prefix + Texts.savage_attacker_prompt(savage), rolls)
-		return KeepDamageRollAction.new(decider, maxi(kept, 0))
-	if decision is ReadyWindow:
-		return await _ask_readied(decision as ReadyWindow, prefix)
-	if decision is ShoveWindow:
-		var options: PackedStringArray = [Texts.SHOVE_PUSH, Texts.SHOVE_PRONE]
-		var picked := await _ask_choice(prefix + Texts.shove_prompt(decision as ShoveWindow), options)
-		return ChooseShoveAction.new(decider, picked == 0)
-	# Attaque d'opportunité : une arme en main, la frappe à mains nues, ou
-	# Agripper et Pousser quand ils sont possibles ; ou ne pas réagir.
-	var mover := (decision as ReactionWindow).mover
-	var answers: Array[Action] = []
-	var labels: PackedStringArray = []
-	for weapon in OpportunityAttacks.opportunity_weapons(state, decider):
-		answers.append(OpportunityAttackAction.new(decider, weapon))
-		labels.append(Texts.reaction_option(weapon))
-	for mode: UnarmedStrikeAction.Mode in [UnarmedStrikeAction.Mode.GRAPPLE, UnarmedStrikeAction.Mode.SHOVE]:
-		var strike := UnarmedStrikeAction.reaction(decider, mode)
-		if strike.validate(state).is_empty():
-			answers.append(strike)
-			labels.append(Texts.UNARMED_MODE_NAMES[ActionBar.UNARMED_MODES[mode + 1]])
-	var picked_answer := await _ask_choice(prefix + Texts.reaction_weapon_prompt(mover), labels, true)
-	if picked_answer < 0:
-		return DeclineReactionAction.new(decider)
-	return answers[picked_answer]
-
-
 func _on_readied(event: ReadiedEvent) -> void:
 	_log.add_line(Texts.readied_line(event))
 	_refresh()
@@ -784,219 +720,6 @@ func _on_ready_triggered(event: ReadyTriggeredEvent) -> void:
 
 func _on_readied_taken(event: ReadiedTakenEvent) -> void:
 	_log.add_line(Texts.readied_taken_line(event))
-
-
-## Le déclencheur d'une action préparée : jouer la réponse, ou laisser
-## passer. Selon la réponse, il faut aussi une case (déplacement), une
-## créature (Aider) ou un geste (Interagir). Sans réponse possible, on laisse
-## passer sans demander.
-func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
-	var readier := window.decider
-	var plan := window.plan
-	var decline := DeclineReadiedAction.new(readier)
-	var question := prefix + Texts.ready_prompt(window)
-	match plan.response:
-		MagicAction.ID:
-			if not await _ask(question):
-				return decline
-			var darts := await _pick_readied_darts(readier, plan.charges)
-			if darts.is_empty():
-				return decline
-			var release := MagicAction.new(readier, plan.item, plan.charges, darts)
-			release.readied = true
-			return TriggerReadiedAction.new(readier, release)
-		ReadyAction.MOVE, StandardAction.DASH, StandardAction.DISENGAGE:
-			if state.speed_in_squares(readier) <= 0 or not await _ask(question):
-				return decline
-			var disengage := plan.response == StandardAction.DISENGAGE
-			while true:
-				var cell := await _pick_ready_cell(readier)
-				if cell == BoardView.NO_CELL:
-					return decline
-				var move := TriggerReadiedAction.new(readier, MoveAction.readied_move(readier, cell, disengage))
-				if move.validate(state).is_empty():
-					return move
-				_set_hint(Texts.READY_CELL_REFUSED, true)
-		HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID:
-			var answers: Array[Action] = []
-			var labels: PackedStringArray = []
-			for response in _readied_choices(readier, plan.response):
-				var answer := TriggerReadiedAction.new(readier, response)
-				if answer.validate(state).is_empty():
-					answers.append(answer)
-					labels.append(_readied_choice_label(response))
-			if answers.is_empty():
-				return decline
-			var picked := await _ask_choice(question, labels, true)
-			return answers[picked] if picked >= 0 else decline
-	var single := TriggerReadiedAction.new(readier, _readied_response(readier, window))
-	if not single.validate(state).is_empty() or not await _ask(question):
-		return decline
-	return single
-
-
-## La réponse préparée, en action concrète (sauf celles qui demandent un
-## choix : déplacement, Aider, Interagir).
-func _readied_response(readier: Combatant, window: ReadyWindow) -> Action:
-	var plan := window.plan
-	var response: Action
-	match plan.response:
-		ReadyAction.ATTACK:
-			if plan.is_grapple_or_shove():
-				var mode := (
-					UnarmedStrikeAction.Mode.GRAPPLE
-					if plan.unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID
-					else UnarmedStrikeAction.Mode.SHOVE
-				)
-				response = UnarmedStrikeAction.new(readier, window.trigger, mode)
-			else:
-				response = AttackAction.new(readier, window.trigger, plan.weapon)
-		StandardAction.DODGE:
-			response = StandardAction.new(readier, StandardAction.DODGE)
-		SearchAction.ID:
-			response = SearchAction.new(readier)
-		HideAction.ID:
-			response = HideAction.new(readier)
-		_:
-			response = EscapeGrappleAction.new(readier)
-	response.readied = true
-	return response
-
-
-## Nom d'une réponse préparée à choisir : la créature aidée ou étudiée, ou
-## le geste.
-static func _readied_choice_label(response: Action) -> String:
-	if response is HelpAction:
-		return (response as HelpAction).target.display_name
-	if response is StudyAction:
-		return (response as StudyAction).target.display_name
-	if response is InfluenceAction:
-		var influence := response as InfluenceAction
-		return "%s : %s" % [Texts.INFLUENCE_OPTIONS[influence.skill], influence.target.display_name]
-	return Texts.hand_step_option((response as InteractAction).step)
-
-
-## Réponses possibles d'Aider ou d'Étudier (une par créature) ou
-## d'Interagir (un geste par arme), marquées `readied`.
-func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Action]:
-	var found: Array[Action] = []
-	if response_id == HelpAction.ID:
-		for combatant in state.combatants:
-			if combatant != readier:
-				found.append(HelpAction.new(readier, combatant))
-	elif response_id == StudyAction.ID:
-		for combatant in state.combatants:
-			if combatant != readier:
-				found.append(StudyAction.new(readier, combatant))
-	elif response_id == InfluenceAction.ID:
-		for combatant in state.combatants:
-			for skill in InfluenceAction.SKILLS:
-				if combatant != readier:
-					found.append(InfluenceAction.new(readier, combatant, skill))
-	else:
-		for weapon in readier.weapons:
-			found.append(InteractAction.draw(readier, weapon))
-			found.append(InteractAction.stow(readier, weapon))
-		for item in GroundItems.items_in_reach(state, readier):
-			found.append(InteractAction.pick_up(readier, item.weapon.id, item.cell))
-	for action in found:
-		action.readied = true
-	return found
-
-
-## Attend la case d'un déplacement préparé : les cases à portée de sa
-## vitesse s'allument ; clic gauche pour choisir, clic droit pour rester.
-func _pick_ready_cell(readier: Combatant) -> Vector2i:
-	_picking_ready_cell = true
-	_action_tip.hide_content()
-	_board.reachable = Movement.reachable_from(state, readier, readier.position, state.speed_in_squares(readier))
-	_set_hint(Texts.READY_CELL_HINT)
-	var cell: Vector2i = await ready_cell_picked
-	_picking_ready_cell = false
-	_board.reachable = {}
-	_set_hint("")
-	return cell
-
-
-## Sort préparé, au déclencheur : une cible par fléchette, d'un clic sur le
-## plateau. Clic droit : garder le sort (liste vide).
-func _pick_readied_darts(readier: Combatant, charges: int) -> Array[Combatant]:
-	var darts := MagicAction.darts_for(charges)
-	var targets: Array[Combatant] = []
-	_picking_ready_cell = true
-	_action_tip.hide_content()
-	var candidates: Array[Combatant] = []
-	for combatant in state.combatants:
-		if combatant != readier and MagicAction.can_target(state, readier, combatant).is_empty():
-			candidates.append(combatant)
-	_board.ring_cells = _action_bar.token_cells(candidates)
-	while targets.size() < darts:
-		_set_hint(Texts.readied_magic_hint(targets, darts))
-		var cell: Vector2i = await ready_cell_picked
-		if cell == BoardView.NO_CELL:
-			targets.clear()
-			break
-		var target := state.combatant_at(cell)
-		if target != null and candidates.has(target):
-			targets.append(target)
-	_picking_ready_cell = false
-	_board.ring_cells = []
-	_set_hint("")
-	return targets
-
-
-## Affiche une question avec une réponse par option (touches 1, 2…), plus
-## « Non » (N) si `can_decline`. Renvoie l'indice choisi, -1 pour « Non ».
-func _ask_choice(question: String, options: PackedStringArray, can_decline: bool = false) -> int:
-	# Pendant la question, la barre d'actions est grisée : ses touches 1, 2…
-	# sont celles des réponses.
-	var was_busy := _busy
-	_busy = true
-	_refresh()
-	_decision_question.text = question
-	_decision_yes.hide()
-	_decision_no.visible = can_decline
-	var buttons: Array[Button] = []
-	for i in options.size():
-		var button := Button.new()
-		button.text = "%s (%d)" % [options[i], i + 1]
-		button.custom_minimum_size = Vector2(120, 44)
-		if i < CHOICE_KEYS.size():
-			button.shortcut = ActionBar.key_shortcut(CHOICE_KEYS[i])
-		else:
-			button.text = options[i]
-		button.pressed.connect(func() -> void: choice_made.emit(i))
-		_decision_yes.get_parent().add_child(button)
-		_decision_yes.get_parent().move_child(button, i)
-		buttons.append(button)
-	var on_no := func(_accepted: bool) -> void: choice_made.emit(-1)
-	if can_decline:
-		decision_answered.connect(on_no)
-	_decision_panel.show()
-	buttons[0].grab_focus()
-	var picked: int = await choice_made
-	if can_decline:
-		decision_answered.disconnect(on_no)
-	for button in buttons:
-		button.queue_free()
-	_decision_yes.show()
-	_decision_no.show()
-	_decision_panel.hide()
-	_busy = was_busy
-	_refresh()
-	return picked
-
-
-## Affiche une question Oui / Non et attend la réponse du joueur.
-func _ask(question: String) -> bool:
-	_decision_question.text = question
-	_decision_panel.show()
-	_decision_yes.grab_focus()
-	# Note GDScript : `await` sur un signal attend son émission et renvoie
-	# ses arguments (ici le booléen de la réponse).
-	var accepted: bool = await decision_answered
-	_decision_panel.hide()
-	return accepted
 
 
 ## Le joueur tente une action : refusée avec sa raison, ou jouée.
