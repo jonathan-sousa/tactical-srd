@@ -1,0 +1,159 @@
+# Règles du SRD et tests
+
+Chaque règle du SRD 5.2.1 implémentée dans le jeu, avec la partie du SRD d'où elle vient et les tests qui la vérifient (fichiers de `tests/rules/`, sauf mention). Les écarts et les décisions de MJ sont dans `docs/rules-deviations.md` ; leurs tests sont cités ici avec la règle concernée.
+
+Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Glossary », les classes, les origines, l'équipement, les monstres. Un test cité par son nom se trouve dans le fichier indiqué (`fichier` › `nom du test`).
+
+## Jouer : tests d20 et dés (« Playing the Game »)
+
+| Règle | Tests |
+|---|---|
+| Dés et expressions de dés (2d6+3), jets reproductibles avec une graine | `dice_test`, `roll_results_test` |
+| Modificateur de caractéristique, arrondi à l'inférieur | `abilities_test` |
+| Test d20 : avantage (meilleur des deux), désavantage (moins bon) | `dice_test` › `d20_advantage_keeps_highest`, `d20_disadvantage_keeps_lowest` |
+| Avantage et désavantage s'annulent, sans se cumuler | `standard_actions_test` › `advantage_and_disadvantage_cancel_out` ; `goblin_features_test` › `no_bonus_die_when_advantage_is_cancelled` |
+| Bonus de maîtrise aux tests de compétence, Expertise | `goblin_features_test` › `skill_bonuses` ; `help_check_test` › `sheets_list_their_skill_proficiencies` |
+| Jets de sauvegarde : maîtrises de classe, meilleure sauvegarde choisie par la cible | `unarmed_strike_test` › `saving_throw_bonus_adds_proficiency`, `the_target_picks_its_best_save` |
+| Perception passive (10 + bonus) | `hide_test` › `passive_perception_is_10_plus_the_perception_bonus` |
+| Inspiration héroïque : relancer un dé | `fighter_features_test` ; `player_choices_test` ; `death_saves_test` › `failed_death_save_offers_heroic_inspiration` |
+
+## Combat : ordre et tour (« Combat »)
+
+| Règle | Tests |
+|---|---|
+| Initiative : jet de Dextérité, ordre décroissant, égalités | `initiative_test` ; `combat_state_test` › `start_rolls_initiative_and_starts_first_turn` ; `player_choices_test` › `tied_characters_let_the_player_choose_the_order` |
+| Surprise : désavantage à l'initiative | `hide_test` (embuscade et surprise) ; `line_of_sight_test` › `ambush_starts_out_of_sight` |
+| Tour : déplacement fractionnable, une action, une action bonus, une réaction entre deux tours | `combat_state_test` ; `standard_actions_test` › `only_one_action_per_turn` ; `opportunity_attack_test` › `reaction_comes_back_at_the_start_of_the_reactor_turn` ; `invariants_test` |
+| Fin du combat : plus d'ennemi debout, ou plus de personnage conscient | `combat_state_test` › `combat_ends_when_last_enemy_falls` ; `party_test` |
+| Groupe : chacun à son tour, le combat continue tant qu'un personnage tient | `party_test` › `fight_goes_on_while_one_party_member_stands` |
+
+## Combat : déplacement et position
+
+| Règle | Tests |
+|---|---|
+| Déplacement sur la grille : 5 ft par case, diagonales, pas de coin coupé | `grid_pathfinder_test` ; `combat_state_test` › `movement_can_be_split_up_to_speed` |
+| Terrain difficile : chaque case coûte le double | `difficult_terrain_test` ; `grid_pathfinder_test` › `entering_difficult_terrain_costs_two_squares` |
+| Traverser la case d'un allié ou d'une créature neutralisée, sans s'y arrêter ; l'espace d'une autre créature est un terrain difficile | `party_test` › `can_move_through_an_ally`, `cannot_end_a_move_on_an_ally` ; `difficult_terrain_test` › `an_enemy_crosses_an_incapacitated_creature_as_difficult_terrain` |
+| Finir son tour dans l'espace d'une autre créature : à terre | `party_test` › `ending_a_turn_in_an_ally_space_knocks_prone` |
+| À terre : ramper (une case de plus par case), se relever (moitié de la vitesse) | `difficult_terrain_test` › `a_prone_creature_crawls_at_double_cost`, `standing_up_ends_crawling` |
+| Ligne de vue : un obstacle la coupe | `line_of_sight_test` |
+
+## Combat : actions
+
+| Règle | Tests |
+|---|---|
+| Foncer, Se désengager, Esquiver | `standard_actions_test` |
+| Aider : distraire un ennemi, aider un allié à un test, stabiliser un mourant (Médecine DD 10) | `help_test` ; `help_check_test` |
+| Se cacher (Discrétion DD 15, hors de vue), condition Invisible, Chercher | `hide_test` ; `board_info_test` › `hiding_cells_are_out_of_sight_of_every_enemy` |
+| Préparer : une action et un déclencheur, joués avec la réaction | `ready_test` ; `readied_plan_test` |
+| Étudier (Intelligence, Arcanes pour les Fées) | `study_test` |
+| Influencer (Charisme, Intimidation ou Persuasion, contre un hostile) | `influence_test` |
+| Magie : lancer un sort d'un objet magique | `magic_test` |
+| Utiliser un objet : interaction gratuite, puis l'action Utiliser | `hands_test` › `picking_up_takes_the_free_interaction_then_the_utilize_action` ; `weapon_pickup_test` |
+| Actions proposées seulement quand la situation s'y prête | `situational_actions_test` |
+
+## Combat : attaques
+
+| Règle | Tests |
+|---|---|
+| Jet d'attaque contre la CA, 20 naturel critique, 1 naturel raté | `attack_resolver_test` |
+| Dégâts : dés de l'arme + modificateur ; critique : dés doublés | `attack_resolver_test` › `critical_doubles_dice_but_not_modifier` |
+| Attaque au corps à corps : allonge ; à distance : portées normale et longue | `combat_state_test` › `attack_needs_an_adjacent_target` ; `goblin_features_test` › `shortbow_shoots_80_ft_normally_and_up_to_320_ft_with_disadvantage` |
+| Désavantage à distance avec un ennemi au contact | `goblin_features_test` › `shortbow_cannot_strike_in_melee_but_shoots_with_disadvantage` |
+| Abri partiel (+2 CA) ; abri total derrière un obstacle | `cover_test` ; `board_info_test` › `cover_cells_name_the_low_wall_in_the_way` |
+| Attaque d'opportunité en quittant l'allonge ; Se désengager l'évite | `opportunity_attack_test` ; `attack_estimate_test` › `path_leaving_reach_lists_the_opportunity_attacker` |
+| Armes lancées et munitions | `hands_test` › `a_javelin_is_drawn_and_thrown_with_the_free_hand` ; `fighter_features_test` › `throwing_a_javelin_uses_one_but_stabbing_does_not` ; `goblin_band_test` |
+| Frappe à mains nues, Agripper, Pousser | `unarmed_strike_test` |
+| Combat à deux armes (attaque de la main libre en action bonus) | `rogue_test` ; `hands_test` › `off_hand_attack_can_only_use_the_free_interaction` |
+| Attaquer une créature invisible : à l'aveugle, sur une case | `hide_test` |
+| Prévision de l'attaque (chances, dégâts) calculée par le moteur | `attack_estimate_test` |
+
+## Combat : dégâts, 0 PV et repos
+
+| Règle | Tests |
+|---|---|
+| Monstre à 0 PV : mort ; personnage : inconscient et à terre | `death_saves_test` › `monster_dies_at_zero_hp`, `character_at_zero_hp_falls_unconscious_and_prone` |
+| Dégâts massifs | `death_saves_test` › `massive_damage_kills_outright` |
+| Jets contre la mort : 1 naturel, 20 naturel, trois réussites ou trois échecs, dégâts à 0 PV | `death_saves_test` |
+| Attaque à 5 ft d'un inconscient : avantage et critique | `attack_sequence_test` › `a_hit_on_an_unconscious_target_within_5_feet_is_critical` ; `death_saves_test` |
+| Assommer plutôt que tuer (attaque au corps à corps) | `knock_out_test` ; `attack_sequence_test` › `a_non_lethal_melee_attack_knocks_out` |
+| Stabilisé : reprend connaissance plus tard | `party_test` › `victory_wakes_a_stable_party_member_after_hours` |
+| Repos court : dés de vie, Second Wind | `short_rest_test` |
+| Concentration : sauvegarde de Constitution sur dégâts, brisée à 0 PV | `concentration_test` |
+
+## Conditions (« Rules Glossary »)
+
+| Règle | Tests |
+|---|---|
+| À terre (Prone) | `difficult_terrain_test` ; `unarmed_strike_test` (Pousser) ; `death_saves_test` |
+| Agrippé (Grappled) : vitesse 0, désavantage contre les autres | `unarmed_strike_test` |
+| Inconscient (Unconscious) : échec d'office en Force et Dextérité | `unarmed_strike_test` › `an_unconscious_creature_fails_strength_and_dexterity_saves` ; `death_saves_test` |
+| Invisible (caché) | `hide_test` |
+| En sang (Bloodied) | `health_status_test` ; `influence_test` › `a_bloodied_goblin_hesitates` |
+
+## Guerrier (classe)
+
+| Règle | Tests |
+|---|---|
+| Great Weapon Fighting | `fighter_features_test` › `great_weapon_fighting_turns_ones_and_twos_into_threes` ; `attack_sequence_test` |
+| Second Wind | `fighter_features_test` ; `short_rest_test` › `second_wind_regains_one_use` |
+| Weapon Mastery : Graze, Sap, Slow | `fighter_features_test` |
+| Maîtrise des armes selon leur catégorie | `weapon_pickup_test` › `fighter_is_proficient_with_a_dagger_but_has_not_its_mastery` |
+
+## Roublard (classe)
+
+| Règle | Tests |
+|---|---|
+| Attaque sournoise | `rogue_test` › `sneak_attack_when_an_ally_is_next_to_the_target` ; `attack_sequence_test` |
+| Expertise (Discrétion, Perception) | `rogue_test` |
+| Weapon Mastery : Vex | `rogue_test` › `vex_gives_advantage_on_the_next_attack_against_that_target` |
+| Maîtrise des armes (courantes, de guerre Finesse ou Légères) | `weapon_pickup_test` › `rogue_is_proficient_with_martial_finesse_or_light_weapons` |
+
+## Origines : espèces, historiques, dons
+
+| Règle | Tests |
+|---|---|
+| Humain : Inspiration héroïque, Skillful, Versatile | `fighter_features_test` ; `help_check_test` › `sheets_list_their_skill_proficiencies` |
+| Halfelin : Chance, Discrétion naturelle | `rogue_test` › `a_one_on_an_attack_asks_for_luck`, `rogue_can_hide_behind_a_larger_ally` |
+| Savage Attacker | `fighter_features_test` › `savage_attacker_lets_the_attacker_pick_a_roll` |
+| Alert : échange d'initiative avec un allié | `rogue_test` › `swapping_exchanges_the_two_initiatives` |
+
+## Équipement : armes, armures, objets
+
+| Règle | Tests |
+|---|---|
+| Propriétés des armes : Finesse, Lourde, Deux mains, Lancer, Munitions, Légère | `weapon_pickup_test` › `finesse_keeps_dexterity_when_it_is_better`, `a_heavy_weapon_under_strength_13_has_disadvantage` ; `hands_test` |
+| Mains : tenir, sortir et ranger une arme | `hands_test` |
+| Ramasser n'importe quelle arme ; une arme trouvée est gardée | `weapon_pickup_test` |
+| Armure : désavantage en Discrétion (cotte de mailles) | `help_check_test` › `help_cancels_the_armor_disadvantage_on_stealth` |
+| Baguette de projectiles magiques : charges, dernière charge | `magic_test` ; `concentration_test` |
+
+## Monstres
+
+| Règle | Tests |
+|---|---|
+| Gobelin guerrier : +1d4 avec l'avantage, Nimble Escape, arc court | `goblin_features_test` |
+| Sbire gobelin : dagues au contact ou lancées | `goblin_band_test` |
+| Les monstres n'ont pas de Weapon Mastery | `goblin_features_test` › `goblin_has_no_weapon_mastery` |
+| Types de créatures (les gobelins sont des Fées) | `study_test` › `goblins_are_fey_known_through_arcana` |
+
+## Décisions de MJ (voir `docs/rules-deviations.md`)
+
+| Décision | Tests |
+|---|---|
+| Trouver un caché : vue dégagée, Perception passive, heurt | `hide_test` |
+| Foncer et Se désengager préparés | `ready_test` ; `readied_plan_test` › `dash_and_disengage_are_moves_with_or_without_disengaging` |
+| Influencer : qui hésite, refus annoncé d'avance | `influence_test` |
+| Étudier : DD 10, connaissance gardée toute la partie | `study_test` |
+| IA des ennemis | `enemy_ai_test` ; `goblin_band_test` |
+
+## Tests transversaux
+
+| Ce qui est vérifié | Tests |
+|---|---|
+| Après chaque action de 300 combats simulés, les règles tiennent (PV, budget d'actions, réactions…) | `invariants_test` |
+| Une graine par comportement attendu (embuscade, Nimble Escape, Second souffle…) | `reference_combats_test` |
+| Enregistrement et rejeu d'un combat | `combat_record_test` |
+| Un combat terminé est libéré de la mémoire | `memory_test` |
+| Aucun script de règles n'est un nœud | `architecture_test` |
+| La scène de combat joue le même combat que le simulateur | `tests/scenes/combat_scene_actions_test.gd` › `demo_mode_plays_the_same_fight_as_the_simulator` |
