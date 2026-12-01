@@ -109,77 +109,77 @@ var _weapon_buttons: Dictionary[WeaponDef, Button]:
 @onready var _side_panel: Control = %SidePanel
 
 
-## Service du contrôleur (voir CombatSession.help_for_button).
+## Service (voir CombatSession.help_for_button).
 func _help_for_button() -> Action:
 	return session.help_for_button.call()
 
 
-## Service du contrôleur (voir CombatSession.help_targets).
+## Service (voir CombatSession.help_targets).
 func _help_targets() -> Array[HelpAction]:
 	return session.help_targets.call()
 
 
-## Service du contrôleur (voir CombatSession.influence_for_button).
+## Service (voir CombatSession.influence_for_button).
 func _influence_for_button() -> Action:
 	return session.influence_for_button.call()
 
 
-## Service du contrôleur (voir CombatSession.influence_targets).
+## Service (voir CombatSession.influence_targets).
 func _influence_targets() -> Array[Combatant]:
 	return session.influence_targets.call()
 
 
-## Service du contrôleur (voir CombatSession.interaction_for_button).
+## Service (voir CombatSession.interaction_for_button).
 func _interaction_for_button() -> Action:
 	return session.interaction_for_button.call()
 
 
-## Service du contrôleur (voir CombatSession.interactions).
+## Service (voir CombatSession.interactions).
 func _interactions() -> Array[InteractAction]:
 	return session.interactions.call()
 
 
-## Service du contrôleur (voir CombatSession.is_player_turn).
+## Service (voir CombatSession.is_player_turn).
 func _is_player_turn() -> bool:
 	return session.is_player_turn.call()
 
 
-## Service du contrôleur (voir CombatSession.magic_for_button).
+## Service (voir CombatSession.magic_for_button).
 func _magic_for_button() -> Action:
 	return session.magic_for_button.call()
 
 
-## Service du contrôleur (voir CombatSession.on_action_pressed).
+## Service (voir CombatSession.on_action_pressed).
 func _on_action_pressed(id: StringName) -> void:
 	await session.on_action_pressed.call(id)
 
 
-## Service du contrôleur (voir CombatSession.on_knock_out_pressed).
+## Service (voir CombatSession.on_knock_out_pressed).
 func _on_knock_out_pressed() -> void:
 	session.on_knock_out_pressed.call()
 
 
-## Service du contrôleur (voir CombatSession.pick_up_for_button).
+## Service (voir CombatSession.pick_up_for_button).
 func _pick_up_for_button() -> Action:
 	return session.pick_up_for_button.call()
 
 
-## Service du contrôleur (voir CombatSession.pick_ups).
+## Service (voir CombatSession.pick_ups).
 func _pick_ups() -> Array[InteractAction]:
 	return session.pick_ups.call()
 
 
-## Service du contrôleur (voir CombatSession.refresh).
+## Service (voir CombatSession.refresh).
 func _refresh() -> void:
 	session.refresh.call()
 
 
-## Service du contrôleur (voir CombatSession.release_for_button).
+## Service (voir CombatSession.release_for_button).
 func _release_for_button() -> Action:
 	return session.release_for_button.call()
 
 
-## Service du contrôleur (voir CombatSession.study_for_button).
+## Service (voir CombatSession.study_for_button).
 func _study_for_button() -> Action:
 	return session.study_for_button.call()
 
@@ -328,8 +328,6 @@ func on_attack_hovered() -> void:
 	)
 
 
-## Bulle d'un bouton de la barre : au-dessus du bouton, ou à droite de son
-## volet.
 ## Bulle d'un bouton de la barre : en bas du panneau droit, jamais sur le
 ## plateau (l'aperçu de l'action s'y dessine). Au-dessus d'un volet ouvert
 ## qui déborde sur le panneau.
@@ -529,17 +527,6 @@ func token_cells(combatants: Array[Combatant]) -> Array[Vector2i]:
 	return cells
 
 
-## Vide une barre de boutons avant de la reconstruire pour un autre
-## personnage.
-##
-## Note Godot : queue_free libère le nœud à la fin de l'image en cours ; on
-## le retire d'abord de la barre pour qu'il n'y prenne plus de place.
-static func _clear_bar(bar: Container) -> void:
-	for child in bar.get_children():
-		bar.remove_child(child)
-		child.queue_free()
-
-
 func _make_bar_button() -> Button:
 	var button := Button.new()
 	button.focus_mode = Control.FOCUS_NONE
@@ -578,7 +565,6 @@ func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:
 	_show_button_tip(title, body, button)
 
 
-## L'arme est-elle sous la main : portée, ou au sol à portée de main ?
 ## Armes du volet Attaque : celles du personnage, sans ses objets (la
 ## baguette).
 func attack_weapons() -> Array[WeaponDef]:
