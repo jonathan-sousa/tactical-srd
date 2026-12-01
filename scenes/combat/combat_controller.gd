@@ -76,7 +76,12 @@ const UNARMED_MODES: Array[StringName] = [
 ## Pause avant de quitter le combat, le temps de lire la dernière ligne.
 @export var end_delay := 1.5
 
-var state: CombatState
+## Voir CombatSession.state.
+var state: CombatState:
+	get:
+		return _session.state
+	set(value):
+		_session.state = value
 ## Source de hasard du combat. Les tests la remplacent par des dés truqués
 ## avant d'ajouter la scène à l'arbre ; sinon `_ready` crée des dés à graine
 ## (voir `seed_value`).
@@ -94,15 +99,29 @@ var encounter_override: EncounterDef
 ## GameState.finish_step ; les tests le remplacent pour ne pas changer de scène.
 var on_story_end: Callable
 
+## État partagé avec les composants de la scène (voir CombatSession).
+var _session := CombatSession.new()
 ## Pas à pas : une action adverse attend le clic ou Espace du joueur.
 var _awaiting_step := false
 
-## Personnage joueur que l'on commande : celui dont c'est le tour, ou le
-## dernier à avoir joué pendant le tour d'un ennemi.
-var _player: Combatant
-var _tokens: Dictionary[Combatant, TokenView] = {}
-## Vrai pendant qu'une action se joue : les clics sont ignorés.
-var _busy := false
+## Voir CombatSession.player.
+var _player: Combatant:
+	get:
+		return _session.player
+	set(value):
+		_session.player = value
+## Voir CombatSession.tokens.
+var _tokens: Dictionary[Combatant, TokenView]:
+	get:
+		return _session.tokens
+	set(value):
+		_session.tokens = value
+## Voir CombatSession.busy.
+var _busy: bool:
+	get:
+		return _session.busy
+	set(value):
+		_session.busy = value
 var _pulse: Tween
 ## Vrai quand le combat fait partie de l'histoire (et non lancé seul).
 var _story_mode := false
@@ -112,66 +131,191 @@ var _record: CombatRecord
 var _replay: CombatRecord
 var _replay_index := 0
 
-## Boutons de la barre d'actions, par code d'action, et l'action que chacun
-## propose (une fonction qui la construit).
-var _action_buttons: Dictionary[StringName, Button] = {}
-var _action_factories: Dictionary[StringName, Callable] = {}
-## Arme choisie pour attaquer par le personnage commandé, et les boutons
-## des armes. Chaque personnage retrouve l'arme qu'il avait choisie.
-var _weapon: WeaponDef
+## Voir CombatSession.action_buttons.
+var _action_buttons: Dictionary[StringName, Button]:
+	get:
+		return _session.action_buttons
+	set(value):
+		_session.action_buttons = value
+## Voir CombatSession.action_factories.
+var _action_factories: Dictionary[StringName, Callable]:
+	get:
+		return _session.action_factories
+	set(value):
+		_session.action_factories = value
+## Voir CombatSession.weapon.
+var _weapon: WeaponDef:
+	get:
+		return _session.weapon
+	set(value):
+		_session.weapon = value
 var _chosen_weapons: Dictionary[Combatant, WeaponDef] = {}
-var _weapon_buttons: Dictionary[WeaponDef, Button] = {}
-## Option de la frappe à mains nues choisie, quand `_weapon` est la frappe à
-## mains nues (une de UNARMED_MODES), et celle de chaque personnage.
-var _unarmed_mode: StringName = WeaponDef.UNARMED_STRIKE
+## Voir CombatSession.weapon_buttons.
+var _weapon_buttons: Dictionary[WeaponDef, Button]:
+	get:
+		return _session.weapon_buttons
+	set(value):
+		_session.weapon_buttons = value
+## Voir CombatSession.unarmed_mode.
+var _unarmed_mode: StringName:
+	get:
+		return _session.unarmed_mode
+	set(value):
+		_session.unarmed_mode = value
 var _chosen_unarmed: Dictionary[Combatant, StringName] = {}
-## Boutons des options à mains nues, dans le volet Attaque.
-var _unarmed_buttons: Dictionary[StringName, Button] = {}
+## Voir CombatSession.unarmed_buttons.
+var _unarmed_buttons: Dictionary[StringName, Button]:
+	get:
+		return _session.unarmed_buttons
+	set(value):
+		_session.unarmed_buttons = value
 ## Numéro du dernier message de la ligne d'aide : un refus ne s'efface que
 ## s'il est encore affiché.
 var _hint_serial := 0
-## Un refus est-il affiché (le survol ne l'efface pas avant son délai) ?
-var _hint_warning := false
-## Option « Assommer » du volet Attaque (au lieu de tuer, au corps à corps).
-var _knock_out_button: Button
-## Case survolée sur le plateau (BoardView.NO_CELL hors du plateau) : la
-## bulle et les aperçus sont recalculés quand l'état change.
-var _hovered_cell := BoardView.NO_CELL
-## Bulle d'information au survol (voir BoardTooltip).
-var _tooltip: BoardTooltip
-## Fiche d'un combattant, au clic droit (voir CombatantSheet).
-var _sheet: CombatantSheet
-## Vue tactique affichée (touche Alt maintenue).
-var _tactical := false
-## Bulle d'un bouton de la barre : au-dessus du bouton, ou à droite de son
-## volet.
-var _action_tip: BoardTooltip
-## Bouton d'action survolé (ou qui a le focus), et son code ; vide sinon.
-var _hovered_action: StringName = &""
-var _hovered_action_button: Button
+## Voir CombatSession.hint_warning.
+var _hint_warning: bool:
+	get:
+		return _session.hint_warning
+	set(value):
+		_session.hint_warning = value
+## Voir CombatSession.knock_out_button.
+var _knock_out_button: Button:
+	get:
+		return _session.knock_out_button
+	set(value):
+		_session.knock_out_button = value
+## Voir CombatSession.hovered_cell.
+var _hovered_cell: Vector2i:
+	get:
+		return _session.hovered_cell
+	set(value):
+		_session.hovered_cell = value
+## Voir CombatSession.tooltip.
+var _tooltip: BoardTooltip:
+	get:
+		return _session.tooltip
+	set(value):
+		_session.tooltip = value
+## Voir CombatSession.sheet.
+var _sheet: CombatantSheet:
+	get:
+		return _session.sheet
+	set(value):
+		_session.sheet = value
+## Voir CombatSession.tactical.
+var _tactical: bool:
+	get:
+		return _session.tactical
+	set(value):
+		_session.tactical = value
+## Voir CombatSession.action_tip.
+var _action_tip: BoardTooltip:
+	get:
+		return _session.action_tip
+	set(value):
+		_session.action_tip = value
+## Voir CombatSession.hovered_action.
+var _hovered_action: StringName:
+	get:
+		return _session.hovered_action
+	set(value):
+		_session.hovered_action = value
+## Voir CombatSession.hovered_action_button.
+var _hovered_action_button: Button:
+	get:
+		return _session.hovered_action_button
+	set(value):
+		_session.hovered_action_button = value
 ## Forme du curseur choisie au survol du plateau (lue par les tests).
 var _cursor_shape := Input.CURSOR_ARROW
 ## Dernier round annoncé dans le journal.
 var _logged_round := 0
-## Liste du groupe (PV et état de chaque personnage), au-dessus de la fiche
-## du personnage commandé. Cachée quand il est seul.
-## Bouton Aider pressé : le prochain clic désigne l'ennemi à distraire ou
-## l'allié à stabiliser.
-var _help_armed := false
-## Étudier attend un clic sur l'ennemi à étudier.
-var _study_armed := false
-## Influencer attend un clic sur l'ennemi à influencer.
-var _influence_armed := false
-## Projectile magique : charges choisies, et les cibles des fléchettes déjà
-## désignées. 0 charge : on ne vise pas.
-var _magic_charges := 0
-var _magic_targets: Array[Combatant] = []
-## Un déplacement préparé attend sa case : le prochain clic la donne.
-var _picking_ready_cell := false
+## Voir CombatSession.help_armed.
+var _help_armed: bool:
+	get:
+		return _session.help_armed
+	set(value):
+		_session.help_armed = value
+## Voir CombatSession.study_armed.
+var _study_armed: bool:
+	get:
+		return _session.study_armed
+	set(value):
+		_session.study_armed = value
+## Voir CombatSession.influence_armed.
+var _influence_armed: bool:
+	get:
+		return _session.influence_armed
+	set(value):
+		_session.influence_armed = value
+## Voir CombatSession.magic_charges.
+var _magic_charges: int:
+	get:
+		return _session.magic_charges
+	set(value):
+		_session.magic_charges = value
+## Voir CombatSession.magic_targets.
+var _magic_targets: Array[Combatant]:
+	get:
+		return _session.magic_targets
+	set(value):
+		_session.magic_targets = value
+## Voir CombatSession.picking_ready_cell.
+var _picking_ready_cell: bool:
+	get:
+		return _session.picking_ready_cell
+	set(value):
+		_session.picking_ready_cell = value
 
 # Note Godot : `%Nom` retrouve un nœud marqué « nom unique » dans la scène,
 # sans dépendre de son chemin exact. @onready attend que la scène soit prête.
-@onready var _board: BoardView = %Board
+## Voir CombatSession.board.
+var _board: BoardView:
+	get:
+		return _session.board
+	set(value):
+		_session.board = value
+
+## Voir CombatSession.command_bar.
+var _command_bar: CommandBar:
+	get:
+		return _session.command_bar
+	set(value):
+		_session.command_bar = value
+
+## Voir CombatSession.hint_label.
+var _hint_label: Label:
+	get:
+		return _session.hint_label
+	set(value):
+		_session.hint_label = value
+
+## Voir CombatSession.decision_panel.
+var _decision_panel: PanelContainer:
+	get:
+		return _session.decision_panel
+	set(value):
+		_session.decision_panel = value
+
+## Voir CombatSession.decision_yes.
+var _decision_yes: Button:
+	get:
+		return _session.decision_yes
+	set(value):
+		_session.decision_yes = value
+## Voir CombatSession.decision_no.
+var _decision_no: Button:
+	get:
+		return _session.decision_no
+	set(value):
+		_session.decision_no = value
+## Voir CombatSession.board_area.
+var _board_area: Control:
+	get:
+		return _session.board_area
+	set(value):
+		_session.board_area = value
+
 ## Lecture des événements du moteur (journal, pions, textes flottants).
 @onready var _events: EventPlayer = %EventPlayer
 @onready var _tokens_root: Node2D = %Tokens
@@ -180,20 +324,24 @@ var _picking_ready_cell := false
 @onready var _side_panel: Control = %SidePanel
 @onready var _panel: CharacterPanel = %CharacterPanel
 @onready var _log: CombatLog = %CombatLog
-@onready var _command_bar: CommandBar = %CommandBar
+
 @onready var _end_turn_button: Button = %EndTurnButton
-@onready var _hint_label: Label = %HintLabel
+
 @onready var _result_panel: PanelContainer = %ResultPanel
 @onready var _result_label: Label = %ResultLabel
 @onready var _replay_button: Button = %ReplayButton
-@onready var _decision_panel: PanelContainer = %DecisionPanel
+
 @onready var _decision_question: Label = %DecisionQuestionLabel
-@onready var _decision_yes: Button = %DecisionYesButton
-@onready var _decision_no: Button = %DecisionNoButton
-@onready var _board_area: Control = %BoardArea
 
 
 func _ready() -> void:
+	_session.board = %Board
+	_session.command_bar = %CommandBar
+	_session.hint_label = %HintLabel
+	_session.decision_panel = %DecisionPanel
+	_session.decision_yes = %DecisionYesButton
+	_session.decision_no = %DecisionNoButton
+	_session.board_area = %BoardArea
 	var encounter: EncounterDef
 	var registry := GameState.registry
 	var ids: Array[StringName] = party_ids
