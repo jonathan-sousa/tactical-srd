@@ -268,7 +268,7 @@ Trois bus audio (`default_bus_layout.tres`) : Master, Music et Effects, réglabl
 
 ## État du jeu
 
-Critères d'acceptation du brief :
+Critères d'acceptation de la v1 :
 
 - Partie complète depuis l'exécutable exporté (titre, menu, intro, deux combats, outro, retour au menu) : l'export Windows est produit et démarre sans erreur sur un PC Windows ; la partie complète au clavier et à la souris reste à jouer à la main depuis l'exécutable.
 - La défaite propose de réessayer, et le réessai repart d'un combat propre : vérifié.

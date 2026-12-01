@@ -329,6 +329,10 @@ func test_swapping_exchanges_the_two_initiatives() -> void:
 	assert_object(_state.initiative[2].combatant).is_same(_fighter)
 	assert_object(_state.active()).is_same(_rogue)
 	assert_object(events.back()).is_instanceof(TurnStartedEvent)
+	var swapped := events.filter(func(e: CombatEvent) -> bool: return e is InitiativeSwappedEvent)
+	assert_int(swapped.size()).is_equal(1)
+	assert_object((swapped[0] as InitiativeSwappedEvent).combatant).is_same(_rogue)
+	assert_object((swapped[0] as InitiativeSwappedEvent).ally).is_same(_fighter)
 
 
 func test_declining_keeps_the_order() -> void:

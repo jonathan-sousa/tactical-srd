@@ -1,6 +1,6 @@
 # Consignes pour les agents
 
-Le brief complet du projet est dans le document « Brief agent — Mini tactical D&D 5.5 (Godot) ». Ce fichier en reprend les règles de travail.
+Règles de travail du projet : un jeu tactique au tour par tour sous Godot, fidèle au SRD 5.2.1. Le README décrit le jeu, `docs/architecture.md` son organisation, `docs/rules-deviations.md` les écarts aux règles.
 
 ## Méthode
 
@@ -8,7 +8,7 @@ Le brief complet du projet est dans le document « Brief agent — Mini tactical
 - Poser les questions plutôt que de deviner sur le gameplay.
 - Tests d'abord pour tout ce qui est dans `rules/`.
 - Ne pas inventer de règles : la source de vérité est le SRD 5.2.1. Chaque simplification est consignée dans `docs/rules-deviations.md` avec la règle officielle en regard.
-- Pas de sur-ingénierie : pas de système générique sans usage en v1, sauf les points d'extension prévus par le brief.
+- Pas de sur-ingénierie : pas de système générique sans usage réel dans le jeu.
 - Fin de jalon : résumé de ce qui est fait, de ce qui reste, et des étapes pour vérifier à la main.
 
 ## Code
