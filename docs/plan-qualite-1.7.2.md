@@ -69,14 +69,14 @@ Vérification :
 - [x] Exemptions temporaires et commentées : taille de `combat_controller.gd`, `combat_state.gd`, `ui/texts.gd` et `combat_scene_test.gd`, méthodes publiques de `CombatState` et `Combatant`, à retirer en Q2 et Q3.
 - [x] Avertissements de typage : `UNSAFE_PROPERTY_ACCESS` et `UNSAFE_METHOD_ACCESS` en erreur, corrigés (environ 400 cas, surtout des tests qui typaient les autoloads en `Node`). `UNSAFE_CAST` et `UNSAFE_CALL_ARGUMENT` mesurés (environ 200 cas, surtout la lecture du JSON déjà vérifiée par `typeof()`) et laissés désactivés. `addons/` est exclu par défaut (`debug/gdscript/warnings/directory_rules`).
 - [x] CI : job `lint` dans `tests.yml`.
-- [ ] Ruleset : `lint` ajouté aux checks obligatoires, après la fusion (le check doit d'abord exister).
+- [x] Ruleset : `lint` ajouté aux checks obligatoires, après la fusion de la PR #17.
 - [x] `AGENTS.md` et README : conventions (guide de style officiel, ordre des déclarations, 120 caractères, `scripts/lint.sh` avant de considérer une tâche terminée, tests paramétrés courts).
 
 Vérification : `scripts/lint.sh` sort avec 0, `scripts/test.sh` aussi (828 tests), démarrage sans erreur ni avertissement ; deux parties de démo (graines 42 et 7) identiques ligne à ligne à celles de `main`.
 
 ## Q2 — Découpage des règles
 
-- [ ] `.git-blame-ignore-revs` avec le SHA du commit de reformatage, tel qu'il est sur `main` après la fusion de Q1 (la fusion par rebase change les SHA).
+- [x] `.git-blame-ignore-revs` avec le SHA du commit de reformatage, tel qu'il est sur `main` après la fusion de Q1 (`f651cb0`).
 - [ ] Extraire de `CombatState` les blocs qui vivent seuls : déplacement (`walk`), actions préparées, objets au sol, connaissances et influence. Découpage exact au plan du jalon.
 - [ ] `CombatRecord` : encodage et décodage rangés action par action, au lieu d'un `match` de 160 lignes.
 - [ ] Sous-dossiers dans `rules/` (45 fichiers à plat aujourd'hui). Les `class_name` rendent les déplacements sûrs ; vérifier les `preload` et les `.uid`.
