@@ -67,3 +67,13 @@ var decision_panel: PanelContainer
 var decision_yes: Button
 var decision_no: Button
 var board_area: Control
+## Service : voir CombatController._action_for_cell.
+var action_for_cell: Callable
+## Service : voir CombatController._enemy_token_at.
+var enemy_token_at: Callable
+## Service : voir CombatController._idle_hint.
+var idle_hint: Callable
+## Service : voir CombatController._is_player_turn.
+var is_player_turn: Callable
+## Service : voir CombatController._set_hint.
+var set_hint: Callable

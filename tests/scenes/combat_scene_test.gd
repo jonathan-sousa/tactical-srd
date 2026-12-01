@@ -443,7 +443,7 @@ func _board() -> BoardView:
 func test_hovering_an_enemy_shows_the_tooltip_with_hit_chance() -> void:
 	await _start(FIGHTER_FIRST)
 	_put_goblin_next_to_fighter()
-	_scene.call("_on_cell_hovered", _goblin().position)
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", _goblin().position)
 	assert_bool(_tooltip().visible).is_true()
 	var text := _tooltip().text()
 	assert_str(text).contains("Gobelin guerrier · CA 15")
@@ -458,7 +458,7 @@ func test_enemy_hit_points_are_approximate_until_the_monster_is_studied() -> voi
 	_goblin().hp = 7
 	var token: TokenView = (_scene.get("_tokens") as Dictionary)[_goblin()]
 	assert_bool(token.exact_hp).is_false()
-	_scene.call("_on_cell_hovered", _goblin().position)
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", _goblin().position)
 	assert_str(_tooltip().text()).contains("Blessé")
 	assert_str(_tooltip().text()).not_contains("7 / 10")
 	# Étudié : ses PV s'affichent en chiffres.
@@ -481,7 +481,7 @@ func test_an_unknown_monster_sheet_hides_its_attacks_and_traits() -> void:
 func test_hovering_open_grass_shows_only_the_path_cost() -> void:
 	await _start(FIGHTER_FIRST)
 	var next := _fighter().position + Vector2i(1, 0)
-	_scene.call("_on_cell_hovered", next)
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", next)
 	assert_bool(_tooltip().visible).is_false()
 	assert_int(_board().path_cost).is_equal(1)
 	assert_array(_board().path_preview).contains_exactly([next])
@@ -490,7 +490,7 @@ func test_hovering_open_grass_shows_only_the_path_cost() -> void:
 func test_hovering_a_tree_explains_its_rule() -> void:
 	await _start(FIGHTER_FIRST)
 	var tree: Vector2i = _state().encounter.blocked_cells[0]
-	_scene.call("_on_cell_hovered", tree)
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", tree)
 	assert_bool(_tooltip().visible).is_true()
 	assert_str(_tooltip().text()).contains(Texts.TERRAIN_NAMES[CellInfo.Terrain.OBSTACLE])
 	assert_str(_tooltip().text()).contains(Texts.TERRAIN_RULES[CellInfo.Terrain.OBSTACLE])
@@ -499,7 +499,7 @@ func test_hovering_a_tree_explains_its_rule() -> void:
 func test_hovering_undergrowth_explains_its_rule_and_counts_double() -> void:
 	await _start(FIGHTER_FIRST)
 	var brush: Vector2i = _state().encounter.difficult_cells[0]
-	_scene.call("_on_cell_hovered", brush)
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", brush)
 	assert_str(_tooltip().text()).contains(Texts.TERRAIN_RULES[CellInfo.Terrain.DIFFICULT])
 	var path := Movement.find_path(_state(), _fighter(), brush)
 	assert_int(_board().path_cost).is_equal(Movement.path_cost(_state(), _fighter(), path))
@@ -510,7 +510,7 @@ func test_path_out_of_reach_warns_of_an_opportunity_attack() -> void:
 	await _start(FIGHTER_FIRST)
 	_put_goblin_next_to_fighter()
 	var away := _fighter().position + Vector2i(-1, 0)
-	_scene.call("_on_cell_hovered", away)
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", away)
 	assert_str(_tooltip().text()).contains("Attaque d'opportunité de Gobelin guerrier")
 	assert_bool(_board().path_warning).is_true()
 	assert_bool(_board().threat_preview.has(_fighter().position)).is_true()
@@ -524,7 +524,7 @@ func test_aiming_from_afar_draws_the_line_of_fire() -> void:
 		if weapon.id == &"javelin":
 			javelin = weapon
 	_scene.call("_on_weapon_pressed", javelin)
-	_scene.call("_on_cell_hovered", _goblin().position)
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", _goblin().position)
 	assert_array(_board().aim).contains_exactly([_fighter().position, _goblin().position])
 	assert_str(_tooltip().text()).contains("Javelot")
 
@@ -532,8 +532,8 @@ func test_aiming_from_afar_draws_the_line_of_fire() -> void:
 func test_tooltip_hides_when_leaving_the_board() -> void:
 	await _start(FIGHTER_FIRST)
 	_put_goblin_next_to_fighter()
-	_scene.call("_on_cell_hovered", _goblin().position)
-	_scene.call("_on_cell_hovered", BoardView.NO_CELL)
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", _goblin().position)
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", BoardView.NO_CELL)
 	assert_bool(_tooltip().visible).is_false()
 
 
@@ -543,7 +543,7 @@ func _sheet() -> CombatantSheet:
 
 func test_right_click_opens_the_enemy_sheet_and_escape_closes_it() -> void:
 	await _start(FIGHTER_FIRST)
-	_scene.call("_on_cell_right_clicked", _goblin().position)
+	_scene.get_node("%HoverPreview").call("on_cell_right_clicked", _goblin().position)
 	assert_bool(_sheet().visible).is_true()
 	var text := _sheet().text()
 	assert_str(text).contains("Gobelin guerrier")
@@ -561,14 +561,14 @@ func test_right_click_opens_the_enemy_sheet_and_escape_closes_it() -> void:
 func test_sheet_explains_effects() -> void:
 	await _start(FIGHTER_FIRST)
 	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED))
-	_scene.call("_on_cell_right_clicked", _goblin().position)
+	_scene.get_node("%HoverPreview").call("on_cell_right_clicked", _goblin().position)
 	assert_str(_sheet().text()).contains(Texts.EFFECT_DESCRIPTIONS[Effect.PRONE])
 
 
 func test_no_sheet_for_a_hidden_enemy() -> void:
 	await _start(FIGHTER_FIRST)
 	Effects.add_effect(_state(), Effect.new(Effect.HIDDEN, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED, 20))
-	_scene.call("_on_cell_right_clicked", _goblin().position)
+	_scene.get_node("%HoverPreview").call("on_cell_right_clicked", _goblin().position)
 	assert_bool(_sheet().visible).is_false()
 
 
@@ -919,22 +919,22 @@ func test_a_bar_button_tip_sits_on_the_side_panel() -> void:
 
 func test_cursor_shows_what_a_click_would_do() -> void:
 	await _start(FIGHTER_FIRST)
-	_scene.call("_on_cell_hovered", _fighter().position + Vector2i(1, 0))
-	assert_int(_scene.get("_cursor_shape")).is_equal(Input.CURSOR_POINTING_HAND)
-	_scene.call("_on_cell_hovered", Vector2i(11, 7))
-	assert_int(_scene.get("_cursor_shape")).is_equal(Input.CURSOR_FORBIDDEN)
-	_scene.call("_on_cell_hovered", BoardView.NO_CELL)
-	assert_int(_scene.get("_cursor_shape")).is_equal(Input.CURSOR_ARROW)
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", _fighter().position + Vector2i(1, 0))
+	assert_int(_scene.get_node("%HoverPreview").get("_cursor_shape")).is_equal(Input.CURSOR_POINTING_HAND)
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", Vector2i(11, 7))
+	assert_int(_scene.get_node("%HoverPreview").get("_cursor_shape")).is_equal(Input.CURSOR_FORBIDDEN)
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", BoardView.NO_CELL)
+	assert_int(_scene.get_node("%HoverPreview").get("_cursor_shape")).is_equal(Input.CURSOR_ARROW)
 
 
 func test_hint_reminds_the_gestures_on_the_player_turn() -> void:
 	await _start(FIGHTER_FIRST)
-	_scene.call("_on_cell_hovered", _fighter().position + Vector2i(1, 0))
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", _fighter().position + Vector2i(1, 0))
 	assert_str((_scene.get_node("%HintLabel") as Label).text).is_equal(Texts.TACTICAL_HINT)
 	# Après les premiers rounds, la ligne se tait (le rappel est dans le menu
 	# Pause, page « Commandes »).
 	_state().round = 3
-	_scene.call("_on_cell_hovered", _fighter().position + Vector2i(0, 1))
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", _fighter().position + Vector2i(0, 1))
 	assert_str((_scene.get_node("%HintLabel") as Label).text).is_empty()
 
 
@@ -951,7 +951,7 @@ func test_a_refusal_shows_in_red_then_fades() -> void:
 	assert_str(hint.text).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
 	assert_that(hint.get_theme_color(&"font_color")).is_equal(Palette.DANGER)
 	# Le survol ne l'efface pas ; le délai, si.
-	_scene.call("_on_cell_hovered", _fighter().position + Vector2i(1, 0))
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", _fighter().position + Vector2i(1, 0))
 	assert_str(hint.text).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
 	await get_tree().create_timer(3.3).timeout
 	assert_str(hint.text).is_not_equal(Texts.reason(Action.ACTION_ALREADY_USED))
@@ -964,7 +964,7 @@ func test_hovering_during_the_enemy_turn_keeps_its_message() -> void:
 	await _runner.simulate_frames(3)
 	var hint: Label = _scene.get_node("%HintLabel")
 	assert_str(hint.text).is_equal(Texts.ENEMY_TURN)
-	_scene.call("_on_cell_hovered", Vector2i(2, 2))
+	_scene.get_node("%HoverPreview").call("on_cell_hovered", Vector2i(2, 2))
 	assert_str(hint.text).is_equal(Texts.ENEMY_TURN)
 
 
