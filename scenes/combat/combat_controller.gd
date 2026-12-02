@@ -329,14 +329,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_action_flows.on_end_turn_pressed()
 
 
-# Note Godot : _notification reçoit les avis du moteur. Si la fenêtre perd le
-# focus (Alt+Tab), on ne recevra pas le relâchement d'Alt : on éteint la vue.
-# Note Godot : NOTIFICATION_PREDELETE arrive juste avant que le nœud soit
-# libéré (scène quittée) : un combat abandonné en pleine question y lâche
-# ses questions en suspens, sans quoi il resterait en mémoire.
+# Note Godot : _notification reçoit les avis du moteur, chacun avec son code
+# (NOTIFICATION_…).
 func _notification(what: int) -> void:
+	# La fenêtre perd le focus (Alt+Tab) : on ne recevra pas le relâchement
+	# d'Alt, on éteint donc la vue tactique.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _session.tactical:
 		_hover_preview.set_tactical(false)
+	# NOTIFICATION_PREDELETE arrive juste avant que le nœud soit libéré (scène
+	# quittée) : un combat abandonné en pleine question y lâche ses questions
+	# en suspens, sans quoi il resterait en mémoire.
 	elif what == NOTIFICATION_PREDELETE and _session.state != null:
 		_session.state.release()
 
@@ -683,12 +685,6 @@ func _on_replay_pressed() -> void:
 	SceneRouter.go_to(SceneRouter.COMBAT)
 
 
-## Attend `seconds` secondes de jeu.
-##
-## Note Godot : un Tween créé par ce nœud lui est lié. Il s'arrête pendant la
-## pause comme le reste de la scène, et disparaît avec elle : si le joueur
-## quitte le combat pendant l'attente, la suite de la fonction ne reprend
-## jamais sur un nœud détruit. Un timer de SceneTree, lui, continuerait.
 ## Pause avant une action de l'IA, au rythme de la vitesse des combats
 ## (Settings.pace) ; en Pas à pas, elle attend aussi un clic ou Espace.
 ## Sans délai (tests), ni pause ni attente.
@@ -705,6 +701,12 @@ func _enemy_pause() -> void:
 		_combat_hud.set_hint(hint)
 
 
+## Attend `seconds` secondes de jeu.
+##
+## Note Godot : un Tween créé par ce nœud lui est lié. Il s'arrête pendant la
+## pause comme le reste de la scène, et disparaît avec elle : si le joueur
+## quitte le combat pendant l'attente, la suite de la fonction ne reprend
+## jamais sur un nœud détruit. Un timer de SceneTree, lui, continuerait.
 func _wait(seconds: float) -> void:
 	if seconds <= 0.0:
 		return
