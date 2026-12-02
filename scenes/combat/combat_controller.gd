@@ -34,12 +34,6 @@ signal step_continued
 ## Pause avant de quitter le combat, le temps de lire la dernière ligne.
 @export var end_delay := 1.5
 
-## Voir CombatSession.state.
-var state: CombatState:
-	get:
-		return _session.state
-	set(value):
-		_session.state = value
 ## Source de hasard du combat. Les tests la remplacent par des dés truqués
 ## avant d'ajouter la scène à l'arbre ; sinon `_ready` crée des dés à graine
 ## (voir `seed_value`).
@@ -72,30 +66,6 @@ var _session := CombatSession.new()
 ## Pas à pas : une action adverse attend le clic ou Espace du joueur.
 var _awaiting_step := false
 
-## Voir CombatSession.player.
-var _player: Combatant:
-	get:
-		return _session.player
-	set(value):
-		_session.player = value
-## Voir CombatSession.tokens.
-var _tokens: Dictionary[Combatant, TokenView]:
-	get:
-		return _session.tokens
-	set(value):
-		_session.tokens = value
-## Voir CombatSession.busy.
-var _busy: bool:
-	get:
-		return _session.busy
-	set(value):
-		_session.busy = value
-## Voir CombatSession.pulse.
-var _pulse: Tween:
-	get:
-		return _session.pulse
-	set(value):
-		_session.pulse = value
 ## Vrai quand le combat fait partie de l'histoire (et non lancé seul).
 var _story_mode := false
 ## Enregistrement du combat en cours, ou `null` (démo, rejeu, dés truqués).
@@ -103,193 +73,12 @@ var _record: CombatRecord
 ## Rejeu : l'enregistrement à rejouer et le prochain choix à lire.
 var _replay: CombatRecord
 var _replay_index := 0
-
-## Voir CombatSession.action_buttons.
-var _action_buttons: Dictionary[StringName, Button]:
-	get:
-		return _session.action_buttons
-	set(value):
-		_session.action_buttons = value
-## Voir CombatSession.action_factories.
-var _action_factories: Dictionary[StringName, Callable]:
-	get:
-		return _session.action_factories
-	set(value):
-		_session.action_factories = value
-## Voir CombatSession.weapon.
-var _weapon: WeaponDef:
-	get:
-		return _session.weapon
-	set(value):
-		_session.weapon = value
+## Arme et option à mains nues choisies par chaque personnage : il les
+## retrouve quand il reprend la main (voir command).
 var _chosen_weapons: Dictionary[Combatant, WeaponDef] = {}
-## Voir CombatSession.weapon_buttons.
-var _weapon_buttons: Dictionary[WeaponDef, Button]:
-	get:
-		return _session.weapon_buttons
-	set(value):
-		_session.weapon_buttons = value
-## Voir CombatSession.unarmed_mode.
-var _unarmed_mode: StringName:
-	get:
-		return _session.unarmed_mode
-	set(value):
-		_session.unarmed_mode = value
 var _chosen_unarmed: Dictionary[Combatant, StringName] = {}
-## Voir CombatSession.unarmed_buttons.
-var _unarmed_buttons: Dictionary[StringName, Button]:
-	get:
-		return _session.unarmed_buttons
-	set(value):
-		_session.unarmed_buttons = value
-## Voir CombatSession.hint_warning.
-var _hint_warning: bool:
-	get:
-		return _session.hint_warning
-	set(value):
-		_session.hint_warning = value
-## Voir CombatSession.knock_out_button.
-var _knock_out_button: Button:
-	get:
-		return _session.knock_out_button
-	set(value):
-		_session.knock_out_button = value
-## Voir CombatSession.hovered_cell.
-var _hovered_cell: Vector2i:
-	get:
-		return _session.hovered_cell
-	set(value):
-		_session.hovered_cell = value
-## Voir CombatSession.tooltip.
-var _tooltip: BoardTooltip:
-	get:
-		return _session.tooltip
-	set(value):
-		_session.tooltip = value
-## Voir CombatSession.sheet.
-var _sheet: CombatantSheet:
-	get:
-		return _session.sheet
-	set(value):
-		_session.sheet = value
-## Voir CombatSession.tactical.
-var _tactical: bool:
-	get:
-		return _session.tactical
-	set(value):
-		_session.tactical = value
-## Voir CombatSession.action_tip.
-var _action_tip: BoardTooltip:
-	get:
-		return _session.action_tip
-	set(value):
-		_session.action_tip = value
-## Voir CombatSession.hovered_action.
-var _hovered_action: StringName:
-	get:
-		return _session.hovered_action
-	set(value):
-		_session.hovered_action = value
-## Voir CombatSession.hovered_action_button.
-var _hovered_action_button: Button:
-	get:
-		return _session.hovered_action_button
-	set(value):
-		_session.hovered_action_button = value
 ## Dernier round annoncé dans le journal.
 var _logged_round := 0
-## Voir CombatSession.help_armed.
-var _help_armed: bool:
-	get:
-		return _session.help_armed
-	set(value):
-		_session.help_armed = value
-## Voir CombatSession.study_armed.
-var _study_armed: bool:
-	get:
-		return _session.study_armed
-	set(value):
-		_session.study_armed = value
-## Voir CombatSession.influence_armed.
-var _influence_armed: bool:
-	get:
-		return _session.influence_armed
-	set(value):
-		_session.influence_armed = value
-## Voir CombatSession.magic_charges.
-var _magic_charges: int:
-	get:
-		return _session.magic_charges
-	set(value):
-		_session.magic_charges = value
-
-## Voir CombatSession.board.
-var _board: BoardView:
-	get:
-		return _session.board
-	set(value):
-		_session.board = value
-
-## Voir CombatSession.command_bar.
-var _command_bar: CommandBar:
-	get:
-		return _session.command_bar
-	set(value):
-		_session.command_bar = value
-
-## Voir CombatSession.hint_label.
-var _hint_label: Label:
-	get:
-		return _session.hint_label
-	set(value):
-		_session.hint_label = value
-
-## Voir CombatSession.decision_panel.
-var _decision_panel: PanelContainer:
-	get:
-		return _session.decision_panel
-	set(value):
-		_session.decision_panel = value
-
-## Voir CombatSession.decision_yes.
-var _decision_yes: Button:
-	get:
-		return _session.decision_yes
-	set(value):
-		_session.decision_yes = value
-## Voir CombatSession.decision_no.
-var _decision_no: Button:
-	get:
-		return _session.decision_no
-	set(value):
-		_session.decision_no = value
-## Voir CombatSession.board_area.
-var _board_area: Control:
-	get:
-		return _session.board_area
-	set(value):
-		_session.board_area = value
-
-## Voir CombatSession.initiative_bar.
-var _initiative_bar: InitiativeBar:
-	get:
-		return _session.initiative_bar
-	set(value):
-		_session.initiative_bar = value
-
-## Voir CombatSession.panel.
-var _panel: CharacterPanel:
-	get:
-		return _session.panel
-	set(value):
-		_session.panel = value
-
-## Voir CombatSession.end_turn_button.
-var _end_turn_button: Button:
-	get:
-		return _session.end_turn_button
-	set(value):
-		_session.end_turn_button = value
 
 # Note Godot : `%Nom` retrouve un nœud marqué « nom unique » dans la scène,
 # sans dépendre de son chemin exact. @onready attend que la scène soit prête.
@@ -421,7 +210,7 @@ func _ready() -> void:
 		dice = Dice.seeded(seed_value)
 	# Les vues que l'EventPlayer anime, et les événements que le contrôleur
 	# rejoue lui-même (ils changent le déroulé du combat).
-	_events.bind_views(_log, _last_roll, _initiative_bar, _board, _tokens_root)
+	_events.bind_views(_log, _last_roll, _session.initiative_bar, _session.board, _tokens_root)
 	_events.handle(TurnStartedEvent, _on_turn_started)
 	_events.handle(CombatEndedEvent, _on_combat_ended)
 	_events.handle(ReadiedEvent, _on_readied)
@@ -434,78 +223,78 @@ func _ready() -> void:
 	var known: Array[StringName] = []
 	if _story_mode:
 		known = GameState.known_monsters
-	state = CombatState.create_party(encounter, definitions, members, known)
-	_events.setup(state, _tokens, _story_mode)
+	_session.state = CombatState.create_party(encounter, definitions, members, known)
+	_events.setup(_session.state, _session.tokens, _story_mode)
 	# Quand proposer l'Inspiration héroïque : le réglage du joueur, celui de
 	# l'enregistrement en rejeu, le réglage par défaut en mode démo (le
 	# combat doit rester celui du simulateur).
 	if _replay != null:
-		state.inspiration_offer = _replay.inspiration_offer
+		_session.state.inspiration_offer = _replay.inspiration_offer
 	elif not Autoplay.enabled:
-		state.inspiration_offer = Settings.inspiration_offer
-	_player = state.party()[0]
+		_session.state.inspiration_offer = Settings.inspiration_offer
+	_session.player = _session.state.party()[0]
 	if _replay != null:
 		Autoplay.report("rejeu : graine %d, %d choix du joueur." % [_replay.seed_value, _replay.entries.size()])
 	if record_choices:
 		_record = CombatRecord.new()
 		_record.seed_value = seed_value
 		_record.encounter_id = encounter.id
-		for member in state.party():
+		for member in _session.state.party():
 			_record.party.append(PartyMember.of(member))
-		_record.inspiration_offer = state.inspiration_offer
+		_record.inspiration_offer = _session.state.inspiration_offer
 		_save_record()
-	for member in state.party():
+	for member in _session.state.party():
 		_chosen_weapons[member] = member.melee_weapon()
-	_weapon = _chosen_weapons[_player]
-	_board.setup(encounter)
-	_tooltip = BoardTooltip.new()
-	$Hud.add_child(_tooltip)
-	_sheet = CombatantSheet.new()
-	$Hud.add_child(_sheet)
-	_action_tip = BoardTooltip.new()
-	$Hud.add_child(_action_tip)
+	_session.weapon = _chosen_weapons[_session.player]
+	_session.board.setup(encounter)
+	_session.tooltip = BoardTooltip.new()
+	$Hud.add_child(_session.tooltip)
+	_session.sheet = CombatantSheet.new()
+	$Hud.add_child(_session.sheet)
+	_session.action_tip = BoardTooltip.new()
+	$Hud.add_child(_session.action_tip)
 	# Le plateau (un Node2D) suit la place que lui réserve l'interface.
 	# Note Godot : `item_rect_changed` est émis quand un Control change de
 	# position ou de taille, par exemple quand son conteneur le place. Il ne
 	# l'est pas quand seul un conteneur parent bouge : on les écoute tous.
-	var area: Node = _board_area
+	var area: Node = _session.board_area
 	while area is Control:
 		(area as Control).item_rect_changed.connect(_place_board)
 		area = area.get_parent()
 	_place_board()
 	_combat_hud.apply_text_size()
 	Settings.large_text_changed.connect(func(_enabled: bool) -> void: _combat_hud.apply_text_size())
-	for combatant in state.combatants:
+	for combatant in _session.state.combatants:
 		var token := TokenView.new()
-		token.setup(combatant, combatant.position, _board.cell_center(combatant.position))
+		token.setup(combatant, combatant.position, _session.board.cell_center(combatant.position))
 		_tokens_root.add_child(token)
-		_tokens[combatant] = token
-		token.exact_hp = Knowledge.shows_exact_hp(state, combatant)
+		_session.tokens[combatant] = token
+		token.exact_hp = Knowledge.shows_exact_hp(_session.state, combatant)
 		token.stepped.connect(AudioManager.play.bind(AudioManager.STEP))
 
 	# Note Godot : connecter un signal = s'abonner à un événement (callback).
-	_board.cell_clicked.connect(_action_flows.on_cell_clicked)
-	_board.cell_hovered.connect(_hover_preview.on_cell_hovered)
-	_board.cell_right_clicked.connect(_hover_preview.on_cell_right_clicked)
-	_initiative_bar.chip_hovered.connect(_hover_preview.on_chip_hovered)
-	_initiative_bar.chip_unhovered.connect(_hover_preview.on_chip_unhovered)
-	_initiative_bar.chip_right_clicked.connect(_hover_preview.open_sheet)
-	_end_turn_button.pressed.connect(_action_flows.on_end_turn_pressed)
-	_command_bar.attack_button.mouse_entered.connect(_action_bar.on_attack_hovered)
-	_command_bar.attack_button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
-	_command_bar.attack_button.pressed.connect(func() -> void: _action_tip.hide_content())
-	_command_bar.flyout_closed.connect(_action_bar.clear_action_preview)
+	_session.board.cell_clicked.connect(_action_flows.on_cell_clicked)
+	_session.board.cell_hovered.connect(_hover_preview.on_cell_hovered)
+	_session.board.cell_right_clicked.connect(_hover_preview.on_cell_right_clicked)
+	_session.initiative_bar.chip_hovered.connect(_hover_preview.on_chip_hovered)
+	_session.initiative_bar.chip_unhovered.connect(_hover_preview.on_chip_unhovered)
+	_session.initiative_bar.chip_right_clicked.connect(_hover_preview.open_sheet)
+	_session.end_turn_button.pressed.connect(_action_flows.on_end_turn_pressed)
+	_session.command_bar.attack_button.mouse_entered.connect(_action_bar.on_attack_hovered)
+	_session.command_bar.attack_button.mouse_exited.connect(func() -> void: _session.action_tip.hide_content())
+	_session.command_bar.attack_button.pressed.connect(func() -> void: _session.action_tip.hide_content())
+	_session.command_bar.flyout_closed.connect(_action_bar.clear_action_preview)
 	_replay_button.text = Texts.REPLAY
 	_replay_button.pressed.connect(_on_replay_pressed)
 	_result_panel.hide()
 	_action_bar.build_command_bar()
-	_decision_yes.text = "%s (O)" % Texts.YES
-	_decision_no.text = "%s (N)" % Texts.NO
-	_decision_yes.shortcut = ActionBar.key_shortcut(KEY_O)
-	_decision_no.shortcut = ActionBar.key_shortcut(KEY_N)
-	_decision_yes.pressed.connect(func() -> void: decision_answered.emit(true))
-	_decision_no.pressed.connect(func() -> void: decision_answered.emit(false))
-	_decision_panel.hide()
+	_session.decision_yes.text = "%s (O)" % Texts.YES
+	_session.decision_no.text = "%s (N)" % Texts.NO
+	_session.decision_yes.shortcut = ActionBar.key_shortcut(KEY_O)
+	_session.decision_no.shortcut = ActionBar.key_shortcut(KEY_N)
+	_session.decision_yes.pressed.connect(func() -> void: decision_answered.emit(true))
+	_session.decision_no.pressed.connect(func() -> void: decision_answered.emit(false))
+	_session.decision_panel.hide()
 
 	_start_combat()
 
@@ -546,10 +335,10 @@ func _unhandled_input(event: InputEvent) -> void:
 # libéré (scène quittée) : un combat abandonné en pleine question y lâche
 # ses questions en suspens, sans quoi il resterait en mémoire.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _tactical:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _session.tactical:
 		_hover_preview.set_tactical(false)
-	elif what == NOTIFICATION_PREDELETE and state != null:
-		state.release()
+	elif what == NOTIFICATION_PREDELETE and _session.state != null:
+		_session.state.release()
 
 
 # --- Déroulement -------------------------------------------------------------
@@ -557,11 +346,11 @@ func _notification(what: int) -> void:
 
 func _start_combat() -> void:
 	AudioManager.play_music(AudioManager.COMBAT_MUSIC)
-	_busy = true
-	await _play(state.start(dice))
+	_session.busy = true
+	await _play(_session.state.start(dice))
 	# Alert : l'échange d'initiative se décide avant le premier tour.
 	await resolve_decisions()
-	_busy = false
+	_session.busy = false
 	await continue_combat()
 
 
@@ -571,13 +360,13 @@ func _start_combat() -> void:
 ## Public : les tests le relancent après un changement fait à la main.
 func continue_combat() -> void:
 	_combat_hud.refresh()
-	if state.is_over:
+	if _session.state.is_over:
 		_show_result()
-	elif state.active().side == Combatant.Side.ENEMY:
+	elif _session.state.active().side == Combatant.Side.ENEMY:
 		await _play_enemy_turn()
 	elif _replay != null:
 		await _play_replay_turn()
-	elif state.active().is_down():
+	elif _session.state.active().is_down():
 		await _play_unconscious_turn()
 	elif Autoplay.enabled:
 		# Mode démo : l'IA joue aussi les personnages joueurs.
@@ -593,39 +382,39 @@ func _play_enemy_turn() -> void:
 ## Tour joué par l'IA : celui d'un ennemi, ou d'un personnage joueur en mode
 ## démo.
 func _play_ai_turn() -> void:
-	_busy = true
+	_session.busy = true
 	_combat_hud.refresh()
-	var actor := state.active()
+	var actor := _session.state.active()
 	for i in EnemyAI.MAX_ACTIONS_PER_TURN:
-		if state.is_over or state.active() != actor:
+		if _session.state.is_over or _session.state.active() != actor:
 			break
 		await _enemy_pause()
-		var action := EnemyAI.next_action(state, actor)
-		var reason := action.validate(state)
+		var action := EnemyAI.next_action(_session.state, actor)
+		var reason := action.validate(_session.state)
 		if not reason.is_empty():
 			push_error("IA : action refusée (%s), fin du tour." % reason)
 			action = EndTurnAction.new(actor)
-		await _play(action.execute(state, dice))
+		await _play(action.execute(_session.state, dice))
 		await resolve_decisions()
-	_busy = false
+	_session.busy = false
 	_combat_hud.set_hint("")
 	await continue_combat()
 
 
 ## Rejeu : les choix du joueur sont lus dans l'enregistrement, un à un.
 func _play_replay_turn() -> void:
-	_busy = true
-	var actor := state.active()
-	while not state.is_over and state.active() == actor:
+	_session.busy = true
+	var actor := _session.state.active()
+	while not _session.state.is_over and _session.state.active() == actor:
 		await _wait(enemy_action_delay)
 		var action := _next_replay_action()
 		if action == null:
-			_busy = false
+			_session.busy = false
 			_stop_replay()
 			return
-		await _play(action.execute(state, dice))
+		await _play(action.execute(_session.state, dice))
 		await resolve_decisions()
-	_busy = false
+	_session.busy = false
 	await continue_combat()
 
 
@@ -637,10 +426,10 @@ func _next_replay_action() -> Action:
 		return null
 	var entry := _replay.entries[_replay_index]
 	_replay_index += 1
-	var deciding := state.pending.decider if state.pending != null else state.active()
-	var action := CombatRecord.decode(entry, deciding, state)
-	var reason := "choix illisible" if action == null else Texts.reason(action.validate(state))
-	if action == null or not action.validate(state).is_empty():
+	var deciding := _session.state.pending.decider if _session.state.pending != null else _session.state.active()
+	var action := CombatRecord.decode(entry, deciding, _session.state)
+	var reason := "choix illisible" if action == null else Texts.reason(action.validate(_session.state))
+	if action == null or not action.validate(_session.state).is_empty():
 		Autoplay.report("rejeu : le choix %d (%s) ne correspond plus au combat : %s." % [_replay_index, entry, reason])
 		return null
 	return action
@@ -673,11 +462,11 @@ func _save_record() -> void:
 ## Inconscient, un personnage joueur ne peut rien faire : son jet contre la
 ## mort a déjà eu lieu au début du tour, qui se termine tout seul.
 func _play_unconscious_turn() -> void:
-	_busy = true
+	_session.busy = true
 	_combat_hud.set_hint(Texts.UNCONSCIOUS_TURN)
 	await _wait(enemy_action_delay)
-	_busy = false
-	await perform(EndTurnAction.new(state.active()))
+	_session.busy = false
+	await perform(EndTurnAction.new(_session.state.active()))
 
 
 ## Tant qu'une décision est en attente : le joueur choisit si elle le
@@ -685,8 +474,8 @@ func _play_unconscious_turn() -> void:
 ## d'opportunité ratée, puis relance), d'où la boucle. Public : les tests
 ## et le banc de scénarios posent ainsi une question qu'ils ont provoquée.
 func resolve_decisions() -> void:
-	while state.pending != null and not state.is_over:
-		var decision := state.pending
+	while _session.state.pending != null and not _session.state.is_over:
+		var decision := _session.state.pending
 		var answer: Action
 		var players_choice := decision.decider.side == Combatant.Side.PLAYER
 		if players_choice and _replay != null:
@@ -703,8 +492,8 @@ func resolve_decisions() -> void:
 			_remember(answer)
 		else:
 			await _wait(enemy_action_delay)
-			answer = EnemyAI.decide(state)
-		await _play(answer.execute(state, dice))
+			answer = EnemyAI.decide(_session.state)
+		await _play(answer.execute(_session.state, dice))
 
 
 ## Réponse donnée sans question, selon les réglages « Choix en combat »
@@ -744,19 +533,19 @@ func _on_readied_taken(event: ReadiedTakenEvent) -> void:
 
 ## Le joueur tente une action : refusée avec sa raison, ou jouée.
 func perform(action: Action) -> void:
-	var reason := action.validate(state)
+	var reason := action.validate(_session.state)
 	if not reason.is_empty():
 		_combat_hud.set_hint(Texts.reason(reason), true)
 		AudioManager.play(AudioManager.REFUSED)
 		return
-	_busy = true
+	_session.busy = true
 	_hover_preview.clear_hover()
 	_combat_hud.refresh()
 	if action.actor.side == Combatant.Side.PLAYER:
 		_remember(action)
-	await _play(action.execute(state, dice))
+	await _play(action.execute(_session.state, dice))
 	await resolve_decisions()
-	_busy = false
+	_session.busy = false
 	await continue_combat()
 
 
@@ -769,17 +558,17 @@ func _play(events: Array[CombatEvent]) -> void:
 
 
 func _on_turn_started(event: TurnStartedEvent) -> void:
-	_help_armed = false
-	_magic_charges = 0
-	_study_armed = false
-	_influence_armed = false
+	_session.help_armed = false
+	_session.magic_charges = 0
+	_session.study_armed = false
+	_session.influence_armed = false
 	if event.round != _logged_round:
 		_logged_round = event.round
 		_log.add_header(LogTexts.round_header(event.round))
 	_log.add_line(LogTexts.turn_line(event), EventPlayer.LOG_TURN_COLOR)
-	for combatant: Combatant in _tokens:
-		_tokens[combatant].is_active = combatant == event.combatant
-	if event.combatant.side == Combatant.Side.PLAYER and event.combatant != _player:
+	for combatant: Combatant in _session.tokens:
+		_session.tokens[combatant].is_active = combatant == event.combatant
+	if event.combatant.side == Combatant.Side.PLAYER and event.combatant != _session.player:
 		command(event.combatant)
 	_combat_hud.refresh()
 
@@ -787,18 +576,18 @@ func _on_turn_started(event: TurnStartedEvent) -> void:
 ## Passe la main à un autre personnage joueur : ses armes et ses actions
 ## remplacent celles du précédent, qui garde l'arme qu'il avait choisie.
 func command(member: Combatant) -> void:
-	_chosen_weapons[_player] = _weapon
-	_chosen_unarmed[_player] = _unarmed_mode
-	_player = member
-	_weapon = _chosen_weapons[member]
-	_unarmed_mode = _chosen_unarmed.get(member, WeaponDef.UNARMED_STRIKE)
+	_chosen_weapons[_session.player] = _session.weapon
+	_chosen_unarmed[_session.player] = _session.unarmed_mode
+	_session.player = member
+	_session.weapon = _chosen_weapons[member]
+	_session.unarmed_mode = _chosen_unarmed.get(member, WeaponDef.UNARMED_STRIKE)
 	_action_bar.build_command_bar()
 
 
 func _on_combat_ended(event: CombatEndedEvent) -> void:
 	if Autoplay.enabled:
 		var standings: Array[String] = []
-		for combatant in state.combatants:
+		for combatant in _session.state.combatants:
 			standings.append("%s %d / %d PV" % [combatant.display_name, combatant.hp, combatant.definition.max_hp])
 		(
 			Autoplay
@@ -807,14 +596,14 @@ func _on_combat_ended(event: CombatEndedEvent) -> void:
 					"Résumé : %s au round %d, %s."
 					% [
 						(Texts.VICTORY if event.winner == Combatant.Side.PLAYER else Texts.DEFEAT).to_lower(),
-						state.round,
+						_session.state.round,
 						", ".join(standings),
 					]
 				)
 			)
 		)
 	if _record != null:
-		_record.outcome = CombatRecord.outcome_of(state)
+		_record.outcome = CombatRecord.outcome_of(_session.state)
 		_save_record()
 	if _replay != null:
 		_check_replay_outcome()
@@ -831,12 +620,12 @@ func _on_combat_ended(event: CombatEndedEvent) -> void:
 ## Un type de monstre vient d'être étudié : ses PV s'affichent en chiffres
 ## partout.
 func _on_knowledge_changed() -> void:
-	for combatant: Combatant in _tokens:
-		_tokens[combatant].exact_hp = Knowledge.shows_exact_hp(state, combatant)
-	if state != null:
-		_initiative_bar.refresh(state, _player)
-		_hover_preview.on_cell_hovered(_hovered_cell)
-		if _tactical:
+	for combatant: Combatant in _session.tokens:
+		_session.tokens[combatant].exact_hp = Knowledge.shows_exact_hp(_session.state, combatant)
+	if _session.state != null:
+		_session.initiative_bar.refresh(_session.state, _session.player)
+		_hover_preview.on_cell_hovered(_session.hovered_cell)
+		if _session.tactical:
 			_hover_preview.set_tactical(true)
 
 
@@ -844,16 +633,16 @@ func _on_knowledge_changed() -> void:
 
 
 func _place_board() -> void:
-	_board.position = _board_area.global_position
-	_events.board_origin = _board.position
-	if _tooltip != null:
-		_tooltip.bounds = _board_area.get_global_rect()
+	_session.board.position = _session.board_area.global_position
+	_events.board_origin = _session.board.position
+	if _session.tooltip != null:
+		_session.tooltip.bounds = _session.board_area.get_global_rect()
 
 
 ## Fin d'un rejeu : le résultat est-il celui de l'enregistrement ? Puis on
 ## quitte.
 func _check_replay_outcome() -> void:
-	var outcome := CombatRecord.outcome_of(state)
+	var outcome := CombatRecord.outcome_of(_session.state)
 	if _replay.outcome.is_empty():
 		Autoplay.report("rejeu : combat terminé (l'enregistrement n'avait pas de résultat).")
 	elif outcome == _replay.outcome:
@@ -869,9 +658,9 @@ func _show_result() -> void:
 		return
 	_combat_hud.set_pulse(false)
 	var nothing: Dictionary[Vector2i, int] = {}
-	_board.reachable = nothing
-	_board.attackable = []
-	_result_label.text = Texts.VICTORY if state.winner == Combatant.Side.PLAYER else Texts.DEFEAT
+	_session.board.reachable = nothing
+	_session.board.attackable = []
+	_result_label.text = Texts.VICTORY if _session.state.winner == Combatant.Side.PLAYER else Texts.DEFEAT
 	_result_panel.show()
 	_replay_button.grab_focus()
 	if Autoplay.enabled:
@@ -883,8 +672,8 @@ func _show_result() -> void:
 func _leave_combat() -> void:
 	_combat_hud.set_pulse(false)
 	await _wait(end_delay)
-	if state.winner == Combatant.Side.PLAYER:
-		on_story_end.call(GameState.Outcome.VICTORY, state.party())
+	if _session.state.winner == Combatant.Side.PLAYER:
+		on_story_end.call(GameState.Outcome.VICTORY, _session.state.party())
 	else:
 		var nobody: Array[Combatant] = []
 		on_story_end.call(GameState.Outcome.DEFEAT, nobody)
@@ -908,7 +697,7 @@ func _enemy_pause() -> void:
 		return
 	await _wait(enemy_action_delay * Settings.pace())
 	if Settings.is_step_by_step() and not Autoplay.enabled and _replay == null:
-		var hint := _hint_label.text
+		var hint := _session.hint_label.text
 		_awaiting_step = true
 		_combat_hud.set_hint(Texts.STEP_HINT)
 		await step_continued

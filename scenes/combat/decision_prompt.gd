@@ -25,53 +25,6 @@ const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7
 ## État partagé de la scène (donné par le contrôleur).
 var session: CombatSession
 
-var state: CombatState:
-	get:
-		return session.state
-	set(value):
-		session.state = value
-
-var _action_tip: BoardTooltip:
-	get:
-		return session.action_tip
-	set(value):
-		session.action_tip = value
-var _board: BoardView:
-	get:
-		return session.board
-	set(value):
-		session.board = value
-var _busy: bool:
-	get:
-		return session.busy
-	set(value):
-		session.busy = value
-var _decision_no: Button:
-	get:
-		return session.decision_no
-	set(value):
-		session.decision_no = value
-var _decision_panel: PanelContainer:
-	get:
-		return session.decision_panel
-	set(value):
-		session.decision_panel = value
-var _decision_yes: Button:
-	get:
-		return session.decision_yes
-	set(value):
-		session.decision_yes = value
-var _picking_ready_cell: bool:
-	get:
-		return session.picking_ready_cell
-	set(value):
-		session.picking_ready_cell = value
-var _player: Combatant:
-	get:
-		return session.player
-	set(value):
-		session.player = value
-
 @onready var _decision_question: Label = %DecisionQuestionLabel
 
 
@@ -80,15 +33,15 @@ var _player: Combatant:
 ## décide quand le groupe en compte plusieurs.
 func ask_player(decision: PendingDecision) -> Action:
 	var decider := decision.decider
-	var prefix := "%s : " % decider.display_name if state.party().size() > 1 else ""
+	var prefix := "%s : " % decider.display_name if session.state.party().size() > 1 else ""
 	if decision is InitiativeSwapWindow:
 		# Avant le premier tour : on montre la fiche de celui qui décide. Un
 		# allié à la fois, dans l'ordre d'initiative.
-		if decider != _player:
+		if decider != session.player:
 			controller.command(decider)
 		hud.refresh()
 		for ally in (decision as InitiativeSwapWindow).allies:
-			if await _ask(prefix + LogTexts.initiative_swap_prompt(decider, ally, state)):
+			if await _ask(prefix + LogTexts.initiative_swap_prompt(decider, ally, session.state)):
 				return SwapInitiativeAction.new(decider, ally)
 		return DeclineSwapAction.new(decider)
 	if decision is InitiativeTieWindow:
@@ -96,7 +49,7 @@ func ask_player(decision: PendingDecision) -> Action:
 		var names: PackedStringArray = []
 		for combatant in tie.tied:
 			names.append(combatant.display_name)
-		var first := await ask_choice(PromptTexts.initiative_tie_prompt(tie, state), names)
+		var first := await ask_choice(PromptTexts.initiative_tie_prompt(tie, session.state), names)
 		return OrderInitiativeAction.new(decider, tie.tied[maxi(first, 0)])
 	if decision is LuckWindow:
 		if await _ask(prefix + PromptTexts.luck_prompt((decision as LuckWindow).test)):
@@ -130,12 +83,12 @@ func ask_player(decision: PendingDecision) -> Action:
 	var mover := (decision as ReactionWindow).mover
 	var answers: Array[Action] = []
 	var labels: PackedStringArray = []
-	for weapon in OpportunityAttacks.opportunity_weapons(state, decider):
+	for weapon in OpportunityAttacks.opportunity_weapons(session.state, decider):
 		answers.append(OpportunityAttackAction.new(decider, weapon))
 		labels.append(PromptTexts.reaction_option(weapon))
 	for mode: UnarmedStrikeAction.Mode in [UnarmedStrikeAction.Mode.GRAPPLE, UnarmedStrikeAction.Mode.SHOVE]:
 		var strike := UnarmedStrikeAction.reaction(decider, mode)
-		if strike.validate(state).is_empty():
+		if strike.validate(session.state).is_empty():
 			answers.append(strike)
 			labels.append(Texts.UNARMED_MODE_NAMES[ActionBar.UNARMED_MODES[mode + 1]])
 	var picked_answer := await ask_choice(prefix + PromptTexts.reaction_weapon_prompt(mover), labels, true)
@@ -164,7 +117,7 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 			release.readied = true
 			return TriggerReadiedAction.new(readier, release)
 		ReadyAction.MOVE, StandardAction.DASH, StandardAction.DISENGAGE:
-			if state.speed_in_squares(readier) <= 0 or not await _ask(question):
+			if session.state.speed_in_squares(readier) <= 0 or not await _ask(question):
 				return decline
 			var disengage := plan.response == StandardAction.DISENGAGE
 			while true:
@@ -172,7 +125,7 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 				if cell == BoardView.NO_CELL:
 					return decline
 				var move := TriggerReadiedAction.new(readier, MoveAction.readied_move(readier, cell, disengage))
-				if move.validate(state).is_empty():
+				if move.validate(session.state).is_empty():
 					return move
 				hud.set_hint(Texts.READY_CELL_REFUSED, true)
 		HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID:
@@ -180,7 +133,7 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 			var labels: PackedStringArray = []
 			for response in _readied_choices(readier, plan.response):
 				var answer := TriggerReadiedAction.new(readier, response)
-				if answer.validate(state).is_empty():
+				if answer.validate(session.state).is_empty():
 					answers.append(answer)
 					labels.append(_readied_choice_label(response))
 			if answers.is_empty():
@@ -188,7 +141,7 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 			var picked := await ask_choice(question, labels, true)
 			return answers[picked] if picked >= 0 else decline
 	var single := TriggerReadiedAction.new(readier, _readied_response(readier, window))
-	if not single.validate(state).is_empty() or not await _ask(question):
+	if not single.validate(session.state).is_empty() or not await _ask(question):
 		return decline
 	return single
 
@@ -239,15 +192,15 @@ static func _readied_choice_label(response: Action) -> String:
 func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Action]:
 	var found: Array[Action] = []
 	if response_id == HelpAction.ID:
-		for combatant in state.combatants:
+		for combatant in session.state.combatants:
 			if combatant != readier:
 				found.append(HelpAction.new(readier, combatant))
 	elif response_id == StudyAction.ID:
-		for combatant in state.combatants:
+		for combatant in session.state.combatants:
 			if combatant != readier:
 				found.append(StudyAction.new(readier, combatant))
 	elif response_id == InfluenceAction.ID:
-		for combatant in state.combatants:
+		for combatant in session.state.combatants:
 			for skill in InfluenceAction.SKILLS:
 				if combatant != readier:
 					found.append(InfluenceAction.new(readier, combatant, skill))
@@ -255,7 +208,7 @@ func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Acti
 		for weapon in readier.weapons:
 			found.append(InteractAction.draw(readier, weapon))
 			found.append(InteractAction.stow(readier, weapon))
-		for item in GroundItems.items_in_reach(state, readier):
+		for item in GroundItems.items_in_reach(session.state, readier):
 			found.append(InteractAction.pick_up(readier, item.weapon.id, item.cell))
 	for action in found:
 		action.readied = true
@@ -265,13 +218,15 @@ func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Acti
 ## Attend la case d'un déplacement préparé : les cases à portée de sa
 ## vitesse s'allument ; clic gauche pour choisir, clic droit pour rester.
 func _pick_ready_cell(readier: Combatant) -> Vector2i:
-	_picking_ready_cell = true
-	_action_tip.hide_content()
-	_board.reachable = Movement.reachable_from(state, readier, readier.position, state.speed_in_squares(readier))
+	session.picking_ready_cell = true
+	session.action_tip.hide_content()
+	session.board.reachable = Movement.reachable_from(
+		session.state, readier, readier.position, session.state.speed_in_squares(readier)
+	)
 	hud.set_hint(Texts.READY_CELL_HINT)
 	var cell: Vector2i = await ready_cell_picked
-	_picking_ready_cell = false
-	_board.reachable = {}
+	session.picking_ready_cell = false
+	session.board.reachable = {}
 	hud.set_hint("")
 	return cell
 
@@ -281,24 +236,24 @@ func _pick_ready_cell(readier: Combatant) -> Vector2i:
 func _pick_readied_darts(readier: Combatant, charges: int) -> Array[Combatant]:
 	var darts := MagicAction.darts_for(charges)
 	var targets: Array[Combatant] = []
-	_picking_ready_cell = true
-	_action_tip.hide_content()
+	session.picking_ready_cell = true
+	session.action_tip.hide_content()
 	var candidates: Array[Combatant] = []
-	for combatant in state.combatants:
-		if combatant != readier and MagicAction.can_target(state, readier, combatant).is_empty():
+	for combatant in session.state.combatants:
+		if combatant != readier and MagicAction.can_target(session.state, readier, combatant).is_empty():
 			candidates.append(combatant)
-	_board.ring_cells = PlayerOptions.token_cells(session, candidates)
+	session.board.ring_cells = PlayerOptions.token_cells(session, candidates)
 	while targets.size() < darts:
 		hud.set_hint(LogTexts.readied_magic_hint(targets, darts))
 		var cell: Vector2i = await ready_cell_picked
 		if cell == BoardView.NO_CELL:
 			targets.clear()
 			break
-		var target := state.combatant_at(cell)
+		var target := session.state.combatant_at(cell)
 		if target != null and candidates.has(target):
 			targets.append(target)
-	_picking_ready_cell = false
-	_board.ring_cells = []
+	session.picking_ready_cell = false
+	session.board.ring_cells = []
 	hud.set_hint("")
 	return targets
 
@@ -308,12 +263,12 @@ func _pick_readied_darts(readier: Combatant, charges: int) -> Array[Combatant]:
 func ask_choice(question: String, options: PackedStringArray, can_decline: bool = false) -> int:
 	# Pendant la question, la barre d'actions est grisée : ses touches 1, 2…
 	# sont celles des réponses.
-	var was_busy := _busy
-	_busy = true
+	var was_busy := session.busy
+	session.busy = true
 	hud.refresh()
 	_decision_question.text = question
-	_decision_yes.hide()
-	_decision_no.visible = can_decline
+	session.decision_yes.hide()
+	session.decision_no.visible = can_decline
 	var buttons: Array[Button] = []
 	for i in options.size():
 		var button := Button.new()
@@ -324,23 +279,23 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 		else:
 			button.text = options[i]
 		button.pressed.connect(func() -> void: choice_made.emit(i))
-		_decision_yes.get_parent().add_child(button)
-		_decision_yes.get_parent().move_child(button, i)
+		session.decision_yes.get_parent().add_child(button)
+		session.decision_yes.get_parent().move_child(button, i)
 		buttons.append(button)
 	var on_no := func(_accepted: bool) -> void: choice_made.emit(-1)
 	if can_decline:
 		decision_answered.connect(on_no)
-	_decision_panel.show()
+	session.decision_panel.show()
 	buttons[0].grab_focus()
 	var picked: int = await choice_made
 	if can_decline:
 		decision_answered.disconnect(on_no)
 	for button in buttons:
 		button.queue_free()
-	_decision_yes.show()
-	_decision_no.show()
-	_decision_panel.hide()
-	_busy = was_busy
+	session.decision_yes.show()
+	session.decision_no.show()
+	session.decision_panel.hide()
+	session.busy = was_busy
 	hud.refresh()
 	return picked
 
@@ -348,10 +303,10 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 ## Affiche une question Oui / Non et attend la réponse du joueur.
 func _ask(question: String) -> bool:
 	_decision_question.text = question
-	_decision_panel.show()
-	_decision_yes.grab_focus()
+	session.decision_panel.show()
+	session.decision_yes.grab_focus()
 	# Note GDScript : `await` sur un signal attend son émission et renvoie
 	# ses arguments (ici le booléen de la réponse).
 	var accepted: bool = await decision_answered
-	_decision_panel.hide()
+	session.decision_panel.hide()
 	return accepted
