@@ -25,11 +25,14 @@ func test_no_rules_script_uses_an_autoload_or_the_presentation() -> void:
 	var forbidden := _outer_names()
 	# Garde-fou du garde-fou : les noms ont bien été trouvés.
 	assert_array(forbidden).contains(["GameState", "Settings", "Texts", "BoardView"])
-	var word := RegEx.create_from_string("\\b(%s)\\b" % "|".join(forbidden))
+	# Un nom de classe, ou un chemin chargé par preload ou load.
+	var word := RegEx.create_from_string("\\b(%s)\\b|res://(autoload|scenes|ui)/" % "|".join(forbidden))
 	for path in _collect_scripts(RULES_DIR):
 		for line in FileAccess.get_file_as_string(path).split("\n"):
 			# Les commentaires peuvent nommer la présentation, pas le code.
-			var found := word.search(line.get_slice("#", 0))
+			if line.strip_edges().begins_with("#"):
+				continue
+			var found := word.search(line)
 			if found != null:
 				fail("%s cite %s : %s" % [path, found.get_string(), line.strip_edges()])
 
