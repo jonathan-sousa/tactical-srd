@@ -116,6 +116,25 @@ func _wire_components() -> bool:
 		if component == null:
 			push_error("Scène de combat : un composant manque.")
 			return false
+	# Les références entre composants, réglées dans combat.tscn : un nœud
+	# renommé les laisse vides sans autre message.
+	var references: Array[Node] = [
+		_action_bar.hud,
+		_action_bar.action_flows,
+		_action_flows.controller,
+		_action_flows.hud,
+		_action_flows.decision_prompt,
+		_action_flows.hover_preview,
+		_action_flows.action_bar,
+		_combat_hud.action_bar,
+		_combat_hud.hover_preview,
+		_decision_prompt.controller,
+		_decision_prompt.hud,
+		_hover_preview.hud,
+	]
+	if references.has(null):
+		push_error("Scène de combat : une référence entre composants manque (voir combat.tscn).")
+		return false
 	_session.panel = %CharacterPanel
 	_session.end_turn_button = %EndTurnButton
 	_session.initiative_bar = %InitiativeBar

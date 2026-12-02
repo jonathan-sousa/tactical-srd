@@ -237,10 +237,11 @@ func until_player_turn(limit: int = 1500) -> bool:
 	return false
 
 
-## Le joueur a-t-il la main ? Comme PlayerOptions.is_player_turn, sans son
-## type : sous `-s`, il compilerait les vues avant les autoloads.
+## Le joueur a-t-il la main ? PlayerOptions.is_player_turn, chargé au moment
+## de l'appel et sans son type : sous `-s`, le nommer compilerait les vues
+## avant les autoloads.
 func _is_player_turn() -> bool:
-	return not session().get("busy") and not state().is_over and state().active() == player()
+	return load("res://scenes/combat/player_options.gd").call("is_player_turn", session())
 
 
 ## Début du combat : attend la main ; décline l'échange d'initiative

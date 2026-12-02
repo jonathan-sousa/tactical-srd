@@ -40,7 +40,7 @@ On coche chaque case au fil de l'eau, dans la PR du jalon concerné.
 ## S3 — Scène de combat sans Callables
 
 - [x] `PlayerOptions` : les lectures pures du joueur (tour du joueur, action d'un clic, pion ennemi d'une case, cases des pions, armes du volet Attaque, action d'un bouton, gestes et cibles d'Interagir, Ramasser, Lâcher prise, Magie, Aider, Influencer, Étudier), en fonctions statiques qui reçoivent la session.
-- [x] Références typées entre composants (`@export`, réglées dans `combat.tscn`) et vers le contrôleur (`CombatController.perform`, `command`) : plus aucun Callable dans `CombatSession`, plus de relais `## Service`.
+- [x] Références typées entre composants (`@export`, réglées dans `combat.tscn`) et vers le contrôleur (`CombatController.perform`, `command`) : plus aucun Callable de service dans `CombatSession` (il ne reste que `action_factories`, les fonctions qui construisent l'action de chaque bouton), plus de relais `## Service`.
 - [x] « Assommer » et l'action d'un bouton ne font plus l'aller-retour par le contrôleur.
 - [x] Plus de propriétés relais : contrôleur et composants écrivent `session.player`, `session.busy`…
 - [x] Tests de scène par les types (`CombatController`, sa session, ses composants), sans accès par nom ; test d'une scène chargée : toutes les références et toutes les vues de la session.

@@ -4,8 +4,9 @@
 ## choisis, et les vues communes. Le contrôleur la crée et la donne à ses
 ## enfants (« appeler vers le bas »).
 ##
-## La session ne contient que des données. Ce que le joueur peut faire se lit
-## avec PlayerOptions ; ce qu'un composant demande à un autre passe par une
+## La session ne contient que des données, et les fonctions qui construisent
+## l'action de chaque bouton (`action_factories`) : aucun service. Ce que le
+## joueur peut faire se lit avec PlayerOptions ; ce qu'un composant demande à un autre passe par une
 ## référence typée vers lui, réglée dans combat.tscn (voir ActionFlows).
 class_name CombatSession
 extends RefCounted
