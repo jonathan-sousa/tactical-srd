@@ -1,7 +1,7 @@
 ## Barre de commandes de la scène de combat : boutons des armes et des
 ## actions (rangés par coût, volet Plus), raccourcis, bulles et aperçus au
 ## survol d'un bouton. Nœud enfant de la scène : il lit l'état partagé
-## (CombatSession) ; un bouton pressé passe par les services de la session.
+## (CombatSession) ; un bouton pressé passe à ActionFlows.
 class_name ActionBar
 extends Node
 
@@ -25,6 +25,11 @@ const MORE_ACTIONS: Array[StringName] = [
 const UNARMED_MODES: Array[StringName] = [
 	WeaponDef.UNARMED_STRIKE, UnarmedStrikeAction.GRAPPLE_ID, UnarmedStrikeAction.SHOVE_ID
 ]
+
+## Voir CombatHud (rafraîchi quand l'arme change).
+@export var hud: CombatHud
+## Voir ActionFlows (bouton pressé).
+@export var action_flows: ActionFlows
 
 ## État partagé de la scène (donné par le contrôleur).
 var session: CombatSession
@@ -109,21 +114,6 @@ var _weapon_buttons: Dictionary[WeaponDef, Button]:
 @onready var _side_panel: Control = %SidePanel
 
 
-## Service (voir CombatSession.on_action_pressed).
-func _on_action_pressed(id: StringName) -> void:
-	await session.on_action_pressed.call(id)
-
-
-## Service (voir CombatSession.on_knock_out_pressed).
-func _on_knock_out_pressed() -> void:
-	session.on_knock_out_pressed.call()
-
-
-## Service (voir CombatSession.refresh).
-func _refresh() -> void:
-	session.refresh.call()
-
-
 ## Barre de commandes du personnage commandé (voir CommandBar) : le volet
 ## Attaque (ses armes, puis la frappe à mains nues et ses options), puis les
 ## actions à leur rang, chacune avec sa touche fixe. L'arme choisie sert à
@@ -178,7 +168,7 @@ func build_command_bar() -> void:
 	_knock_out_button.text = Texts.KNOCK_OUT
 	_knock_out_button.icon = Icons.of(Texts.KNOCK_OUT_ID)
 	_knock_out_button.add_child(_cost_stripe(Palette.FREE))
-	_knock_out_button.pressed.connect(_on_knock_out_pressed)
+	_knock_out_button.pressed.connect(action_flows.on_knock_out_pressed)
 	_knock_out_button.mouse_entered.connect(
 		func() -> void:
 			_show_button_tip(
@@ -237,7 +227,7 @@ func _make_choice_button(group: ButtonGroup) -> Button:
 func _on_unarmed_pressed(mode: StringName) -> void:
 	_weapon = WeaponDef.unarmed_strike()
 	_unarmed_mode = mode
-	_refresh()
+	hud.refresh()
 
 
 func _on_unarmed_hovered(mode: StringName, button: Button) -> void:
@@ -298,7 +288,7 @@ func _add_action_button(id: StringName, tier: CommandBar.Tier) -> Button:
 	button.text = Texts.action_name(id)
 	button.icon = Icons.of(id)
 	button.add_child(_cost_stripe(_cost_color(id)))
-	button.pressed.connect(_on_action_pressed.bind(id))
+	button.pressed.connect(action_flows.on_action_pressed.bind(id))
 	button.mouse_entered.connect(on_action_hovered.bind(id, button))
 	button.mouse_exited.connect(on_action_unhovered.bind(button))
 	if KeyMap.ACTION_KEYS.has(id):
@@ -501,7 +491,7 @@ func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:
 func on_weapon_pressed(weapon: WeaponDef) -> void:
 	_weapon = weapon
 	_unarmed_mode = WeaponDef.UNARMED_STRIKE
-	_refresh()
+	hud.refresh()
 
 
 ## Deux armes légères : l'attaque de la main libre est possible.

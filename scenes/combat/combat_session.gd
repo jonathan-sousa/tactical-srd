@@ -2,15 +2,11 @@
 ## événements, survol, barre de commandes, parcours des actions, questions,
 ## affichage) : le combat, le personnage commandé, l'arme et les modes
 ## choisis, et les vues communes. Le contrôleur la crée et la donne à ses
-## enfants (« appeler vers le bas ») ; aucun composant ne connaît ses frères.
+## enfants (« appeler vers le bas »).
 ##
-## Ce que le joueur peut faire se lit dans la session avec PlayerOptions. Ce
-## qu'un composant demande à un autre passe par les services ci-dessous : des
-## Callables que le contrôleur branche au lancement de la scène.
-##
-## Note Godot : un Callable est une référence à une méthode d'un objet
-## précis (`_combat_hud.refresh`), qu'on appelle plus tard avec `call()`.
-## C'est l'équivalent d'un `method(:refresh)` de Ruby lié à son objet.
+## La session ne contient que des données. Ce que le joueur peut faire se lit
+## avec PlayerOptions ; ce qu'un composant demande à un autre passe par une
+## référence typée vers lui, réglée dans combat.tscn (voir ActionFlows).
 class_name CombatSession
 extends RefCounted
 
@@ -78,7 +74,11 @@ var action_tip: BoardTooltip
 ## Fiche d'un combattant, au clic droit (voir CombatantSheet).
 var sheet: CombatantSheet
 ## Boutons de la barre d'actions, par code d'action, et l'action que chacun
-## propose (une fonction qui la construit).
+## propose (une fonction qui la construit, voir PlayerOptions.action_from_factory).
+##
+## Note Godot : un Callable est une référence à une fonction (ici une
+## fonction anonyme, `func() -> Action: ...`), qu'on appelle plus tard avec
+## `call()`. C'est l'équivalent d'un bloc ou d'une lambda de Ruby.
 var action_buttons: Dictionary[StringName, Button] = {}
 var action_factories: Dictionary[StringName, Callable] = {}
 ## Boutons des armes, des options à mains nues et de l'option « Assommer »
@@ -88,30 +88,3 @@ var unarmed_buttons: Dictionary[StringName, Button] = {}
 var knock_out_button: Button
 ## Pulsation du bouton Fin de tour (voir CombatHud.set_pulse).
 var pulse: Tween
-
-# --- Services : contrôleur ----------------------------------------------------
-
-## Voir le contrôleur : _perform (joue une action), _command (change de
-## personnage commandé), _on_knock_out_pressed.
-var perform: Callable
-var command: Callable
-var on_knock_out_pressed: Callable
-
-# --- Services : composants ------------------------------------------------------
-
-## Voir CombatHud.
-var refresh: Callable
-var set_hint: Callable
-var idle_hint: Callable
-## Voir DecisionPrompt.
-var ask_choice: Callable
-## Voir ActionBar.
-var build_command_bar: Callable
-var show_action_preview: Callable
-var clear_action_preview: Callable
-## Voir HoverPreview.
-var clear_hover: Callable
-var on_cell_hovered: Callable
-var set_tactical: Callable
-## Voir ActionFlows.
-var on_action_pressed: Callable

@@ -312,15 +312,16 @@ var _end_turn_button: Button:
 
 
 ## Branche les composants de la scène (nœuds enfants à nom unique) : les
-## vues communes et l'état partagé (CombatSession), les signaux relayés et
-## les services que les composants se rendent par la session.
-func _wire_components() -> void:
+## vues communes, l'état partagé (CombatSession) et les signaux relayés. Les
+## composants se connaissent déjà entre eux : leurs références sont réglées
+## dans combat.tscn. Faux si un composant manque : la scène ne se lance pas.
+func _wire_components() -> bool:
 	# Une scène mal montée échoue ici, tout de suite, plutôt qu'au premier
 	# clic (assert disparaît des exports : push_error reste).
 	for component: Node in [_events, _combat_hud, _decision_prompt, _action_flows, _action_bar, _hover_preview]:
 		if component == null:
 			push_error("Scène de combat : un composant manque.")
-			return
+			return false
 	_session.panel = %CharacterPanel
 	_session.end_turn_button = %EndTurnButton
 	_session.initiative_bar = %InitiativeBar
@@ -345,24 +346,12 @@ func _wire_components() -> void:
 	ready_cell_picked.connect(_decision_prompt.ready_cell_picked.emit)
 	_action_flows.ready_cell_picked.connect(ready_cell_picked.emit)
 	_hover_preview.ready_cell_picked.connect(ready_cell_picked.emit)
-	_session.ask_choice = _decision_prompt.ask_choice
-	_session.build_command_bar = _action_bar.build_command_bar
-	_session.clear_action_preview = _action_bar.clear_action_preview
-	_session.clear_hover = _hover_preview.clear_hover
-	_session.command = _command
-	_session.idle_hint = _combat_hud.idle_hint
-	_session.on_action_pressed = _action_flows.on_action_pressed
-	_session.on_cell_hovered = _hover_preview.on_cell_hovered
-	_session.on_knock_out_pressed = _on_knock_out_pressed
-	_session.perform = _perform
-	_session.refresh = _combat_hud.refresh
-	_session.set_hint = _combat_hud.set_hint
-	_session.set_tactical = _hover_preview.set_tactical
-	_session.show_action_preview = _action_bar.show_action_preview
+	return true
 
 
 func _ready() -> void:
-	_wire_components()
+	if not _wire_components():
+		return
 	var encounter: EncounterDef
 	var registry := GameState.registry
 	var ids: Array[StringName] = party_ids
@@ -682,7 +671,7 @@ func _play_unconscious_turn() -> void:
 	_combat_hud.set_hint(Texts.UNCONSCIOUS_TURN)
 	await _wait(enemy_action_delay)
 	_busy = false
-	await _perform(EndTurnAction.new(state.active()))
+	await perform(EndTurnAction.new(state.active()))
 
 
 ## Tant qu'une décision est en attente : le joueur choisit si elle le
@@ -747,7 +736,7 @@ func _on_readied_taken(event: ReadiedTakenEvent) -> void:
 
 
 ## Le joueur tente une action : refusée avec sa raison, ou jouée.
-func _perform(action: Action) -> void:
+func perform(action: Action) -> void:
 	var reason := action.validate(state)
 	if not reason.is_empty():
 		_combat_hud.set_hint(Texts.reason(reason), true)
@@ -784,26 +773,19 @@ func _on_turn_started(event: TurnStartedEvent) -> void:
 	for combatant: Combatant in _tokens:
 		_tokens[combatant].is_active = combatant == event.combatant
 	if event.combatant.side == Combatant.Side.PLAYER and event.combatant != _player:
-		_command(event.combatant)
+		command(event.combatant)
 	_combat_hud.refresh()
 
 
 ## Passe la main à un autre personnage joueur : ses armes et ses actions
 ## remplacent celles du précédent, qui garde l'arme qu'il avait choisie.
-func _command(member: Combatant) -> void:
+func command(member: Combatant) -> void:
 	_chosen_weapons[_player] = _weapon
 	_chosen_unarmed[_player] = _unarmed_mode
 	_player = member
 	_weapon = _chosen_weapons[member]
 	_unarmed_mode = _chosen_unarmed.get(member, WeaponDef.UNARMED_STRIKE)
 	_action_bar.build_command_bar()
-
-
-## Option « Assommer » du volet Attaque : une intention, enregistrée comme
-## un choix. Bascule l'intention du personnage (action gratuite).
-func _on_knock_out_pressed() -> void:
-	if PlayerOptions.is_player_turn(_session):
-		_perform(SetLethalAction.new(_player, not _player.lethal))
 
 
 func _on_combat_ended(event: CombatEndedEvent) -> void:

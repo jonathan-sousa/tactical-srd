@@ -22,25 +22,37 @@ script = ExtResource("1_ctrl")
 unique_name_in_owner = true
 script = ExtResource("9_events")
 
-[node name="HoverPreview" type="Node" parent="."]
+[node name="HoverPreview" type="Node" parent="." node_paths=PackedStringArray("hud")]
 unique_name_in_owner = true
 script = ExtResource("10_hoverpreview")
+hud = NodePath("../CombatHud")
 
-[node name="ActionBar" type="Node" parent="."]
+[node name="ActionBar" type="Node" parent="." node_paths=PackedStringArray("hud", "action_flows")]
 unique_name_in_owner = true
 script = ExtResource("11_actionbar")
+hud = NodePath("../CombatHud")
+action_flows = NodePath("../ActionFlows")
 
-[node name="ActionFlows" type="Node" parent="."]
+[node name="ActionFlows" type="Node" parent="." node_paths=PackedStringArray("controller", "hud", "decision_prompt", "hover_preview", "action_bar")]
 unique_name_in_owner = true
 script = ExtResource("12_actionflows")
+controller = NodePath("..")
+hud = NodePath("../CombatHud")
+decision_prompt = NodePath("../DecisionPrompt")
+hover_preview = NodePath("../HoverPreview")
+action_bar = NodePath("../ActionBar")
 
-[node name="DecisionPrompt" type="Node" parent="."]
+[node name="DecisionPrompt" type="Node" parent="." node_paths=PackedStringArray("controller", "hud")]
 unique_name_in_owner = true
 script = ExtResource("13_decisionprompt")
+controller = NodePath("..")
+hud = NodePath("../CombatHud")
 
-[node name="CombatHud" type="Node" parent="."]
+[node name="CombatHud" type="Node" parent="." node_paths=PackedStringArray("action_bar", "hover_preview")]
 unique_name_in_owner = true
 script = ExtResource("14_combathud")
+action_bar = NodePath("../ActionBar")
+hover_preview = NodePath("../HoverPreview")
 
 [node name="Background" type="ColorRect" parent="."]
 anchors_preset = 15
