@@ -1,0 +1,73 @@
+# Installe Godot (et, sur demande, les modèles d'export Windows et Linux)
+# dans ~/godot/godot. Seul endroit où figurent la version de Godot et ses
+# sommes : les mettre à jour ensemble, depuis le SHA512-SUMS.txt officiel
+# de la version (page de release de godotengine/godot).
+#
+# Les sommes sont écrites en dur, comme les actions épinglées par SHA : un
+# fichier qui ne correspond pas fait échouer le job avant toute extraction,
+# et la clé de cache contient la somme, pour qu'un mauvais téléchargement ne
+# reste jamais en cache.
+name: Godot
+description: Télécharge Godot et ses modèles d'export, vérifiés par SHA-512.
+
+inputs:
+  export-templates:
+    description: "true pour installer aussi les modèles d'export."
+    default: "false"
+
+outputs:
+  godot:
+    description: Chemin de l'exécutable Godot.
+    value: ${{ steps.paths.outputs.godot }}
+
+runs:
+  using: composite
+  steps:
+    - name: Version et sommes
+      id: paths
+      shell: bash
+      run: |
+        {
+          echo "GODOT_VERSION=4.7.2"
+          echo "GODOT_SHA512=9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
+          echo "TEMPLATES_SHA512=ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079"
+        } >> "$GITHUB_ENV"
+        echo "godot=$HOME/godot/godot" >> "$GITHUB_OUTPUT"
+
+    - name: Cache de Godot
+      id: godot-cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/godot
+        key: godot-${{ env.GODOT_VERSION }}-linux-${{ env.GODOT_SHA512 }}
+
+    - name: Téléchargement de Godot
+      if: steps.godot-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+        echo "${GODOT_SHA512}  /tmp/godot.zip" | sha512sum --check --strict
+        mkdir -p ~/godot
+        unzip -q /tmp/godot.zip -d ~/godot
+        mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+        rm /tmp/godot.zip
+
+    - name: Cache des modèles d'export
+      id: templates-cache
+      if: inputs.export-templates == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable
+        key: godot-${{ env.GODOT_VERSION }}-export-templates-${{ env.TEMPLATES_SHA512 }}
+
+    - name: Téléchargement des modèles d'export
+      if: inputs.export-templates == 'true' && steps.templates-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        curl -fsSL -o /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+        echo "${TEMPLATES_SHA512}  /tmp/templates.tpz" | sha512sum --check --strict
+        # Seuls les modèles utiles : version, Windows et Linux en release.
+        TEMPLATES=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+        mkdir -p "$TEMPLATES"
+        unzip -qj /tmp/templates.tpz "templates/version.txt" "templates/windows_release_x86_64.exe" "templates/linux_release.x86_64" -d "$TEMPLATES"
+        rm /tmp/templates.tpz

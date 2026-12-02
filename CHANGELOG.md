@@ -4,6 +4,11 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Modifié
+
+- Publication : une release n'est exportée et publiée qu'une fois les tests et le lint verts, et seul le job de publication a le droit d'écrire.
+- Intégration continue : Godot et ses modèles d'export sont vérifiés par leur somme SHA-512 (`.github/actions/setup-godot`) ; le démarrage du jeu échoue aussi sur un plantage muet.
+
 ## [1.7.2] - 2026-12-01
 
 Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parties de démo, ligne à ligne), le code est rangé, outillé et documenté. Suivi détaillé dans `docs/plan-qualite-1.7.2.md`.

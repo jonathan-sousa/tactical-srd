@@ -145,7 +145,7 @@ Le script importe le projet, puis exécute toutes les suites de `tests/`. Le cod
 
 Pour un seul fichier : `scripts/test.sh -a res://tests/project_settings_test.gd`.
 
-Les mêmes vérifications tournent sur GitHub Actions à chaque push, sur toutes les branches (`.github/workflows/tests.yml`) : toute la suite de tests, puis un démarrage du jeu qui échoue sur la moindre erreur ou le moindre avertissement.
+Les mêmes vérifications tournent sur GitHub Actions sur chaque PR et sur `main` (`.github/workflows/tests.yml`) : toute la suite de tests, qui échoue aussi sur un nœud orphelin ou un objet non libéré à la fermeture, un démarrage du jeu qui échoue sur la moindre erreur ou le moindre avertissement, et le lint (`scripts/lint.sh`). Godot y est installé par `.github/actions/setup-godot`, qui vérifie sa somme SHA-512.
 
 Depuis l'éditeur : clic droit sur le dossier `tests/` puis **Run Tests**.
 
@@ -189,7 +189,7 @@ data/
 scenes/        title, menu, dialogue, combat, options, credits
 ui/            composants réutilisables, Theme commun, textes et palette
 assets/        tuiles, sprites, interface, police et sons (voir assets/CREDITS.md)
-tests/         gdUnit4, en miroir de rules/ et autoload/
+tests/         gdUnit4, par couche : rules/, data/, autoload/, scenes/, ui/
 docs/          architecture, règles et tests, écarts de règles, plan qualité
 scripts/       outils en ligne de commande
 ```
@@ -222,7 +222,7 @@ git tag v1.2.0
 git push origin v1.2.0
 ```
 
-La Release « Projet Phénix 1.2.0 » apparaît avec `ProjetPhenix-1.2.0-windows.zip` et `ProjetPhenix-1.2.0-linux.tar.gz`, et des notes tirées des PR fusionnées, classées selon leur label (`nouveauté`, `correction`, `technique`, `documentation` : voir `.github/release.yml`). Le workflow refuse un tag qui ne correspond pas à la version du projet.
+La Release « Projet Phénix 1.2.0 » apparaît avec `ProjetPhenix-1.2.0-windows.zip` et `ProjetPhenix-1.2.0-linux.tar.gz`, et des notes tirées des PR fusionnées, classées selon leur label (`nouveauté`, `correction`, `technique`, `documentation` : voir `.github/release.yml`). Le workflow refuse un tag qui ne correspond pas à la version du projet. Il lance d'abord les tests et le lint (`tests.yml`) : rien n'est exporté ni publié s'ils échouent. Seul le dernier job, qui publie, a le droit d'écrire dans le dépôt.
 
 Les nouveautés de chaque version sont résumées dans `CHANGELOG.md`, à compléter dans la PR qui prépare la version.
 
