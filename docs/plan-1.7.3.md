@@ -39,7 +39,12 @@ On coche chaque case au fil de l'eau, dans la PR du jalon concerné.
 
 ## S3 — Scène de combat sans Callables
 
-Plan détaillé avant le jalon. Direction : les lectures pures dans un `PlayerOptions` typé, les demandes vers le contrôleur par signaux, les appels vers un composant par références typées, plus de propriétés relais ni d'accès privés par nom dans les tests.
+- [x] `PlayerOptions` : les lectures pures du joueur (tour du joueur, action d'un clic, pion ennemi d'une case, cases des pions, armes du volet Attaque, action d'un bouton, gestes et cibles d'Interagir, Ramasser, Lâcher prise, Magie, Aider, Influencer, Étudier), en fonctions statiques qui reçoivent la session.
+- [x] Références typées entre composants (`@export`, réglées dans `combat.tscn`) et vers le contrôleur (`CombatController.perform`, `command`) : plus aucun Callable dans `CombatSession`, plus de relais `## Service`.
+- [x] « Assommer » et l'action d'un bouton ne font plus l'aller-retour par le contrôleur.
+- [x] Plus de propriétés relais : contrôleur et composants écrivent `session.player`, `session.busy`…
+- [x] Tests de scène par les types (`CombatController`, sa session, ses composants), sans accès par nom ; test d'une scène chargée : toutes les références et toutes les vues de la session.
+- [x] `_wire_components` arrête `_ready` si un composant manque ; relais `_set_hint` qui attendaient pour rien supprimés ; commentaires de `_wait` et de `_notification` remis en place.
 
 ## Clôture de la 1.7.3
 

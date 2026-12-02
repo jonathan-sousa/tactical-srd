@@ -9,6 +9,8 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 - Publication : une release n'est exportée et publiée qu'une fois les tests et le lint verts, et seul le job de publication a le droit d'écrire.
 - Intégration continue : Godot et ses modèles d'export sont vérifiés par leur somme SHA-512 (`.github/actions/setup-godot`) ; le démarrage du jeu échoue aussi sur un plantage muet.
 - Règles : `Combatant.free_hands()` devient `hands_without_weapon()`, pour ne plus le confondre avec `Grappling.free_hands()` (qui compte aussi les créatures agrippées).
+- Scène de combat : les lectures du joueur (tour, action d'un clic, gestes et cibles des boutons) sont rassemblées dans `PlayerOptions` ; les composants s'appellent par des références typées réglées dans `combat.tscn` au lieu de 31 Callables de `CombatSession`, et lisent la session directement au lieu de propriétés relais.
+- Tests de la scène de combat : ils passent par `CombatController`, sa session et ses composants typés, sans lire de propriété privée par son nom ; un test vérifie qu'une scène chargée a toutes ses références.
 
 ### Ajouté
 
