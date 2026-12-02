@@ -7,6 +7,7 @@
 ## Dans l'histoire, la rencontre vient de l'étape courante (GameState). La
 ## scène se lance aussi seule (F6 dans l'éditeur) avec la rencontre et le
 ## personnage indiqués dans l'inspecteur.
+class_name CombatController
 extends Node
 
 ## Émis quand le combat se termine.
@@ -55,6 +56,11 @@ var encounter_override: EncounterDef
 ## Ce qui se passe à la fin d'un combat de l'histoire. Par défaut,
 ## GameState.finish_step ; les tests le remplacent pour ne pas changer de scène.
 var on_story_end: Callable
+## État partagé avec les composants de la scène (voir CombatSession). En
+## lecture seule : la scène le crée et le garde.
+var session: CombatSession:
+	get:
+		return _session
 
 ## État partagé avec les composants de la scène (voir CombatSession).
 var _session := CombatSession.new()
@@ -339,37 +345,20 @@ func _wire_components() -> void:
 	ready_cell_picked.connect(_decision_prompt.ready_cell_picked.emit)
 	_action_flows.ready_cell_picked.connect(ready_cell_picked.emit)
 	_hover_preview.ready_cell_picked.connect(ready_cell_picked.emit)
-	_session.action_for_cell = _action_flows.action_for_cell
-	_session.action_from_factory = _action_from_factory
 	_session.ask_choice = _decision_prompt.ask_choice
-	_session.attack_weapons = _action_bar.attack_weapons
 	_session.build_command_bar = _action_bar.build_command_bar
 	_session.clear_action_preview = _action_bar.clear_action_preview
 	_session.clear_hover = _hover_preview.clear_hover
 	_session.command = _command
-	_session.enemy_token_at = _action_flows.enemy_token_at
-	_session.help_for_button = _action_flows.help_for_button
-	_session.help_targets = _action_flows.help_targets
 	_session.idle_hint = _combat_hud.idle_hint
-	_session.influence_for_button = _action_flows.influence_for_button
-	_session.influence_targets = _action_flows.influence_targets
-	_session.interaction_for_button = _action_flows.interaction_for_button
-	_session.interactions = _action_flows.interactions
-	_session.is_player_turn = _action_flows.is_player_turn
-	_session.magic_for_button = _action_flows.magic_for_button
 	_session.on_action_pressed = _action_flows.on_action_pressed
 	_session.on_cell_hovered = _hover_preview.on_cell_hovered
 	_session.on_knock_out_pressed = _on_knock_out_pressed
 	_session.perform = _perform
-	_session.pick_up_for_button = _action_flows.pick_up_for_button
-	_session.pick_ups = _action_flows.pick_ups
 	_session.refresh = _combat_hud.refresh
-	_session.release_for_button = _action_flows.release_for_button
 	_session.set_hint = _combat_hud.set_hint
 	_session.set_tactical = _hover_preview.set_tactical
 	_session.show_action_preview = _action_bar.show_action_preview
-	_session.study_for_button = _action_flows.study_for_button
-	_session.token_cells = _action_bar.token_cells
 
 
 func _ready() -> void:
@@ -813,7 +802,7 @@ func _command(member: Combatant) -> void:
 ## Option « Assommer » du volet Attaque : une intention, enregistrée comme
 ## un choix. Bascule l'intention du personnage (action gratuite).
 func _on_knock_out_pressed() -> void:
-	if _action_flows.is_player_turn():
+	if PlayerOptions.is_player_turn(_session):
 		_perform(SetLethalAction.new(_player, not _player.lethal))
 
 
@@ -942,8 +931,3 @@ func _wait(seconds: float) -> void:
 	if seconds <= 0.0:
 		return
 	await create_tween().tween_interval(seconds).finished
-
-
-## L'action que propose le bouton `id` (voir _action_factories).
-func _action_from_factory(id: StringName) -> Action:
-	return _action_factories[id].call()

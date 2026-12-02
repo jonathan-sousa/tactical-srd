@@ -224,11 +224,18 @@ func until_player_turn(limit: int = 1500) -> bool:
 		await process_frame
 		if decision_open():
 			return true
-		if state() != null and (state().is_over or scene.get_node("%ActionFlows").call("is_player_turn")):
+		if state() != null and (state().is_over or _is_player_turn()):
 			await frames(3)
 			return true
 	fail("le joueur n'a pas eu la main à temps")
 	return false
+
+
+## Le joueur a-t-il la main ? Comme PlayerOptions.is_player_turn, sans son
+## type : sous `-s`, il compilerait les vues avant les autoloads.
+func _is_player_turn() -> bool:
+	var session: Object = scene.get("session")
+	return not session.get("busy") and not state().is_over and state().active() == player()
 
 
 ## Début du combat : attend la main ; décline l'échange d'initiative

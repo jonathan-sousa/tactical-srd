@@ -13,17 +13,6 @@ signal ready_cell_picked(cell: Vector2i)
 ## Préparer : la réponse « Se déplacer… » regroupe ces trois-là.
 const READY_MOVE_GROUP := &"ready_move_group"
 const READY_MOVES: Array[StringName] = [ReadyAction.MOVE, StandardAction.DASH, StandardAction.DISENGAGE]
-## Compétences proposées pour aider un allié à un test : celles des tests du
-## combat (se cacher, chercher, se libérer, stabiliser).
-const ASSIST_SKILLS: Array[StringName] = [
-	CharacterDef.PERCEPTION,
-	CharacterDef.STEALTH,
-	CharacterDef.ATHLETICS,
-	CharacterDef.ACROBATICS,
-	CharacterDef.MEDICINE,
-	CharacterDef.INTIMIDATION,
-	CharacterDef.PERSUASION,
-]
 
 ## État partagé de la scène (donné par le contrôleur).
 var session: CombatSession
@@ -106,11 +95,6 @@ var _weapon: WeaponDef:
 		session.weapon = value
 
 
-## Service (voir CombatSession.action_from_factory).
-func _action_from_factory(id: StringName) -> Action:
-	return session.action_from_factory.call(id)
-
-
 ## Service (voir CombatSession.ask_choice).
 func _ask_choice(question: String, options: PackedStringArray, can_decline: bool = false) -> int:
 	return await session.ask_choice.call(question, options, can_decline)
@@ -132,10 +116,12 @@ func _set_hint(text: String, warning: bool = false) -> void:
 
 
 func on_action_pressed(id: StringName) -> void:
-	if not is_player_turn():
+	if not PlayerOptions.is_player_turn(session):
 		return
 	if id == InteractAction.ID or id == InteractAction.PICK_UP_ID:
-		var possible := interactions() if id == InteractAction.ID else pick_ups()
+		var possible := (
+			PlayerOptions.interactions(session) if id == InteractAction.ID else PlayerOptions.pick_ups(session)
+		)
 		if possible.size() == 1:
 			_perform(possible[0])
 		elif possible.size() > 1:
@@ -146,20 +132,20 @@ func on_action_pressed(id: StringName) -> void:
 			if picked >= 0:
 				_perform(possible[picked])
 		else:
-			_set_hint(Texts.reason(_action_from_factory(id).validate(state)), true)
+			_set_hint(Texts.reason(PlayerOptions.action_from_factory(session, id).validate(state)), true)
 		return
 	if id == ReadyAction.ID:
-		if _action_from_factory(id).validate(state).is_empty():
+		if PlayerOptions.action_from_factory(session, id).validate(state).is_empty():
 			await _choose_ready()
 		else:
-			_set_hint(Texts.reason(_action_from_factory(id).validate(state)), true)
+			_set_hint(Texts.reason(PlayerOptions.action_from_factory(session, id).validate(state)), true)
 		return
 	if id == MagicAction.ID:
 		await _choose_magic()
 		return
 	if id == InfluenceAction.ID:
 		# Un seul ennemi prêt à céder : on lui parle. Sinon, on le désigne.
-		var urged := influence_targets()
+		var urged := PlayerOptions.influence_targets(session)
 		if urged.size() == 1:
 			await _influence(urged[0])
 		else:
@@ -168,118 +154,51 @@ func on_action_pressed(id: StringName) -> void:
 				(
 					Texts.INFLUENCE_ARMED_HINT
 					if _influence_armed
-					else Texts.reason(influence_for_button().validate(state))
+					else Texts.reason(PlayerOptions.influence_for_button(session).validate(state))
 				),
 				not _influence_armed
 			)
 		return
 	if id == StudyAction.ID:
 		# Un seul ennemi à étudier : on l'étudie. Sinon, on le désigne.
-		var studies := _study_targets()
+		var studies := PlayerOptions.study_targets(session)
 		if studies.size() == 1:
 			_perform(studies[0])
 		else:
 			_study_armed = not studies.is_empty()
 			_set_hint(
-				Texts.STUDY_ARMED_HINT if _study_armed else Texts.reason(study_for_button().validate(state)),
+				(
+					Texts.STUDY_ARMED_HINT
+					if _study_armed
+					else Texts.reason(PlayerOptions.study_for_button(session).validate(state))
+				),
 				not _study_armed
 			)
 		return
 	if id == HelpAction.ID:
 		# Une seule créature à aider : on l'aide. Sinon, on la désigne.
-		var targets := help_targets()
+		var targets := PlayerOptions.help_targets(session)
 		if targets.size() == 1:
 			await _help(targets[0].target)
 		else:
 			_help_armed = not targets.is_empty()
 			_set_hint(
-				Texts.HELP_ARMED_HINT if _help_armed else Texts.reason(help_for_button().validate(state)),
+				(
+					Texts.HELP_ARMED_HINT
+					if _help_armed
+					else Texts.reason(PlayerOptions.help_for_button(session).validate(state))
+				),
 				not _help_armed
 			)
 		return
-	_perform(_action_factories[id].call())
-
-
-## Gestes possibles avec le bouton Interagir : sortir une arme rangée,
-## ranger une arme tenue, ramasser une arme à portée de main.
-func interactions() -> Array[InteractAction]:
-	var found: Array[InteractAction] = []
-	var candidates: Array[InteractAction] = []
-	for weapon in _player.weapons:
-		candidates.append(InteractAction.draw(_player, weapon))
-	var stowable: Array[WeaponDef] = []
-	for weapon in _player.held:
-		if not stowable.has(weapon):
-			stowable.append(weapon)
-			candidates.append(InteractAction.stow(_player, weapon))
-	var offered: Dictionary[String, bool] = {}
-	for item in GroundItems.items_in_reach(state, _player):
-		var key := "%s %s" % [item.weapon.id, item.cell]
-		if not offered.has(key):
-			offered[key] = true
-			candidates.append(InteractAction.pick_up(_player, item.weapon.id, item.cell))
-	for action in candidates:
-		if action.validate(state).is_empty():
-			found.append(action)
-	return found
-
-
-## Pour le bouton Interagir : un geste possible s'il y en a, sinon un
-## ramassage sans objet, refusé avec sa raison.
-func interaction_for_button() -> Action:
-	var possible := interactions()
-	if not possible.is_empty():
-		return possible[0]
-	return InteractAction.new(_player, HandStep.new(HandStep.Kind.PICK_UP, null, _player.position))
-
-
-## Ramassages possibles maintenant (une arme à portée de main).
-func pick_ups() -> Array[InteractAction]:
-	var found: Array[InteractAction] = []
-	for action in interactions():
-		if action.step.kind == HandStep.Kind.PICK_UP:
-			found.append(action)
-	return found
-
-
-## Pour le bouton Ramasser : un ramassage possible s'il y en a, sinon celui
-## d'une arme à portée, refusé avec sa raison (interaction déjà faite…).
-func pick_up_for_button() -> Action:
-	var possible := pick_ups()
-	if not possible.is_empty():
-		return possible[0]
-	var items := GroundItems.items_in_reach(state, _player)
-	if not items.is_empty():
-		return InteractAction.pick_up(_player, items[0].weapon.id, items[0].cell)
-	return InteractAction.new(_player, HandStep.new(HandStep.Kind.PICK_UP, null, _player.position))
-
-
-## Pour le bouton Lâcher prise : la première créature agrippée, ou aucune
-## (refusé avec sa raison).
-func release_for_button() -> Action:
-	var held := Grappling.grappled_by(state, _player)
-	return ReleaseGrappleAction.new(_player, held[0] if not held.is_empty() else null)
-
-
-## Pour le bouton Magie : une action valide (une charge, toutes les
-## fléchettes sur le premier ennemi possible) s'il y en a une, sinon une
-## action refusée avec sa raison.
-func magic_for_button() -> Action:
-	var item := MagicAction.magic_item_of(_player)
-	var targets: Array[Combatant] = []
-	for enemy in state.living_enemies_of(_player):
-		if MagicAction.can_target(state, _player, enemy).is_empty():
-			for i in MagicAction.darts_for(1):
-				targets.append(enemy)
-			break
-	return MagicAction.new(_player, item, 1, targets)
+	_perform(PlayerOptions.action_from_factory(session, id))
 
 
 ## Magie : les charges se choisissent dans la barre, puis on clique une
 ## cible par fléchette.
 func _choose_magic() -> void:
 	var item := MagicAction.magic_item_of(_player)
-	var probe := magic_for_button()
+	var probe := PlayerOptions.magic_for_button(session)
 	var reason := probe.validate(state)
 	if not reason.is_empty() and reason != Action.INVALID_CHOICE:
 		_set_hint(Texts.reason(reason), true)
@@ -303,7 +222,7 @@ func _choose_magic() -> void:
 	_magic_charges = picked + 1
 	_magic_targets.clear()
 	_set_hint(LogTexts.magic_aim_hint(_magic_targets, MagicAction.darts_for(_magic_charges)))
-	_board.ring_cells = _token_cells(_magic_candidates())
+	_board.ring_cells = PlayerOptions.token_cells(session, _magic_candidates())
 
 
 ## Créatures que les fléchettes peuvent viser maintenant.
@@ -338,41 +257,10 @@ func _aim_dart(cell: Vector2i) -> void:
 	_perform(cast)
 
 
-## Façons possibles d'influencer `target` maintenant (Intimidation,
-## Persuasion).
-func _influences(target: Combatant) -> Array[InfluenceAction]:
-	var found: Array[InfluenceAction] = []
-	for skill in InfluenceAction.SKILLS:
-		var influence := InfluenceAction.new(_player, target, skill)
-		if influence.validate(state).is_empty():
-			found.append(influence)
-	return found
-
-
-## Ennemis que l'on peut influencer maintenant.
-func influence_targets() -> Array[Combatant]:
-	var found: Array[Combatant] = []
-	for enemy in state.living_enemies_of(_player):
-		if not _influences(enemy).is_empty():
-			found.append(enemy)
-	return found
-
-
-## Pour le bouton Influencer : une action valide s'il y en a, sinon une
-## action refusée avec sa raison (personne ne cèdera, action prise…).
-func influence_for_button() -> Action:
-	for enemy in influence_targets():
-		return _influences(enemy)[0]
-	for enemy in state.living_enemies_of(_player):
-		if Targeting.can_see(state, _player, enemy) and not enemy.is_down():
-			return InfluenceAction.new(_player, enemy, InfluenceAction.SKILLS[0])
-	return InfluenceAction.new(_player, null, InfluenceAction.SKILLS[0])
-
-
 ## Influence `target` : la façon (Intimider ou Persuader) se choisit dans la
 ## barre de commandes.
 func _influence(target: Combatant) -> void:
-	var options := _influences(target)
+	var options := PlayerOptions.influences(session, target)
 	if options.is_empty():
 		_set_hint(Texts.reason(InfluenceAction.new(_player, target, InfluenceAction.SKILLS[0]).validate(state)), true)
 		return
@@ -399,60 +287,6 @@ func _influence(target: Combatant) -> void:
 		_perform(options[picked])
 
 
-## Actions Étudier possibles maintenant : un ennemi en vue par type de
-## monstre encore inconnu.
-func _study_targets() -> Array[StudyAction]:
-	var found: Array[StudyAction] = []
-	var kinds: Array[StringName] = []
-	for enemy in state.living_enemies_of(_player):
-		var study := StudyAction.new(_player, enemy)
-		if not kinds.has(enemy.definition.id) and study.validate(state).is_empty():
-			kinds.append(enemy.definition.id)
-			found.append(study)
-	return found
-
-
-## Pour le bouton Étudier : une action valide s'il y en a, sinon une
-## action refusée avec sa raison (action prise, tous connus…).
-func study_for_button() -> Action:
-	var studies := _study_targets()
-	if not studies.is_empty():
-		return studies[0]
-	for enemy in state.living_enemies_of(_player):
-		if Targeting.can_see(state, _player, enemy):
-			return StudyAction.new(_player, enemy)
-	return StudyAction.new(_player, null)
-
-
-## Actions Aider possibles maintenant, une par créature : distraire un
-## ennemi ou stabiliser un mourant au contact, ou aider un allié en vue à
-## un test (avec la première compétence possible).
-func help_targets() -> Array[HelpAction]:
-	var found: Array[HelpAction] = []
-	for combatant in state.combatants:
-		if combatant == _player:
-			continue
-		var help := HelpAction.new(_player, combatant)
-		if help.validate(state).is_empty():
-			found.append(help)
-			continue
-		var assists := _assists(combatant)
-		if not assists.is_empty():
-			found.append(assists[0])
-	return found
-
-
-## Aider à un test : une action par compétence de l'aidant que l'allié
-## peut utiliser en combat (ASSIST_SKILLS), dans cet ordre.
-func _assists(ally: Combatant) -> Array[HelpAction]:
-	var found: Array[HelpAction] = []
-	for skill in ASSIST_SKILLS:
-		var assist := HelpAction.assist(_player, ally, skill)
-		if assist.validate(state).is_empty():
-			found.append(assist)
-	return found
-
-
 ## Aide `target` : un ennemi ou un mourant directement, un allié debout
 ## après le choix de la compétence, dans la barre de commandes.
 func _help(target: Combatant) -> void:
@@ -460,7 +294,7 @@ func _help(target: Combatant) -> void:
 	if direct.validate(state).is_empty():
 		_perform(direct)
 		return
-	var assists := _assists(target)
+	var assists := PlayerOptions.assists(session, target)
 	if assists.is_empty():
 		_set_hint(Texts.reason(direct.validate(state)), true)
 		return
@@ -482,19 +316,12 @@ func _help(target: Combatant) -> void:
 		_perform(assists[picked])
 
 
-## Pour le bouton Aider : une action valide s'il y en a, sinon une action
-## sans cible, refusée avec sa raison (action déjà prise, personne à aider).
-func help_for_button() -> Action:
-	var targets := help_targets()
-	return targets[0] if not targets.is_empty() else HelpAction.new(_player, null)
-
-
 func on_end_turn_pressed() -> void:
 	_help_armed = false
 	_magic_charges = 0
 	_study_armed = false
 	_influence_armed = false
-	if is_player_turn():
+	if PlayerOptions.is_player_turn(session):
 		_perform(EndTurnAction.new(_player))
 
 
@@ -502,14 +329,14 @@ func on_cell_clicked(cell: Vector2i) -> void:
 	if _picking_ready_cell:
 		ready_cell_picked.emit(cell)
 		return
-	if not is_player_turn():
+	if not PlayerOptions.is_player_turn(session):
 		return
 	if _magic_charges > 0:
 		_aim_dart(cell)
 		return
 	if _influence_armed:
 		_influence_armed = false
-		var urged := enemy_token_at(cell)
+		var urged := PlayerOptions.enemy_token_at(session, cell)
 		if urged != null:
 			await _influence(urged)
 		else:
@@ -517,7 +344,7 @@ func on_cell_clicked(cell: Vector2i) -> void:
 		return
 	if _study_armed:
 		_study_armed = false
-		var studied := enemy_token_at(cell)
+		var studied := PlayerOptions.enemy_token_at(session, cell)
 		if studied != null:
 			_perform(StudyAction.new(_player, studied))
 		else:
@@ -531,65 +358,9 @@ func on_cell_clicked(cell: Vector2i) -> void:
 		else:
 			_set_hint("")
 		return
-	var action := action_for_cell(cell)
+	var action := PlayerOptions.action_for_cell(session, cell)
 	if action != null:
 		_perform(action)
-
-
-## Ce que fait un clic sur une case, d'après ce que le joueur voit :
-## attaquer l'ennemi affiché, attaquer à l'aveugle la dernière position
-## connue d'un ennemi caché (ou toute case avec Maj), sinon s'y déplacer.
-func action_for_cell(cell: Vector2i) -> Action:
-	if cell == _player.position:
-		return null
-	# Un allié mourant au contact : on le stabilise (action Aider).
-	var ally := state.combatant_at(cell)
-	if ally != null and ally.side == _player.side and ally.is_dying():
-		return HelpAction.new(_player, ally)
-	var shown := enemy_token_at(cell)
-	# Agripper ou Pousser : seulement un ennemi qu'on voit.
-	if _weapon.is_unarmed() and _unarmed_mode != WeaponDef.UNARMED_STRIKE and shown != null:
-		var mode := (
-			UnarmedStrikeAction.Mode.GRAPPLE
-			if _unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID
-			else UnarmedStrikeAction.Mode.SHOVE
-		)
-		return UnarmedStrikeAction.new(_player, shown, mode)
-	if shown != null and not Stealth.is_hidden_from(state, shown, _player):
-		return _off_hand_or(AttackAction.new(_player, shown, _weapon))
-	var hidden_enemy := not Stealth.hidden_enemies_of(state, _player).is_empty()
-	if shown != null or (hidden_enemy and Input.is_key_pressed(KEY_SHIFT)):
-		return _off_hand_or(AttackAction.at_cell(_player, cell, _weapon))
-	return MoveAction.new(_player, cell)
-
-
-## Action déjà utilisée : la même attaque, de la main libre (propriété
-## Light), avec l'arme choisie si elle convient, sinon la première autre
-## arme Légère possible. Sinon `attack`, refusée avec sa raison.
-func _off_hand_or(attack: AttackAction) -> AttackAction:
-	if not state.action_used or state.light_attack_weapon == null:
-		return attack
-	var candidates: Array[WeaponDef] = [_weapon]
-	candidates.append_array(_player.weapons)
-	var first: AttackAction = null
-	for weapon in candidates:
-		var off_hand := AttackAction.new(_player, attack.target, weapon)
-		off_hand.cell = attack.cell
-		off_hand.off_hand = true
-		if first == null:
-			first = off_hand
-		if off_hand.validate(state).is_empty():
-			return off_hand
-	return first
-
-
-## Ennemi vivant dont le pion est affiché sur cette case (éventuellement à
-## sa dernière position connue, s'il est caché), ou `null`.
-func enemy_token_at(cell: Vector2i) -> Combatant:
-	for combatant: Combatant in _tokens:
-		if combatant.side != _player.side and not combatant.is_dead and _tokens[combatant].cell == cell:
-			return combatant
-	return null
 
 
 ## Préparer, en deux étapes dans la barre de commandes (le plateau reste
@@ -679,10 +450,6 @@ func _choose_ready() -> void:
 			_set_hint(Texts.reason(reason), true)
 
 
-func is_player_turn() -> bool:
-	return not _busy and not state.is_over and state.active() == _player
-
-
 ## Service (voir CombatSession.clear_action_preview).
 func _clear_action_preview() -> void:
 	session.clear_action_preview.call()
@@ -691,8 +458,3 @@ func _clear_action_preview() -> void:
 ## Service (voir CombatSession.clear_hover).
 func _clear_hover(clear_hint: bool = true) -> void:
 	session.clear_hover.call(clear_hint)
-
-
-## Service (voir CombatSession.token_cells).
-func _token_cells(combatants: Array[Combatant]) -> Array[Vector2i]:
-	return session.token_cells.call(combatants)
