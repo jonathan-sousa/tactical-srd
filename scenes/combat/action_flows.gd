@@ -31,83 +31,6 @@ const READY_MOVES: Array[StringName] = [ReadyAction.MOVE, StandardAction.DASH, S
 ## État partagé de la scène (donné par le contrôleur).
 var session: CombatSession
 
-var state: CombatState:
-	get:
-		return session.state
-	set(value):
-		session.state = value
-
-var _action_factories: Dictionary[StringName, Callable]:
-	get:
-		return session.action_factories
-	set(value):
-		session.action_factories = value
-var _board: BoardView:
-	get:
-		return session.board
-	set(value):
-		session.board = value
-var _busy: bool:
-	get:
-		return session.busy
-	set(value):
-		session.busy = value
-var _command_bar: CommandBar:
-	get:
-		return session.command_bar
-	set(value):
-		session.command_bar = value
-var _help_armed: bool:
-	get:
-		return session.help_armed
-	set(value):
-		session.help_armed = value
-var _influence_armed: bool:
-	get:
-		return session.influence_armed
-	set(value):
-		session.influence_armed = value
-var _magic_charges: int:
-	get:
-		return session.magic_charges
-	set(value):
-		session.magic_charges = value
-var _magic_targets: Array[Combatant]:
-	get:
-		return session.magic_targets
-	set(value):
-		session.magic_targets = value
-var _picking_ready_cell: bool:
-	get:
-		return session.picking_ready_cell
-	set(value):
-		session.picking_ready_cell = value
-var _player: Combatant:
-	get:
-		return session.player
-	set(value):
-		session.player = value
-var _study_armed: bool:
-	get:
-		return session.study_armed
-	set(value):
-		session.study_armed = value
-var _tokens: Dictionary[Combatant, TokenView]:
-	get:
-		return session.tokens
-	set(value):
-		session.tokens = value
-var _unarmed_mode: StringName:
-	get:
-		return session.unarmed_mode
-	set(value):
-		session.unarmed_mode = value
-var _weapon: WeaponDef:
-	get:
-		return session.weapon
-	set(value):
-		session.weapon = value
-
 
 func on_action_pressed(id: StringName) -> void:
 	if not PlayerOptions.is_player_turn(session):
@@ -126,13 +49,13 @@ func on_action_pressed(id: StringName) -> void:
 			if picked >= 0:
 				controller.perform(possible[picked])
 		else:
-			hud.set_hint(Texts.reason(PlayerOptions.action_from_factory(session, id).validate(state)), true)
+			hud.set_hint(Texts.reason(PlayerOptions.action_from_factory(session, id).validate(session.state)), true)
 		return
 	if id == ReadyAction.ID:
-		if PlayerOptions.action_from_factory(session, id).validate(state).is_empty():
+		if PlayerOptions.action_from_factory(session, id).validate(session.state).is_empty():
 			await _choose_ready()
 		else:
-			hud.set_hint(Texts.reason(PlayerOptions.action_from_factory(session, id).validate(state)), true)
+			hud.set_hint(Texts.reason(PlayerOptions.action_from_factory(session, id).validate(session.state)), true)
 		return
 	if id == MagicAction.ID:
 		await _choose_magic()
@@ -143,14 +66,14 @@ func on_action_pressed(id: StringName) -> void:
 		if urged.size() == 1:
 			await _influence(urged[0])
 		else:
-			_influence_armed = not urged.is_empty()
+			session.influence_armed = not urged.is_empty()
 			hud.set_hint(
 				(
 					Texts.INFLUENCE_ARMED_HINT
-					if _influence_armed
-					else Texts.reason(PlayerOptions.influence_for_button(session).validate(state))
+					if session.influence_armed
+					else Texts.reason(PlayerOptions.influence_for_button(session).validate(session.state))
 				),
-				not _influence_armed
+				not session.influence_armed
 			)
 		return
 	if id == StudyAction.ID:
@@ -159,14 +82,14 @@ func on_action_pressed(id: StringName) -> void:
 		if studies.size() == 1:
 			controller.perform(studies[0])
 		else:
-			_study_armed = not studies.is_empty()
+			session.study_armed = not studies.is_empty()
 			hud.set_hint(
 				(
 					Texts.STUDY_ARMED_HINT
-					if _study_armed
-					else Texts.reason(PlayerOptions.study_for_button(session).validate(state))
+					if session.study_armed
+					else Texts.reason(PlayerOptions.study_for_button(session).validate(session.state))
 				),
-				not _study_armed
+				not session.study_armed
 			)
 		return
 	if id == HelpAction.ID:
@@ -175,14 +98,14 @@ func on_action_pressed(id: StringName) -> void:
 		if targets.size() == 1:
 			await _help(targets[0].target)
 		else:
-			_help_armed = not targets.is_empty()
+			session.help_armed = not targets.is_empty()
 			hud.set_hint(
 				(
 					Texts.HELP_ARMED_HINT
-					if _help_armed
-					else Texts.reason(PlayerOptions.help_for_button(session).validate(state))
+					if session.help_armed
+					else Texts.reason(PlayerOptions.help_for_button(session).validate(session.state))
 				),
-				not _help_armed
+				not session.help_armed
 			)
 		return
 	controller.perform(PlayerOptions.action_from_factory(session, id))
@@ -191,39 +114,39 @@ func on_action_pressed(id: StringName) -> void:
 ## Magie : les charges se choisissent dans la barre, puis on clique une
 ## cible par fléchette.
 func _choose_magic() -> void:
-	var item := MagicAction.magic_item_of(_player)
+	var item := MagicAction.magic_item_of(session.player)
 	var probe := PlayerOptions.magic_for_button(session)
-	var reason := probe.validate(state)
+	var reason := probe.validate(session.state)
 	if not reason.is_empty() and reason != Action.INVALID_CHOICE:
 		hud.set_hint(Texts.reason(reason), true)
 		return
 	var labels: PackedStringArray = []
 	var no_icons: Array[Texture2D] = []
-	for charges in range(1, mini(MagicAction.MAX_CHARGES, _player.quantity_of(item.id)) + 1):
+	for charges in range(1, mini(MagicAction.MAX_CHARGES, session.player.quantity_of(item.id)) + 1):
 		labels.append(LogTexts.magic_charges_option(charges, MagicAction.darts_for(charges)))
-	var was_busy := _busy
-	_busy = true
+	var was_busy := session.busy
+	session.busy = true
 	hover_preview.clear_hover()
 	action_bar.clear_action_preview()
 	hud.refresh()
-	hud.set_hint(LogTexts.magic_prompt(_player.quantity_of(item.id)))
-	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
-	_busy = was_busy
+	hud.set_hint(LogTexts.magic_prompt(session.player.quantity_of(item.id)))
+	var picked := await session.command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
+	session.busy = was_busy
 	hud.refresh()
 	if picked < 0:
 		hud.set_hint("")
 		return
-	_magic_charges = picked + 1
-	_magic_targets.clear()
-	hud.set_hint(LogTexts.magic_aim_hint(_magic_targets, MagicAction.darts_for(_magic_charges)))
-	_board.ring_cells = PlayerOptions.token_cells(session, _magic_candidates())
+	session.magic_charges = picked + 1
+	session.magic_targets.clear()
+	hud.set_hint(LogTexts.magic_aim_hint(session.magic_targets, MagicAction.darts_for(session.magic_charges)))
+	session.board.ring_cells = PlayerOptions.token_cells(session, _magic_candidates())
 
 
 ## Créatures que les fléchettes peuvent viser maintenant.
 func _magic_candidates() -> Array[Combatant]:
 	var found: Array[Combatant] = []
-	for combatant in state.combatants:
-		if combatant != _player and MagicAction.can_target(state, _player, combatant).is_empty():
+	for combatant in session.state.combatants:
+		if combatant != session.player and MagicAction.can_target(session.state, session.player, combatant).is_empty():
 			found.append(combatant)
 	return found
 
@@ -231,22 +154,31 @@ func _magic_candidates() -> Array[Combatant]:
 ## Une fléchette de plus sur la créature de cette case ; toutes visées, le
 ## sort part. Un clic sans cible possible annule.
 func _aim_dart(cell: Vector2i) -> void:
-	var target := state.combatant_at(cell)
-	if target == null or target == _player or not MagicAction.can_target(state, _player, target).is_empty():
-		_magic_charges = 0
-		_magic_targets.clear()
-		_board.ring_cells = []
+	var target := session.state.combatant_at(cell)
+	if (
+		target == null
+		or target == session.player
+		or not MagicAction.can_target(session.state, session.player, target).is_empty()
+	):
+		session.magic_charges = 0
+		session.magic_targets.clear()
+		session.board.ring_cells = []
 		hud.set_hint("")
 		return
-	_magic_targets.append(target)
-	var darts := MagicAction.darts_for(_magic_charges)
-	if _magic_targets.size() < darts:
-		hud.set_hint(LogTexts.magic_aim_hint(_magic_targets, darts))
+	session.magic_targets.append(target)
+	var darts := MagicAction.darts_for(session.magic_charges)
+	if session.magic_targets.size() < darts:
+		hud.set_hint(LogTexts.magic_aim_hint(session.magic_targets, darts))
 		return
-	var cast := MagicAction.new(_player, MagicAction.magic_item_of(_player), _magic_charges, _magic_targets.duplicate())
-	_magic_charges = 0
-	_magic_targets.clear()
-	_board.ring_cells = []
+	var cast := MagicAction.new(
+		session.player,
+		MagicAction.magic_item_of(session.player),
+		session.magic_charges,
+		session.magic_targets.duplicate()
+	)
+	session.magic_charges = 0
+	session.magic_targets.clear()
+	session.board.ring_cells = []
 	hud.set_hint("")
 	controller.perform(cast)
 
@@ -257,7 +189,10 @@ func _influence(target: Combatant) -> void:
 	var options := PlayerOptions.influences(session, target)
 	if options.is_empty():
 		hud.set_hint(
-			Texts.reason(InfluenceAction.new(_player, target, InfluenceAction.SKILLS[0]).validate(state)), true
+			Texts.reason(
+				InfluenceAction.new(session.player, target, InfluenceAction.SKILLS[0]).validate(session.state)
+			),
+			true
 		)
 		return
 	var labels: PackedStringArray = []
@@ -266,18 +201,21 @@ func _influence(target: Combatant) -> void:
 		labels.append(
 			(
 				"%s (%s)"
-				% [Texts.INFLUENCE_OPTIONS[option.skill], LogTexts.signed(_player.definition.skill_bonus(option.skill))]
+				% [
+					Texts.INFLUENCE_OPTIONS[option.skill],
+					LogTexts.signed(session.player.definition.skill_bonus(option.skill))
+				]
 			)
 		)
-	var was_busy := _busy
-	_busy = true
+	var was_busy := session.busy
+	session.busy = true
 	hover_preview.clear_hover()
 	action_bar.clear_action_preview()
 	hud.refresh()
 	hud.set_hint(LogTexts.influence_prompt(target))
-	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
+	var picked := await session.command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
 	hud.set_hint("")
-	_busy = was_busy
+	session.busy = was_busy
 	hud.refresh()
 	if picked >= 0:
 		controller.perform(options[picked])
@@ -286,27 +224,27 @@ func _influence(target: Combatant) -> void:
 ## Aide `target` : un ennemi ou un mourant directement, un allié debout
 ## après le choix de la compétence, dans la barre de commandes.
 func _help(target: Combatant) -> void:
-	var direct := HelpAction.new(_player, target)
-	if direct.validate(state).is_empty():
+	var direct := HelpAction.new(session.player, target)
+	if direct.validate(session.state).is_empty():
 		controller.perform(direct)
 		return
 	var assists := PlayerOptions.assists(session, target)
 	if assists.is_empty():
-		hud.set_hint(Texts.reason(direct.validate(state)), true)
+		hud.set_hint(Texts.reason(direct.validate(session.state)), true)
 		return
 	var labels: PackedStringArray = []
 	var no_icons: Array[Texture2D] = []
 	for assist in assists:
 		labels.append(Texts.SKILL_NAMES[assist.skill])
-	var was_busy := _busy
-	_busy = true
+	var was_busy := session.busy
+	session.busy = true
 	hover_preview.clear_hover()
 	action_bar.clear_action_preview()
 	hud.refresh()
 	hud.set_hint(LogTexts.assist_prompt(target))
-	var picked := await _command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
+	var picked := await session.command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
 	hud.set_hint("")
-	_busy = was_busy
+	session.busy = was_busy
 	hud.refresh()
 	if picked >= 0:
 		controller.perform(assists[picked])
@@ -316,47 +254,47 @@ func _help(target: Combatant) -> void:
 ## un choix. Bascule l'intention du personnage (action gratuite).
 func on_knock_out_pressed() -> void:
 	if PlayerOptions.is_player_turn(session):
-		controller.perform(SetLethalAction.new(_player, not _player.lethal))
+		controller.perform(SetLethalAction.new(session.player, not session.player.lethal))
 
 
 func on_end_turn_pressed() -> void:
-	_help_armed = false
-	_magic_charges = 0
-	_study_armed = false
-	_influence_armed = false
+	session.help_armed = false
+	session.magic_charges = 0
+	session.study_armed = false
+	session.influence_armed = false
 	if PlayerOptions.is_player_turn(session):
-		controller.perform(EndTurnAction.new(_player))
+		controller.perform(EndTurnAction.new(session.player))
 
 
 func on_cell_clicked(cell: Vector2i) -> void:
-	if _picking_ready_cell:
+	if session.picking_ready_cell:
 		ready_cell_picked.emit(cell)
 		return
 	if not PlayerOptions.is_player_turn(session):
 		return
-	if _magic_charges > 0:
+	if session.magic_charges > 0:
 		_aim_dart(cell)
 		return
-	if _influence_armed:
-		_influence_armed = false
+	if session.influence_armed:
+		session.influence_armed = false
 		var urged := PlayerOptions.enemy_token_at(session, cell)
 		if urged != null:
 			await _influence(urged)
 		else:
 			hud.set_hint("")
 		return
-	if _study_armed:
-		_study_armed = false
+	if session.study_armed:
+		session.study_armed = false
 		var studied := PlayerOptions.enemy_token_at(session, cell)
 		if studied != null:
-			controller.perform(StudyAction.new(_player, studied))
+			controller.perform(StudyAction.new(session.player, studied))
 		else:
 			hud.set_hint("")
 		return
-	if _help_armed:
-		_help_armed = false
-		var occupant := state.combatant_at(cell)
-		if occupant != null and not Stealth.is_hidden_from(state, occupant, _player):
+	if session.help_armed:
+		session.help_armed = false
+		var occupant := session.state.combatant_at(cell)
+		if occupant != null and not Stealth.is_hidden_from(session.state, occupant, session.player):
 			await _help(occupant)
 		else:
 			hud.set_hint("")
@@ -370,8 +308,8 @@ func on_cell_clicked(cell: Vector2i) -> void:
 ## visible) : la réponse (l'attaque avec l'arme choisie, se déplacer, une
 ## action), puis le déclencheur. Échap : l'étape d'avant, ou renoncer.
 func _choose_ready() -> void:
-	var weapon := _weapon if _weapon != null else WeaponDef.unarmed_strike()
-	var mode := _unarmed_mode if weapon.is_unarmed() else &""
+	var weapon := session.weapon if session.weapon != null else WeaponDef.unarmed_strike()
+	var mode := session.unarmed_mode if weapon.is_unarmed() else &""
 	var responses: Array[StringName] = [ReadyAction.ATTACK]
 	var labels: PackedStringArray = [PromptTexts.ready_attack_option(weapon, mode)]
 	var attack_icon := mode if weapon.is_unarmed() else weapon.id
@@ -380,13 +318,13 @@ func _choose_ready() -> void:
 	responses.append(READY_MOVE_GROUP)
 	labels.append(Texts.READY_MOVE_GROUP)
 	icons.append(Icons.of(ReadyAction.MOVE))
-	var wand := MagicAction.magic_item_of(_player)
+	var wand := MagicAction.magic_item_of(session.player)
 	for id: StringName in Texts.READY_RESPONSE_NAMES:
-		if id == EscapeGrappleAction.ID and not Grappling.is_grappled(state, _player):
+		if id == EscapeGrappleAction.ID and not Grappling.is_grappled(session.state, session.player):
 			continue
 		if id in READY_MOVES:
 			continue
-		if id == MagicAction.ID and (wand == null or _player.quantity_of(wand.id) <= 0):
+		if id == MagicAction.ID and (wand == null or session.player.quantity_of(wand.id) <= 0):
 			continue
 		responses.append(id)
 		labels.append(Texts.READY_RESPONSE_NAMES[id])
@@ -395,8 +333,8 @@ func _choose_ready() -> void:
 	for trigger: StringName in ReadyAction.TRIGGERS:
 		triggers.append(PromptTexts.ready_trigger_option(trigger, weapon))
 	# Pendant la question, le plateau ne répond plus aux clics.
-	var was_busy := _busy
-	_busy = true
+	var was_busy := session.busy
+	session.busy = true
 	hover_preview.clear_hover()
 	action_bar.clear_action_preview()
 	hud.refresh()
@@ -407,7 +345,7 @@ func _choose_ready() -> void:
 	var no_icons: Array[Texture2D] = []
 	while true:
 		hud.set_hint(Texts.READY_RESPONSE_PROMPT)
-		picked = await _command_bar.choose(labels, icons, Texts.CHOICE_CANCEL)
+		picked = await session.command_bar.choose(labels, icons, Texts.CHOICE_CANCEL)
 		if picked < 0:
 			break
 		response = responses[picked]
@@ -421,7 +359,7 @@ func _choose_ready() -> void:
 				move_labels.append(Texts.READY_RESPONSE_NAMES[id])
 				move_icons.append(Icons.of(id) if Icons.has_icon(id) else null)
 			hud.set_hint(Texts.READY_MOVE_PROMPT)
-			var move := await _command_bar.choose(move_labels, move_icons, Texts.CHOICE_BACK)
+			var move := await session.command_bar.choose(move_labels, move_icons, Texts.CHOICE_BACK)
 			if move < 0:
 				continue
 			response = READY_MOVES[move]
@@ -429,24 +367,24 @@ func _choose_ready() -> void:
 		elif response == MagicAction.ID:
 			# Le sort se lance maintenant : combien de charges ?
 			var charge_labels: PackedStringArray = []
-			for count in range(1, mini(MagicAction.MAX_CHARGES, _player.quantity_of(wand.id)) + 1):
+			for count in range(1, mini(MagicAction.MAX_CHARGES, session.player.quantity_of(wand.id)) + 1):
 				charge_labels.append(LogTexts.magic_charges_option(count, MagicAction.darts_for(count)))
 			hud.set_hint(Texts.READY_MAGIC_PROMPT)
-			var count_picked := await _command_bar.choose(charge_labels, no_icons, Texts.CHOICE_BACK)
+			var count_picked := await session.command_bar.choose(charge_labels, no_icons, Texts.CHOICE_BACK)
 			if count_picked < 0:
 				continue
 			charges = count_picked + 1
 			chosen_label = charge_labels[count_picked]
 		hud.set_hint(PromptTexts.ready_trigger_prompt(chosen_label))
-		when = await _command_bar.choose(triggers, no_icons, Texts.CHOICE_BACK)
+		when = await session.command_bar.choose(triggers, no_icons, Texts.CHOICE_BACK)
 		if when >= 0:
 			break
 	hud.set_hint("")
-	_busy = was_busy
+	session.busy = was_busy
 	hud.refresh()
 	if picked >= 0 and when >= 0:
-		var ready := ReadyAction.new(_player, response, ReadyAction.TRIGGERS[when], weapon, mode, charges)
-		var reason := ready.validate(state)
+		var ready := ReadyAction.new(session.player, response, ReadyAction.TRIGGERS[when], weapon, mode, charges)
+		var reason := ready.validate(session.state)
 		if reason.is_empty():
 			controller.perform(ready)
 		else:

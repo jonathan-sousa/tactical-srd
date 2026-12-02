@@ -34,83 +34,6 @@ const UNARMED_MODES: Array[StringName] = [
 ## État partagé de la scène (donné par le contrôleur).
 var session: CombatSession
 
-var state: CombatState:
-	get:
-		return session.state
-	set(value):
-		session.state = value
-
-var _action_buttons: Dictionary[StringName, Button]:
-	get:
-		return session.action_buttons
-	set(value):
-		session.action_buttons = value
-var _action_factories: Dictionary[StringName, Callable]:
-	get:
-		return session.action_factories
-	set(value):
-		session.action_factories = value
-var _action_tip: BoardTooltip:
-	get:
-		return session.action_tip
-	set(value):
-		session.action_tip = value
-var _board: BoardView:
-	get:
-		return session.board
-	set(value):
-		session.board = value
-var _command_bar: CommandBar:
-	get:
-		return session.command_bar
-	set(value):
-		session.command_bar = value
-var _hovered_action: StringName:
-	get:
-		return session.hovered_action
-	set(value):
-		session.hovered_action = value
-var _hovered_action_button: Button:
-	get:
-		return session.hovered_action_button
-	set(value):
-		session.hovered_action_button = value
-var _knock_out_button: Button:
-	get:
-		return session.knock_out_button
-	set(value):
-		session.knock_out_button = value
-var _player: Combatant:
-	get:
-		return session.player
-	set(value):
-		session.player = value
-var _tokens: Dictionary[Combatant, TokenView]:
-	get:
-		return session.tokens
-	set(value):
-		session.tokens = value
-var _unarmed_buttons: Dictionary[StringName, Button]:
-	get:
-		return session.unarmed_buttons
-	set(value):
-		session.unarmed_buttons = value
-var _unarmed_mode: StringName:
-	get:
-		return session.unarmed_mode
-	set(value):
-		session.unarmed_mode = value
-var _weapon: WeaponDef:
-	get:
-		return session.weapon
-	set(value):
-		session.weapon = value
-var _weapon_buttons: Dictionary[WeaponDef, Button]:
-	get:
-		return session.weapon_buttons
-	set(value):
-		session.weapon_buttons = value
-
 @onready var _side_panel: Control = %SidePanel
 
 
@@ -119,15 +42,15 @@ var _weapon_buttons: Dictionary[WeaponDef, Button]:
 ## actions à leur rang, chacune avec sa touche fixe. L'arme choisie sert à
 ## attaquer ; en changer ne coûte rien (voir docs/rules-deviations.md).
 func build_command_bar() -> void:
-	_command_bar.clear()
-	_weapon_buttons.clear()
-	_unarmed_buttons.clear()
-	_action_buttons.clear()
-	_action_factories.clear()
+	session.command_bar.clear()
+	session.weapon_buttons.clear()
+	session.unarmed_buttons.clear()
+	session.action_buttons.clear()
+	session.action_factories.clear()
 	clear_action_preview()
 	# Armes et options à mains nues forment un seul choix.
 	var group := ButtonGroup.new()
-	_command_bar.add_attack_header(Texts.SECTION_WEAPONS)
+	session.command_bar.add_attack_header(Texts.SECTION_WEAPONS)
 	var weapons := PlayerOptions.attack_weapons(session)
 	for i in weapons.size():
 		var weapon := weapons[i]
@@ -137,16 +60,16 @@ func build_command_bar() -> void:
 		button.pressed.connect(on_weapon_pressed.bind(weapon))
 		button.mouse_entered.connect(_on_weapon_hovered.bind(weapon, button))
 		if i < KeyMap.WEAPON_KEYS.size():
-			_command_bar.add_action(
+			session.command_bar.add_action(
 				button,
 				CommandBar.Tier.ATTACK,
 				key_shortcut(KeyMap.WEAPON_KEYS[i], true),
 				KeyMap.physical_label(KeyMap.WEAPON_KEYS[i])
 			)
 		else:
-			_command_bar.add_action(button, CommandBar.Tier.ATTACK, null, "")
-		_weapon_buttons[weapon] = button
-	_command_bar.add_attack_header(Texts.UNARMED_SECTION)
+			session.command_bar.add_action(button, CommandBar.Tier.ATTACK, null, "")
+		session.weapon_buttons[weapon] = button
+	session.command_bar.add_attack_header(Texts.UNARMED_SECTION)
 	for i in UNARMED_MODES.size():
 		var mode := UNARMED_MODES[i]
 		var button := _make_choice_button(group)
@@ -154,57 +77,59 @@ func build_command_bar() -> void:
 		button.icon = Icons.of(mode)
 		button.pressed.connect(_on_unarmed_pressed.bind(mode))
 		button.mouse_entered.connect(_on_unarmed_hovered.bind(mode, button))
-		_command_bar.add_action(
+		session.command_bar.add_action(
 			button,
 			CommandBar.Tier.ATTACK,
 			key_shortcut(KeyMap.UNARMED_KEYS[i], true),
 			KeyMap.physical_label(KeyMap.UNARMED_KEYS[i])
 		)
-		_unarmed_buttons[mode] = button
+		session.unarmed_buttons[mode] = button
 	# Option : assommer plutôt que tuer. Hors du choix d'arme (pas de groupe).
-	_command_bar.add_attack_header(Texts.SECTION_ATTACK_OPTION)
-	_knock_out_button = _make_bar_button()
-	_knock_out_button.toggle_mode = true
-	_knock_out_button.text = Texts.KNOCK_OUT
-	_knock_out_button.icon = Icons.of(Texts.KNOCK_OUT_ID)
-	_knock_out_button.add_child(_cost_stripe(Palette.FREE))
-	_knock_out_button.pressed.connect(action_flows.on_knock_out_pressed)
-	_knock_out_button.mouse_entered.connect(
+	session.command_bar.add_attack_header(Texts.SECTION_ATTACK_OPTION)
+	session.knock_out_button = _make_bar_button()
+	session.knock_out_button.toggle_mode = true
+	session.knock_out_button.text = Texts.KNOCK_OUT
+	session.knock_out_button.icon = Icons.of(Texts.KNOCK_OUT_ID)
+	session.knock_out_button.add_child(_cost_stripe(Palette.FREE))
+	session.knock_out_button.pressed.connect(action_flows.on_knock_out_pressed)
+	session.knock_out_button.mouse_entered.connect(
 		func() -> void:
 			_show_button_tip(
 				HudTexts.action_tip_title(Texts.KNOCK_OUT, Texts.COST_FREE, Palette.FREE),
 				Texts.KNOCK_OUT_TOOLTIP,
-				_knock_out_button
+				session.knock_out_button
 			)
 	)
-	_knock_out_button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
-	_command_bar.add_action(
-		_knock_out_button,
+	session.knock_out_button.mouse_exited.connect(func() -> void: session.action_tip.hide_content())
+	session.command_bar.add_action(
+		session.knock_out_button,
 		CommandBar.Tier.ATTACK,
 		key_shortcut(KeyMap.KNOCK_OUT_KEY, true),
 		KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY)
 	)
 
 	for kind in StandardAction.ALL:
-		_action_factories[kind] = func() -> Action: return StandardAction.new(_player, kind)
-	_action_factories[SearchAction.ID] = func() -> Action: return SearchAction.new(_player)
-	_action_factories[HideAction.ID] = func() -> Action: return HideAction.new(_player)
-	_action_factories[HelpAction.ID] = func() -> Action: return PlayerOptions.help_for_button(session)
-	_action_factories[StandUpAction.ID] = func() -> Action: return StandUpAction.new(_player)
-	_action_factories[InteractAction.ID] = func() -> Action: return PlayerOptions.interaction_for_button(session)
-	_action_factories[InteractAction.PICK_UP_ID] = func() -> Action: return PlayerOptions.pick_up_for_button(session)
-	_action_factories[EscapeGrappleAction.ID] = func() -> Action: return EscapeGrappleAction.new(_player)
-	_action_factories[StudyAction.ID] = func() -> Action: return PlayerOptions.study_for_button(session)
-	_action_factories[InfluenceAction.ID] = func() -> Action: return PlayerOptions.influence_for_button(session)
-	_action_factories[MagicAction.ID] = func() -> Action: return PlayerOptions.magic_for_button(session)
-	_action_factories[ReleaseGrappleAction.ID] = func() -> Action: return PlayerOptions.release_for_button(session)
+		session.action_factories[kind] = func() -> Action: return StandardAction.new(session.player, kind)
+	session.action_factories[SearchAction.ID] = func() -> Action: return SearchAction.new(session.player)
+	session.action_factories[HideAction.ID] = func() -> Action: return HideAction.new(session.player)
+	session.action_factories[HelpAction.ID] = func() -> Action: return PlayerOptions.help_for_button(session)
+	session.action_factories[StandUpAction.ID] = func() -> Action: return StandUpAction.new(session.player)
+	session.action_factories[InteractAction.ID] = func() -> Action: return PlayerOptions.interaction_for_button(session)
+	session.action_factories[InteractAction.PICK_UP_ID] = func() -> Action:
+		return PlayerOptions.pick_up_for_button(session)
+	session.action_factories[EscapeGrappleAction.ID] = func() -> Action: return EscapeGrappleAction.new(session.player)
+	session.action_factories[StudyAction.ID] = func() -> Action: return PlayerOptions.study_for_button(session)
+	session.action_factories[InfluenceAction.ID] = func() -> Action: return PlayerOptions.influence_for_button(session)
+	session.action_factories[MagicAction.ID] = func() -> Action: return PlayerOptions.magic_for_button(session)
+	session.action_factories[ReleaseGrappleAction.ID] = func() -> Action:
+		return PlayerOptions.release_for_button(session)
 	# Préparer : sa réponse et son déclencheur se choisissent ensuite ; le
 	# bouton ne vérifie que l'action du tour.
-	_action_factories[ReadyAction.ID] = func() -> Action:
-		return ReadyAction.new(_player, ReadyAction.ATTACK, ReadyAction.ADJACENT)
+	session.action_factories[ReadyAction.ID] = func() -> Action:
+		return ReadyAction.new(session.player, ReadyAction.ATTACK, ReadyAction.ADJACENT)
 	var common: Array[StringName] = COMMON_ACTIONS.duplicate()
-	if _player.definition.second_wind_uses > 0:
-		_action_factories[Texts.SECOND_WIND_ID] = func() -> Action: return SecondWindAction.new(_player)
+	if session.player.definition.second_wind_uses > 0:
+		session.action_factories[Texts.SECOND_WIND_ID] = func() -> Action: return SecondWindAction.new(session.player)
 		common.append(Texts.SECOND_WIND_ID)
 	for id in common:
 		_add_action_button(id, CommandBar.Tier.COMMON)
@@ -220,41 +145,43 @@ func _make_choice_button(group: ButtonGroup) -> Button:
 	button.toggle_mode = true
 	button.button_group = group
 	button.add_child(_cost_stripe(Palette.FREE))
-	button.mouse_exited.connect(func() -> void: _action_tip.hide_content())
+	button.mouse_exited.connect(func() -> void: session.action_tip.hide_content())
 	return button
 
 
 func _on_unarmed_pressed(mode: StringName) -> void:
-	_weapon = WeaponDef.unarmed_strike()
-	_unarmed_mode = mode
+	session.weapon = WeaponDef.unarmed_strike()
+	session.unarmed_mode = mode
 	hud.refresh()
 
 
 func _on_unarmed_hovered(mode: StringName, button: Button) -> void:
 	clear_action_preview()
 	var title := HudTexts.action_tip_title(Texts.UNARMED_MODE_NAMES[mode], Texts.COST_FREE, Palette.FREE)
-	var body := HudTexts.unarmed_mode_tooltip(_player, mode, UnarmedStrikeAction.dc(_player))
+	var body := HudTexts.unarmed_mode_tooltip(session.player, mode, UnarmedStrikeAction.dc(session.player))
 	_show_button_tip(title, body, button)
 
 
 ## Survol du bouton Attaque : l'arme ou l'option choisie, et comment s'en
 ## servir. Rien quand son volet est ouvert (la bulle le cacherait).
 func on_attack_hovered() -> void:
-	if _command_bar.is_flyout_open() or state == null:
+	if session.command_bar.is_flyout_open() or session.state == null:
 		return
 	clear_action_preview()
 	var body := ""
-	if _weapon.is_unarmed():
-		body = HudTexts.unarmed_mode_tooltip(_player, _unarmed_mode, UnarmedStrikeAction.dc(_player))
+	if session.weapon.is_unarmed():
+		body = HudTexts.unarmed_mode_tooltip(
+			session.player, session.unarmed_mode, UnarmedStrikeAction.dc(session.player)
+		)
 	else:
-		body = HudTexts.weapon_tooltip(_player, _weapon)
+		body = HudTexts.weapon_tooltip(session.player, session.weapon)
 	body += "\n" + Texts.colored(Texts.ATTACK_SLOT_HINT, Palette.MUTED)
 	if _has_off_hand():
 		body += "\n" + Texts.colored(Texts.OFF_HAND_REMINDER_TOOLTIP, Palette.MUTED)
 	_show_button_tip(
 		HudTexts.action_tip_title(Texts.ATTACK_TITLE, Texts.COST_ACTION, Palette.ACTION),
 		body,
-		_command_bar.attack_button
+		session.command_bar.attack_button
 	)
 
 
@@ -263,10 +190,10 @@ func on_attack_hovered() -> void:
 ## qui déborde sur le panneau.
 func _show_button_tip(title: String, body: String, _button: Button) -> void:
 	var area := _side_panel.get_global_rect()
-	var flyout := _command_bar.open_flyout_rect()
+	var flyout := session.command_bar.open_flyout_rect()
 	if flyout.has_area() and flyout.intersects(area):
 		area.size.y = minf(area.size.y, flyout.position.y - area.position.y)
-	_action_tip.show_in(title, body, area)
+	session.action_tip.show_in(title, body, area)
 
 
 ## Couleur du coût d'une action : son liseré et le titre de sa bulle.
@@ -292,19 +219,19 @@ func _add_action_button(id: StringName, tier: CommandBar.Tier) -> Button:
 	button.mouse_entered.connect(on_action_hovered.bind(id, button))
 	button.mouse_exited.connect(on_action_unhovered.bind(button))
 	if KeyMap.ACTION_KEYS.has(id):
-		_command_bar.add_action(
+		session.command_bar.add_action(
 			button, tier, key_shortcut(KeyMap.ACTION_KEYS[id]), OS.get_keycode_string(KeyMap.ACTION_KEYS[id])
 		)
 	elif KeyMap.PHYSICAL_ACTION_KEYS.has(id):
-		_command_bar.add_action(
+		session.command_bar.add_action(
 			button,
 			tier,
 			key_shortcut(KeyMap.PHYSICAL_ACTION_KEYS[id], true),
 			KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[id])
 		)
 	else:
-		_command_bar.add_action(button, tier, null, "")
-	_action_buttons[id] = button
+		session.command_bar.add_action(button, tier, null, "")
+	session.action_buttons[id] = button
 	return button
 
 
@@ -326,39 +253,39 @@ static func _cost_stripe(color: Color) -> ColorRect:
 ## Survol d'un bouton d'action : sa bulle (coût, effet, raison d'un refus) et
 ## son aperçu sur le plateau.
 func on_action_hovered(id: StringName, button: Button) -> void:
-	_hovered_action = id
-	_hovered_action_button = button
+	session.hovered_action = id
+	session.hovered_action_button = button
 	show_action_preview()
 
 
 func on_action_unhovered(button: Button) -> void:
-	if button == _hovered_action_button:
+	if button == session.hovered_action_button:
 		clear_action_preview()
 
 
 func clear_action_preview() -> void:
-	_hovered_action = &""
-	_hovered_action_button = null
-	if _action_tip != null:
-		_action_tip.hide_content()
-	_board.reach_preview = []
-	_board.hiding_preview = []
-	_board.ring_cells = []
-	_board.threats_faded = false
-	_board.threat_preview = []
+	session.hovered_action = &""
+	session.hovered_action_button = null
+	if session.action_tip != null:
+		session.action_tip.hide_content()
+	session.board.reach_preview = []
+	session.board.hiding_preview = []
+	session.board.ring_cells = []
+	session.board.threats_faded = false
+	session.board.threat_preview = []
 
 
 func show_action_preview() -> void:
-	var id := _hovered_action
-	if id.is_empty() or state == null:
+	var id := session.hovered_action
+	if id.is_empty() or session.state == null:
 		return
-	_board.reach_preview = []
-	_board.hiding_preview = []
-	_board.ring_cells = []
-	_board.threats_faded = false
-	_board.threat_preview = []
-	var action: Action = _action_factories[id].call()
-	var reason := action.validate(state)
+	session.board.reach_preview = []
+	session.board.hiding_preview = []
+	session.board.ring_cells = []
+	session.board.threats_faded = false
+	session.board.threat_preview = []
+	var action: Action = session.action_factories[id].call()
+	var reason := action.validate(session.state)
 	var lines: PackedStringArray = [Texts.ACTION_DESCRIPTIONS[id]]
 	if PlayerOptions.is_player_turn(session):
 		var preview := _action_preview_text(id)
@@ -369,11 +296,11 @@ func show_action_preview() -> void:
 	var cost: String = Texts.ACTION_COSTS[id]
 	var color := _cost_color(id)
 	if id == InteractAction.ID or id == InteractAction.PICK_UP_ID:
-		var utilize := InteractAction.needs_utilize(state)
+		var utilize := InteractAction.needs_utilize(session.state)
 		cost = Texts.COST_UTILIZE if utilize else Texts.COST_FREE
 		color = Palette.ACTION if utilize else Palette.FREE
 	_show_button_tip(
-		HudTexts.action_tip_title(Texts.action_name(id), cost, color), "\n".join(lines), _hovered_action_button
+		HudTexts.action_tip_title(Texts.action_name(id), cost, color), "\n".join(lines), session.hovered_action_button
 	)
 
 
@@ -382,17 +309,19 @@ func show_action_preview() -> void:
 func _action_preview_text(id: StringName) -> String:
 	match id:
 		StandardAction.DASH:
-			var speed := state.speed_in_squares(_player)
-			var current := Movement.reachable_cells(state)
-			var extended := Movement.reachable_from(state, _player, _player.position, state.movement_left + speed)
+			var speed := session.state.speed_in_squares(session.player)
+			var current := Movement.reachable_cells(session.state)
+			var extended := Movement.reachable_from(
+				session.state, session.player, session.player.position, session.state.movement_left + speed
+			)
 			var extra: Array[Vector2i] = []
 			for cell: Vector2i in extended:
 				if not current.has(cell):
 					extra.append(cell)
-			_board.reach_preview = extra
-			return HudTexts.preview_dash(state.movement_left, state.movement_left + speed)
+			session.board.reach_preview = extra
+			return HudTexts.preview_dash(session.state.movement_left, session.state.movement_left + speed)
 		StandardAction.DISENGAGE:
-			var threats := OpportunityAttacks.threat_cells(state, _player)
+			var threats := OpportunityAttacks.threat_cells(session.state, session.player)
 			var cells: Array[Vector2i] = []
 			var threatening: Array[Combatant] = []
 			for cell: Vector2i in threats:
@@ -400,42 +329,45 @@ func _action_preview_text(id: StringName) -> String:
 				for enemy: Combatant in threats[cell]:
 					if not threatening.has(enemy):
 						threatening.append(enemy)
-			_board.threat_preview = cells
-			_board.threats_faded = true
+			session.board.threat_preview = cells
+			session.board.threats_faded = true
 			return HudTexts.preview_disengage(threatening)
 		StandardAction.DODGE:
-			var seeing := Stealth.enemies_seeing(state, _player)
-			_board.ring_cells = PlayerOptions.token_cells(session, seeing)
+			var seeing := Stealth.enemies_seeing(session.state, session.player)
+			session.board.ring_cells = PlayerOptions.token_cells(session, seeing)
 			return HudTexts.preview_dodge(seeing)
 		HideAction.ID:
-			_board.hiding_preview = Stealth.hiding_cells(state, _player)
-			var seeing := Stealth.enemies_seeing(state, _player)
-			_board.ring_cells = PlayerOptions.token_cells(session, seeing)
+			session.board.hiding_preview = Stealth.hiding_cells(session.state, session.player)
+			var seeing := Stealth.enemies_seeing(session.state, session.player)
+			session.board.ring_cells = PlayerOptions.token_cells(session, seeing)
 			var here := Texts.PREVIEW_HIDE_HERE if seeing.is_empty() else HudTexts.preview_hide_seen(seeing)
 			return "%s\n%s" % [Texts.PREVIEW_HIDE_CELLS, here]
 		InfluenceAction.ID:
 			var urged := PlayerOptions.influence_targets(session)
-			_board.ring_cells = PlayerOptions.token_cells(session, urged)
+			session.board.ring_cells = PlayerOptions.token_cells(session, urged)
 			return Texts.PREVIEW_INFLUENCE if not urged.is_empty() else ""
 		StudyAction.ID:
 			var unknown: Array[Combatant] = []
-			for enemy in state.living_enemies_of(_player):
-				if Targeting.can_see(state, _player, enemy) and not Knowledge.knows(state, enemy.definition):
+			for enemy in session.state.living_enemies_of(session.player):
+				if (
+					Targeting.can_see(session.state, session.player, enemy)
+					and not Knowledge.knows(session.state, enemy.definition)
+				):
 					unknown.append(enemy)
-			_board.ring_cells = PlayerOptions.token_cells(session, unknown)
+			session.board.ring_cells = PlayerOptions.token_cells(session, unknown)
 			return Texts.PREVIEW_STUDY if not unknown.is_empty() else ""
 		HelpAction.ID:
 			var targets: Array[Combatant] = []
 			for help in PlayerOptions.help_targets(session):
 				targets.append(help.target)
-			_board.ring_cells = PlayerOptions.token_cells(session, targets)
+			session.board.ring_cells = PlayerOptions.token_cells(session, targets)
 			return Texts.PREVIEW_HELP if not targets.is_empty() else ""
 		SearchAction.ID:
-			var hidden := Stealth.hidden_enemies_of(state, _player)
-			_board.ring_cells = PlayerOptions.token_cells(session, hidden)
+			var hidden := Stealth.hidden_enemies_of(session.state, session.player)
+			session.board.ring_cells = PlayerOptions.token_cells(session, hidden)
 			return HudTexts.preview_search(hidden.size())
 		StandUpAction.ID:
-			return HudTexts.preview_stand_up(StandUpAction.cost(state, _player))
+			return HudTexts.preview_stand_up(StandUpAction.cost(session.state, session.player))
 		InteractAction.ID, InteractAction.PICK_UP_ID:
 			var options: PackedStringArray = []
 			var cells: Array[Vector2i] = []
@@ -445,7 +377,7 @@ func _action_preview_text(id: StringName) -> String:
 				options.append(PromptTexts.hand_step_option(action.step))
 				if action.step.kind == HandStep.Kind.PICK_UP:
 					cells.append(action.step.cell)
-			_board.reach_preview = cells
+			session.board.reach_preview = cells
 			return "\n".join(options)
 	return ""
 
@@ -481,23 +413,23 @@ func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:
 	clear_action_preview()
 	var title := HudTexts.action_tip_title(weapon.display_name, Texts.COST_FREE, Palette.FREE)
 	var body := (
-		HudTexts.weapon_tooltip(_player, weapon)
+		HudTexts.weapon_tooltip(session.player, weapon)
 		+ "\n"
-		+ Texts.colored(HudTexts.weapon_whereabouts(_player, weapon, state), Palette.ALLY)
+		+ Texts.colored(HudTexts.weapon_whereabouts(session.player, weapon, session.state), Palette.ALLY)
 	)
 	_show_button_tip(title, body, button)
 
 
 func on_weapon_pressed(weapon: WeaponDef) -> void:
-	_weapon = weapon
-	_unarmed_mode = WeaponDef.UNARMED_STRIKE
+	session.weapon = weapon
+	session.unarmed_mode = WeaponDef.UNARMED_STRIKE
 	hud.refresh()
 
 
 ## Deux armes légères : l'attaque de la main libre est possible.
 func _has_off_hand() -> bool:
 	var light := 0
-	for weapon in _player.weapons:
+	for weapon in session.player.weapons:
 		if weapon.properties.has(WeaponDef.LIGHT):
 			light += 1
 	return light >= 2
