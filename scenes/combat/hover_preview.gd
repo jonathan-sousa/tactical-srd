@@ -114,24 +114,9 @@ var _unarmed_mode: StringName:
 		session.unarmed_mode = value
 
 
-## Service (voir CombatSession.action_for_cell).
-func _action_for_cell(cell: Vector2i) -> Action:
-	return session.action_for_cell.call(cell)
-
-
-## Service (voir CombatSession.enemy_token_at).
-func _enemy_token_at(cell: Vector2i) -> Combatant:
-	return session.enemy_token_at.call(cell)
-
-
 ## Service (voir CombatSession.idle_hint).
 func _idle_hint() -> String:
 	return session.idle_hint.call()
-
-
-## Service (voir CombatSession.is_player_turn).
-func _is_player_turn() -> bool:
-	return session.is_player_turn.call()
 
 
 ## Service (voir CombatSession.set_hint).
@@ -143,8 +128,8 @@ func on_cell_hovered(cell: Vector2i) -> void:
 	_hovered_cell = cell
 	# Hors de son tour, la ligne d'aide garde son message (« Tour de
 	# l'adversaire… ») : seuls la bulle et les aperçus s'effacent.
-	clear_hover(_is_player_turn())
-	if not _is_player_turn() or cell == BoardView.NO_CELL or _sheet.visible:
+	clear_hover(PlayerOptions.is_player_turn(session))
+	if not PlayerOptions.is_player_turn(session) or cell == BoardView.NO_CELL or _sheet.visible:
 		return
 	if _help_armed:
 		_set_hint(Texts.HELP_ARMED_HINT)
@@ -158,7 +143,7 @@ func on_cell_hovered(cell: Vector2i) -> void:
 	if _influence_armed:
 		_set_hint(Texts.INFLUENCE_ARMED_HINT)
 		return
-	var shown := _enemy_token_at(cell)
+	var shown := PlayerOptions.enemy_token_at(session, cell)
 	if shown != null:
 		_hover_enemy(shown, cell)
 		return
@@ -175,7 +160,7 @@ func on_cell_right_clicked(cell: Vector2i) -> void:
 	if _picking_ready_cell:
 		ready_cell_picked.emit(BoardView.NO_CELL)
 		return
-	if not _is_player_turn():
+	if not PlayerOptions.is_player_turn(session):
 		return
 	var combatant := state.combatant_at(cell)
 	if combatant != null:
@@ -185,7 +170,7 @@ func on_cell_right_clicked(cell: Vector2i) -> void:
 ## Fiche d'un combattant (clic droit sur son pion ou sa pastille), pendant
 ## son tour.
 func open_sheet(combatant: Combatant) -> void:
-	if not _is_player_turn() or Stealth.is_hidden_from(state, combatant, _player):
+	if not PlayerOptions.is_player_turn(session) or Stealth.is_hidden_from(state, combatant, _player):
 		return
 	var is_enemy := combatant.side != _player.side
 	_tooltip.hide_content()
@@ -277,7 +262,7 @@ func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 	)
 	if Stealth.is_hidden_from(state, enemy, _player):
 		body = Texts.TOOLTIP_HIDDEN
-	var action := _action_for_cell(cell)
+	var action := PlayerOptions.action_for_cell(session, cell)
 	var attack := action as AttackAction
 	var reason := action.validate(state)
 	_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
@@ -330,7 +315,7 @@ func _hover_ally(ally: Combatant) -> void:
 	if ally == _player:
 		body += "\n" + Texts.colored(Texts.TOOLTIP_YOUR_TURN, Palette.MUTED)
 	else:
-		var action := _action_for_cell(ally.position)
+		var action := PlayerOptions.action_for_cell(session, ally.position)
 		if action is HelpAction:
 			var reason := action.validate(state)
 			body += "\n" + (LogTexts.stabilize_hint(_player, ally) if reason.is_empty() else HudTexts.refusal(reason))
@@ -359,7 +344,7 @@ func _hover_ground(cell: Vector2i) -> void:
 	var items := GroundItems.items_at(state, cell)
 	if not items.is_empty():
 		lines.append(HudTexts.ground_line(items))
-	var move := _action_for_cell(cell)
+	var move := PlayerOptions.action_for_cell(session, cell)
 	var reason := move.validate(state)
 	_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
 	if move is MoveAction and reason.is_empty():

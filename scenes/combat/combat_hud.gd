@@ -137,7 +137,7 @@ var _weapon_buttons: Dictionary[WeaponDef, Button]:
 
 func refresh() -> void:
 	# Une arme ramassée rejoint le volet Attaque : on reconstruit la barre.
-	if _weapon_buttons.size() != _attack_weapons().size():
+	if _weapon_buttons.size() != PlayerOptions.attack_weapons(session).size():
 		_build_command_bar()
 	_panel.refresh(_player, state)
 	_initiative_bar.refresh(state, _player)
@@ -145,7 +145,7 @@ func refresh() -> void:
 		_tokens[combatant].conditions = Effects.effects_on(state, combatant)
 	_spread_shared_tokens()
 
-	var player_turn := _is_player_turn()
+	var player_turn := PlayerOptions.is_player_turn(session)
 	var reachable: Dictionary[Vector2i, int] = {}
 	if player_turn:
 		reachable = Movement.reachable_cells(state)
@@ -154,7 +154,7 @@ func refresh() -> void:
 	if player_turn:
 		for enemy in state.living_enemies_of(_player):
 			var cell := _tokens[enemy].cell
-			var action := _action_for_cell(cell)
+			var action := PlayerOptions.action_for_cell(session, cell)
 			if (action is AttackAction or action is UnarmedStrikeAction) and action.validate(state).is_empty():
 				attackable.append(cell)
 	_board.attackable = attackable
@@ -265,7 +265,7 @@ func set_hint(text: String, warning: bool = false) -> void:
 ## les HINT_GESTURE_ROUNDS premiers rounds, le rappel des gestes (ensuite,
 ## il est dans le menu Pause, page « Commandes ») ; sinon rien.
 func idle_hint() -> String:
-	if state == null or not _is_player_turn():
+	if state == null or not PlayerOptions.is_player_turn(session):
 		return ""
 	if state.aftermath:
 		return Texts.AFTERMATH_HINT
@@ -289,24 +289,9 @@ func set_pulse(enabled: bool) -> void:
 		_pulse.tween_property(_end_turn_button, "modulate", Color.WHITE, 0.5)
 
 
-## Service (voir CombatSession.action_for_cell).
-func _action_for_cell(cell: Vector2i) -> Action:
-	return session.action_for_cell.call(cell)
-
-
-## Service (voir CombatSession.attack_weapons).
-func _attack_weapons() -> Array[WeaponDef]:
-	return session.attack_weapons.call()
-
-
 ## Service (voir CombatSession.build_command_bar).
 func _build_command_bar() -> void:
 	session.build_command_bar.call()
-
-
-## Service (voir CombatSession.is_player_turn).
-func _is_player_turn() -> bool:
-	return session.is_player_turn.call()
 
 
 ## Service (voir CombatSession.on_cell_hovered).

@@ -190,12 +190,12 @@ func test_step_by_step_waits_for_space_before_each_enemy_action() -> void:
 	Settings.combat_speed = Settings.CombatSpeed.FAST
 	# Les attentes suivantes : Espace jusqu'à la main du joueur.
 	for _i: int in 10:
-		if _scene.get_node("%ActionFlows").call("is_player_turn"):
+		if PlayerOptions.is_player_turn((_scene as CombatController).session):
 			break
 		if _scene.get("_awaiting_step"):
 			_runner.simulate_key_pressed(KEY_SPACE)
 		await _runner.simulate_frames(10, 20)
-	assert_bool(_scene.get_node("%ActionFlows").call("is_player_turn")).is_true()
+	assert_bool(PlayerOptions.is_player_turn((_scene as CombatController).session)).is_true()
 
 
 func test_the_pace_scales_the_enemy_pause() -> void:

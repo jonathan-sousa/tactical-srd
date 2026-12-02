@@ -4,8 +4,9 @@
 ## choisis, et les vues communes. Le contrôleur la crée et la donne à ses
 ## enfants (« appeler vers le bas ») ; aucun composant ne connaît ses frères.
 ##
-## Ce qu'un composant demande à un autre passe par les services ci-dessous :
-## des Callables que le contrôleur branche au lancement de la scène.
+## Ce que le joueur peut faire se lit dans la session avec PlayerOptions. Ce
+## qu'un composant demande à un autre passe par les services ci-dessous : des
+## Callables que le contrôleur branche au lancement de la scène.
 ##
 ## Note Godot : un Callable est une référence à une méthode d'un objet
 ## précis (`_combat_hud.refresh`), qu'on appelle plus tard avec `call()`.
@@ -91,10 +92,9 @@ var pulse: Tween
 # --- Services : contrôleur ----------------------------------------------------
 
 ## Voir le contrôleur : _perform (joue une action), _command (change de
-## personnage commandé), _action_from_factory, _on_knock_out_pressed.
+## personnage commandé), _on_knock_out_pressed.
 var perform: Callable
 var command: Callable
-var action_from_factory: Callable
 var on_knock_out_pressed: Callable
 
 # --- Services : composants ------------------------------------------------------
@@ -107,27 +107,11 @@ var idle_hint: Callable
 var ask_choice: Callable
 ## Voir ActionBar.
 var build_command_bar: Callable
-var attack_weapons: Callable
 var show_action_preview: Callable
 var clear_action_preview: Callable
-var token_cells: Callable
 ## Voir HoverPreview.
 var clear_hover: Callable
 var on_cell_hovered: Callable
 var set_tactical: Callable
 ## Voir ActionFlows.
 var on_action_pressed: Callable
-var action_for_cell: Callable
-var enemy_token_at: Callable
-var is_player_turn: Callable
-var interactions: Callable
-var interaction_for_button: Callable
-var pick_ups: Callable
-var pick_up_for_button: Callable
-var release_for_button: Callable
-var magic_for_button: Callable
-var help_targets: Callable
-var help_for_button: Callable
-var influence_targets: Callable
-var influence_for_button: Callable
-var study_for_button: Callable

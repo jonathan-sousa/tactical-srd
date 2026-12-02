@@ -109,46 +109,6 @@ var _weapon_buttons: Dictionary[WeaponDef, Button]:
 @onready var _side_panel: Control = %SidePanel
 
 
-## Service (voir CombatSession.help_for_button).
-func _help_for_button() -> Action:
-	return session.help_for_button.call()
-
-
-## Service (voir CombatSession.help_targets).
-func _help_targets() -> Array[HelpAction]:
-	return session.help_targets.call()
-
-
-## Service (voir CombatSession.influence_for_button).
-func _influence_for_button() -> Action:
-	return session.influence_for_button.call()
-
-
-## Service (voir CombatSession.influence_targets).
-func _influence_targets() -> Array[Combatant]:
-	return session.influence_targets.call()
-
-
-## Service (voir CombatSession.interaction_for_button).
-func _interaction_for_button() -> Action:
-	return session.interaction_for_button.call()
-
-
-## Service (voir CombatSession.interactions).
-func _interactions() -> Array[InteractAction]:
-	return session.interactions.call()
-
-
-## Service (voir CombatSession.is_player_turn).
-func _is_player_turn() -> bool:
-	return session.is_player_turn.call()
-
-
-## Service (voir CombatSession.magic_for_button).
-func _magic_for_button() -> Action:
-	return session.magic_for_button.call()
-
-
 ## Service (voir CombatSession.on_action_pressed).
 func _on_action_pressed(id: StringName) -> void:
 	await session.on_action_pressed.call(id)
@@ -159,29 +119,9 @@ func _on_knock_out_pressed() -> void:
 	session.on_knock_out_pressed.call()
 
 
-## Service (voir CombatSession.pick_up_for_button).
-func _pick_up_for_button() -> Action:
-	return session.pick_up_for_button.call()
-
-
-## Service (voir CombatSession.pick_ups).
-func _pick_ups() -> Array[InteractAction]:
-	return session.pick_ups.call()
-
-
 ## Service (voir CombatSession.refresh).
 func _refresh() -> void:
 	session.refresh.call()
-
-
-## Service (voir CombatSession.release_for_button).
-func _release_for_button() -> Action:
-	return session.release_for_button.call()
-
-
-## Service (voir CombatSession.study_for_button).
-func _study_for_button() -> Action:
-	return session.study_for_button.call()
 
 
 ## Barre de commandes du personnage commandé (voir CommandBar) : le volet
@@ -198,7 +138,7 @@ func build_command_bar() -> void:
 	# Armes et options à mains nues forment un seul choix.
 	var group := ButtonGroup.new()
 	_command_bar.add_attack_header(Texts.SECTION_WEAPONS)
-	var weapons := attack_weapons()
+	var weapons := PlayerOptions.attack_weapons(session)
 	for i in weapons.size():
 		var weapon := weapons[i]
 		var button := _make_choice_button(group)
@@ -259,15 +199,15 @@ func build_command_bar() -> void:
 		_action_factories[kind] = func() -> Action: return StandardAction.new(_player, kind)
 	_action_factories[SearchAction.ID] = func() -> Action: return SearchAction.new(_player)
 	_action_factories[HideAction.ID] = func() -> Action: return HideAction.new(_player)
-	_action_factories[HelpAction.ID] = _help_for_button
+	_action_factories[HelpAction.ID] = func() -> Action: return PlayerOptions.help_for_button(session)
 	_action_factories[StandUpAction.ID] = func() -> Action: return StandUpAction.new(_player)
-	_action_factories[InteractAction.ID] = _interaction_for_button
-	_action_factories[InteractAction.PICK_UP_ID] = _pick_up_for_button
+	_action_factories[InteractAction.ID] = func() -> Action: return PlayerOptions.interaction_for_button(session)
+	_action_factories[InteractAction.PICK_UP_ID] = func() -> Action: return PlayerOptions.pick_up_for_button(session)
 	_action_factories[EscapeGrappleAction.ID] = func() -> Action: return EscapeGrappleAction.new(_player)
-	_action_factories[StudyAction.ID] = _study_for_button
-	_action_factories[InfluenceAction.ID] = _influence_for_button
-	_action_factories[MagicAction.ID] = _magic_for_button
-	_action_factories[ReleaseGrappleAction.ID] = _release_for_button
+	_action_factories[StudyAction.ID] = func() -> Action: return PlayerOptions.study_for_button(session)
+	_action_factories[InfluenceAction.ID] = func() -> Action: return PlayerOptions.influence_for_button(session)
+	_action_factories[MagicAction.ID] = func() -> Action: return PlayerOptions.magic_for_button(session)
+	_action_factories[ReleaseGrappleAction.ID] = func() -> Action: return PlayerOptions.release_for_button(session)
 	# Préparer : sa réponse et son déclencheur se choisissent ensuite ; le
 	# bouton ne vérifie que l'action du tour.
 	_action_factories[ReadyAction.ID] = func() -> Action:
@@ -430,7 +370,7 @@ func show_action_preview() -> void:
 	var action: Action = _action_factories[id].call()
 	var reason := action.validate(state)
 	var lines: PackedStringArray = [Texts.ACTION_DESCRIPTIONS[id]]
-	if _is_player_turn():
+	if PlayerOptions.is_player_turn(session):
 		var preview := _action_preview_text(id)
 		if not preview.is_empty():
 			lines.append(Texts.colored(preview, Palette.ALLY))
@@ -475,56 +415,49 @@ func _action_preview_text(id: StringName) -> String:
 			return HudTexts.preview_disengage(threatening)
 		StandardAction.DODGE:
 			var seeing := Stealth.enemies_seeing(state, _player)
-			_board.ring_cells = token_cells(seeing)
+			_board.ring_cells = PlayerOptions.token_cells(session, seeing)
 			return HudTexts.preview_dodge(seeing)
 		HideAction.ID:
 			_board.hiding_preview = Stealth.hiding_cells(state, _player)
 			var seeing := Stealth.enemies_seeing(state, _player)
-			_board.ring_cells = token_cells(seeing)
+			_board.ring_cells = PlayerOptions.token_cells(session, seeing)
 			var here := Texts.PREVIEW_HIDE_HERE if seeing.is_empty() else HudTexts.preview_hide_seen(seeing)
 			return "%s\n%s" % [Texts.PREVIEW_HIDE_CELLS, here]
 		InfluenceAction.ID:
-			var urged := _influence_targets()
-			_board.ring_cells = token_cells(urged)
+			var urged := PlayerOptions.influence_targets(session)
+			_board.ring_cells = PlayerOptions.token_cells(session, urged)
 			return Texts.PREVIEW_INFLUENCE if not urged.is_empty() else ""
 		StudyAction.ID:
 			var unknown: Array[Combatant] = []
 			for enemy in state.living_enemies_of(_player):
 				if Targeting.can_see(state, _player, enemy) and not Knowledge.knows(state, enemy.definition):
 					unknown.append(enemy)
-			_board.ring_cells = token_cells(unknown)
+			_board.ring_cells = PlayerOptions.token_cells(session, unknown)
 			return Texts.PREVIEW_STUDY if not unknown.is_empty() else ""
 		HelpAction.ID:
 			var targets: Array[Combatant] = []
-			for help in _help_targets():
+			for help in PlayerOptions.help_targets(session):
 				targets.append(help.target)
-			_board.ring_cells = token_cells(targets)
+			_board.ring_cells = PlayerOptions.token_cells(session, targets)
 			return Texts.PREVIEW_HELP if not targets.is_empty() else ""
 		SearchAction.ID:
 			var hidden := Stealth.hidden_enemies_of(state, _player)
-			_board.ring_cells = token_cells(hidden)
+			_board.ring_cells = PlayerOptions.token_cells(session, hidden)
 			return HudTexts.preview_search(hidden.size())
 		StandUpAction.ID:
 			return HudTexts.preview_stand_up(StandUpAction.cost(state, _player))
 		InteractAction.ID, InteractAction.PICK_UP_ID:
 			var options: PackedStringArray = []
 			var cells: Array[Vector2i] = []
-			for action in _interactions() if id == InteractAction.ID else _pick_ups():
+			for action in (
+				PlayerOptions.interactions(session) if id == InteractAction.ID else PlayerOptions.pick_ups(session)
+			):
 				options.append(PromptTexts.hand_step_option(action.step))
 				if action.step.kind == HandStep.Kind.PICK_UP:
 					cells.append(action.step.cell)
 			_board.reach_preview = cells
 			return "\n".join(options)
 	return ""
-
-
-## Cases où sont affichés les pions de ces combattants (la dernière position
-## connue pour un caché).
-func token_cells(combatants: Array[Combatant]) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	for combatant in combatants:
-		cells.append(_tokens[combatant].cell)
-	return cells
 
 
 func _make_bar_button() -> Button:
@@ -563,16 +496,6 @@ func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:
 		+ Texts.colored(HudTexts.weapon_whereabouts(_player, weapon, state), Palette.ALLY)
 	)
 	_show_button_tip(title, body, button)
-
-
-## Armes du volet Attaque : celles du personnage, sans ses objets (la
-## baguette).
-func attack_weapons() -> Array[WeaponDef]:
-	var found: Array[WeaponDef] = []
-	for weapon in _player.weapons:
-		if weapon.is_weapon():
-			found.append(weapon)
-	return found
 
 
 func on_weapon_pressed(weapon: WeaponDef) -> void:

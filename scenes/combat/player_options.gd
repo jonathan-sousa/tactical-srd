@@ -1,0 +1,293 @@
+## Ce que le joueur peut faire maintenant, lu dans l'état partagé de la scène
+## (CombatSession) : est-ce son tour, l'action d'un clic sur une case, les
+## gestes et les cibles possibles des boutons de la barre. Des lectures
+## seules : aucune ne change l'état ni ne touche à l'affichage, et c'est le
+## moteur (rules/) qui valide chaque action.
+##
+## Les fonctions sont statiques et reçoivent la session : PlayerOptions ne
+## garde aucune référence, si bien que la session et ses composants ne
+## forment pas de cycle (un RefCounted pris dans un cycle n'est jamais
+## libéré).
+##
+## Note Godot : une fonction `static` s'appelle sur la classe elle-même
+## (`PlayerOptions.interactions(session)`), sans instance, comme une méthode
+## de classe en Ruby (`def self.interactions`).
+class_name PlayerOptions
+extends RefCounted
+
+## Compétences proposées pour aider un allié à un test : celles des tests du
+## combat (se cacher, chercher, se libérer, stabiliser).
+const ASSIST_SKILLS: Array[StringName] = [
+	CharacterDef.PERCEPTION,
+	CharacterDef.STEALTH,
+	CharacterDef.ATHLETICS,
+	CharacterDef.ACROBATICS,
+	CharacterDef.MEDICINE,
+	CharacterDef.INTIMIDATION,
+	CharacterDef.PERSUASION,
+]
+
+
+## Le joueur a-t-il la main : rien ne se joue, le combat continue, et c'est le
+## tour du personnage commandé ?
+static func is_player_turn(session: CombatSession) -> bool:
+	return not session.busy and not session.state.is_over and session.state.active() == session.player
+
+
+## L'action que propose le bouton `id` (voir CombatSession.action_factories).
+static func action_from_factory(session: CombatSession, id: StringName) -> Action:
+	return session.action_factories[id].call()
+
+
+## Gestes possibles avec le bouton Interagir : sortir une arme rangée,
+## ranger une arme tenue, ramasser une arme à portée de main.
+static func interactions(session: CombatSession) -> Array[InteractAction]:
+	var state := session.state
+	var player := session.player
+	var found: Array[InteractAction] = []
+	var candidates: Array[InteractAction] = []
+	for weapon in player.weapons:
+		candidates.append(InteractAction.draw(player, weapon))
+	var stowable: Array[WeaponDef] = []
+	for weapon in player.held:
+		if not stowable.has(weapon):
+			stowable.append(weapon)
+			candidates.append(InteractAction.stow(player, weapon))
+	var offered: Dictionary[String, bool] = {}
+	for item in GroundItems.items_in_reach(state, player):
+		var key := "%s %s" % [item.weapon.id, item.cell]
+		if not offered.has(key):
+			offered[key] = true
+			candidates.append(InteractAction.pick_up(player, item.weapon.id, item.cell))
+	for action in candidates:
+		if action.validate(state).is_empty():
+			found.append(action)
+	return found
+
+
+## Pour le bouton Interagir : un geste possible s'il y en a, sinon un
+## ramassage sans objet, refusé avec sa raison.
+static func interaction_for_button(session: CombatSession) -> Action:
+	var possible := interactions(session)
+	if not possible.is_empty():
+		return possible[0]
+	var player := session.player
+	return InteractAction.new(player, HandStep.new(HandStep.Kind.PICK_UP, null, player.position))
+
+
+## Ramassages possibles maintenant (une arme à portée de main).
+static func pick_ups(session: CombatSession) -> Array[InteractAction]:
+	var found: Array[InteractAction] = []
+	for action in interactions(session):
+		if action.step.kind == HandStep.Kind.PICK_UP:
+			found.append(action)
+	return found
+
+
+## Pour le bouton Ramasser : un ramassage possible s'il y en a, sinon celui
+## d'une arme à portée, refusé avec sa raison (interaction déjà faite…).
+static func pick_up_for_button(session: CombatSession) -> Action:
+	var possible := pick_ups(session)
+	if not possible.is_empty():
+		return possible[0]
+	var player := session.player
+	var items := GroundItems.items_in_reach(session.state, player)
+	if not items.is_empty():
+		return InteractAction.pick_up(player, items[0].weapon.id, items[0].cell)
+	return InteractAction.new(player, HandStep.new(HandStep.Kind.PICK_UP, null, player.position))
+
+
+## Pour le bouton Lâcher prise : la première créature agrippée, ou aucune
+## (refusé avec sa raison).
+static func release_for_button(session: CombatSession) -> Action:
+	var held := Grappling.grappled_by(session.state, session.player)
+	return ReleaseGrappleAction.new(session.player, held[0] if not held.is_empty() else null)
+
+
+## Pour le bouton Magie : une action valide (une charge, toutes les
+## fléchettes sur le premier ennemi possible) s'il y en a une, sinon une
+## action refusée avec sa raison.
+static func magic_for_button(session: CombatSession) -> Action:
+	var state := session.state
+	var player := session.player
+	var item := MagicAction.magic_item_of(player)
+	var targets: Array[Combatant] = []
+	for enemy in state.living_enemies_of(player):
+		if MagicAction.can_target(state, player, enemy).is_empty():
+			for i in MagicAction.darts_for(1):
+				targets.append(enemy)
+			break
+	return MagicAction.new(player, item, 1, targets)
+
+
+## Façons possibles d'influencer `target` maintenant (Intimidation,
+## Persuasion).
+static func influences(session: CombatSession, target: Combatant) -> Array[InfluenceAction]:
+	var found: Array[InfluenceAction] = []
+	for skill in InfluenceAction.SKILLS:
+		var influence := InfluenceAction.new(session.player, target, skill)
+		if influence.validate(session.state).is_empty():
+			found.append(influence)
+	return found
+
+
+## Ennemis que l'on peut influencer maintenant.
+static func influence_targets(session: CombatSession) -> Array[Combatant]:
+	var found: Array[Combatant] = []
+	for enemy in session.state.living_enemies_of(session.player):
+		if not influences(session, enemy).is_empty():
+			found.append(enemy)
+	return found
+
+
+## Pour le bouton Influencer : une action valide s'il y en a, sinon une
+## action refusée avec sa raison (personne ne cèdera, action prise…).
+static func influence_for_button(session: CombatSession) -> Action:
+	var state := session.state
+	var player := session.player
+	for enemy in influence_targets(session):
+		return influences(session, enemy)[0]
+	for enemy in state.living_enemies_of(player):
+		if Targeting.can_see(state, player, enemy) and not enemy.is_down():
+			return InfluenceAction.new(player, enemy, InfluenceAction.SKILLS[0])
+	return InfluenceAction.new(player, null, InfluenceAction.SKILLS[0])
+
+
+## Actions Étudier possibles maintenant : un ennemi en vue par type de
+## monstre encore inconnu.
+static func study_targets(session: CombatSession) -> Array[StudyAction]:
+	var found: Array[StudyAction] = []
+	var kinds: Array[StringName] = []
+	for enemy in session.state.living_enemies_of(session.player):
+		var study := StudyAction.new(session.player, enemy)
+		if not kinds.has(enemy.definition.id) and study.validate(session.state).is_empty():
+			kinds.append(enemy.definition.id)
+			found.append(study)
+	return found
+
+
+## Pour le bouton Étudier : une action valide s'il y en a, sinon une
+## action refusée avec sa raison (action prise, tous connus…).
+static func study_for_button(session: CombatSession) -> Action:
+	var studies := study_targets(session)
+	if not studies.is_empty():
+		return studies[0]
+	for enemy in session.state.living_enemies_of(session.player):
+		if Targeting.can_see(session.state, session.player, enemy):
+			return StudyAction.new(session.player, enemy)
+	return StudyAction.new(session.player, null)
+
+
+## Actions Aider possibles maintenant, une par créature : distraire un
+## ennemi ou stabiliser un mourant au contact, ou aider un allié en vue à
+## un test (avec la première compétence possible).
+static func help_targets(session: CombatSession) -> Array[HelpAction]:
+	var found: Array[HelpAction] = []
+	for combatant in session.state.combatants:
+		if combatant == session.player:
+			continue
+		var help := HelpAction.new(session.player, combatant)
+		if help.validate(session.state).is_empty():
+			found.append(help)
+			continue
+		var possible := assists(session, combatant)
+		if not possible.is_empty():
+			found.append(possible[0])
+	return found
+
+
+## Aider à un test : une action par compétence de l'aidant que l'allié
+## peut utiliser en combat (ASSIST_SKILLS), dans cet ordre.
+static func assists(session: CombatSession, ally: Combatant) -> Array[HelpAction]:
+	var found: Array[HelpAction] = []
+	for skill in ASSIST_SKILLS:
+		var assist := HelpAction.assist(session.player, ally, skill)
+		if assist.validate(session.state).is_empty():
+			found.append(assist)
+	return found
+
+
+## Pour le bouton Aider : une action valide s'il y en a, sinon une action
+## sans cible, refusée avec sa raison (action déjà prise, personne à aider).
+static func help_for_button(session: CombatSession) -> Action:
+	var targets := help_targets(session)
+	return targets[0] if not targets.is_empty() else HelpAction.new(session.player, null)
+
+
+## Ce que fait un clic sur une case, d'après ce que le joueur voit :
+## attaquer l'ennemi affiché, attaquer à l'aveugle la dernière position
+## connue d'un ennemi caché (ou toute case avec Maj), sinon s'y déplacer.
+static func action_for_cell(session: CombatSession, cell: Vector2i) -> Action:
+	var state := session.state
+	var player := session.player
+	var weapon := session.weapon
+	if cell == player.position:
+		return null
+	# Un allié mourant au contact : on le stabilise (action Aider).
+	var ally := state.combatant_at(cell)
+	if ally != null and ally.side == player.side and ally.is_dying():
+		return HelpAction.new(player, ally)
+	var shown := enemy_token_at(session, cell)
+	# Agripper ou Pousser : seulement un ennemi qu'on voit.
+	if weapon.is_unarmed() and session.unarmed_mode != WeaponDef.UNARMED_STRIKE and shown != null:
+		var mode := (
+			UnarmedStrikeAction.Mode.GRAPPLE
+			if session.unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID
+			else UnarmedStrikeAction.Mode.SHOVE
+		)
+		return UnarmedStrikeAction.new(player, shown, mode)
+	if shown != null and not Stealth.is_hidden_from(state, shown, player):
+		return _off_hand_or(session, AttackAction.new(player, shown, weapon))
+	var hidden_enemy := not Stealth.hidden_enemies_of(state, player).is_empty()
+	if shown != null or (hidden_enemy and Input.is_key_pressed(KEY_SHIFT)):
+		return _off_hand_or(session, AttackAction.at_cell(player, cell, weapon))
+	return MoveAction.new(player, cell)
+
+
+## Action déjà utilisée : la même attaque, de la main libre (propriété
+## Light), avec l'arme choisie si elle convient, sinon la première autre
+## arme Légère possible. Sinon `attack`, refusée avec sa raison.
+static func _off_hand_or(session: CombatSession, attack: AttackAction) -> AttackAction:
+	var state := session.state
+	if not state.action_used or state.light_attack_weapon == null:
+		return attack
+	var candidates: Array[WeaponDef] = [session.weapon]
+	candidates.append_array(session.player.weapons)
+	var first: AttackAction = null
+	for weapon in candidates:
+		var off_hand := AttackAction.new(session.player, attack.target, weapon)
+		off_hand.cell = attack.cell
+		off_hand.off_hand = true
+		if first == null:
+			first = off_hand
+		if off_hand.validate(state).is_empty():
+			return off_hand
+	return first
+
+
+## Ennemi vivant dont le pion est affiché sur cette case (éventuellement à
+## sa dernière position connue, s'il est caché), ou `null`.
+static func enemy_token_at(session: CombatSession, cell: Vector2i) -> Combatant:
+	for combatant: Combatant in session.tokens:
+		if combatant.side != session.player.side and not combatant.is_dead and session.tokens[combatant].cell == cell:
+			return combatant
+	return null
+
+
+## Cases où sont affichés les pions de ces combattants (la dernière position
+## connue pour un caché).
+static func token_cells(session: CombatSession, combatants: Array[Combatant]) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for combatant in combatants:
+		cells.append(session.tokens[combatant].cell)
+	return cells
+
+
+## Armes du volet Attaque : celles du personnage, sans ses objets (la
+## baguette).
+static func attack_weapons(session: CombatSession) -> Array[WeaponDef]:
+	var found: Array[WeaponDef] = []
+	for weapon in session.player.weapons:
+		if weapon.is_weapon():
+			found.append(weapon)
+	return found
