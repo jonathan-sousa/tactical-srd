@@ -336,7 +336,7 @@ func test_unconscious_player_turn_passes_with_a_death_save() -> void:
 	await _start(FIGHTER_FIRST + [1, 10])
 	HitPoints.apply_damage(_state(), _fighter(), 12, DamageType.Type.SLASHING)
 	_fighter().death_save_successes = 2
-	_scene.continue_combat()
+	_scene.after_action()
 	await _settle()
 	assert_bool(_fighter().is_stable).is_true()
 	assert_bool(_state().is_over).is_true()

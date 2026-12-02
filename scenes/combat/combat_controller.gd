@@ -74,7 +74,7 @@ var _record: CombatRecord
 var _replay: CombatRecord
 var _replay_index := 0
 ## Arme et option à mains nues choisies par chaque personnage : il les
-## retrouve quand il reprend la main (voir command).
+## retrouve quand il reprend la main (voir take_command).
 var _chosen_weapons: Dictionary[Combatant, WeaponDef] = {}
 var _chosen_unarmed: Dictionary[Combatant, StringName] = {}
 ## Dernier round annoncé dans le journal.
@@ -370,16 +370,16 @@ func _start_combat() -> void:
 	_session.busy = true
 	await _play(_session.state.start(dice))
 	# Alert : l'échange d'initiative se décide avant le premier tour.
-	await resolve_decisions()
+	await answer_pending()
 	_session.busy = false
-	await continue_combat()
+	await after_action()
 
 
 ## Après chaque action : fin de combat, tour de l'IA, rejeu, tour d'un
 ## personnage inconscient, ou main au joueur. En rejeu, la fin du tour d'un
 ## inconscient est lue dans l'enregistrement, qui l'a notée comme un choix.
 ## Public : les tests le relancent après un changement fait à la main.
-func continue_combat() -> void:
+func after_action() -> void:
 	_combat_hud.refresh()
 	if _session.state.is_over:
 		_show_result()
@@ -416,10 +416,10 @@ func _play_ai_turn() -> void:
 			push_error("IA : action refusée (%s), fin du tour." % reason)
 			action = EndTurnAction.new(actor)
 		await _play(action.execute(_session.state, dice))
-		await resolve_decisions()
+		await answer_pending()
 	_session.busy = false
 	_combat_hud.set_hint("")
-	await continue_combat()
+	await after_action()
 
 
 ## Rejeu : les choix du joueur sont lus dans l'enregistrement, un à un.
@@ -434,9 +434,9 @@ func _play_replay_turn() -> void:
 			_stop_replay()
 			return
 		await _play(action.execute(_session.state, dice))
-		await resolve_decisions()
+		await answer_pending()
 	_session.busy = false
-	await continue_combat()
+	await after_action()
 
 
 ## Prochain choix enregistré, prêt à jouer, ou `null` si l'enregistrement
@@ -487,14 +487,14 @@ func _play_unconscious_turn() -> void:
 	_combat_hud.set_hint(Texts.UNCONSCIOUS_TURN)
 	await _wait(enemy_action_delay)
 	_session.busy = false
-	await perform(EndTurnAction.new(_session.state.active()))
+	await try_action(EndTurnAction.new(_session.state.active()))
 
 
 ## Tant qu'une décision est en attente : le joueur choisit si elle le
 ## concerne, l'IA sinon. Une réponse peut en ouvrir une autre (attaque
 ## d'opportunité ratée, puis relance), d'où la boucle. Public : les tests
 ## et le banc de scénarios posent ainsi une question qu'ils ont provoquée.
-func resolve_decisions() -> void:
+func answer_pending() -> void:
 	while _session.state.pending != null and not _session.state.is_over:
 		var decision := _session.state.pending
 		var answer: Action
@@ -553,7 +553,7 @@ func _on_readied_taken(event: ReadiedTakenEvent) -> void:
 
 
 ## Le joueur tente une action : refusée avec sa raison, ou jouée.
-func perform(action: Action) -> void:
+func try_action(action: Action) -> void:
 	var reason := action.validate(_session.state)
 	if not reason.is_empty():
 		_combat_hud.set_hint(Texts.reason(reason), true)
@@ -565,9 +565,9 @@ func perform(action: Action) -> void:
 	if action.actor.side == Combatant.Side.PLAYER:
 		_remember(action)
 	await _play(action.execute(_session.state, dice))
-	await resolve_decisions()
+	await answer_pending()
 	_session.busy = false
-	await continue_combat()
+	await after_action()
 
 
 ## Rejoue les événements du moteur, dans l'ordre (voir EventPlayer).
@@ -590,13 +590,13 @@ func _on_turn_started(event: TurnStartedEvent) -> void:
 	for combatant: Combatant in _session.tokens:
 		_session.tokens[combatant].is_active = combatant == event.combatant
 	if event.combatant.side == Combatant.Side.PLAYER and event.combatant != _session.player:
-		command(event.combatant)
+		take_command(event.combatant)
 	_combat_hud.refresh()
 
 
 ## Passe la main à un autre personnage joueur : ses armes et ses actions
 ## remplacent celles du précédent, qui garde l'arme qu'il avait choisie.
-func command(member: Combatant) -> void:
+func take_command(member: Combatant) -> void:
 	_chosen_weapons[_session.player] = _session.weapon
 	_chosen_unarmed[_session.player] = _session.unarmed_mode
 	_session.player = member

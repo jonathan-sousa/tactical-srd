@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Modifié
+
+- Scène de combat : noms publics du contrôleur plus parlants (`try_action`, `take_command`, `after_action`, `answer_pending`). Suivi dans `docs/plan-suites-1.7.3.md`.
+
 ## [1.7.3] - 2026-12-03
 
 Version de solidité, suites de la revue de la 1.7.2 : le jeu se comporte exactement comme en 1.7.2. Suivi détaillé dans `docs/plan-1.7.3.md`.

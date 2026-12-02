@@ -67,7 +67,7 @@ Les composants partagent un objet `CombatSession` que le contrôleur leur donne 
 
 Ce que le joueur peut faire maintenant se lit avec `PlayerOptions` : est-ce son tour, l'action d'un clic sur une case, les gestes et les cibles des boutons de la barre. Ce sont des fonctions statiques qui reçoivent la session (`PlayerOptions.interactions(session)`) et ne changent rien ; elles ne gardent aucune référence, ce qui évite un cycle entre la session et ses composants.
 
-Quand un composant a besoin d'un autre, il le déclare comme référence typée (`@export var hud: CombatHud`, `@export var controller: CombatController`), réglée dans `combat.tscn`, et l'appelle directement : `controller.perform(action)` pour jouer une action, `hud.set_hint(...)`, `hover_preview.clear_hover()`… Un test vérifie qu'une scène chargée a toutes ces références et toutes les vues de la session. Les réponses du joueur descendent par les signaux du contrôleur, relayés vers `DecisionPrompt` ; les choix remontent des composants vers le contrôleur.
+Quand un composant a besoin d'un autre, il le déclare comme référence typée (`@export var hud: CombatHud`, `@export var controller: CombatController`), réglée dans `combat.tscn`, et l'appelle directement : `controller.try_action(action)` pour jouer une action, `hud.set_hint(...)`, `hover_preview.clear_hover()`… Un test vérifie qu'une scène chargée a toutes ces références et toutes les vues de la session. Les réponses du joueur descendent par les signaux du contrôleur, relayés vers `DecisionPrompt` ; les choix remontent des composants vers le contrôleur.
 
 Les tests de la scène passent par les mêmes types : `CombatController`, sa `session` et ses composants, jamais une propriété privée lue par son nom.
 

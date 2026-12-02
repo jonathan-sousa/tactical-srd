@@ -140,7 +140,7 @@ func _goblin_walks_away_from_fighter(dice: Array) -> void:
 	var away := _goblin().position + Vector2i(1, 2)
 	MoveAction.new(_goblin(), away).execute(_state(), _scene.dice)
 	assert_object(_state().pending).is_not_null()
-	_scene.resolve_decisions()
+	_scene.answer_pending()
 	await _runner.simulate_frames(2)
 
 

@@ -496,7 +496,7 @@ func enemy_moves(cell: Vector2i) -> void:
 	var mover := state().active()
 	var events := MoveAction.new(mover, cell).execute(state(), scripted)
 	await scene.get_node("%EventPlayer").call("play", events)
-	scene.call("resolve_decisions")
+	scene.call("answer_pending")
 	await frames(10)
 
 

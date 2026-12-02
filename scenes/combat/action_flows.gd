@@ -40,14 +40,14 @@ func on_action_pressed(id: StringName) -> void:
 			PlayerOptions.interactions(session) if id == InteractAction.ID else PlayerOptions.pick_ups(session)
 		)
 		if possible.size() == 1:
-			controller.perform(possible[0])
+			controller.try_action(possible[0])
 		elif possible.size() > 1:
 			var options: PackedStringArray = []
 			for action in possible:
 				options.append(PromptTexts.hand_step_option(action.step))
 			var picked := await decision_prompt.ask_choice(Texts.INTERACT_PROMPT, options, true)
 			if picked >= 0:
-				controller.perform(possible[picked])
+				controller.try_action(possible[picked])
 		else:
 			hud.set_hint(Texts.reason(PlayerOptions.action_from_factory(session, id).validate(session.state)), true)
 		return
@@ -80,7 +80,7 @@ func on_action_pressed(id: StringName) -> void:
 		# Un seul ennemi à étudier : on l'étudie. Sinon, on le désigne.
 		var studies := PlayerOptions.study_targets(session)
 		if studies.size() == 1:
-			controller.perform(studies[0])
+			controller.try_action(studies[0])
 		else:
 			session.study_armed = not studies.is_empty()
 			hud.set_hint(
@@ -108,7 +108,7 @@ func on_action_pressed(id: StringName) -> void:
 				not session.help_armed
 			)
 		return
-	controller.perform(PlayerOptions.action_from_factory(session, id))
+	controller.try_action(PlayerOptions.action_from_factory(session, id))
 
 
 ## Magie : les charges se choisissent dans la barre, puis on clique une
@@ -180,7 +180,7 @@ func _aim_dart(cell: Vector2i) -> void:
 	session.magic_targets.clear()
 	session.board.ring_cells = []
 	hud.set_hint("")
-	controller.perform(cast)
+	controller.try_action(cast)
 
 
 ## Influence `target` : la façon (Intimider ou Persuader) se choisit dans la
@@ -218,7 +218,7 @@ func _influence(target: Combatant) -> void:
 	session.busy = was_busy
 	hud.refresh()
 	if picked >= 0:
-		controller.perform(options[picked])
+		controller.try_action(options[picked])
 
 
 ## Aide `target` : un ennemi ou un mourant directement, un allié debout
@@ -226,7 +226,7 @@ func _influence(target: Combatant) -> void:
 func _help(target: Combatant) -> void:
 	var direct := HelpAction.new(session.player, target)
 	if direct.validate(session.state).is_empty():
-		controller.perform(direct)
+		controller.try_action(direct)
 		return
 	var assists := PlayerOptions.assists(session, target)
 	if assists.is_empty():
@@ -247,14 +247,14 @@ func _help(target: Combatant) -> void:
 	session.busy = was_busy
 	hud.refresh()
 	if picked >= 0:
-		controller.perform(assists[picked])
+		controller.try_action(assists[picked])
 
 
 ## Option « Assommer » du volet Attaque : une intention, enregistrée comme
 ## un choix. Bascule l'intention du personnage (action gratuite).
 func on_knock_out_pressed() -> void:
 	if PlayerOptions.is_player_turn(session):
-		controller.perform(SetLethalAction.new(session.player, not session.player.lethal))
+		controller.try_action(SetLethalAction.new(session.player, not session.player.lethal))
 
 
 func on_end_turn_pressed() -> void:
@@ -263,7 +263,7 @@ func on_end_turn_pressed() -> void:
 	session.study_armed = false
 	session.influence_armed = false
 	if PlayerOptions.is_player_turn(session):
-		controller.perform(EndTurnAction.new(session.player))
+		controller.try_action(EndTurnAction.new(session.player))
 
 
 func on_cell_clicked(cell: Vector2i) -> void:
@@ -287,7 +287,7 @@ func on_cell_clicked(cell: Vector2i) -> void:
 		session.study_armed = false
 		var studied := PlayerOptions.enemy_token_at(session, cell)
 		if studied != null:
-			controller.perform(StudyAction.new(session.player, studied))
+			controller.try_action(StudyAction.new(session.player, studied))
 		else:
 			hud.set_hint("")
 		return
@@ -301,7 +301,7 @@ func on_cell_clicked(cell: Vector2i) -> void:
 		return
 	var action := PlayerOptions.action_for_cell(session, cell)
 	if action != null:
-		controller.perform(action)
+		controller.try_action(action)
 
 
 ## Préparer, en deux étapes dans la barre de commandes (le plateau reste
@@ -386,6 +386,6 @@ func _choose_ready() -> void:
 		var ready := ReadyAction.new(session.player, response, ReadyAction.TRIGGERS[when], weapon, mode, charges)
 		var reason := ready.validate(session.state)
 		if reason.is_empty():
-			controller.perform(ready)
+			controller.try_action(ready)
 		else:
 			hud.set_hint(Texts.reason(reason), true)
