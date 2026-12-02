@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.7.3] - 2026-12-03
+
+Version de solidité, suites de la revue de la 1.7.2 : le jeu se comporte exactement comme en 1.7.2. Suivi détaillé dans `docs/plan-1.7.3.md`.
+
 ### Modifié
 
 - Publication : une release n'est exportée et publiée qu'une fois les tests et le lint verts, et seul le job de publication a le droit d'écrire.
@@ -142,7 +146,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.2...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.3...HEAD
+[1.7.3]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.6.0...v1.7.0
