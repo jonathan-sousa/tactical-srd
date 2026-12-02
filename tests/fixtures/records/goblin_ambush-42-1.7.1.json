@@ -1,0 +1,81 @@
+{
+  "encounter": "goblin_ambush",
+  "entries": [
+    {
+      "type": "second_wind"
+    },
+    {
+      "type": "search"
+    },
+    {
+      "type": "use_inspiration"
+    },
+    {
+      "type": "end_turn"
+    },
+    {
+      "type": "second_wind"
+    },
+    {
+      "cell": [
+        3,
+        4
+      ],
+      "type": "move"
+    },
+    {
+      "blind": false,
+      "cell": [
+        9,
+        4
+      ],
+      "off_hand": false,
+      "type": "attack",
+      "weapon": "javelin"
+    },
+    {
+      "index": 0,
+      "type": "keep_damage_roll"
+    },
+    {
+      "cell": [
+        2,
+        3
+      ],
+      "type": "move"
+    },
+    {
+      "type": "end_turn"
+    },
+    {
+      "type": "end_turn"
+    },
+    {
+      "type": "end_turn"
+    }
+  ],
+  "inspiration_offer": 0,
+  "outcome": {
+    "hp": [
+      0,
+      3
+    ],
+    "round": 5,
+    "winner": 1
+  },
+  "party": [
+    {
+      "ammunition": {},
+      "def_id": "fighter_lvl1",
+      "extra_weapons": {},
+      "heroic_inspiration": true,
+      "hit_dice": 1,
+      "hp_current": 12,
+      "item_charges": {},
+      "lethal": true,
+      "second_wind_uses": 2
+    }
+  ],
+  "seed": 42,
+  "version": 6
+}

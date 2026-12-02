@@ -31,7 +31,7 @@ static func grappled_by(state: CombatState, combatant: Combatant) -> Array[Comba
 
 ## Mains libres : ni arme tenue, ni créature agrippée.
 static func free_hands(state: CombatState, combatant: Combatant) -> int:
-	return combatant.free_hands() - grappled_by(state, combatant).size()
+	return combatant.hands_without_weapon() - grappled_by(state, combatant).size()
 
 
 ## Fin de la prise de `grappler` sur `target`. Rien s'il ne l'agrippait pas.

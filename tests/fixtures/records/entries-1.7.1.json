@@ -1,0 +1,546 @@
+[
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "cell": [
+        1,
+        0
+      ],
+      "type": "move"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "cell": [
+        2,
+        1
+      ],
+      "disengage": true,
+      "type": "move"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "blind": false,
+      "cell": [
+        7,
+        1
+      ],
+      "off_hand": false,
+      "type": "attack",
+      "weapon": "javelin"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "blind": true,
+      "cell": [
+        5,
+        2
+      ],
+      "off_hand": false,
+      "type": "attack",
+      "weapon": "javelin"
+    }
+  },
+  {
+    "actor": "rogue_lvl1",
+    "actor_cell": [
+      1,
+      4
+    ],
+    "entry": {
+      "blind": false,
+      "cell": [
+        7,
+        1
+      ],
+      "off_hand": true,
+      "type": "attack",
+      "weapon": "dagger"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "bonus": false,
+      "kind": "dodge",
+      "type": "standard"
+    }
+  },
+  {
+    "actor": "rogue_lvl1",
+    "actor_cell": [
+      1,
+      4
+    ],
+    "entry": {
+      "bonus": true,
+      "kind": "disengage",
+      "type": "standard"
+    }
+  },
+  {
+    "actor": "rogue_lvl1",
+    "actor_cell": [
+      1,
+      4
+    ],
+    "entry": {
+      "bonus": true,
+      "type": "hide"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "type": "second_wind"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "type": "search"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "type": "stand_up"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "type": "end_turn"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "type": "opportunity_attack",
+      "weapon": "greatsword"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "type": "decline_reaction"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "type": "use_inspiration"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "type": "decline_inspiration"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "ally": [
+        1,
+        4
+      ],
+      "type": "swap_initiative"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "type": "decline_swap"
+    }
+  },
+  {
+    "actor": "rogue_lvl1",
+    "actor_cell": [
+      1,
+      4
+    ],
+    "entry": {
+      "charges": 2,
+      "item": "wand_of_magic_missiles",
+      "targets": [
+        [
+          7,
+          1
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          7,
+          6
+        ]
+      ],
+      "type": "magic"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "cell": [
+        7,
+        1
+      ],
+      "skill": "intimidation",
+      "type": "influence"
+    }
+  },
+  {
+    "actor": "rogue_lvl1",
+    "actor_cell": [
+      1,
+      4
+    ],
+    "entry": {
+      "cell": [
+        7,
+        1
+      ],
+      "type": "study"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "cell": [
+        7,
+        1
+      ],
+      "type": "help"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "cell": [
+        1,
+        4
+      ],
+      "skill": "athletics",
+      "type": "help"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "type": "use_luck"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "type": "decline_luck"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "index": 1,
+      "type": "keep_damage_roll"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "lethal": false,
+      "type": "set_lethal"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "cell": [
+        0,
+        0
+      ],
+      "kind": "draw",
+      "type": "interact",
+      "weapon": "javelin"
+    }
+  },
+  {
+    "actor": "rogue_lvl1",
+    "actor_cell": [
+      1,
+      4
+    ],
+    "entry": {
+      "cell": [
+        0,
+        0
+      ],
+      "kind": "stow",
+      "type": "interact",
+      "weapon": "shortsword"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "cell": [
+        2,
+        2
+      ],
+      "kind": "pick_up",
+      "type": "interact",
+      "weapon": "dagger"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "cell": [
+        7,
+        1
+      ],
+      "mode": "grapple",
+      "reaction": false,
+      "type": "unarmed"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "mode": "shove",
+      "reaction": true,
+      "type": "unarmed"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "push": true,
+      "type": "shove_choice"
+    }
+  },
+  {
+    "actor": "goblin_minion",
+    "actor_cell": [
+      7,
+      1
+    ],
+    "entry": {
+      "type": "escape"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "cell": [
+        7,
+        1
+      ],
+      "type": "release"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "first": [
+        1,
+        4
+      ],
+      "type": "order_initiative"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "mode": "",
+      "response": "attack",
+      "trigger": "adjacent",
+      "type": "ready",
+      "weapon": "greatsword"
+    }
+  },
+  {
+    "actor": "rogue_lvl1",
+    "actor_cell": [
+      1,
+      4
+    ],
+    "entry": {
+      "charges": 2,
+      "mode": "",
+      "response": "magic",
+      "trigger": "appears",
+      "type": "ready",
+      "weapon": "shortsword"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "mode": "",
+      "response": "move",
+      "trigger": "in_range",
+      "type": "ready",
+      "weapon": "greatsword"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "response": {
+        "blind": false,
+        "cell": [
+          7,
+          1
+        ],
+        "off_hand": false,
+        "type": "attack",
+        "weapon": "greatsword"
+      },
+      "type": "trigger_readied"
+    }
+  },
+  {
+    "actor": "fighter_lvl1",
+    "actor_cell": [
+      1,
+      3
+    ],
+    "entry": {
+      "type": "decline_readied"
+    }
+  }
+]

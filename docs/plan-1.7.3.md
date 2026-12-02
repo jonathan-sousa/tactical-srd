@@ -30,12 +30,12 @@ On coche chaque case au fil de l'eau, dans la PR du jalon concerné.
 
 ## S2 — Sauvegardes protégées
 
-- [ ] Enregistrements de référence écrits par la 1.7.1 : une entrée par type d'action, et un combat complet avec son résultat.
-- [ ] Tests : chaque entrée de référence se relit et se réécrit à l'identique ; le combat de référence se rejoue jusqu'au même résultat ; chaque action qui déclare un `RECORD` est dans la table de `CombatRecord`.
-- [ ] Test de la vraie scène : la quitter pendant une question en suspens libère l'état du combat.
-- [ ] `docs/srd-tests.md` vérifiée par un test (chaque test cité existe).
-- [ ] `architecture_test` : aucun script de `rules/` ne cite un autoload ni une classe de `ui/`.
-- [ ] `Combatant.free_hands()` et `Grappling.free_hands()` : un seul nom pour un seul sens.
+- [x] Enregistrements de référence écrits par la 1.7.1 : une entrée par type d'action, et un combat complet avec son résultat.
+- [x] Tests : chaque entrée de référence se relit et se réécrit à l'identique ; le combat de référence se rejoue jusqu'au même résultat ; chaque action qui déclare un `RECORD` est dans la table de `CombatRecord`.
+- [x] Test de la vraie scène : la quitter pendant une question en suspens libère l'état du combat.
+- [x] `docs/srd-tests.md` vérifiée par un test (chaque test cité existe).
+- [x] `architecture_test` : aucun script de `rules/` ne cite un autoload ni une classe de `ui/`.
+- [x] `Combatant.free_hands()` et `Grappling.free_hands()` : un seul nom pour un seul sens.
 
 ## S3 — Scène de combat sans Callables
 
