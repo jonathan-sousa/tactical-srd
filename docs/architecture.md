@@ -63,7 +63,7 @@ L'IA suit le même chemin : `EnemyAI.next_action(state, combattant)` choisit une
 | `DecisionPrompt` | Questions au joueur : réactions, choix parmi plusieurs réponses, action préparée qui se déclenche. |
 | `CombatHud` | Affichage : panneaux et pions rafraîchis, ligne d'aide, bouton Fin de tour. |
 
-Les composants partagent un objet `CombatSession` que le contrôleur leur donne au lancement (`_wire_components`) : l'état du combat, le personnage commandé, l'arme et les modes choisis, la case survolée et les vues communes. La session ne contient que des données ; contrôleur et composants y lisent et écrivent directement (`session.player`, `session.busy`).
+Les composants partagent un objet `CombatSession` que le contrôleur leur donne au lancement (`_wire_components`) : l'état du combat, le personnage commandé, l'arme et les modes choisis, la case survolée et les vues communes. La session ne contient que des données, et les fonctions qui construisent l'action de chaque bouton de la barre (`action_factories`) ; contrôleur et composants y lisent et écrivent directement (`session.player`, `session.busy`).
 
 Ce que le joueur peut faire maintenant se lit avec `PlayerOptions` : est-ce son tour, l'action d'un clic sur une case, les gestes et les cibles des boutons de la barre. Ce sont des fonctions statiques qui reçoivent la session (`PlayerOptions.interactions(session)`) et ne changent rien ; elles ne gardent aucune référence, ce qui évite un cycle entre la session et ses composants.
 
