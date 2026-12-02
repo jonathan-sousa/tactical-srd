@@ -61,6 +61,11 @@ var on_story_end: Callable
 var session: CombatSession:
 	get:
 		return _session
+## Pas à pas : une action adverse attend le clic ou Espace du joueur (en
+## lecture, pour les tests).
+var awaiting_step: bool:
+	get:
+		return _awaiting_step
 
 ## État partagé avec les composants de la scène (voir CombatSession).
 var _session := CombatSession.new()
@@ -555,15 +560,16 @@ func _start_combat() -> void:
 	_busy = true
 	await _play(state.start(dice))
 	# Alert : l'échange d'initiative se décide avant le premier tour.
-	await _resolve_decisions()
+	await resolve_decisions()
 	_busy = false
-	await _continue()
+	await continue_combat()
 
 
 ## Après chaque action : fin de combat, tour de l'IA, rejeu, tour d'un
 ## personnage inconscient, ou main au joueur. En rejeu, la fin du tour d'un
 ## inconscient est lue dans l'enregistrement, qui l'a notée comme un choix.
-func _continue() -> void:
+## Public : les tests le relancent après un changement fait à la main.
+func continue_combat() -> void:
 	_combat_hud.refresh()
 	if state.is_over:
 		_show_result()
@@ -600,10 +606,10 @@ func _play_ai_turn() -> void:
 			push_error("IA : action refusée (%s), fin du tour." % reason)
 			action = EndTurnAction.new(actor)
 		await _play(action.execute(state, dice))
-		await _resolve_decisions()
+		await resolve_decisions()
 	_busy = false
 	_combat_hud.set_hint("")
-	await _continue()
+	await continue_combat()
 
 
 ## Rejeu : les choix du joueur sont lus dans l'enregistrement, un à un.
@@ -618,9 +624,9 @@ func _play_replay_turn() -> void:
 			_stop_replay()
 			return
 		await _play(action.execute(state, dice))
-		await _resolve_decisions()
+		await resolve_decisions()
 	_busy = false
-	await _continue()
+	await continue_combat()
 
 
 ## Prochain choix enregistré, prêt à jouer, ou `null` si l'enregistrement
@@ -676,8 +682,9 @@ func _play_unconscious_turn() -> void:
 
 ## Tant qu'une décision est en attente : le joueur choisit si elle le
 ## concerne, l'IA sinon. Une réponse peut en ouvrir une autre (attaque
-## d'opportunité ratée, puis relance), d'où la boucle.
-func _resolve_decisions() -> void:
+## d'opportunité ratée, puis relance), d'où la boucle. Public : les tests
+## et le banc de scénarios posent ainsi une question qu'ils ont provoquée.
+func resolve_decisions() -> void:
 	while state.pending != null and not state.is_over:
 		var decision := state.pending
 		var answer: Action
@@ -748,9 +755,9 @@ func perform(action: Action) -> void:
 	if action.actor.side == Combatant.Side.PLAYER:
 		_remember(action)
 	await _play(action.execute(state, dice))
-	await _resolve_decisions()
+	await resolve_decisions()
 	_busy = false
-	await _continue()
+	await continue_combat()
 
 
 ## Rejoue les événements du moteur, dans l'ordre (voir EventPlayer).

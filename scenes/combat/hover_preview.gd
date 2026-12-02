@@ -23,7 +23,7 @@ var state: CombatState:
 		session.state = value
 
 ## Forme du curseur choisie au survol du plateau (lue par les tests).
-var _cursor_shape := Input.CURSOR_ARROW
+var cursor_shape := Input.CURSOR_ARROW
 
 var _action_tip: BoardTooltip:
 	get:
@@ -223,7 +223,7 @@ func set_tactical(enabled: bool) -> void:
 ## Curseur de la souris : une main si le clic fait quelque chose, un sens
 ## interdit s'il serait refusé, la flèche ailleurs.
 func _set_cursor(shape: Input.CursorShape) -> void:
-	_cursor_shape = shape
+	cursor_shape = shape
 	Input.set_default_cursor_shape(shape)
 
 
