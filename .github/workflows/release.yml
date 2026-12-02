@@ -1,10 +1,13 @@
 # Publication : à chaque tag de version (v1.2.0…), on exporte le jeu pour
 # Windows et Linux et on publie les archives dans une Release GitHub.
 #
-# Lancé à la main (onglet Actions), ou par une PR qui touche à l'export ou
-# à la version, le workflow exporte seulement : les archives sont alors
-# disponibles en artefact, sans rien publier. Utile pour vérifier l'export
-# avant de poser un tag.
+# Rien n'est exporté avant que les tests et le lint (tests.yml) soient
+# verts, et seul le job de publication a le droit d'écrire, sur un tag.
+#
+# Lancé à la main (onglet Actions), ou par une PR qui touche à l'export, à
+# la version ou à la CI, le workflow exporte seulement : les archives sont
+# alors disponibles en artefact, sans rien publier. Utile pour vérifier
+# l'export avant de poser un tag.
 name: Release
 
 on:
@@ -13,24 +16,30 @@ on:
   pull_request:
     paths:
       - ".github/workflows/release.yml"
+      - ".github/workflows/tests.yml"
+      - ".github/actions/**"
       - "export_presets.cfg"
       - "project.godot"
   workflow_dispatch:
 
-# Lecture seule par défaut ; le job de publication demande l'écriture.
+# Lecture seule par défaut ; seul le job de publication demande l'écriture.
 permissions:
   contents: read
 
-env:
-  GODOT_VERSION: 4.7.2
-
 jobs:
-  release:
+  # Tests, fuites, démarrage et lint : le même workflow que sur les PR.
+  # Rien n'est exporté ni publié tant qu'il n'est pas vert.
+  checks:
+    uses: ./.github/workflows/tests.yml
+
+  # Export en lecture seule : tourne aussi sur les PR, sans aucun droit
+  # d'écriture.
+  export:
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      # Créer la Release et y déposer les fichiers.
-      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -51,44 +60,32 @@ jobs:
             exit 1
           fi
 
-      - name: Cache de Godot et des modèles d'export
-        id: godot-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # Version de Godot et sommes SHA-512 : voir l'action.
+      - name: Godot et modèles d'export
+        id: godot
+        uses: ./.github/actions/setup-godot
         with:
-          path: |
-            ~/godot
-            ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable
-          key: godot-${{ env.GODOT_VERSION }}-linux-export-templates
-
-      - name: Téléchargement de Godot et des modèles d'export
-        if: steps.godot-cache.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/godot
-          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q /tmp/godot.zip -d ~/godot
-          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
-          # Seuls les modèles utiles : version, Windows et Linux en release.
-          TEMPLATES=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
-          mkdir -p "$TEMPLATES"
-          curl -fsSL -o /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
-          unzip -qj /tmp/templates.tpz "templates/version.txt" "templates/windows_release_x86_64.exe" "templates/linux_release.x86_64" -d "$TEMPLATES"
-          rm /tmp/templates.tpz
+          export-templates: "true"
 
       - name: Import du projet
-        run: ~/godot/godot --headless --path . --import
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+        run: '"$GODOT" --headless --path . --import'
 
       - name: Export Windows et Linux
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
         run: |
           mkdir -p build/windows build/linux
-          ~/godot/godot --headless --path . --export-release "Windows Desktop" build/windows/ProjetPhenix.exe
-          ~/godot/godot --headless --path . --export-release "Linux" build/linux/ProjetPhenix.x86_64
+          "$GODOT" --headless --path . --export-release "Windows Desktop" build/windows/ProjetPhenix.exe
+          "$GODOT" --headless --path . --export-release "Linux" build/linux/ProjetPhenix.x86_64
           test -s build/windows/ProjetPhenix.exe
           test -s build/linux/ProjetPhenix.x86_64
 
       - name: Archives
-        id: archives
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          VERSION=${{ steps.version.outputs.version }}
           mkdir -p dist
           (cd build/windows && zip -q "../../dist/ProjetPhenix-$VERSION-windows.zip" ProjetPhenix.exe)
           tar -czf "dist/ProjetPhenix-$VERSION-linux.tar.gz" -C build/linux ProjetPhenix.x86_64
@@ -100,11 +97,29 @@ jobs:
           name: projet-phenix-${{ steps.version.outputs.version }}
           path: dist/
 
+  # Publication : sur un tag seulement, une fois les tests verts et l'export
+  # fait. Seul job à pouvoir écrire, et il n'exécute aucun code du dépôt.
+  publish:
+    needs: export
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Créer la Release et y déposer les fichiers.
+      contents: write
+    steps:
+      - name: Archives de l'export
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: projet-phenix-${{ needs.export.outputs.version }}
+          path: dist/
+
       - name: Release GitHub
-        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.export.outputs.version }}
         run: |
           gh release create "${GITHUB_REF_NAME}" dist/* \
-            --title "Projet Phénix ${{ steps.version.outputs.version }}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Projet Phénix $VERSION" \
             --generate-notes

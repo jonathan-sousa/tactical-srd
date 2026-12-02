@@ -1,9 +1,9 @@
-# Intégration continue : sur chaque PR, sur main et sur les tags de version,
-# on télécharge Godot, on lance toute la suite gdUnit4, puis on vérifie que
-# le jeu démarre sans erreur ni avertissement (mêmes vérifications
-# qu'AGENTS.md, en local). Un second job vérifie le formatage et le lint.
-# Les jobs « tests » et « lint » sont des checks obligatoires de la ruleset
-# de main.
+# Intégration continue : sur chaque PR et sur main, on télécharge Godot, on
+# lance toute la suite gdUnit4, puis on vérifie que le jeu démarre sans
+# erreur ni avertissement (mêmes vérifications qu'AGENTS.md, en local). Un
+# second job vérifie le formatage et le lint. Les jobs « tests » et « lint » sont des checks obligatoires de la ruleset
+# de main. Sur un tag de version, c'est release.yml qui appelle ce workflow
+# (workflow_call) : la publication attend qu'il soit vert.
 #
 # Les actions sont épinglées par SHA de commit (le tag en commentaire) :
 # un tag peut être déplacé, pas un SHA. Dependabot les met à jour.
@@ -12,19 +12,17 @@ name: Tests
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   # pull_request (et non pull_request_target) : le code d'une PR tourne
   # sans secrets ni droits d'écriture.
   pull_request:
   # Lancement à la main depuis l'onglet Actions.
   workflow_dispatch:
+  # Appelé par release.yml avant de publier.
+  workflow_call:
 
 # Lecture seule : ce workflow n'écrit rien dans le dépôt.
 permissions:
   contents: read
-
-env:
-  GODOT_VERSION: 4.7.2
 
 jobs:
   tests:
@@ -33,25 +31,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Cache de Godot
-        id: godot-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}-linux
-
-      - name: Téléchargement de Godot ${{ env.GODOT_VERSION }}
-        if: steps.godot-cache.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/godot
-          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q /tmp/godot.zip -d ~/godot
-          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+      # Version de Godot et sommes SHA-512 : voir l'action.
+      - name: Godot
+        id: godot
+        uses: ./.github/actions/setup-godot
 
       - name: Tests gdUnit4
         run: |
           set -o pipefail
-          GODOT_BIN="$HOME/godot/godot" scripts/test.sh 2>&1 | tee tests.log
+          GODOT_BIN="${{ steps.godot.outputs.godot }}" scripts/test.sh 2>&1 | tee tests.log
 
       # Un objet du moteur retenu par un cycle de références (RefCounted) ne
       # se libère jamais : Godot le signale à la fermeture.
@@ -64,7 +52,9 @@ jobs:
 
       - name: Démarrage sans erreur ni avertissement
         run: |
-          "$HOME/godot/godot" --headless --path . --quit-after 30 2>&1 | tee startup.log
+          # pipefail : un plantage de Godot fait échouer l'étape, même muet.
+          set -o pipefail
+          "${{ steps.godot.outputs.godot }}" --headless --path . --quit-after 30 2>&1 | tee startup.log
           if grep -E "ERROR|WARNING" startup.log; then
             echo "::error::Le jeu affiche des erreurs ou des avertissements au démarrage."
             exit 1

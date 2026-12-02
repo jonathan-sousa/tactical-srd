@@ -15,13 +15,16 @@ Un test (`tests/rules/architecture_test.gd`) vérifie qu'aucun script de `rules/
 
 ## Le moteur de règles (`rules/`)
 
-- `combat/` : l'état d'un combat (`CombatState` : grille, combattants, initiative, tour en cours, déroulé) et les classes de règles qui le lisent et le modifient : `Stealth`, `Readying`, `Grappling`, `Effects`, `Knowledge`, `Concentration`, `HitPoints`. Ces classes sont statiques et reçoivent l'état en paramètre (`Stealth.is_hidden(state, combattant)`).
+- `combat/` : l'état d'un combat (`CombatState` : grille, combattants, initiative, tour en cours, déroulé) et les classes de règles qui le lisent et le modifient : `Stealth`, `Readying`, `Grappling`, `Effects`, `Knowledge`, `Concentration`, `HitPoints`. Ces classes, comme `Movement`, `Targeting`, `Cover`, `OpportunityAttacks` et `GroundItems` dans les dossiers voisins, sont statiques et reçoivent l'état en paramètre (`Stealth.is_hidden(state, combattant)`).
 - `actions/` : une classe par action du joueur ou de l'IA (`AttackAction`, `MoveAction`, `ReadyAction`…). Chaque action se joue en deux temps : `validate(state)` rend un code de refus (vide si l'action est possible), `execute(state, dice)` l'applique et renvoie la liste des événements produits. Chaque action enregistrable sait aussi s'écrire et se relire (`to_record`, `from_record`).
 - `events/` : un `CombatEvent` par chose qui s'est produite (jet d'attaque, dégâts, déplacement, condition…). C'est tout ce que la présentation reçoit du moteur.
 - `decisions/` : les choix en suspens. Quand une règle demande l'avis d'un joueur (attaque d'opportunité, Chance du Halfelin, Inspiration héroïque, action préparée qui se déclenche…), le moteur pose une `PendingDecision` dans `state.pending` et attend l'action qui y répond.
-- `attack/`, `board/`, `dice/`, `hands/` : résolution des attaques, grille et chemins, dés et tests d20, objets en main et au sol.
+- `attack/` : résolution et prévision des attaques (`AttackResolver`, `AttackEstimate`, `AttackSequence`), cibles et portées (`Targeting`), abris (`Cover`), attaques d'opportunité (`OpportunityAttacks`).
+- `board/` : grille, chemins et ligne de vue (`GridPathfinder`, `LineOfSight`), déplacement sur le plateau (`Movement`).
+- `dice/` : dés (`Dice`), tests d20 et jets de sauvegarde (`D20Test`, `SavingThrows`), avantage et désavantage.
+- `hands/` : objets en main (`Hands`, `HandsPlan`, `Inventory`) et au sol (`GroundItems`).
 - `ai/` : l'IA des ennemis (`EnemyAI`) et le simulateur de combats sans affichage (`CombatSimulator`).
-- `record/` : l'enregistrement d'un combat (`CombatRecord`) et l'état du groupe entre deux combats (`PartyMember`).
+- `record/` : l'enregistrement d'un combat (`CombatRecord`, champs communs dans `RecordFields`) et l'état du groupe entre deux combats (`PartyMember`).
 
 Les dés passent toujours par un objet `Dice` : à graine en jeu (même graine, même combat), truqués dans les tests.
 
@@ -74,6 +77,7 @@ Les textes de l'interface sont dans `ui/` : `Texts` (mots, couleurs et aides com
 
 - `scripts/test.sh` : la suite gdUnit4 (règles, données, autoloads, scènes, outils).
 - `scripts/lint.sh` : formatage (gdformat) et lint (gdlint).
+- CI (`.github/workflows/tests.yml`) : tests, fuites, démarrage et lint sur chaque PR et sur `main` ; `release.yml` les relance avant d'exporter et ne publie que sur un tag. Godot est installé par `.github/actions/setup-godot`, vérifié par sa somme SHA-512.
 - `scripts/scenario.sh` : scénarios joués dans la vraie scène de combat, avec captures (voir `scripts/scenarios/`).
 - `docs/srd-tests.md` : chaque règle implémentée et les tests qui la vérifient.
 - `docs/rules-deviations.md` : les écarts au SRD et les décisions de MJ.
