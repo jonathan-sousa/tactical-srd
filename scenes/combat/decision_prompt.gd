@@ -17,6 +17,11 @@ signal ready_cell_picked(cell: Vector2i)
 ## Touches des réponses d'une question à choix, dans l'ordre des réponses.
 const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
 
+## Le contrôleur, qui change de personnage commandé.
+@export var controller: CombatController
+## Voir CombatHud (ligne d'aide, rafraîchissement).
+@export var hud: CombatHud
+
 ## État partagé de la scène (donné par le contrôleur).
 var session: CombatSession
 
@@ -70,21 +75,6 @@ var _player: Combatant:
 @onready var _decision_question: Label = %DecisionQuestionLabel
 
 
-## Service (voir CombatSession.command).
-func _command(member: Combatant) -> void:
-	session.command.call(member)
-
-
-## Service (voir CombatSession.refresh).
-func _refresh() -> void:
-	session.refresh.call()
-
-
-## Service (voir CombatSession.set_hint).
-func _set_hint(text: String, warning: bool = false) -> void:
-	await session.set_hint.call(text, warning)
-
-
 ## Pose au joueur la question qui correspond à la décision, et renvoie
 ## l'action qui traduit sa réponse. La question nomme le personnage qui
 ## décide quand le groupe en compte plusieurs.
@@ -95,8 +85,8 @@ func ask_player(decision: PendingDecision) -> Action:
 		# Avant le premier tour : on montre la fiche de celui qui décide. Un
 		# allié à la fois, dans l'ordre d'initiative.
 		if decider != _player:
-			_command(decider)
-		_refresh()
+			controller.command(decider)
+		hud.refresh()
 		for ally in (decision as InitiativeSwapWindow).allies:
 			if await _ask(prefix + LogTexts.initiative_swap_prompt(decider, ally, state)):
 				return SwapInitiativeAction.new(decider, ally)
@@ -184,7 +174,7 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 				var move := TriggerReadiedAction.new(readier, MoveAction.readied_move(readier, cell, disengage))
 				if move.validate(state).is_empty():
 					return move
-				_set_hint(Texts.READY_CELL_REFUSED, true)
+				hud.set_hint(Texts.READY_CELL_REFUSED, true)
 		HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID:
 			var answers: Array[Action] = []
 			var labels: PackedStringArray = []
@@ -278,11 +268,11 @@ func _pick_ready_cell(readier: Combatant) -> Vector2i:
 	_picking_ready_cell = true
 	_action_tip.hide_content()
 	_board.reachable = Movement.reachable_from(state, readier, readier.position, state.speed_in_squares(readier))
-	_set_hint(Texts.READY_CELL_HINT)
+	hud.set_hint(Texts.READY_CELL_HINT)
 	var cell: Vector2i = await ready_cell_picked
 	_picking_ready_cell = false
 	_board.reachable = {}
-	_set_hint("")
+	hud.set_hint("")
 	return cell
 
 
@@ -299,7 +289,7 @@ func _pick_readied_darts(readier: Combatant, charges: int) -> Array[Combatant]:
 			candidates.append(combatant)
 	_board.ring_cells = PlayerOptions.token_cells(session, candidates)
 	while targets.size() < darts:
-		_set_hint(LogTexts.readied_magic_hint(targets, darts))
+		hud.set_hint(LogTexts.readied_magic_hint(targets, darts))
 		var cell: Vector2i = await ready_cell_picked
 		if cell == BoardView.NO_CELL:
 			targets.clear()
@@ -309,7 +299,7 @@ func _pick_readied_darts(readier: Combatant, charges: int) -> Array[Combatant]:
 			targets.append(target)
 	_picking_ready_cell = false
 	_board.ring_cells = []
-	_set_hint("")
+	hud.set_hint("")
 	return targets
 
 
@@ -320,7 +310,7 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 	# sont celles des réponses.
 	var was_busy := _busy
 	_busy = true
-	_refresh()
+	hud.refresh()
 	_decision_question.text = question
 	_decision_yes.hide()
 	_decision_no.visible = can_decline
@@ -351,7 +341,7 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 	_decision_no.show()
 	_decision_panel.hide()
 	_busy = was_busy
-	_refresh()
+	hud.refresh()
 	return picked
 
 

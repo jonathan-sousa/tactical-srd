@@ -10,6 +10,11 @@ const HINT_WARNING_SECONDS := 3.0
 ## Rounds pendant lesquels le rappel des gestes s'affiche sous le plateau.
 const HINT_GESTURE_ROUNDS := 2
 
+## Voir ActionBar (barre reconstruite, aperçu d'un bouton).
+@export var action_bar: ActionBar
+## Voir HoverPreview (bulle et vue tactique qui suivent l'état).
+@export var hover_preview: HoverPreview
+
 ## État partagé de la scène (donné par le contrôleur).
 var session: CombatSession
 
@@ -138,7 +143,7 @@ var _weapon_buttons: Dictionary[WeaponDef, Button]:
 func refresh() -> void:
 	# Une arme ramassée rejoint le volet Attaque : on reconstruit la barre.
 	if _weapon_buttons.size() != PlayerOptions.attack_weapons(session).size():
-		_build_command_bar()
+		action_bar.build_command_bar()
 	_panel.refresh(_player, state)
 	_initiative_bar.refresh(state, _player)
 	for combatant: Combatant in _tokens:
@@ -212,11 +217,11 @@ func refresh() -> void:
 	_end_turn_button.tooltip_text = Texts.reason(end_turn_reason) if not end_turn_reason.is_empty() else ""
 
 	# La bulle et les aperçus suivent le nouvel état.
-	_on_cell_hovered(_hovered_cell)
+	hover_preview.on_cell_hovered(_hovered_cell)
 	if not _hovered_action.is_empty() and is_instance_valid(_hovered_action_button):
-		_show_action_preview()
+		action_bar.show_action_preview()
 	if _tactical:
-		_set_tactical(true)
+		hover_preview.set_tactical(true)
 
 	# Plus rien à faire : le bouton pulse pour inviter à finir le tour.
 	var nothing_left := player_turn and state.action_used and state.movement_left == 0 and attackable.is_empty()
@@ -287,23 +292,3 @@ func set_pulse(enabled: bool) -> void:
 		_pulse = create_tween().set_loops()
 		_pulse.tween_property(_end_turn_button, "modulate", Color(1.4, 1.25, 0.6), 0.5)
 		_pulse.tween_property(_end_turn_button, "modulate", Color.WHITE, 0.5)
-
-
-## Service (voir CombatSession.build_command_bar).
-func _build_command_bar() -> void:
-	session.build_command_bar.call()
-
-
-## Service (voir CombatSession.on_cell_hovered).
-func _on_cell_hovered(cell: Vector2i) -> void:
-	session.on_cell_hovered.call(cell)
-
-
-## Service (voir CombatSession.set_tactical).
-func _set_tactical(enabled: bool) -> void:
-	session.set_tactical.call(enabled)
-
-
-## Service (voir CombatSession.show_action_preview).
-func _show_action_preview() -> void:
-	session.show_action_preview.call()

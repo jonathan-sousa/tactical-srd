@@ -1,14 +1,17 @@
 ## Survol et prévisions de la scène de combat : bulle sur un ennemi (chances
 ## de toucher, dégâts), un allié ou le décor, chemin et zones de menace,
 ## curseur, fiche au clic droit, vue tactique (Alt). Nœud enfant de la
-## scène : il lit l'état partagé (CombatSession) et appelle les services
-## du contrôleur par la session ; il ne calcule aucune règle.
+## scène : il lit l'état partagé (CombatSession) et écrit dans la ligne
+## d'aide (CombatHud) ; il ne calcule aucune règle.
 class_name HoverPreview
 extends Node
 
 ## Clic droit pendant le choix d'une case préparée : pas de case
 ## (BoardView.NO_CELL). Le contrôleur le relaie.
 signal ready_cell_picked(cell: Vector2i)
+
+## Voir CombatHud (ligne d'aide).
+@export var hud: CombatHud
 
 ## État partagé de la scène (donné par le contrôleur).
 var session: CombatSession
@@ -114,16 +117,6 @@ var _unarmed_mode: StringName:
 		session.unarmed_mode = value
 
 
-## Service (voir CombatSession.idle_hint).
-func _idle_hint() -> String:
-	return session.idle_hint.call()
-
-
-## Service (voir CombatSession.set_hint).
-func _set_hint(text: String, warning: bool = false) -> void:
-	await session.set_hint.call(text, warning)
-
-
 func on_cell_hovered(cell: Vector2i) -> void:
 	_hovered_cell = cell
 	# Hors de son tour, la ligne d'aide garde son message (« Tour de
@@ -132,16 +125,16 @@ func on_cell_hovered(cell: Vector2i) -> void:
 	if not PlayerOptions.is_player_turn(session) or cell == BoardView.NO_CELL or _sheet.visible:
 		return
 	if _help_armed:
-		_set_hint(Texts.HELP_ARMED_HINT)
+		hud.set_hint(Texts.HELP_ARMED_HINT)
 		return
 	if _study_armed:
-		_set_hint(Texts.STUDY_ARMED_HINT)
+		hud.set_hint(Texts.STUDY_ARMED_HINT)
 		return
 	if _magic_charges > 0:
-		_set_hint(LogTexts.magic_aim_hint(_magic_targets, MagicAction.darts_for(_magic_charges)))
+		hud.set_hint(LogTexts.magic_aim_hint(_magic_targets, MagicAction.darts_for(_magic_charges)))
 		return
 	if _influence_armed:
-		_set_hint(Texts.INFLUENCE_ARMED_HINT)
+		hud.set_hint(Texts.INFLUENCE_ARMED_HINT)
 		return
 	var shown := PlayerOptions.enemy_token_at(session, cell)
 	if shown != null:
@@ -222,7 +215,7 @@ func set_tactical(enabled: bool) -> void:
 		)
 		_tokens[combatant].label_below = _tokens[combatant].cell.y == 0
 	if _tactical:
-		_set_hint(Texts.TACTICAL_LEGEND)
+		hud.set_hint(Texts.TACTICAL_LEGEND)
 	elif state != null:
 		on_cell_hovered(_hovered_cell)
 
@@ -247,7 +240,7 @@ func clear_hover(clear_hint: bool = true) -> void:
 	_board.aim = []
 	_board.cover_marks = []
 	if clear_hint and not _hint_warning:
-		_set_hint(_idle_hint())
+		hud.set_hint(hud.idle_hint())
 
 
 ## Survol d'un ennemi (ou de sa dernière position connue s'il est caché) :
@@ -363,13 +356,13 @@ func _hover_ground(cell: Vector2i) -> void:
 		if not dragged.is_empty():
 			lines.append(HudTexts.drag_note(dragged))
 	elif not info.blocks_movement:
-		_set_hint(Texts.reason(reason))
+		hud.set_hint(Texts.reason(reason))
 	if not Stealth.hidden_enemies_of(state, _player).is_empty():
 		var hints: PackedStringArray = []
-		if not _hint_label.text.is_empty() and _hint_label.text != _idle_hint():
+		if not _hint_label.text.is_empty() and _hint_label.text != hud.idle_hint():
 			hints.append(_hint_label.text)
 		hints.append(Texts.BLIND_ATTACK_SHIFT_HINT)
-		_set_hint("\n".join(hints))
+		hud.set_hint("\n".join(hints))
 	if not lines.is_empty():
 		var title := (
 			HudTexts.terrain_title(info.terrain)
