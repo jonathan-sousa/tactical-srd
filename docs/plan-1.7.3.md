@@ -48,7 +48,7 @@ On coche chaque case au fil de l'eau, dans la PR du jalon concerné.
 
 ## Clôture de la 1.7.3
 
-- [ ] `CHANGELOG.md` : section 1.7.3.
-- [ ] Version 1.7.3 dans `project.godot` et `export_presets.cfg` (`1.7.3.0`).
-- [ ] Tests, lint, démarrage sans avertissement, scénario d'exemple ; trois parties de démo identiques ligne à ligne à celles de la 1.7.2.
+- [x] `CHANGELOG.md` : section 1.7.3.
+- [x] Version 1.7.3 dans `project.godot` et `export_presets.cfg` (`1.7.3.0`).
+- [x] Tests (863, aucune fuite), lint, démarrage sans avertissement, scénario d'exemple (9 vérifications) ; trois parties de démo (graines 42, 7 et 1234) identiques ligne à ligne à celles de la 1.7.2.
 - [ ] PR, fusion, tag `v1.7.3`, release.
