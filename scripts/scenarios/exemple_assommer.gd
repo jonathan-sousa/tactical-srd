@@ -38,6 +38,6 @@ func run(r: Variant) -> void:
 	r.check_log("est assommé")
 	await r.hover(goblin.position)
 	await r.shot("2_bulle_assomme")
-	r.check((r.scene.get("_tooltip") as Control).visible, "une bulle s'affiche au survol")
+	r.check(r.tooltip().visible, "une bulle s'affiche au survol")
 	await r.right_click(goblin.position)
 	await r.shot("3_fiche_assomme")

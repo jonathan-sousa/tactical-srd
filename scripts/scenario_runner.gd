@@ -175,12 +175,18 @@ func dice(values: Array) -> void:
 # --- Accès -------------------------------------------------------------------
 
 
+## État partagé de la scène (CombatSession), sans son type : sous `-s`, il
+## compilerait les vues avant les autoloads.
+func session() -> Object:
+	return scene.get("session")
+
+
 func state() -> CombatState:
-	return scene.get("state")
+	return session().get("state")
 
 
 func player() -> Combatant:
-	return scene.get("_player")
+	return session().get("player")
 
 
 func combatant(display_name: String) -> Combatant:
@@ -202,7 +208,7 @@ func hint() -> String:
 ## Redessine pions et panneaux après un changement fait à la main dans l'état.
 func refresh() -> void:
 	scene.get_node("%CombatHud").call("refresh")
-	var tokens: Dictionary = scene.get("_tokens")
+	var tokens: Dictionary = session().get("tokens")
 	for c: Combatant in tokens:
 		# Pas de type TokenView ici : sous `-s`, il compilerait la vue avant
 		# les autoloads qu'elle utilise.
@@ -234,8 +240,7 @@ func until_player_turn(limit: int = 1500) -> bool:
 ## Le joueur a-t-il la main ? Comme PlayerOptions.is_player_turn, sans son
 ## type : sous `-s`, il compilerait les vues avant les autoloads.
 func _is_player_turn() -> bool:
-	var session: Object = scene.get("session")
-	return not session.get("busy") and not state().is_over and state().active() == player()
+	return not session().get("busy") and not state().is_over and state().active() == player()
 
 
 ## Début du combat : attend la main ; décline l'échange d'initiative
@@ -427,7 +432,7 @@ func party() -> Array[Combatant]:
 
 ## Joue dans la scène des événements produits à la main (dégâts imposés…).
 func play(events: Array[CombatEvent]) -> void:
-	await scene.call("_play", events)
+	await scene.get_node("%EventPlayer").call("play", events)
 	refresh()
 	await frames(4)
 
@@ -442,7 +447,7 @@ func choose(index: int) -> void:
 
 ## Option « Assommer » du volet Attaque.
 func knock_out_button() -> Button:
-	return scene.get("_knock_out_button")
+	return session().get("knock_out_button")
 
 
 ## Barre de commandes, en bas de l'écran.
@@ -465,7 +470,7 @@ func open_more_menu() -> void:
 ## Bouton de l'arme de cet identifiant, dans le volet Attaque (l'ouvrir
 ## d'abord avec open_attack_menu pour cliquer dessus).
 func weapon_button(weapon_id: StringName) -> Button:
-	var buttons: Dictionary = scene.get("_weapon_buttons")
+	var buttons: Dictionary = session().get("weapon_buttons")
 	for weapon: WeaponDef in buttons:
 		if weapon.id == weapon_id:
 			return buttons[weapon]
@@ -476,7 +481,7 @@ func weapon_button(weapon_id: StringName) -> Button:
 ## Bouton d'une option à mains nues, dans le volet Attaque (mode :
 ## &"unarmed_strike", &"grapple", &"shove").
 func unarmed_button(mode: StringName) -> Button:
-	var buttons: Dictionary = scene.get("_unarmed_buttons")
+	var buttons: Dictionary = session().get("unarmed_buttons")
 	if not buttons.has(mode):
 		fail("pas de bouton « Mains nues » « %s »" % mode)
 	return buttons.get(mode)
@@ -489,8 +494,8 @@ func unarmed_button(mode: StringName) -> Button:
 func enemy_moves(cell: Vector2i) -> void:
 	var mover := state().active()
 	var events := MoveAction.new(mover, cell).execute(state(), scripted)
-	await scene.call("_play", events)
-	scene.call("_resolve_decisions")
+	await scene.get_node("%EventPlayer").call("play", events)
+	scene.call("resolve_decisions")
 	await frames(10)
 
 
@@ -498,7 +503,7 @@ func enemy_moves(cell: Vector2i) -> void:
 ## Aider, Étudier, Influencer et Interagir sont dans le volet « Plus… »
 ## (open_more_menu).
 func action_button(id: StringName) -> Button:
-	var buttons: Dictionary = scene.get("_action_buttons")
+	var buttons: Dictionary = session().get("action_buttons")
 	return buttons.get(id)
 
 
@@ -508,9 +513,14 @@ func hover_control(control: Control) -> void:
 	await frames(10)
 
 
+## Bulle du plateau (BoardTooltip).
+func tooltip() -> Control:
+	return session().get("tooltip")
+
+
 ## Texte de la bulle du plateau.
 func tooltip_text() -> String:
-	var tip: Control = scene.get("_tooltip")
+	var tip := tooltip()
 	var labels := tip.find_children("*", "RichTextLabel", true, false)
 	var parts: PackedStringArray = []
 	for label: RichTextLabel in labels:

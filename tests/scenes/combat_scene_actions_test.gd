@@ -10,7 +10,7 @@ func test_situational_actions_show_only_when_they_apply() -> void:
 		assert_bool(_action_button(id).visible).override_failure_message(str(id)).is_false()
 	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
 	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().position + Vector2i(1, 0)))
-	_scene.get_node("%CombatHud").call("refresh")
+	_hud().refresh()
 	assert_bool(_action_button(StandUpAction.ID).visible).is_true()
 	assert_bool(_action_button(InteractAction.PICK_UP_ID).visible).is_true()
 	# Les actions courantes restent visibles, même impossibles.
@@ -34,9 +34,9 @@ func test_bar_buttons_show_an_icon_above_their_name() -> void:
 	assert_int(dash.vertical_icon_alignment).is_equal(VERTICAL_ALIGNMENT_TOP)
 	assert_bool(_command_bar().is_compact()).is_false()
 	# Le bouton Attaque montre l'arme choisie ; le volet, chaque arme.
-	var weapon: WeaponDef = _scene.get("_weapon")
+	var weapon: WeaponDef = _scene.session.weapon
 	assert_object(_command_bar().attack_button.icon).is_same(Icons.of(weapon.id))
-	var buttons: Dictionary = _scene.get("_weapon_buttons")
+	var buttons: Dictionary = _scene.session.weapon_buttons
 	for each: WeaponDef in buttons:
 		assert_object((buttons[each] as Button).icon).is_same(Icons.of(each.id))
 	assert_object(_action_button(ReadyAction.ID).icon).is_same(Icons.of(ReadyAction.ID))
@@ -48,7 +48,7 @@ func test_a_crowded_bar_shows_icons_only() -> void:
 	# actions courantes du Guerrier.
 	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
 	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().position + Vector2i(1, 0)))
-	_scene.get_node("%CombatHud").call("refresh")
+	_hud().refresh()
 	await _runner.simulate_frames(1)
 	var bar := _command_bar()
 	assert_bool(bar.is_compact()).is_true()
@@ -56,12 +56,12 @@ func test_a_crowded_bar_shows_icons_only() -> void:
 	assert_str(disengage.text).is_empty()
 	assert_object(disengage.icon).is_not_null()
 	# Le nom reste dans la bulle.
-	_scene.get_node("%ActionBar").call("on_action_hovered", StandardAction.DISENGAGE, disengage)
+	_action_bar().on_action_hovered(StandardAction.DISENGAGE, disengage)
 	assert_str(_action_tip().text()).contains(Texts.action_name(StandardAction.DISENGAGE))
 	# Debout, l'arme ramassée ailleurs : les noms reviennent.
 	Effects.remove_effect(_state(), _fighter(), Effect.PRONE)
 	_state().ground.clear()
-	_scene.get_node("%CombatHud").call("refresh")
+	_hud().refresh()
 	await _runner.simulate_frames(1)
 	assert_bool(bar.is_compact()).is_false()
 	assert_str(disengage.text).is_equal(Texts.action_name(StandardAction.DISENGAGE))
@@ -80,7 +80,7 @@ func test_action_keys_are_the_same_for_every_character() -> void:
 	await _start_party([&"fighter_lvl1", &"rogue_lvl1"])
 	var keys: PackedStringArray = []
 	for member in _state().party():
-		(_scene as CombatController).command(member)
+		_scene.command(member)
 		keys.append(
 			(
 				"%s %s %s"
@@ -93,7 +93,7 @@ func test_action_keys_are_the_same_for_every_character() -> void:
 		)
 	assert_array(Array(keys)).is_equal(["4 8 9", "4 8 9"])
 	# Le Roublard n'a pas Second souffle : ni bouton, ni touche 7.
-	assert_bool((_scene.get("_action_buttons") as Dictionary).has(Texts.SECOND_WIND_ID)).is_false()
+	assert_bool(_scene.session.action_buttons.has(Texts.SECOND_WIND_ID)).is_false()
 
 
 func test_the_attack_flyout_changes_the_weapon() -> void:
@@ -105,10 +105,10 @@ func test_the_attack_flyout_changes_the_weapon() -> void:
 	for weapon in _fighter().definition.weapons:
 		if weapon.id == &"javelin":
 			javelin = weapon
-	var buttons: Dictionary = _scene.get("_weapon_buttons")
+	var buttons: Dictionary = _scene.session.weapon_buttons
 	(buttons[javelin] as Button).pressed.emit()
 	assert_bool(bar.is_flyout_open()).is_false()
-	assert_object(_scene.get("_weapon")).is_same(javelin)
+	assert_object(_scene.session.weapon).is_same(javelin)
 	assert_str(bar.attack_button.text).contains(HudTexts.weapon_button(_fighter(), javelin))
 
 
@@ -118,7 +118,7 @@ func test_weapon_keys_work_with_the_flyout_closed() -> void:
 	# Q W E par position : la troisième arme.
 	_runner.simulate_key_pressed(KEY_E)
 	await _runner.simulate_frames(1)
-	assert_object(_scene.get("_weapon")).is_same(weapons[2])
+	assert_object(_scene.session.weapon).is_same(weapons[2])
 	assert_bool(_command_bar().is_flyout_open()).is_false()
 
 
@@ -219,7 +219,7 @@ func test_knock_out_is_an_attack_option() -> void:
 	assert_bool(_fighter().lethal).is_false()
 	assert_bool(bar.attack_note.visible).is_true()
 	assert_str(bar.attack_note.text).is_equal(Texts.KNOCK_OUT)
-	assert_bool((_scene.get("_knock_out_button") as Button).button_pressed).is_true()
+	assert_bool(_scene.session.knock_out_button.button_pressed).is_true()
 	_runner.simulate_key_pressed(KEY_X)
 	await _settle()
 	assert_bool(_fighter().lethal).is_true()
@@ -241,7 +241,7 @@ func test_escape_closes_a_flyout_without_pausing() -> void:
 func test_a_bar_button_tip_sits_on_the_side_panel() -> void:
 	await _start(FIGHTER_FIRST)
 	var hide := _action_button(HideAction.ID)
-	_scene.get_node("%ActionBar").call("on_action_hovered", HideAction.ID, hide)
+	_action_bar().on_action_hovered(HideAction.ID, hide)
 	await _runner.simulate_frames(2)
 	var tip := _action_tip()
 	assert_bool(tip.visible).is_true()
@@ -255,29 +255,29 @@ func test_a_bar_button_tip_sits_on_the_side_panel() -> void:
 	_command_bar().more_button.pressed.emit()
 	await _runner.simulate_frames(2)
 	var ready := _action_button(ReadyAction.ID)
-	_scene.get_node("%ActionBar").call("on_action_hovered", ReadyAction.ID, ready)
+	_action_bar().on_action_hovered(ReadyAction.ID, ready)
 	await _runner.simulate_frames(2)
 	assert_float(tip.get_global_rect().end.y).is_less_equal(_command_bar().open_flyout_rect().position.y)
 
 
 func test_cursor_shows_what_a_click_would_do() -> void:
 	await _start(FIGHTER_FIRST)
-	_scene.get_node("%HoverPreview").call("on_cell_hovered", _fighter().position + Vector2i(1, 0))
-	assert_int(_scene.get_node("%HoverPreview").get("_cursor_shape")).is_equal(Input.CURSOR_POINTING_HAND)
-	_scene.get_node("%HoverPreview").call("on_cell_hovered", Vector2i(11, 7))
-	assert_int(_scene.get_node("%HoverPreview").get("_cursor_shape")).is_equal(Input.CURSOR_FORBIDDEN)
-	_scene.get_node("%HoverPreview").call("on_cell_hovered", BoardView.NO_CELL)
-	assert_int(_scene.get_node("%HoverPreview").get("_cursor_shape")).is_equal(Input.CURSOR_ARROW)
+	_hover().on_cell_hovered(_fighter().position + Vector2i(1, 0))
+	assert_int(_hover().cursor_shape).is_equal(Input.CURSOR_POINTING_HAND)
+	_hover().on_cell_hovered(Vector2i(11, 7))
+	assert_int(_hover().cursor_shape).is_equal(Input.CURSOR_FORBIDDEN)
+	_hover().on_cell_hovered(BoardView.NO_CELL)
+	assert_int(_hover().cursor_shape).is_equal(Input.CURSOR_ARROW)
 
 
 func test_hint_reminds_the_gestures_on_the_player_turn() -> void:
 	await _start(FIGHTER_FIRST)
-	_scene.get_node("%HoverPreview").call("on_cell_hovered", _fighter().position + Vector2i(1, 0))
+	_hover().on_cell_hovered(_fighter().position + Vector2i(1, 0))
 	assert_str((_scene.get_node("%HintLabel") as Label).text).is_equal(Texts.TACTICAL_HINT)
 	# Après les premiers rounds, la ligne se tait (le rappel est dans le menu
 	# Pause, page « Commandes »).
 	_state().round = 3
-	_scene.get_node("%HoverPreview").call("on_cell_hovered", _fighter().position + Vector2i(0, 1))
+	_hover().on_cell_hovered(_fighter().position + Vector2i(0, 1))
 	assert_str((_scene.get_node("%HintLabel") as Label).text).is_empty()
 
 
@@ -289,12 +289,12 @@ func test_a_refusal_shows_in_red_then_fades() -> void:
 	await _settle()
 	# (sa touche ne fait rien, son bouton étant grisé : on la tente
 	# directement, comme un clic refusé).
-	(_scene as CombatController).perform(StandardAction.new(_fighter(), StandardAction.DASH))
+	_scene.perform(StandardAction.new(_fighter(), StandardAction.DASH))
 	await _runner.simulate_frames(2)
 	assert_str(hint.text).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
 	assert_that(hint.get_theme_color(&"font_color")).is_equal(Palette.DANGER)
 	# Le survol ne l'efface pas ; le délai, si.
-	_scene.get_node("%HoverPreview").call("on_cell_hovered", _fighter().position + Vector2i(1, 0))
+	_hover().on_cell_hovered(_fighter().position + Vector2i(1, 0))
 	assert_str(hint.text).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
 	await get_tree().create_timer(3.3).timeout
 	assert_str(hint.text).is_not_equal(Texts.reason(Action.ACTION_ALREADY_USED))
@@ -307,14 +307,14 @@ func test_hovering_during_the_enemy_turn_keeps_its_message() -> void:
 	await _runner.simulate_frames(3)
 	var hint: Label = _scene.get_node("%HintLabel")
 	assert_str(hint.text).is_equal(Texts.ENEMY_TURN)
-	_scene.get_node("%HoverPreview").call("on_cell_hovered", Vector2i(2, 2))
+	_hover().on_cell_hovered(Vector2i(2, 2))
 	assert_str(hint.text).is_equal(Texts.ENEMY_TURN)
 
 
 func test_hit_shows_floating_damage() -> void:
 	await _start(FIGHTER_FIRST + [15, 1, 1, 1, 1])
 	_put_goblin_next_to_fighter()
-	_scene.get_node("%ActionFlows").call("on_cell_clicked", _goblin().position)
+	_flows().on_cell_clicked(_goblin().position)
 	# Élan puis clignotement (environ 0,45 s), puis le « −9 » apparaît.
 	await _runner.simulate_frames(12, 50)
 	var floating := 0
@@ -344,7 +344,7 @@ func test_combat_plays_its_music_and_hit_sounds() -> void:
 	await _start(FIGHTER_FIRST + [15, 1, 1, 1, 1])
 	assert_object(AudioManager.current_music()).is_same(AudioManager.COMBAT_MUSIC)
 	_put_goblin_next_to_fighter()
-	_scene.get_node("%ActionFlows").call("on_cell_clicked", _goblin().position)
+	_flows().on_cell_clicked(_goblin().position)
 	await _settle()
 	assert_str(AudioManager.last_effect).is_equal(AudioManager.HIT)
 
@@ -354,8 +354,8 @@ func test_demo_mode_plays_the_same_fight_as_the_simulator() -> void:
 	Autoplay.enabled = true
 	Autoplay.seed_value = 1
 	_scene = auto_free(CombatScene.instantiate())
-	_scene.set("enemy_action_delay", 0.0)
-	_scene.set("end_delay", 0.0)
+	_scene.enemy_action_delay = 0.0
+	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	for _frame: int in 600:
 		await _runner.simulate_frames(1, 50)
@@ -372,14 +372,14 @@ func test_demo_mode_plays_the_same_fight_as_the_simulator() -> void:
 
 func test_player_choices_are_recorded_with_the_seed() -> void:
 	_scene = auto_free(CombatScene.instantiate())
-	_scene.set("seed_value", 5)
-	_scene.set("record_path", TEST_RECORD_PATH)
-	_scene.set("enemy_action_delay", 0.0)
-	_scene.set("end_delay", 0.0)
+	_scene.seed_value = 5
+	_scene.record_path = TEST_RECORD_PATH
+	_scene.enemy_action_delay = 0.0
+	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	await _settle()
 	if _state().active() == _fighter() and not _state().is_over:
-		_scene.get_node("%ActionFlows").call("on_end_turn_pressed")
+		_flows().on_end_turn_pressed()
 		await _settle()
 	var recorded := CombatRecord.from_json(FileAccess.get_file_as_string(TEST_RECORD_PATH))
 	assert_object(recorded).is_not_null()
@@ -395,8 +395,8 @@ func test_replay_mode_reproduces_the_recorded_combat() -> void:
 	var recorded := RecordedGames.record(4)
 	Autoplay.replay = recorded
 	_scene = auto_free(CombatScene.instantiate())
-	_scene.set("enemy_action_delay", 0.0)
-	_scene.set("end_delay", 100.0)
+	_scene.enemy_action_delay = 0.0
+	_scene.end_delay = 100.0
 	_runner = scene_runner(_scene)
 	for _frame: int in 900:
 		await _runner.simulate_frames(1, 50)

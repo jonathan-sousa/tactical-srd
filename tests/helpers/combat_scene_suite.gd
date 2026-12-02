@@ -3,8 +3,10 @@
 ##
 ## La scène est instanciée à la main pour lui donner des dés truqués avant son
 ## `_ready`, qui lance aussitôt l'initiative. Les clics sont simulés en
-## appelant directement les gestionnaires du contrôleur : on teste ce qu'ils
-## déclenchent, pas la conversion pixel → case (celle de BoardView).
+## appelant directement les gestionnaires des composants (ActionFlows,
+## HoverPreview…) : on teste ce qu'ils déclenchent, pas la conversion pixel →
+## case (celle de BoardView). Tout passe par les types : le contrôleur
+## (CombatController), sa session et ses composants, jamais un nom en texte.
 extends GdUnitTestSuite
 
 const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
@@ -21,7 +23,7 @@ const GOBLIN_FIRST: Array[int] = [1, 1, 20]
 const AMBUSHED_FIGHTER_FIRST: Array[int] = [12, 20, 20, 1, 1]
 const TEST_RECORD_PATH := "user://test_last_combat.json"
 var _runner: GdUnitSceneRunner
-var _scene: Node
+var _scene: CombatController
 var _saved_step: StringName
 var _saved_party: Array[PartyMember]
 var _saved_choices: Dictionary
@@ -65,9 +67,9 @@ func after_test() -> void:
 ## (ou la fin du tour adverse).
 func _start(dice: Array, enemy_delay := 0.0) -> void:
 	_scene = auto_free(CombatScene.instantiate())
-	_scene.set("dice", _fixed_dice(dice))
-	_scene.set("enemy_action_delay", enemy_delay)
-	_scene.set("end_delay", 0.0)
+	_scene.dice = _fixed_dice(dice)
+	_scene.enemy_action_delay = enemy_delay
+	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	if enemy_delay == 0.0:
 		await _settle()
@@ -84,7 +86,7 @@ func _reaction_panel() -> Control:
 
 
 func _state() -> CombatState:
-	return _scene.get("state")
+	return _scene.session.state
 
 
 func _fighter() -> Combatant:
@@ -100,10 +102,7 @@ func _goblin() -> Combatant:
 func _settle() -> void:
 	for _frame: int in 300:
 		await _runner.simulate_frames(1, 50)
-		if (
-			not _scene.get("_busy")
-			and (_state().is_over or PlayerOptions.is_player_turn((_scene as CombatController).session))
-		):
+		if not _scene.session.busy and (_state().is_over or PlayerOptions.is_player_turn(_scene.session)):
 			return
 		if _reaction_panel().visible:
 			return
@@ -125,7 +124,7 @@ func _put_goblin_next_to_fighter() -> void:
 ## les pions affichés.
 func _place_goblin(cell: Vector2i) -> void:
 	_goblin().position = cell
-	var token: TokenView = _scene.get("_tokens")[_goblin()]
+	var token: TokenView = _scene.session.tokens[_goblin()]
 	token.cell = cell
 	token.position = (_scene.get_node("%Board") as BoardView).cell_center(cell)
 
@@ -139,14 +138,38 @@ func _goblin_walks_away_from_fighter(dice: Array) -> void:
 	_put_goblin_next_to_fighter()
 	# (3,5) : libre, et le premier pas sort déjà de l'allonge du Guerrier en (1,3).
 	var away := _goblin().position + Vector2i(1, 2)
-	MoveAction.new(_goblin(), away).execute(_state(), _scene.get("dice"))
+	MoveAction.new(_goblin(), away).execute(_state(), _scene.dice)
 	assert_object(_state().pending).is_not_null()
-	_scene.call("_resolve_decisions")
+	_scene.resolve_decisions()
 	await _runner.simulate_frames(2)
 
 
+func _hud() -> CombatHud:
+	return _scene.get_node("%CombatHud")
+
+
+func _flows() -> ActionFlows:
+	return _scene.get_node("%ActionFlows")
+
+
+func _action_bar() -> ActionBar:
+	return _scene.get_node("%ActionBar")
+
+
+func _hover() -> HoverPreview:
+	return _scene.get_node("%HoverPreview")
+
+
+func _events() -> EventPlayer:
+	return _scene.get_node("%EventPlayer")
+
+
+func _decision_prompt() -> DecisionPrompt:
+	return _scene.get_node("%DecisionPrompt")
+
+
 func _tooltip() -> BoardTooltip:
-	return _scene.get("_tooltip")
+	return _scene.session.tooltip
 
 
 func _board() -> BoardView:
@@ -154,7 +177,7 @@ func _board() -> BoardView:
 
 
 func _sheet() -> CombatantSheet:
-	return _scene.get("_sheet")
+	return _scene.session.sheet
 
 
 func _budget() -> TurnBudget:
@@ -162,11 +185,11 @@ func _budget() -> TurnBudget:
 
 
 func _action_button(id: StringName) -> Button:
-	return (_scene.get("_action_buttons") as Dictionary)[id]
+	return _scene.session.action_buttons[id]
 
 
 func _action_tip() -> BoardTooltip:
-	return _scene.get("_action_tip")
+	return _scene.session.action_tip
 
 
 func _command_bar() -> CommandBar:
@@ -189,11 +212,11 @@ func _start_party(party_ids: Array[StringName] = [&"fighter_lvl1", &"fighter_lvl
 	var enemies: Array[Vector2i] = [Vector2i(11, 7)]
 	var ids: Array[StringName] = party_ids
 	_scene = auto_free(CombatScene.instantiate())
-	_scene.set("encounter_override", Fixtures.party_encounter(Vector2i(12, 8), starts, enemies))
-	_scene.set("party_ids", ids)
-	_scene.set("dice", _fixed_dice([20, 15, 1]))
-	_scene.set("enemy_action_delay", 0.0)
-	_scene.set("end_delay", 0.0)
+	_scene.encounter_override = Fixtures.party_encounter(Vector2i(12, 8), starts, enemies)
+	_scene.party_ids = ids
+	_scene.dice = _fixed_dice([20, 15, 1])
+	_scene.enemy_action_delay = 0.0
+	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	await _settle()
 
@@ -213,11 +236,11 @@ func _start_fighter_and_rogue() -> void:
 	var enemies: Array[Vector2i] = [Vector2i(11, 7)]
 	var ids: Array[StringName] = [&"fighter_lvl1", &"rogue_lvl1"]
 	_scene = auto_free(CombatScene.instantiate())
-	_scene.set("encounter_override", Fixtures.party_encounter(Vector2i(12, 8), starts, enemies))
-	_scene.set("party_ids", ids)
-	_scene.set("dice", _fixed_dice([2, 15, 1]))
-	_scene.set("enemy_action_delay", 0.0)
-	_scene.set("end_delay", 0.0)
+	_scene.encounter_override = Fixtures.party_encounter(Vector2i(12, 8), starts, enemies)
+	_scene.party_ids = ids
+	_scene.dice = _fixed_dice([2, 15, 1])
+	_scene.enemy_action_delay = 0.0
+	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	await _settle()
 
@@ -228,10 +251,10 @@ func _start_two_fighters(extra: Array) -> void:
 	var enemies: Array[Vector2i] = [Vector2i(11, 7)]
 	var ids: Array[StringName] = [&"fighter_lvl1", &"fighter_lvl1"]
 	_scene = auto_free(CombatScene.instantiate())
-	_scene.set("encounter_override", Fixtures.party_encounter(Vector2i(12, 8), starts, enemies))
-	_scene.set("party_ids", ids)
-	_scene.set("dice", _fixed_dice([20, 15, 1] + extra))
-	_scene.set("enemy_action_delay", 0.0)
-	_scene.set("end_delay", 0.0)
+	_scene.encounter_override = Fixtures.party_encounter(Vector2i(12, 8), starts, enemies)
+	_scene.party_ids = ids
+	_scene.dice = _fixed_dice([20, 15, 1] + extra)
+	_scene.enemy_action_delay = 0.0
+	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	await _settle()
