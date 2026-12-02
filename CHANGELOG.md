@@ -8,6 +8,12 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 - Publication : une release n'est exportée et publiée qu'une fois les tests et le lint verts, et seul le job de publication a le droit d'écrire.
 - Intégration continue : Godot et ses modèles d'export sont vérifiés par leur somme SHA-512 (`.github/actions/setup-godot`) ; le démarrage du jeu échoue aussi sur un plantage muet.
+- Règles : `Combatant.free_hands()` devient `hands_without_weapon()`, pour ne plus le confondre avec `Grappling.free_hands()` (qui compte aussi les créatures agrippées).
+
+### Ajouté
+
+- Tests de compatibilité des enregistrements de combat : des fichiers écrits par la 1.7.1 (une entrée par sorte de choix, un combat complet) se relisent, se réécrivent à l'identique et se rejouent jusqu'au même résultat ; chaque action enregistrable a son lecteur.
+- Tests : quitter la scène de combat pendant une question libère le combat ; la matrice `docs/srd-tests.md` ne cite que des tests existants ; `rules/` ne cite ni autoload ni classe de la présentation.
 
 ## [1.7.2] - 2026-12-01
 

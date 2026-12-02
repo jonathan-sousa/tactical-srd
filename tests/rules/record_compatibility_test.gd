@@ -1,0 +1,86 @@
+## Compatibilité des enregistrements de combat avec les versions publiées :
+## des fichiers écrits par la 1.7.1 (tests/fixtures/records, voir son
+## README) doivent se relire et se réécrire à l'identique, et un combat
+## enregistré doit se rejouer jusqu'au même résultat. L'aller-retour de
+## combat_record_test ne suffit pas : un champ renommé des deux côtés le
+## passerait, et casserait les fichiers des joueurs.
+extends GdUnitTestSuite
+
+const RecordedGames := preload("res://tests/helpers/recorded_games.gd")
+const RECORDS_DIR := "res://tests/fixtures/records"
+const ACTIONS_DIR := "res://rules/actions"
+
+
+## La situation dans laquelle la 1.7.1 a écrit les entrées : le combat du
+## groupe (Guerrier et Roublard), graine 42.
+func _reference_state() -> CombatState:
+	var registry := DataRegistry.load_from()
+	var defs: Array[CharacterDef] = [registry.character(&"fighter_lvl1"), registry.character(&"rogue_lvl1")]
+	var state := CombatState.create_party(registry.encounter(&"goblin_band"), defs)
+	state.start(Dice.seeded(42))
+	return state
+
+
+func _read(file_name: String) -> String:
+	return FileAccess.get_file_as_string(RECORDS_DIR.path_join(file_name))
+
+
+func _actor_at(state: CombatState, cell: Array) -> Combatant:
+	var position := Vector2i(int(cell[0]), int(cell[1]))
+	for combatant in state.combatants:
+		if combatant.position == position:
+			return combatant
+	return null
+
+
+## Nombres relus du JSON : des flottants des deux côtés, pour comparer.
+func _as_json(entry: Dictionary) -> Dictionary:
+	return JSON.parse_string(JSON.stringify(entry))
+
+
+func test_entries_written_by_1_7_1_read_and_write_back_identically() -> void:
+	var state := _reference_state()
+	var cases: Array = JSON.parse_string(_read("entries-1.7.1.json"))
+	assert_int(cases.size()).is_equal(41)
+	var types: Dictionary[String, bool] = {}
+	for case: Dictionary in cases:
+		var entry: Dictionary = case["entry"]
+		types[str(entry["type"])] = true
+		var actor := _actor_at(state, case["actor_cell"])
+		assert_object(actor).override_failure_message("Personne en %s" % [case["actor_cell"]]).is_not_null()
+		var action := CombatRecord.decode(entry, actor, state)
+		assert_object(action).override_failure_message("Illisible : %s" % [entry]).is_not_null()
+		if action == null:
+			continue
+		assert_dict(_as_json(CombatRecord.encode(action))).is_equal(entry)
+	# Toutes les sortes de choix de la 1.7.1 sont couvertes.
+	assert_int(types.size()).is_equal(31)
+
+
+func test_a_combat_recorded_by_1_7_1_replays_to_the_same_outcome() -> void:
+	var recorded := CombatRecord.from_json(_read("goblin_ambush-42-1.7.1.json"))
+	assert_object(recorded).is_not_null()
+	assert_array(recorded.entries).is_not_empty()
+	var replayed := RecordedGames.replay(recorded)
+	assert_object(replayed).override_failure_message("Le rejeu a divergé").is_not_null()
+	if replayed != null:
+		assert_dict(CombatRecord.outcome_of(replayed)).is_equal(recorded.outcome)
+
+
+func test_every_recordable_action_has_a_reader() -> void:
+	var recordable := 0
+	for file in DirAccess.get_files_at(ACTIONS_DIR):
+		if not file.ends_with(".gd"):
+			continue
+		var script: Script = load(ACTIONS_DIR.path_join(file))
+		var constants := script.get_script_constant_map()
+		if not constants.has("RECORD"):
+			continue
+		recordable += 1
+		var type: String = constants["RECORD"]
+		(
+			assert_bool(CombatRecord.known_types().has(type))
+			. override_failure_message("%s déclare RECORD « %s » mais CombatRecord ne sait pas le lire." % [file, type])
+			. is_true()
+		)
+	assert_int(recordable).is_equal(CombatRecord.known_types().size())

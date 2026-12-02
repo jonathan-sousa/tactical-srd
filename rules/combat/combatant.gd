@@ -188,7 +188,8 @@ func melee_weapon() -> WeaponDef:
 	return melee[0] if not melee.is_empty() else null
 
 
-## Mains libres : deux, moins les armes tenues (voir aussi
-## Grappling.free_hands, qui retire les créatures agrippées).
-func free_hands() -> int:
+## Mains sans arme : deux, moins les armes tenues. Ce ne sont pas les mains
+## libres, qui dépendent aussi des créatures agrippées : voir
+## Grappling.free_hands.
+func hands_without_weapon() -> int:
 	return Hands.COUNT - held.size()

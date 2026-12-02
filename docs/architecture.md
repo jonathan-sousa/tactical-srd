@@ -11,7 +11,7 @@ Projet Phénix est un jeu Godot 4.7 en GDScript typé. Le code est rangé en qua
 | `autoload/` | Services globaux de Godot (singletons) : enchaînement des écrans, partie en cours, sauvegarde, options, son, mode démo. | `rules/`, `data/` |
 | `scenes/`, `ui/` | Écrans, scène de combat et ses composants, textes, thème. | toutes les couches |
 
-Un test (`tests/rules/architecture_test.gd`) vérifie qu'aucun script de `rules/` n'hérite de `Node`.
+Un test (`tests/rules/architecture_test.gd`) vérifie qu'aucun script de `rules/` n'hérite de `Node` ni ne cite un autoload ou une classe de `scenes/`, `ui/` ou `autoload/`.
 
 ## Le moteur de règles (`rules/`)
 
@@ -71,7 +71,7 @@ Les textes de l'interface sont dans `ui/` : `Texts` (mots, couleurs et aides com
 
 - `SceneRouter` change d'écran avec un fondu. `GameState` suit l'étape courante de l'histoire (`data/story.tres`) et l'état du groupe entre deux combats (PV, ressources, armes gardées, monstres étudiés).
 - `SaveManager` écrit la partie en JSON, de façon atomique, avec un numéro de version et des migrations. Seul du JSON validé champ par champ est lu depuis `user://`, jamais une ressource Godot.
-- Chaque combat est enregistré au fil des choix du joueur (`CombatRecord`) : la graine, la situation de départ et les choix suffisent à rejouer exactement le combat, puisque l'IA et les dés sont déterministes. `Autoplay` rejoue un enregistrement ou une partie entière (mode démo).
+- Chaque combat est enregistré au fil des choix du joueur (`CombatRecord`) : la graine, la situation de départ et les choix suffisent à rejouer exactement le combat, puisque l'IA et les dés sont déterministes. `Autoplay` rejoue un enregistrement ou une partie entière (mode démo). Des enregistrements écrits par des versions publiées (`tests/fixtures/records/`) doivent toujours se relire et se rejouer : un changement de format garde la lecture des anciens fichiers.
 
 ## Outils et vérifications
 

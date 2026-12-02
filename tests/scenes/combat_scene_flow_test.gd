@@ -287,3 +287,24 @@ func test_unconscious_player_turn_passes_with_a_death_save() -> void:
 	assert_bool(_fighter().is_stable).is_true()
 	assert_bool(_state().is_over).is_true()
 	assert_str((_scene.get_node("%ResultLabel") as Label).text).is_equal(Texts.DEFEAT)
+
+
+## Quitter la scène pendant une question en suspens libère le combat : le
+## contrôleur lâche les questions (CombatState.release) quand il est libéré.
+## Sans cela, la fonction de suite de la question, qui pointe vers l'état,
+## le retiendrait à jamais (voir memory_test).
+func test_leaving_the_scene_on_an_open_question_frees_the_combat() -> void:
+	await _start(FIGHTER_FIRST)
+	var watched := _open_question_pointing_to_the_state()
+	_scene.free()
+	assert_object(watched.get_ref()).override_failure_message("Combat non libéré").is_null()
+
+
+## Une question en suspens dont la suite pointe vers l'état, comme celles du
+## moteur. Construite dans sa propre fonction : seule la WeakRef reste.
+func _open_question_pointing_to_the_state() -> WeakRef:
+	var state := _state()
+	var test := D20Test.new(_fighter(), D20Test.Kind.ABILITY_CHECK, D20Test.STEALTH, Dice.RollMode.NORMAL, 0, 10)
+	test.finish = func(_roll: D20Roll, _dice: Dice) -> Array[CombatEvent]: return state.check_end()
+	state.pending = InspirationWindow.for_test(test)
+	return weakref(state)
