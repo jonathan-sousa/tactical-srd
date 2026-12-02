@@ -97,11 +97,12 @@ jobs:
           name: projet-phenix-${{ steps.version.outputs.version }}
           path: dist/
 
-  # Publication : sur un tag seulement, une fois les tests verts et l'export
-  # fait. Seul job à pouvoir écrire, et il n'exécute aucun code du dépôt.
+  # Publication : à la poussée d'un tag seulement (pas lancé à la main, même
+  # sur un tag), une fois les tests verts et l'export fait. Seul job à
+  # pouvoir écrire, et il n'exécute aucun code du dépôt.
   publish:
     needs: export
-    if: github.ref_type == 'tag'
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -1,8 +1,8 @@
 # Intégration continue : sur chaque PR et sur main, on télécharge Godot, on
 # lance toute la suite gdUnit4, puis on vérifie que le jeu démarre sans
 # erreur ni avertissement (mêmes vérifications qu'AGENTS.md, en local). Un
-# second job vérifie le formatage et le lint. Les jobs « tests » et « lint » sont des checks obligatoires de la ruleset
-# de main. Sur un tag de version, c'est release.yml qui appelle ce workflow
+# second job vérifie le formatage et le lint. Les jobs « tests » et
+# « lint » sont des checks obligatoires de la ruleset de main. Sur un tag de version, c'est release.yml qui appelle ce workflow
 # (workflow_call) : la publication attend qu'il soit vert.
 #
 # Les actions sont épinglées par SHA de commit (le tag en commentaire) :
