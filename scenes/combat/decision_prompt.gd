@@ -38,7 +38,7 @@ func ask_player(decision: PendingDecision) -> Action:
 		# Avant le premier tour : on montre la fiche de celui qui décide. Un
 		# allié à la fois, dans l'ordre d'initiative.
 		if decider != session.player:
-			controller.command(decider)
+			controller.take_command(decider)
 		hud.refresh()
 		for ally in (decision as InitiativeSwapWindow).allies:
 			if await _ask(prefix + LogTexts.initiative_swap_prompt(decider, ally, session.state)):

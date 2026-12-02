@@ -80,7 +80,7 @@ func test_action_keys_are_the_same_for_every_character() -> void:
 	await _start_party([&"fighter_lvl1", &"rogue_lvl1"])
 	var keys: PackedStringArray = []
 	for member in _state().party():
-		_scene.command(member)
+		_scene.take_command(member)
 		keys.append(
 			(
 				"%s %s %s"
@@ -289,7 +289,7 @@ func test_a_refusal_shows_in_red_then_fades() -> void:
 	await _settle()
 	# (sa touche ne fait rien, son bouton étant grisé : on la tente
 	# directement, comme un clic refusé).
-	_scene.perform(StandardAction.new(_fighter(), StandardAction.DASH))
+	_scene.try_action(StandardAction.new(_fighter(), StandardAction.DASH))
 	await _runner.simulate_frames(2)
 	assert_str(hint.text).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
 	assert_that(hint.get_theme_color(&"font_color")).is_equal(Palette.DANGER)
