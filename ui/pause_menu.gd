@@ -3,7 +3,17 @@
 ## Note Godot : `get_tree().paused = true` fige tous les nodes en mode
 ## « pausable » (le défaut) : timers, tweens, _process et entrées. Ce menu
 ## est en `process_mode = ALWAYS` pour continuer à répondre pendant la pause.
+class_name PauseMenu
 extends CanvasLayer
+
+## Bouton et page « Commandes », créés au lancement (lecture seule, pour les
+## tests).
+var controls_button: Button:
+	get:
+		return _controls_button
+var controls_panel: ControlsPanel:
+	get:
+		return _controls_panel
 
 var _controls_button: Button
 var _controls_center: CenterContainer

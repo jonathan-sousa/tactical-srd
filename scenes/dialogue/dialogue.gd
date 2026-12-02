@@ -9,6 +9,7 @@
 ##
 ## Après un repos court, le joueur dit d'abord qui dépense son dé de vie
 ## (une question par personnage blessé), puis le narrateur raconte le repos.
+class_name DialogueBox
 extends Control
 
 signal finished
