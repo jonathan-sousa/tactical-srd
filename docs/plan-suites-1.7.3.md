@@ -17,7 +17,7 @@ On coche chaque case au fil de l'eau, dans la PR du jalon concerné.
 
 ## R2 — Tests sans accès par nom
 
-- [ ] `dialogue_scene_test` (17 accès) et `menu_scenes_test` (12) passent par des types, comme les tests de la scène de combat.
+- [x] `dialogue_scene_test` (17 accès) et `menu_scenes_test` (12) passent par des types (`class_name DialogueBox` et `PauseMenu`, bouton et page « Commandes » en lecture seule), comme les tests de la scène de combat.
 
 ## R3 — Rangements du moteur de règles
 

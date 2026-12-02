@@ -7,6 +7,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 ### Modifié
 
 - Scène de combat : noms publics du contrôleur plus parlants (`try_action`, `take_command`, `after_action`, `answer_pending`). Suivi dans `docs/plan-suites-1.7.3.md`.
+- Tests du dialogue et du menu pause : ils passent par des types (`DialogueBox`, `PauseMenu`) ; plus aucun test ne lit une propriété ou n'appelle une méthode par son nom.
 
 ## [1.7.3] - 2026-12-03
 

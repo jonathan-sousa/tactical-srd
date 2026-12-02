@@ -70,18 +70,18 @@ func test_defeat_screen_offers_retry_and_menu() -> void:
 
 
 func test_escape_opens_and_closes_pause() -> void:
-	var dialogue: Control = auto_free(DialogueScene.instantiate())
-	dialogue.set("dialogue", DataRegistry.load_from().dialogue(&"intro"))
+	var dialogue: DialogueBox = auto_free(DialogueScene.instantiate())
+	dialogue.dialogue = DataRegistry.load_from().dialogue(&"intro")
 	var runner := scene_runner(dialogue)
 	await runner.simulate_frames(2)
-	var pause: CanvasLayer = dialogue.get_node("PauseMenu")
+	var pause: PauseMenu = dialogue.get_node("PauseMenu")
 
 	runner.simulate_key_pressed(KEY_ESCAPE)
 	await runner.await_input_processed()
 	assert_bool(pause.visible).is_true()
 	assert_bool(dialogue.get_tree().paused).is_true()
 
-	pause.call("close")
+	pause.close()
 	assert_bool(pause.visible).is_false()
 	assert_bool(dialogue.get_tree().paused).is_false()
 
@@ -123,12 +123,12 @@ func test_options_screen_changes_and_saves_volume() -> void:
 
 
 func test_pause_menu_opens_options_and_escape_comes_back() -> void:
-	var dialogue: Control = auto_free(DialogueScene.instantiate())
-	dialogue.set("dialogue", DataRegistry.load_from().dialogue(&"intro"))
+	var dialogue: DialogueBox = auto_free(DialogueScene.instantiate())
+	dialogue.dialogue = DataRegistry.load_from().dialogue(&"intro")
 	var runner := scene_runner(dialogue)
 	await runner.simulate_frames(2)
-	var pause: CanvasLayer = dialogue.get_node("PauseMenu")
-	pause.call("open")
+	var pause: PauseMenu = dialogue.get_node("PauseMenu")
+	pause.open()
 	(pause.get_node("%PauseOptionsButton") as Button).pressed.emit()
 	var options_center: Control = pause.get_node("%OptionsCenter")
 	assert_bool(options_center.visible).is_true()
@@ -138,27 +138,27 @@ func test_pause_menu_opens_options_and_escape_comes_back() -> void:
 	# Échap ferme les options mais laisse la pause ouverte.
 	assert_bool(options_center.visible).is_false()
 	assert_bool(pause.visible).is_true()
-	pause.call("close")
+	pause.close()
 
 
 func test_pause_menu_lists_the_controls() -> void:
-	var dialogue: Control = auto_free(DialogueScene.instantiate())
-	dialogue.set("dialogue", DataRegistry.load_from().dialogue(&"intro"))
+	var dialogue: DialogueBox = auto_free(DialogueScene.instantiate())
+	dialogue.dialogue = DataRegistry.load_from().dialogue(&"intro")
 	var runner := scene_runner(dialogue)
 	await runner.simulate_frames(2)
-	var pause: CanvasLayer = dialogue.get_node("PauseMenu")
-	pause.call("open")
-	(pause.get("_controls_button") as Button).pressed.emit()
-	assert_bool(pause.call("is_showing_controls")).is_true()
-	var page: ControlsPanel = pause.get("_controls_panel")
+	var pause: PauseMenu = dialogue.get_node("PauseMenu")
+	pause.open()
+	pause.controls_button.pressed.emit()
+	assert_bool(pause.is_showing_controls()).is_true()
+	var page: ControlsPanel = pause.controls_panel
 	# Les gestes qui ne sont plus rappelés sous le plateau après les premiers
 	# rounds, et les touches fixes.
 	assert_str(page.text()).contains("Clic droit").contains("Alt maintenu").contains("9 Préparer").contains("Espace")
 	runner.simulate_key_pressed(KEY_ESCAPE)
 	await runner.await_input_processed()
-	assert_bool(pause.call("is_showing_controls")).is_false()
+	assert_bool(pause.is_showing_controls()).is_false()
 	assert_bool(pause.visible).is_true()
-	pause.call("close")
+	pause.close()
 
 
 func test_credits_show_srd_attribution_verbatim_and_godot_license() -> void:
