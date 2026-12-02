@@ -8,7 +8,7 @@ extends GdUnitTestSuite
 
 const RecordedGames := preload("res://tests/helpers/recorded_games.gd")
 const RECORDS_DIR := "res://tests/fixtures/records"
-const ACTIONS_DIR := "res://rules/actions"
+const RULES_DIR := "res://rules"
 
 
 ## La situation dans laquelle la 1.7.1 a écrit les entrées : le combat du
@@ -68,19 +68,30 @@ func test_a_combat_recorded_by_1_7_1_replays_to_the_same_outcome() -> void:
 
 
 func test_every_recordable_action_has_a_reader() -> void:
-	var recordable := 0
-	for file in DirAccess.get_files_at(ACTIONS_DIR):
-		if not file.ends_with(".gd"):
-			continue
-		var script: Script = load(ACTIONS_DIR.path_join(file))
-		var constants := script.get_script_constant_map()
+	# Le RECORD déclaré par chaque script de rules/, sous-dossiers compris.
+	var declared: Dictionary[String, String] = {}
+	for path in _scripts(RULES_DIR):
+		var constants := (load(path) as Script).get_script_constant_map()
 		if not constants.has("RECORD"):
 			continue
-		recordable += 1
 		var type: String = constants["RECORD"]
-		(
-			assert_bool(CombatRecord.known_types().has(type))
-			. override_failure_message("%s déclare RECORD « %s » mais CombatRecord ne sait pas le lire." % [file, type])
-			. is_true()
-		)
-	assert_int(recordable).is_equal(CombatRecord.known_types().size())
+		if declared.has(type):
+			fail("RECORD « %s » déclaré deux fois : %s et %s" % [type, declared[type], path])
+		declared[type] = path
+		if not CombatRecord.known_types().has(type):
+			fail("%s déclare RECORD « %s » mais CombatRecord ne sait pas le lire." % [path, type])
+	# Et la table ne lit rien que personne ne déclare.
+	for type in CombatRecord.known_types():
+		if not declared.has(type):
+			fail("CombatRecord lit « %s », qu'aucune action ne déclare." % type)
+	assert_int(declared.size()).is_equal(31)
+
+
+func _scripts(dir_path: String) -> Array[String]:
+	var found: Array[String] = []
+	for file in DirAccess.get_files_at(dir_path):
+		if file.ends_with(".gd"):
+			found.append(dir_path.path_join(file))
+	for sub_dir in DirAccess.get_directories_at(dir_path):
+		found.append_array(_scripts(dir_path.path_join(sub_dir)))
+	return found
