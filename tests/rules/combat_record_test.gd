@@ -74,6 +74,14 @@ func test_bad_entries_decode_to_null() -> void:
 		{"type": "move", "cell": ["a", 2]},
 		{"type": "attack", "cell": [3, 1], "weapon": "bazooka", "blind": false},
 		{"type": "attack", "cell": [9, 0], "weapon": "greatsword", "blind": false},
+		{"type": "attack", "cell": [3, 1], "weapon": 3, "blind": false},
+		{"type": "interact", "kind": "juggle", "weapon": "greatsword", "cell": [0, 1]},
+		{"type": "interact", "kind": "draw", "weapon": "bazooka", "cell": [0, 1]},
+		{"type": "interact", "kind": "stow", "weapon": "greatsword", "cell": "ici"},
+		{"type": "magic", "item": "bazooka", "charges": 1, "targets": [[3, 1]]},
+		{"type": "magic", "item": "wand_of_magic_missiles", "charges": 1.5, "targets": [[3, 1]]},
+		{"type": "magic", "item": "wand_of_magic_missiles", "charges": 1, "targets": "gobelin"},
+		{"type": "magic", "item": "wand_of_magic_missiles", "charges": 1, "targets": [[3, 1], [9, 0]]},
 		{"type": "standard", "kind": "teleport", "bonus": false},
 		{"type": "hide"},
 	]
@@ -109,6 +117,10 @@ func test_invalid_files_are_rejected() -> void:
 		["seed", 1.5],
 		["encounter", 3],
 		["entries", "x"],
+		["entries", [{"type": "end_turn"}, 3]],
+		["inspiration_offer", -1],
+		["inspiration_offer", 1.5],
+		["inspiration_offer", 9],
 		["party", []],
 		["party", [{"def_id": "fighter_lvl1", "hp_current": 0, "second_wind_uses": 2, "heroic_inspiration": true}]],
 	]
@@ -120,6 +132,16 @@ func test_invalid_files_are_rejected() -> void:
 			. override_failure_message("Accepté : %s" % [change])
 			. is_null()
 		)
+
+
+func test_a_malformed_outcome_is_read_as_no_outcome() -> void:
+	var good: Dictionary = JSON.parse_string(RecordedGames.record(3).to_json())
+	for outcome: Dictionary in [{"winner": 1, "round": 2, "hp": [5, "x"]}, {"winner": 1, "round": 2}]:
+		var copy := good.duplicate(true)
+		copy["outcome"] = outcome
+		var loaded := CombatRecord.from_json(JSON.stringify(copy))
+		assert_object(loaded).is_not_null()
+		assert_dict(loaded.outcome).is_empty()
 
 
 func test_replaying_the_choices_gives_the_same_combat() -> void:

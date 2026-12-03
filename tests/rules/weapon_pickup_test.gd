@@ -166,6 +166,11 @@ func test_rogue_is_proficient_with_martial_finesse_or_light_weapons() -> void:
 	assert_bool(_rogue.definition.is_proficient(Fixtures.javelin())).is_true()
 
 
+func test_fighter_is_proficient_with_a_martial_weapon_off_its_sheet() -> void:
+	_fight()
+	assert_bool(_fighter.definition.is_proficient(Fixtures.scimitar())).is_true()
+
+
 func test_a_monster_is_proficient_with_the_weapons_of_its_stat_block() -> void:
 	_fight()
 	assert_int(_goblin().attack_bonus(_goblin().weapons[0])).is_equal(4)
@@ -291,6 +296,7 @@ func test_weapons_are_found_by_id_in_the_game_data() -> void:
 	assert_str(WeaponDef.find(&"dagger").display_name).is_not_empty()
 	assert_object(WeaponDef.find(&"no_such_weapon")).is_null()
 	assert_object(WeaponDef.find(&"../characters/fighter_lvl1")).is_null()
+	assert_object(WeaponDef.find(&"")).is_null()
 
 
 # --- Enregistrement ------------------------------------------------------------

@@ -129,6 +129,13 @@ func test_nimble_escape_disengages_with_the_bonus_action() -> void:
 	assert_bool(Effects.has_effect(_state, _goblin, Effect.DISENGAGED)).is_true()
 
 
+func test_nimble_escape_takes_the_only_bonus_action() -> void:
+	_start(Vector2i(1, 1))
+	var disengage := StandardAction.new(_goblin, StandardAction.DISENGAGE, true)
+	disengage.execute(_state, _dice([]))
+	assert_str(disengage.validate(_state)).is_equal(Action.BONUS_ACTION_ALREADY_USED)
+
+
 func test_nimble_escape_is_only_disengage_or_hide() -> void:
 	_start(Vector2i(1, 1))
 	assert_str(StandardAction.new(_goblin, StandardAction.DASH, true).validate(_state)).is_equal(

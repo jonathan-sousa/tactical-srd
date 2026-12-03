@@ -77,6 +77,8 @@ func test_hide_fails_below_dc_15() -> void:
 	var events := _run(HideAction.new(_goblin), [8])
 	assert_bool((events[0] as HideAttemptedEvent).success).is_false()
 	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
+	# Pas caché : rien à trouver, aucun DD.
+	assert_int(Stealth.hide_dc(_state, _goblin)).is_equal(0)
 
 
 func test_hide_requires_being_out_of_every_enemy_sight() -> void:

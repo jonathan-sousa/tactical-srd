@@ -86,6 +86,13 @@ func test_an_encounter_can_put_another_weapon_in_hand() -> void:
 	assert_object(goblin.held[0]).is_same(goblin.definition.weapon_by_id(&"shortbow"))
 
 
+func test_a_sheet_can_put_another_weapon_in_hand() -> void:
+	var definition := Fixtures.full_fighter()
+	var flail := definition.weapon_by_id(&"flail")
+	definition.held_at_start = [flail]
+	assert_array(Combatant.new(definition, Combatant.Side.PLAYER).held).contains_exactly([flail])
+
+
 # --- Changer d'arme ------------------------------------------------------------
 
 
@@ -172,6 +179,33 @@ func test_two_daggers_in_hand_make_two_different_weapons() -> void:
 	assert_str(off_hand.validate(_state)).is_empty()
 
 
+func test_off_hand_needs_a_hand_other_than_the_one_that_struck() -> void:
+	# Le Roublard agrippe le gobelin d'une main et frappe de la dague tenue
+	# dans l'autre : aucune main pour sortir l'épée courte.
+	_fight([Vector2i(1, 2)])
+	_end_turns_until(_rogue)
+	var goblin := _goblins()[0]
+	Effects.add_effect(_state, Effect.new(Effect.GRAPPLED, goblin, _rogue, Effect.Expiry.UNTIL_REMOVED))
+	var dagger := _weapon(_rogue, &"dagger")
+	_rogue.held.assign([dagger])
+	_run(AttackAction.new(_rogue, goblin, dagger), [2])
+	var off_hand := AttackAction.new(_rogue, goblin, _weapon(_rogue, &"shortsword"))
+	off_hand.off_hand = true
+	assert_str(off_hand.validate(_state)).is_equal(Action.NO_FREE_HAND)
+
+
+func test_grappling_with_both_hands_leaves_none_for_a_weapon_or_a_third_grapple() -> void:
+	_fight([Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)])
+	var goblins := _goblins()
+	_fighter.held.clear()
+	for goblin: Combatant in goblins.slice(0, 2):
+		Effects.add_effect(_state, Effect.new(Effect.GRAPPLED, goblin, _fighter, Effect.Expiry.UNTIL_REMOVED))
+	var flail := AttackAction.new(_fighter, goblins[0], _weapon(_fighter, &"flail"))
+	assert_str(flail.validate(_state)).is_equal(Action.GRAPPLING_HAND)
+	var third := UnarmedStrikeAction.new(_fighter, goblins[2], UnarmedStrikeAction.Mode.GRAPPLE)
+	assert_str(third.validate(_state)).is_equal(Action.GRAPPLING_HAND)
+
+
 # --- Armes lancées -------------------------------------------------------------
 
 
@@ -256,6 +290,27 @@ func test_no_third_interaction_once_the_action_is_spent() -> void:
 	assert_str(third.validate(_state)).is_equal(Action.ACTION_ALREADY_USED)
 
 
+func test_only_the_second_interaction_needs_the_utilize_action() -> void:
+	_fight([Vector2i(9, 7)])
+	assert_bool(InteractAction.needs_utilize(_state)).is_false()
+	_run(InteractAction.stow(_fighter, _weapon(_fighter, &"greatsword")))
+	assert_bool(InteractAction.needs_utilize(_state)).is_true()
+
+
+func test_an_interaction_needs_its_object_and_a_free_hand() -> void:
+	_fight([Vector2i(9, 7)])
+	var flail := _weapon(_fighter, &"flail")
+	# Le fléau est rangé : rien à ranger.
+	assert_str(InteractAction.stow(_fighter, flail).validate(_state)).is_equal(Action.NOT_HELD)
+	# Rien au sol en (1, 0).
+	var nothing := InteractAction.pick_up(_fighter, &"javelin", Vector2i(1, 0))
+	assert_str(nothing.validate(_state)).is_equal(Action.NOTHING_TO_PICK_UP)
+	# Épée à deux mains et fléau en main : pas de main pour un javelot.
+	_fighter.held.append(flail)
+	var javelin := InteractAction.draw(_fighter, _weapon(_fighter, &"javelin"))
+	assert_str(javelin.validate(_state)).is_equal(Action.NO_FREE_HAND)
+
+
 func test_an_item_two_cells_away_is_out_of_reach() -> void:
 	_fight([Vector2i(9, 7)])
 	_state.ground.append(GroundItem.new(_weapon(_fighter, &"javelin"), Vector2i(2, 0)))
@@ -310,6 +365,23 @@ func test_falling_unconscious_drops_what_is_held() -> void:
 	assert_array(_fighter.held).is_empty()
 	assert_int(Inventory.carried(_fighter, greatsword)).is_equal(0)
 	assert_int(GroundItems.items_at(_state, Vector2i(0, 0)).size()).is_equal(1)
+
+
+func test_a_dropped_javelin_leaves_the_count() -> void:
+	_fight([Vector2i(9, 7)])
+	var javelin := _weapon(_fighter, &"javelin")
+	_fighter.held.assign([javelin])
+	HitPoints.apply_damage(_state, _fighter, _fighter.hp, DamageType.Type.SLASHING)
+	assert_int(_fighter.quantity(javelin)).is_equal(7)
+	assert_int(GroundItems.items_at(_state, Vector2i(0, 0)).size()).is_equal(1)
+
+
+func test_empty_hands_drop_nothing() -> void:
+	_fight([Vector2i(9, 7)])
+	_fighter.held.clear()
+	var events := HitPoints.apply_damage(_state, _fighter, _fighter.hp, DamageType.Type.SLASHING)
+	assert_bool(events.any(func(event: CombatEvent) -> bool: return event is WeaponsDroppedEvent)).is_false()
+	assert_array(_state.ground).is_empty()
 
 
 func test_back_on_its_feet_it_picks_its_weapon_up_while_attacking() -> void:

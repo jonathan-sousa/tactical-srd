@@ -131,6 +131,14 @@ func test_targets_must_be_seen_and_within_120_feet() -> void:
 	assert_str(_cast(1, [_goblin(), _goblin(), _goblin()]).validate(_state)).is_empty()
 
 
+func test_a_dead_creature_is_no_target() -> void:
+	_fight([Vector2i(6, 2), Vector2i(8, 4)])
+	_goblin(1).hp = 0
+	_goblin(1).is_dead = true
+	assert_str(_cast(1, [_goblin(0), _goblin(0), _goblin(1)]).validate(_state)).is_equal(Action.NO_TARGET)
+	assert_str(MagicAction.can_target(_state, _rogue, null)).is_equal(Action.NO_TARGET)
+
+
 func test_the_wand_must_be_in_hand_or_drawn_with_the_free_interaction() -> void:
 	_fight([Vector2i(6, 2)])
 	_state.object_interaction_used = true
@@ -221,6 +229,25 @@ func test_a_dropped_wand_keeps_its_charges() -> void:
 	_state.object_interaction_used = false
 	Hands.perform(_state, _fighter, HandStep.new(HandStep.Kind.PICK_UP, _wand, _rogue.position))
 	assert_int(_fighter.quantity_of(_wand.id)).is_equal(4)
+
+
+func test_a_wand_picked_up_by_an_ally_comes_back_with_its_starting_charges() -> void:
+	_fight([Vector2i(6, 2)])
+	var before := PartyMember.of(_rogue)
+	assert_dict(before.item_charges).is_equal({_wand.id: 7})
+	# Le Roublard tombe, baguette en main (4 charges) ; le Guerrier la ramasse.
+	_rogue.held.assign([_wand])
+	_rogue.quantities[_wand.id] = 4
+	HitPoints.apply_damage(_state, _rogue, _rogue.hp, DamageType.Type.SLASHING)
+	_fighter.position = Vector2i(0, 1)
+	_fighter.held.clear()
+	Hands.perform(_state, _fighter, HandStep.new(HandStep.Kind.PICK_UP, _wand, _rogue.position))
+	# Après le combat, elle revient au Roublard, avec les charges du début :
+	# celles dépensées entre-temps ne sont pas connues.
+	var after := PartyMember.after_combat(before, _rogue)
+	assert_dict(after.extra_weapons).is_equal({_wand.id: 1})
+	assert_dict(after.item_charges).is_equal({_wand.id: 7})
+	assert_dict(PartyMember.of(_fighter).extra_weapons).is_empty()
 
 
 func test_casting_is_recorded_and_read_back() -> void:

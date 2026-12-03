@@ -57,12 +57,12 @@ Vérification commune à chaque jalon : `GODOT_BIN=/usr/local/bin/godot bash scr
 
 Issue #32.
 
-- [ ] `mise.toml` : Python et `pipx:gdtoolkit` 4.5.0 ; un test vérifie que cette version, celle de `scripts/lint.sh` et celle de `tests.yml` concordent.
-- [ ] `tests/helpers/tracing_dice.gd` (note chaque dé lancé), `tests/rules/dice_trace_test.gd` et ses traces de référence (embuscade et bande, graines 42, 7, 1234), écrites depuis `main`.
-- [ ] Fichiers de référence manquants, écrits depuis `main` : `tests/fixtures/saves/save-v5-1.7.3.json` (après l'embuscade, le Roublard porte la baguette) et `tests/fixtures/records/goblin_band-42-1.7.3.json` (groupe avec baguette et charges). Le fichier 1.7.1 n'a ni arme gardée ni charge : la migration de ces tables ne serait pas testée.
-- [ ] Journaux de démo des trois graines, capturés depuis `main`, gardés hors dépôt pour les comparaisons.
-- [ ] Essai de couverture sur une branche jetable : Nano Coverage (libre, rapport LCOV, branché sur gdUnit4), à défaut `hqf-godot-coverage`. gdUnit4-coverage est écarté (essai limité à 20 fichiers). Rapport à Jonathan : chiffre pour `rules/`, lignes non couvertes des fichiers que M2 à M7 vont remanier. Les tests manquants sur ces fichiers s'écrivent ici, avant le remaniement. Rien n'est installé dans `main` sans son accord.
-- [ ] `.gitattributes` : `*.mp3 binary`. Signal `combat_finished` supprimé.
+- [x] `mise.toml` : uv et `pipx:gdtoolkit` 4.5.0 ; un test vérifie que cette version, celle de `scripts/lint.sh` et celle de `tests.yml` concordent.
+- [x] `tests/helpers/tracing_dice.gd` (note chaque dé lancé), `tests/rules/dice_trace_test.gd` et ses traces de référence (embuscade et bande, graines 42, 7, 1234), écrites depuis `main`. En plus : la bande où le Roublard vide la baguette (l'IA ne s'en sert jamais), pour les dés de Projectile magique ; `scripts/write_dice_traces.gd` les réécrit après un changement voulu.
+- [x] Fichiers de référence manquants, écrits depuis `main` : `tests/fixtures/saves/save-v5-1.7.3.json` (après l'embuscade, le Roublard porte la baguette) et `tests/fixtures/records/goblin_band-42-1.7.3.json` (groupe avec baguette et charges). Le fichier 1.7.1 n'a ni arme gardée ni charge : la migration de ces tables ne serait pas testée.
+- [x] Journaux de démo des trois graines, capturés depuis `main`, gardés hors dépôt pour les comparaisons (sur la VM : `~/.cache/tactical-srd/demo-1.7.3/seed-<graine>.log`, lignes `[démo]` de `godot --headless --path . -- --autoplay --seed=<graine> --speed=16`).
+- [x] Essai de couverture sur une branche jetable : Nano Coverage (libre, rapport LCOV, branché sur gdUnit4), à défaut `hqf-godot-coverage`. gdUnit4-coverage est écarté (essai limité à 20 fichiers). Rapport à Jonathan : chiffre pour `rules/`, lignes non couvertes des fichiers que M2 à M7 vont remanier. Les tests manquants sur ces fichiers s'écrivent ici, avant le remaniement. Rien n'est installé dans `main` sans son accord. Fait avec `hqf-godot-coverage` (outil Python externe, qui instrumente une copie du projet : aucun addon) : la seule version compilée de Nano Coverage (0.1.1) ne produit rien en ligne de commande, la 0.4.0 qui corrige cela demande de compiler une extension C++ par système. Résultat : 82,2 % des lignes (85,3 % hors outils de `scripts/`), 96,0 % pour `rules/`. 26 tests ajoutés sur les fichiers à remanier (903 tests).
+- [x] `.gitattributes` : `*.mp3 binary`. Signal `combat_finished` supprimé.
 
 ### M1 — Règles écrites et couches vraies
 
@@ -157,6 +157,7 @@ Application des règles de « Nomenclature » au code que M2 à M7 n'ont pas ré
 - [ ] Nœuds et variables `@onready`.
 - [ ] Aides de `Fixtures` nommées comme les fiches.
 - [ ] Déplacements de fichiers.
+- [ ] Code mort repéré en M0 : `Targeting.is_within_reach`, `InspirationWindow.failed_roll` (aucun appel) ; paramètres que seuls les tests utilisent, `savage_attacker` de `AttackResolver.roll_damage` et `lucky` de `Dice.roll_d20` (le jeu passe par `SavageAttackerWindow` et `LuckWindow`), à revoir en M6.
 
 ### M9 — Scène de combat
 

@@ -71,6 +71,24 @@ func test_other_responses_match_their_action() -> void:
 	assert_bool(_plan(SearchAction.ID).accepts(_readied(HideAction.new(_fighter, false)), null)).is_false()
 
 
+func test_study_influence_interact_and_escape_match_their_action() -> void:
+	var study := _readied(StudyAction.new(_fighter, _goblin))
+	var influence := _readied(InfluenceAction.new(_fighter, _goblin, CharacterDef.PERSUASION))
+	var interact := _readied(InteractAction.draw(_fighter, _fighter.weapon_by_id(&"flail")))
+	var escape := _readied(EscapeGrappleAction.new(_fighter))
+	assert_bool(_plan(StudyAction.ID).accepts(study, null)).is_true()
+	assert_bool(_plan(InfluenceAction.ID).accepts(influence, null)).is_true()
+	assert_bool(_plan(InteractAction.ID).accepts(interact, null)).is_true()
+	assert_bool(_plan(EscapeGrappleAction.ID).accepts(escape, null)).is_true()
+	# Une autre action que celle préparée.
+	assert_bool(_plan(StudyAction.ID).accepts(escape, null)).is_false()
+	assert_bool(_plan(EscapeGrappleAction.ID).accepts(study, null)).is_false()
+
+
+func test_an_unknown_response_accepts_nothing() -> void:
+	assert_bool(_plan(&"fly").accepts(_readied(SearchAction.new(_fighter)), null)).is_false()
+
+
 func test_a_readied_spell_releases_exactly_its_charges() -> void:
 	var plan := _plan(MagicAction.ID)
 	plan.charges = 2

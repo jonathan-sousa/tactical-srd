@@ -89,6 +89,14 @@ func test_thrown_javelin_has_no_great_weapon_fighting() -> void:
 	assert_int(estimate.damage_max).is_equal(9)
 
 
+func test_off_hand_estimate_drops_the_positive_modifier() -> void:
+	_start()
+	# Fléau à la main libre : 1d8, sans le + 3 de Force.
+	var estimate := AttackEstimate.of(_state, _fighter, _goblin, _weapon(_fighter, &"flail"), true)
+	assert_int(estimate.damage_min).is_equal(1)
+	assert_int(estimate.damage_max).is_equal(8)
+
+
 func test_path_leaving_reach_lists_the_opportunity_attacker() -> void:
 	_start()
 	# Gobelin en (1,1), au contact : (0,0) et (0,2) restent dans son allonge.

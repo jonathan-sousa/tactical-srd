@@ -117,6 +117,22 @@ func test_the_held_spell_is_released_by_the_reaction_without_new_charges() -> vo
 	assert_bool(plan.accepts(more, _goblin())).is_false()
 
 
+func test_the_released_spell_needs_one_living_target_per_dart() -> void:
+	_fight()
+	_run(_ready_magic(1))
+	var too_few := MagicAction.new(_rogue, _wand, 1, _darts(_goblin(), 2))
+	too_few.readied = true
+	assert_str(too_few.validate(_state)).is_equal(Action.INVALID_CHOICE)
+	var too_many_charges := MagicAction.new(_rogue, _wand, 4, _darts(_goblin(), 6))
+	too_many_charges.readied = true
+	assert_str(too_many_charges.validate(_state)).is_equal(Action.INVALID_CHOICE)
+	_goblin().hp = 0
+	_goblin().is_dead = true
+	var at_the_dead := MagicAction.new(_rogue, _wand, 1, _darts(_goblin(), 3))
+	at_the_dead.readied = true
+	assert_str(at_the_dead.validate(_state)).is_equal(Action.NO_TARGET)
+
+
 func test_damage_calls_for_a_constitution_save() -> void:
 	_fight()
 	_run(_ready_magic(1))
