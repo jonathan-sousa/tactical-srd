@@ -124,14 +124,12 @@ func test_corrupted_file_is_reported_without_crash() -> void:
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.CORRUPT)
 	assert_bool(_saves.can_continue()).is_false()
 	assert_bool(_saves.has_save_file()).is_true()
-	assert_str(_saves.status_message()).is_equal(Texts.SAVE_CORRUPT)
 
 
 func test_unknown_version_is_reported() -> void:
 	_write_raw(JSON.stringify(_valid_save({"version": 99})))
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.UNKNOWN_VERSION)
 	assert_bool(_saves.can_continue()).is_false()
-	assert_str(_saves.status_message()).is_equal(Texts.SAVE_UNKNOWN_VERSION)
 
 
 func test_fields_are_validated_one_by_one() -> void:

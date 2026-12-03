@@ -58,15 +58,6 @@ func can_continue() -> bool:
 	return status == Status.OK and not data["story_completed"] and not str(data["story_step"]).is_empty()
 
 
-func status_message() -> String:
-	match status:
-		Status.CORRUPT:
-			return Texts.SAVE_CORRUPT
-		Status.UNKNOWN_VERSION:
-			return Texts.SAVE_UNKNOWN_VERSION
-	return ""
-
-
 # --- Lecture -------------------------------------------------------------------
 
 
