@@ -21,10 +21,10 @@ On coche chaque case au fil de l'eau, dans la PR du jalon concerné.
 
 ## R3 — Rangements du moteur de règles
 
-- [ ] Le mouvement restant du tour (`movement_left`, modifié en 7 endroits) a un seul propriétaire.
-- [ ] `speed_in_squares` et les constantes `FEET_PER_SQUARE`, `SLOW_SQUARES`, `AttackKind` quittent `CombatState` pour la classe qui s'en sert.
-- [ ] Le suivi des tentatives d'Influencer sort de `Knowledge`.
-- [ ] `Readying.next_ready_trigger` rend un résultat typé au lieu d'une paire non typée.
+- [x] Le mouvement restant du tour (`movement_left`, modifié en 7 endroits) a un seul propriétaire : `Movement` (`reset_movement`, `add_dash`, `spend_movement`, `slow_movement`, `stop_movement`), imposé par un test.
+- [x] `speed_in_squares`, `FEET_PER_SQUARE` et `SLOW_SQUARES` passent de `CombatState` à `Movement` ; `AttackKind` passe à `Targeting` (choix du commanditaire : aussi `AttackKind` et `FEET_PER_SQUARE`).
+- [x] Le suivi des tentatives d'Influencer sort de `Knowledge` : `InfluenceAction.tried`.
+- [x] `Readying.next_ready_trigger` rend un `ReadyTrigger` typé (ou `null`) au lieu d'une paire non typée.
 
 ## R4 — CI plus rapide
 
