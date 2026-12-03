@@ -1,35 +1,54 @@
-## Garde-fou d'architecture : le moteur de règles ne doit dépendre d'aucun
-## Node, ni des services globaux ni de la présentation, pour rester testable
-## sans lancer le jeu ni charger de scène.
+## Garde-fou d'architecture : les couches de docs/architecture.md.
+##
+## - Le domaine (`rules/` et les fiches de `data/`) ne dépend d'aucun Node, ni
+##   des services globaux, ni de la présentation : il reste testable sans
+##   lancer le jeu ni charger de scène.
+## - Les services globaux (`autoload/`) connaissent le domaine, jamais la
+##   présentation : ils rendent des états, l'écran choisit la phrase.
 extends GdUnitTestSuite
 
-const RULES_DIR := "res://rules"
-## Dossiers dont `rules/` ne doit citer aucune classe.
+## Dossiers du domaine.
+const DOMAIN_DIRS: Array[String] = ["res://rules", "res://data"]
+const AUTOLOAD_DIR := "res://autoload"
+## Dossiers dont le domaine ne doit citer aucune classe.
 const OUTER_DIRS: Array[String] = ["res://autoload/", "res://scenes/", "res://ui/"]
+## Dossiers de la présentation.
+const PRESENTATION_DIRS: Array[String] = ["res://scenes/", "res://ui/"]
 
 
-func test_no_rules_script_extends_node() -> void:
-	var scripts := _collect_scripts(RULES_DIR)
-	assert_array(scripts).is_not_empty()
-	for path in scripts:
-		var script: Script = load(path)
-		var base := script.get_instance_base_type()
-		(
-			assert_bool(ClassDB.is_parent_class(base, &"Node"))
-			. override_failure_message("%s hérite de %s, donc de Node." % [path, base])
-			. is_false()
-		)
+func test_no_domain_script_extends_node() -> void:
+	for dir in DOMAIN_DIRS:
+		var scripts := _collect_scripts(dir)
+		assert_array(scripts).is_not_empty()
+		for path in scripts:
+			var script: Script = load(path)
+			var base := script.get_instance_base_type()
+			var message := "%s hérite de %s, donc de Node." % [path, base]
+			assert_bool(ClassDB.is_parent_class(base, &"Node")).override_failure_message(message).is_false()
 
 
-func test_no_rules_script_uses_an_autoload_or_the_presentation() -> void:
-	var forbidden := _outer_names()
+func test_no_domain_script_uses_an_autoload_or_the_presentation() -> void:
+	var forbidden := _autoload_names() + _class_names_in(OUTER_DIRS)
 	# Garde-fou du garde-fou : les noms ont bien été trouvés.
 	assert_array(forbidden).contains(["GameState", "Settings", "Texts", "BoardView"])
 	# Un nom de classe, ou un chemin chargé par preload ou load.
 	var word := RegEx.create_from_string("\\b(%s)\\b|res://(autoload|scenes|ui)/" % "|".join(forbidden))
-	for path in _collect_scripts(RULES_DIR):
+	for dir in DOMAIN_DIRS:
+		_assert_never_cites(dir, word)
+
+
+## Les chemins des scènes restent permis : changer d'écran est le rôle de
+## SceneRouter.
+func test_no_autoload_uses_the_presentation() -> void:
+	var forbidden := _class_names_in(PRESENTATION_DIRS)
+	assert_array(forbidden).contains(["Texts", "CombatController"])
+	_assert_never_cites(AUTOLOAD_DIR, RegEx.create_from_string("\\b(%s)\\b" % "|".join(forbidden)))
+
+
+func _assert_never_cites(dir: String, word: RegEx) -> void:
+	for path in _collect_scripts(dir):
 		for line in FileAccess.get_file_as_string(path).split("\n"):
-			# Les commentaires peuvent nommer la présentation, pas le code.
+			# Les commentaires peuvent nommer une autre couche, pas le code.
 			if line.strip_edges().begins_with("#"):
 				continue
 			var found := word.search(line)
@@ -37,17 +56,22 @@ func test_no_rules_script_uses_an_autoload_or_the_presentation() -> void:
 				fail("%s cite %s : %s" % [path, found.get_string(), line.strip_edges()])
 
 
-## Autoloads (singletons de project.godot) et classes nommées des dossiers de
-## présentation et des services globaux.
-func _outer_names() -> Array[String]:
+## Autoloads (singletons de project.godot).
+func _autoload_names() -> Array[String]:
 	var names: Array[String] = []
 	for property in ProjectSettings.get_property_list():
 		var setting: String = property["name"]
 		if setting.begins_with("autoload/"):
 			names.append(setting.trim_prefix("autoload/"))
+	return names
+
+
+## Classes nommées (`class_name`) des scripts de ces dossiers.
+func _class_names_in(dirs: Array[String]) -> Array[String]:
+	var names: Array[String] = []
 	for global_class in ProjectSettings.get_global_class_list():
 		var path: String = global_class["path"]
-		for dir in OUTER_DIRS:
+		for dir in dirs:
 			if path.begins_with(dir):
 				names.append(str(global_class["class"]))
 	return names

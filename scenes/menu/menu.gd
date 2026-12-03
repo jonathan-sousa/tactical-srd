@@ -64,15 +64,25 @@ func _can_continue() -> bool:
 ## Active ou grise « Continuer » et explique pourquoi quand il est grisé.
 func _refresh_continue() -> void:
 	_continue_button.disabled = not _can_continue()
-	var message := ""
-	if not GameState.has_game():
-		message = SaveManager.status_message()
-		if message.is_empty() and SaveManager.status == SaveManager.Status.OK and SaveManager.data["story_completed"]:
-			message = Texts.STORY_COMPLETED
+	var message := "" if GameState.has_game() else _save_message()
 	_message_label.text = message
 	_continue_button.tooltip_text = (
 		(message if not message.is_empty() else Texts.NO_SAVE) if _continue_button.disabled else ""
 	)
+
+
+## Pourquoi la sauvegarde ne se reprend pas (vide si rien à dire) : le
+## service ne rend qu'un état, la phrase est choisie ici.
+func _save_message() -> String:
+	match SaveManager.status:
+		SaveManager.Status.CORRUPT:
+			return Texts.SAVE_CORRUPT
+		SaveManager.Status.UNKNOWN_VERSION:
+			return Texts.SAVE_UNKNOWN_VERSION
+		SaveManager.Status.OK:
+			if SaveManager.data["story_completed"]:
+				return Texts.STORY_COMPLETED
+	return ""
 
 
 func _on_new_game_pressed() -> void:
