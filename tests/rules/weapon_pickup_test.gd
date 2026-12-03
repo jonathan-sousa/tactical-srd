@@ -95,7 +95,7 @@ func test_a_picked_up_dagger_can_be_thrown() -> void:
 	var dagger := _minion_dagger_at(Vector2i(1, 0))
 	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
 	var attack := AttackAction.new(_fighter, _goblin(), dagger)
-	assert_int(Targeting.attack_kind(_fighter, _goblin(), dagger)).is_equal(CombatState.AttackKind.RANGED)
+	assert_int(Targeting.attack_kind(_fighter, _goblin(), dagger)).is_equal(Targeting.AttackKind.RANGED)
 	_run(attack, [15, 2])
 	assert_int(Inventory.carried(_fighter, dagger)).is_equal(0)
 	assert_int(GroundItems.items_at(_state, _goblin().position).size()).is_equal(1)

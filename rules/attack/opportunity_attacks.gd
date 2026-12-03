@@ -28,7 +28,7 @@ static func opportunity_weapons(state: CombatState, combatant: Combatant) -> Arr
 	for weapon in combatant.melee_weapons():
 		if (
 			combatant.held.has(weapon)
-			and Hands.for_attack(state, combatant, weapon, CombatState.AttackKind.MELEE, false).is_possible()
+			and Hands.for_attack(state, combatant, weapon, Targeting.AttackKind.MELEE, false).is_possible()
 		):
 			found.append(weapon)
 	found.append(WeaponDef.unarmed_strike())

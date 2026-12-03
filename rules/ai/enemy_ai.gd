@@ -206,7 +206,7 @@ static func _ranged_weapon(state: CombatState, actor: Combatant) -> WeaponDef:
 			and _melee_weapon(state, actor) == weapon
 		):
 			continue
-		if _can_wield(state, actor, weapon, CombatState.AttackKind.RANGED):
+		if _can_wield(state, actor, weapon, Targeting.AttackKind.RANGED):
 			return weapon
 	return null
 
@@ -215,14 +215,14 @@ static func _ranged_weapon(state: CombatState, actor: Combatant) -> WeaponDef:
 ## tour-ci, ou `null`.
 static func _melee_weapon(state: CombatState, actor: Combatant) -> WeaponDef:
 	for weapon in actor.weapons:
-		if weapon.kind == WeaponDef.Kind.MELEE and _can_wield(state, actor, weapon, CombatState.AttackKind.MELEE):
+		if weapon.kind == WeaponDef.Kind.MELEE and _can_wield(state, actor, weapon, Targeting.AttackKind.MELEE):
 			return weapon
 	return null
 
 
 ## Peut-il avoir `weapon` en main pour une attaque de l'action Attaque, avec
 ## les gestes permis ce tour-ci ?
-static func _can_wield(state: CombatState, actor: Combatant, weapon: WeaponDef, kind: CombatState.AttackKind) -> bool:
+static func _can_wield(state: CombatState, actor: Combatant, weapon: WeaponDef, kind: Targeting.AttackKind) -> bool:
 	return Hands.for_attack(state, actor, weapon, kind, true).is_possible()
 
 

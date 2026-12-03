@@ -35,7 +35,7 @@ static func begin(
 	)
 	prepared.advantage = advantage
 	prepared.is_opportunity = is_opportunity
-	prepared.is_ranged = kind == CombatState.AttackKind.RANGED
+	prepared.is_ranged = kind == Targeting.AttackKind.RANGED
 	prepared.off_hand = off_hand
 	prepared.readied = readied
 

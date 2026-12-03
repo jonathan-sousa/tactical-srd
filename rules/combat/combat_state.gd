@@ -6,11 +6,6 @@
 class_name CombatState
 extends RefCounted
 
-## Nature d'une attaque selon l'arme et la distance : au corps à corps (dans
-## l'allonge), à distance (tir ou lancer, dans la portée longue), ou
-## impossible.
-enum AttackKind { NONE, MELEE, RANGED }
-
 ## Quand proposer l'Inspiration héroïque (réglage du joueur) : après un
 ## échec (attaque ratée, test raté, jet contre la mort raté), après chaque
 ## dé (d20 et dégâts), ou jamais.
@@ -406,8 +401,8 @@ func after_action() -> Array[CombatEvent]:
 	if pending != null or is_over:
 		return events
 	var fired := Readying.next_ready_trigger(self)
-	if not fired.is_empty():
-		events.append_array(Readying.open_ready_window(self, fired[0], fired[1], null))
+	if fired != null:
+		events.append_array(Readying.open_ready_window(self, fired.readier, fired.enemy, null))
 	return events
 
 
