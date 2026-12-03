@@ -152,16 +152,18 @@ Depuis l'éditeur : clic droit sur le dossier `tests/` puis **Run Tests**.
 
 ### Combats automatiques et graines
 
-`CombatSimulator` (dans `rules/`) joue un combat entier sans affichage, les deux camps conduits par l'IA. Avec des dés à graine, le combat est déterministe. Trois familles de tests s'en servent :
+`CombatSimulator` (dans `rules/`) joue un combat entier sans affichage, les deux camps conduits par l'IA. Avec des dés à graine, le combat est déterministe. Quatre familles de tests s'en servent :
 
 - `tests/rules/reference_combats_test.gd` : une graine par comportement à garantir (embuscade et tir caché, Nimble Escape, Second souffle, Inspiration héroïque, Graze, Chercher, relevé sur un 20, stabilisé, mort, victoire). Les comportements sont décrits dans `tests/helpers/combat_scenarios.gd`.
 - `tests/rules/invariants_test.gd` : 300 combats, et après chaque action des règles qui ne doivent jamais être violées (PV dans les bornes, une action et une action bonus par tour, une réaction entre deux tours, aucune action refusée à l'IA, combat toujours terminé…).
 - `tests/scenes/combat_scene_actions_test.gd` vérifie que la scène en mode démo joue exactement le même combat que le simulateur.
+- `tests/rules/dice_trace_test.gd` : des combats complets (embuscade, bande, bande où le Roublard vide la baguette ; graines 42, 7 et 1234) doivent lancer exactement les mêmes dés, dans le même ordre, que dans les traces de référence (`tests/fixtures/dice_traces/`). Un remaniement ne doit jamais les changer.
 
-Si un changement voulu des règles ou de l'IA modifie les combats, retrouver une graine pour chaque comportement :
+Si un changement voulu des règles ou de l'IA modifie les combats, retrouver une graine pour chaque comportement et réécrire les traces de dés :
 
 ```sh
 godot --headless --path . -s scripts/find_seeds.gd -- --max=3000
+godot --headless --path . -s scripts/write_dice_traces.gd
 ```
 
 puis recopier les graines dans `tests/rules/reference_combats_test.gd`.

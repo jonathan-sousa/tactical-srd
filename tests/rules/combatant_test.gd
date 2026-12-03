@@ -53,3 +53,11 @@ func test_two_combatants_do_not_share_state() -> void:
 	first.take_damage(5)
 	assert_int(second.hp).is_equal(10)
 	assert_int(definition.max_hp).is_equal(10)
+
+
+func test_the_dead_regain_nothing() -> void:
+	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
+	goblin.take_damage(10)
+	goblin.is_dead = true
+	assert_int(goblin.heal(5)).is_equal(0)
+	assert_int(goblin.hp).is_equal(0)

@@ -218,6 +218,33 @@ func test_a_readied_shot_at_an_enemy_who_appears() -> void:
 	assert_that(goblin.position).is_equal(Vector2i(4, 4))
 
 
+func test_an_enemy_revealed_by_its_attack_triggers_after_the_attack() -> void:
+	# Le gobelin, caché derrière l'arbre (3, 2) avec une Discrétion de 20
+	# (personne ne le remarque en passant), s'avance au contact du Guerrier,
+	# toujours caché, puis l'attaque et se révèle : le Guerrier, qui attendait
+	# qu'un ennemi apparaisse, réagit après l'attaque.
+	var tree: Array[Vector2i] = [Vector2i(3, 2)]
+	_fight(Vector2i(2, 2), Vector2i(0, 2), [Vector2i(4, 2)], tree)
+	var goblin := _goblin()
+	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 20))
+	_run(ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.APPEARS, _weapon(_fighter, &"greatsword")))
+	_end_turns_until(goblin)
+	_run(MoveAction.new(goblin, Vector2i(3, 3)))
+	assert_object(_state.pending).is_null()
+	assert_bool(Stealth.is_hidden(_state, goblin)).is_true()
+	# Caché : avantage, 2 et 2, raté.
+	var events := _run(AttackAction.new(goblin, _fighter, goblin.melee_weapon()), [2, 2])
+	var window := _state.pending as ReadyWindow
+	assert_object(window).is_not_null()
+	assert_object(window.trigger).is_same(goblin)
+	assert_object(window.move).is_null()
+	assert_int(_events_of(events, ReadyTriggeredEvent).size()).is_equal(1)
+	# 15 + 5 = 20 : touché ; 2d6 à 3 et 3, + 3 : 9 dégâts.
+	var strike := _readied(AttackAction.new(_fighter, goblin, _weapon(_fighter, &"greatsword")))
+	_run(TriggerReadiedAction.new(_fighter, strike), [15, 3, 3])
+	assert_int(goblin.hp).is_equal(31)
+
+
 func test_a_readied_move_then_the_enemy_moves_on() -> void:
 	_fighter_readies(ReadyAction.MOVE, ReadyAction.ADJACENT)
 	var goblin := _goblin()

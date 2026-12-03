@@ -138,6 +138,27 @@ func test_turn_order_skips_a_goblin_that_left() -> void:
 	assert_object(_state.active()).is_same(_rogue)
 
 
+func test_a_goblin_leaving_earlier_in_the_order_takes_its_effects_along() -> void:
+	# Le premier gobelin agrippe le Guerrier et il est à terre.
+	_fight([Vector2i(1, 2), Vector2i(8, 4)])
+	var leaving := _goblin(0)
+	leaving.hp = 4
+	Effects.add_effect(_state, Effect.new(Effect.GRAPPLED, _fighter, leaving, Effect.Expiry.UNTIL_REMOVED))
+	Effects.add_effect(_state, Effect.new(Effect.PRONE, leaving, leaving, Effect.Expiry.UNTIL_REMOVED))
+	while _state.active() != _fighter:
+		_run(EndTurnAction.new(_state.active()))
+	# Le Guerrier, dernier de l'initiative, le persuade : 14 + 2 = 16 contre 15.
+	_run(InfluenceAction.new(_fighter, leaving, CharacterDef.PERSUASION), [18, 14])
+	assert_bool(_state.combatants.has(leaving)).is_false()
+	assert_bool(Grappling.is_grappled(_state, _fighter)).is_false()
+	for effect in _state.effects:
+		assert_bool(effect.source == leaving or effect.target == leaving).is_false()
+	# Le tour reste au Guerrier, et passe ensuite au Roublard.
+	assert_object(_state.active()).is_same(_fighter)
+	_run(EndTurnAction.new(_fighter))
+	assert_object(_state.active()).is_same(_rogue)
+
+
 func test_only_intimidation_or_persuasion_on_an_enemy_in_sight() -> void:
 	var wall: Array[Vector2i] = [
 		Vector2i(3, 0),

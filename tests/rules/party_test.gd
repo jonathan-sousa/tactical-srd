@@ -10,6 +10,24 @@ const Fixtures := preload("res://tests/helpers/fixtures.gd")
 ## premier personnage commence toujours.
 const FIRST_PC_STARTS: Array[int] = [20, 1, 1, 1, 1]
 
+## Personnage enregistré (PartyMember.from_dict) : un seul champ faux à la
+## fois, sur une fiche de Roublard valide.
+const BAD_MEMBER_FIELDS: Array[Dictionary] = [
+	{"hit_dice": 1.5},
+	{"hit_dice": -2},
+	{"hit_dice": "1"},
+	{"lethal": 1},
+	{"ammunition": []},
+	{"ammunition": {"shortbow": -1}},
+	{"ammunition": {"shortbow": "20"}},
+	{"ammunition": {1: 20}},
+	{"extra_weapons": "dagger"},
+	{"item_charges": []},
+	{"item_charges": {"no_such_item": 3}},
+	{"item_charges": {"wand_of_magic_missiles": -1}},
+	{"item_charges": {"wand_of_magic_missiles": 2.5}},
+]
+
 
 ## Un deuxième Guerrier, pour former un groupe sans nouvelle classe.
 static func _second_fighter() -> CharacterDef:
@@ -223,6 +241,9 @@ func test_no_enemy_left_but_a_dying_companion_keeps_the_fight_going() -> void:
 			assert_array((event as AftermathStartedEvent).dying).contains_exactly([party[1]])
 	assert_bool(started).is_true()
 	assert_int(party[1].hp).is_equal(0)
+	# Tant qu'elle est mourante, la fin du combat n'est pas rejouée.
+	assert_array(state.check_end()).is_empty()
+	assert_bool(state.is_over).is_false()
 
 
 func test_stabilizing_the_last_dying_ends_in_victory_and_waking_later() -> void:
@@ -260,3 +281,17 @@ func test_victory_wakes_a_stable_party_member_after_hours() -> void:
 	assert_int(state.winner).is_equal(Combatant.Side.PLAYER)
 	assert_int(party[1].hp).is_equal(1)
 	assert_bool(party[1].is_stable).is_false()
+
+
+# --- Personnage enregistré ----------------------------------------------------
+
+
+func test_a_saved_member_with_one_bad_field_is_rejected() -> void:
+	var good := PartyMember.fresh(Fixtures.rogue()).to_dict()
+	good["item_charges"] = {"wand_of_magic_missiles": 0}
+	assert_object(PartyMember.from_dict(good)).is_not_null()
+	for bad: Dictionary in BAD_MEMBER_FIELDS:
+		var member := good.duplicate(true)
+		member.merge(bad, true)
+		var message := "Accepté : %s" % [bad]
+		assert_object(PartyMember.from_dict(member)).override_failure_message(message).is_null()

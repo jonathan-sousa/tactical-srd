@@ -43,6 +43,17 @@ func test_scenery_cells_are_not_threatened() -> void:
 	assert_bool(OpportunityAttacks.threat_cells(state, state.combatants[0]).has(Vector2i(4, 3))).is_false()
 
 
+func test_a_reach_weapon_threatens_only_the_cells_it_sees() -> void:
+	# Arme à allonge (10 ft, deux cases ; aucune dans les données du jeu) :
+	# l'obstacle en (4, 3) lui cache la case (3, 3), deux cases plus loin.
+	var blocked: Array[Vector2i] = [Vector2i(4, 3)]
+	var state := _state(Vector2i(5, 3), blocked)
+	state.combatants[1].held[0].reach_feet = 10
+	var threats := OpportunityAttacks.threat_cells(state, state.combatants[0])
+	assert_bool(threats.has(Vector2i(7, 3))).is_true()
+	assert_bool(threats.has(Vector2i(3, 3))).is_false()
+
+
 func test_no_threat_from_an_enemy_without_its_reaction() -> void:
 	var state := _state(Vector2i(5, 3))
 	state.combatants[1].reaction_available = false

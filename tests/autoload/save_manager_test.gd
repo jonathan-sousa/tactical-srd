@@ -306,6 +306,17 @@ func test_save_pointing_to_unknown_step_cannot_be_restored() -> void:
 	assert_int(_saves.status).is_equal(SaveManagerScript.Status.CORRUPT)
 
 
+func test_nothing_to_restore_without_a_valid_save() -> void:
+	var game: GameStateScript = auto_free(GameStateScript.new())
+	game.setup(DataRegistry.load_from())
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.NONE)
+	assert_bool(_saves.restore_into(game)).is_false()
+	_write_raw("{ ceci n'est pas du JSON")
+	_saves.reload()
+	assert_bool(_saves.restore_into(game)).is_false()
+	assert_int(_saves.status).is_equal(SaveManagerScript.Status.CORRUPT)
+
+
 func test_saves_automatically_when_progress_changes() -> void:
 	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())

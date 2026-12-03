@@ -51,6 +51,17 @@ func test_only_one_action_per_turn() -> void:
 		assert_str(StandardAction.new(_fighter, kind).validate(_state)).is_equal(Action.ACTION_ALREADY_USED)
 
 
+func test_only_dodge_is_readied_as_such() -> void:
+	# Préparés, Foncer et Se désengager sont des déplacements (MoveAction).
+	for kind: StringName in [StandardAction.DASH, StandardAction.DISENGAGE]:
+		var readied := StandardAction.new(_fighter, kind)
+		readied.readied = true
+		assert_str(readied.validate(_state)).is_equal(Action.INVALID_CHOICE)
+	var dodge := StandardAction.new(_fighter, StandardAction.DODGE)
+	dodge.readied = true
+	assert_str(dodge.validate(_state)).is_empty()
+
+
 func test_dodge_gives_disadvantage_until_the_dodger_next_turn() -> void:
 	_run(StandardAction.new(_fighter, StandardAction.DODGE))
 	assert_bool(Effects.has_effect(_state, _fighter, Effect.DODGING)).is_true()
