@@ -40,10 +40,10 @@ static func open_ready_window(
 	return [ReadyTriggeredEvent.new(readier, trigger, plan)]
 
 
-## Premier déclencheur d'action préparée qui vient de se produire, ou
-## `null` s'il n'y en a pas. Met à
-## jour ce que chaque combattant prêt voyait. Rien pendant son propre tour,
-## ni s'il est neutralisé ou a déjà pris sa réaction.
+## Premier déclencheur d'action préparée qui vient de se produire, ou `null`
+## s'il n'y en a pas. Met à jour ce que chaque combattant prêt voyait. Rien
+## pendant son propre tour, ni s'il est neutralisé ou a déjà pris sa
+## réaction.
 static func next_ready_trigger(state: CombatState) -> ReadyTrigger:
 	if state.pending != null or state.is_over:
 		return null

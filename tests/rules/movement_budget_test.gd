@@ -22,11 +22,13 @@ func before_test() -> void:
 	_goblin = _state.combatants[1]
 
 
+@warning_ignore("integer_division")
 func test_speed_in_squares_is_the_speed_divided_by_5_feet() -> void:
 	assert_int(Movement.FEET_PER_SQUARE).is_equal(5)
 	assert_int(Movement.speed_in_squares(_state, _fighter)).is_equal(_fighter.definition.speed_feet / 5)
 
 
+@warning_ignore("integer_division")
 func test_a_slowed_creature_loses_2_squares_of_speed() -> void:
 	Effects.add_effect(_state, Effect.new(Effect.SLOWED, _fighter, _goblin, Effect.Expiry.END_OF_SOURCE_TURN))
 	assert_int(Movement.speed_in_squares(_state, _fighter)).is_equal(_fighter.definition.speed_feet / 5 - 2)
@@ -76,15 +78,21 @@ func test_stopping_leaves_no_movement() -> void:
 
 
 ## Garde-fou : seul Movement écrit le déplacement restant ; les autres
-## classes de règles passent par ses fonctions.
+## classes de règles, et la présentation, passent par ses fonctions. Toute
+## affectation compte (=, +=, -=, *=, /=), comme un accès par son nom.
 func test_only_movement_writes_the_movement_left() -> void:
-	var write := RegEx.create_from_string("movement_left\\s*(=[^=]|\\+=|-=)")
-	for path in _scripts("res://rules"):
-		if path.ends_with("/movement.gd"):
-			continue
-		for line in FileAccess.get_file_as_string(path).split("\n"):
-			if write.search(line) != null and not line.strip_edges().begins_with("#"):
-				fail("%s écrit movement_left : %s" % [path, line.strip_edges()])
+	# Dans rules/, n'importe quelle écriture ; ailleurs, celles de l'état
+	# du combat (TurnBudget a son propre champ du même nom, pour l'affichage).
+	var in_rules := RegEx.create_from_string("movement_left\\s*(=[^=]|[-+*/]=)|\"movement_left\"")
+	var elsewhere := RegEx.create_from_string("state(\\(\\))?\\.movement_left\\s*(=[^=]|[-+*/]=)|\"movement_left\"")
+	for dir: String in ["res://rules", "res://scenes", "res://ui", "res://autoload"]:
+		var write := in_rules if dir == "res://rules" else elsewhere
+		for path in _scripts(dir):
+			if path.ends_with("/board/movement.gd"):
+				continue
+			for line in FileAccess.get_file_as_string(path).split("\n"):
+				if write.search(line) != null and not line.strip_edges().begins_with("#"):
+					fail("%s écrit movement_left : %s" % [path, line.strip_edges()])
 
 
 func _scripts(dir_path: String) -> Array[String]:
