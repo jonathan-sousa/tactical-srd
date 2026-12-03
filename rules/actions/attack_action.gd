@@ -74,7 +74,7 @@ func _validate(state: CombatState) -> StringName:
 			return TARGET_DEAD
 		if Stealth.is_hidden_from(state, target, actor):
 			return NO_TARGET
-	if Targeting.attack_kind_at(actor, cell, weapon) == CombatState.AttackKind.NONE:
+	if Targeting.attack_kind_at(actor, cell, weapon) == Targeting.AttackKind.NONE:
 		return TARGET_OUT_OF_RANGE if weapon.has_range() else TARGET_OUT_OF_REACH
 	# Un obstacle entre les deux est un abri total : on ne peut pas viser.
 	if not Targeting.has_line_of_sight_to(state, actor, cell):
@@ -115,7 +115,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var plan := hands_plan(state)
 	var kind := Targeting.attack_kind_at(actor, cell, weapon)
 	var events := Hands.apply(state, actor, plan)
-	if kind == CombatState.AttackKind.RANGED:
+	if kind == Targeting.AttackKind.RANGED:
 		if weapon.has_property(WeaponDef.THROWN):
 			Hands.throw(state, actor, weapon, cell, plan.throws_held)
 		elif weapon.has_property(WeaponDef.AMMUNITION) and actor.quantities.has(weapon.id):
@@ -130,7 +130,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		state.action_used = true
 		if weapon.has_property(WeaponDef.LIGHT):
 			state.light_attack_weapon = weapon
-			state.light_attack_thrown = (Targeting.attack_kind_at(actor, cell, weapon) == CombatState.AttackKind.RANGED)
+			state.light_attack_thrown = (Targeting.attack_kind_at(actor, cell, weapon) == Targeting.AttackKind.RANGED)
 	var victim := target if target != null else state.combatant_at(cell)
 	if victim == null:
 		events.append(AttackedEmptyCellEvent.new(actor, cell, weapon))

@@ -234,14 +234,14 @@ static func walk(
 				trip.unseen = false
 		# Action préparée : le pas fini, son déclencheur peut s'être produit.
 		var fired := Readying.next_ready_trigger(state)
-		if not fired.is_empty():
+		if fired != null:
 			events.append_array(trip.flush())
 			var move: ReactionWindow = null
 			if i + 1 < path.size():
-				move = ReactionWindow.new(fired[0], mover, path.slice(i + 1), [])
+				move = ReactionWindow.new(fired.readier, mover, path.slice(i + 1), [])
 				move.crawling = is_crawling(state, mover)
 				move.spend_movement = spend
-			events.append_array(Readying.open_ready_window(state, fired[0], fired[1], move))
+			events.append_array(Readying.open_ready_window(state, fired.readier, fired.enemy, move))
 			return events
 	events.append_array(trip.flush())
 	events.append_array(Stealth.reveal_exposed(state, mover))

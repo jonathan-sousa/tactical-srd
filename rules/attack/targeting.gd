@@ -4,6 +4,11 @@
 class_name Targeting
 extends RefCounted
 
+## Nature d'une attaque selon l'arme et la distance : au corps à corps (dans
+## l'allonge), à distance (tir ou lancer, dans la portée longue), ou
+## impossible.
+enum AttackKind { NONE, MELEE, RANGED }
+
 
 ## Allonge de l'arme en cases : 5 ft = cases adjacentes, diagonales comprises.
 static func is_within_reach(attacker: Combatant, target: Combatant, weapon: WeaponDef) -> bool:
@@ -40,15 +45,15 @@ static func distance_feet(a: Combatant, b: Combatant) -> int:
 ## Attaque au corps à corps si la cible est dans l'allonge d'une arme de
 ## corps à corps ; sinon attaque à distance si l'arme se tire ou se lance et
 ## que la cible est dans sa portée longue.
-static func attack_kind(attacker: Combatant, target: Combatant, weapon: WeaponDef) -> CombatState.AttackKind:
+static func attack_kind(attacker: Combatant, target: Combatant, weapon: WeaponDef) -> AttackKind:
 	return attack_kind_at(attacker, target.position, weapon)
 
 
 ## Même chose pour une case visée (attaque à l'aveugle).
-static func attack_kind_at(attacker: Combatant, cell: Vector2i, weapon: WeaponDef) -> CombatState.AttackKind:
+static func attack_kind_at(attacker: Combatant, cell: Vector2i, weapon: WeaponDef) -> AttackKind:
 	if weapon.kind == WeaponDef.Kind.MELEE and is_cell_within_reach(attacker, cell, weapon):
-		return CombatState.AttackKind.MELEE
+		return AttackKind.MELEE
 	var distance := GridPathfinder.chebyshev(attacker.position, cell) * Movement.FEET_PER_SQUARE
 	if weapon.has_range() and distance <= weapon.range_long_feet:
-		return CombatState.AttackKind.RANGED
-	return CombatState.AttackKind.NONE
+		return AttackKind.RANGED
+	return AttackKind.NONE

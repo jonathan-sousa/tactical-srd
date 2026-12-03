@@ -253,12 +253,12 @@ func test_grappling_takes_a_hand() -> void:
 	assert_int(Grappling.free_hands(_state, _fighter)).is_equal(0)
 	# L'épée à deux mains demande les deux : il faut d'abord lâcher prise.
 	var greatsword := Hands.for_attack(
-		_state, _fighter, _weapon(_fighter, &"greatsword"), CombatState.AttackKind.MELEE, true
+		_state, _fighter, _weapon(_fighter, &"greatsword"), Targeting.AttackKind.MELEE, true
 	)
 	assert_str(greatsword.reason).is_equal(Action.GRAPPLING_HAND)
 	# Le fléau, d'une main : ranger l'épée pendant l'attaque, sortir le fléau
 	# par l'interaction gratuite.
-	var flail := Hands.for_attack(_state, _fighter, _weapon(_fighter, &"flail"), CombatState.AttackKind.MELEE, true)
+	var flail := Hands.for_attack(_state, _fighter, _weapon(_fighter, &"flail"), Targeting.AttackKind.MELEE, true)
 	assert_bool(flail.is_possible()).is_true()
 	assert_int(flail.steps.size()).is_equal(2)
 

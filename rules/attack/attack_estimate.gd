@@ -41,7 +41,7 @@ static func of(
 	var always_critical := AttackSequence.critical_on_hit(attacker, target)
 	estimate.critical_chance = estimate.hit_chance if always_critical else _with_mode(1.0 / 20.0, mode)
 
-	var is_ranged := Targeting.attack_kind(attacker, target, weapon) == CombatState.AttackKind.RANGED
+	var is_ranged := Targeting.attack_kind(attacker, target, weapon) == Targeting.AttackKind.RANGED
 	var gwf := AttackSequence.uses_great_weapon_fighting(attacker, weapon, is_ranged)
 	var dice := weapon.base_damage()
 	var count := dice.count * (2 if always_critical else 1)

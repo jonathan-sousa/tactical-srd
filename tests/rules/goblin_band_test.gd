@@ -85,7 +85,7 @@ func test_minion_throws_a_dagger_from_afar_and_loses_it() -> void:
 	assert_int(attacks.size()).is_equal(1)
 	assert_str(attacks[0].weapon.id).is_equal(&"dagger")
 	assert_int(Targeting.attack_kind(minion, attacks[0].target, attacks[0].weapon)).is_equal(
-		CombatState.AttackKind.RANGED
+		Targeting.AttackKind.RANGED
 	)
 	assert_int(minion.quantity(attacks[0].weapon)).is_equal(2)
 	assert_that(minion.position).is_equal(Vector2i(5, 1))
@@ -110,7 +110,7 @@ func test_adjacent_minion_stabs_without_losing_its_dagger() -> void:
 	var attacks := _attacks(_play_turn(_dice([1])))
 	assert_int(attacks.size()).is_equal(1)
 	assert_int(Targeting.attack_kind(minion, attacks[0].target, attacks[0].weapon)).is_equal(
-		CombatState.AttackKind.MELEE
+		Targeting.AttackKind.MELEE
 	)
 	assert_int(minion.quantity(attacks[0].weapon)).is_equal(3)
 

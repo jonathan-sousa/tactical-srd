@@ -40,13 +40,13 @@ static func open_ready_window(
 	return [ReadyTriggeredEvent.new(readier, trigger, plan)]
 
 
-## Premier déclencheur d'action préparée qui vient de se produire :
-## [combattant prêt, ennemi qui déclenche], ou [] s'il n'y en a pas. Met à
+## Premier déclencheur d'action préparée qui vient de se produire, ou
+## `null` s'il n'y en a pas. Met à
 ## jour ce que chaque combattant prêt voyait. Rien pendant son propre tour,
 ## ni s'il est neutralisé ou a déjà pris sa réaction.
-static func next_ready_trigger(state: CombatState) -> Array:
+static func next_ready_trigger(state: CombatState) -> ReadyTrigger:
 	if state.pending != null or state.is_over:
-		return []
+		return null
 	for readier in state.combatants:
 		var plan := readied_plan(state, readier)
 		if plan == null:
@@ -59,8 +59,8 @@ static func next_ready_trigger(state: CombatState) -> Array:
 		plan.seen = current
 		if fresh.is_empty() or readier == state.active() or readier.is_down() or not readier.reaction_available:
 			continue
-		return [readier, fresh[0]]
-	return []
+		return ReadyTrigger.new(readier, fresh[0])
+	return null
 
 
 ## Ennemis qui remplissent le déclencheur de `plan` en ce moment : vus du
@@ -77,7 +77,7 @@ static func _ready_targets(state: CombatState, plan: ReadiedPlan) -> Array[Comba
 				if GridPathfinder.chebyshev(readier.position, enemy.position) > 1:
 					continue
 			ReadyAction.IN_RANGE:
-				if Targeting.attack_kind_at(readier, enemy.position, plan.weapon) == CombatState.AttackKind.NONE:
+				if Targeting.attack_kind_at(readier, enemy.position, plan.weapon) == Targeting.AttackKind.NONE:
 					continue
 		found.append(enemy)
 	return found

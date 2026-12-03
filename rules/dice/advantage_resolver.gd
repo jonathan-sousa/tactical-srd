@@ -77,7 +77,7 @@ static func for_attack(
 		result.disadvantages.append(ATTACKER_SAPPED)
 	if is_too_heavy(attacker, weapon):
 		result.disadvantages.append(HEAVY_WEAPON)
-	if Targeting.attack_kind(attacker, target, weapon) == CombatState.AttackKind.RANGED:
+	if Targeting.attack_kind(attacker, target, weapon) == Targeting.AttackKind.RANGED:
 		if Targeting.distance_feet(attacker, target) > weapon.range_normal_feet:
 			result.disadvantages.append(LONG_RANGE)
 		if not state.hostiles_next_to(attacker).is_empty():

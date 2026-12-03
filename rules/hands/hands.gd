@@ -30,7 +30,7 @@ static func for_attack(
 	state: CombatState,
 	actor: Combatant,
 	weapon: WeaponDef,
-	kind: CombatState.AttackKind,
+	kind: Targeting.AttackKind,
 	in_attack_action: bool,
 	busy: WeaponDef = null,
 ) -> HandsPlan:
@@ -43,7 +43,7 @@ static func for_attack(
 	var locked: Array[WeaponDef] = []
 	if busy != null and held.has(busy):
 		locked.append(busy)
-	var thrown := kind == CombatState.AttackKind.RANGED and weapon.has_property(WeaponDef.THROWN)
+	var thrown := kind == Targeting.AttackKind.RANGED and weapon.has_property(WeaponDef.THROWN)
 	var steps: Array[HandStep] = []
 	if held.count(weapon) - locked.count(weapon) > 0:
 		plan.throws_held = thrown
