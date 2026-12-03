@@ -6,6 +6,56 @@
 class_name Movement
 extends RefCounted
 
+const FEET_PER_SQUARE := 5
+## Le Ralentissement (maîtrise Slow) retire 10 ft de vitesse, soit 2 cases.
+const SLOW_SQUARES := 2
+
+
+# Division entière voulue (30 ft / 5 = 6 cases) : on fait taire
+# l'avertissement de Godot qui signale toute division entre deux int.
+## Vitesse en cases, Ralentissement compris. Nulle pour un combattant
+## inconscient ou agrippé (conditions Unconscious et Grappled : « Speed 0 »).
+@warning_ignore("integer_division")
+static func speed_in_squares(state: CombatState, combatant: Combatant) -> int:
+	if combatant.is_down() or Grappling.is_grappled(state, combatant):
+		return 0
+	var squares := combatant.definition.speed_feet / FEET_PER_SQUARE
+	if Effects.has_effect(state, combatant, Effect.SLOWED):
+		squares -= SLOW_SQUARES
+	return maxi(squares, 0)
+
+
+# --- Déplacement restant du tour --------------------------------------------
+# Movement est le seul à écrire `state.movement_left` (un test le vérifie) :
+# qui cherche ce qui change le déplacement d'un tour n'a que ces fonctions à
+# lire.
+
+
+## Début du tour, ou relevé pendant son tour (20 au jet contre la mort) :
+## toute sa vitesse.
+static func reset_movement(state: CombatState, combatant: Combatant) -> void:
+	state.movement_left = speed_in_squares(state, combatant)
+
+
+## Foncer : sa vitesse une fois de plus.
+static func add_dash(state: CombatState, combatant: Combatant) -> void:
+	state.movement_left += speed_in_squares(state, combatant)
+
+
+## Cases dépensées (en marchant, en se relevant).
+static func spend_movement(state: CombatState, squares: int) -> void:
+	state.movement_left -= squares
+
+
+## Ralenti pendant son tour : 2 cases de moins, jamais sous zéro.
+static func slow_movement(state: CombatState) -> void:
+	state.movement_left = maxi(state.movement_left - SLOW_SQUARES, 0)
+
+
+## Agrippé pendant son tour : plus aucun déplacement.
+static func stop_movement(state: CombatState) -> void:
+	state.movement_left = 0
+
 
 ## Cases que `mover` ne peut pas traverser : celles des ennemis vivants et
 ## conscients qu'il sait là. Un ennemi caché n'y figure pas : on ignore où il
@@ -175,7 +225,7 @@ static func walk(
 			return events
 		trip.step(path[i])
 		if spend:
-			state.movement_left -= state.pathfinder.step_cost(path[i], difficult, surcharge)
+			spend_movement(state, state.pathfinder.step_cost(path[i], difficult, surcharge))
 		if trip.unseen:
 			var noticer := Stealth.noticer(state, mover, path[i])
 			if noticer != null:
@@ -208,7 +258,7 @@ static func resume_movement(state: CombatState, window: ReactionWindow) -> Array
 	var mover := window.mover
 	if (
 		mover.position != window.origin
-		or state.speed_in_squares(mover) == 0
+		or speed_in_squares(state, mover) == 0
 		or (is_crawling(state, mover) and not window.crawling)
 	):
 		return []

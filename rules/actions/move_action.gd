@@ -34,7 +34,7 @@ func _validate(state: CombatState) -> StringName:
 	var path := Movement.find_path(state, actor, destination)
 	if path.is_empty():
 		return CELL_UNREACHABLE
-	var budget := state.speed_in_squares(actor) if readied else state.movement_left
+	var budget := Movement.speed_in_squares(state, actor) if readied else state.movement_left
 	if Movement.path_cost(state, actor, path) > budget:
 		return NOT_ENOUGH_MOVEMENT
 	return &""

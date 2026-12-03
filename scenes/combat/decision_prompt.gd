@@ -117,7 +117,7 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 			release.readied = true
 			return TriggerReadiedAction.new(readier, release)
 		ReadyAction.MOVE, StandardAction.DASH, StandardAction.DISENGAGE:
-			if session.state.speed_in_squares(readier) <= 0 or not await _ask(question):
+			if Movement.speed_in_squares(session.state, readier) <= 0 or not await _ask(question):
 				return decline
 			var disengage := plan.response == StandardAction.DISENGAGE
 			while true:
@@ -221,7 +221,7 @@ func _pick_ready_cell(readier: Combatant) -> Vector2i:
 	session.picking_ready_cell = true
 	session.action_tip.hide_content()
 	session.board.reachable = Movement.reachable_from(
-		session.state, readier, readier.position, session.state.speed_in_squares(readier)
+		session.state, readier, readier.position, Movement.speed_in_squares(session.state, readier)
 	)
 	hud.set_hint(Texts.READY_CELL_HINT)
 	var cell: Vector2i = await ready_cell_picked

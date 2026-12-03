@@ -16,9 +16,6 @@ enum AttackKind { NONE, MELEE, RANGED }
 ## dé (d20 et dégâts), ou jamais.
 enum InspirationOffer { ON_FAILURE, ON_EVERY_DIE, NEVER }
 
-const FEET_PER_SQUARE := 5
-## Le Ralentissement (maîtrise Slow) retire 10 ft de vitesse, soit 2 cases.
-const SLOW_SQUARES := 2
 ## Pas de case (Pousser sans place où repousser…).
 const NO_CELL := Vector2i(-1, -1)
 
@@ -334,20 +331,6 @@ func active() -> Combatant:
 	return initiative[_active_index].combatant
 
 
-# Division entière voulue (30 ft / 5 = 6 cases) : on fait taire
-# l'avertissement de Godot qui signale toute division entre deux int.
-## Vitesse en cases, Ralentissement compris. Nulle pour un combattant
-## inconscient ou agrippé (conditions Unconscious et Grappled : « Speed 0 »).
-@warning_ignore("integer_division")
-func speed_in_squares(combatant: Combatant) -> int:
-	if combatant.is_down() or Grappling.is_grappled(self, combatant):
-		return 0
-	var squares := combatant.definition.speed_feet / FEET_PER_SQUARE
-	if Effects.has_effect(self, combatant, Effect.SLOWED):
-		squares -= SLOW_SQUARES
-	return maxi(squares, 0)
-
-
 ## Combattant vivant sur cette case (même inconscient ou caché), ou `null`.
 ## Un mort ne compte plus : sa case est libre.
 func combatant_at(cell: Vector2i) -> Combatant:
@@ -531,7 +514,7 @@ func _end(side: Combatant.Side) -> Array[CombatEvent]:
 
 
 func _reset_turn_budget() -> void:
-	movement_left = speed_in_squares(active())
+	Movement.reset_movement(self, active())
 	action_used = false
 	bonus_action_used = false
 	light_attack_weapon = null

@@ -194,8 +194,8 @@ static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
 					% [
 						weapon.range_normal_feet,
 						weapon.range_long_feet,
-						Texts.squares(weapon.range_normal_feet / CombatState.FEET_PER_SQUARE),
-						Texts.squares(weapon.range_long_feet / CombatState.FEET_PER_SQUARE),
+						Texts.squares(weapon.range_normal_feet / Movement.FEET_PER_SQUARE),
+						Texts.squares(weapon.range_long_feet / Movement.FEET_PER_SQUARE),
 					]
 				)
 			)
@@ -434,7 +434,7 @@ static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: 
 					Texts.health_text(combatant, known),
 					Texts.ARMOR_CLASS,
 					combatant.armor_class(),
-					Texts.squares(state.speed_in_squares(combatant)) if not combatant.is_down() else "0",
+					Texts.squares(Movement.speed_in_squares(state, combatant)) if not combatant.is_down() else "0",
 					LogTexts.initiative_of(combatant, state),
 				]
 			)
