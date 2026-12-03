@@ -19,8 +19,8 @@ Un test (`tests/rules/architecture_test.gd`) vérifie qu'aucun script de `rules/
 - `actions/` : une classe par action du joueur ou de l'IA (`AttackAction`, `MoveAction`, `ReadyAction`…). Chaque action se joue en deux temps : `validate(state)` rend un code de refus (vide si l'action est possible), `execute(state, dice)` l'applique et renvoie la liste des événements produits. Chaque action enregistrable sait aussi s'écrire et se relire (`to_record`, `from_record`).
 - `events/` : un `CombatEvent` par chose qui s'est produite (jet d'attaque, dégâts, déplacement, condition…). C'est tout ce que la présentation reçoit du moteur.
 - `decisions/` : les choix en suspens. Quand une règle demande l'avis d'un joueur (attaque d'opportunité, Chance du Halfelin, Inspiration héroïque, action préparée qui se déclenche…), le moteur pose une `PendingDecision` dans `state.pending` et attend l'action qui y répond.
-- `attack/` : résolution et prévision des attaques (`AttackResolver`, `AttackEstimate`, `AttackSequence`), cibles et portées (`Targeting`), abris (`Cover`), attaques d'opportunité (`OpportunityAttacks`).
-- `board/` : grille, chemins et ligne de vue (`GridPathfinder`, `LineOfSight`), déplacement sur le plateau (`Movement`).
+- `attack/` : résolution et prévision des attaques (`AttackResolver`, `AttackEstimate`, `AttackSequence`), cibles, portées et nature d'une attaque (`Targeting`, `Targeting.AttackKind`), abris (`Cover`), attaques d'opportunité (`OpportunityAttacks`).
+- `board/` : grille, chemins et ligne de vue (`GridPathfinder`, `LineOfSight`), déplacement sur le plateau et vitesse en cases (`Movement`). `Movement` est seul à écrire le déplacement restant du tour (`movement_left`) : un test l'impose.
 - `dice/` : dés (`Dice`), tests d20 et jets de sauvegarde (`D20Test`, `SavingThrows`), avantage et désavantage.
 - `hands/` : objets en main (`Hands`, `HandsPlan`, `Inventory`) et au sol (`GroundItems`).
 - `ai/` : l'IA des ennemis (`EnemyAI`) et le simulateur de combats sans affichage (`CombatSimulator`).
