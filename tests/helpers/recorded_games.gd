@@ -5,17 +5,28 @@ extends RefCounted
 
 
 ## Combat de l'histoire (vraies données) joué jusqu'au bout avec cette
-## graine ; renvoie son enregistrement, résultat compris.
-static func record(seed_value: int) -> CombatRecord:
+## graine ; renvoie son enregistrement, résultat compris. Sans `members`, le
+## Guerrier seul et frais ; sinon, le groupe dans cette situation.
+static func record(
+	seed_value: int, encounter_id: StringName = &"goblin_ambush", members: Array[PartyMember] = []
+) -> CombatRecord:
 	var registry := DataRegistry.load_from()
-	var state := CombatState.create(registry.encounter(&"goblin_ambush"), registry.character(&"fighter_lvl1"))
+	var definitions: Array[CharacterDef] = [registry.character(&"fighter_lvl1")]
+	if not members.is_empty():
+		definitions.clear()
+		for member in members:
+			definitions.append(registry.character(member.id))
+	var state := CombatState.create_party(registry.encounter(encounter_id), definitions, members)
 	var dice := Dice.seeded(seed_value)
 	var recorded := CombatRecord.new()
 	recorded.seed_value = seed_value
-	recorded.encounter_id = &"goblin_ambush"
+	recorded.encounter_id = encounter_id
 	for member in state.party():
 		recorded.party.append(PartyMember.of(member))
 	state.start(dice)
+	# Alert : l'échange d'initiative se décide avant le premier tour.
+	while state.pending != null:
+		_play(state, dice, EnemyAI.decide(state), recorded)
 	var steps := 0
 	while not state.is_over and steps < CombatSimulator.MAX_ACTIONS:
 		_play(state, dice, EnemyAI.next_action(state, state.active()), recorded)

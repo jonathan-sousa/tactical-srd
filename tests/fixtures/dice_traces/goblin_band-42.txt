@@ -1,0 +1,77 @@
+début
+d20 18
+d20 9
+d20 1
+d20 16
+d20 13
+round 1 : fighter_lvl1 0
+round 1 : fighter_lvl1 0
+d20 17
+d6 5
+d6 2
+round 1 : fighter_lvl1 0
+round 1 : goblin_minion 2
+d20 10
+round 1 : goblin_minion 2
+round 1 : goblin_minion 2
+d20 12
+d20 8
+d4 4
+round 1 : goblin_minion 2
+round 1 : goblin_minion 2
+round 1 : goblin_warrior 0
+d20 10
+round 1 : goblin_warrior 0
+round 1 : goblin_warrior 0
+d20 18
+d20 10
+d6 2
+d4 4
+round 1 : goblin_warrior 0
+round 1 : goblin_warrior 0
+round 1 : rogue_lvl1 0
+round 1 : rogue_lvl1 0
+d20 2
+round 1 : rogue_lvl1 0
+round 1 : rogue_lvl1 0
+d20 12
+round 2 : fighter_lvl1 0
+round 2 : goblin_minion 2
+d20 19
+round 2 : goblin_minion 2
+round 2 : goblin_minion 2
+d20 4
+d20 2
+round 2 : goblin_minion 2
+round 2 : goblin_minion 2
+round 2 : goblin_warrior 0
+d20 20
+round 2 : goblin_warrior 0
+round 2 : goblin_warrior 0
+d20 19
+d20 5
+d6 2
+d4 4
+round 2 : goblin_warrior 0
+round 2 : rogue_lvl1 0
+d20 16
+d6 6
+round 2 : rogue_lvl1 0
+d20 16
+round 3 : fighter_lvl1 0
+round 3 : goblin_minion 2
+d20 4
+round 3 : goblin_minion 2
+round 3 : goblin_minion 2
+d20 15
+d4 2
+round 3 : goblin_minion 2
+round 3 : goblin_minion 2
+round 3 : goblin_warrior 0
+d20 20
+d20 13
+d6 6
+d6 5
+d4 2
+d4 3
+fin : {"hp":[0,0,0,7,1],"round":3,"winner":1}

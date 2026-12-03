@@ -1,0 +1,131 @@
+début
+d20 19
+d20 18
+d20 8
+d20 20
+d20 3
+round 1 : fighter_lvl1 0
+round 1 : fighter_lvl1 0
+d20 10
+d6 5
+d6 5
+round 1 : fighter_lvl1 0
+round 1 : goblin_minion 2
+d20 13
+round 1 : goblin_minion 2
+round 1 : goblin_minion 2
+d20 7
+d20 8
+round 1 : goblin_minion 2
+round 1 : goblin_minion 2
+round 1 : rogue_lvl1 0
+round 1 : rogue_lvl1 0
+baguette
+d20 16
+d4 3
+d4 3
+d4 2
+d4 3
+round 1 : rogue_lvl1 0
+round 1 : goblin_warrior 0
+d20 16
+round 1 : goblin_warrior 0
+round 1 : goblin_warrior 0
+d20 14
+d20 2
+d6 6
+d4 1
+round 1 : goblin_warrior 0
+round 1 : goblin_warrior 0
+round 2 : fighter_lvl1 0
+round 2 : fighter_lvl1 0
+d20 8
+d20 2
+round 2 : fighter_lvl1 0
+round 2 : fighter_lvl1 0
+round 2 : rogue_lvl1 0
+round 2 : rogue_lvl1 0
+d20 10
+round 2 : rogue_lvl1 0
+d20 16
+d4 4
+round 2 : rogue_lvl1 0
+round 2 : goblin_warrior 0
+d20 10
+round 2 : goblin_warrior 0
+round 2 : goblin_warrior 0
+d20 9
+round 2 : goblin_warrior 0
+round 3 : fighter_lvl1 0
+d20 12
+round 3 : fighter_lvl1 0
+round 3 : rogue_lvl1 0
+round 3 : rogue_lvl1 0
+d20 11
+round 3 : rogue_lvl1 0
+round 3 : rogue_lvl1 0
+round 3 : goblin_warrior 0
+d20 7
+round 3 : goblin_warrior 0
+round 3 : goblin_warrior 0
+d20 4
+round 3 : goblin_warrior 0
+round 3 : goblin_warrior 0
+round 4 : fighter_lvl1 0
+round 4 : fighter_lvl1 0
+d20 14
+d6 2
+d6 1
+round 4 : fighter_lvl1 0
+round 4 : fighter_lvl1 0
+round 4 : rogue_lvl1 0
+round 4 : rogue_lvl1 0
+d20 8
+round 4 : rogue_lvl1 0
+round 4 : rogue_lvl1 0
+round 4 : goblin_warrior 0
+d20 15
+round 4 : goblin_warrior 0
+round 4 : goblin_warrior 0
+d20 17
+d20 8
+d6 1
+d4 3
+round 4 : goblin_warrior 0
+round 5 : fighter_lvl1 0
+round 5 : fighter_lvl1 0
+d20 1
+round 5 : fighter_lvl1 0
+round 5 : fighter_lvl1 0
+d20 12
+round 5 : rogue_lvl1 0
+round 5 : goblin_warrior 0
+d20 6
+round 5 : goblin_warrior 0
+round 5 : goblin_warrior 0
+d20 5
+round 5 : goblin_warrior 0
+round 5 : goblin_warrior 0
+round 6 : fighter_lvl1 0
+round 6 : fighter_lvl1 0
+d20 7
+round 6 : fighter_lvl1 0
+round 6 : fighter_lvl1 0
+d20 13
+round 6 : rogue_lvl1 0
+round 6 : goblin_warrior 0
+d20 7
+round 6 : goblin_warrior 0
+round 6 : goblin_warrior 0
+d20 3
+round 6 : goblin_warrior 0
+round 6 : goblin_warrior 0
+round 7 : fighter_lvl1 0
+round 7 : fighter_lvl1 0
+d20 14
+d6 5
+d6 2
+round 7 : fighter_lvl1 0
+d20 13
+d4 1
+fin : {"hp":[12,1,0,0,0],"round":7,"winner":0}

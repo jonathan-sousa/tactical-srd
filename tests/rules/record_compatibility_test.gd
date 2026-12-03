@@ -1,5 +1,5 @@
 ## Compatibilité des enregistrements de combat avec les versions publiées :
-## des fichiers écrits par la 1.7.1 (tests/fixtures/records, voir son
+## des fichiers écrits par la 1.7.1 et la 1.7.3 (tests/fixtures/records, voir son
 ## README) doivent se relire et se réécrire à l'identique, et un combat
 ## enregistré doit se rejouer jusqu'au même résultat. L'aller-retour de
 ## combat_record_test ne suffit pas : un champ renommé des deux côtés le
@@ -58,8 +58,27 @@ func test_entries_written_by_1_7_1_read_and_write_back_identically() -> void:
 
 
 func test_a_combat_recorded_by_1_7_1_replays_to_the_same_outcome() -> void:
-	var recorded := CombatRecord.from_json(_read("goblin_ambush-42-1.7.1.json"))
+	_assert_replays_to_the_same_outcome(CombatRecord.from_json(_read("goblin_ambush-42-1.7.1.json")))
+
+
+## Le groupe de la 1.7.3 porte ce que la 1.7.1 n'avait pas : la baguette et
+## ses charges, des flèches tirées.
+func test_a_party_combat_recorded_by_1_7_3_replays_to_the_same_outcome() -> void:
+	var recorded := CombatRecord.from_json(_read("goblin_band-42-1.7.3.json"))
 	assert_object(recorded).is_not_null()
+	if recorded == null:
+		return
+	var rogue := recorded.party[1]
+	assert_int(rogue.extra_weapons[&"wand_of_magic_missiles"]).is_equal(1)
+	assert_int(rogue.item_charges[&"wand_of_magic_missiles"]).is_equal(7)
+	assert_int(rogue.ammunition[&"shortbow"]).is_equal(19)
+	_assert_replays_to_the_same_outcome(recorded)
+
+
+func _assert_replays_to_the_same_outcome(recorded: CombatRecord) -> void:
+	assert_object(recorded).is_not_null()
+	if recorded == null:
+		return
 	assert_array(recorded.entries).is_not_empty()
 	var replayed := RecordedGames.replay(recorded)
 	assert_object(replayed).override_failure_message("Le rejeu a divergé").is_not_null()
