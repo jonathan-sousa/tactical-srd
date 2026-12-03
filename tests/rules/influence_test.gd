@@ -110,7 +110,7 @@ func test_a_failure_forbids_the_same_way_but_not_the_other() -> void:
 	)
 	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.INTIMIDATION).validate(_state)).is_empty()
 	# Personne ne peut reprendre la même façon : c'est le gobelin qui retient.
-	assert_bool(Knowledge.influence_tried(_state, _goblin(), CharacterDef.PERSUASION)).is_true()
+	assert_bool(InfluenceAction.tried(_state, _goblin(), CharacterDef.PERSUASION)).is_true()
 
 
 func test_the_last_one_leaving_ends_the_fight() -> void:

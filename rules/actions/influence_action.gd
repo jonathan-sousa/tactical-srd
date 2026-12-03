@@ -62,7 +62,7 @@ func _validate(state: CombatState) -> StringName:
 		return INVALID_CHOICE
 	if not Targeting.can_see(state, actor, target):
 		return TARGET_NOT_VISIBLE
-	if Knowledge.influence_tried(state, target, skill):
+	if tried(state, target, skill):
 		return ALREADY_TRIED
 	if not hesitates(state, target):
 		return UNWILLING
@@ -83,7 +83,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 			state.remove_combatant(target)
 			events.append_array(state.check_end())
 		else:
-			Knowledge.note_influence(state, target, skill)
+			_note_attempt(state, target, skill)
 		return events
 	return state.roll_test(test, dice)
 
@@ -100,3 +100,15 @@ static func from_record(entry: Dictionary, actor: Combatant, state: CombatState)
 	if influenced == null or typeof(influence_skill) != TYPE_STRING or not SKILLS.has(StringName(influence_skill)):
 		return null
 	return InfluenceAction.new(actor, influenced, StringName(influence_skill))
+
+
+## Cette façon d'influencer `target` a-t-elle déjà échoué ?
+static func tried(state: CombatState, target: Combatant, skill: StringName) -> bool:
+	return state.influence_attempts.has(target) and (state.influence_attempts[target] as Array).has(skill)
+
+
+## Note une tentative ratée : cette façon ne marchera plus sur `target`.
+static func _note_attempt(state: CombatState, target: Combatant, skill: StringName) -> void:
+	if not state.influence_attempts.has(target):
+		state.influence_attempts[target] = []
+	(state.influence_attempts[target] as Array).append(skill)
