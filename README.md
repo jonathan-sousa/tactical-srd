@@ -66,6 +66,7 @@ Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officie
 
 - [Godot 4.7.2 stable](https://godotengine.org/download/archive/), version standard (pas .NET).
 - [gdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) 6.2.3, déjà inclus dans `addons/gdUnit4`.
+- Pour le lint seulement : gdtoolkit 4.5.0, installé par [mise](https://mise.jdx.dev) d'après `mise.toml` (`mise install`), ou à la main (`pip install "gdtoolkit==4.5.0"`).
 
 ## Ouvrir le projet
 
@@ -259,7 +260,7 @@ Le combat se rejoue sous les yeux, puis la console dit s'il aboutit au même ré
 L'organisation du code (couches, flux d'une action, composants de la scène de combat) est décrite dans `docs/architecture.md`.
 
 - GDScript typé partout : les avertissements `untyped_declaration`, `unsafe_property_access` et `unsafe_method_access` sont réglés en erreur.
-- Guide de style GDScript officiel, lignes de 120 caractères au plus. `scripts/lint.sh` vérifie le formatage (gdformat) et le lint (gdlint), avec gdtoolkit 4.5.0 (`pip install "gdtoolkit==4.5.0"`) ; `scripts/lint.sh --fix` reformate d'abord. La CI fait la même vérification. Réglages : `gdlintrc`, `tests/gdlintrc`, `gdformatrc`.
+- Guide de style GDScript officiel, lignes de 120 caractères au plus. `scripts/lint.sh` vérifie le formatage (gdformat) et le lint (gdlint), avec gdtoolkit 4.5.0 (voir « Prérequis ») ; `scripts/lint.sh --fix` reformate d'abord. La CI fait la même vérification. Réglages : `gdlintrc`, `tests/gdlintrc`, `gdformatrc`.
 - Fichiers et dossiers en snake_case, classes en PascalCase via `class_name`, signaux au passé (`turn_ended`), constantes en UPPER_SNAKE.
 - Rendu Compatibility, résolution de base 1280×720, stretch `canvas_items`, aspect `keep`.
 - Commits en français, un par étape cohérente.

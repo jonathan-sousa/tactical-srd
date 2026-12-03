@@ -1,0 +1,6 @@
+# Outils du projet, installés par mise (https://mise.jdx.dev) : `mise install`.
+# gdtoolkit (gdlint, gdformat) : même version que scripts/lint.sh et la CI,
+# vérifié par tests/tools_test.gd. uv l'installe dans un environnement à part.
+[tools]
+uv = "0.13.12"
+"pipx:gdtoolkit" = "4.5.0"

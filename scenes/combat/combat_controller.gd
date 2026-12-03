@@ -10,8 +10,6 @@
 class_name CombatController
 extends Node
 
-## Émis quand le combat se termine.
-signal combat_finished(winner: Combatant.Side)
 ## Émis quand le joueur répond à une question (réaction, relance).
 signal decision_answered(accepted: bool)
 ## Émis quand le joueur choisit une réponse parmi plusieurs (arme, jet…).
@@ -632,7 +630,6 @@ func _on_combat_ended(event: CombatEndedEvent) -> void:
 	AudioManager.play_jingle(
 		AudioManager.VICTORY_JINGLE if event.winner == Combatant.Side.PLAYER else AudioManager.DEFEAT_JINGLE
 	)
-	combat_finished.emit(event.winner)
 
 
 # --- Saisie du joueur ----------------------------------------------------------
