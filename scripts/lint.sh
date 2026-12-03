@@ -6,14 +6,14 @@
 # Usage : scripts/lint.sh          vérifie
 #         scripts/lint.sh --fix    reformate d'abord, puis vérifie
 #
-# Installation : pip install "gdtoolkit==4.5.0"
+# Installation : `mise install` (mise.toml), ou pip install "gdtoolkit==4.5.0"
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 GDTOOLKIT_VERSION="4.5.0"
 if ! command -v gdlint > /dev/null || ! command -v gdformat > /dev/null; then
-	echo "gdtoolkit introuvable : pip install \"gdtoolkit==$GDTOOLKIT_VERSION\"" >&2
+	echo "gdtoolkit introuvable : mise install, ou pip install \"gdtoolkit==$GDTOOLKIT_VERSION\"" >&2
 	exit 1
 fi
 if ! gdlint --version | grep -q "$GDTOOLKIT_VERSION"; then
