@@ -83,8 +83,8 @@ func test_stopping_leaves_no_movement() -> void:
 func test_only_movement_writes_the_movement_left() -> void:
 	# Dans rules/, n'importe quelle écriture ; ailleurs, celles de l'état
 	# du combat (TurnBudget a son propre champ du même nom, pour l'affichage).
-	var in_rules := RegEx.create_from_string("movement_left\\s*(=[^=]|[-+*/]=)|\"movement_left\"")
-	var elsewhere := RegEx.create_from_string("state(\\(\\))?\\.movement_left\\s*(=[^=]|[-+*/]=)|\"movement_left\"")
+	var in_rules := RegEx.create_from_string('movement_left\\s*(=[^=]|[-+*/]=)|"movement_left"')
+	var elsewhere := RegEx.create_from_string('state(\\(\\))?\\.movement_left\\s*(=[^=]|[-+*/]=)|"movement_left"')
 	for dir: String in ["res://rules", "res://scenes", "res://ui", "res://autoload"]:
 		var write := in_rules if dir == "res://rules" else elsewhere
 		for path in _scripts(dir):

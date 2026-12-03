@@ -10,7 +10,6 @@ const FEET_PER_SQUARE := 5
 ## Le Ralentissement (maîtrise Slow) retire 10 ft de vitesse, soit 2 cases.
 const SLOW_SQUARES := 2
 
-
 # Division entière voulue (30 ft / 5 = 6 cases) : on fait taire
 # l'avertissement de Godot qui signale toute division entre deux int.
 ## Vitesse en cases, Ralentissement compris. Nulle pour un combattant

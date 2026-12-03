@@ -109,9 +109,7 @@ func test_adjacent_minion_stabs_without_losing_its_dagger() -> void:
 	var minion := _enemy(0)
 	var attacks := _attacks(_play_turn(_dice([1])))
 	assert_int(attacks.size()).is_equal(1)
-	assert_int(Targeting.attack_kind(minion, attacks[0].target, attacks[0].weapon)).is_equal(
-		Targeting.AttackKind.MELEE
-	)
+	assert_int(Targeting.attack_kind(minion, attacks[0].target, attacks[0].weapon)).is_equal(Targeting.AttackKind.MELEE)
 	assert_int(minion.quantity(attacks[0].weapon)).is_equal(3)
 
 
