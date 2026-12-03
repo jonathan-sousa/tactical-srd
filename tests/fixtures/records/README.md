@@ -98,3 +98,33 @@ func _write(path: String, text: String) -> void:
 	file.store_string(text + "\n")
 	print("Écrit : ", path)
 ```
+
+## Fichier de la 1.7.3
+
+- `goblin_band-42-1.7.3.json` : un combat complet de la bande, graine 42, le joueur conduit par l'IA, avec le groupe de la sauvegarde de référence `tests/fixtures/saves/save-v5-1.7.3.json` : le Roublard porte la baguette (7 charges) et 19 flèches. Le fichier 1.7.1 n'a ni arme gardée ni charge : celui-ci sert aux migrations du format du groupe (plan socle 1.8).
+
+Produit le 3 décembre 2026 depuis `main` (1.7.3), avec ce script jetable placé dans `scripts/` :
+
+```sh
+godot --headless --path . -s scripts/make_band_record.gd -- /chemin/goblin_band-42-1.7.3.json
+```
+
+```gdscript
+## Jetable : écrit l'enregistrement de référence de la 1.7.3 (combat de la
+## bande, graine 42, groupe de la sauvegarde de référence 1.7.3).
+extends SceneTree
+
+const RecordedGames := preload("res://tests/helpers/recorded_games.gd")
+
+
+func _initialize() -> void:
+	var out_path: String = OS.get_cmdline_user_args()[0]
+	var save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/save-v5-1.7.3.json"))
+	var game := RecordedGames.record(42, &"goblin_band", PartyMember.list_from(save["party"]))
+	var file := FileAccess.open(out_path, FileAccess.WRITE)
+	file.store_string(game.to_json() + "\n")
+	file.close()
+	print("Écrit : ", out_path, " (", game.entries.size(), " choix, résultat ", game.outcome, ")")
+	quit()
+```
+

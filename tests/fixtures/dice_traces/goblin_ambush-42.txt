@@ -1,0 +1,15 @@
+début
+d20 18
+d20 9
+d20 1
+round 1 : fighter_lvl1 0
+round 1 : fighter_lvl1 0
+d20 16
+d6 5
+d6 1
+round 1 : fighter_lvl1 0
+round 1 : fighter_lvl1 0
+round 1 : rogue_lvl1 0
+d20 19
+d6 2
+fin : {"hp":[12,10,0],"round":1,"winner":0}

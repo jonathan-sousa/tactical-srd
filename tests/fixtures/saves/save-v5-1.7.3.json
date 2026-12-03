@@ -1,0 +1,38 @@
+{
+  "known_monsters": [],
+  "party": [
+    {
+      "ammunition": {},
+      "def_id": "fighter_lvl1",
+      "extra_weapons": {},
+      "heroic_inspiration": true,
+      "hit_dice": 1,
+      "hp_current": 12,
+      "item_charges": {},
+      "lethal": true,
+      "second_wind_uses": 2
+    },
+    {
+      "ammunition": {
+        "shortbow": 19
+      },
+      "def_id": "rogue_lvl1",
+      "extra_weapons": {
+        "wand_of_magic_missiles": 1
+      },
+      "heroic_inspiration": false,
+      "hit_dice": 1,
+      "hp_current": 10,
+      "item_charges": {
+        "wand_of_magic_missiles": 7
+      },
+      "lethal": true,
+      "second_wind_uses": 0
+    }
+  ],
+  "pending_rest": false,
+  "saved_at": "2026-12-03T22:49:29Z",
+  "story_completed": false,
+  "story_step": "goblin_band",
+  "version": 5
+}

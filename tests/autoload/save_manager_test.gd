@@ -6,6 +6,8 @@ extends GdUnitTestSuite
 const SaveManagerScript := preload("res://autoload/save_manager.gd")
 const GameStateScript := preload("res://autoload/game_state.gd")
 const TEST_PATH := "user://test_save_manager.json"
+## Sauvegarde écrite par la 1.7.3 (voir tests/fixtures/saves/README.md).
+const SAVE_1_7_3 := "res://tests/fixtures/saves/save-v5-1.7.3.json"
 ## Sauvegardes invalides, un champ mal formé chacune : toutes doivent être
 ## refusées. Pas un test paramétré de gdUnit4 : il relit lui-même le texte
 ## des paramètres et ne comprend pas la mise en forme de gdformat.
@@ -179,6 +181,30 @@ func test_written_file_is_plain_json_with_version() -> void:
 
 
 # --- Lien avec GameState -------------------------------------------------------
+
+
+## Une partie sauvegardée par la 1.7.3 se reprend : étape, groupe, et ce que
+## le Roublard a gardé de l'embuscade (baguette, charges, flèches), jusque
+## dans le combat qui suit.
+func test_save_written_by_1_7_3_is_restored() -> void:
+	_write_raw(FileAccess.get_file_as_string(SAVE_1_7_3))
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
+	var game: GameStateScript = auto_free(GameStateScript.new())
+	game.setup(DataRegistry.load_from())
+	assert_bool(_saves.restore_into(game)).is_true()
+	assert_str(game.current_step_id).is_equal("goblin_band")
+	assert_int(game.party.size()).is_equal(2)
+	var rogue := game.party[1]
+	assert_str(rogue.id).is_equal("rogue_lvl1")
+	assert_int(rogue.extra_weapons[&"wand_of_magic_missiles"]).is_equal(1)
+	assert_int(rogue.item_charges[&"wand_of_magic_missiles"]).is_equal(7)
+	assert_int(rogue.ammunition[&"shortbow"]).is_equal(19)
+	var state := CombatState.create_party(game.current_step().encounter, game.party_definitions(), game.party)
+	var wand := state.party()[1].weapon_by_id(&"wand_of_magic_missiles")
+	assert_object(wand).is_not_null()
+	assert_int(state.party()[1].quantity_of(&"wand_of_magic_missiles")).is_equal(7)
+	assert_int(state.party()[1].quantity_of(&"shortbow")).is_equal(19)
+	state.release()
 
 
 func test_snapshot_and_restore_a_game() -> void:

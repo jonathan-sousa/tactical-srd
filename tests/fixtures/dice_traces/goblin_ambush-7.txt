@@ -1,0 +1,36 @@
+début
+d20 4
+d20 2
+d20 9
+round 1 : goblin_warrior 0
+d20 2
+round 1 : goblin_warrior 0
+round 1 : goblin_warrior 0
+d20 8
+round 1 : goblin_warrior 0
+round 1 : fighter_lvl1 0
+round 1 : fighter_lvl1 0
+d20 18
+d6 1
+d6 6
+round 1 : fighter_lvl1 0
+round 1 : fighter_lvl1 0
+round 1 : rogue_lvl1 0
+round 1 : rogue_lvl1 0
+d20 6
+round 1 : rogue_lvl1 0
+round 1 : rogue_lvl1 0
+round 2 : goblin_warrior 0
+d20 6
+round 2 : goblin_warrior 0
+round 2 : goblin_warrior 0
+d20 19
+d6 2
+round 2 : goblin_warrior 0
+round 2 : goblin_warrior 0
+round 2 : fighter_lvl1 0
+round 2 : fighter_lvl1 0
+d20 14
+d6 1
+d6 6
+fin : {"hp":[8,10,0],"round":2,"winner":0}
