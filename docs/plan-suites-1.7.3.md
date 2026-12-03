@@ -28,4 +28,4 @@ On coche chaque case au fil de l'eau, dans la PR du jalon concerné.
 
 ## R4 — CI plus rapide
 
-- [ ] Le dossier `.godot/` importé est mis en cache.
+- [x] Abandonné après mesure : dans la CI, l'import du projet prend environ 6 s sur les 2 min du job `tests` (le reste, ce sont les tests). Mettre `.godot/` en cache gagnerait ces quelques secondes au risque d'un cache d'import périmé.
