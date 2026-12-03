@@ -228,7 +228,7 @@ func test_slow_does_not_stack() -> void:
 	_attack(&"javelin", [15, 4])
 	_state.action_used = false
 	_attack(&"javelin", [15, 4])
-	assert_int(_state.speed_in_squares(_goblin)).is_equal(4)
+	assert_int(Movement.speed_in_squares(_state, _goblin)).is_equal(4)
 
 
 # --- Javelots et attaques à distance ----------------------------------------------------

@@ -54,7 +54,7 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 		_spend_action(state)
 	match kind:
 		DASH:
-			state.movement_left += state.speed_in_squares(actor)
+			Movement.add_dash(state, actor)
 		DISENGAGE:
 			Effects.add_effect(state, Effect.new(Effect.DISENGAGED, actor, actor, Effect.Expiry.END_OF_SOURCE_TURN))
 		DODGE:

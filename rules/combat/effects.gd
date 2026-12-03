@@ -12,9 +12,9 @@ static func apply_effect(state: CombatState, effect: Effect) -> Array[CombatEven
 	var was_slowed := has_effect(state, effect.target, Effect.SLOWED)
 	add_effect(state, effect)
 	if effect.id == Effect.SLOWED and not was_slowed and effect.target == state.active():
-		state.movement_left = maxi(state.movement_left - CombatState.SLOW_SQUARES, 0)
+		Movement.slow_movement(state)
 	if effect.id == Effect.GRAPPLED and effect.target == state.active():
-		state.movement_left = 0
+		Movement.stop_movement(state)
 	return [EffectAppliedEvent.new(effect.target, effect.id)]
 
 

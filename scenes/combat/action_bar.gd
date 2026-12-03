@@ -309,7 +309,7 @@ func show_action_preview() -> void:
 func _action_preview_text(id: StringName) -> String:
 	match id:
 		StandardAction.DASH:
-			var speed := session.state.speed_in_squares(session.player)
+			var speed := Movement.speed_in_squares(session.state, session.player)
 			var current := Movement.reachable_cells(session.state)
 			var extended := Movement.reachable_from(
 				session.state, session.player, session.player.position, session.state.movement_left + speed

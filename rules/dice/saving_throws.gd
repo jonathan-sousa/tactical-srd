@@ -26,7 +26,7 @@ static func mode(state: CombatState, combatant: Combatant, ability: Abilities.Ab
 	if (
 		ability == Abilities.Ability.DEXTERITY
 		and Effects.has_effect(state, combatant, Effect.DODGING)
-		and state.speed_in_squares(combatant) > 0
+		and Movement.speed_in_squares(state, combatant) > 0
 	):
 		return Dice.RollMode.ADVANTAGE
 	return Dice.RollMode.NORMAL

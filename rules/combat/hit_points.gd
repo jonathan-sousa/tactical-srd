@@ -116,7 +116,7 @@ static func resolve_death_save(state: CombatState, combatant: Combatant, natural
 		combatant.heal(1)
 		# Debout ou presque : il joue ce tour-ci, mais reste à terre.
 		if combatant == state.active():
-			state.movement_left = state.speed_in_squares(combatant)
+			Movement.reset_movement(state, combatant)
 		var revived_event := DeathSaveEvent.new(combatant, natural, false, true)
 		revived_event.success = true
 		var revived: Array[CombatEvent] = [revived_event]

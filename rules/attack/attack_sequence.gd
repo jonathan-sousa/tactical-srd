@@ -201,7 +201,7 @@ static func sneak_attack_applies(
 
 ## Condition Unconscious : toute touche à 5 ft ou moins est un critique.
 static func critical_on_hit(attacker: Combatant, target: Combatant) -> bool:
-	return target.is_down() and Targeting.distance_feet(attacker, target) <= CombatState.FEET_PER_SQUARE
+	return target.is_down() and Targeting.distance_feet(attacker, target) <= Movement.FEET_PER_SQUARE
 
 
 ## Great Weapon Fighting : arme de corps à corps à deux mains (ou

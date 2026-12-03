@@ -97,7 +97,7 @@ static func threat_cells(state: CombatState, mover: Combatant) -> Dictionary[Vec
 	for other in _opportunity_attackers_of(state, mover):
 		var weapon := opportunity_weapon(state, other)
 		@warning_ignore("integer_division")
-		var reach := maxi(weapon.reach_feet / CombatState.FEET_PER_SQUARE, 1)
+		var reach := maxi(weapon.reach_feet / Movement.FEET_PER_SQUARE, 1)
 		for dx in range(-reach, reach + 1):
 			for dy in range(-reach, reach + 1):
 				var cell := other.position + Vector2i(dx, dy)

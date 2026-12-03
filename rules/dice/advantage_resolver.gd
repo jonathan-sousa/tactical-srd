@@ -51,7 +51,7 @@ static func for_attack(
 	if target.is_down():
 		result.advantages.append(TARGET_UNCONSCIOUS)
 	if Effects.has_effect(state, target, Effect.PRONE):
-		if Targeting.distance_feet(attacker, target) <= CombatState.FEET_PER_SQUARE:
+		if Targeting.distance_feet(attacker, target) <= Movement.FEET_PER_SQUARE:
 			result.advantages.append(TARGET_PRONE)
 		else:
 			result.disadvantages.append(TARGET_PRONE_FAR)
@@ -62,7 +62,7 @@ static func for_attack(
 	if (
 		Effects.has_effect(state, target, Effect.DODGING)
 		and Targeting.can_see(state, target, attacker)
-		and state.speed_in_squares(target) > 0
+		and Movement.speed_in_squares(state, target) > 0
 	):
 		result.disadvantages.append(TARGET_DODGING)
 	var helped := Effects.effect_on(state, target, Effect.HELPED)

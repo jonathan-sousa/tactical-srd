@@ -80,7 +80,7 @@ func test_character_at_zero_hp_falls_unconscious_and_prone() -> void:
 	# Mourant, il reste en lice et occupe sa case.
 	assert_bool(_state.is_over).is_false()
 	assert_object(_state.combatant_at(Vector2i(0, 1))).is_same(_fighter)
-	assert_int(_state.speed_in_squares(_fighter)).is_equal(0)
+	assert_int(Movement.speed_in_squares(_state, _fighter)).is_equal(0)
 
 
 func test_massive_damage_kills_outright() -> void:

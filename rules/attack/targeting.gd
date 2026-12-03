@@ -12,7 +12,7 @@ static func is_within_reach(attacker: Combatant, target: Combatant, weapon: Weap
 
 @warning_ignore("integer_division")
 static func is_cell_within_reach(attacker: Combatant, cell: Vector2i, weapon: WeaponDef) -> bool:
-	var reach := maxi(weapon.reach_feet / CombatState.FEET_PER_SQUARE, 1)
+	var reach := maxi(weapon.reach_feet / Movement.FEET_PER_SQUARE, 1)
 	return GridPathfinder.chebyshev(attacker.position, cell) <= reach
 
 
@@ -34,7 +34,7 @@ static func has_line_of_sight_to(state: CombatState, observer: Combatant, cell: 
 ## Distance en pieds entre deux combattants (5 ft par case, diagonales
 ## comprises).
 static func distance_feet(a: Combatant, b: Combatant) -> int:
-	return GridPathfinder.chebyshev(a.position, b.position) * CombatState.FEET_PER_SQUARE
+	return GridPathfinder.chebyshev(a.position, b.position) * Movement.FEET_PER_SQUARE
 
 
 ## Attaque au corps à corps si la cible est dans l'allonge d'une arme de
@@ -48,7 +48,7 @@ static func attack_kind(attacker: Combatant, target: Combatant, weapon: WeaponDe
 static func attack_kind_at(attacker: Combatant, cell: Vector2i, weapon: WeaponDef) -> CombatState.AttackKind:
 	if weapon.kind == WeaponDef.Kind.MELEE and is_cell_within_reach(attacker, cell, weapon):
 		return CombatState.AttackKind.MELEE
-	var distance := GridPathfinder.chebyshev(attacker.position, cell) * CombatState.FEET_PER_SQUARE
+	var distance := GridPathfinder.chebyshev(attacker.position, cell) * Movement.FEET_PER_SQUARE
 	if weapon.has_range() and distance <= weapon.range_long_feet:
 		return CombatState.AttackKind.RANGED
 	return CombatState.AttackKind.NONE

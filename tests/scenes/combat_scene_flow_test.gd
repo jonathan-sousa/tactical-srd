@@ -76,7 +76,7 @@ func test_player_moves_then_ends_turn_and_goblin_plays() -> void:
 	_flows().on_cell_clicked(destination)
 	await _settle()
 	assert_that(_fighter().position).is_equal(destination)
-	assert_int(_state().movement_left).is_equal(_state().speed_in_squares(_fighter()) - 1)
+	assert_int(_state().movement_left).is_equal(Movement.speed_in_squares(_state(), _fighter()) - 1)
 
 	var goblin_start := _goblin().position
 	_flows().on_end_turn_pressed()

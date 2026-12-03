@@ -218,7 +218,7 @@ func test_a_failed_save_grapples_the_target() -> void:
 	assert_array(Grappling.grappled_by(_state, _fighter)).contains_exactly([_goblin()])
 	assert_bool(_state.action_used).is_true()
 	# Condition Agrippé : vitesse 0.
-	assert_int(_state.speed_in_squares(_goblin())).is_equal(0)
+	assert_int(Movement.speed_in_squares(_state, _goblin())).is_equal(0)
 
 
 func test_a_successful_save_avoids_the_grapple() -> void:
