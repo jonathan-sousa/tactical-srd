@@ -5,6 +5,8 @@
 class_name SetLethalAction
 extends Action
 
+## L'option « Assommer » du volet Attaque.
+const ID := &"knock_out"
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "set_lethal"
 

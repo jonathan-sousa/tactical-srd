@@ -35,6 +35,10 @@ static func success_chance(combatant: Combatant, dc: int) -> float:
 	return faces / 20.0
 
 
+func _cost(_state: CombatState) -> Cost:
+	return Cost.ACTION
+
+
 func _validate(state: CombatState) -> StringName:
 	if _action_spent(state):
 		return ACTION_ALREADY_USED

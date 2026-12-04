@@ -28,6 +28,10 @@ static func readied_move(p_actor: Combatant, p_destination: Vector2i, p_disengag
 	return move
 
 
+func _cost(_state: CombatState) -> Cost:
+	return Cost.MOVEMENT
+
+
 func _validate(state: CombatState) -> StringName:
 	if destination == actor.position:
 		return SAME_CELL

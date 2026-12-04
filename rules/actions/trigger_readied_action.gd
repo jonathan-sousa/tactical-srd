@@ -21,6 +21,10 @@ func answers() -> Script:
 	return ReadyWindow
 
 
+func _cost(_state: CombatState) -> Cost:
+	return Cost.REACTION
+
+
 func _validate(state: CombatState) -> StringName:
 	var window := state.pending as ReadyWindow
 	if not window.plan.accepts(response, window.trigger):

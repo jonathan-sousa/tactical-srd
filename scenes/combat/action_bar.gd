@@ -89,7 +89,7 @@ func build_command_bar() -> void:
 	session.knock_out_button = _make_bar_button()
 	session.knock_out_button.toggle_mode = true
 	session.knock_out_button.text = Texts.KNOCK_OUT
-	session.knock_out_button.icon = Icons.of(Texts.KNOCK_OUT_ID)
+	session.knock_out_button.icon = Icons.of(SetLethalAction.ID)
 	session.knock_out_button.add_child(_cost_stripe(Palette.FREE))
 	session.knock_out_button.pressed.connect(action_flows.on_knock_out_pressed)
 	session.knock_out_button.mouse_entered.connect(
@@ -129,8 +129,8 @@ func build_command_bar() -> void:
 		return ReadyAction.new(session.player, ReadyAction.ATTACK, ReadyAction.ADJACENT)
 	var common: Array[StringName] = COMMON_ACTIONS.duplicate()
 	if session.player.definition.second_wind_uses > 0:
-		session.action_factories[Texts.SECOND_WIND_ID] = func() -> Action: return SecondWindAction.new(session.player)
-		common.append(Texts.SECOND_WIND_ID)
+		session.action_factories[SecondWindAction.ID] = func() -> Action: return SecondWindAction.new(session.player)
+		common.append(SecondWindAction.ID)
 	for id in common:
 		_add_action_button(id, CommandBar.Tier.COMMON)
 	for id in SITUATIONAL_ACTIONS:
@@ -197,15 +197,23 @@ func _show_button_tip(title: String, body: String, _button: Button) -> void:
 
 
 ## Couleur du coût d'une action : son liseré et le titre de sa bulle.
-static func _cost_color(id: StringName) -> Color:
-	match Texts.ACTION_COSTS[id]:
-		Texts.COST_ACTION:
+static func _cost_color(cost: Action.Cost) -> Color:
+	match cost:
+		Action.Cost.ACTION:
 			return Palette.ACTION
-		Texts.COST_BONUS:
+		Action.Cost.BONUS_ACTION:
 			return Palette.BONUS_ACTION
-		Texts.COST_FREE:
-			return Palette.FREE
-	return Palette.MOVEMENT
+		Action.Cost.REACTION:
+			return Palette.REACTION
+		Action.Cost.MOVEMENT:
+			return Palette.MOVEMENT
+	return Palette.FREE
+
+
+## Coût de l'action d'un bouton, tel que le moteur le donne.
+func _cost_of(id: StringName) -> Action.Cost:
+	var action: Action = session.action_factories[id].call()
+	return action.cost(session.state)
 
 
 ## Bouton d'une action, rangé à son rang dans la barre, avec sa touche fixe
@@ -214,7 +222,7 @@ func _add_action_button(id: StringName, tier: CommandBar.Tier) -> Button:
 	var button := _make_bar_button()
 	button.text = Texts.action_name(id)
 	button.icon = Icons.of(id)
-	button.add_child(_cost_stripe(_cost_color(id)))
+	button.add_child(_cost_stripe(_cost_color(_cost_of(id))))
 	button.pressed.connect(action_flows.on_action_pressed.bind(id))
 	button.mouse_entered.connect(on_action_hovered.bind(id, button))
 	button.mouse_exited.connect(on_action_unhovered.bind(button))
@@ -293,14 +301,15 @@ func show_action_preview() -> void:
 			lines.append(Texts.colored(preview, Palette.ALLY))
 	if not reason.is_empty():
 		lines.append(HudTexts.refusal(reason))
-	var cost: String = Texts.ACTION_COSTS[id]
-	var color := _cost_color(id)
-	if id == InteractAction.ID or id == InteractAction.PICK_UP_ID:
-		var utilize := InteractAction.needs_utilize(session.state)
-		cost = Texts.COST_UTILIZE if utilize else Texts.COST_FREE
-		color = Palette.ACTION if utilize else Palette.FREE
+	var cost := action.cost(session.state)
+	# Un deuxième geste avec un objet prend l'action Utiliser : on le dit.
+	var cost_name: String = Texts.COST_NAMES[cost]
+	if action is InteractAction and cost == Action.Cost.ACTION:
+		cost_name = Texts.COST_UTILIZE
 	_show_button_tip(
-		HudTexts.action_tip_title(Texts.action_name(id), cost, color), "\n".join(lines), session.hovered_action_button
+		HudTexts.action_tip_title(Texts.action_name(id), cost_name, _cost_color(cost)),
+		"\n".join(lines),
+		session.hovered_action_button
 	)
 
 
@@ -367,7 +376,7 @@ func _action_preview_text(id: StringName) -> String:
 			session.board.ring_cells = PlayerOptions.token_cells(session, hidden)
 			return HudTexts.preview_search(hidden.size())
 		StandUpAction.ID:
-			return HudTexts.preview_stand_up(StandUpAction.cost(session.state, session.player))
+			return HudTexts.preview_stand_up(StandUpAction.squares_needed(session.state, session.player))
 		InteractAction.ID, InteractAction.PICK_UP_ID:
 			var options: PackedStringArray = []
 			var cells: Array[Vector2i] = []

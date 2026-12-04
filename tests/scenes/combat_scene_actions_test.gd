@@ -93,7 +93,7 @@ func test_action_keys_are_the_same_for_every_character() -> void:
 		)
 	assert_array(Array(keys)).is_equal(["4 8 9", "4 8 9"])
 	# Le Roublard n'a pas Second souffle : ni bouton, ni touche 7.
-	assert_bool(_scene.session.action_buttons.has(Texts.SECOND_WIND_ID)).is_false()
+	assert_bool(_scene.session.action_buttons.has(SecondWindAction.ID)).is_false()
 
 
 func test_the_attack_flyout_changes_the_weapon() -> void:

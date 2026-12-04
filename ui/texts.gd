@@ -192,18 +192,12 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.NOT_PROFICIENT: "On n'aide qu'avec une compétence que l'on maîtrise.",
 }
 
-## Identifiant de Second Wind dans la barre d'actions.
-const SECOND_WIND_ID := &"second_wind"
-## Option « Assommer » du volet Attaque (icône ; pas une action du moteur :
-## elle joue SetLethalAction).
-const KNOCK_OUT_ID := &"knock_out"
-
 ## Noms des actions de la barre, tels que le SRD français les nomme.
 const ACTION_NAMES: Dictionary[StringName, String] = {
 	StandardAction.DASH: "Foncer",
 	StandardAction.DISENGAGE: "Se désengager",
 	StandardAction.DODGE: "Esquiver",
-	SECOND_WIND_ID: SECOND_WIND,
+	SecondWindAction.ID: SECOND_WIND,
 	SearchAction.ID: "Chercher",
 	StandUpAction.ID: "Se relever",
 	HideAction.ID: "Se cacher",
@@ -223,7 +217,7 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	StandardAction.DASH: "Déplacement en plus, égal à votre vitesse, pour ce tour.",
 	StandardAction.DISENGAGE: "Vos déplacements ne provoquent pas d'attaque d'opportunité ce tour-ci.",
 	StandardAction.DODGE: "Jusqu'à votre prochain tour, les attaques des ennemis que vous voyez ont le désavantage.",
-	SECOND_WIND_ID: "Regagnez 1d10 + 1 PV. Deux utilisations par partie.",
+	SecondWindAction.ID: "Regagnez 1d10 + 1 PV. Deux utilisations par partie.",
 	SearchAction.ID: "Perception contre la Discrétion de chaque ennemi caché : atteinte, il est trouvé.",
 	StandUpAction.ID: "Coûte la moitié de votre vitesse (3 cases).",
 	HideAction.ID: "Discrétion contre DD 15, hors de vue de tout ennemi.",
@@ -500,32 +494,20 @@ const COST_ACTION := "Action"
 const COST_BONUS := "Action bonus"
 const COST_MOVEMENT := "Déplacement"
 const COST_FREE := "Gratuit"
+## Le coût d'une action, tel que le moteur le donne (Action.cost).
+const COST_NAMES: Dictionary[Action.Cost, String] = {
+	Action.Cost.ACTION: COST_ACTION,
+	Action.Cost.BONUS_ACTION: COST_BONUS,
+	Action.Cost.REACTION: BUDGET_REACTION,
+	Action.Cost.MOVEMENT: COST_MOVEMENT,
+	Action.Cost.FREE: COST_FREE,
+}
 const OFF_HAND_REMINDER_TOOLTIP := "Après une attaque avec une arme légère, cliquez à nouveau sur l'ennemi : attaque de la main libre, par une action bonus."
 const PREVIEW_HIDE_CELLS := "Cases violettes : hors de vue de tous les ennemis."
 const PREVIEW_HIDE_HERE := "Ici, personne ne vous voit : vous pouvez vous cacher."
 const PREVIEW_HELP := "Cibles possibles entourées."
 const PREVIEW_NO_THREAT := "Aucun ennemi ne vous menace en ce moment."
 const PREVIEW_NO_HIDDEN := "Aucun ennemi caché."
-
-## Ce que coûte chaque action de la barre.
-const ACTION_COSTS: Dictionary[StringName, String] = {
-	StandardAction.DASH: COST_ACTION,
-	StandardAction.DISENGAGE: COST_ACTION,
-	StandardAction.DODGE: COST_ACTION,
-	SECOND_WIND_ID: COST_BONUS,
-	SearchAction.ID: COST_ACTION,
-	StandUpAction.ID: COST_MOVEMENT,
-	HideAction.ID: COST_ACTION,
-	HelpAction.ID: COST_ACTION,
-	StudyAction.ID: COST_ACTION,
-	InfluenceAction.ID: COST_ACTION,
-	MagicAction.ID: COST_ACTION,
-	InteractAction.ID: COST_FREE,
-	InteractAction.PICK_UP_ID: COST_FREE,
-	EscapeGrappleAction.ID: COST_ACTION,
-	ReleaseGrappleAction.ID: COST_FREE,
-	ReadyAction.ID: COST_ACTION,
-}
 
 const SHEET_CLOSE := "Échap, clic ou clic droit pour fermer"
 const SHEET_EFFECTS := "Effets"

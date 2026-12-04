@@ -75,6 +75,10 @@ func _target(state: CombatState) -> Combatant:
 	return target
 
 
+func _cost(_state: CombatState) -> Cost:
+	return Cost.REACTION if is_reaction else Cost.ACTION
+
+
 func _validate(state: CombatState) -> StringName:
 	if not is_reaction and _action_spent(state):
 		return ACTION_ALREADY_USED

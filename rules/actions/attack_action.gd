@@ -49,6 +49,10 @@ func is_blind() -> bool:
 	return target == null
 
 
+func _cost(_state: CombatState) -> Cost:
+	return Cost.BONUS_ACTION if off_hand else Cost.ACTION
+
+
 func _validate(state: CombatState) -> StringName:
 	if off_hand:
 		var reason := _validate_off_hand(state)

@@ -199,7 +199,7 @@ func test_action_bar_key_makes_the_fighter_dodge() -> void:
 	var buttons: Dictionary = _scene.session.action_buttons
 	for kind: StringName in StandardAction.ALL:
 		assert_bool((buttons[kind] as Button).disabled).is_true()
-	assert_bool((buttons[Texts.SECOND_WIND_ID] as Button).disabled).is_false()
+	assert_bool((buttons[SecondWindAction.ID] as Button).disabled).is_false()
 
 
 func test_goblin_reacts_when_the_fighter_walks_away() -> void:

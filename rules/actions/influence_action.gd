@@ -49,6 +49,10 @@ static func hesitates(state: CombatState, monster: Combatant) -> bool:
 	return true
 
 
+func _cost(_state: CombatState) -> Cost:
+	return Cost.ACTION
+
+
 func _validate(state: CombatState) -> StringName:
 	if _action_spent(state):
 		return ACTION_ALREADY_USED
