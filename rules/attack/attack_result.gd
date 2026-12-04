@@ -45,7 +45,8 @@ var discarded_damage_roll: DiceRoll
 var advantage_damage_roll: DiceRoll
 ## Attaque sournoise du Roublard, ou `null`.
 var sneak_attack_roll: DiceRoll
-## Great Weapon Fighting appliqué aux dés de dégâts ?
-var great_weapon_fighting: bool = false
+## Plus petite valeur comptée pour un dé de l'arme (3 avec Great Weapon
+## Fighting, 1 sinon).
+var damage_die_floor: int = 1
 ## Maîtrise Graze : dégâts infligés malgré l'échec (0 sinon).
 var graze_damage: int = 0
