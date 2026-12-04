@@ -59,9 +59,19 @@ const ADVANTAGE_DAMAGE := &"advantage_damage"
 @export var uses: int = 0
 ## Utilisations rendues par un repos court (ShortRest), 0 si aucune.
 @export var short_rest_regain: int = 0
+## Ne sert qu'une fois par tour (Savage Attacker, Attaque sournoise) :
+## Features ne la consulte plus une fois servie, et le moteur note le tour
+## où elle sert (Combatant.turn_uses).
+@export var once_per_turn: bool = false
 
 
 ## Plus petite valeur que compte un dé de dégâts de cette arme (1 : aucun
 ## effet). `ranged` : attaque à distance.
 func weapon_die_floor(_attacker: Combatant, _weapon: WeaponDef, _ranged: bool) -> int:
 	return 1
+
+
+## Lance-t-il deux fois les dés de dégâts de cette arme, pour garder l'un
+## des deux jets ?
+func rolls_weapon_damage_twice(_state: CombatState, _attacker: Combatant, _weapon: WeaponDef) -> bool:
+	return false

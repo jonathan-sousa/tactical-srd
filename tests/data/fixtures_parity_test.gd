@@ -87,6 +87,7 @@ func _feature_values(feature: Feature) -> Dictionary:
 		"script": feature.get_script(),
 		"uses": feature.uses,
 		"short_rest_regain": feature.short_rest_regain,
+		"once_per_turn": feature.once_per_turn,
 	}
 	if feature is SneakAttackFeature:
 		values["dice"] = (feature as SneakAttackFeature).dice
