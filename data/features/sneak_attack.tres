@@ -8,3 +8,4 @@ id = &"sneak_attack"
 display_name = "Attaque sournoise"
 description = "une fois par tour, dégâts en plus avec une arme de finesse ou à distance, si l'attaque a l'avantage ou si un allié est au contact de la cible."
 dice = "1d6"
+once_per_turn = true

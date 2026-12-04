@@ -72,15 +72,15 @@ func test_sneak_attack_when_an_ally_is_next_to_the_target() -> void:
 	_fight(Vector2i(4, 2), Vector2i(4, 4), [Vector2i(4, 3)])
 	# 15 + 5 = 20 : touché. Épée courte 4 + 3, Attaque sournoise 5.
 	var result := _attack(_goblin(), &"shortsword", [15, 4, 5])
-	assert_object(result.sneak_attack_roll).is_not_null()
-	assert_int(result.sneak_attack_roll.total).is_equal(5)
+	assert_object(_sneak_roll(result)).is_not_null()
+	assert_int(_sneak_roll(result).total).is_equal(5)
 	assert_int(result.damage).is_equal(12)
 
 
 func test_no_sneak_attack_alone_without_advantage() -> void:
 	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
 	var result := _attack(_goblin(), &"shortsword", [15, 4])
-	assert_object(result.sneak_attack_roll).is_null()
+	assert_object(_sneak_roll(result)).is_null()
 	assert_int(result.damage).is_equal(7)
 
 
@@ -89,21 +89,21 @@ func test_sneak_attack_with_advantage_even_alone() -> void:
 	Effects.add_effect(_state, Effect.new(Effect.PRONE, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED))
 	# Cible à terre au contact : avantage, 3 et 15.
 	var result := _attack(_goblin(), &"shortsword", [3, 15, 4, 5])
-	assert_int(result.sneak_attack_roll.total).is_equal(5)
+	assert_int(_sneak_roll(result).total).is_equal(5)
 
 
 func test_disadvantage_cancels_the_ally_condition() -> void:
 	_fight(Vector2i(4, 2), Vector2i(4, 4), [Vector2i(4, 3)])
 	Effects.add_effect(_state, Effect.new(Effect.SAPPED, _rogue, _goblin(), Effect.Expiry.START_OF_SOURCE_TURN))
 	var result := _attack(_goblin(), &"shortsword", [15, 18, 4])
-	assert_object(result.sneak_attack_roll).is_null()
+	assert_object(_sneak_roll(result)).is_null()
 
 
 func test_a_downed_ally_does_not_count() -> void:
 	_fight(Vector2i(4, 2), Vector2i(4, 4), [Vector2i(4, 3)])
 	_fighter.hp = 0
 	var result := _attack(_goblin(), &"shortsword", [15, 4])
-	assert_object(result.sneak_attack_roll).is_null()
+	assert_object(_sneak_roll(result)).is_null()
 
 
 func test_sneak_attack_once_per_turn() -> void:
@@ -114,7 +114,7 @@ func test_sneak_attack_once_per_turn() -> void:
 	# Vex : la deuxième attaque a l'avantage (15 et 15), mais l'Attaque
 	# sournoise est déjà prise ce tour-ci.
 	var off_hand := _attack(_goblin(), &"dagger", [15, 15, 2], true)
-	assert_object(off_hand.sneak_attack_roll).is_null()
+	assert_object(_sneak_roll(off_hand)).is_null()
 
 
 func test_critical_doubles_the_sneak_attack_dice() -> void:
@@ -122,7 +122,7 @@ func test_critical_doubles_the_sneak_attack_dice() -> void:
 	_goblin().definition.max_hp = 40
 	_goblin().hp = 40
 	var result := _attack(_goblin(), &"shortsword", [20, 1, 2, 3, 4])
-	assert_int(result.sneak_attack_roll.rolls.size()).is_equal(2)
+	assert_int(_sneak_roll(result).rolls.size()).is_equal(2)
 	# 1 + 2 + 3 (Dex) + 3 + 4.
 	assert_int(result.damage).is_equal(13)
 
@@ -130,7 +130,7 @@ func test_critical_doubles_the_sneak_attack_dice() -> void:
 func test_the_estimate_counts_sneak_attack() -> void:
 	_fight(Vector2i(4, 2), Vector2i(4, 4), [Vector2i(4, 3)])
 	var estimate := AttackEstimate.of(_state, _rogue, _goblin(), _weapon(&"shortsword"))
-	assert_bool(estimate.sneak_attack).is_true()
+	assert_array(estimate.extra_damage).contains_exactly([_rogue.definition.feature(Feature.SNEAK_ATTACK)])
 	assert_int(estimate.damage_min).is_equal(1 + 3 + 1)
 	assert_int(estimate.damage_max).is_equal(6 + 3 + 6)
 
@@ -484,3 +484,8 @@ func test_a_member_saved_without_arrows_has_a_full_quiver() -> void:
 func after_test() -> void:
 	if _state != null:
 		_state.release()
+
+
+## Dés de l'Attaque sournoise d'une attaque du Roublard, ou `null`.
+func _sneak_roll(result: AttackResult) -> DiceRoll:
+	return result.extra_damage.get(_rogue.definition.feature(Feature.SNEAK_ATTACK)) as DiceRoll

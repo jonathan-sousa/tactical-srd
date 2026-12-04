@@ -52,14 +52,14 @@ func test_attack_with_advantage_adds_1d4() -> void:
 	# À terre au contact : avantage. 4 et 14, on garde 14 ; 18 contre CA 16.
 	# 1d6 + 2 puis 1d4 : 5 + 2 + 3 = 10.
 	var result := _attack(_goblin.melee_weapon(), [4, 14, 5, 3])
-	assert_object(result.advantage_damage_roll).is_not_null()
+	assert_object(_advantage_roll(result)).is_not_null()
 	assert_int(result.damage).is_equal(10)
 
 
 func test_no_bonus_die_without_advantage() -> void:
 	_start(Vector2i(1, 1))
 	var result := _attack(_goblin.melee_weapon(), [14, 5])
-	assert_object(result.advantage_damage_roll).is_null()
+	assert_object(_advantage_roll(result)).is_null()
 	assert_int(result.damage).is_equal(7)
 
 
@@ -69,7 +69,7 @@ func test_no_bonus_die_when_advantage_is_cancelled() -> void:
 	Effects.add_effect(_state, Effect.new(Effect.PRONE, _goblin, _goblin, Effect.Expiry.UNTIL_REMOVED))
 	var result := _attack(_goblin.melee_weapon(), [14, 5])
 	assert_int(result.d20.mode).is_equal(Dice.RollMode.NORMAL)
-	assert_object(result.advantage_damage_roll).is_null()
+	assert_object(_advantage_roll(result)).is_null()
 
 
 func test_bonus_die_is_doubled_on_a_critical() -> void:
@@ -77,7 +77,7 @@ func test_bonus_die_is_doubled_on_a_critical() -> void:
 	Effects.add_effect(_state, Effect.new(Effect.PRONE, _fighter, _fighter, Effect.Expiry.UNTIL_REMOVED))
 	# 20 naturel : 2d6 + 2 et 2d4.
 	var result := _attack(_goblin.melee_weapon(), [20, 2, 1, 1, 1, 1])
-	assert_int(result.advantage_damage_roll.rolls.size()).is_equal(2)
+	assert_int(_advantage_roll(result).rolls.size()).is_equal(2)
 	assert_int(result.damage).is_equal(6)
 
 
@@ -164,3 +164,8 @@ func test_skill_bonuses() -> void:
 
 func _run_end_turn() -> void:
 	EndTurnAction.new(_state.active()).execute(_state, _dice([]))
+
+
+## Dés en plus d'une attaque du Gobelin avec l'avantage, ou `null`.
+func _advantage_roll(result: AttackResult) -> DiceRoll:
+	return result.extra_damage.get(_goblin.definition.feature(Feature.ADVANTAGE_DAMAGE)) as DiceRoll

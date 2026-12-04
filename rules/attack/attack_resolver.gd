@@ -84,10 +84,9 @@ static func with_d20(previous: AttackResult, d20: D20Roll) -> AttackResult:
 
 ## Dégâts d'une attaque qui touche : dés de l'arme + modificateur. Au
 ## critique, seuls les dés sont doublés. `die_floor` : plus petite valeur
-## d'un dé de l'arme (Features.weapon_die_floor). Avec Savage Attacker, les dés de
-## l'arme sont lancés deux fois et le meilleur total est gardé. Si le jet
-## d'attaque avait l'avantage, les dés de son AdvantageDamageFeature
-## s'ajoutent (doublés eux aussi au critique).
+## d'un dé de l'arme (Features.weapon_die_floor). Avec Savage Attacker, les
+## dés de l'arme sont lancés deux fois et le meilleur total est gardé. Les
+## dés en plus des capacités (`roll_extra_damage`) sont lancés à part.
 static func roll_damage(result: AttackResult, dice: Dice, die_floor: int = 1, savage_attacker: bool = false) -> void:
 	var roll := roll_weapon_damage(result, dice, die_floor)
 	if savage_attacker:
@@ -98,7 +97,6 @@ static func roll_damage(result: AttackResult, dice: Dice, die_floor: int = 1, sa
 		else:
 			result.discarded_damage_roll = second
 	set_weapon_damage(result, roll)
-	roll_advantage_damage(result, dice)
 
 
 ## Lance les dés de l'arme d'une touche, modificateur compris (doublés au
@@ -136,29 +134,16 @@ static func reroll_lowest_damage_die(result: AttackResult, dice: Dice) -> Array[
 	return [old, new_value]
 
 
-## Si le jet d'attaque avait l'avantage, les dés de l'AdvantageDamageFeature
-## de l'attaquant s'ajoutent (doublés eux aussi au critique).
-static func roll_advantage_damage(result: AttackResult, dice: Dice) -> void:
-	var feature := result.attacker.definition.feature(Feature.ADVANTAGE_DAMAGE) as AdvantageDamageFeature
-	if feature != null and result.d20.mode == Dice.RollMode.ADVANTAGE:
-		var extra := DiceExpression.parse(feature.dice)
-		assert(extra != null, "Dés invalides pour %s : %s" % [result.attacker.definition.id, feature.dice])
-		if result.is_critical:
-			extra = extra.with_doubled_dice()
-		result.advantage_damage_roll = dice.roll(extra)
-		result.damage += result.advantage_damage_roll.total
-
-
-## Attaque sournoise : ses dés s'ajoutent aux dégâts d'une touche (doublés
-## au critique, comme tous les dés de l'attaque).
-static func roll_sneak_attack(result: AttackResult, dice: Dice) -> void:
-	var feature := result.attacker.definition.feature(Feature.SNEAK_ATTACK) as SneakAttackFeature
-	var sneak := DiceExpression.parse(feature.dice)
-	assert(sneak != null, "Dés d'Attaque sournoise invalides pour %s" % result.attacker.definition.id)
+## Dés en plus d'une capacité (Features.extra_damage_dice) : lancés et
+## ajoutés aux dégâts de la touche, doublés au critique comme tous les dés
+## de l'attaque.
+static func roll_extra_damage(result: AttackResult, feature: Feature, extra: DiceExpression, dice: Dice) -> void:
+	assert(extra != null, "Dés invalides pour %s" % feature.id)
 	if result.is_critical:
-		sneak = sneak.with_doubled_dice()
-	result.sneak_attack_roll = dice.roll(sneak)
-	result.damage += result.sneak_attack_roll.total
+		extra = extra.with_doubled_dice()
+	var roll := dice.roll(extra)
+	result.extra_damage[feature] = roll
+	result.damage += roll.total
 
 
 static func _apply_d20(result: AttackResult, d20: D20Roll) -> void:

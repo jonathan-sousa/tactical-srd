@@ -20,7 +20,6 @@ const ARMOR_CLASS := "CA"
 const MOVEMENT := "Déplacement"
 const SECOND_WIND := "Second souffle"
 const HEROIC_INSPIRATION := "Inspiration héroïque"
-const SNEAK_ATTACK := "Attaque sournoise"
 const LUCK_NOTE := " (Chance : 1 relancé)"
 const OFF_HAND_HINT := "Main libre (action bonus) : "
 const HELP_ARMED_HINT := "Aider : cliquez un ennemi ou un allié mourant au contact, ou un allié en vue (clic ailleurs pour annuler)."
@@ -725,8 +724,8 @@ static func attack_tooltip(weapon: WeaponDef, estimate: AttackEstimate, off_hand
 		lines.append(TOOLTIP_ALWAYS_CRITICAL)
 	if estimate.graze_damage > 0:
 		lines.append("Graze : %d si raté" % estimate.graze_damage)
-	if estimate.sneak_attack:
-		lines.append(colored("★ %s comprise" % SNEAK_ATTACK, Palette.GOLD))
+	for feature in estimate.extra_damage:
+		lines.append(colored("★ %s comprise" % feature.display_name, Palette.GOLD))
 	if estimate.cover_bonus > 0:
 		lines.append(colored("▼ Abri partiel : +%d %s" % [estimate.cover_bonus, ARMOR_CLASS], Palette.DANGER))
 	var advantage := estimate.advantage

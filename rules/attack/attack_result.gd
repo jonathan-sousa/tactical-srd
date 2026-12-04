@@ -41,10 +41,9 @@ var damage: int = 0
 var damage_type: DamageType.Type
 ## Savage Attacker : le jet de dégâts écarté, ou `null`.
 var discarded_damage_roll: DiceRoll
-## Dés en plus quand l'attaque a l'avantage (+1d4 du Gobelin), ou `null`.
-var advantage_damage_roll: DiceRoll
-## Attaque sournoise du Roublard, ou `null`.
-var sneak_attack_roll: DiceRoll
+## Dés en plus des capacités de l'attaquant (Attaque sournoise, +1d4 du
+## Gobelin avec l'avantage), par capacité, dans l'ordre où ils sont lancés.
+var extra_damage: Dictionary[Feature, DiceRoll] = {}
 ## Plus petite valeur comptée pour un dé de l'arme (3 avec Great Weapon
 ## Fighting, 1 sinon).
 var damage_die_floor: int = 1

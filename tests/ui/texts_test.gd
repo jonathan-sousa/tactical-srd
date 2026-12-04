@@ -137,8 +137,10 @@ func test_goblin_advantage_die_is_shown() -> void:
 	var goblin := Combatant.new(Fixtures.full_goblin(), Combatant.Side.ENEMY)
 	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
 	var result := AttackResolver.resolve(
-		goblin, fighter, Fixtures.scimitar(), FixedDice.new([7, 15, 3, 2]), Dice.RollMode.ADVANTAGE
+		goblin, fighter, Fixtures.scimitar(), FixedDice.new([7, 15, 3]), Dice.RollMode.ADVANTAGE
 	)
+	var advantage_damage := goblin.definition.feature(Feature.ADVANTAGE_DAMAGE)
+	AttackResolver.roll_extra_damage(result, advantage_damage, DiceExpression.parse("1d4"), FixedDice.new([2]))
 	assert_str(LogTexts.attack_summary(result)).ends_with("7 dégâts tranchants")
 	assert_str(LogTexts.attack_detail(result)).contains("1d6+2 : 3 + 2 ; avec l'avantage, 1d4 : 2")
 

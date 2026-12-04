@@ -28,6 +28,23 @@ static func rolling_weapon_damage_twice(state: CombatState, attacker: Combatant,
 	return null
 
 
+## Dés de dégâts que les capacités de l'attaquant ajoutent à une touche
+## (Attaque sournoise, dégâts du Gobelin avec l'avantage), par capacité,
+## dans l'ordre de la fiche. Le moteur les lance dans cet ordre, les double
+## au critique et note le tour des capacités d'une fois par tour.
+static func extra_damage_dice(
+	state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef, mode: Dice.RollMode
+) -> Dictionary[Feature, DiceExpression]:
+	var found: Dictionary[Feature, DiceExpression] = {}
+	for feature in attacker.definition.features:
+		if _spent(state, attacker, feature):
+			continue
+		var extra := feature.extra_damage_dice(state, attacker, target, weapon, mode)
+		if extra != null:
+			found[feature] = extra
+	return found
+
+
 # Déjà servie ce tour-ci, pour une capacité d'une fois par tour.
 static func _spent(state: CombatState, combatant: Combatant, feature: Feature) -> bool:
 	return feature.once_per_turn and combatant.has_used_on_turn(feature.id, state.turn_count)

@@ -163,6 +163,7 @@ static func feature(id: StringName) -> Feature:
 		Feature.SNEAK_ATTACK:
 			var sneak_attack := SneakAttackFeature.new()
 			sneak_attack.dice = "1d6"
+			sneak_attack.once_per_turn = true
 			built = sneak_attack
 		Feature.ADVANTAGE_DAMAGE:
 			var advantage_damage := AdvantageDamageFeature.new()
