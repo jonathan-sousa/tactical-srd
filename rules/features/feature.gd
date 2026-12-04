@@ -90,3 +90,9 @@ func extra_damage_dice(
 ## HideAction.ID…) par une action bonus ?
 func allows_bonus_action(_action_id: StringName) -> bool:
 	return false
+
+
+## Cache-t-elle `hider` aux yeux de `observer`, s'il était en `cell`, alors
+## que la ligne de vue est dégagée ?
+func conceals(_state: CombatState, _hider: Combatant, _observer: Combatant, _cell: Vector2i) -> bool:
+	return false

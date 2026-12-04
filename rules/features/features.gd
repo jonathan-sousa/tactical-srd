@@ -54,6 +54,15 @@ static func allows_bonus_action(combatant: Combatant, action_id: StringName) -> 
 	return false
 
 
+## Une capacité de `hider` le cache-t-elle à `observer`, s'il était en
+## `cell` (Discrétion naturelle : derrière une créature plus grande) ?
+static func conceals(state: CombatState, hider: Combatant, observer: Combatant, cell: Vector2i) -> bool:
+	for feature in hider.definition.features:
+		if feature.conceals(state, hider, observer, cell):
+			return true
+	return false
+
+
 # Déjà servie ce tour-ci, pour une capacité d'une fois par tour.
 static func _spent(state: CombatState, combatant: Combatant, feature: Feature) -> bool:
 	return feature.once_per_turn and combatant.has_used_on_turn(feature.id, state.turn_count)

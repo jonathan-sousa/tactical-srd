@@ -176,6 +176,8 @@ static func feature(id: StringName) -> Feature:
 			var nimble_escape := BonusActionsFeature.new()
 			nimble_escape.actions = [StandardAction.DISENGAGE, HideAction.ID]
 			built = nimble_escape
+		Feature.NATURALLY_STEALTHY:
+			built = NaturallyStealthyFeature.new()
 		Feature.SAVAGE_ATTACKER:
 			built = SavageAttackerFeature.new()
 			built.once_per_turn = true
