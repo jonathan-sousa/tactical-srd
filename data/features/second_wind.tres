@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SecondWindFeature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/second_wind_feature.gd" id="1_feature"]
+
+[resource]
+script = ExtResource("1_feature")
+id = &"second_wind"
+display_name = "Second souffle"
+description = "action bonus : regagne 1d10 + son niveau en PV."
+uses = 2
+short_rest_regain = 1
+healing_dice = "1d10"

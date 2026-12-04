@@ -8,28 +8,6 @@ extends Resource
 ## Tailles de créature (SRD « Creature Size »).
 enum Size { TINY, SMALL, MEDIUM, LARGE, HUGE, GARGANTUAN }
 
-## Style de combat du Guerrier : les 1 et 2 des dés de dégâts d'une arme de
-## corps à corps tenue à deux mains comptent comme des 3.
-const GREAT_WEAPON_FIGHTING := &"great_weapon_fighting"
-## Don d'origine (historique Soldat) : une fois par tour, lancer deux fois
-## les dés de dégâts de l'arme et garder l'un des deux résultats.
-const SAVAGE_ATTACKER := &"savage_attacker"
-## Trait du Gobelin : se désengager ou se cacher par une action bonus.
-const NIMBLE_ESCAPE := &"nimble_escape"
-## Don d'origine (historique Criminel) : maîtrise ajoutée à l'initiative
-## (comptée dans `initiative_bonus`), et échange d'initiative avec un allié
-## juste après le jet.
-const ALERT := &"alert"
-## Trait du Halfelin : un 1 sur le d20 d'un test d20 est relancé, et le
-## nouveau jet s'impose.
-const HALFLING_LUCK := &"halfling_luck"
-## Trait du Halfelin : peut se cacher derrière une créature d'au moins une
-## taille de plus que lui.
-const NATURALLY_STEALTHY := &"naturally_stealthy"
-## Don d'origine (Versatile de l'Humain) : trois compétences maîtrisées en
-## plus (comptées dans `skill_bonuses`).
-const SKILLED := &"skilled"
-
 ## Maîtrise des armes (SRD « Weapon Proficiency ») : armes courantes,
 ## armes de guerre, ou seulement les armes de guerre Finesse ou Légères
 ## (Roublard).
@@ -145,27 +123,15 @@ const KNOWLEDGE_SKILLS: Dictionary[StringName, StringName] = {
 @export var species: String
 @export var background: String
 @export var level: int = 1
-## Style de combat (constante ci-dessus), vide si aucun.
-@export var fighting_style: StringName = &""
-## Dons (constantes ci-dessus).
-@export var feats: Array[StringName] = []
+## Capacités (style de combat, dons, traits, capacités de classe), dans
+## l'ordre de la fiche affichée : voir Feature.
+@export var features: Array[Feature] = []
 ## Armes maîtrisées, par catégorie (constantes ci-dessus) : le bonus de
 ## maîtrise s'ajoute au jet d'attaque. Les armes de la fiche sont toujours
 ## maîtrisées (un monstre maîtrise celles de son bloc de statistiques).
 @export var weapon_training: Array[StringName] = []
 ## Armes dont le personnage peut utiliser la maîtrise, par id.
 @export var weapon_masteries: Array[StringName] = []
-## Utilisations de Second Wind (Guerrier). 0 : pas de Second Wind.
-@export var second_wind_uses: int = 0
-## Inspiration héroïque au début de la partie (trait Ingénieux de l'Humain).
-@export var heroic_inspiration: bool = false
-## Traits particuliers (constantes ci-dessus), surtout ceux des monstres.
-@export var traits: Array[StringName] = []
-## Attaque sournoise du Roublard (« 1d6 » au niveau 1), vide sinon.
-@export var sneak_attack_dice: String = ""
-## Dés de dégâts ajoutés à une attaque qui a l'avantage (« plus 1d4 dégâts
-## si le jet d'attaque avait l'avantage » du Gobelin). Vide si aucun.
-@export var advantage_damage_dice: String = ""
 
 @export_group("Compétences et survie")
 ## Bonus total de compétence, comme dans un bloc de statistiques
@@ -201,12 +167,17 @@ func ability_score(ability: Abilities.Ability) -> int:
 			return charisma
 
 
-func has_feat(feat: StringName) -> bool:
-	return feats.has(feat)
+## Capacité de la fiche portant cet identifiant (constantes de Feature), ou
+## `null`.
+func feature(feature_id: StringName) -> Feature:
+	for candidate in features:
+		if candidate.id == feature_id:
+			return candidate
+	return null
 
 
-func has_trait(trait_id: StringName) -> bool:
-	return traits.has(trait_id)
+func has_feature(feature_id: StringName) -> bool:
+	return feature(feature_id) != null
 
 
 func is_skill_proficient(skill: StringName) -> bool:

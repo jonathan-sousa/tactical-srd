@@ -127,7 +127,7 @@ func build_command_bar() -> void:
 	session.action_factories[ReadyAction.ID] = func() -> Action:
 		return ReadyAction.new(session.player, ReadyAction.ATTACK, ReadyAction.ADJACENT)
 	var common: Array[StringName] = COMMON_ACTIONS.duplicate()
-	if session.player.definition.second_wind_uses > 0:
+	if session.player.definition.has_feature(Feature.SECOND_WIND):
 		session.action_factories[SecondWindAction.ID] = func() -> Action: return SecondWindAction.new(session.player)
 		common.append(SecondWindAction.ID)
 	for id in common:

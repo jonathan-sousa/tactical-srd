@@ -218,7 +218,7 @@ func test_healing_wakes_up_and_resets_death_saves() -> void:
 
 func test_failed_death_save_offers_heroic_inspiration() -> void:
 	var definition := Fixtures.fighter()
-	definition.heroic_inspiration = true
+	Fixtures.add_feature(definition, Feature.HEROIC_INSPIRATION)
 	_start(Vector2i(1, 1), definition)
 	_drop_fighter()
 	var events := _goblin_ends_turn([4])
@@ -232,20 +232,20 @@ func test_failed_death_save_offers_heroic_inspiration() -> void:
 	assert_str(reroll.validate(_state)).is_empty()
 	var rerolled := reroll.execute(_state, _dice([15]))
 	assert_object(rerolled[0]).is_instanceof(InspirationUsedEvent)
-	assert_bool(_fighter.heroic_inspiration).is_false()
+	assert_bool(_fighter.uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
 	assert_int(_fighter.death_save_successes).is_equal(1)
 	assert_int(_fighter.death_save_failures).is_equal(0)
 
 
 func test_declining_inspiration_keeps_the_failed_death_save() -> void:
 	var definition := Fixtures.fighter()
-	definition.heroic_inspiration = true
+	Fixtures.add_feature(definition, Feature.HEROIC_INSPIRATION)
 	_start(Vector2i(1, 1), definition)
 	_drop_fighter()
 	_goblin_ends_turn([1])
 	DeclineInspirationAction.new(_fighter).execute(_state, _dice([]))
 	assert_int(_fighter.death_save_failures).is_equal(2)
-	assert_bool(_fighter.heroic_inspiration).is_true()
+	assert_bool(_fighter.uses_left(Feature.HEROIC_INSPIRATION) > 0).is_true()
 
 
 # --- Attaquer un combattant inconscient ----------------------------------------------

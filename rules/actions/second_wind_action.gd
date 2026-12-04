@@ -1,10 +1,10 @@
 ## Second Wind (Guerrier niveau 1) : action bonus, regagne 1d10 + niveau de
-## Guerrier en PV. Deux utilisations au niveau 1.
+## Guerrier en PV. Deux utilisations au niveau 1. Les dés et le nombre
+## d'utilisations sont ceux de sa capacité (SecondWindFeature).
 class_name SecondWindAction
 extends Action
 
 const ID := &"second_wind"
-const HEALING_DIE := "1d10"
 
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "second_wind"
@@ -15,9 +15,9 @@ func _cost(_state: CombatState) -> Cost:
 
 
 func _validate(state: CombatState) -> StringName:
-	if actor.definition.second_wind_uses <= 0:
+	if not actor.definition.has_feature(Feature.SECOND_WIND):
 		return FEATURE_UNAVAILABLE
-	if actor.second_wind_uses <= 0:
+	if actor.uses_left(Feature.SECOND_WIND) <= 0:
 		return NO_USES_LEFT
 	if state.bonus_action_used:
 		return BONUS_ACTION_ALREADY_USED
@@ -26,8 +26,9 @@ func _validate(state: CombatState) -> StringName:
 
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	state.bonus_action_used = true
-	actor.second_wind_uses -= 1
-	var expression := DiceExpression.parse(HEALING_DIE).with_modifier(actor.definition.level)
+	actor.spend_use(Feature.SECOND_WIND)
+	var feature := actor.definition.feature(Feature.SECOND_WIND) as SecondWindFeature
+	var expression := DiceExpression.parse(feature.healing_dice).with_modifier(actor.definition.level)
 	var roll := dice.roll(expression)
 	var healed := actor.heal(roll.total)
 	return [HealedEvent.new(actor, healed, roll, actor.hp)]

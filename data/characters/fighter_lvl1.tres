@@ -7,6 +7,12 @@
 [ext_resource type="Resource" path="res://data/weapons/javelin.tres" id="5_javel"]
 [ext_resource type="Texture2D" path="res://assets/sprites/fighter.png" id="9_sprite"]
 [ext_resource type="Resource" path="res://data/armor/chain_mail.tres" id="10_armor"]
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="20_feature"]
+[ext_resource type="Resource" path="res://data/features/great_weapon_fighting.tres" id="21_great_we"]
+[ext_resource type="Resource" path="res://data/features/savage_attacker.tres" id="22_savage_a"]
+[ext_resource type="Resource" path="res://data/features/skilled.tres" id="23_skilled"]
+[ext_resource type="Resource" path="res://data/features/second_wind.tres" id="24_second_w"]
+[ext_resource type="Resource" path="res://data/features/heroic_inspiration.tres" id="25_heroic_i"]
 
 [resource]
 script = ExtResource("1_w10rj")
@@ -28,12 +34,9 @@ weapon_quantities = Dictionary[StringName, int]({
 })
 species = "Humain"
 background = "Soldat"
-fighting_style = &"great_weapon_fighting"
-feats = Array[StringName]([&"savage_attacker", &"skilled"])
+features = Array[ExtResource("20_feature")]([ExtResource("21_great_we"), ExtResource("22_savage_a"), ExtResource("23_skilled"), ExtResource("24_second_w"), ExtResource("25_heroic_i")])
 weapon_training = Array[StringName]([&"simple", &"martial"])
 weapon_masteries = Array[StringName]([&"greatsword", &"flail", &"javelin"])
-second_wind_uses = 2
-heroic_inspiration = true
 skill_bonuses = Dictionary[StringName, int]({
 &"acrobatics": 3,
 &"athletics": 5,

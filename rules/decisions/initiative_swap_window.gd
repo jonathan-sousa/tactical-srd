@@ -20,7 +20,7 @@ func _init(p_decider: Combatant) -> void:
 static func open(state: CombatState) -> InitiativeSwapWindow:
 	for entry in state.initiative:
 		var owner := entry.combatant
-		if not owner.definition.has_feat(CharacterDef.ALERT) or owner.is_down():
+		if not owner.definition.has_feature(Feature.ALERT) or owner.is_down():
 			continue
 		var window := InitiativeSwapWindow.new(owner)
 		for other in state.initiative:

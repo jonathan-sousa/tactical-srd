@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Feature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="1_feature"]
+
+[resource]
+script = ExtResource("1_feature")
+id = &"savage_attacker"
+display_name = "Savage Attacker"
+description = "une fois par tour, lance deux fois les dés de dégâts de l'arme et garde le meilleur résultat."

@@ -43,28 +43,22 @@ static func count(value: int, noun: String) -> String:
 	return "%d %s%s" % [value, noun, "" if value <= 1 else "s"]
 
 
-## « Second souffle : 2 / 2 · Inspiration héroïque : oui ». Pour le
-## Roublard : « Attaque sournoise : disponible ». `sneak_attack_used` : déjà
+## « Second souffle : 2 / 2 · Inspiration : oui » : chaque capacité qui
+## compte ses utilisations, dans l'ordre de la fiche. Pour le Roublard :
+## « Attaque sournoise (1d6) : disponible ». `sneak_attack_used` : déjà
 ## servie ce tour-ci.
 static func resources_line(combatant: Combatant, sneak_attack_used: bool = false) -> String:
 	var parts: PackedStringArray = []
-	if not combatant.definition.sneak_attack_dice.is_empty():
-		parts.append(
-			(
-				"%s (%s) : %s"
-				% [
-					Texts.SNEAK_ATTACK,
-					combatant.definition.sneak_attack_dice,
-					"utilisée ce tour-ci" if sneak_attack_used else "disponible"
-				]
+	for feature in combatant.definition.features:
+		if feature is SneakAttackFeature:
+			parts.append(
+				"%s : %s" % [feature_title(feature), "utilisée ce tour-ci" if sneak_attack_used else "disponible"]
 			)
-		)
-	if combatant.definition.second_wind_uses > 0:
-		parts.append(
-			"%s : %d / %d" % [Texts.SECOND_WIND, combatant.second_wind_uses, combatant.definition.second_wind_uses]
-		)
-	if combatant.definition.heroic_inspiration:
-		parts.append("%s : %s" % ["Inspiration", "oui" if combatant.heroic_inspiration else "non"])
+		elif feature.id == Feature.HEROIC_INSPIRATION:
+			# Une seule utilisation : « oui » ou « non », sous un nom court.
+			parts.append("%s : %s" % ["Inspiration", "oui" if combatant.uses_left(feature.id) > 0 else "non"])
+		elif feature.uses > 0:
+			parts.append("%s : %d / %d" % [feature.display_name, combatant.uses_left(feature.id), feature.uses])
 	for item in combatant.items:
 		if item is MagicItemDef and Inventory.carried(combatant, item) > 0:
 			parts.append("%s : %s" % [item.short_name, count(combatant.quantity_of(item.id), "charge")])
@@ -377,33 +371,19 @@ static func _names(combatants: Array[Combatant]) -> String:
 	return ", ".join(names)
 
 
-## Traits d'une fiche, dans un ordre stable : style de combat, dons, traits,
-## puis capacités de classe.
-static func traits_of(definition: CharacterDef) -> Array[StringName]:
-	var found: Array[StringName] = []
-	if not definition.fighting_style.is_empty():
-		found.append(definition.fighting_style)
-	found.append_array(definition.feats)
-	found.append_array(definition.traits)
-	if not definition.sneak_attack_dice.is_empty():
-		found.append(Texts.SNEAK_ATTACK_TRAIT)
-	if definition.second_wind_uses > 0:
-		found.append(Texts.SECOND_WIND_TRAIT)
-	if definition.heroic_inspiration:
-		found.append(Texts.HEROIC_INSPIRATION_TRAIT)
-	if not definition.advantage_damage_dice.is_empty():
-		found.append(Texts.ADVANTAGE_DAMAGE_TRAIT)
-	return found
+## Nom d'une capacité, avec ses dés quand elle en a : « Attaque sournoise
+## (1d6) », « Dégâts avec l'avantage (+1d4) ».
+static func feature_title(feature: Feature) -> String:
+	if feature is SneakAttackFeature:
+		return "%s (%s)" % [feature.display_name, (feature as SneakAttackFeature).dice]
+	if feature is AdvantageDamageFeature:
+		return "%s (+%s)" % [feature.display_name, (feature as AdvantageDamageFeature).dice]
+	return feature.display_name
 
 
 ## « Attaque sournoise (1d6) : une fois par tour… ».
-static func trait_line(definition: CharacterDef, id: StringName) -> String:
-	var name: String = Texts.TRAIT_NAMES.get(id, str(id))
-	if id == Texts.SNEAK_ATTACK_TRAIT:
-		name += " (%s)" % definition.sneak_attack_dice
-	elif id == Texts.ADVANTAGE_DAMAGE_TRAIT:
-		name += " (+%s)" % definition.advantage_damage_dice
-	return "%s : %s" % [Texts.colored(name, Palette.GOLD), Texts.TRAIT_DESCRIPTIONS.get(id, "")]
+static func feature_line(feature: Feature) -> String:
+	return "%s : %s" % [Texts.colored(feature_title(feature), Palette.GOLD), feature.description]
 
 
 ## Fiche complète d'un combattant, en BBCode : PV ou état, CA, vitesse,
@@ -474,12 +454,11 @@ static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: 
 	if not skills.is_empty():
 		lines.append("")
 		lines.append("%s : %s" % [Texts.colored("[b]%s[/b]" % Texts.SHEET_SKILLS, Palette.GOLD), skills])
-	var traits := traits_of(combatant.definition)
-	if not traits.is_empty():
+	if not combatant.definition.features.is_empty():
 		lines.append("")
 		lines.append(Texts.colored("[b]%s[/b]" % Texts.SHEET_TRAITS, Palette.GOLD))
-		for id in traits:
-			lines.append("• " + trait_line(combatant.definition, id))
+		for feature in combatant.definition.features:
+			lines.append("• " + feature_line(feature))
 	if not is_enemy:
 		var resources := resources_line(combatant)
 		if not resources.is_empty():

@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="2_minion"]
 [ext_resource type="Resource" path="res://data/weapons/dagger.tres" id="3_minion"]
 [ext_resource type="Texture2D" path="res://assets/sprites/goblin_minion.png" id="9_sprite"]
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="20_feature"]
+[ext_resource type="Resource" path="res://data/features/nimble_escape.tres" id="21_nimble_e"]
 
 [resource]
 script = ExtResource("1_minion")
@@ -28,4 +30,4 @@ creature_type = &"fey"
 skill_bonuses = Dictionary[StringName, int]({
 &"stealth": 6
 })
-traits = Array[StringName]([&"nimble_escape"])
+features = Array[ExtResource("20_feature")]([ExtResource("21_nimble_e")])

@@ -211,8 +211,8 @@ func test_snapshot_and_restore_a_game() -> void:
 	game.new_game()
 	game.complete_step(GameStateScript.Outcome.DONE)
 	game.party[0].hp = 8
-	game.party[0].second_wind_uses = 1
-	game.party[0].heroic_inspiration = false
+	game.party[0].resources[Feature.SECOND_WIND] = 1
+	game.party[0].resources[Feature.HEROIC_INSPIRATION] = 0
 	_saves.write(SaveManagerScript.snapshot(game))
 	_saves.reload()
 
@@ -221,8 +221,8 @@ func test_snapshot_and_restore_a_game() -> void:
 	assert_bool(_saves.restore_into(restored)).is_true()
 	assert_str(restored.current_step_id).is_equal("goblin_ambush")
 	assert_int(restored.party[0].hp).is_equal(8)
-	assert_int(restored.party[0].second_wind_uses).is_equal(1)
-	assert_bool(restored.party[0].heroic_inspiration).is_false()
+	assert_int(restored.party[0].uses_left(Feature.SECOND_WIND)).is_equal(1)
+	assert_bool(restored.party[0].uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
 
 
 func test_version_1_save_is_migrated_with_full_resources() -> void:
@@ -292,7 +292,7 @@ func test_restored_resources_never_exceed_the_character_sheet() -> void:
 	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	assert_bool(_saves.restore_into(game)).is_true()
-	assert_int(game.party[0].second_wind_uses).is_equal(2)
+	assert_int(game.party[0].uses_left(Feature.SECOND_WIND)).is_equal(2)
 
 
 func test_save_pointing_to_unknown_step_cannot_be_restored() -> void:

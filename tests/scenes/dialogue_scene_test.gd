@@ -83,7 +83,7 @@ func test_after_a_short_rest_the_narrator_tells_what_each_one_recovered() -> voi
 	var healed := ShortRestResult.new()
 	healed.hit_die_roll = 6
 	healed.healed = 8
-	healed.second_wind_regained = true
+	healed.regained.append(load("res://data/features/second_wind.tres") as Feature)
 	var report: Array[ShortRestResult] = [healed, ShortRestResult.new()]
 	GameState.rest_report = report
 	var story_scene: DialogueBox = auto_free(DialogueScene.instantiate())

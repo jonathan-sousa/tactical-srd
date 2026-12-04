@@ -7,6 +7,11 @@
 [ext_resource type="Resource" path="res://data/weapons/dagger.tres" id="5_rogue"]
 [ext_resource type="Texture2D" path="res://assets/sprites/rogue.png" id="9_sprite"]
 [ext_resource type="Resource" path="res://data/armor/leather_armor.tres" id="10_armor"]
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="20_feature"]
+[ext_resource type="Resource" path="res://data/features/alert.tres" id="21_alert"]
+[ext_resource type="Resource" path="res://data/features/halfling_luck.tres" id="22_halfling"]
+[ext_resource type="Resource" path="res://data/features/naturally_stealthy.tres" id="23_naturall"]
+[ext_resource type="Resource" path="res://data/features/sneak_attack.tres" id="24_sneak_at"]
 
 [resource]
 script = ExtResource("1_rogue")
@@ -30,11 +35,9 @@ weapon_quantities = Dictionary[StringName, int]({
 })
 species = "Halfelin"
 background = "Criminel"
-feats = Array[StringName]([&"alert"])
+features = Array[ExtResource("20_feature")]([ExtResource("21_alert"), ExtResource("22_halfling"), ExtResource("23_naturall"), ExtResource("24_sneak_at")])
 weapon_training = Array[StringName]([&"simple", &"martial_finesse_or_light"])
 weapon_masteries = Array[StringName]([&"shortsword", &"shortbow"])
-traits = Array[StringName]([&"halfling_luck", &"naturally_stealthy"])
-sneak_attack_dice = "1d6"
 skill_bonuses = Dictionary[StringName, int]({
 &"acrobatics": 5,
 &"deception": 2,

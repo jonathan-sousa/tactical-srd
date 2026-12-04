@@ -97,13 +97,13 @@ static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Arra
 	# Savage Attacker : « when you hit a target with a weapon » ; la frappe à
 	# mains nues n'en est pas une (et n'a pas de dé).
 	var savage_attacker := (
-		attacker.definition.has_feat(CharacterDef.SAVAGE_ATTACKER)
-		and attacker.savage_attacker_turn != state.turn_count
+		attacker.definition.has_feature(Feature.SAVAGE_ATTACKER)
+		and not attacker.has_used_on_turn(Feature.SAVAGE_ATTACKER, state.turn_count)
 		and not weapon.is_unarmed()
 	)
 	if savage_attacker:
 		# Savage Attacker : deux jets, l'attaquant choisit celui qu'il garde.
-		attacker.savage_attacker_turn = state.turn_count
+		attacker.turn_uses[Feature.SAVAGE_ATTACKER] = state.turn_count
 		var second := AttackResolver.roll_weapon_damage(result, dice, great_weapon_fighting)
 		var resume := func(kept: DiceRoll, next_dice: Dice) -> Array[CombatEvent]:
 			return _after_weapon_damage(state, result, kept, next_dice)
@@ -133,7 +133,7 @@ static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> 
 	var mastery := weapon.mastery if attacker.definition.masters(weapon) else &""
 	AttackResolver.roll_advantage_damage(result, dice)
 	if sneak_attack_applies(state, attacker, target, weapon, result.d20.mode):
-		attacker.sneak_attack_turn = state.turn_count
+		attacker.turn_uses[Feature.SNEAK_ATTACK] = state.turn_count
 		AttackResolver.roll_sneak_attack(result, dice)
 	var events: Array[CombatEvent] = [AttackRolledEvent.new(result)]
 	events.append_array(
@@ -180,7 +180,10 @@ static func knocks_out(result: AttackResult) -> bool:
 static func sneak_attack_applies(
 	state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef, mode: Dice.RollMode
 ) -> bool:
-	if attacker.definition.sneak_attack_dice.is_empty() or attacker.sneak_attack_turn == state.turn_count:
+	if (
+		not attacker.definition.has_feature(Feature.SNEAK_ATTACK)
+		or attacker.has_used_on_turn(Feature.SNEAK_ATTACK, state.turn_count)
+	):
 		return false
 	if not weapon.has_property(WeaponDef.FINESSE) and weapon.kind != WeaponDef.Kind.RANGED:
 		return false
@@ -208,7 +211,7 @@ static func critical_on_hit(attacker: Combatant, target: Combatant) -> bool:
 ## polyvalente), maniée au corps à corps.
 static func uses_great_weapon_fighting(attacker: Combatant, weapon: WeaponDef, is_ranged: bool) -> bool:
 	return (
-		attacker.definition.fighting_style == CharacterDef.GREAT_WEAPON_FIGHTING
+		attacker.definition.has_feature(Feature.GREAT_WEAPON_FIGHTING)
 		and not is_ranged
 		and (weapon.has_property(WeaponDef.TWO_HANDED) or weapon.has_property(WeaponDef.VERSATILE))
 	)

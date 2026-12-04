@@ -68,7 +68,7 @@ static func enemies_seeing(state: CombatState, combatant: Combatant) -> Array[Co
 static func sees_cell_of(state: CombatState, observer: Combatant, hider: Combatant, cell: Vector2i) -> bool:
 	if not state.line_of_sight.is_clear(observer.position, cell):
 		return false
-	if not hider.definition.has_trait(CharacterDef.NATURALLY_STEALTHY):
+	if not hider.definition.has_feature(Feature.NATURALLY_STEALTHY):
 		return true
 	var screens: Array[Vector2i] = []
 	for combatant in state.combatants:

@@ -52,15 +52,16 @@ static func of(
 	estimate.damage_min = count * lowest_die + dice.modifier + modifier
 	estimate.damage_max = count * dice.sides + dice.modifier + modifier
 
-	var extra_text := attacker.definition.advantage_damage_dice
-	if mode == Dice.RollMode.ADVANTAGE and not extra_text.is_empty():
-		var extra := DiceExpression.parse(extra_text)
+	var advantage_damage := attacker.definition.feature(Feature.ADVANTAGE_DAMAGE) as AdvantageDamageFeature
+	if mode == Dice.RollMode.ADVANTAGE and advantage_damage != null:
+		var extra := DiceExpression.parse(advantage_damage.dice)
 		var extra_count := extra.count * (2 if always_critical else 1)
 		estimate.damage_min += extra_count
 		estimate.damage_max += extra_count * extra.sides
 	estimate.sneak_attack = AttackSequence.sneak_attack_applies(state, attacker, target, weapon, mode)
 	if estimate.sneak_attack:
-		var sneak := DiceExpression.parse(attacker.definition.sneak_attack_dice)
+		var sneak_attack := attacker.definition.feature(Feature.SNEAK_ATTACK) as SneakAttackFeature
+		var sneak := DiceExpression.parse(sneak_attack.dice)
 		var sneak_count := sneak.count * (2 if always_critical else 1)
 		estimate.damage_min += sneak_count
 		estimate.damage_max += sneak_count * sneak.sides

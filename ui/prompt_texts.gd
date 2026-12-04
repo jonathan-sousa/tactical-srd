@@ -91,7 +91,7 @@ static func shove_prompt(window: ShoveWindow) -> String:
 static func luck_prompt(test: D20Test) -> String:
 	return (
 		"%s.\n%s : relancer le 1 ? (le nouveau jet s'impose)"
-		% [LogTexts.test_summary(test), Texts.TRAIT_NAMES[CharacterDef.HALFLING_LUCK]]
+		% [LogTexts.test_summary(test), test.combatant.definition.feature(Feature.HALFLING_LUCK).display_name]
 	)
 
 
@@ -118,7 +118,10 @@ static func damage_inspiration_prompt(result: AttackResult) -> String:
 static func savage_attacker_prompt(window: SavageAttackerWindow) -> String:
 	return (
 		"%s (%s) : deux jets de dégâts. Lequel garder ?"
-		% [Texts.TRAIT_NAMES[CharacterDef.SAVAGE_ATTACKER], window.result.weapon.display_name]
+		% [
+			window.result.attacker.definition.feature(Feature.SAVAGE_ATTACKER).display_name,
+			window.result.weapon.display_name
+		]
 	)
 
 

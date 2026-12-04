@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SneakAttackFeature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/sneak_attack_feature.gd" id="1_feature"]
+
+[resource]
+script = ExtResource("1_feature")
+id = &"sneak_attack"
+display_name = "Attaque sournoise"
+description = "une fois par tour, dégâts en plus avec une arme de finesse ou à distance, si l'attaque a l'avantage ou si un allié est au contact de la cible."
+dice = "1d6"

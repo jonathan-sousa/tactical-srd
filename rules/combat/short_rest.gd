@@ -4,7 +4,8 @@
 ##   en reste (au choix du joueur). Il lance le dé de sa classe et ajoute son
 ##   modificateur de Constitution : il regagne ce total, au moins 1 PV. Au
 ##   niveau 1, on n'a qu'un dé de vie, et il ne revient qu'au repos long.
-## - Second Wind : une utilisation dépensée revient.
+## - Capacités : celles qui en ont (Feature.short_rest_regain) retrouvent des
+##   utilisations dépensées (Second Wind : une).
 class_name ShortRest
 extends RefCounted
 
@@ -28,7 +29,9 @@ static func take(
 		var before := member.hp
 		member.hp = mini(member.hp + total, definition.max_hp)
 		result.healed = member.hp - before
-	if member.second_wind_uses < definition.second_wind_uses:
-		member.second_wind_uses += 1
-		result.second_wind_regained = true
+	for feature in definition.features:
+		var left: int = member.resources.get(feature.id, feature.uses)
+		if feature.short_rest_regain > 0 and left < feature.uses:
+			member.resources[feature.id] = mini(left + feature.short_rest_regain, feature.uses)
+			result.regained.append(feature)
 	return result

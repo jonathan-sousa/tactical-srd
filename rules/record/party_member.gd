@@ -12,8 +12,11 @@ extends RefCounted
 ## Identifiant de la fiche (CharacterDef.id).
 var id: StringName
 var hp: int
-var second_wind_uses: int
-var heroic_inspiration: bool
+## Utilisations restantes des capacités qui en comptent, par id de capacité
+## (Combatant.resources). Dans un fichier, elles s'écrivent encore sous les
+## anciennes clés `second_wind_uses` et `heroic_inspiration` (voir
+## `to_dict`), jusqu'à la sauvegarde v6.
+var resources: Dictionary[StringName, int] = {}
 ## Munitions restantes, par id d'arme (propriété Ammunition : l'arc court et
 ## ses flèches). Une arme absente a toutes celles de sa fiche.
 var ammunition: Dictionary[StringName, int] = {}
@@ -36,8 +39,6 @@ static func fresh(definition: CharacterDef) -> PartyMember:
 	var member := PartyMember.new()
 	member.id = definition.id
 	member.hp = definition.max_hp
-	member.second_wind_uses = definition.second_wind_uses
-	member.heroic_inspiration = definition.heroic_inspiration
 	member.clamp_to(definition)
 	return member
 
@@ -47,8 +48,7 @@ static func of(combatant: Combatant) -> PartyMember:
 	var member := PartyMember.new()
 	member.id = combatant.definition.id
 	member.hp = combatant.hp
-	member.second_wind_uses = combatant.second_wind_uses
-	member.heroic_inspiration = combatant.heroic_inspiration
+	member.resources.assign(combatant.resources)
 	member.hit_dice = combatant.hit_dice
 	member.lethal = combatant.lethal
 	for id in _ammunition_ids(combatant.definition):
@@ -97,8 +97,13 @@ static func _ammunition_ids(definition: CharacterDef) -> Array[StringName]:
 ## jamais plus de ressources que la fiche n'en donne.
 func clamp_to(definition: CharacterDef) -> void:
 	hp = clampi(hp, 1, definition.max_hp)
-	second_wind_uses = clampi(second_wind_uses, 0, definition.second_wind_uses)
-	heroic_inspiration = heroic_inspiration and definition.heroic_inspiration
+	# Seulement les capacités de la fiche qui comptent leurs utilisations ;
+	# une capacité absente du fichier les a toutes.
+	var uses_kept: Dictionary[StringName, int] = {}
+	for feature in definition.features:
+		if feature.uses > 0:
+			uses_kept[feature.id] = clampi(resources.get(feature.id, feature.uses), 0, feature.uses)
+	resources = uses_kept
 	hit_dice = definition.level if hit_dice < 0 else clampi(hit_dice, 0, definition.level)
 	var kept: Dictionary[StringName, int] = {}
 	for id in _ammunition_ids(definition):
@@ -107,11 +112,17 @@ func clamp_to(definition: CharacterDef) -> void:
 	ammunition = kept
 
 
+## Utilisations restantes de cette capacité (0 s'il ne l'a pas).
+func uses_left(feature_id: StringName) -> int:
+	return resources.get(feature_id, 0)
+
+
 ## Reprend cette situation pour un combattant tout juste créé.
 func apply_to(combatant: Combatant) -> void:
 	combatant.hp = mini(hp, combatant.definition.max_hp)
-	combatant.second_wind_uses = second_wind_uses
-	combatant.heroic_inspiration = heroic_inspiration
+	for id in resources:
+		if combatant.resources.has(id):
+			combatant.resources[id] = resources[id]
 	if hit_dice >= 0:
 		combatant.hit_dice = hit_dice
 	combatant.lethal = lethal
@@ -131,8 +142,8 @@ func to_dict() -> Dictionary:
 	return {
 		"def_id": str(id),
 		"hp_current": hp,
-		"second_wind_uses": second_wind_uses,
-		"heroic_inspiration": heroic_inspiration,
+		"second_wind_uses": resources.get(Feature.SECOND_WIND, 0),
+		"heroic_inspiration": resources.get(Feature.HEROIC_INSPIRATION, 0) > 0,
 		"ammunition": _ammunition_to_dict(),
 		"hit_dice": hit_dice,
 		"lethal": lethal,
@@ -178,8 +189,8 @@ static func from_dict(raw: Variant) -> PartyMember:
 	var member := PartyMember.new()
 	member.id = StringName(dict["def_id"])
 	member.hp = int(hp_value)
-	member.second_wind_uses = int(uses)
-	member.heroic_inspiration = inspiration
+	member.resources[Feature.SECOND_WIND] = int(uses)
+	member.resources[Feature.HEROIC_INSPIRATION] = 1 if inspiration else 0
 	# `hit_dice` : absent des fichiers d'avant le repos court (dés intacts).
 	var dice_left: Variant = dict.get("hit_dice", -1)
 	if not _is_whole_number(dice_left) or int(dice_left) < -1:

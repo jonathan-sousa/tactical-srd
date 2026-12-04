@@ -102,7 +102,9 @@ func test_json_round_trip_keeps_everything() -> void:
 	assert_int(loaded.party.size()).is_equal(1)
 	assert_str(loaded.party[0].id).is_equal("fighter_lvl1")
 	assert_int(loaded.party[0].hp).is_equal(recorded.party[0].hp)
-	assert_int(loaded.party[0].second_wind_uses).is_equal(recorded.party[0].second_wind_uses)
+	assert_int(loaded.party[0].uses_left(Feature.SECOND_WIND)).is_equal(
+		recorded.party[0].uses_left(Feature.SECOND_WIND)
+	)
 	assert_int(loaded.entries.size()).is_equal(recorded.entries.size())
 	assert_dict(loaded.outcome).is_equal(recorded.outcome)
 
@@ -179,8 +181,8 @@ func test_version_1_record_is_read_as_a_party_of_one() -> void:
 	assert_int(loaded.party.size()).is_equal(1)
 	assert_str(loaded.party[0].id).is_equal("fighter_lvl1")
 	assert_int(loaded.party[0].hp).is_equal(9)
-	assert_int(loaded.party[0].second_wind_uses).is_equal(1)
-	assert_bool(loaded.party[0].heroic_inspiration).is_false()
+	assert_int(loaded.party[0].uses_left(Feature.SECOND_WIND)).is_equal(1)
+	assert_bool(loaded.party[0].uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
 	assert_int(loaded.entries.size()).is_equal(1)
 	v1.erase("player_hp")
 	assert_object(CombatRecord.from_json(JSON.stringify(v1))).is_null()

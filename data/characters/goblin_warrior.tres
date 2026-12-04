@@ -5,6 +5,9 @@
 [ext_resource type="Resource" path="res://data/weapons/scimitar.tres" id="3_ulwa0"]
 [ext_resource type="Resource" path="res://data/weapons/shortbow.tres" id="4_sbow"]
 [ext_resource type="Texture2D" path="res://assets/sprites/goblin.png" id="9_sprite"]
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="20_feature"]
+[ext_resource type="Resource" path="res://data/features/nimble_escape.tres" id="21_nimble_e"]
+[ext_resource type="Resource" path="res://data/features/advantage_damage.tres" id="22_advantag"]
 
 [resource]
 script = ExtResource("1_p0yey")
@@ -26,5 +29,4 @@ creature_type = &"fey"
 skill_bonuses = Dictionary[StringName, int]({
 &"stealth": 6
 })
-traits = Array[StringName]([&"nimble_escape"])
-advantage_damage_dice = "1d4"
+features = Array[ExtResource("20_feature")]([ExtResource("21_nimble_e"), ExtResource("22_advantag")])

@@ -108,7 +108,9 @@ func test_right_click_opens_the_enemy_sheet_and_escape_closes_it() -> void:
 	assert_str(text).contains("Cimeterre")
 	assert_str(text).contains("Arc court")
 	# Pas encore étudié : ses capacités restent inconnues.
-	assert_str(text).not_contains(Texts.TRAIT_NAMES[CharacterDef.NIMBLE_ESCAPE]).contains(Texts.SHEET_UNKNOWN)
+	assert_str(text).not_contains(_goblin().definition.feature(Feature.NIMBLE_ESCAPE).display_name).contains(
+		Texts.SHEET_UNKNOWN
+	)
 	# Échap ferme la fiche sans ouvrir le menu pause.
 	_runner.simulate_action_pressed("ui_cancel")
 	await _runner.simulate_frames(2)

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AdvantageDamageFeature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/advantage_damage_feature.gd" id="1_feature"]
+
+[resource]
+script = ExtResource("1_feature")
+id = &"advantage_damage"
+display_name = "Dégâts avec l'avantage"
+description = "dégâts en plus quand l'attaque a l'avantage."
+dice = "1d4"

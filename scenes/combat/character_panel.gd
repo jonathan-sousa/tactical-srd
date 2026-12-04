@@ -60,7 +60,9 @@ func refresh(combatant: Combatant, state: CombatState) -> void:
 	)
 	hands_label.text = HudTexts.hands_line(combatant, state)
 	hands_label.tooltip_text = hands_label.text
-	_resources_label.text = HudTexts.resources_line(combatant, combatant.sneak_attack_turn == state.turn_count)
+	_resources_label.text = HudTexts.resources_line(
+		combatant, combatant.has_used_on_turn(Feature.SNEAK_ATTACK, state.turn_count)
+	)
 	if combatant.is_dying():
 		_resources_label.text = HudTexts.death_saves_line(combatant)
 	_resources_label.visible = not _resources_label.text.is_empty()

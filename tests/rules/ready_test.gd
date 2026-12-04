@@ -25,7 +25,7 @@ func _fight(
 ) -> void:
 	var starts: Array[Vector2i] = [fighter_cell, rogue_cell]
 	var fighter := Fixtures.full_fighter()
-	fighter.feats = []
+	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
 	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
 	_state = CombatState.create_party(
 		Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked, Fixtures.full_goblin()), party

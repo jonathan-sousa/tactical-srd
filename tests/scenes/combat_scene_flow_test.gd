@@ -115,8 +115,8 @@ func test_story_victory_reports_remaining_hp_without_result_panel() -> void:
 	var definitions := GameState.party_definitions()
 	var fighter := PartyMember.fresh(definitions[0])
 	fighter.hp = 7
-	fighter.second_wind_uses = 1
-	fighter.heroic_inspiration = false
+	fighter.resources[Feature.SECOND_WIND] = 1
+	fighter.resources[Feature.HEROIC_INSPIRATION] = 0
 	var party: Array[PartyMember] = [fighter, PartyMember.fresh(definitions[1])]
 	GameState.party = party
 	var reported: Array = []
@@ -137,8 +137,8 @@ func test_story_victory_reports_remaining_hp_without_result_panel() -> void:
 	await _settle()
 	# Les PV et ressources restants de l'histoire sont repris.
 	assert_int(_fighter().hp).is_equal(7)
-	assert_int(_fighter().second_wind_uses).is_equal(1)
-	assert_bool(_fighter().heroic_inspiration).is_false()
+	assert_int(_fighter().uses_left(Feature.SECOND_WIND)).is_equal(1)
+	assert_bool(_fighter().uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
 
 	var goblin := _state().combatants[2]
 	var cell := _fighter().position + Vector2i(1, 0)
@@ -289,7 +289,7 @@ func test_missed_attack_offers_heroic_inspiration() -> void:
 
 	_runner.simulate_key_pressed(KEY_O)
 	await _settle()
-	assert_bool(_fighter().heroic_inspiration).is_false()
+	assert_bool(_fighter().uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
 	assert_bool(_state().is_over).is_true()
 
 

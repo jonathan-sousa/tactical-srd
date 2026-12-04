@@ -35,7 +35,7 @@ func _fight(
 	var starts: Array[Vector2i] = [fighter_cell, rogue_cell]
 	var fighter := Fixtures.full_fighter()
 	if not keep_feats:
-		fighter.feats = []
+		Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
 	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
 	_state = CombatState.create_party(
 		Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked, Fixtures.full_goblin()), party
@@ -167,7 +167,7 @@ func test_a_weak_rogue_punches_for_nothing_and_without_sneak_attack() -> void:
 	_end_turns_until(_rogue)
 	var events := _run(AttackAction.new(_rogue, _goblin(), WeaponDef.unarmed_strike()), [15])
 	assert_int((_events_of(events, DamageDealtEvent)[0] as DamageDealtEvent).amount).is_equal(0)
-	assert_int(_rogue.sneak_attack_turn).is_equal(-1)
+	assert_bool(_rogue.turn_uses.has(Feature.SNEAK_ATTACK)).is_false()
 
 
 func test_an_unarmed_strike_needs_no_hand() -> void:

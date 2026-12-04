@@ -556,8 +556,8 @@ static func short_rest_line(name: String, result: ShortRestResult) -> String:
 	var parts: PackedStringArray = []
 	if result.hit_die_roll > 0:
 		parts.append("panse ses plaies (dé de vie %d, +%d PV)" % [result.hit_die_roll, result.healed])
-	if result.second_wind_regained:
-		parts.append("retrouve une utilisation de %s" % Texts.SECOND_WIND)
+	for feature in result.regained:
+		parts.append("retrouve une utilisation de %s" % feature.display_name)
 	if parts.is_empty():
 		return "Repos court : %s n'a besoin de rien." % name
 	return "Repos court : %s %s." % [name, " et ".join(parts)]

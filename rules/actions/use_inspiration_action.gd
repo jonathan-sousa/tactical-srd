@@ -23,7 +23,7 @@ func usable_while_incapacitated() -> bool:
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var window := state.pending as InspirationWindow
 	state.pending = null
-	actor.heroic_inspiration = false
+	actor.spend_use(Feature.HEROIC_INSPIRATION)
 	if window.test == null:
 		var change := AttackResolver.reroll_lowest_damage_die(window.damage, dice)
 		var damage_events: Array[CombatEvent] = [InspirationUsedEvent.new(actor, change[0], change[1])]

@@ -22,12 +22,14 @@ var hp: int
 var position: Vector2i
 ## Réaction encore disponible ? Une seule entre deux de ses tours (SRD).
 var reaction_available: bool = true
-## Utilisations de Second Wind restantes.
-var second_wind_uses: int
+## Utilisations restantes des capacités qui en comptent (Second souffle,
+## Inspiration héroïque), par id de capacité (Feature.uses).
+var resources: Dictionary[StringName, int] = {}
+## Numéro du dernier tour où a servi chaque capacité utilisable une fois par
+## tour (Savage Attacker, Attaque sournoise), par id de capacité.
+var turn_uses: Dictionary[StringName, int] = {}
 ## Dés de vie restants (repos court). Un par niveau au départ.
 var hit_dice: int
-## Inspiration héroïque disponible ?
-var heroic_inspiration: bool
 ## Objets qu'il a : les armes de sa fiche, puis ce qu'il a ramassé ou
 ## gardé d'un combat précédent (SRD : on peut ramasser n'importe quel
 ## objet). La fiche, partagée, ne change jamais.
@@ -46,10 +48,6 @@ var held: Array[ItemDef] = []
 ## Objets de `items` (sauf ceux qui se comptent, comme les dagues) qu'il
 ## n'a plus : lâchés au sol.
 var lost: Array[StringName] = []
-## Numéro du dernier tour où Savage Attacker a servi (une fois par tour).
-var savage_attacker_turn: int = -1
-## Numéro du dernier tour où l'Attaque sournoise a servi (une fois par tour).
-var sneak_attack_turn: int = -1
 
 # À 0 PV (SRD « Dropping to 0 Hit Points ») : un monstre meurt aussitôt, un
 # personnage perd connaissance et fait des jets contre la mort.
@@ -75,9 +73,10 @@ func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_position: Vecto
 	side = p_side
 	position = p_position
 	hp = p_definition.max_hp
-	second_wind_uses = p_definition.second_wind_uses
+	for feature in p_definition.features:
+		if feature.uses > 0:
+			resources[feature.id] = feature.uses
 	hit_dice = p_definition.level
-	heroic_inspiration = p_definition.heroic_inspiration
 	items.assign(p_definition.weapons)
 	quantities.assign(p_definition.weapon_quantities)
 	held.assign(p_definition.starting_hands())
@@ -133,9 +132,20 @@ func take_damage(amount: int) -> int:
 	return lost
 
 
-## Chance du Halfelin : ses 1 au d20 sont relancés.
-func is_lucky() -> bool:
-	return definition.has_trait(CharacterDef.HALFLING_LUCK)
+## Utilisations restantes de cette capacité (0 s'il ne l'a pas).
+func uses_left(feature_id: StringName) -> int:
+	return resources.get(feature_id, 0)
+
+
+## Dépense une utilisation de cette capacité, s'il lui en reste.
+func spend_use(feature_id: StringName) -> void:
+	if uses_left(feature_id) > 0:
+		resources[feature_id] -= 1
+
+
+## Cette capacité a-t-elle déjà servi au tour numéro `turn` ?
+func has_used_on_turn(feature_id: StringName, turn: int) -> bool:
+	return turn_uses.get(feature_id, -1) == turn
 
 
 ## Nom court (CharacterDef.short_name), numéroté comme `display_name`.

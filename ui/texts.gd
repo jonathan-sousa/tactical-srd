@@ -550,45 +550,6 @@ const EFFECT_DESCRIPTIONS: Dictionary[StringName, String] = {
 	"avantage à son prochain test de la compétence choisie par l'aidant, avant le début du prochain tour de l'aidant (action Aider).",
 }
 
-## Traits de fiche qui ne sont pas des constantes de CharacterDef : on les
-## déduit des champs de la fiche (voir `traits_of`).
-const SECOND_WIND_TRAIT := &"second_wind"
-const HEROIC_INSPIRATION_TRAIT := &"heroic_inspiration"
-const SNEAK_ATTACK_TRAIT := &"sneak_attack"
-const ADVANTAGE_DAMAGE_TRAIT := &"advantage_damage"
-
-const TRAIT_NAMES: Dictionary[StringName, String] = {
-	CharacterDef.GREAT_WEAPON_FIGHTING: "Great Weapon Fighting",
-	CharacterDef.SAVAGE_ATTACKER: "Savage Attacker",
-	CharacterDef.NIMBLE_ESCAPE: "Fuite agile (Nimble Escape)",
-	CharacterDef.ALERT: "Alert",
-	CharacterDef.HALFLING_LUCK: "Chance du Halfelin",
-	CharacterDef.NATURALLY_STEALTHY: "Discrétion naturelle",
-	CharacterDef.SKILLED: "Skilled",
-	SECOND_WIND_TRAIT: SECOND_WIND,
-	HEROIC_INSPIRATION_TRAIT: HEROIC_INSPIRATION,
-	SNEAK_ATTACK_TRAIT: SNEAK_ATTACK,
-	ADVANTAGE_DAMAGE_TRAIT: "Dégâts avec l'avantage",
-}
-
-const TRAIT_DESCRIPTIONS: Dictionary[StringName, String] = {
-	CharacterDef.GREAT_WEAPON_FIGHTING:
-	"avec une arme de corps à corps à deux mains, chaque 1 ou 2 d'un dé de dégâts compte comme un 3.",
-	CharacterDef.SAVAGE_ATTACKER:
-	"une fois par tour, lance deux fois les dés de dégâts de l'arme et garde le meilleur résultat.",
-	CharacterDef.NIMBLE_ESCAPE: "se désengager ou se cacher par une action bonus.",
-	CharacterDef.ALERT:
-	"ajoute sa maîtrise à l'initiative, et peut échanger son initiative avec un allié au début du combat.",
-	CharacterDef.HALFLING_LUCK: "un 1 au d20 d'un jet d'attaque, d'un test ou d'un jet de sauvegarde est relancé.",
-	CharacterDef.NATURALLY_STEALTHY: "peut se cacher derrière une créature plus grande que lui.",
-	CharacterDef.SKILLED: "trois compétences maîtrisées en plus (don d'origine de l'Humain).",
-	SECOND_WIND_TRAIT: "action bonus : regagne 1d10 + son niveau en PV.",
-	HEROIC_INSPIRATION_TRAIT: "relance un dé de son choix, une fois.",
-	SNEAK_ATTACK_TRAIT:
-	"une fois par tour, dégâts en plus avec une arme de finesse ou à distance, si l'attaque a l'avantage ou si un allié est au contact de la cible.",
-	ADVANTAGE_DAMAGE_TRAIT: "dégâts en plus quand l'attaque a l'avantage.",
-}
-
 ## Influencer : les deux façons, dans la barre.
 const INFLUENCE_OPTIONS: Dictionary[StringName, String] = {
 	CharacterDef.INTIMIDATION: "Intimider : fuir",
