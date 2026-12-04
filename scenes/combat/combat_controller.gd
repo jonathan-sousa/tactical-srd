@@ -518,22 +518,14 @@ func answer_pending() -> void:
 ## Réponse donnée sans question, selon les réglages « Choix en combat »
 ## (voir Settings), ou `null` s'il faut demander.
 func _automatic_answer(decision: PendingDecision) -> Action:
-	var decider := decision.decider
-	if decision is LuckWindow:
-		match Settings.choice(Settings.HALFLING_LUCK):
-			Settings.Choice.ALWAYS:
-				return UseLuckAction.new(decider)
-			Settings.Choice.NEVER:
-				return DeclineLuckAction.new(decider)
-	elif decision is SavageAttackerWindow:
-		if Settings.choice(Settings.SAVAGE_ATTACKER) != Settings.Choice.ASK:
-			return KeepDamageRollAction.new(decider, (decision as SavageAttackerWindow).best_index())
-	elif decision is ReactionWindow:
-		match Settings.choice(Settings.OPPORTUNITY_ATTACK):
-			Settings.Choice.ALWAYS:
-				return OpportunityAttackAction.new(decider)
-			Settings.Choice.NEVER:
-				return DeclineReactionAction.new(decider)
+	var key := decision.choice_key()
+	if key.is_empty():
+		return null
+	match Settings.choice(key):
+		Settings.Choice.ALWAYS:
+			return decision.automatic_answer(true)
+		Settings.Choice.NEVER:
+			return decision.automatic_answer(false)
 	return null
 
 

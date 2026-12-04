@@ -25,62 +25,103 @@ const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7
 ## État partagé de la scène (donné par le contrôleur).
 var session: CombatSession
 
+## La question à poser pour chaque type de décision.
+var _askers: Dictionary[Script, Callable] = {}
+
 @onready var _decision_question: Label = %DecisionQuestionLabel
+
+
+func _init() -> void:
+	_register_askers()
 
 
 ## Pose au joueur la question qui correspond à la décision, et renvoie
 ## l'action qui traduit sa réponse. La question nomme le personnage qui
 ## décide quand le groupe en compte plusieurs.
 func ask_player(decision: PendingDecision) -> Action:
-	var decider := decision.decider
-	var prefix := "%s : " % decider.display_name if session.state.party().size() > 1 else ""
-	if decision is InitiativeSwapWindow:
-		# Avant le premier tour : on montre la fiche de celui qui décide. Un
-		# allié à la fois, dans l'ordre d'initiative.
-		if decider != session.player:
-			controller.take_command(decider)
-		hud.refresh()
-		for ally in (decision as InitiativeSwapWindow).allies:
-			if await _ask(prefix + LogTexts.initiative_swap_prompt(decider, ally, session.state)):
-				return SwapInitiativeAction.new(decider, ally)
-		return DeclineSwapAction.new(decider)
-	if decision is InitiativeTieWindow:
-		var tie := decision as InitiativeTieWindow
-		var names: PackedStringArray = []
-		for combatant in tie.tied:
-			names.append(combatant.display_name)
-		var first := await ask_choice(PromptTexts.initiative_tie_prompt(tie, session.state), names)
-		return OrderInitiativeAction.new(decider, tie.tied[maxi(first, 0)])
-	if decision is LuckWindow:
-		if await _ask(prefix + PromptTexts.luck_prompt((decision as LuckWindow).test)):
-			return UseLuckAction.new(decider)
-		return DeclineLuckAction.new(decider)
-	if decision is InspirationWindow:
-		var window := decision as InspirationWindow
-		var question := (
-			PromptTexts.inspiration_prompt(window.test)
-			if window.test != null
-			else PromptTexts.damage_inspiration_prompt(window.damage)
+	var prefix := "%s : " % decision.decider.display_name if session.state.party().size() > 1 else ""
+	var asker: Callable = _askers.get(decision.get_script(), Callable())
+	if not asker.is_valid():
+		push_error(
+			"Combat : aucune question pour la décision %s." % (decision.get_script() as Script).get_global_name()
 		)
-		if await _ask(prefix + question):
-			return UseInspirationAction.new(decider)
-		return DeclineInspirationAction.new(decider)
-	if decision is SavageAttackerWindow:
-		var savage := decision as SavageAttackerWindow
-		var rolls: PackedStringArray = [
-			PromptTexts.damage_choice(savage.rolls[0]), PromptTexts.damage_choice(savage.rolls[1])
-		]
-		var kept := await ask_choice(prefix + PromptTexts.savage_attacker_prompt(savage), rolls)
-		return KeepDamageRollAction.new(decider, maxi(kept, 0))
-	if decision is ReadyWindow:
-		return await _ask_readied(decision as ReadyWindow, prefix)
-	if decision is ShoveWindow:
-		var options: PackedStringArray = [Texts.SHOVE_PUSH, Texts.SHOVE_PRONE]
-		var picked := await ask_choice(prefix + PromptTexts.shove_prompt(decision as ShoveWindow), options)
-		return ChooseShoveAction.new(decider, picked == 0)
-	# Attaque d'opportunité : une arme en main, la frappe à mains nues, ou
-	# Agripper et Pousser quand ils sont possibles ; ou ne pas réagir.
-	var mover := (decision as ReactionWindow).mover
+		return decision.decline()
+	# Note GDScript : `await` sur un appel qui n'attend rien rend la main
+	# aussitôt ; toutes les questions se traitent de la même façon.
+	return await asker.call(decision, prefix)
+
+
+# Note Godot : un nom de classe (`class_name`) désigne aussi son script, qui
+# sert de clé, comme dans EventPlayer.
+func _register_askers() -> void:
+	_askers = {
+		InitiativeSwapWindow: _ask_swap,
+		InitiativeTieWindow: _ask_tie,
+		LuckWindow: _ask_luck,
+		InspirationWindow: _ask_inspiration,
+		SavageAttackerWindow: _ask_savage_attacker,
+		ReadyWindow: _ask_readied,
+		ShoveWindow: _ask_shove,
+		ReactionWindow: _ask_reaction,
+	}
+
+
+## Alert, avant le premier tour : on montre la fiche de celui qui décide, et
+## on propose un allié à la fois, dans l'ordre d'initiative.
+func _ask_swap(window: InitiativeSwapWindow, prefix: String) -> Action:
+	var decider := window.decider
+	if decider != session.player:
+		controller.take_command(decider)
+	hud.refresh()
+	for ally in window.allies:
+		if await _ask(prefix + LogTexts.initiative_swap_prompt(decider, ally, session.state)):
+			return SwapInitiativeAction.new(decider, ally)
+	return window.decline()
+
+
+func _ask_tie(tie: InitiativeTieWindow, _prefix: String) -> Action:
+	var names: PackedStringArray = []
+	for combatant in tie.tied:
+		names.append(combatant.display_name)
+	var first := await ask_choice(PromptTexts.initiative_tie_prompt(tie, session.state), names)
+	return OrderInitiativeAction.new(tie.decider, tie.tied[maxi(first, 0)])
+
+
+func _ask_luck(window: LuckWindow, prefix: String) -> Action:
+	if await _ask(prefix + PromptTexts.luck_prompt(window.test)):
+		return UseLuckAction.new(window.decider)
+	return window.decline()
+
+
+func _ask_inspiration(window: InspirationWindow, prefix: String) -> Action:
+	var question := (
+		PromptTexts.inspiration_prompt(window.test)
+		if window.test != null
+		else PromptTexts.damage_inspiration_prompt(window.damage)
+	)
+	if await _ask(prefix + question):
+		return UseInspirationAction.new(window.decider)
+	return window.decline()
+
+
+func _ask_savage_attacker(savage: SavageAttackerWindow, prefix: String) -> Action:
+	var rolls: PackedStringArray = [
+		PromptTexts.damage_choice(savage.rolls[0]), PromptTexts.damage_choice(savage.rolls[1])
+	]
+	var kept := await ask_choice(prefix + PromptTexts.savage_attacker_prompt(savage), rolls)
+	return KeepDamageRollAction.new(savage.decider, maxi(kept, 0))
+
+
+func _ask_shove(window: ShoveWindow, prefix: String) -> Action:
+	var options: PackedStringArray = [Texts.SHOVE_PUSH, Texts.SHOVE_PRONE]
+	var picked := await ask_choice(prefix + PromptTexts.shove_prompt(window), options)
+	return ChooseShoveAction.new(window.decider, picked == 0)
+
+
+## Attaque d'opportunité : une arme en main, la frappe à mains nues, ou
+## Agripper et Pousser quand ils sont possibles ; ou ne pas réagir.
+func _ask_reaction(window: ReactionWindow, prefix: String) -> Action:
+	var decider := window.decider
 	var answers: Array[Action] = []
 	var labels: PackedStringArray = []
 	for weapon in OpportunityAttacks.opportunity_weapons(session.state, decider):
@@ -91,10 +132,10 @@ func ask_player(decision: PendingDecision) -> Action:
 		if strike.validate(session.state).is_empty():
 			answers.append(strike)
 			labels.append(Texts.UNARMED_MODE_NAMES[ActionBar.UNARMED_MODES[mode + 1]])
-	var picked_answer := await ask_choice(prefix + PromptTexts.reaction_weapon_prompt(mover), labels, true)
-	if picked_answer < 0:
-		return DeclineReactionAction.new(decider)
-	return answers[picked_answer]
+	var picked := await ask_choice(prefix + PromptTexts.reaction_weapon_prompt(window.mover), labels, true)
+	if picked < 0:
+		return window.decline()
+	return answers[picked]
 
 
 ## Le déclencheur d'une action préparée : jouer la réponse, ou laisser
@@ -104,7 +145,7 @@ func ask_player(decision: PendingDecision) -> Action:
 func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 	var readier := window.decider
 	var plan := window.plan
-	var decline := DeclineReadiedAction.new(readier)
+	var decline := window.decline()
 	var question := prefix + PromptTexts.ready_prompt(window)
 	match plan.response:
 		MagicAction.ID:

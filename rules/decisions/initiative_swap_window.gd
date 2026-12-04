@@ -30,3 +30,17 @@ static func open(state: CombatState) -> InitiativeSwapWindow:
 		if not window.allies.is_empty():
 			return window
 	return null
+
+
+func decline() -> Action:
+	return DeclineSwapAction.new(decider)
+
+
+## L'IA laisse passer devant elle le premier allié qui jouait après elle :
+## le Guerrier engage, le Roublard frappe ensuite à son côté.
+func ai_answer(state: CombatState) -> Action:
+	var rank := state.initiative_rank(decider)
+	for ally in allies:
+		if state.initiative_rank(ally) > rank:
+			return SwapInitiativeAction.new(decider, ally)
+	return decline()

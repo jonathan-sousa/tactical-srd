@@ -35,9 +35,9 @@ const SPEED_PACES: Dictionary[CombatSpeed, float] = {
 }
 
 ## Clés des choix réglables, dans l'ordre des options.
-const HALFLING_LUCK := "halfling_luck"
-const SAVAGE_ATTACKER := "savage_attacker"
-const OPPORTUNITY_ATTACK := "opportunity_attack"
+const HALFLING_LUCK := LuckWindow.CHOICE_KEY
+const SAVAGE_ATTACKER := SavageAttackerWindow.CHOICE_KEY
+const OPPORTUNITY_ATTACK := ReactionWindow.CHOICE_KEY
 const CHOICE_KEYS: Array[String] = [HALFLING_LUCK, SAVAGE_ATTACKER, OPPORTUNITY_ATTACK]
 
 var path := DEFAULT_PATH

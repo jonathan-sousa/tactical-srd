@@ -29,3 +29,8 @@ static func open(state: CombatState) -> InitiativeTieWindow:
 			return InitiativeTieWindow.new(group)
 		i = j
 	return null
+
+
+## Sans rien demander, et pour l'IA : laisser l'ordre tel quel.
+func decline() -> Action:
+	return OrderInitiativeAction.new(decider, tied[0])

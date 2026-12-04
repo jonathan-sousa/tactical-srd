@@ -66,24 +66,8 @@ func _play(action: Action, actor: Combatant) -> Array[CombatEvent]:
 	var reason := action.validate(state)
 	if not reason.is_empty():
 		refused.append("%s : %s" % [(action.get_script() as Script).get_global_name(), reason])
-		# Pour ne jamais rester bloqué : on finit le tour (ou on décline).
-		if state.pending is ReactionWindow:
-			action = DeclineReactionAction.new(actor)
-		elif state.pending is InspirationWindow:
-			action = DeclineInspirationAction.new(actor)
-		elif state.pending is LuckWindow:
-			action = DeclineLuckAction.new(actor)
-		elif state.pending is SavageAttackerWindow:
-			action = KeepDamageRollAction.new(actor, 0)
-		elif state.pending is ReadyWindow:
-			action = DeclineReadiedAction.new(actor)
-		elif state.pending is ShoveWindow:
-			action = ChooseShoveAction.new(actor, false)
-		elif state.pending is InitiativeTieWindow:
-			action = OrderInitiativeAction.new(actor, (state.pending as InitiativeTieWindow).tied[0])
-		elif state.pending is InitiativeSwapWindow:
-			action = DeclineSwapAction.new(actor)
-		else:
-			action = EndTurnAction.new(actor)
+		# Pour ne jamais rester bloqué : on décline la décision en attente,
+		# ou on finit le tour.
+		action = state.pending.decline() if state.pending != null else EndTurnAction.new(actor)
 	actions.append(action)
 	return action.execute(state, dice)

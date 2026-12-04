@@ -319,6 +319,15 @@ func begin_first_turn() -> Array[CombatEvent]:
 	return [TurnStartedEvent.new(active(), round)]
 
 
+## Rang d'un combattant dans l'ordre d'initiative (0 : le premier), -1
+## s'il n'y figure pas.
+func initiative_rank(combatant: Combatant) -> int:
+	for i in initiative.size():
+		if initiative[i].combatant == combatant:
+			return i
+	return -1
+
+
 ## Combattant dont c'est le tour.
 func active() -> Combatant:
 	if _active_index < 0:
