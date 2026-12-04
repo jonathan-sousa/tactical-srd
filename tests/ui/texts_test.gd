@@ -43,10 +43,19 @@ func test_advantage_line_shows_both_dice() -> void:
 
 func test_every_action_reason_has_a_text() -> void:
 	# Toutes les constantes de raison déclarées par Action, sans les lister
-	# à la main : une nouvelle raison sans texte fait échouer ce test.
-	for constant: String in (Action as Script).get_script_constant_map():
-		var code: StringName = (Action as Script).get_script_constant_map()[constant]
+	# à la main : une nouvelle raison sans texte fait échouer ce test. Les
+	# énumérations (Action.Cost) sont aussi des constantes : on les saute.
+	var constants := (Action as Script).get_script_constant_map()
+	for constant: String in constants:
+		if typeof(constants[constant]) != TYPE_STRING_NAME:
+			continue
+		var code: StringName = constants[constant]
 		assert_bool(Texts.REASONS.has(code)).override_failure_message("Raison sans texte : %s" % code).is_true()
+
+
+func test_every_cost_has_a_word() -> void:
+	for cost: Action.Cost in Action.Cost.values():
+		assert_bool(Texts.COST_NAMES.has(cost)).override_failure_message("Coût sans mot : %d" % cost).is_true()
 
 
 func test_every_standard_action_and_effect_has_texts() -> void:

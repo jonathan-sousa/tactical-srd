@@ -106,6 +106,10 @@ static func spend_charges(caster: Combatant, wand: WeaponDef, spent: int, dice: 
 	return event
 
 
+func _cost(_state: CombatState) -> Cost:
+	return Cost.ACTION
+
+
 func _validate(state: CombatState) -> StringName:
 	if _action_spent(state):
 		return ACTION_ALREADY_USED

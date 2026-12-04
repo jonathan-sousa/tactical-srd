@@ -9,6 +9,11 @@
 class_name Action
 extends RefCounted
 
+## Ce que coûte une action dans le tour (SRD « Actions », « Bonus Action »,
+## « Reactions », « Movement »). FREE : rien (fin de tour, réponse à une
+## question, interaction gratuite avec un objet).
+enum Cost { ACTION, BONUS_ACTION, REACTION, MOVEMENT, FREE }
+
 const COMBAT_OVER := &"combat_over"
 const NOT_YOUR_TURN := &"not_your_turn"
 const SAME_CELL := &"same_cell"
@@ -107,6 +112,12 @@ func usable_while_incapacitated() -> bool:
 	return false
 
 
+## Ce que l'action coûte, ici et maintenant. Une action préparée qui se
+## déclenche prend la réaction (SRD « Ready »), quelle qu'elle soit.
+func cost(state: CombatState) -> Cost:
+	return Cost.REACTION if readied else _cost(state)
+
+
 ## Applique l'action. À n'appeler qu'après un `validate` vide.
 func execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	assert(validate(state).is_empty(), "Action invalide : %s" % validate(state))
@@ -132,8 +143,14 @@ func _spend_action(state: CombatState) -> void:
 		state.action_used = true
 
 
-# Note Godot : GDScript n'a pas de méthode abstraite pour une classe
-# ordinaire ; les sous-classes redéfinissent ces deux méthodes.
+# Les sous-classes redéfinissent ces méthodes. Note Godot : GDScript a des
+# méthodes abstraites depuis Godot 4.5 (`@abstract`), mais celles-ci ont un
+# corps par défaut, et gdtoolkit 4.5.0 ne lit peut-être pas l'annotation.
+# Par défaut, une action ne coûte rien : fin de tour, réponse à une décision.
+func _cost(_state: CombatState) -> Cost:
+	return Cost.FREE
+
+
 func _validate(_state: CombatState) -> StringName:
 	return &""
 

@@ -84,6 +84,10 @@ func _init(
 	unarmed_mode = p_unarmed_mode if weapon.is_unarmed() else &""
 
 
+func _cost(_state: CombatState) -> Cost:
+	return Cost.ACTION
+
+
 func _validate(state: CombatState) -> StringName:
 	if state.action_used:
 		return ACTION_ALREADY_USED

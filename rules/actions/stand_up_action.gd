@@ -9,21 +9,25 @@ const RECORD := "stand_up"
 
 ## Déplacement nécessaire pour se relever, en cases.
 @warning_ignore("integer_division")
-static func cost(state: CombatState, combatant: Combatant) -> int:
+static func squares_needed(state: CombatState, combatant: Combatant) -> int:
 	return Movement.speed_in_squares(state, combatant) / 2
+
+
+func _cost(_state: CombatState) -> Cost:
+	return Cost.MOVEMENT
 
 
 func _validate(state: CombatState) -> StringName:
 	if not Effects.has_effect(state, actor, Effect.PRONE):
 		return NOT_PRONE
-	var squares := cost(state, actor)
+	var squares := squares_needed(state, actor)
 	if Movement.speed_in_squares(state, actor) == 0 or state.movement_left < squares:
 		return NOT_ENOUGH_MOVEMENT
 	return &""
 
 
 func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
-	Movement.spend_movement(state, cost(state, actor))
+	Movement.spend_movement(state, squares_needed(state, actor))
 	Effects.remove_effect(state, actor, Effect.PRONE)
 	return [EffectEndedEvent.new(actor, Effect.PRONE)]
 

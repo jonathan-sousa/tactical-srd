@@ -3,10 +3,15 @@
 class_name SecondWindAction
 extends Action
 
+const ID := &"second_wind"
 const HEALING_DIE := "1d10"
 
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "second_wind"
+
+
+func _cost(_state: CombatState) -> Cost:
+	return Cost.BONUS_ACTION
 
 
 func _validate(state: CombatState) -> StringName:

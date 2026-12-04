@@ -49,6 +49,10 @@ static func needs_utilize(state: CombatState) -> bool:
 	return state.object_interaction_used
 
 
+func _cost(state: CombatState) -> Cost:
+	return Cost.ACTION if needs_utilize(state) else Cost.FREE
+
+
 func _validate(state: CombatState) -> StringName:
 	if not readied and state.object_interaction_used and state.action_used:
 		return ACTION_ALREADY_USED

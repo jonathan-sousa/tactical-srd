@@ -36,6 +36,10 @@ func answers() -> Script:
 	return ReactionWindow
 
 
+func _cost(_state: CombatState) -> Cost:
+	return Cost.REACTION
+
+
 func _validate(state: CombatState) -> StringName:
 	if weapon == null or not OpportunityAttacks.opportunity_weapons(state, actor).has(weapon):
 		return NO_WEAPON

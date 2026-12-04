@@ -31,6 +31,10 @@ func _init(p_actor: Combatant, p_kind: StringName, p_bonus_action: bool = false)
 	bonus_action = p_bonus_action
 
 
+func _cost(_state: CombatState) -> Cost:
+	return Cost.BONUS_ACTION if bonus_action else Cost.ACTION
+
+
 func _validate(state: CombatState) -> StringName:
 	if bonus_action:
 		if kind != DISENGAGE or not actor.definition.has_trait(CharacterDef.NIMBLE_ESCAPE):
