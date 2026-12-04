@@ -67,16 +67,7 @@ const TACTICAL_DIFFICULT_COLOR := Color(0.65, 0.4, 0.15, 0.35)
 const TACTICAL_DIFFICULT_BORDER := Color(0.85, 0.55, 0.25, 0.9)
 const TACTICAL_TAG_SIZE := 16
 ## Coût du trajet, écrit sur la case d'arrivée.
-## Armes au sol : planche de tuiles 16 px (Tiny Dungeon), dans cet ordre.
-const WEAPON_SPRITES: Texture2D = preload("res://assets/sprites/weapons.png")
-const WEAPON_SPRITE_INDEX: Dictionary[StringName, int] = {
-	&"dagger": 0,
-	&"shortsword": 1,
-	&"scimitar": 2,
-	&"greatsword": 3,
-	&"flail": 4,
-	&"javelin": 5,
-}
+## Objets au sol : l'image de chacun (ItemDef.ground_icon).
 const ITEM_SIZE := 28.0
 const BOW_COLOR := Color(0.62, 0.42, 0.22)
 
@@ -162,7 +153,7 @@ var tactical_threats: Array[Vector2i] = []:
 		tactical_threats = value
 		queue_redraw()
 
-## Armes au sol : case → identifiants des armes posées là.
+## Objets au sol : case → objets posés là (ItemDef).
 var ground_items: Dictionary[Vector2i, Array] = {}:
 	set(value):
 		ground_items = value
@@ -346,23 +337,20 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2(_hovered) * CELL_SIZE, Vector2.ONE * CELL_SIZE).grow(-2), HOVER_COLOR, false, 2.0)
 
 
-## Armes au sol, dans le coin bas gauche de leur case, au-dessus du pion
-## (elles n'en cachent que le coin), décalées si elles sont plusieurs.
+## Objets au sol, dans le coin bas gauche de leur case, au-dessus du pion
+## (ils n'en cachent que le coin), décalés s'ils sont plusieurs.
 func _draw_ground_items() -> void:
 	var layer := _items_layer
 	for cell: Vector2i in ground_items:
-		var ids: Array = ground_items[cell]
+		var items: Array = ground_items[cell]
 		var corner := Vector2(cell) * CELL_SIZE + Vector2(-2, CELL_SIZE - ITEM_SIZE + 2)
-		for i in mini(ids.size(), 3):
+		for i in mini(items.size(), 3):
 			var at := Rect2(corner + Vector2(i * 9, 0), Vector2.ONE * ITEM_SIZE)
-			var id: StringName = ids[i]
-			if WEAPON_SPRITE_INDEX.has(id):
-				layer.draw_texture_rect_region(WEAPON_SPRITES, at, Rect2(WEAPON_SPRITE_INDEX[id] * 16, 0, 16, 16))
-			elif id != &"shortbow" and Icons.has_icon(id):
-				# Un objet (la baguette) : son icône de la barre.
-				layer.draw_texture_rect(Icons.of(id), at, false)
+			var item: ItemDef = items[i]
+			if item.ground_icon != null:
+				layer.draw_texture_rect(item.ground_icon, at, false)
 			else:
-				# Pas de tuile d'arc : un arc tracé.
+				# Pas d'image (l'arc) : un arc tracé.
 				var center := at.get_center()
 				var radius := ITEM_SIZE * 0.35
 				layer.draw_arc(center, radius, -PI * 0.75, PI * 0.75, 12, BOW_COLOR, 3.0)
@@ -372,11 +360,11 @@ func _draw_ground_items() -> void:
 					Color.WHITE,
 					1.0
 				)
-		if ids.size() > 3:
+		if items.size() > 3:
 			layer.draw_string(
 				ThemeDB.fallback_font,
 				corner + Vector2(ITEM_SIZE + 18, ITEM_SIZE * 0.7),
-				"×%d" % ids.size(),
+				"×%d" % items.size(),
 				HORIZONTAL_ALIGNMENT_LEFT,
 				-1,
 				14,

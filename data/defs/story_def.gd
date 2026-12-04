@@ -5,6 +5,9 @@ class_name StoryDef
 extends Resource
 
 @export var first_step: StringName
+## Fiches du groupe (ids de `res://data/characters`), dans l'ordre : celui
+## des cases de départ des rencontres.
+@export var party: Array[StringName] = []
 @export var steps: Array[StoryStep] = []
 
 

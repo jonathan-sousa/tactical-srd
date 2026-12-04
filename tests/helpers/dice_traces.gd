@@ -69,16 +69,17 @@ static func trace_of(combat: StringName, seed_value: int) -> PackedStringArray:
 ## (aucun ennemi en vue) : l'IA joue son tour.
 static func _use_wand(state: CombatState, rogue: Combatant, dice: Dice) -> bool:
 	var target: Combatant = null
+	var wand := rogue.item_by_id(WAND) as MagicItemDef
 	for enemy in state.living_enemies_of(rogue):
-		if MagicAction.can_target(state, rogue, enemy).is_empty():
+		if MagicAction.can_target(state, rogue, wand, enemy).is_empty():
 			target = enemy
 			break
 	if target == null:
 		return false
 	var targets: Array[Combatant] = []
-	for i in MagicAction.darts_for(WAND_CHARGES_SPENT):
+	for i in MagicAction.darts_for(wand, WAND_CHARGES_SPENT):
 		targets.append(target)
-	var action := MagicAction.new(rogue, rogue.weapon_by_id(WAND), WAND_CHARGES_SPENT, targets)
+	var action := MagicAction.new(rogue, wand, WAND_CHARGES_SPENT, targets)
 	if not action.validate(state).is_empty():
 		return false
 	action.execute(state, dice)

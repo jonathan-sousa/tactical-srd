@@ -1,8 +1,8 @@
-## Icônes de la barre de commandes : une par action, par option à mains nues
-## et par arme. Elles viennent toutes d'une planche (assets/icons/commands.png),
-## une bande de tuiles de 32 px : le 1-Bit Pack de Kenney pour les actions
-## (et l'option Assommer, après les armes), les armes de Tiny Dungeon (les
-## mêmes qu'au sol) pour les armes.
+## Icônes de la barre de commandes : une par action et par option à mains
+## nues. Elles viennent d'une planche (assets/icons/commands.png), une bande
+## de tuiles de 32 px : le 1-Bit Pack de Kenney. La planche garde aussi les
+## icônes des objets (armes de Tiny Dungeon, baguette), mais chaque objet
+## désigne la sienne dans son .tres (ItemDef.icon).
 ##
 ## Les tuiles d'origine font 16 px ; la planche est déjà agrandie ×2, sans
 ## lissage, pour que les pixels restent nets.
@@ -30,18 +30,10 @@ const INDEX: Dictionary[StringName, int] = {
 	WeaponDef.UNARMED_STRIKE: 13,
 	UnarmedStrikeAction.GRAPPLE_ID: 14,
 	UnarmedStrikeAction.SHOVE_ID: 15,
-	&"shortbow": 16,
-	&"dagger": 17,
-	&"shortsword": 18,
-	&"scimitar": 19,
-	&"greatsword": 20,
-	&"flail": 21,
-	&"javelin": 22,
 	SetLethalAction.ID: 23,
 	ReadyAction.MOVE: 24,
 	StudyAction.ID: 25,
 	InfluenceAction.ID: 26,
-	&"wand_of_magic_missiles": 27,
 	MagicAction.ID: 28,
 }
 
@@ -52,7 +44,7 @@ static func has_icon(id: StringName) -> bool:
 	return INDEX.has(id)
 
 
-## Icône d'une action, d'une option à mains nues ou d'une arme (par son id).
+## Icône d'une action ou d'une option à mains nues (par son id).
 ##
 ## Note Godot : une AtlasTexture affiche une région d'une autre texture. Elle
 ## s'utilise partout où une texture est attendue (ici, l'icône d'un bouton).
@@ -63,3 +55,11 @@ static func of(id: StringName) -> Texture2D:
 		atlas.region = Rect2(INDEX[id] * SIZE, 0, SIZE, SIZE)
 		_cache[id] = atlas
 	return _cache[id]
+
+
+## Icône d'une attaque : celle de l'option à mains nues `unarmed_mode`, ou
+## celle de l'arme. `null` s'il n'y en a pas.
+static func of_attack(weapon: WeaponDef, unarmed_mode: StringName) -> Texture2D:
+	if not weapon.is_unarmed():
+		return weapon.icon
+	return of(unarmed_mode) if has_icon(unarmed_mode) else null

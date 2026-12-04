@@ -17,9 +17,6 @@ signal progress_changed
 enum Outcome { DONE, VICTORY, DEFEAT }
 enum Next { STEP, DEFEAT_SCREEN, END }
 
-## Fiches du groupe, dans l'ordre (celui des cases de départ des rencontres).
-const PARTY_IDS: Array[StringName] = [&"fighter_lvl1", &"rogue_lvl1"]
-
 var registry: DataRegistry
 var story: StoryDef
 ## Étape en cours. Vide quand aucune partie n'est en cours.
@@ -43,7 +40,7 @@ var rest_dice: Dice
 
 
 func _ready() -> void:
-	setup(DataRegistry.load_from())
+	setup(DataRegistry.default())
 
 
 func setup(p_registry: DataRegistry) -> void:
@@ -53,7 +50,11 @@ func setup(p_registry: DataRegistry) -> void:
 		push_error("Données : %s" % error)
 	# Garde-fou : dans un jeu exporté, un registre vide passerait sinon
 	# inaperçu jusqu'au premier combat.
-	for id in PARTY_IDS:
+	if story == null:
+		return
+	if story.party.is_empty():
+		push_error("Données : l'histoire ne nomme aucun personnage du groupe.")
+	for id in story.party:
 		if registry.character(id) == null:
 			push_error("Données : fiche du joueur « %s » introuvable." % id)
 
@@ -61,7 +62,9 @@ func setup(p_registry: DataRegistry) -> void:
 ## Fiches du groupe, dans l'ordre. Vide si l'une d'elles manque.
 func party_definitions() -> Array[CharacterDef]:
 	var definitions: Array[CharacterDef] = []
-	for id in PARTY_IDS:
+	if story == null:
+		return definitions
+	for id in story.party:
 		var definition := registry.character(id)
 		if definition == null:
 			return []
@@ -122,15 +125,15 @@ func restore(
 	return true
 
 
-## Objet trouvé dans l'histoire : il rejoint les armes gardées du
+## Objet trouvé dans l'histoire : il rejoint les objets gardés du
 ## personnage (PartyMember.extra_weapons), avec toutes ses charges. Une
 ## seule fois.
-func _give(item: WeaponDef, to: StringName) -> void:
+func _give(item: ItemDef, to: StringName) -> void:
 	for member in party:
 		if member.id == to and not member.extra_weapons.has(item.id):
 			member.extra_weapons[item.id] = 1
-			if item.charges > 0:
-				member.item_charges[item.id] = item.charges
+			if item is MagicItemDef:
+				member.item_charges[item.id] = (item as MagicItemDef).charges
 
 
 ## Un type de monstre vient d'être étudié : il le reste pour toute la partie.

@@ -5,14 +5,14 @@ class_name ChargesSpentEvent
 extends CombatEvent
 
 var combatant: Combatant
-var item: WeaponDef
+var item: MagicItemDef
 var charges: int
 var charges_left: int
 var last_charge_roll: int = 0
 var destroyed: bool = false
 
 
-func _init(p_combatant: Combatant, p_item: WeaponDef, p_charges: int, p_charges_left: int) -> void:
+func _init(p_combatant: Combatant, p_item: MagicItemDef, p_charges: int, p_charges_left: int) -> void:
 	combatant = p_combatant
 	item = p_item
 	charges = p_charges

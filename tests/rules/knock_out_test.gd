@@ -63,7 +63,7 @@ func test_a_ranged_attack_still_kills() -> void:
 	far.hp = 2
 	far.position = Vector2i(4, 0)
 	var javelin := Fixtures.javelin()
-	_fighter.weapons.append(javelin)
+	_fighter.items.append(javelin)
 	_fighter.quantities[javelin.id] = 3
 	# Lancer à 4 cases, un gobelin au contact : désavantage, 15 et 15 ;
 	# 15 + 5 touche ; 1d6 + 3 = 4.

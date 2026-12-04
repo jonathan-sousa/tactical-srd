@@ -6,9 +6,9 @@ Projet Phénix est un jeu Godot 4.7 en GDScript typé. Le code est rangé en tro
 
 | Dossier | Contenu | Dépend de |
 |---|---|---|
-| `rules/` | Moteur de règles du SRD 5.2.1 : classes `RefCounted` seulement, aucun nœud ni affichage. | `data/defs/` |
-| `data/defs/`, `data/data_registry.gd` | Types de fiches (`CharacterDef`, `WeaponDef`, `EncounterDef`, `StoryDef`…) et leur chargement. Une fiche emploie le vocabulaire du moteur (`Abilities`, `DamageType`, `DiceExpression`). | `rules/` |
-| `data/**/*.tres` | Le contenu : personnages, armes, rencontres, dialogues, histoire. | `data/defs/` |
+| `rules/` | Moteur de règles du SRD 5.2.1 : classes `RefCounted` seulement, aucun nœud ni affichage. | `data/defs/`, `data/data_registry.gd` |
+| `data/defs/`, `data/data_registry.gd` | Types de fiches (`CharacterDef`, `ItemDef` et ses sous-types `WeaponDef` et `MagicItemDef`, `SpellDef`, `EncounterDef`, `StoryDef`…) et leur chargement. Une fiche emploie le vocabulaire du moteur (`Abilities`, `DamageType`, `DiceExpression`). `DataRegistry.default()` charge le contenu une fois ; les règles s'en servent pour retrouver un objet par son id (sauvegarde, enregistrement, objet ramassé). | `rules/` |
+| `data/**/*.tres` | Le contenu : personnages, armes, objets magiques, sorts, rencontres, dialogues, histoire (étapes et composition du groupe). Un objet porte ses icônes (barre de commandes, plateau). | `data/defs/` |
 | `autoload/` | Services globaux de Godot (singletons) : enchaînement des écrans, partie en cours, sauvegarde, options, son, mode démo. Ils rendent des états, jamais des phrases. | le domaine |
 | `scenes/`, `ui/` | Écrans, scène de combat et ses composants, textes, thème. | toutes les couches |
 

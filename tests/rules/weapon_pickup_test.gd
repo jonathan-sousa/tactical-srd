@@ -86,7 +86,7 @@ func test_a_second_dagger_joins_the_first() -> void:
 	_fighter.held.clear()
 	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
 	assert_int(Inventory.carried(_fighter, dagger)).is_equal(2)
-	assert_int(_fighter.weapons.count(dagger)).is_equal(1)
+	assert_int(_fighter.items.count(dagger)).is_equal(1)
 
 
 func test_a_picked_up_dagger_can_be_thrown() -> void:
@@ -173,7 +173,7 @@ func test_fighter_is_proficient_with_a_martial_weapon_off_its_sheet() -> void:
 
 func test_a_monster_is_proficient_with_the_weapons_of_its_stat_block() -> void:
 	_fight()
-	assert_int(_goblin().attack_bonus(_goblin().weapons[0])).is_equal(4)
+	assert_int(_goblin().attack_bonus(_goblin().weapons()[0])).is_equal(4)
 
 
 func test_a_heavy_weapon_under_strength_13_has_disadvantage() -> void:
@@ -265,7 +265,7 @@ func test_a_kept_dagger_adds_to_the_rogues_own() -> void:
 	var rogue := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
 	member.apply_to(rogue)
 	assert_int(Inventory.carried(rogue, rogue.weapon_by_id(&"dagger"))).is_equal(3)
-	assert_int(rogue.weapons.size()).is_equal(3)
+	assert_int(rogue.items.size()).is_equal(3)
 
 
 func test_kept_weapons_are_saved_and_read_back() -> void:
@@ -292,11 +292,12 @@ func test_an_unknown_kept_weapon_makes_the_save_invalid() -> void:
 	assert_object(PartyMember.from_dict(dict)).is_null()
 
 
-func test_weapons_are_found_by_id_in_the_game_data() -> void:
-	assert_str(WeaponDef.find(&"dagger").display_name).is_not_empty()
-	assert_object(WeaponDef.find(&"no_such_weapon")).is_null()
-	assert_object(WeaponDef.find(&"../characters/fighter_lvl1")).is_null()
-	assert_object(WeaponDef.find(&"")).is_null()
+func test_items_are_found_by_id_in_the_game_data() -> void:
+	var registry := DataRegistry.default()
+	assert_str(registry.item(&"dagger").display_name).is_not_empty()
+	assert_object(registry.item(&"no_such_weapon")).is_null()
+	assert_object(registry.item(&"../characters/fighter_lvl1")).is_null()
+	assert_object(registry.item(&"")).is_null()
 
 
 # --- Enregistrement ------------------------------------------------------------

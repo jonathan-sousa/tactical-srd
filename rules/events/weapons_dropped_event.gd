@@ -4,11 +4,11 @@ class_name WeaponsDroppedEvent
 extends CombatEvent
 
 var combatant: Combatant
-var weapons: Array[WeaponDef] = []
+var items: Array[ItemDef] = []
 var cell: Vector2i
 
 
-func _init(p_combatant: Combatant, p_weapons: Array[WeaponDef], p_cell: Vector2i) -> void:
+func _init(p_combatant: Combatant, p_items: Array[ItemDef], p_cell: Vector2i) -> void:
 	combatant = p_combatant
-	weapons = p_weapons
+	items = p_items
 	cell = p_cell

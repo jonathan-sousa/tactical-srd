@@ -23,7 +23,7 @@ var seen: Array[Combatant] = []
 ## Magie préparée : les charges déjà dépensées (le sort est lancé, gardé par
 ## Concentration), et l'objet qui l'a lancé.
 var charges: int = 0
-var item: WeaponDef
+var item: MagicItemDef
 
 
 func _init(

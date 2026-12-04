@@ -39,26 +39,26 @@ static func action_from_factory(session: CombatSession, id: StringName) -> Actio
 	return session.action_factories[id].call()
 
 
-## Gestes possibles avec le bouton Interagir : sortir une arme rangée,
-## ranger une arme tenue, ramasser une arme à portée de main.
+## Gestes possibles avec le bouton Interagir : sortir un objet rangé,
+## ranger un objet tenu, ramasser un objet à portée de main.
 static func interactions(session: CombatSession) -> Array[InteractAction]:
 	var state := session.state
 	var player := session.player
 	var found: Array[InteractAction] = []
 	var candidates: Array[InteractAction] = []
-	for weapon in player.weapons:
-		candidates.append(InteractAction.draw(player, weapon))
-	var stowable: Array[WeaponDef] = []
-	for weapon in player.held:
-		if not stowable.has(weapon):
-			stowable.append(weapon)
-			candidates.append(InteractAction.stow(player, weapon))
+	for item in player.items:
+		candidates.append(InteractAction.draw(player, item))
+	var stowable: Array[ItemDef] = []
+	for item in player.held:
+		if not stowable.has(item):
+			stowable.append(item)
+			candidates.append(InteractAction.stow(player, item))
 	var offered: Dictionary[String, bool] = {}
-	for item in GroundItems.items_in_reach(state, player):
-		var key := "%s %s" % [item.weapon.id, item.cell]
+	for ground_item in GroundItems.items_in_reach(state, player):
+		var key := "%s %s" % [ground_item.item.id, ground_item.cell]
 		if not offered.has(key):
 			offered[key] = true
-			candidates.append(InteractAction.pick_up(player, item.weapon.id, item.cell))
+			candidates.append(InteractAction.pick_up(player, ground_item.item.id, ground_item.cell))
 	for action in candidates:
 		if action.validate(state).is_empty():
 			found.append(action)
@@ -75,7 +75,7 @@ static func interaction_for_button(session: CombatSession) -> Action:
 	return InteractAction.new(player, HandStep.new(HandStep.Kind.PICK_UP, null, player.position))
 
 
-## Ramassages possibles maintenant (une arme à portée de main).
+## Ramassages possibles maintenant (un objet à portée de main).
 static func pick_ups(session: CombatSession) -> Array[InteractAction]:
 	var found: Array[InteractAction] = []
 	for action in interactions(session):
@@ -85,15 +85,15 @@ static func pick_ups(session: CombatSession) -> Array[InteractAction]:
 
 
 ## Pour le bouton Ramasser : un ramassage possible s'il y en a, sinon celui
-## d'une arme à portée, refusé avec sa raison (interaction déjà faite…).
+## d'un objet à portée, refusé avec sa raison (interaction déjà faite…).
 static func pick_up_for_button(session: CombatSession) -> Action:
 	var possible := pick_ups(session)
 	if not possible.is_empty():
 		return possible[0]
 	var player := session.player
-	var items := GroundItems.items_in_reach(session.state, player)
-	if not items.is_empty():
-		return InteractAction.pick_up(player, items[0].weapon.id, items[0].cell)
+	var in_reach := GroundItems.items_in_reach(session.state, player)
+	if not in_reach.is_empty():
+		return InteractAction.pick_up(player, in_reach[0].item.id, in_reach[0].cell)
 	return InteractAction.new(player, HandStep.new(HandStep.Kind.PICK_UP, null, player.position))
 
 
@@ -112,9 +112,11 @@ static func magic_for_button(session: CombatSession) -> Action:
 	var player := session.player
 	var item := MagicAction.magic_item_of(player)
 	var targets: Array[Combatant] = []
+	if item == null:
+		return MagicAction.new(player, item, 1, targets)
 	for enemy in state.living_enemies_of(player):
-		if MagicAction.can_target(state, player, enemy).is_empty():
-			for i in MagicAction.darts_for(1):
+		if MagicAction.can_target(state, player, item, enemy).is_empty():
+			for i in MagicAction.darts_for(item, 1):
 				targets.append(enemy)
 			break
 	return MagicAction.new(player, item, 1, targets)
@@ -252,7 +254,7 @@ static func _off_hand_or(session: CombatSession, attack: AttackAction) -> Attack
 	if not state.action_used or state.light_attack_weapon == null:
 		return attack
 	var candidates: Array[WeaponDef] = [session.weapon]
-	candidates.append_array(session.player.weapons)
+	candidates.append_array(session.player.weapons())
 	var first: AttackAction = null
 	for weapon in candidates:
 		var off_hand := AttackAction.new(session.player, attack.target, weapon)
@@ -286,8 +288,4 @@ static func token_cells(session: CombatSession, combatants: Array[Combatant]) ->
 ## Armes du volet Attaque : celles du personnage, sans ses objets (la
 ## baguette).
 static func attack_weapons(session: CombatSession) -> Array[WeaponDef]:
-	var found: Array[WeaponDef] = []
-	for weapon in session.player.weapons:
-		if weapon.is_weapon():
-			found.append(weapon)
-	return found
+	return session.player.weapons()

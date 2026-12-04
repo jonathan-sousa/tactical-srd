@@ -54,19 +54,19 @@ func refresh() -> void:
 		var reason := action.validate(session.state)
 		button.disabled = not player_turn or not reason.is_empty()
 
-	# Armes au sol, sur le plateau.
+	# Objets au sol, sur le plateau.
 	var ground_map: Dictionary[Vector2i, Array] = {}
-	for item in session.state.ground:
-		if not ground_map.has(item.cell):
-			ground_map[item.cell] = []
-		ground_map[item.cell].append(item.weapon.id)
+	for ground_item in session.state.ground:
+		if not ground_map.has(ground_item.cell):
+			ground_map[ground_item.cell] = []
+		ground_map[ground_item.cell].append(ground_item.item)
 	session.board.ground_items = ground_map
 
 	# Armes : plus de javelots, on revient à l'arme de corps à corps.
 	if session.weapon == null or not AttackAction.weapon_available(session.state, session.player, session.weapon):
 		session.weapon = session.player.melee_weapon()
 		if session.weapon == null:
-			for weapon in session.player.weapons:
+			for weapon in session.player.weapons():
 				if AttackAction.weapon_available(session.state, session.player, weapon):
 					session.weapon = weapon
 					break
@@ -85,8 +85,7 @@ func refresh() -> void:
 		else HudTexts.weapon_button(session.player, session.weapon)
 	)
 	session.command_bar.attack_button.text = HudTexts.attack_button(attack_name)
-	var attack_icon := session.unarmed_mode if session.weapon.is_unarmed() else session.weapon.id
-	session.command_bar.attack_button.icon = Icons.of(attack_icon) if Icons.has_icon(attack_icon) else null
+	session.command_bar.attack_button.icon = Icons.of_attack(session.weapon, session.unarmed_mode)
 	# Assommer : la case suit l'intention ; le bouton Attaque la rappelle.
 	session.knock_out_button.set_pressed_no_signal(not session.player.lethal)
 	session.knock_out_button.disabled = (

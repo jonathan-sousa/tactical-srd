@@ -186,7 +186,7 @@ func _ready() -> void:
 		_story_mode = true
 		encounter = step.encounter
 		members = GameState.party
-		ids = GameState.PARTY_IDS
+		ids = GameState.story.party
 	else:
 		encounter = encounter_override if encounter_override != null else registry.encounter(encounter_id)
 	var definitions: Array[CharacterDef] = []

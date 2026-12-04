@@ -55,8 +55,7 @@ func build_command_bar() -> void:
 	for i in weapons.size():
 		var weapon := weapons[i]
 		var button := _make_choice_button(group)
-		if Icons.has_icon(weapon.id):
-			button.icon = Icons.of(weapon.id)
+		button.icon = weapon.icon
 		button.pressed.connect(on_weapon_pressed.bind(weapon))
 		button.mouse_entered.connect(_on_weapon_hovered.bind(weapon, button))
 		if i < KeyMap.WEAPON_KEYS.size():
@@ -438,7 +437,7 @@ func on_weapon_pressed(weapon: WeaponDef) -> void:
 ## Deux armes légères : l'attaque de la main libre est possible.
 func _has_off_hand() -> bool:
 	var light := 0
-	for weapon in session.player.weapons:
+	for weapon in session.player.weapons():
 		if weapon.properties.has(WeaponDef.LIGHT):
 			light += 1
 	return light >= 2

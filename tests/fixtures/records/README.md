@@ -33,7 +33,7 @@ func _initialize() -> void:
 	var javelin: WeaponDef = fighter.definition.weapons[2]
 	var shortsword: WeaponDef = rogue.definition.weapons[0]
 	var dagger: WeaponDef = rogue.definition.weapons[2]
-	var wand: WeaponDef = registry.weapon(&"wand_of_magic_missiles")
+	var wand := registry.item(&"wand_of_magic_missiles") as MagicItemDef
 	var off_hand := AttackAction.new(rogue, goblin, dagger)
 	off_hand.off_hand = true
 	var darts: Array[Combatant] = [goblin, goblin, other_goblin]

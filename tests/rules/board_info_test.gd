@@ -48,7 +48,7 @@ func test_a_reach_weapon_threatens_only_the_cells_it_sees() -> void:
 	# l'obstacle en (4, 3) lui cache la case (3, 3), deux cases plus loin.
 	var blocked: Array[Vector2i] = [Vector2i(4, 3)]
 	var state := _state(Vector2i(5, 3), blocked)
-	state.combatants[1].held[0].reach_feet = 10
+	(state.combatants[1].held[0] as WeaponDef).reach_feet = 10
 	var threats := OpportunityAttacks.threat_cells(state, state.combatants[0])
 	assert_bool(threats.has(Vector2i(7, 3))).is_true()
 	assert_bool(threats.has(Vector2i(3, 3))).is_false()

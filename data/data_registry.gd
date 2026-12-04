@@ -13,10 +13,16 @@ extends RefCounted
 const DATA_ROOT := "res://data"
 const STORY_FILE := "story.tres"
 
+# Note GDScript : une variable `static` est partagée par toute la classe
+# (comme une variable de classe Ruby `@@x`).
+static var _default: DataRegistry
+
 var story: StoryDef
 
 var _characters: Dictionary[StringName, CharacterDef] = {}
-var _weapons: Dictionary[StringName, WeaponDef] = {}
+## Armes et objets magiques, dans une seule table : un id désigne un seul
+## objet, quel que soit son dossier.
+var _items: Dictionary[StringName, ItemDef] = {}
 var _encounters: Dictionary[StringName, EncounterDef] = {}
 var _dialogues: Dictionary[StringName, DialogueDef] = {}
 var _errors: Array[String] = []
@@ -27,11 +33,20 @@ var _errors: Array[String] = []
 static func load_from(root: String = DATA_ROOT) -> DataRegistry:
 	var registry := DataRegistry.new()
 	registry._load_folder(root.path_join("characters"), registry._characters, "CharacterDef")
-	registry._load_folder(root.path_join("weapons"), registry._weapons, "WeaponDef")
+	registry._load_folder(root.path_join("weapons"), registry._items, "WeaponDef")
+	registry._load_folder(root.path_join("magic_items"), registry._items, "MagicItemDef")
 	registry._load_folder(root.path_join("encounters"), registry._encounters, "EncounterDef")
 	registry._load_folder(root.path_join("dialogues"), registry._dialogues, "DialogueDef")
 	registry._load_story(root.path_join(STORY_FILE))
 	return registry
+
+
+## Le contenu du jeu (`res://data`), chargé une fois. Les règles s'en
+## servent pour retrouver un objet par son id (sauvegarde, enregistrement).
+static func default() -> DataRegistry:
+	if _default == null:
+		_default = load_from()
+	return _default
 
 
 # --- Recherche par id ----------------------------------------------------------
@@ -43,8 +58,14 @@ func character(id: StringName) -> CharacterDef:
 	return _characters.get(id)
 
 
+## Arme ou objet magique.
+func item(id: StringName) -> ItemDef:
+	return _items.get(id)
+
+
+## Arme seulement : `null` pour un objet qui n'en est pas une.
 func weapon(id: StringName) -> WeaponDef:
-	return _weapons.get(id)
+	return _items.get(id) as WeaponDef
 
 
 func encounter(id: StringName) -> EncounterDef:
@@ -86,6 +107,10 @@ func _load_folder(folder: String, into: Dictionary, expected_class: StringName) 
 		var expected_id := StringName(file.get_basename())
 		if id != expected_id:
 			_errors.append("%s : id « %s » différent du nom de fichier « %s »." % [path, id, expected_id])
+			continue
+		# Deux dossiers peuvent partager une table (armes et objets magiques).
+		if into.has(id):
+			_errors.append("%s : id « %s » déjà pris." % [path, id])
 			continue
 		into[id] = resource
 

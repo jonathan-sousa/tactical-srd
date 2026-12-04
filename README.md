@@ -184,9 +184,11 @@ rules/         moteur de règles pur (RefCounted, aucun Node)
   hands/       objets en main et au sol
   record/      enregistrement des combats, état du groupe entre deux combats
 data/
-  defs/        scripts des types de Resource (CharacterDef, WeaponDef…)
+  defs/        scripts des types de Resource (CharacterDef, ItemDef, WeaponDef…)
   characters/  .tres des personnages et monstres
   weapons/
+  magic_items/ objets magiques (la baguette)
+  spells/      sorts lancés par les objets magiques
   encounters/
   dialogues/
 scenes/        title, menu, dialogue, combat, options, credits

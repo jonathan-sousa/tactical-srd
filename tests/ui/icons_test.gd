@@ -1,7 +1,7 @@
-## Icônes de la barre de commandes : chaque action, option et arme en a une.
+## Icônes de la barre de commandes : chaque action, option et objet en a une.
 extends GdUnitTestSuite
 
-const WEAPONS_DIR := "res://data/weapons"
+const ITEM_DIRS: Array[String] = ["res://data/weapons", "res://data/magic_items"]
 
 
 func test_every_action_has_an_icon() -> void:
@@ -14,12 +14,29 @@ func test_every_unarmed_option_has_an_icon() -> void:
 		assert_bool(Icons.has_icon(id)).override_failure_message("Option sans icône : %s" % id).is_true()
 
 
-func test_every_weapon_has_an_icon() -> void:
-	for file in DirAccess.get_files_at(WEAPONS_DIR):
-		if file.get_extension() != "tres":
-			continue
-		var weapon := load(WEAPONS_DIR.path_join(file)) as WeaponDef
-		assert_bool(Icons.has_icon(weapon.id)).override_failure_message("Arme sans icône : %s" % weapon.id).is_true()
+func test_every_item_has_a_32_pixel_icon() -> void:
+	var checked := 0
+	for folder in ITEM_DIRS:
+		for file in DirAccess.get_files_at(folder):
+			if file.get_extension() != "tres":
+				continue
+			var item := load(folder.path_join(file)) as ItemDef
+			checked += 1
+			assert_object(item.icon).override_failure_message("Objet sans icône : %s" % item.id).is_not_null()
+			if item.icon != null:
+				assert_vector(item.icon.get_size()).is_equal(Vector2(Icons.SIZE, Icons.SIZE))
+	assert_int(checked).is_greater(0)
+
+
+## Au sol, chaque objet a son image, sauf l'arc, que le plateau dessine.
+func test_every_item_but_the_bow_has_a_ground_image() -> void:
+	for folder in ITEM_DIRS:
+		for file in DirAccess.get_files_at(folder):
+			if file.get_extension() != "tres":
+				continue
+			var item := load(folder.path_join(file)) as ItemDef
+			var message := "Objet sans image au sol : %s" % item.id
+			assert_bool(item.ground_icon != null or item.id == &"shortbow").override_failure_message(message).is_true()
 
 
 func test_icons_are_32_pixel_tiles_inside_the_sheet() -> void:
