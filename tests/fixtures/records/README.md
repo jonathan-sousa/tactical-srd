@@ -128,3 +128,44 @@ func _initialize() -> void:
 	quit()
 ```
 
+
+## Fichier de la 1.8.0
+
+- `goblin_band-42-1.8.0.json` : le même combat que `goblin_band-42-1.7.3.json` (bande, graine 42, le joueur conduit par l'IA), au format 7 : chaque personnage range ses capacités par id dans `resources` et ses objets gardés dans `extra_items`.
+
+Produit le 4 décembre 2026 (plan socle 1.8, jalon M7), avec la sauvegarde `tests/fixtures/saves/save-v6-1.8.0.json`, par ce script jetable placé dans `scripts/` :
+
+```sh
+godot --headless --path . -s scripts/make_references_v6.gd -- /chemin/de/sortie
+```
+
+```gdscript
+## Jetable : écrit les fichiers de référence de la 1.8.0 (sauvegarde v6,
+## enregistrement v7) en reprenant la sauvegarde de référence de la 1.7.3.
+## Les autoloads (SaveManager, GameState) ne sont prêts qu'à la première
+## image : on les prend alors par leur chemin.
+extends SceneTree
+
+const RecordedGames := preload("res://tests/helpers/recorded_games.gd")
+
+
+func _process(_delta: float) -> bool:
+	var out_dir: String = OS.get_cmdline_user_args()[0]
+	var saves := root.get_node("SaveManager")
+	var game := root.get_node("GameState")
+	saves.set("path", "res://tests/fixtures/saves/save-v5-1.7.3.json")
+	saves.call("reload")
+	if not saves.call("restore_into", game):
+		push_error("Sauvegarde 1.7.3 illisible")
+		return true
+	var party: Array[PartyMember] = []
+	party.assign(game.get("party"))
+	var save_path := out_dir.path_join("save-v6-1.8.0.json")
+	saves.call("write_text", save_path, JSON.stringify(saves.call("snapshot", game), "  "))
+	print("Écrit : ", save_path)
+	var record := RecordedGames.record(42, &"goblin_band", party)
+	var record_path := out_dir.path_join("goblin_band-42-1.8.0.json")
+	saves.call("write_text", record_path, record.to_json() + "\n")
+	print("Écrit : ", record_path, " (", record.entries.size(), " choix, résultat ", record.outcome, ")")
+	return true
+```

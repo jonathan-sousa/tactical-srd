@@ -23,7 +23,13 @@ extends RefCounted
 ## diverger (une réaction y était impossible sans arme en main).
 ## v6 : Préparer, et l'action préparée jouée ou laissée. Un enregistrement
 ## v5 se lit.
-const VERSION := 6
+## v7 : les capacités de chaque personnage rangées par id dans `resources`,
+## ses objets gardés dans `extra_items` (PartyMember.upgrade_legacy). Les
+## choix ne changent pas : un enregistrement v6 se rejoue à l'identique.
+##
+## Un enregistrement d'une version plus ancienne passe par la chaîne de
+## migrations (`_migrate`), une étape par version, jusqu'au format courant.
+const VERSION := 7
 
 ## Voir _decoders.
 static var _decoder_table: Dictionary[String, Callable] = {}
@@ -143,11 +149,10 @@ static func from_json(text: String) -> CombatRecord:
 	var raw: Variant = JSON.parse_string(text)
 	if typeof(raw) != TYPE_DICTIONARY:
 		return null
-	var data: Dictionary = raw
-	if data.get("version") == 1.0:
-		data = _upgrade_v1(data)
-	elif not [2.0, 3.0, 4.0, 5.0, float(VERSION)].has(data.get("version")):
+	var version: Variant = (raw as Dictionary).get("version")
+	if not RecordFields.is_whole_number(version) or int(version) < 1 or int(version) > VERSION:
 		return null
+	var data := _migrate(raw as Dictionary, int(version))
 	if (
 		not RecordFields.is_whole_number(data.get("seed"))
 		or typeof(data.get("encounter")) != TYPE_STRING
@@ -175,8 +180,22 @@ static func from_json(text: String) -> CombatRecord:
 	return record
 
 
+## Met un enregistrement de la version `version` au format courant, étape
+## par étape. Les versions 2 à 5 n'ont changé que les choix possibles, pas
+## le fichier : rien à faire pour elles.
+static func _migrate(data: Dictionary, version: int) -> Dictionary:
+	var migrated := data
+	for from in range(version, VERSION):
+		match from:
+			1:
+				migrated = _migrate_v1_to_v2(migrated)
+			6:
+				migrated = _migrate_v6_to_v7(migrated)
+	return migrated
+
+
 ## v1 : le Guerrier seul, décrit par des champs à part.
-static func _upgrade_v1(data: Dictionary) -> Dictionary:
+static func _migrate_v1_to_v2(data: Dictionary) -> Dictionary:
 	var upgraded := data.duplicate()
 	upgraded["party"] = [
 		{
@@ -186,6 +205,20 @@ static func _upgrade_v1(data: Dictionary) -> Dictionary:
 			"heroic_inspiration": data.get("heroic_inspiration"),
 		}
 	]
+	return upgraded
+
+
+## v7 : chaque personnage au format de PartyMember.to_dict. Un groupe mal
+## formé passe tel quel : la lecture le refuse.
+static func _migrate_v6_to_v7(data: Dictionary) -> Dictionary:
+	var party: Variant = data.get("party")
+	if typeof(party) != TYPE_ARRAY:
+		return data
+	var upgraded := data.duplicate()
+	var members: Array = []
+	for member: Variant in party:
+		members.append(PartyMember.upgrade_legacy(member))
+	upgraded["party"] = members
 	return upgraded
 
 

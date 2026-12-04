@@ -39,7 +39,7 @@ static func trace_of(combat: StringName, seed_value: int) -> PackedStringArray:
 	var members: Array[PartyMember] = []
 	if combat != &"goblin_ambush":
 		members = [PartyMember.fresh(definitions[0]), PartyMember.fresh(definitions[1])]
-		members[1].extra_weapons[WAND] = 1
+		members[1].extra_items[WAND] = 1
 		members[1].item_charges[WAND] = 7 if combat == &"goblin_band" else WAND_CHARGES_SPENT
 		members[1].ammunition[&"shortbow"] = 19
 	var encounter_id := &"goblin_ambush" if combat == &"goblin_ambush" else &"goblin_band"

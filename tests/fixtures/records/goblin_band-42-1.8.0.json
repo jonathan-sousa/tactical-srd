@@ -1,0 +1,123 @@
+{
+  "encounter": "goblin_band",
+  "entries": [
+    {
+      "type": "decline_swap"
+    },
+    {
+      "cell": [
+        2,
+        4
+      ],
+      "type": "move"
+    },
+    {
+      "blind": false,
+      "cell": [
+        7,
+        1
+      ],
+      "off_hand": false,
+      "type": "attack",
+      "weapon": "javelin"
+    },
+    {
+      "index": 0,
+      "type": "keep_damage_roll"
+    },
+    {
+      "type": "end_turn"
+    },
+    {
+      "cell": [
+        2,
+        2
+      ],
+      "type": "move"
+    },
+    {
+      "blind": false,
+      "cell": [
+        5,
+        5
+      ],
+      "off_hand": false,
+      "type": "attack",
+      "weapon": "shortbow"
+    },
+    {
+      "cell": [
+        3,
+        1
+      ],
+      "type": "move"
+    },
+    {
+      "type": "end_turn"
+    },
+    {
+      "type": "end_turn"
+    },
+    {
+      "blind": false,
+      "cell": [
+        4,
+        0
+      ],
+      "off_hand": false,
+      "type": "attack",
+      "weapon": "shortsword"
+    },
+    {
+      "type": "end_turn"
+    },
+    {
+      "type": "end_turn"
+    }
+  ],
+  "inspiration_offer": 0,
+  "outcome": {
+    "hp": [
+      0,
+      0,
+      0,
+      7,
+      1
+    ],
+    "round": 3,
+    "winner": 1
+  },
+  "party": [
+    {
+      "ammunition": {},
+      "def_id": "fighter_lvl1",
+      "extra_items": {},
+      "hit_dice": 1,
+      "hp_current": 12,
+      "item_charges": {},
+      "lethal": true,
+      "resources": {
+        "heroic_inspiration": 1,
+        "second_wind": 2
+      }
+    },
+    {
+      "ammunition": {
+        "shortbow": 19
+      },
+      "def_id": "rogue_lvl1",
+      "extra_items": {
+        "wand_of_magic_missiles": 1
+      },
+      "hit_dice": 1,
+      "hp_current": 10,
+      "item_charges": {
+        "wand_of_magic_missiles": 7
+      },
+      "lethal": true,
+      "resources": {}
+    }
+  ],
+  "seed": 42,
+  "version": 7
+}

@@ -204,7 +204,7 @@ func test_the_last_charge_may_destroy_the_wand() -> void:
 	assert_bool(missile.destroyed).is_true()
 	assert_object(_rogue.item_by_id(_wand.id)).is_null()
 	assert_array(_rogue.held).not_contains([_wand])
-	assert_dict(PartyMember.of(_rogue).extra_weapons).is_empty()
+	assert_dict(PartyMember.of(_rogue).extra_items).is_empty()
 
 
 func test_the_wand_survives_the_last_charge_on_anything_but_a_one() -> void:
@@ -238,7 +238,7 @@ func test_charges_are_kept_from_one_fight_to_the_next() -> void:
 	_fight([Vector2i(6, 2)])
 	_run(_cast(2, [_goblin(), _goblin(), _goblin(), _goblin()]), [1, 1, 1, 1])
 	var member := PartyMember.of(_rogue)
-	assert_dict(member.extra_weapons).is_equal({_wand.id: 1})
+	assert_dict(member.extra_items).is_equal({_wand.id: 1})
 	assert_dict(member.item_charges).is_equal({_wand.id: 5})
 	var read := PartyMember.from_dict(JSON.parse_string(JSON.stringify(member.to_dict())))
 	assert_dict(read.item_charges).is_equal({_wand.id: 5})
@@ -278,9 +278,9 @@ func test_a_wand_picked_up_by_an_ally_comes_back_with_its_starting_charges() -> 
 	# Après le combat, elle revient au Roublard, avec les charges du début :
 	# celles dépensées entre-temps ne sont pas connues.
 	var after := PartyMember.after_combat(before, _rogue)
-	assert_dict(after.extra_weapons).is_equal({_wand.id: 1})
+	assert_dict(after.extra_items).is_equal({_wand.id: 1})
 	assert_dict(after.item_charges).is_equal({_wand.id: 7})
-	assert_dict(PartyMember.of(_fighter).extra_weapons).is_empty()
+	assert_dict(PartyMember.of(_fighter).extra_items).is_empty()
 
 
 func test_casting_is_recorded_and_read_back() -> void:

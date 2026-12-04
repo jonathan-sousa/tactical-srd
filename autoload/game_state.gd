@@ -126,12 +126,12 @@ func restore(
 
 
 ## Objet trouvé dans l'histoire : il rejoint les objets gardés du
-## personnage (PartyMember.extra_weapons), avec toutes ses charges. Une
+## personnage (PartyMember.extra_items), avec toutes ses charges. Une
 ## seule fois.
 func _give(item: ItemDef, to: StringName) -> void:
 	for member in party:
-		if member.id == to and not member.extra_weapons.has(item.id):
-			member.extra_weapons[item.id] = 1
+		if member.id == to and not member.extra_items.has(item.id):
+			member.extra_items[item.id] = 1
 			if item is MagicItemDef:
 				member.item_charges[item.id] = (item as MagicItemDef).charges
 

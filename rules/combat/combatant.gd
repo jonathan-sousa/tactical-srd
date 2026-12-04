@@ -37,7 +37,7 @@ var items: Array[ItemDef] = []
 ## Objets trouvés qui sont à lui, par id, en plus de sa fiche : ramassés
 ## sur le champ de bataille (pas lâchés par un allié) ou gardés d'un
 ## combat précédent. Ils le suivent au combat suivant, même lancées :
-## tout se récupère après le combat (PartyMember.extra_weapons).
+## tout se récupère après le combat (PartyMember.extra_items).
 var found: Dictionary[StringName, int] = {}
 ## Exemplaires restants des armes qui s'épuisent (javelots), munitions
 ## d'un arc, ou charges d'un objet magique, par id.

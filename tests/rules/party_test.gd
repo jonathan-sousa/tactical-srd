@@ -21,7 +21,13 @@ const BAD_MEMBER_FIELDS: Array[Dictionary] = [
 	{"ammunition": {"shortbow": -1}},
 	{"ammunition": {"shortbow": "20"}},
 	{"ammunition": {1: 20}},
-	{"extra_weapons": "dagger"},
+	{"resources": []},
+	{"resources": {"second_wind": -1}},
+	{"resources": {"second_wind": 1.5}},
+	{"resources": {"second_wind": "1"}},
+	{"resources": {"second_wind": null}},
+	{"resources": {1: 1}},
+	{"extra_items": "dagger"},
 	{"item_charges": []},
 	{"item_charges": {"no_such_item": 3}},
 	{"item_charges": {"wand_of_magic_missiles": -1}},
@@ -295,3 +301,71 @@ func test_a_saved_member_with_one_bad_field_is_rejected() -> void:
 		member.merge(bad, true)
 		var message := "Accepté : %s" % [bad]
 		assert_object(PartyMember.from_dict(member)).override_failure_message(message).is_null()
+	var without_resources := good.duplicate(true)
+	without_resources.erase("resources")
+	assert_object(PartyMember.from_dict(without_resources)).is_null()
+
+
+func test_a_member_is_written_with_its_resources_by_feature() -> void:
+	var member := PartyMember.fresh(Fixtures.full_fighter())
+	member.resources[Feature.SECOND_WIND] = 1
+	member.extra_items[&"dagger"] = 1
+	var written: Dictionary = JSON.parse_string(JSON.stringify(member.to_dict()))
+	assert_dict(written["resources"]).is_equal({"second_wind": 1.0, "heroic_inspiration": 1.0})
+	assert_dict(written["extra_items"]).is_equal({"dagger": 1.0})
+	for legacy: String in ["second_wind_uses", "heroic_inspiration", "extra_weapons"]:
+		assert_bool(written.has(legacy)).override_failure_message(legacy).is_false()
+	var read := PartyMember.from_dict(written)
+	assert_dict(read.resources).is_equal({Feature.SECOND_WIND: 1, Feature.HEROIC_INSPIRATION: 1})
+	assert_dict(read.extra_items).is_equal({&"dagger": 1})
+
+
+## Personnage d'avant la sauvegarde v6 et l'enregistrement v7 : ses
+## capacités sous leurs anciennes clés, ses objets sous `extra_items`.
+func test_a_legacy_member_is_upgraded_to_resources_and_extra_items() -> void:
+	var legacy := {
+		"def_id": "rogue_lvl1",
+		"hp_current": 10.0,
+		"second_wind_uses": 2.0,
+		"heroic_inspiration": true,
+		"extra_weapons": {"wand_of_magic_missiles": 1.0},
+	}
+	var upgraded: Dictionary = PartyMember.upgrade_legacy(legacy)
+	assert_dict(upgraded["resources"]).is_equal({"second_wind": 2.0, "heroic_inspiration": 1})
+	assert_dict(upgraded["extra_items"]).is_equal({"wand_of_magic_missiles": 1.0})
+	for legacy_key: String in ["second_wind_uses", "heroic_inspiration", "extra_weapons"]:
+		assert_bool(upgraded.has(legacy_key)).override_failure_message(legacy_key).is_false()
+	# Fonction pure : l'original n'est pas touché.
+	assert_bool(legacy.has("resources")).is_false()
+	assert_object(PartyMember.from_dict(upgraded)).is_not_null()
+	# L'Inspiration héroïque dépensée vaut 0.
+	legacy["heroic_inspiration"] = false
+	assert_int(PartyMember.upgrade_legacy(legacy)["resources"]["heroic_inspiration"]).is_equal(0)
+
+
+func test_an_upgraded_member_with_a_missing_or_bad_value_is_still_rejected() -> void:
+	var good := {"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true}
+	var bad_values: Array[Dictionary] = [
+		{"second_wind_uses": -1},
+		{"second_wind_uses": 1.5},
+		{"second_wind_uses": "2"},
+		{"heroic_inspiration": "oui"},
+		{"extra_weapons": "dagger"},
+	]
+	for bad in bad_values:
+		var legacy := good.duplicate()
+		legacy.merge(bad, true)
+		var message := "Accepté : %s" % [bad]
+		var read := PartyMember.from_dict(PartyMember.upgrade_legacy(legacy))
+		assert_object(read).override_failure_message(message).is_null()
+	for missing: String in ["second_wind_uses", "heroic_inspiration"]:
+		var legacy := good.duplicate()
+		legacy.erase(missing)
+		var read := PartyMember.from_dict(PartyMember.upgrade_legacy(legacy))
+		assert_object(read).override_failure_message("Accepté sans %s" % missing).is_null()
+
+
+func test_a_member_already_upgraded_or_not_a_dictionary_passes_unchanged() -> void:
+	var current := PartyMember.fresh(Fixtures.rogue()).to_dict()
+	assert_dict(PartyMember.upgrade_legacy(current)).is_equal(current)
+	assert_str(PartyMember.upgrade_legacy("voleur")).is_equal("voleur")

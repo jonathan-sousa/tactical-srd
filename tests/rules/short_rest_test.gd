@@ -84,8 +84,11 @@ func test_hit_dice_are_saved_and_default_to_full() -> void:
 	member.hit_dice = 0
 	var read := PartyMember.from_dict(JSON.parse_string(JSON.stringify(member.to_dict())))
 	assert_int(read.hit_dice).is_equal(0)
+	# Personnage d'avant le repos court, et d'avant la sauvegarde v6.
 	var old := PartyMember.from_dict(
-		{"def_id": "rogue_lvl1", "hp_current": 10, "second_wind_uses": 0, "heroic_inspiration": false}
+		PartyMember.upgrade_legacy(
+			{"def_id": "rogue_lvl1", "hp_current": 10, "second_wind_uses": 0, "heroic_inspiration": false}
+		)
 	)
 	old.clamp_to(Fixtures.rogue())
 	assert_int(old.hit_dice).is_equal(1)

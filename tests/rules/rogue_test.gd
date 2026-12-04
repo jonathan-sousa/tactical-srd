@@ -502,7 +502,7 @@ func test_arrows_are_saved_and_restored() -> void:
 
 
 func test_a_member_saved_without_arrows_has_a_full_quiver() -> void:
-	var raw := {"def_id": "rogue_lvl1", "hp_current": 10, "second_wind_uses": 0, "heroic_inspiration": false}
+	var raw := {"def_id": "rogue_lvl1", "hp_current": 10, "resources": {}}
 	var member := PartyMember.from_dict(raw)
 	assert_object(member).is_not_null()
 	member.clamp_to(Fixtures.rogue())

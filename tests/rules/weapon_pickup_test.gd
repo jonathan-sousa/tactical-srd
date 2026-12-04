@@ -214,7 +214,7 @@ func test_a_found_weapon_is_kept_after_the_fight() -> void:
 	_minion_dagger_at(Vector2i(1, 0))
 	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
 	var member := PartyMember.of(_fighter)
-	assert_dict(member.extra_weapons).is_equal({&"dagger": 1})
+	assert_dict(member.extra_items).is_equal({&"dagger": 1})
 
 
 func test_a_found_weapon_thrown_away_is_recovered_after_the_fight() -> void:
@@ -223,7 +223,7 @@ func test_a_found_weapon_thrown_away_is_recovered_after_the_fight() -> void:
 	var dagger := _minion_dagger_at(Vector2i(1, 0))
 	_run(InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0)))
 	_run(AttackAction.new(_fighter, _goblin(), dagger), [15, 2])
-	assert_dict(PartyMember.of(_fighter).extra_weapons).is_equal({&"dagger": 1})
+	assert_dict(PartyMember.of(_fighter).extra_items).is_equal({&"dagger": 1})
 
 
 func test_an_allys_weapon_goes_back_to_its_owner() -> void:
@@ -233,7 +233,7 @@ func test_an_allys_weapon_goes_back_to_its_owner() -> void:
 	_rogue.position = Vector2i(1, 1)
 	_rogue.held.clear()
 	_run(InteractAction.pick_up(_rogue, &"greatsword", Vector2i(0, 0)))
-	assert_dict(PartyMember.of(_rogue).extra_weapons).is_empty()
+	assert_dict(PartyMember.of(_rogue).extra_items).is_empty()
 
 
 func test_one_more_dagger_for_the_rogue_is_kept_too() -> void:
@@ -243,12 +243,12 @@ func test_one_more_dagger_for_the_rogue_is_kept_too() -> void:
 	_minion_dagger_at(Vector2i(1, 2))
 	_run(InteractAction.pick_up(_rogue, &"dagger", Vector2i(1, 2)))
 	assert_int(Inventory.carried(_rogue, _rogue.weapon_by_id(&"dagger"))).is_equal(3)
-	assert_dict(PartyMember.of(_rogue).extra_weapons).is_equal({&"dagger": 1})
+	assert_dict(PartyMember.of(_rogue).extra_items).is_equal({&"dagger": 1})
 
 
 func test_a_kept_weapon_is_carried_into_the_next_fight() -> void:
 	var member := PartyMember.fresh(Fixtures.full_fighter())
-	member.extra_weapons = {&"dagger": 2}
+	member.extra_items = {&"dagger": 2}
 	var fighter := Combatant.new(Fixtures.full_fighter(), Combatant.Side.PLAYER)
 	member.apply_to(fighter)
 	var dagger := fighter.weapon_by_id(&"dagger")
@@ -256,12 +256,12 @@ func test_a_kept_weapon_is_carried_into_the_next_fight() -> void:
 	assert_int(Inventory.carried(fighter, dagger)).is_equal(2)
 	assert_array(fighter.held).not_contains([dagger])
 	# Toujours à lui après le combat suivant.
-	assert_dict(PartyMember.of(fighter).extra_weapons).is_equal({&"dagger": 2})
+	assert_dict(PartyMember.of(fighter).extra_items).is_equal({&"dagger": 2})
 
 
 func test_a_kept_dagger_adds_to_the_rogues_own() -> void:
 	var member := PartyMember.fresh(Fixtures.rogue())
-	member.extra_weapons = {&"dagger": 1}
+	member.extra_items = {&"dagger": 1}
 	var rogue := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
 	member.apply_to(rogue)
 	assert_int(Inventory.carried(rogue, rogue.weapon_by_id(&"dagger"))).is_equal(3)
@@ -270,25 +270,25 @@ func test_a_kept_dagger_adds_to_the_rogues_own() -> void:
 
 func test_kept_weapons_are_saved_and_read_back() -> void:
 	var member := PartyMember.fresh(Fixtures.full_fighter())
-	member.extra_weapons = {&"dagger": 1, &"scimitar": 1}
+	member.extra_items = {&"dagger": 1, &"scimitar": 1}
 	var read := PartyMember.from_dict(JSON.parse_string(JSON.stringify(member.to_dict())))
 	assert_object(read).is_not_null()
-	assert_dict(read.extra_weapons).is_equal({&"dagger": 1, &"scimitar": 1})
+	assert_dict(read.extra_items).is_equal({&"dagger": 1, &"scimitar": 1})
 
 
 func test_older_saves_have_no_kept_weapons() -> void:
 	var dict := PartyMember.fresh(Fixtures.full_fighter()).to_dict()
-	dict.erase("extra_weapons")
-	assert_dict(PartyMember.from_dict(dict).extra_weapons).is_empty()
+	dict.erase("extra_items")
+	assert_dict(PartyMember.from_dict(dict).extra_items).is_empty()
 
 
 func test_an_unknown_kept_weapon_makes_the_save_invalid() -> void:
 	var dict := PartyMember.fresh(Fixtures.full_fighter()).to_dict()
-	dict["extra_weapons"] = {"../../user/evil": 1}
+	dict["extra_items"] = {"../../user/evil": 1}
 	assert_object(PartyMember.from_dict(dict)).is_null()
-	dict["extra_weapons"] = {"dagger": 0}
+	dict["extra_items"] = {"dagger": 0}
 	assert_object(PartyMember.from_dict(dict)).is_null()
-	dict["extra_weapons"] = {"dagger": 1.5}
+	dict["extra_items"] = {"dagger": 1.5}
 	assert_object(PartyMember.from_dict(dict)).is_null()
 
 

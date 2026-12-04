@@ -5,8 +5,17 @@ class_name RecordFields
 extends RefCounted
 
 
+## Piège Godot : JSON ne distingue pas entiers et décimaux, tout nombre lu
+## devient un float. On accepte 12 et 12.0, mais ni 2.5, ni l'infini, ni
+## "12". Seul test « nombre entier » du jeu : sauvegarde, groupe et
+## enregistrement de combat s'en servent.
 static func is_whole_number(value: Variant) -> bool:
-	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and float(value) == floorf(float(value))
+	if typeof(value) == TYPE_INT:
+		return true
+	if typeof(value) != TYPE_FLOAT:
+		return false
+	var number: float = value
+	return is_finite(number) and number == floorf(number)
 
 
 static func cell_to_array(cell: Vector2i) -> Array[int]:
