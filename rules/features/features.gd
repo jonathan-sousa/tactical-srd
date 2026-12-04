@@ -16,3 +16,18 @@ static func weapon_die_floor(attacker: Combatant, weapon: WeaponDef, ranged: boo
 	for feature in attacker.definition.features:
 		lowest = maxi(lowest, feature.weapon_die_floor(attacker, weapon, ranged))
 	return lowest
+
+
+## Capacité qui fait lancer deux fois les dés de dégâts de cette arme
+## (Savage Attacker), ou `null`. Le moteur lance le second jet, note le tour
+## et ouvre la décision.
+static func rolling_weapon_damage_twice(state: CombatState, attacker: Combatant, weapon: WeaponDef) -> Feature:
+	for feature in attacker.definition.features:
+		if not _spent(state, attacker, feature) and feature.rolls_weapon_damage_twice(state, attacker, weapon):
+			return feature
+	return null
+
+
+# Déjà servie ce tour-ci, pour une capacité d'une fois par tour.
+static func _spent(state: CombatState, combatant: Combatant, feature: Feature) -> bool:
+	return feature.once_per_turn and combatant.has_used_on_turn(feature.id, state.turn_count)

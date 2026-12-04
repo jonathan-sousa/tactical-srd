@@ -171,6 +171,9 @@ static func feature(id: StringName) -> Feature:
 		Feature.HEROIC_INSPIRATION:
 			built = Feature.new()
 			built.uses = 1
+		Feature.SAVAGE_ATTACKER:
+			built = SavageAttackerFeature.new()
+			built.once_per_turn = true
 		Feature.GREAT_WEAPON_FIGHTING:
 			var great_weapon_fighting := GreatWeaponFightingFeature.new()
 			great_weapon_fighting.die_floor = 3

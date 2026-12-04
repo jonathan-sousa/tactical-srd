@@ -161,6 +161,17 @@ func test_savage_attacker_works_once_per_turn() -> void:
 	assert_bool(_fighter.has_used_on_turn(Feature.SAVAGE_ATTACKER, _state.turn_count)).is_false()
 
 
+func test_savage_attacker_needs_a_weapon_and_a_fresh_turn() -> void:
+	Fixtures.add_feature(_definition, Feature.SAVAGE_ATTACKER)
+	_start_next_to_goblin()
+	var greatsword := _weapon(&"greatsword")
+	var twice := Features.rolling_weapon_damage_twice(_state, _fighter, greatsword)
+	assert_str(twice.id).is_equal(Feature.SAVAGE_ATTACKER)
+	assert_object(Features.rolling_weapon_damage_twice(_state, _fighter, WeaponDef.unarmed_strike())).is_null()
+	_fighter.turn_uses[Feature.SAVAGE_ATTACKER] = _state.turn_count
+	assert_object(Features.rolling_weapon_damage_twice(_state, _fighter, greatsword)).is_null()
+
+
 # --- Maîtrises ---------------------------------------------------------------------------
 
 

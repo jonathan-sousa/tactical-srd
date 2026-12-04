@@ -94,16 +94,10 @@ static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Arra
 
 	var die_floor := Features.weapon_die_floor(attacker, weapon, result.is_ranged)
 	var first := AttackResolver.roll_weapon_damage(result, dice, die_floor)
-	# Savage Attacker : « when you hit a target with a weapon » ; la frappe à
-	# mains nues n'en est pas une (et n'a pas de dé).
-	var savage_attacker := (
-		attacker.definition.has_feature(Feature.SAVAGE_ATTACKER)
-		and not attacker.has_used_on_turn(Feature.SAVAGE_ATTACKER, state.turn_count)
-		and not weapon.is_unarmed()
-	)
-	if savage_attacker:
+	var twice := Features.rolling_weapon_damage_twice(state, attacker, weapon)
+	if twice != null:
 		# Savage Attacker : deux jets, l'attaquant choisit celui qu'il garde.
-		attacker.turn_uses[Feature.SAVAGE_ATTACKER] = state.turn_count
+		attacker.turn_uses[twice.id] = state.turn_count
 		var second := AttackResolver.roll_weapon_damage(result, dice, die_floor)
 		var resume := func(kept: DiceRoll, next_dice: Dice) -> Array[CombatEvent]:
 			return _after_weapon_damage(state, result, kept, next_dice)
