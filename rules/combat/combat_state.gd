@@ -285,11 +285,13 @@ func remove_combatant(combatant: Combatant) -> void:
 	influence_attempts.erase(combatant)
 
 
-## Reprend un test d20 : Chance du Halfelin sur un 1, puis Inspiration
+## Reprend un test d20 : décision d'une capacité (Chance du Halfelin sur
+## un 1, voir Features.d20_decision), puis Inspiration
 ## héroïque selon le réglage (InspirationOffer), puis la suite du test.
 func continue_test(test: D20Test, dice: Dice) -> Array[CombatEvent]:
-	if not test.luck_used and test.combatant.definition.has_feature(Feature.HALFLING_LUCK) and test.has_a_one():
-		pending = LuckWindow.new(test)
+	var decision := Features.d20_decision(self, test)
+	if decision != null:
+		pending = decision
 		return []
 	if (
 		not test.inspiration_used
