@@ -125,6 +125,28 @@ static func wand() -> MagicItemDef:
 	return wand
 
 
+## Cotte de mailles, conforme à data/armor/chain_mail.tres.
+static func chain_mail() -> ArmorDef:
+	var armor := ArmorDef.new()
+	armor.id = &"chain_mail"
+	armor.display_name = "Cotte de mailles"
+	armor.category = ArmorDef.Category.HEAVY
+	armor.base_armor_class = 16
+	armor.stealth_disadvantage = true
+	armor.strength_required = 13
+	return armor
+
+
+## Armure de cuir, conforme à data/armor/leather_armor.tres.
+static func leather_armor() -> ArmorDef:
+	var armor := ArmorDef.new()
+	armor.id = &"leather_armor"
+	armor.display_name = "Armure de cuir"
+	armor.category = ArmorDef.Category.LIGHT
+	armor.base_armor_class = 11
+	return armor
+
+
 static func fighter() -> CharacterDef:
 	var def := CharacterDef.new()
 	def.id = &"fighter_lvl1"
@@ -137,7 +159,7 @@ static func fighter() -> CharacterDef:
 	def.wisdom = 12
 	def.charisma = 10
 	def.max_hp = 12
-	def.armor_class = 16
+	def.armor = chain_mail()
 	def.speed_feet = 30
 	def.proficiency_bonus = 2
 	def.initiative_bonus = 1
@@ -249,7 +271,7 @@ static func rogue() -> CharacterDef:
 	def.charisma = 10
 	def.size = CharacterDef.Size.SMALL
 	def.max_hp = 10
-	def.armor_class = 14
+	def.armor = leather_armor()
 	def.speed_feet = 30
 	def.proficiency_bonus = 2
 	def.initiative_bonus = 5

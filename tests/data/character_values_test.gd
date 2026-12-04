@@ -16,11 +16,10 @@ func test_fighter_matches_srd() -> void:
 	# Niveau 1 : 10 + modificateur de CON.
 	assert_int(fighter.max_hp).is_equal(10 + Abilities.modifier(fighter.constitution))
 	assert_int(fighter.max_hp).is_equal(12)
-	# Cotte de mailles : CA 16 (exige FOR 13).
-	assert_int(fighter.armor_class).is_equal(16)
-	assert_int(fighter.strength).is_greater_equal(13)
-	# Cotte de mailles : désavantage en Discrétion. Dé de vie du Guerrier : d10.
-	assert_bool(fighter.stealth_disadvantage).is_true()
+	# Cotte de mailles : CA 16, désavantage en Discrétion. Dé de vie : d10.
+	assert_str(fighter.armor.id).is_equal("chain_mail")
+	assert_int(Combatant.new(fighter, Combatant.Side.PLAYER).armor_class()).is_equal(16)
+	assert_bool(fighter.armor.stealth_disadvantage).is_true()
 	assert_int(fighter.hit_die).is_equal(10)
 	assert_int(fighter.initiative_bonus).is_equal(Abilities.modifier(fighter.dexterity))
 	assert_int(fighter.speed_feet).is_equal(30)
@@ -117,7 +116,11 @@ func test_rogue_matches_srd() -> void:
 	assert_int(rogue.size).is_equal(CharacterDef.Size.SMALL)
 	# Niveau 1 : 8 + modificateur de CON. Cuir : 11 + DEX.
 	assert_int(rogue.max_hp).is_equal(8 + Abilities.modifier(rogue.constitution))
-	assert_int(rogue.armor_class).is_equal(11 + Abilities.modifier(rogue.dexterity))
+	assert_str(rogue.armor.id).is_equal("leather_armor")
+	assert_int(Combatant.new(rogue, Combatant.Side.PLAYER).armor_class()).is_equal(
+		11 + Abilities.modifier(rogue.dexterity)
+	)
+	assert_int(Combatant.new(rogue, Combatant.Side.PLAYER).armor_class()).is_equal(14)
 	# Alert : DEX + bonus de maîtrise à l'initiative.
 	assert_int(rogue.initiative_bonus).is_equal(Abilities.modifier(rogue.dexterity) + rogue.proficiency_bonus)
 	assert_array(rogue.feats).contains_exactly([CharacterDef.ALERT])
@@ -126,7 +129,7 @@ func test_rogue_matches_srd() -> void:
 	)
 	assert_str(rogue.sneak_attack_dice).is_equal("1d6")
 	# Armure de cuir : pas de gêne. Dé de vie du Roublard : d8.
-	assert_bool(rogue.stealth_disadvantage).is_false()
+	assert_bool(rogue.armor.stealth_disadvantage).is_false()
 	assert_int(rogue.hit_die).is_equal(8)
 	# Expertise en Discrétion et Perception : maîtrise doublée.
 	assert_int(rogue.skill_bonus(CharacterDef.STEALTH)).is_equal(
@@ -151,6 +154,36 @@ func test_rogue_matches_srd() -> void:
 	assert_int(shortsword.damage_type).is_equal(DamageType.Type.PIERCING)
 	assert_array(shortsword.properties).contains_exactly_in_any_order([WeaponDef.FINESSE, WeaponDef.LIGHT])
 	assert_str(shortsword.mastery).is_equal(WeaponDef.VEX)
+
+
+## SRD « Armor » : Cotte de mailles (lourde, CA 16, FOR 13, désavantage en
+## Discrétion) ; Armure de cuir (légère, 11 + modificateur de DEX).
+func test_armor_matches_srd() -> void:
+	var chain_mail := load("res://data/armor/chain_mail.tres") as ArmorDef
+	assert_int(chain_mail.category).is_equal(ArmorDef.Category.HEAVY)
+	assert_int(chain_mail.base_armor_class).is_equal(16)
+	assert_int(chain_mail.strength_required).is_equal(13)
+	assert_bool(chain_mail.stealth_disadvantage).is_true()
+	var leather := load("res://data/armor/leather_armor.tres") as ArmorDef
+	assert_int(leather.category).is_equal(ArmorDef.Category.LIGHT)
+	assert_int(leather.base_armor_class).is_equal(11)
+	assert_int(leather.strength_required).is_equal(0)
+	assert_bool(leather.stealth_disadvantage).is_false()
+
+
+## Le jeu n'applique pas la perte de vitesse sous la Force d'une armure
+## (docs/rules-deviations.md) : aucune fiche ne doit en avoir besoin. Une
+## fiche sans armure est un monstre, avec la CA de son bloc.
+func test_every_character_can_wear_its_armor() -> void:
+	for file in ResourceLoader.list_directory("res://data/characters"):
+		var definition := load("res://data/characters".path_join(file)) as CharacterDef
+		if definition.armor == null:
+			assert_bool(definition.is_monster).override_failure_message("%s sans armure" % file).is_true()
+			continue
+		var message := "%s : Force sous celle de son armure" % file
+		assert_int(definition.strength).override_failure_message(message).is_greater_equal(
+			definition.armor.strength_required
+		)
 
 
 func test_goblins_are_small() -> void:

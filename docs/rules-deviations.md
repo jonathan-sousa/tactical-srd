@@ -6,12 +6,20 @@ Le document a deux parties. Les **écarts** sont des règles du SRD que le jeu n
 
 ## Écarts
 
-Aucun écart pour l'instant : le jeu applique toutes les règles du SRD 5.2.1 qui servent dans ces combats. Un écart futur s'ajoutera ici, avec la règle officielle en regard.
+L'armure est une pièce d'équipement depuis la 1.8.0 (`ArmorDef`) : elle donne la CA et le désavantage en Discrétion. Les règles d'armure ci-dessous ne sont pas appliquées ; aucune ne change les combats d'aujourd'hui (des tests de données le vérifient là où c'est possible).
+
+| Sujet | Ce que dit le SRD 5.2.1 | Ce que fait le jeu | Jalon |
+| ----- | ----------------------- | ------------------ | ----- |
+| Maîtrise d'armure | « If you wear Light, Medium, or Heavy armor and lack training with it, you have Disadvantage on any D20 Test that involves Strength or Dexterity, and you can't cast spells. » | Pas de maîtrise d'armure : chacun porte l'armure de sa fiche sans pénalité. Le Guerrier est formé à toutes les armures, le Roublard aux armures légères : aucun personnage ne porte une armure qu'il ne maîtrise pas. | M4 |
+| Force requise | « If the Armor table shows a Strength score in the Strength column for an armor type, the armor reduces the wearer's Speed by 10 feet unless the wearer has a score equal to or higher than the listed score. » | La vitesse ne baisse jamais. Un test de données vérifie qu'aucune fiche ne porte une armure trop lourde pour sa Force (le Guerrier a 17, la cotte de mailles demande 13). | M4 |
+| Enfiler et retirer | « The time it takes to don or doff armor depends on the armor's category » : de 1 à 10 minutes. | L'armure est portée d'un bout à l'autre de la partie ; on ne l'enlève ni ne la change. Elle ne se range pas parmi les objets que l'on tient ou ramasse. | M4 |
+| Boucliers | « A Shield […] increases your Armor Class by 2 » ; on l'enfile ou l'ôte par l'action Utiliser. | Pas de boucliers : aucun personnage n'en porte. | M4 |
 
 ## Décisions de MJ
 
 | Sujet | Ce que dit le SRD 5.2.1 | Décision du jeu | Jalon |
 | ----- | ----------------------- | --------------- | ----- |
+| CA des monstres | Un bloc de statistiques donne la CA du monstre (« AC 15 » pour le Gobelin guerrier), sans dire quelle armure la donne. | Un monstre garde la CA de son bloc ; seuls les personnages portent une armure décrite (`ArmorDef`). Un personnage sans armure a 10 + son modificateur de Dextérité. | M4 |
 | Égalité d'initiative | « The GM decides the order among tied monsters, and the players decide the order among tied characters. The GM decides the order if the tie is between a monster and a player character. » | Entre un monstre et un personnage, le personnage passe d'abord. Entre monstres, l'ordre de la rencontre. Entre personnages, le joueur choisit (une question au début du combat). | J1, Z1 |
 | Points de vie des monstres | Un bloc de statistiques donne une moyenne et une formule : « HP 10 (3d6) ». Le MJ prend l'une ou l'autre. | Les moyennes : 10 pour le Gobelin guerrier, 7 pour le Sbire. | J2, E1 |
 | Choix évidents, laissés au réglage | Chance du Halfelin : « you can reroll the die » ; Savage Attacker : « use either roll » ; attaque d'opportunité : « you can make » ; Inspiration héroïque : « reroll any die immediately after rolling it ». | Le jeu pose la question à chaque fois par défaut. Le joueur peut régler chaque choix sur « toujours » ou « jamais » (Options, Choix en combat), comme dans Baldur's Gate 3. L'Inspiration est proposée après un échec par défaut, ou après chaque dé (d20 et dégâts), ou jamais. Relancer un d20 avec avantage ou désavantage, ou un dé de dégâts : le plus bas, le seul qui peut améliorer le résultat. | Z1 |

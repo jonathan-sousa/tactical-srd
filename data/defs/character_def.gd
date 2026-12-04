@@ -122,10 +122,12 @@ const KNOWLEDGE_SKILLS: Dictionary[StringName, StringName] = {
 ## Dé de vie de la classe, en nombre de faces (d10 Guerrier, d8 Roublard).
 ## Un dé de vie par niveau, dépensé au repos court.
 @export var hit_die: int = 8
+## Armure portée (cotte de mailles du Guerrier, cuir du Roublard), ou
+## aucune : elle donne la CA (Combatant.armor_class).
+@export var armor: ArmorDef
+## CA du bloc de statistiques d'un monstre, sans armure décrite (décision de
+## MJ, voir docs/rules-deviations.md). Ignorée pour un personnage.
 @export var armor_class: int = 10
-## Armure qui donne le désavantage en Discrétion (cotte de mailles du
-## Guerrier, SRD « Armor »).
-@export var stealth_disadvantage: bool = false
 ## Vitesse en pieds, comme dans le SRD (30 ft = 9 m = 6 cases).
 @export var speed_feet: int = 30
 @export var proficiency_bonus: int = 2

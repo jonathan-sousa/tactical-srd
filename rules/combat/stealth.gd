@@ -87,7 +87,9 @@ static func sees_cell_of(state: CombatState, observer: Combatant, hider: Combata
 static func roll_hide(state: CombatState, combatant: Combatant, dice: Dice, bonus_action: bool) -> Array[CombatEvent]:
 	var bonus := combatant.definition.skill_bonus(CharacterDef.STEALTH)
 	# Une armure lourde ou intermédiaire peut gêner la Discrétion.
-	var mode := Dice.RollMode.DISADVANTAGE if combatant.definition.stealth_disadvantage else Dice.RollMode.NORMAL
+	var armor := combatant.definition.armor
+	var hindered := armor != null and armor.stealth_disadvantage
+	var mode := Dice.RollMode.DISADVANTAGE if hindered else Dice.RollMode.NORMAL
 	var test := D20Test.new(combatant, D20Test.Kind.ABILITY_CHECK, D20Test.STEALTH, mode, bonus, HIDE_DC)
 	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= HIDE_DC

@@ -27,8 +27,6 @@ func _fight(
 	var fighter := Fixtures.full_fighter()
 	fighter.feats = []
 	fighter.heroic_inspiration = false
-	# Cotte de mailles, comme data/characters/fighter_lvl1.tres.
-	fighter.stealth_disadvantage = true
 	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
 	_state = CombatState.create_party(encounter, party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER

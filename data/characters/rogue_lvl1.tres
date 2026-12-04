@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/weapons/shortbow.tres" id="4_rogue"]
 [ext_resource type="Resource" path="res://data/weapons/dagger.tres" id="5_rogue"]
 [ext_resource type="Texture2D" path="res://assets/sprites/rogue.png" id="9_sprite"]
+[ext_resource type="Resource" path="res://data/armor/leather_armor.tres" id="10_armor"]
 
 [resource]
 script = ExtResource("1_rogue")
@@ -20,7 +21,7 @@ wisdom = 13
 size = 1
 max_hp = 10
 hit_die = 8
-armor_class = 14
+armor = ExtResource("10_armor")
 initiative_bonus = 5
 weapons = Array[ExtResource("2_rogue")]([ExtResource("3_rogue"), ExtResource("4_rogue"), ExtResource("5_rogue")])
 weapon_quantities = Dictionary[StringName, int]({

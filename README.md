@@ -187,6 +187,7 @@ data/
   defs/        scripts des types de Resource (CharacterDef, ItemDef, WeaponDef…)
   characters/  .tres des personnages et monstres
   weapons/
+  armor/       armures des personnages
   magic_items/ objets magiques (la baguette)
   spells/      sorts lancés par les objets magiques
   encounters/
