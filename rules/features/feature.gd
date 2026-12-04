@@ -102,3 +102,9 @@ func conceals(_state: CombatState, _hider: Combatant, _observer: Combatant, _cel
 ## qu'il ne compte (Chance du Halfelin sur un 1), ou `null`.
 func d20_decision(_state: CombatState, _test: D20Test) -> PendingDecision:
 	return null
+
+
+## Décision que `owner` peut prendre juste après le jet d'initiative
+## (Alert : échanger son initiative avec un allié), ou `null`.
+func initiative_decision(_state: CombatState, _owner: Combatant) -> PendingDecision:
+	return null

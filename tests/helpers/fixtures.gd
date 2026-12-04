@@ -180,6 +180,8 @@ static func feature(id: StringName) -> Feature:
 			built = NaturallyStealthyFeature.new()
 		Feature.HALFLING_LUCK:
 			built = HalflingLuckFeature.new()
+		Feature.ALERT:
+			built = AlertFeature.new()
 		Feature.SAVAGE_ATTACKER:
 			built = SavageAttackerFeature.new()
 			built.once_per_turn = true
