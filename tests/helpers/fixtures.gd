@@ -172,6 +172,10 @@ static func feature(id: StringName) -> Feature:
 		Feature.HEROIC_INSPIRATION:
 			built = Feature.new()
 			built.uses = 1
+		Feature.NIMBLE_ESCAPE:
+			var nimble_escape := BonusActionsFeature.new()
+			nimble_escape.actions = [StandardAction.DISENGAGE, HideAction.ID]
+			built = nimble_escape
 		Feature.SAVAGE_ATTACKER:
 			built = SavageAttackerFeature.new()
 			built.once_per_turn = true

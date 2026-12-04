@@ -84,3 +84,9 @@ func extra_damage_dice(
 	_state: CombatState, _attacker: Combatant, _target: Combatant, _weapon: WeaponDef, _mode: Dice.RollMode
 ) -> DiceExpression:
 	return null
+
+
+## Permet-elle de prendre cette action (StandardAction.DISENGAGE,
+## HideAction.ID…) par une action bonus ?
+func allows_bonus_action(_action_id: StringName) -> bool:
+	return false

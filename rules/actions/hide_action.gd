@@ -29,7 +29,7 @@ func _cost(_state: CombatState) -> Cost:
 
 func _validate(state: CombatState) -> StringName:
 	if bonus_action:
-		if not actor.definition.has_feature(Feature.NIMBLE_ESCAPE):
+		if not Features.allows_bonus_action(actor, ID):
 			return FEATURE_UNAVAILABLE
 		if state.bonus_action_used:
 			return BONUS_ACTION_ALREADY_USED
