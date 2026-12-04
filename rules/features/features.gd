@@ -45,6 +45,15 @@ static func extra_damage_dice(
 	return found
 
 
+## Une de ses capacités lui permet-elle de prendre cette action par une
+## action bonus (Nimble Escape : se désengager, se cacher) ?
+static func allows_bonus_action(combatant: Combatant, action_id: StringName) -> bool:
+	for feature in combatant.definition.features:
+		if feature.allows_bonus_action(action_id):
+			return true
+	return false
+
+
 # Déjà servie ce tour-ci, pour une capacité d'une fois par tour.
 static func _spent(state: CombatState, combatant: Combatant, feature: Feature) -> bool:
 	return feature.once_per_turn and combatant.has_used_on_turn(feature.id, state.turn_count)

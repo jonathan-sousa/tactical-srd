@@ -1,6 +1,7 @@
 ## Actions sans jet de dés du SRD 5.2.1 (« Actions ») : Foncer, Se
-## désengager, Esquiver. Chacune coûte l'action du tour, sauf Se désengager
-## par Nimble Escape (Gobelin), qui coûte l'action bonus.
+## désengager, Esquiver. Chacune coûte l'action du tour, sauf si une
+## capacité permet de la prendre par l'action bonus (Nimble Escape du
+## Gobelin : Se désengager).
 ##
 ## Une seule classe pour les trois : elles ne diffèrent que par leur effet,
 ## appliqué dans `_execute`.
@@ -20,7 +21,8 @@ const ALL: Array[StringName] = [DASH, DISENGAGE, DODGE]
 const RECORD := "standard"
 
 var kind: StringName
-## Par une action bonus (Nimble Escape) plutôt que par l'action du tour.
+## Par une action bonus (Features.allows_bonus_action) plutôt que par
+## l'action du tour.
 var bonus_action: bool
 
 
@@ -37,7 +39,7 @@ func _cost(_state: CombatState) -> Cost:
 
 func _validate(state: CombatState) -> StringName:
 	if bonus_action:
-		if kind != DISENGAGE or not actor.definition.has_feature(Feature.NIMBLE_ESCAPE):
+		if not Features.allows_bonus_action(actor, kind):
 			return FEATURE_UNAVAILABLE
 		if state.bonus_action_used:
 			return BONUS_ACTION_ALREADY_USED
