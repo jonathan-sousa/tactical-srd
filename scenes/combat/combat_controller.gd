@@ -470,12 +470,9 @@ func _remember(action: Action) -> void:
 
 
 func _save_record() -> void:
-	DirAccess.make_dir_recursive_absolute(record_path.get_base_dir())
-	var file := FileAccess.open(record_path, FileAccess.WRITE)
-	if file == null:
-		push_error("Enregistrement du combat impossible (%s)." % error_string(FileAccess.get_open_error()))
-		return
-	file.store_string(_record.to_json())
+	var error := SaveManager.write_text(record_path, _record.to_json())
+	if error != OK:
+		push_error("Enregistrement du combat impossible (%s)." % error_string(error))
 
 
 ## Inconscient, un personnage joueur ne peut rien faire : son jet contre la

@@ -93,6 +93,15 @@ func test_bad_entries_decode_to_null() -> void:
 		)
 
 
+## JSON lit tous les nombres en flottants : un entier y est un flottant sans
+## partie décimale, et fini.
+func test_whole_numbers_read_from_json() -> void:
+	for whole: Variant in [12, 12.0, -3.0, 0.0]:
+		assert_bool(RecordFields.is_whole_number(whole)).override_failure_message(str(whole)).is_true()
+	for other: Variant in [2.5, INF, -INF, NAN, "12", true, null, [1]]:
+		assert_bool(RecordFields.is_whole_number(other)).override_failure_message(str(other)).is_false()
+
+
 func test_json_round_trip_keeps_everything() -> void:
 	var recorded := RecordedGames.record(3)
 	var loaded := CombatRecord.from_json(recorded.to_json())
@@ -115,6 +124,10 @@ func test_invalid_files_are_rejected() -> void:
 		assert_object(CombatRecord.from_json(broken)).is_null()
 	var changes: Array[Array] = [
 		["version", 99],
+		["version", 0],
+		["version", 6.5],
+		["version", "7"],
+		["version", float(CombatRecord.VERSION + 1)],
 		["seed", "abc"],
 		["seed", 1.5],
 		["encounter", 3],
@@ -124,7 +137,8 @@ func test_invalid_files_are_rejected() -> void:
 		["inspiration_offer", 1.5],
 		["inspiration_offer", 9],
 		["party", []],
-		["party", [{"def_id": "fighter_lvl1", "hp_current": 0, "second_wind_uses": 2, "heroic_inspiration": true}]],
+		["party", [{"def_id": "fighter_lvl1", "hp_current": 0, "resources": {"second_wind": 2}}]],
+		["party", [{"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true}]],
 	]
 	for change in changes:
 		var copy := good.duplicate(true)
@@ -162,6 +176,29 @@ func test_a_different_choice_changes_or_breaks_the_replay() -> void:
 	var replayed := RecordedGames.replay(recorded)
 	var same := replayed != null and CombatRecord.outcome_of(replayed) == recorded.outcome
 	assert_bool(same).is_false()
+
+
+## Avant la v7, chaque personnage écrivait ses capacités sous leurs
+## anciennes clés : chaque version de 2 à 6 se lit par la chaîne de
+## migrations.
+func test_records_from_version_2_to_6_are_upgraded() -> void:
+	var good: Dictionary = JSON.parse_string(RecordedGames.record(3).to_json())
+	var legacy := good.duplicate(true)
+	legacy["party"] = [
+		{"def_id": "fighter_lvl1", "hp_current": 9, "second_wind_uses": 1, "heroic_inspiration": false},
+	]
+	for version in range(2, CombatRecord.VERSION):
+		legacy["version"] = float(version)
+		var loaded := CombatRecord.from_json(JSON.stringify(legacy))
+		assert_object(loaded).override_failure_message("v%d refusé" % version).is_not_null()
+		if loaded == null:
+			continue
+		assert_int(loaded.party[0].hp).is_equal(9)
+		assert_int(loaded.party[0].uses_left(Feature.SECOND_WIND)).is_equal(1)
+		assert_int(loaded.party[0].uses_left(Feature.HEROIC_INSPIRATION)).is_equal(0)
+		assert_int(loaded.entries.size()).is_equal((good["entries"] as Array).size())
+	assert_int(int(good["version"])).is_equal(CombatRecord.VERSION)
+	assert_dict(good["party"][0]["resources"]).is_equal({"second_wind": 2.0, "heroic_inspiration": 1.0})
 
 
 func test_version_1_record_is_read_as_a_party_of_one() -> void:

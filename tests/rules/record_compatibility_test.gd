@@ -69,9 +69,22 @@ func test_a_party_combat_recorded_by_1_7_3_replays_to_the_same_outcome() -> void
 	if recorded == null:
 		return
 	var rogue := recorded.party[1]
-	assert_int(rogue.extra_weapons[&"wand_of_magic_missiles"]).is_equal(1)
+	assert_int(rogue.extra_items[&"wand_of_magic_missiles"]).is_equal(1)
 	assert_int(rogue.item_charges[&"wand_of_magic_missiles"]).is_equal(7)
 	assert_int(rogue.ammunition[&"shortbow"]).is_equal(19)
+	_assert_replays_to_the_same_outcome(recorded)
+
+
+## Le même combat au format v7, écrit par cette version : il se rejoue, et
+## se réécrit à l'identique.
+func test_a_party_combat_recorded_by_1_8_0_replays_and_writes_back_identically() -> void:
+	var text := _read("goblin_band-42-1.8.0.json")
+	var recorded := CombatRecord.from_json(text)
+	assert_object(recorded).is_not_null()
+	if recorded == null:
+		return
+	assert_dict(JSON.parse_string(recorded.to_json())).is_equal(JSON.parse_string(text))
+	assert_int(recorded.party[1].extra_items[&"wand_of_magic_missiles"]).is_equal(1)
 	_assert_replays_to_the_same_outcome(recorded)
 
 

@@ -6,8 +6,11 @@ extends GdUnitTestSuite
 const SaveManagerScript := preload("res://autoload/save_manager.gd")
 const GameStateScript := preload("res://autoload/game_state.gd")
 const TEST_PATH := "user://test_save_manager.json"
-## Sauvegarde écrite par la 1.7.3 (voir tests/fixtures/saves/README.md).
+## Sauvegardes de référence (voir tests/fixtures/saves/README.md).
 const SAVE_1_7_3 := "res://tests/fixtures/saves/save-v5-1.7.3.json"
+const SAVE_1_8_0 := "res://tests/fixtures/saves/save-v6-1.8.0.json"
+## Fichier de l'écriture atomique d'un texte, dans un dossier à créer.
+const TEXT_PATH := "user://test_save_manager_dir/nested/text.json"
 ## Sauvegardes invalides, un champ mal formé chacune : toutes doivent être
 ## refusées. Pas un test paramétré de gdUnit4 : il relit lui-même le texte
 ## des paramètres et ne comprend pas la mise en forme de gdformat.
@@ -58,6 +61,18 @@ const INVALID_SAVES: Array[Dictionary] = [
 		"story_step": "intro",
 		"player": {"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true}
 	},
+	# En v6, les capacités s'écrivent dans `resources` : les anciennes clés
+	# ne se lisent plus.
+	{
+		"version": 6,
+		"story_step": "intro",
+		"party": [{"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true}]
+	},
+	{
+		"version": 6,
+		"story_step": "intro",
+		"party": [{"def_id": "fighter_lvl1", "hp_current": 12, "resources": {"second_wind": "deux"}}]
+	},
 ]
 
 var _saves: SaveManagerScript
@@ -74,9 +89,12 @@ func after_test() -> void:
 
 
 func _cleanup() -> void:
-	for file: String in [TEST_PATH, TEST_PATH + ".tmp"]:
+	for file: String in [TEST_PATH, TEST_PATH + ".tmp", TEXT_PATH, TEXT_PATH + ".tmp"]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(file)
+	for dir: String in [TEXT_PATH.get_base_dir(), TEXT_PATH.get_base_dir().get_base_dir()]:
+		if DirAccess.dir_exists_absolute(dir):
+			DirAccess.remove_absolute(dir)
 
 
 func _write_raw(text: String) -> void:
@@ -173,9 +191,22 @@ func test_stale_temp_file_does_not_break_loading() -> void:
 
 
 func test_written_file_is_plain_json_with_version() -> void:
-	_saves.write(_valid_save())
+	var game: GameStateScript = auto_free(GameStateScript.new())
+	game.setup(DataRegistry.load_from())
+	game.new_game()
+	_saves.write(SaveManagerScript.snapshot(game))
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_PATH))
 	assert_int(int(parsed["version"])).is_equal(SaveManagerScript.CURRENT_VERSION)
+	assert_dict(parsed["party"][0]["resources"]).is_equal({"second_wind": 2.0, "heroic_inspiration": 1.0})
+
+
+## L'écriture atomique sert aussi à l'enregistrement de combat : son dossier
+## est créé au besoin, et aucun fichier temporaire ne reste.
+func test_a_text_is_written_atomically_in_a_new_folder() -> void:
+	assert_int(_saves.write_text(TEXT_PATH, "{}")).is_equal(OK)
+	assert_int(_saves.write_text(TEXT_PATH, "[1]")).is_equal(OK)
+	assert_str(FileAccess.get_file_as_string(TEXT_PATH)).is_equal("[1]")
+	assert_bool(FileAccess.file_exists(TEXT_PATH + ".tmp")).is_false()
 
 
 # --- Lien avec GameState -------------------------------------------------------
@@ -194,7 +225,7 @@ func test_save_written_by_1_7_3_is_restored() -> void:
 	assert_int(game.party.size()).is_equal(2)
 	var rogue := game.party[1]
 	assert_str(rogue.id).is_equal("rogue_lvl1")
-	assert_int(rogue.extra_weapons[&"wand_of_magic_missiles"]).is_equal(1)
+	assert_int(rogue.extra_items[&"wand_of_magic_missiles"]).is_equal(1)
 	assert_int(rogue.item_charges[&"wand_of_magic_missiles"]).is_equal(7)
 	assert_int(rogue.ammunition[&"shortbow"]).is_equal(19)
 	var state := CombatState.create_party(game.current_step().encounter, game.party_definitions(), game.party)
@@ -203,6 +234,45 @@ func test_save_written_by_1_7_3_is_restored() -> void:
 	assert_int(state.party()[1].quantity_of(&"wand_of_magic_missiles")).is_equal(7)
 	assert_int(state.party()[1].quantity_of(&"shortbow")).is_equal(19)
 	state.release()
+
+
+## La migration v5 → v6 range les capacités par identifiant et renomme les
+## objets gardés, sans rien perdre.
+func test_save_written_by_1_7_3_is_migrated_to_resources() -> void:
+	_write_raw(FileAccess.get_file_as_string(SAVE_1_7_3))
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
+	assert_int(_saves.data["version"]).is_equal(6)
+	var fighter: Dictionary = _saves.data["party"][0]
+	var rogue: Dictionary = _saves.data["party"][1]
+	assert_dict(fighter["resources"]).is_equal({"second_wind": 2, "heroic_inspiration": 1})
+	assert_dict(rogue["resources"]).is_equal({"second_wind": 0, "heroic_inspiration": 0})
+	assert_dict(rogue["extra_items"]).is_equal({"wand_of_magic_missiles": 1})
+	assert_dict(rogue["item_charges"]).is_equal({"wand_of_magic_missiles": 7})
+	for legacy: String in ["second_wind_uses", "heroic_inspiration", "extra_weapons"]:
+		assert_bool(rogue.has(legacy)).override_failure_message(legacy).is_false()
+	# Reprise : le Roublard n'a aucune capacité qui compte ses utilisations,
+	# il ne garde rien de ces anciennes valeurs.
+	var game: GameStateScript = auto_free(GameStateScript.new())
+	game.setup(DataRegistry.load_from())
+	assert_bool(_saves.restore_into(game)).is_true()
+	assert_dict(game.party[1].resources).is_empty()
+	assert_dict(game.party[0].resources).is_equal({Feature.SECOND_WIND: 2, Feature.HEROIC_INSPIRATION: 1})
+
+
+## Sauvegarde v6 écrite par cette version : elle se relit et se réécrit à
+## l'identique (seule l'heure change).
+func test_save_written_by_1_8_0_is_restored_and_written_back_identically() -> void:
+	var text := FileAccess.get_file_as_string(SAVE_1_8_0)
+	_write_raw(text)
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
+	var game: GameStateScript = auto_free(GameStateScript.new())
+	game.setup(DataRegistry.load_from())
+	assert_bool(_saves.restore_into(game)).is_true()
+	var original: Dictionary = JSON.parse_string(text)
+	var rewritten: Dictionary = JSON.parse_string(JSON.stringify(SaveManagerScript.snapshot(game)))
+	rewritten["saved_at"] = original["saved_at"]
+	assert_dict(rewritten).is_equal(original)
+	assert_int(game.party[1].extra_items[&"wand_of_magic_missiles"]).is_equal(1)
 
 
 func test_snapshot_and_restore_a_game() -> void:
@@ -241,10 +311,9 @@ func test_version_1_save_is_migrated_with_full_resources() -> void:
 		)
 	)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(5)
+	assert_int(_saves.data["version"]).is_equal(6)
 	assert_int(_saves.data["party"][0]["hp_current"]).is_equal(9)
-	assert_int(_saves.data["party"][0]["second_wind_uses"]).is_equal(2)
-	assert_bool(_saves.data["party"][0]["heroic_inspiration"]).is_true()
+	assert_dict(_saves.data["party"][0]["resources"]).is_equal({"second_wind": 2, "heroic_inspiration": 1})
 
 
 func test_version_2_save_becomes_the_fighter_and_a_fresh_rogue() -> void:
@@ -264,7 +333,7 @@ func test_version_2_save_becomes_the_fighter_and_a_fresh_rogue() -> void:
 		)
 	)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(5)
+	assert_int(_saves.data["version"]).is_equal(6)
 	assert_bool(_saves.data.has("player")).is_false()
 	assert_int((_saves.data["party"] as Array).size()).is_equal(2)
 	assert_str(_saves.data["party"][1]["def_id"]).is_equal("rogue_lvl1")
@@ -344,7 +413,7 @@ func test_version_3_save_gets_the_rogue_and_the_new_story() -> void:
 		)
 	)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(5)
+	assert_int(_saves.data["version"]).is_equal(6)
 	# L'ancienne fin, juste après l'embuscade, mène maintenant à la bande.
 	assert_str(_saves.data["story_step"]).is_equal("after_ambush")
 	var game: GameStateScript = auto_free(GameStateScript.new())
@@ -362,7 +431,7 @@ func test_v4_save_is_migrated_without_a_pending_rest() -> void:
 	v4.erase("pending_rest")
 	_write_raw(JSON.stringify(v4))
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(5)
+	assert_int(_saves.data["version"]).is_equal(6)
 	assert_bool(_saves.data["pending_rest"]).is_false()
 
 

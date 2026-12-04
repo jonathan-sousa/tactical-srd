@@ -103,8 +103,11 @@ func test_lethal_setting_is_saved_and_recorded() -> void:
 	var member := PartyMember.of(_fighter)
 	var read := PartyMember.from_dict(JSON.parse_string(JSON.stringify(member.to_dict())))
 	assert_bool(read.lethal).is_false()
+	# Personnage d'avant le réglage, et d'avant la sauvegarde v6.
 	var old := PartyMember.from_dict(
-		{"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true}
+		PartyMember.upgrade_legacy(
+			{"def_id": "fighter_lvl1", "hp_current": 12, "second_wind_uses": 2, "heroic_inspiration": true}
+		)
 	)
 	assert_bool(old.lethal).is_true()
 	var decoded := (

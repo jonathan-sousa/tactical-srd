@@ -4,6 +4,7 @@
 ##   `GameState.progress_changed`). Pas de sauvegarde en plein combat.
 ## - Écriture atomique : on écrit un fichier .tmp puis on le renomme. Un
 ##   plantage pendant l'écriture laisse la sauvegarde précédente intacte.
+##   L'enregistrement de combat s'écrit de la même façon (`write_text`).
 ## - Champ `version` obligatoire, une fonction de migration par version.
 ## - Sécurité : on ne lit que du JSON, validé champ par champ. Jamais de
 ##   Resource (.tres, .res) depuis user:// : ces formats peuvent exécuter du
@@ -17,7 +18,7 @@ enum Status { NONE, OK, CORRUPT, UNKNOWN_VERSION }
 
 ## Script de l'autoload GameState, pour typer la partie sauvegardée.
 const GameStateScript := preload("res://autoload/game_state.gd")
-const CURRENT_VERSION := 5
+const CURRENT_VERSION := 6
 const DEFAULT_PATH := "user://save_1.json"
 
 ## En v1, seul le Guerrier niveau 1 existait, avec 2 utilisations de Second
@@ -35,7 +36,11 @@ var data: Dictionary = {}
 ## Fonctions de migration, indexées par la version qu'elles mettent à jour :
 ## _migrations[1] transforme une sauvegarde v1 en v2.
 var _migrations: Dictionary[int, Callable] = {
-	1: _migrate_v1_to_v2, 2: _migrate_v2_to_v3, 3: _migrate_v3_to_v4, 4: _migrate_v4_to_v5
+	1: _migrate_v1_to_v2,
+	2: _migrate_v2_to_v3,
+	3: _migrate_v3_to_v4,
+	4: _migrate_v4_to_v5,
+	5: _migrate_v5_to_v6,
 }
 
 
@@ -81,7 +86,7 @@ func reload() -> Status:
 		return status
 
 	var raw: Dictionary = parsed
-	if not _is_whole_number(raw.get("version")):
+	if not RecordFields.is_whole_number(raw.get("version")):
 		status = Status.CORRUPT
 		return status
 	var version := int(raw["version"])
@@ -163,6 +168,20 @@ func _migrate_v4_to_v5(raw: Dictionary) -> Dictionary:
 	return migrated
 
 
+## v6 : les capacités de chaque personnage rangées par id dans `resources`,
+## ses objets gardés dans `extra_items` (PartyMember.upgrade_legacy).
+func _migrate_v5_to_v6(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	var party: Variant = migrated.get("party")
+	if typeof(party) == TYPE_ARRAY:
+		var members: Array = []
+		for member: Variant in party:
+			members.append(PartyMember.upgrade_legacy(member))
+		migrated["party"] = members
+	migrated["version"] = 6
+	return migrated
+
+
 ## Renvoie une copie propre et typée, ou un dictionnaire vide si un champ
 ## manque ou n'a pas le bon type. Un personnage sauvegardé est toujours
 ## debout : on sauvegarde entre deux étapes (voir PartyMember.from_dict).
@@ -195,14 +214,6 @@ func _validate(raw: Dictionary) -> Dictionary:
 		"pending_rest": pending_rest,
 		"known_monsters": (known as Array).duplicate(),
 	}
-
-
-# Piège Godot : JSON ne distingue pas entiers et décimaux, tout nombre lu
-# devient un float. On accepte 12.0 mais pas 2.5 ni "12".
-static func _is_whole_number(value: Variant) -> bool:
-	if typeof(value) == TYPE_INT:
-		return true
-	return typeof(value) == TYPE_FLOAT and is_equal_approx(value, roundf(value))
 
 
 ## Remet la partie sauvegardée dans GameState. Faux si la sauvegarde ne
@@ -264,15 +275,24 @@ func save_game(game: GameStateScript) -> Error:
 	return error
 
 
-## Écriture atomique : .tmp complet d'abord, puis renommage.
 func write(save: Dictionary) -> Error:
-	var tmp_path := path + ".tmp"
+	return write_text(path, JSON.stringify(save, "  "))
+
+
+## Écriture atomique d'un texte : .tmp complet d'abord, puis renommage. Le
+## dossier est créé au besoin. Sert à la sauvegarde et à l'enregistrement de
+## combat.
+func write_text(file_path: String, text: String) -> Error:
+	var dir_error := DirAccess.make_dir_recursive_absolute(file_path.get_base_dir())
+	if dir_error != OK:
+		return dir_error
+	var tmp_path := file_path + ".tmp"
 	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(save, "  "))
+	file.store_string(text)
 	file.close()
 	if file.get_error() != OK:
 		return file.get_error()
 	# Le renommage remplace l'ancien fichier en une seule opération.
-	return DirAccess.rename_absolute(tmp_path, path)
+	return DirAccess.rename_absolute(tmp_path, file_path)

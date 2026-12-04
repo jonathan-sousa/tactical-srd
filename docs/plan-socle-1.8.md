@@ -135,11 +135,11 @@ Issue #38.
 
 Issue #39.
 
-- [ ] Membre du groupe : `second_wind_uses` et `heroic_inspiration` deviennent `"resources": {"second_wind": 1, "heroic_inspiration": 1}` ; `extra_weapons` devient `extra_items` ; `ammunition` et `item_charges` restent (leurs règles de récupération diffèrent).
-- [ ] `PartyMember.upgrade_legacy(raw)`, fonction pure appelée par `SaveManager._migrate_v5_to_v6` et par une vraie chaîne de migrations dans `CombatRecord`, qui remplace la liste blanche de `combat_record.gd:147-150`. Une valeur absente ou mal formée passe telle quelle : la validation la refuse toujours.
-- [ ] Aucune clé ni valeur de `to_record`, aucune constante `RECORD` ne change : le test « chaque entrée 1.7.1 se réécrit à l'identique » reste tel quel.
-- [ ] Un seul test « nombre entier » (`RecordFields.is_whole_number`, avec `is_finite`). Une seule écriture atomique, partagée par la sauvegarde et l'enregistrement de combat.
-- [ ] Nouveaux fichiers de référence v6 et v7 écrits par cette version, à côté des anciens. Partie reprise à la main depuis la sauvegarde de M0.
+- [x] Membre du groupe : `second_wind_uses` et `heroic_inspiration` deviennent `"resources": {"second_wind": 1, "heroic_inspiration": 1}` ; `extra_weapons` devient `extra_items` ; `ammunition` et `item_charges` restent (leurs règles de récupération diffèrent). Le champ `PartyMember.extra_weapons` suit (`extra_items`). `resources` est obligatoire ; une capacité absente de la fiche y est ignorée à la reprise (`clamp_to`).
+- [x] `PartyMember.upgrade_legacy(raw)`, fonction pure appelée par `SaveManager._migrate_v5_to_v6` et par une vraie chaîne de migrations dans `CombatRecord`, qui remplace la liste blanche de `combat_record.gd:147-150`. Une valeur absente ou mal formée passe telle quelle : la validation la refuse toujours. `CombatRecord._migrate` : une étape par version (v1 → v2 : le groupe ; v6 → v7 : `upgrade_legacy` ; les versions 2 à 5 n'ont pas changé le fichier). Chaque version de 1 à 6 est testée.
+- [x] Aucune clé ni valeur de `to_record`, aucune constante `RECORD` ne change : le test « chaque entrée 1.7.1 se réécrit à l'identique » reste tel quel.
+- [x] Un seul test « nombre entier » (`RecordFields.is_whole_number`, avec `is_finite`). Une seule écriture atomique, partagée par la sauvegarde et l'enregistrement de combat (`SaveManager.write_text`, qui crée le dossier au besoin).
+- [x] Nouveaux fichiers de référence v6 et v7 écrits par cette version, à côté des anciens. Partie reprise à la main depuis la sauvegarde de M0. `save-v6-1.8.0.json` reprend `save-v5-1.7.3.json` ; `goblin_band-42-1.8.0.json` a les mêmes choix et le même résultat que celui de la 1.7.3, et se réécrit à l'identique. Reprise dans le vrai jeu (fenêtre virtuelle) : la sauvegarde 1.7.3 posée, « Continuer » ouvre le combat de la bande, le Roublard y a sa baguette (7 charges) et 19 flèches ; le combat gagné par l'IA (graine 7), la sauvegarde suivante s'écrit en v6.
 
 ### M8 — Passe de nomenclature sur le reste
 

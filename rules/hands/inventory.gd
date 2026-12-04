@@ -36,7 +36,7 @@ static func receive(combatant: Combatant, item: ItemDef) -> ItemDef:
 	return own
 
 
-## Objets gardés d'un combat précédent (PartyMember.extra_weapons) : rangés,
+## Objets gardés d'un combat précédent (PartyMember.extra_items) : rangés,
 ## en plus de ceux de sa fiche.
 static func keep_found(combatant: Combatant, item: ItemDef, count: int) -> void:
 	var own := _adopt(combatant, item)
