@@ -288,10 +288,14 @@ func remove_combatant(combatant: Combatant) -> void:
 ## Reprend un test d20 : Chance du Halfelin sur un 1, puis Inspiration
 ## héroïque selon le réglage (InspirationOffer), puis la suite du test.
 func continue_test(test: D20Test, dice: Dice) -> Array[CombatEvent]:
-	if not test.luck_used and test.combatant.is_lucky() and test.has_a_one():
+	if not test.luck_used and test.combatant.definition.has_feature(Feature.HALFLING_LUCK) and test.has_a_one():
 		pending = LuckWindow.new(test)
 		return []
-	if not test.inspiration_used and test.combatant.heroic_inspiration and _offers_inspiration(not test.is_success()):
+	if (
+		not test.inspiration_used
+		and test.combatant.uses_left(Feature.HEROIC_INSPIRATION) > 0
+		and _offers_inspiration(not test.is_success())
+	):
 		pending = InspirationWindow.for_test(test)
 		return []
 	return test.finish.call(test.roll, dice)
@@ -310,7 +314,7 @@ func _offers_inspiration(failed: bool) -> bool:
 ## Propose-t-on de relancer un dé de dégâts (Inspiration héroïque, réglage
 ## « après chaque dé ») ?
 func offers_damage_inspiration(attacker: Combatant) -> bool:
-	return attacker.heroic_inspiration and inspiration_offer == InspirationOffer.ON_EVERY_DIE
+	return attacker.uses_left(Feature.HEROIC_INSPIRATION) > 0 and inspiration_offer == InspirationOffer.ON_EVERY_DIE
 
 
 ## Premier tour du combat, après la réponse à l'échange d'Alert.

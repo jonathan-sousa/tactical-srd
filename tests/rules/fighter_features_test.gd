@@ -17,8 +17,8 @@ var _goblin: Combatant
 
 func before_test() -> void:
 	_definition = Fixtures.full_fighter()
-	_definition.feats = []
-	_definition.heroic_inspiration = false
+	Fixtures.remove_feature(_definition, Feature.SAVAGE_ATTACKER)
+	Fixtures.remove_feature(_definition, Feature.HEROIC_INSPIRATION)
 
 
 ## Grille 30×3 sans obstacle : Guerrier en (0,1), Gobelin(s) aux cases
@@ -101,7 +101,7 @@ func test_great_weapon_fighting_needs_a_two_handed_weapon() -> void:
 
 
 func test_great_weapon_fighting_needs_the_style() -> void:
-	_definition.fighting_style = &""
+	Fixtures.remove_feature(_definition, Feature.GREAT_WEAPON_FIGHTING)
 	_start_next_to_goblin()
 	_goblin.hp = 50
 	assert_int(_attack(&"greatsword", [15, 1, 2]).damage).is_equal(6)
@@ -111,7 +111,7 @@ func test_great_weapon_fighting_needs_the_style() -> void:
 
 
 func test_savage_attacker_lets_the_attacker_pick_a_roll() -> void:
-	_definition.feats = [CharacterDef.SAVAGE_ATTACKER]
+	Fixtures.add_feature(_definition, Feature.SAVAGE_ATTACKER)
 	_start_next_to_goblin()
 	_goblin.hp = 50
 	# Premier jet 3 + 3 + 3 = 9 (GWF), second 5 + 6 + 3 = 14.
@@ -131,7 +131,7 @@ func test_savage_attacker_lets_the_attacker_pick_a_roll() -> void:
 
 
 func test_savage_attacker_keeps_the_chosen_best_roll() -> void:
-	_definition.feats = [CharacterDef.SAVAGE_ATTACKER]
+	Fixtures.add_feature(_definition, Feature.SAVAGE_ATTACKER)
 	_start_next_to_goblin()
 	_goblin.hp = 50
 	var result := _attack(&"greatsword", [15, 1, 1, 5, 6])
@@ -140,7 +140,7 @@ func test_savage_attacker_keeps_the_chosen_best_roll() -> void:
 
 
 func test_ai_keeps_the_best_savage_attacker_roll() -> void:
-	_definition.feats = [CharacterDef.SAVAGE_ATTACKER]
+	Fixtures.add_feature(_definition, Feature.SAVAGE_ATTACKER)
 	_start_next_to_goblin()
 	_run(AttackAction.new(_fighter, _goblin, _weapon(&"greatsword")), [15, 1, 1, 5, 6])
 	var answer := EnemyAI.decide(_state) as KeepDamageRollAction
@@ -148,7 +148,7 @@ func test_ai_keeps_the_best_savage_attacker_roll() -> void:
 
 
 func test_savage_attacker_works_once_per_turn() -> void:
-	_definition.feats = [CharacterDef.SAVAGE_ATTACKER]
+	Fixtures.add_feature(_definition, Feature.SAVAGE_ATTACKER)
 	_start_next_to_goblin()
 	_goblin.hp = 50
 	_attack(&"greatsword", [15, 1, 1, 5, 6])
@@ -158,7 +158,7 @@ func test_savage_attacker_works_once_per_turn() -> void:
 	assert_object(second.discarded_damage_roll).is_null()
 	# Le tour suivant (celui du Gobelin), il resservirait.
 	_end_turns(1)
-	assert_int(_fighter.savage_attacker_turn).is_less(_state.turn_count)
+	assert_bool(_fighter.has_used_on_turn(Feature.SAVAGE_ATTACKER, _state.turn_count)).is_false()
 
 
 # --- Maîtrises ---------------------------------------------------------------------------
@@ -298,7 +298,7 @@ func test_second_wind_heals_as_a_bonus_action() -> void:
 	var healed := events[0] as HealedEvent
 	assert_int(healed.amount).is_equal(7)
 	assert_int(_fighter.hp).is_equal(10)
-	assert_int(_fighter.second_wind_uses).is_equal(1)
+	assert_int(_fighter.uses_left(Feature.SECOND_WIND)).is_equal(1)
 	assert_bool(_state.bonus_action_used).is_true()
 	assert_bool(_state.action_used).is_false()
 	assert_str(SecondWindAction.new(_fighter).validate(_state)).is_equal(Action.BONUS_ACTION_ALREADY_USED)
@@ -314,12 +314,12 @@ func test_second_wind_does_not_exceed_max_hp() -> void:
 
 func test_second_wind_has_two_uses() -> void:
 	_start_next_to_goblin()
-	_fighter.second_wind_uses = 0
+	_fighter.resources[Feature.SECOND_WIND] = 0
 	assert_str(SecondWindAction.new(_fighter).validate(_state)).is_equal(Action.NO_USES_LEFT)
 
 
 func test_second_wind_needs_the_feature() -> void:
-	_definition.second_wind_uses = 0
+	Fixtures.remove_feature(_definition, Feature.SECOND_WIND)
 	_start_next_to_goblin()
 	assert_str(SecondWindAction.new(_fighter).validate(_state)).is_equal(Action.FEATURE_UNAVAILABLE)
 
@@ -328,7 +328,7 @@ func test_second_wind_needs_the_feature() -> void:
 
 
 func test_a_miss_with_inspiration_waits_for_a_decision() -> void:
-	_definition.heroic_inspiration = true
+	Fixtures.add_feature(_definition, Feature.HEROIC_INSPIRATION)
 	_start_next_to_goblin()
 	var events := _run(AttackAction.new(_fighter, _goblin, _weapon(&"greatsword")), [5])
 	# Le jet attend la décision : rien au journal encore.
@@ -341,7 +341,7 @@ func test_a_miss_with_inspiration_waits_for_a_decision() -> void:
 
 
 func test_using_inspiration_rerolls_the_d20() -> void:
-	_definition.heroic_inspiration = true
+	Fixtures.add_feature(_definition, Feature.HEROIC_INSPIRATION)
 	_start_next_to_goblin()
 	_run(AttackAction.new(_fighter, _goblin, _weapon(&"greatsword")), [5])
 	# Relance : 17 + 5 = 22, touché ; 2d6+3 avec 4 et 4 = 11.
@@ -351,23 +351,23 @@ func test_using_inspiration_rerolls_the_d20() -> void:
 	assert_int(used.new_value).is_equal(17)
 	var result := (events[1] as AttackRolledEvent).result
 	assert_bool(result.is_hit).is_true()
-	assert_bool(_fighter.heroic_inspiration).is_false()
+	assert_bool(_fighter.uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
 	assert_int(_goblin.hp).is_equal(0)
 	assert_object(_state.pending).is_null()
 
 
 func test_declining_inspiration_finishes_the_miss_with_graze() -> void:
-	_definition.heroic_inspiration = true
+	Fixtures.add_feature(_definition, Feature.HEROIC_INSPIRATION)
 	_start_next_to_goblin()
 	_run(AttackAction.new(_fighter, _goblin, _weapon(&"greatsword")), [5])
 	_run(DeclineInspirationAction.new(_fighter))
-	assert_bool(_fighter.heroic_inspiration).is_true()
+	assert_bool(_fighter.uses_left(Feature.HEROIC_INSPIRATION) > 0).is_true()
 	assert_int(_goblin.hp).is_equal(7)
 	assert_object(_state.pending).is_null()
 
 
 func test_inspiration_rerolls_the_lower_die_with_disadvantage() -> void:
-	_definition.heroic_inspiration = true
+	Fixtures.add_feature(_definition, Feature.HEROIC_INSPIRATION)
 	_start_next_to_goblin()
 	Effects.add_effect(_state, Effect.new(Effect.DODGING, _goblin, _goblin, Effect.Expiry.START_OF_SOURCE_TURN))
 	# Désavantage : 12 et 3, on garde 3 : raté.
@@ -381,7 +381,7 @@ func test_inspiration_rerolls_the_lower_die_with_disadvantage() -> void:
 
 
 func test_opportunity_attack_miss_then_inspiration_then_the_move_resumes() -> void:
-	_definition.heroic_inspiration = true
+	Fixtures.add_feature(_definition, Feature.HEROIC_INSPIRATION)
 	_start_next_to_goblin()
 	_end_turns(1)
 	_run(MoveAction.new(_goblin, Vector2i(3, 1)))

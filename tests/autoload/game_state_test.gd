@@ -20,8 +20,8 @@ func before_test() -> void:
 func _survivor(hp: int, second_wind_uses: int = 2, inspiration: bool = true) -> Combatant:
 	var fighter := Combatant.new(_game.party_definitions()[0], Combatant.Side.PLAYER)
 	fighter.hp = hp
-	fighter.second_wind_uses = second_wind_uses
-	fighter.heroic_inspiration = inspiration
+	fighter.resources[Feature.SECOND_WIND] = second_wind_uses
+	fighter.resources[Feature.HEROIC_INSPIRATION] = 1 if inspiration else 0
 	return fighter
 
 
@@ -63,8 +63,8 @@ func test_new_game_starts_at_first_step_with_full_hp() -> void:
 	assert_str(_game.party[1].id).is_equal(&"rogue_lvl1")
 	assert_int(_game.party[1].hp).is_equal(10)
 	assert_int(_game.party[0].hp).is_equal(12)
-	assert_int(_game.party[0].second_wind_uses).is_equal(2)
-	assert_bool(_game.party[0].heroic_inspiration).is_true()
+	assert_int(_game.party[0].uses_left(Feature.SECOND_WIND)).is_equal(2)
+	assert_bool(_game.party[0].uses_left(Feature.HEROIC_INSPIRATION) > 0).is_true()
 	assert_bool(_game.story_completed).is_false()
 	assert_bool(_game.has_game()).is_true()
 
@@ -115,8 +115,8 @@ func test_victory_keeps_remaining_hp_then_a_short_rest() -> void:
 	# héroïque, elle, attend un repos long.
 	assert_int(_game.party[0].hp).is_equal(11)
 	assert_int(_game.party[0].hit_dice).is_equal(0)
-	assert_int(_game.party[0].second_wind_uses).is_equal(1)
-	assert_bool(_game.party[0].heroic_inspiration).is_false()
+	assert_int(_game.party[0].uses_left(Feature.SECOND_WIND)).is_equal(1)
+	assert_bool(_game.party[0].uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
 	var report: Array[ShortRestResult] = _game.take_rest_report()
 	assert_int(report.size()).is_equal(2)
 	assert_int(report[0].healed).is_equal(8)
@@ -178,5 +178,5 @@ func test_short_rest_without_spending_the_hit_die() -> void:
 	# Il garde son dé de vie pour plus tard ; Second souffle revient quand même.
 	assert_int(_game.party[0].hp).is_equal(3)
 	assert_int(_game.party[0].hit_dice).is_equal(1)
-	assert_int(_game.party[0].second_wind_uses).is_equal(1)
+	assert_int(_game.party[0].uses_left(Feature.SECOND_WIND)).is_equal(1)
 	assert_int(_game.take_rest_report()[0].hit_die_roll).is_equal(0)

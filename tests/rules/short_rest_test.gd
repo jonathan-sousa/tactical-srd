@@ -62,21 +62,21 @@ func test_rogue_uses_a_d8() -> void:
 func test_second_wind_regains_one_use() -> void:
 	var fighter := Fixtures.full_fighter()
 	var member := PartyMember.fresh(fighter)
-	member.second_wind_uses = 0
+	member.resources[Feature.SECOND_WIND] = 0
 	var result := ShortRest.take(member, fighter, _dice([]))
-	assert_bool(result.second_wind_regained).is_true()
-	assert_int(member.second_wind_uses).is_equal(1)
-	member.second_wind_uses = 2
-	assert_bool(ShortRest.take(member, fighter, _dice([])).second_wind_regained).is_false()
+	assert_array(result.regained).contains_exactly([fighter.feature(Feature.SECOND_WIND)])
+	assert_int(member.uses_left(Feature.SECOND_WIND)).is_equal(1)
+	member.resources[Feature.SECOND_WIND] = 2
+	assert_array(ShortRest.take(member, fighter, _dice([])).regained).is_empty()
 
 
 func test_heroic_inspiration_does_not_come_back() -> void:
 	# Elle revient au repos long (trait Ingénieux de l'Humain), pas au court.
 	var fighter := Fixtures.full_fighter()
 	var member := PartyMember.fresh(fighter)
-	member.heroic_inspiration = false
+	member.resources[Feature.HEROIC_INSPIRATION] = 0
 	ShortRest.take(member, fighter, _dice([]))
-	assert_bool(member.heroic_inspiration).is_false()
+	assert_bool(member.uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
 
 
 func test_hit_dice_are_saved_and_default_to_full() -> void:

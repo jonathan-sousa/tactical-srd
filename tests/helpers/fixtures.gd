@@ -147,6 +147,61 @@ static func leather_armor() -> ArmorDef:
 	return armor
 
 
+## Capacité construite dans le code, conforme à data/features/<id>.tres pour
+## ce que lisent les règles : identifiant, utilisations, dés
+## (fixtures_parity_test). Le nom et la description ne sont que dans les
+## .tres : ici, le nom est l'identifiant.
+static func feature(id: StringName) -> Feature:
+	var built: Feature
+	match id:
+		Feature.SECOND_WIND:
+			var second_wind := SecondWindFeature.new()
+			second_wind.healing_dice = "1d10"
+			second_wind.uses = 2
+			second_wind.short_rest_regain = 1
+			built = second_wind
+		Feature.SNEAK_ATTACK:
+			var sneak_attack := SneakAttackFeature.new()
+			sneak_attack.dice = "1d6"
+			built = sneak_attack
+		Feature.ADVANTAGE_DAMAGE:
+			var advantage_damage := AdvantageDamageFeature.new()
+			advantage_damage.dice = "1d4"
+			built = advantage_damage
+		Feature.HEROIC_INSPIRATION:
+			built = Feature.new()
+			built.uses = 1
+		_:
+			built = Feature.new()
+	built.id = id
+	built.display_name = str(id)
+	return built
+
+
+## Capacités construites dans le code, dans cet ordre.
+static func features(ids: Array[StringName]) -> Array[Feature]:
+	var built: Array[Feature] = []
+	for id in ids:
+		built.append(feature(id))
+	return built
+
+
+## Retire une capacité d'une fiche de test (les tests retirent ce qu'ils
+## n'utilisent pas : Savage Attacker ouvrirait une décision).
+static func remove_feature(definition: CharacterDef, id: StringName) -> void:
+	var kept: Array[Feature] = []
+	for candidate in definition.features:
+		if candidate.id != id:
+			kept.append(candidate)
+	definition.features = kept
+
+
+## Ajoute une capacité à une fiche de test, si elle ne l'a pas déjà.
+static func add_feature(definition: CharacterDef, id: StringName) -> void:
+	if not definition.has_feature(id):
+		definition.features.append(feature(id))
+
+
 static func fighter() -> CharacterDef:
 	var def := CharacterDef.new()
 	def.id = &"fighter_lvl1"
@@ -197,8 +252,7 @@ static func full_goblin() -> CharacterDef:
 	var def := goblin()
 	def.weapons = [scimitar(), shortbow()]
 	def.skill_bonuses = {CharacterDef.STEALTH: 6}
-	def.traits = [CharacterDef.NIMBLE_ESCAPE]
-	def.advantage_damage_dice = "1d4"
+	def.features = features([Feature.NIMBLE_ESCAPE, Feature.ADVANTAGE_DAMAGE])
 	return def
 
 
@@ -213,7 +267,7 @@ static func minion() -> CharacterDef:
 	def.weapons = [dagger()]
 	def.weapon_quantities = {&"dagger": 3}
 	def.skill_bonuses = {CharacterDef.STEALTH: 6}
-	def.traits = [CharacterDef.NIMBLE_ESCAPE]
+	def.features = features([Feature.NIMBLE_ESCAPE])
 	return def
 
 
@@ -226,11 +280,16 @@ static func full_fighter() -> CharacterDef:
 	def.weapon_quantities = {&"javelin": 8}
 	def.species = "Humain"
 	def.background = "Soldat"
-	def.fighting_style = CharacterDef.GREAT_WEAPON_FIGHTING
-	def.feats = [CharacterDef.SAVAGE_ATTACKER, CharacterDef.SKILLED]
+	def.features = features(
+		[
+			Feature.GREAT_WEAPON_FIGHTING,
+			Feature.SAVAGE_ATTACKER,
+			Feature.SKILLED,
+			Feature.SECOND_WIND,
+			Feature.HEROIC_INSPIRATION,
+		]
+	)
 	def.weapon_masteries = [&"greatsword", &"flail", &"javelin"]
-	def.second_wind_uses = 2
-	def.heroic_inspiration = true
 	# Soldat : Athlétisme, Intimidation ; classe : Perception, Persuasion ;
 	# Humain : Médecine (Skillful) ; Discrétion, Acrobaties, Intuition (Skilled).
 	def.skill_bonuses = {
@@ -280,10 +339,8 @@ static func rogue() -> CharacterDef:
 	def.weapon_quantities = {&"dagger": 2, &"shortbow": 20}
 	def.species = "Halfelin"
 	def.background = "Criminel"
-	def.feats = [CharacterDef.ALERT]
+	def.features = features([Feature.ALERT, Feature.HALFLING_LUCK, Feature.NATURALLY_STEALTHY, Feature.SNEAK_ATTACK])
 	def.weapon_masteries = [&"shortsword", &"shortbow"]
-	def.traits = [CharacterDef.HALFLING_LUCK, CharacterDef.NATURALLY_STEALTHY]
-	def.sneak_attack_dice = "1d6"
 	# Criminel : Escamotage, Discrétion ; classe : Perception, Acrobaties,
 	# Persuasion, Tromperie ; Expertise : Discrétion, Perception.
 	def.skill_bonuses = {

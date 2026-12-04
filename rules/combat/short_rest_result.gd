@@ -8,5 +8,5 @@ var member_id: StringName
 var hit_die_roll: int = 0
 ## PV regagnés.
 var healed: int = 0
-## Une utilisation de Second Wind est revenue.
-var second_wind_regained: bool = false
+## Capacités dont des utilisations sont revenues (Second Wind).
+var regained: Array[Feature] = []

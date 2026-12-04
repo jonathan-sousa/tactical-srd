@@ -75,7 +75,7 @@ func test_sneak_attack_needs_finesse_and_advantage_or_an_ally_nearby() -> void:
 	var advantage := Dice.RollMode.ADVANTAGE
 	assert_bool(AttackSequence.sneak_attack_applies(_state, _rogue, _goblin, shortsword, advantage)).is_true()
 	# Une fois par tour.
-	_rogue.sneak_attack_turn = _state.turn_count
+	_rogue.turn_uses[Feature.SNEAK_ATTACK] = _state.turn_count
 	assert_bool(AttackSequence.sneak_attack_applies(_state, _rogue, _goblin, shortsword, advantage)).is_false()
 
 

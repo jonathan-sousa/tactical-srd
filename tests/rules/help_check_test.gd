@@ -25,8 +25,8 @@ func _fight(
 	var starts: Array[Vector2i] = [fighter_cell, rogue_cell]
 	var encounter := Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked)
 	var fighter := Fixtures.full_fighter()
-	fighter.feats = []
-	fighter.heroic_inspiration = false
+	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
+	Fixtures.remove_feature(fighter, Feature.HEROIC_INSPIRATION)
 	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
 	_state = CombatState.create_party(encounter, party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER

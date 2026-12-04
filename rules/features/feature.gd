@@ -1,0 +1,56 @@
+## Une capacité d'une fiche : style de combat, don, trait d'espèce ou de
+## monstre, capacité de classe (SRD « Class Features », « Feats »,
+## « Species Traits »). Une entité de contenu, écrite dans
+## `data/features/*.tres` : son nom et sa description sont des données.
+##
+## Les règles la reconnaissent encore à son identifiant (constantes
+## ci-dessous). Une capacité qui a des paramètres (des dés, par exemple) a
+## son propre script, qui hérite de celui-ci.
+##
+## Partagée par toutes les fiches qui l'ont, elle n'a pas d'état : ce qui
+## change en combat (utilisations restantes, tour du dernier usage) vit dans
+## `Combatant`.
+class_name Feature
+extends Resource
+
+## Style de combat du Guerrier : les 1 et 2 des dés de dégâts d'une arme de
+## corps à corps tenue à deux mains comptent comme des 3.
+const GREAT_WEAPON_FIGHTING := &"great_weapon_fighting"
+## Don d'origine (historique Soldat) : une fois par tour, lancer deux fois
+## les dés de dégâts de l'arme et garder l'un des deux résultats.
+const SAVAGE_ATTACKER := &"savage_attacker"
+## Don d'origine (Versatile de l'Humain) : trois compétences maîtrisées en
+## plus (comptées dans `CharacterDef.skill_bonuses`).
+const SKILLED := &"skilled"
+## Guerrier : action bonus, regagne des PV (SecondWindFeature).
+const SECOND_WIND := &"second_wind"
+## Trait Ingénieux de l'Humain : l'Inspiration héroïque, une relance.
+const HEROIC_INSPIRATION := &"heroic_inspiration"
+## Don d'origine (historique Criminel) : maîtrise ajoutée à l'initiative
+## (comptée dans `CharacterDef.initiative_bonus`), et échange d'initiative
+## avec un allié juste après le jet.
+const ALERT := &"alert"
+## Trait du Halfelin : un 1 sur le d20 d'un test d20 est relancé, et le
+## nouveau jet s'impose.
+const HALFLING_LUCK := &"halfling_luck"
+## Trait du Halfelin : peut se cacher derrière une créature d'au moins une
+## taille de plus que lui.
+const NATURALLY_STEALTHY := &"naturally_stealthy"
+## Roublard : dégâts en plus, une fois par tour (SneakAttackFeature).
+const SNEAK_ATTACK := &"sneak_attack"
+## Trait du Gobelin : se désengager ou se cacher par une action bonus.
+const NIMBLE_ESCAPE := &"nimble_escape"
+## Gobelin guerrier : dégâts en plus quand l'attaque a l'avantage
+## (AdvantageDamageFeature).
+const ADVANTAGE_DAMAGE := &"advantage_damage"
+
+## Identifiant stable : les règles le lisent (constantes ci-dessus).
+@export var id: StringName
+@export var display_name: String
+## Ce qu'elle fait, en une phrase, pour la fiche du combattant.
+@export var description: String
+## Utilisations entre deux repos, 0 si elle n'en compte pas (Second
+## souffle : 2 au niveau 1).
+@export var uses: int = 0
+## Utilisations rendues par un repos court (ShortRest), 0 si aucune.
+@export var short_rest_regain: int = 0

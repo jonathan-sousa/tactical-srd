@@ -69,8 +69,8 @@ func test_ai_keeps_the_tied_order() -> void:
 
 func _goblin_leaves_full_fighter() -> CombatState:
 	var definition := Fixtures.full_fighter()
-	definition.feats = []
-	definition.heroic_inspiration = false
+	Fixtures.remove_feature(definition, Feature.SAVAGE_ATTACKER)
+	Fixtures.remove_feature(definition, Feature.HEROIC_INSPIRATION)
 	var state := CombatState.create(
 		Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), [Vector2i(4, 3)] as Array[Vector2i]), definition
 	)
@@ -106,7 +106,7 @@ func test_opportunity_attack_refuses_a_weapon_that_is_not_melee() -> void:
 
 func _inspired_fighter_state(offer: CombatState.InspirationOffer) -> CombatState:
 	var definition := Fixtures.full_fighter()
-	definition.feats = []
+	Fixtures.remove_feature(definition, Feature.SAVAGE_ATTACKER)
 	var state := CombatState.create(
 		Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 1), [Vector2i(1, 1)] as Array[Vector2i]), definition
 	)
@@ -150,7 +150,7 @@ func test_inspiration_after_every_die_is_offered_on_a_hit_and_on_damage() -> voi
 	assert_int(used.new_value).is_equal(6)
 	assert_int((_first(events, AttackRolledEvent) as AttackRolledEvent).result.damage).is_equal(14)
 	assert_int(goblin.hp).is_equal(36)
-	assert_bool(fighter.heroic_inspiration).is_false()
+	assert_bool(fighter.uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
 
 
 func test_inspiration_never_offered() -> void:
@@ -158,7 +158,7 @@ func test_inspiration_never_offered() -> void:
 	var fighter := state.combatants[0]
 	AttackAction.new(fighter, state.combatants[1], fighter.definition.weapons[0]).execute(state, _dice([2]))
 	assert_object(state.pending).is_null()
-	assert_bool(fighter.heroic_inspiration).is_true()
+	assert_bool(fighter.uses_left(Feature.HEROIC_INSPIRATION) > 0).is_true()
 
 
 func test_inspiration_on_a_failed_ability_check() -> void:

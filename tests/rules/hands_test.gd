@@ -25,7 +25,7 @@ func _fight(goblin_cells: Array[Vector2i]) -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
 	# Sans Savage Attacker ni Inspiration : pas de décision en cours de route.
 	var fighter := Fixtures.full_fighter()
-	fighter.feats = []
+	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
 	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells), party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER

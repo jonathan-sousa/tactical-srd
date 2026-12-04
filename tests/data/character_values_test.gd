@@ -32,14 +32,24 @@ func test_fighter_has_every_level_1_feature() -> void:
 	assert_str(fighter.background).is_equal("Soldat")
 	assert_int(fighter.level).is_equal(1)
 	# Fighting Style, Second Wind (2 utilisations), Weapon Mastery (3 armes).
-	assert_str(fighter.fighting_style).is_equal(CharacterDef.GREAT_WEAPON_FIGHTING)
-	assert_int(fighter.second_wind_uses).is_equal(2)
+	assert_bool(fighter.has_feature(Feature.GREAT_WEAPON_FIGHTING)).is_true()
+	assert_int(fighter.feature(Feature.SECOND_WIND).uses).is_equal(2)
 	assert_array(fighter.weapon_masteries).contains_exactly_in_any_order([&"greatsword", &"flail", &"javelin"])
 	# Soldat : Savage Attacker. Humain : Inspiration héroïque (Resourceful),
 	# une compétence (Skillful : Médecine) et un don d'origine (Versatile :
 	# Skilled, trois compétences).
-	assert_array(fighter.feats).contains_exactly([CharacterDef.SAVAGE_ATTACKER, CharacterDef.SKILLED])
-	assert_bool(fighter.heroic_inspiration).is_true()
+	(
+		assert_array(_feature_ids(fighter))
+		. contains_exactly(
+			[
+				Feature.GREAT_WEAPON_FIGHTING,
+				Feature.SAVAGE_ATTACKER,
+				Feature.SKILLED,
+				Feature.SECOND_WIND,
+				Feature.HEROIC_INSPIRATION,
+			]
+		)
+	)
 	# Compétences : Athlétisme (Soldat), Perception (Guerrier), Médecine
 	# (Skillful), Discrétion, Acrobaties et Intuition (Skilled).
 	assert_int(fighter.skill_bonus(CharacterDef.ATHLETICS)).is_equal(5)
@@ -77,8 +87,8 @@ func test_goblin_has_its_full_stat_block() -> void:
 	# Discrétion +6, Perception passive 9 (10 + SAG − 1).
 	assert_int(goblin.skill_bonus(CharacterDef.STEALTH)).is_equal(6)
 	assert_int(10 + goblin.skill_bonus(CharacterDef.PERCEPTION)).is_equal(9)
-	assert_array(goblin.traits).contains_exactly([CharacterDef.NIMBLE_ESCAPE])
-	assert_str(goblin.advantage_damage_dice).is_equal("1d4")
+	assert_array(_feature_ids(goblin)).contains_exactly([Feature.NIMBLE_ESCAPE, Feature.ADVANTAGE_DAMAGE])
+	assert_str((goblin.feature(Feature.ADVANTAGE_DAMAGE) as AdvantageDamageFeature).dice).is_equal("1d4")
 	assert_bool(goblin.is_monster).is_true()
 	# Les monstres n'ont pas de maîtrise d'arme.
 	assert_array(goblin.weapon_masteries).is_empty()
@@ -99,9 +109,8 @@ func test_goblin_minion_matches_srd() -> void:
 	assert_int(minion.weapon_quantities[&"dagger"]).is_equal(3)
 	assert_int(minion.skill_bonus(CharacterDef.STEALTH)).is_equal(6)
 	assert_int(10 + minion.skill_bonus(CharacterDef.PERCEPTION)).is_equal(9)
-	assert_array(minion.traits).contains_exactly([CharacterDef.NIMBLE_ESCAPE])
 	# Pas de dé de dégâts en plus avec l'avantage, contrairement au guerrier.
-	assert_str(minion.advantage_damage_dice).is_empty()
+	assert_array(_feature_ids(minion)).contains_exactly([Feature.NIMBLE_ESCAPE])
 	assert_bool(minion.is_monster).is_true()
 	assert_array(minion.weapon_masteries).is_empty()
 
@@ -123,11 +132,10 @@ func test_rogue_matches_srd() -> void:
 	assert_int(Combatant.new(rogue, Combatant.Side.PLAYER).armor_class()).is_equal(14)
 	# Alert : DEX + bonus de maîtrise à l'initiative.
 	assert_int(rogue.initiative_bonus).is_equal(Abilities.modifier(rogue.dexterity) + rogue.proficiency_bonus)
-	assert_array(rogue.feats).contains_exactly([CharacterDef.ALERT])
-	assert_array(rogue.traits).contains_exactly_in_any_order(
-		[CharacterDef.HALFLING_LUCK, CharacterDef.NATURALLY_STEALTHY]
+	assert_array(_feature_ids(rogue)).contains_exactly(
+		[Feature.ALERT, Feature.HALFLING_LUCK, Feature.NATURALLY_STEALTHY, Feature.SNEAK_ATTACK]
 	)
-	assert_str(rogue.sneak_attack_dice).is_equal("1d6")
+	assert_str((rogue.feature(Feature.SNEAK_ATTACK) as SneakAttackFeature).dice).is_equal("1d6")
 	# Armure de cuir : pas de gêne. Dé de vie du Roublard : d8.
 	assert_bool(rogue.armor.stealth_disadvantage).is_false()
 	assert_int(rogue.hit_die).is_equal(8)
@@ -147,8 +155,8 @@ func test_rogue_matches_srd() -> void:
 	assert_int(rogue.weapon_quantities[&"dagger"]).is_equal(2)
 	assert_array(rogue.weapon_masteries).contains_exactly_in_any_order([&"shortsword", &"shortbow"])
 	assert_bool(rogue.is_monster).is_false()
-	assert_int(rogue.second_wind_uses).is_equal(0)
-	assert_bool(rogue.heroic_inspiration).is_false()
+	assert_bool(rogue.has_feature(Feature.SECOND_WIND)).is_false()
+	assert_bool(rogue.has_feature(Feature.HEROIC_INSPIRATION)).is_false()
 	var shortsword := _registry.weapon(&"shortsword")
 	assert_str(shortsword.damage_dice).is_equal("1d6")
 	assert_int(shortsword.damage_type).is_equal(DamageType.Type.PIERCING)
@@ -275,3 +283,10 @@ func test_every_weapon_has_valid_damage_dice() -> void:
 			. override_failure_message("Dés invalides pour %s" % id)
 			. is_not_null()
 		)
+
+
+func _feature_ids(definition: CharacterDef) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for feature in definition.features:
+		ids.append(feature.id)
+	return ids

@@ -54,8 +54,8 @@ func _check_state(state: CombatState, where: String, problems: Array[String]) ->
 		for weapon_id: StringName in combatant.quantities:
 			if combatant.quantities[weapon_id] < 0:
 				problems.append("%s : %s a %d %s" % [where, name, combatant.quantities[weapon_id], weapon_id])
-		if combatant.second_wind_uses < 0:
-			problems.append("%s : %s, Second Wind négatif" % [where, name])
+		if combatant.resources.values().any(func(left: int) -> bool: return left < 0):
+			problems.append("%s : %s, utilisations de capacité négatives" % [where, name])
 		if Stealth.is_hidden(state, combatant) and Stealth.hide_dc(state, combatant) < Stealth.HIDE_DC:
 			problems.append("%s : %s caché avec un DD de %d" % [where, name, Stealth.hide_dc(state, combatant)])
 		if combatant.is_down() and Stealth.is_hidden(state, combatant):

@@ -24,7 +24,7 @@ func _dice(values: Array) -> Dice:
 func _fight(goblin_cell: Vector2i = Vector2i(6, 0)) -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
 	var fighter := Fixtures.full_fighter()
-	fighter.feats = []
+	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
 	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
 	var goblins: Array[Vector2i] = [goblin_cell]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblins), party)

@@ -8,7 +8,7 @@ Projet Phénix est un jeu Godot 4.7 en GDScript typé. Le code est rangé en tro
 |---|---|---|
 | `rules/` | Moteur de règles du SRD 5.2.1 : classes `RefCounted` seulement, aucun nœud ni affichage. | `data/defs/`, `data/data_registry.gd` |
 | `data/defs/`, `data/data_registry.gd` | Types de fiches (`CharacterDef`, `ItemDef` et ses sous-types `WeaponDef` et `MagicItemDef`, `SpellDef`, `ArmorDef`, `EncounterDef`, `StoryDef`…) et leur chargement. Une fiche emploie le vocabulaire du moteur (`Abilities`, `DamageType`, `DiceExpression`). `DataRegistry.default()` charge le contenu une fois ; les règles s'en servent pour retrouver un objet par son id (sauvegarde, enregistrement, objet ramassé). | `rules/` |
-| `data/**/*.tres` | Le contenu : personnages, armes, armures, objets magiques, sorts, rencontres, dialogues, histoire (étapes et composition du groupe). Un objet porte ses icônes (barre de commandes, plateau). | `data/defs/` |
+| `data/**/*.tres` | Le contenu : personnages, capacités, armes, armures, objets magiques, sorts, rencontres, dialogues, histoire (étapes et composition du groupe). Un objet porte ses icônes (barre de commandes, plateau). | `data/defs/` |
 | `autoload/` | Services globaux de Godot (singletons) : enchaînement des écrans, partie en cours, sauvegarde, options, son, mode démo. Ils rendent des états, jamais des phrases. | le domaine |
 | `scenes/`, `ui/` | Écrans, scène de combat et ses composants, textes, thème. | toutes les couches |
 
@@ -33,6 +33,7 @@ Le code est en anglais, avec les mots du SRD ; les règles de nommage sont dans 
 | `reason` | Le code de refus d'une action (`validate`). |
 | `cost` | Ce qu'une action prend dans le tour (`Action.Cost`). |
 | `item`, `weapon` | Tout objet ; une arme quand il en faut une. |
+| `feature`, `*Feature` | Une capacité d'une fiche (`Feature`) : style de combat, don, trait, capacité de classe ; ses sous-types ont des paramètres (`SneakAttackFeature`). |
 | `definition`, `*Def` | Une fiche de données de `data/defs/` (`CharacterDef`) ; la variable qui la tient s'appelle `definition`. |
 | `event` | Une chose qui s'est produite (`CombatEvent`), seul retour du moteur vers l'écran. |
 | `decision`, `*Window` | Une question en suspens (`PendingDecision`) et les fenêtres qui en héritent. |
@@ -46,6 +47,7 @@ Le code est en anglais, avec les mots du SRD ; les règles de nommage sont dans 
 - `events/` : un `CombatEvent` par chose qui s'est produite (jet d'attaque, dégâts, déplacement, condition…). C'est tout ce que la présentation reçoit du moteur.
 - `decisions/` : les choix en suspens. Quand une règle demande l'avis d'un joueur (attaque d'opportunité, Chance du Halfelin, Inspiration héroïque, action préparée qui se déclenche…), le moteur pose une `PendingDecision` dans `state.pending` et attend l'action qui y répond.
 - `attack/` : résolution et prévision des attaques (`AttackResolver`, `AttackEstimate`, `AttackSequence`), cibles, portées et nature d'une attaque (`Targeting`, `Targeting.AttackKind`), abris (`Cover`), attaques d'opportunité (`OpportunityAttacks`).
+- `features/` : les capacités (`Feature`, une `Resource` de contenu, et ses sous-types à paramètres : `SneakAttackFeature`, `AdvantageDamageFeature`, `SecondWindFeature`). Leurs fichiers sont dans `data/features/` ; une fiche les liste (`CharacterDef.features`), dans l'ordre de son affichage. Les règles les reconnaissent à leur identifiant (`Feature.SNEAK_ATTACK`) ; ce qui change en combat est dans `Combatant` (`resources` : utilisations restantes ; `turn_uses` : tour du dernier usage).
 - `board/` : grille, chemins et ligne de vue (`GridPathfinder`, `LineOfSight`), déplacement sur le plateau et vitesse en cases (`Movement`). `Movement` est seul à écrire le déplacement restant du tour (`movement_left`) : un test l'impose.
 - `dice/` : dés (`Dice`), tests d20 et jets de sauvegarde (`D20Test`, `SavingThrows`), avantage et désavantage.
 - `hands/` : objets en main (`Hands`, `HandsPlan`, `Inventory`) et au sol (`GroundItems`).

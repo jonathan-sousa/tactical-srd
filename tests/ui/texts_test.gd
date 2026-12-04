@@ -306,29 +306,25 @@ func test_every_effect_has_a_description() -> void:
 		)
 
 
-func test_every_trait_of_the_game_characters_has_a_name_and_a_description() -> void:
+func test_feature_titles_show_their_dice() -> void:
 	var registry := DataRegistry.load_from()
-	for id: StringName in [&"fighter_lvl1", &"rogue_lvl1", &"goblin_warrior", &"goblin_minion"]:
-		var definition := registry.character(id)
-		assert_object(definition).is_not_null()
-		for trait_id in HudTexts.traits_of(definition):
-			(
-				assert_bool(Texts.TRAIT_NAMES.has(trait_id))
-				. override_failure_message("%s : trait sans nom %s" % [id, trait_id])
-				. is_true()
-			)
-			(
-				assert_bool(Texts.TRAIT_DESCRIPTIONS.has(trait_id))
-				. override_failure_message("%s : trait sans description %s" % [id, trait_id])
-				. is_true()
-			)
+	var rogue := registry.character(&"rogue_lvl1")
+	var goblin := registry.character(&"goblin_warrior")
+	assert_str(HudTexts.feature_title(rogue.feature(Feature.SNEAK_ATTACK))).is_equal("Attaque sournoise (1d6)")
+	assert_str(HudTexts.feature_title(goblin.feature(Feature.ADVANTAGE_DAMAGE))).is_equal(
+		"Dégâts avec l'avantage (+1d4)"
+	)
+	assert_str(HudTexts.feature_title(rogue.feature(Feature.ALERT))).is_equal("Alert")
 
 
-func test_traits_of_the_rogue() -> void:
-	var traits := HudTexts.traits_of(Fixtures.rogue())
-	assert_bool(traits.has(Texts.SNEAK_ATTACK_TRAIT)).is_true()
-	assert_bool(traits.has(CharacterDef.HALFLING_LUCK)).is_true()
-	assert_bool(traits.has(Texts.SECOND_WIND_TRAIT)).is_false()
+func test_resources_of_the_fighter_and_the_rogue() -> void:
+	var registry := DataRegistry.load_from()
+	var fighter := Combatant.new(registry.character(&"fighter_lvl1"), Combatant.Side.PLAYER)
+	fighter.spend_use(Feature.SECOND_WIND)
+	fighter.spend_use(Feature.HEROIC_INSPIRATION)
+	assert_str(HudTexts.resources_line(fighter)).is_equal("Second souffle : 1 / 2 · Inspiration : non")
+	var rogue := Combatant.new(registry.character(&"rogue_lvl1"), Combatant.Side.PLAYER)
+	assert_str(HudTexts.resources_line(rogue, true)).is_equal("Attaque sournoise (1d6) : utilisée ce tour-ci")
 
 
 func test_tactical_label() -> void:

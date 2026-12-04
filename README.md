@@ -181,11 +181,13 @@ rules/         moteur de règles pur (RefCounted, aucun Node)
   decisions/   choix en suspens (réactions, fenêtres de décision, actions préparées)
   dice/        dés, tests d20, caractéristiques, jets de sauvegarde, avantage
   events/      événements émis par le moteur, rejoués par la présentation
+  features/    capacités : style de combat, dons, traits, capacités de classe
   hands/       objets en main et au sol
   record/      enregistrement des combats, état du groupe entre deux combats
 data/
   defs/        scripts des types de Resource (CharacterDef, ItemDef, WeaponDef…)
   characters/  .tres des personnages et monstres
+  features/    capacités des fiches (nom, description, utilisations, dés)
   weapons/
   armor/       armures des personnages
   magic_items/ objets magiques (la baguette)
