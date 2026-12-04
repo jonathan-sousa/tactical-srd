@@ -63,6 +63,16 @@ static func conceals(state: CombatState, hider: Combatant, observer: Combatant, 
 	return false
 
 
+## Première décision qu'une capacité du lanceur ouvre sur le d20 de
+## `test` (Chance du Halfelin), ou `null`. Le moteur la pose et attend.
+static func d20_decision(state: CombatState, test: D20Test) -> PendingDecision:
+	for feature in test.combatant.definition.features:
+		var decision := feature.d20_decision(state, test)
+		if decision != null:
+			return decision
+	return null
+
+
 # Déjà servie ce tour-ci, pour une capacité d'une fois par tour.
 static func _spent(state: CombatState, combatant: Combatant, feature: Feature) -> bool:
 	return feature.once_per_turn and combatant.has_used_on_turn(feature.id, state.turn_count)

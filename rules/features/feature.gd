@@ -96,3 +96,9 @@ func allows_bonus_action(_action_id: StringName) -> bool:
 ## que la ligne de vue est dégagée ?
 func conceals(_state: CombatState, _hider: Combatant, _observer: Combatant, _cell: Vector2i) -> bool:
 	return false
+
+
+## Décision à prendre sur le d20 de `test`, juste après le jet, avant
+## qu'il ne compte (Chance du Halfelin sur un 1), ou `null`.
+func d20_decision(_state: CombatState, _test: D20Test) -> PendingDecision:
+	return null

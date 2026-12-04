@@ -178,6 +178,8 @@ static func feature(id: StringName) -> Feature:
 			built = nimble_escape
 		Feature.NATURALLY_STEALTHY:
 			built = NaturallyStealthyFeature.new()
+		Feature.HALFLING_LUCK:
+			built = HalflingLuckFeature.new()
 		Feature.SAVAGE_ATTACKER:
 			built = SavageAttackerFeature.new()
 			built.once_per_turn = true
