@@ -349,3 +349,31 @@ func test_weapon_tooltip_tells_when_a_picked_up_weapon_is_not_proficient_or_too_
 	assert_str(tooltip).not_contains(Texts.WEAPON_NOT_PROFICIENT).not_contains(
 		Texts.MASTERY_DESCRIPTIONS[WeaponDef.NICK]
 	)
+
+
+## Ce que disent les capacités, par leur nom : prévision du Roublard,
+## Chance du Halfelin, Savage Attacker.
+func test_feature_names_in_the_tooltip_and_the_prompts() -> void:
+	var registry := DataRegistry.load_from()
+	var rogue := Combatant.new(registry.character(&"rogue_lvl1"), Combatant.Side.PLAYER)
+	var fighter := Combatant.new(registry.character(&"fighter_lvl1"), Combatant.Side.PLAYER)
+	var estimate := AttackEstimate.new()
+	estimate.extra_damage.append(rogue.definition.feature(Feature.SNEAK_ATTACK))
+	var shortsword := rogue.weapon_by_id(&"shortsword")
+	assert_str(Texts.attack_tooltip(shortsword, estimate, false)).contains("★ Attaque sournoise comprise")
+	var test := D20Test.new(rogue, D20Test.Kind.ABILITY_CHECK, D20Test.PERCEPTION, Dice.RollMode.NORMAL, 5, 15)
+	test.roll = D20Roll.new(Dice.RollMode.NORMAL, [1], 1)
+	assert_str(PromptTexts.luck_prompt(test)).ends_with(
+		"Chance du Halfelin : relancer le 1 ? (le nouveau jet s'impose)"
+	)
+	var result := AttackResult.new()
+	result.attacker = fighter
+	result.weapon = fighter.weapon_by_id(&"greatsword")
+	var expression := DiceExpression.new(2, 6)
+	var low := DiceRoll.new(expression, [1, 2] as Array[int])
+	var high := DiceRoll.new(expression, [5, 6] as Array[int])
+	var resume := func(_kept: DiceRoll, _dice: Dice) -> Array[CombatEvent]: return []
+	var window := SavageAttackerWindow.new(result, low, high, resume)
+	assert_str(PromptTexts.savage_attacker_prompt(window)).is_equal(
+		"Savage Attacker (Épée à deux mains) : deux jets de dégâts. Lequel garder ?"
+	)

@@ -121,14 +121,15 @@ Issue #38.
 
 `rules/features/features.gd` : `Features`, classe statique comme `Effects`, une fonction typée par accroche, qui parcourt `combatant.definition.features` dans l'ordre de la fiche.
 
-- [ ] `weapon_die_floor(attacker, weapon, is_ranged) -> int`, pour Great Weapon Fighting : remplace `attack_sequence.gd:95, 209-214` et le booléen de `AttackResolver.roll_weapon_damage`.
-- [ ] `rolls_weapon_damage_twice(state, attacker, weapon) -> bool`, pour Savage Attacker : remplace `attack_sequence.gd:99-111` (le moteur lance le second jet et ouvre la fenêtre, comme aujourd'hui).
-- [ ] `extra_damage_dice(state, attacker, target, weapon, mode) -> DiceExpression`, pour l'Attaque sournoise et les dégâts du Gobelin avec l'avantage : remplace `attack_sequence.gd:134-137, 180-199`, `attack_resolver.gd:144-163`, `attack_estimate.gd:55-66`.
-- [ ] `allows_bonus_action(action_id) -> bool`, pour Nimble Escape : remplace `standard_action.gd:36`, `hide_action.gd:28`.
-- [ ] `conceals(state, hider, observer, cell) -> bool`, pour la Discrétion naturelle : remplace `stealth.gd:71-82`.
-- [ ] `d20_decision(state, test) -> PendingDecision`, pour la Chance du Halfelin : remplace `combat_state.gd:291-293` et `Combatant.is_lucky()`.
-- [ ] `initiative_decision(state, owner) -> PendingDecision`, pour Alert : remplace `combat_state.gd:224`, `initiative_swap_window.gd:20-32`.
-- [ ] `AttackResult.extra_damage: Dictionary[Feature, DiceRoll]` remplace `sneak_attack_roll` et `advantage_damage_roll` ; journal et bulle affichent `feature.display_name` et doivent rester identiques au caractère près.
+- [x] `weapon_die_floor(attacker, weapon, is_ranged) -> int`, pour Great Weapon Fighting (`GreatWeaponFightingFeature.die_floor`) : remplace `AttackSequence.uses_great_weapon_fighting`, `AttackResolver.GREAT_WEAPON_FIGHTING_MINIMUM` et le booléen de `AttackResolver.roll_weapon_damage` (`AttackResult.damage_die_floor` remplace `great_weapon_fighting`).
+- [x] `rolls_weapon_damage_twice(state, attacker, weapon) -> bool`, pour Savage Attacker : le moteur lance le second jet et ouvre la fenêtre, comme avant. `Features.rolling_weapon_damage_twice` rend la capacité, pour que le moteur note le tour. Le champ `Feature.once_per_turn`, que M5 avait laissé de côté, sert ici : `Features` écarte une capacité déjà servie ce tour-ci.
+- [x] `extra_damage_dice(state, attacker, target, weapon, mode) -> DiceExpression`, pour l'Attaque sournoise et les dégâts du Gobelin avec l'avantage : remplace `AttackSequence.sneak_attack_applies`, `AttackResolver.roll_advantage_damage` et `roll_sneak_attack` (un seul `roll_extra_damage`), et le calcul de `AttackEstimate` (`extra_damage: Array[Feature]` remplace `sneak_attack`).
+- [x] `allows_bonus_action(action_id) -> bool`, pour Nimble Escape (`BonusActionsFeature.actions`) : `StandardAction` et `HideAction` posent la question.
+- [x] `conceals(state, hider, observer, cell) -> bool`, pour la Discrétion naturelle : `Stealth.sees_cell_of` la pose après la ligne de vue.
+- [x] `d20_decision(state, test) -> PendingDecision`, pour la Chance du Halfelin : `CombatState.continue_test` la pose avant l'Inspiration héroïque. `Combatant.is_lucky()` avait disparu dès M5.
+- [x] `initiative_decision(state, owner) -> PendingDecision`, pour Alert : `CombatState.after_initiative_ties` la pose à chacun dans l'ordre d'initiative ; `InitiativeSwapWindow.for_owner` remplace `open`.
+- [x] `AttackResult.extra_damage: Dictionary[Feature, DiceRoll]` remplace `sneak_attack_roll` et `advantage_damage_roll`. Journal et prévision affichent le nom de la capacité, identiques au caractère près ; seule exception, voulue : les dés du Gobelin restent annoncés « avec l'avantage » (`LogTexts.extra_damage_label`), le nom de la capacité répétant « dégâts ». La « bulle » du plan n'existe pas : aucun texte flottant ne nomme ces dés.
+- [x] Lisent encore une capacité par son identifiant, comme prévu : Second souffle (une `Action`), l'Inspiration héroïque (un compteur), le bouton Second souffle de la barre, et les invites de la Chance et de Savage Attacker (pour le nom). Cycle de scripts `CharacterDef` → `Feature` → `CombatState` : import, démarrage et export passent ; la démo de la graine 7 jouée depuis le paquet exporté est identique.
 
 ### M7 — Formats : sauvegarde v6, enregistrement v7
 
