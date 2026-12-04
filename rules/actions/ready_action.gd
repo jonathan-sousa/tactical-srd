@@ -93,7 +93,7 @@ func _validate(state: CombatState) -> StringName:
 		return ACTION_ALREADY_USED
 	if not RESPONSES.has(response) or not TRIGGERS.has(trigger):
 		return INVALID_CHOICE
-	if not weapon.is_unarmed() and not actor.weapons.has(weapon):
+	if not weapon.is_unarmed() and not actor.items.has(weapon):
 		return NO_WEAPON
 	if response == MagicAction.ID:
 		return _validate_magic(state)
@@ -106,7 +106,7 @@ func _validate_magic(state: CombatState) -> StringName:
 	var item := MagicAction.magic_item_of(actor)
 	if item == null:
 		return NO_WEAPON
-	if charges < 1 or charges > MagicAction.MAX_CHARGES:
+	if charges < 1 or charges > item.max_charges_per_use:
 		return INVALID_CHOICE
 	if actor.quantity_of(item.id) < charges:
 		return NO_USES_LEFT

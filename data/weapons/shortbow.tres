@@ -1,12 +1,18 @@
 [gd_resource type="Resource" script_class="WeaponDef" format=3]
 
 [ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="1_sbow"]
+[ext_resource type="Texture2D" uid="uid://dt00v8frm53rx" path="res://assets/icons/commands.png" id="icons_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("icons_sheet")
+region = Rect2(512, 0, 32, 32)
 
 [resource]
 script = ExtResource("1_sbow")
 id = &"shortbow"
 display_name = "Arc court"
 short_name = "Arc"
+icon = SubResource("AtlasTexture_icon")
 kind = 1
 damage_dice = "1d6"
 damage_type = 7

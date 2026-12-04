@@ -118,7 +118,7 @@ func test_a_two_handed_attack_frees_the_other_hand() -> void:
 	var plan := AttackAction.new(_fighter, _goblins()[0], greatsword).hands_plan(_state)
 	assert_int(plan.steps.size()).is_equal(1)
 	assert_int(plan.steps[0].kind).is_equal(HandStep.Kind.STOW)
-	assert_object(plan.steps[0].weapon).is_same(flail)
+	assert_object(plan.steps[0].item).is_same(flail)
 	_run(AttackAction.new(_fighter, _goblins()[0], greatsword), [5])
 	assert_array(_fighter.held).contains_exactly([greatsword])
 	assert_int(Inventory.stowed(_fighter, flail)).is_equal(1)
@@ -219,7 +219,7 @@ func test_a_javelin_is_drawn_and_thrown_with_the_free_hand() -> void:
 	assert_array(_fighter.held).contains_exactly([_weapon(_fighter, &"greatsword")])
 	# Il tombe sur la case de la cible.
 	assert_int(GroundItems.items_at(_state, Vector2i(5, 0)).size()).is_equal(1)
-	assert_str(GroundItems.items_at(_state, Vector2i(5, 0))[0].weapon.id).is_equal("javelin")
+	assert_str(GroundItems.items_at(_state, Vector2i(5, 0))[0].item.id).is_equal("javelin")
 
 
 func test_a_missed_throw_also_lands_on_the_target_cell() -> void:
@@ -235,7 +235,7 @@ func test_throwing_needs_a_free_hand() -> void:
 	# Il range le fléau pendant l'attaque.
 	assert_int(plan.steps.size()).is_equal(1)
 	assert_int(plan.steps[0].kind).is_equal(HandStep.Kind.STOW)
-	assert_str(plan.steps[0].weapon.id).is_equal("flail")
+	assert_str(plan.steps[0].item.id).is_equal("flail")
 
 
 func test_a_dagger_in_hand_is_the_one_thrown() -> void:
@@ -361,7 +361,7 @@ func test_falling_unconscious_drops_what_is_held() -> void:
 		if event is WeaponsDroppedEvent:
 			dropped = event
 	assert_object(dropped).is_not_null()
-	assert_array(dropped.weapons).contains_exactly([greatsword])
+	assert_array(dropped.items).contains_exactly([greatsword])
 	assert_array(_fighter.held).is_empty()
 	assert_int(Inventory.carried(_fighter, greatsword)).is_equal(0)
 	assert_int(GroundItems.items_at(_state, Vector2i(0, 0)).size()).is_equal(1)
@@ -449,5 +449,5 @@ func test_interactions_are_recorded() -> void:
 		var decoded := CombatRecord.decode(CombatRecord.encode(action), _fighter, _state) as InteractAction
 		assert_object(decoded).is_not_null()
 		assert_int(decoded.step.kind).is_equal(action.step.kind)
-		assert_object(decoded.step.weapon).is_same(action.step.weapon)
+		assert_object(decoded.step.item).is_same(action.step.item)
 		assert_that(decoded.step.cell).is_equal(action.step.cell)

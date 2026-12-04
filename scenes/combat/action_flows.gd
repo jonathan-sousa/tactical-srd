@@ -122,8 +122,8 @@ func _choose_magic() -> void:
 		return
 	var labels: PackedStringArray = []
 	var no_icons: Array[Texture2D] = []
-	for charges in range(1, mini(MagicAction.MAX_CHARGES, session.player.quantity_of(item.id)) + 1):
-		labels.append(LogTexts.magic_charges_option(charges, MagicAction.darts_for(charges)))
+	for charges in range(1, mini(item.max_charges_per_use, session.player.quantity_of(item.id)) + 1):
+		labels.append(LogTexts.magic_charges_option(charges, MagicAction.darts_for(item, charges)))
 	var was_busy := session.busy
 	session.busy = true
 	hover_preview.clear_hover()
@@ -138,15 +138,18 @@ func _choose_magic() -> void:
 		return
 	session.magic_charges = picked + 1
 	session.magic_targets.clear()
-	hud.set_hint(LogTexts.magic_aim_hint(session.magic_targets, MagicAction.darts_for(session.magic_charges)))
+	hud.set_hint(LogTexts.magic_aim_hint(session.magic_targets, MagicAction.darts_for(item, session.magic_charges)))
 	session.board.ring_cells = PlayerOptions.token_cells(session, _magic_candidates())
 
 
 ## Créatures que les fléchettes peuvent viser maintenant.
 func _magic_candidates() -> Array[Combatant]:
 	var found: Array[Combatant] = []
+	var item := MagicAction.magic_item_of(session.player)
 	for combatant in session.state.combatants:
-		if combatant != session.player and MagicAction.can_target(session.state, session.player, combatant).is_empty():
+		if combatant == session.player:
+			continue
+		if MagicAction.can_target(session.state, session.player, item, combatant).is_empty():
 			found.append(combatant)
 	return found
 
@@ -155,10 +158,11 @@ func _magic_candidates() -> Array[Combatant]:
 ## sort part. Un clic sans cible possible annule.
 func _aim_dart(cell: Vector2i) -> void:
 	var target := session.state.combatant_at(cell)
+	var item := MagicAction.magic_item_of(session.player)
 	if (
 		target == null
 		or target == session.player
-		or not MagicAction.can_target(session.state, session.player, target).is_empty()
+		or not MagicAction.can_target(session.state, session.player, item, target).is_empty()
 	):
 		session.magic_charges = 0
 		session.magic_targets.clear()
@@ -166,16 +170,11 @@ func _aim_dart(cell: Vector2i) -> void:
 		hud.set_hint("")
 		return
 	session.magic_targets.append(target)
-	var darts := MagicAction.darts_for(session.magic_charges)
+	var darts := MagicAction.darts_for(item, session.magic_charges)
 	if session.magic_targets.size() < darts:
 		hud.set_hint(LogTexts.magic_aim_hint(session.magic_targets, darts))
 		return
-	var cast := MagicAction.new(
-		session.player,
-		MagicAction.magic_item_of(session.player),
-		session.magic_charges,
-		session.magic_targets.duplicate()
-	)
+	var cast := MagicAction.new(session.player, item, session.magic_charges, session.magic_targets.duplicate())
 	session.magic_charges = 0
 	session.magic_targets.clear()
 	session.board.ring_cells = []
@@ -312,8 +311,7 @@ func _choose_ready() -> void:
 	var mode := session.unarmed_mode if weapon.is_unarmed() else &""
 	var responses: Array[StringName] = [ReadyAction.ATTACK]
 	var labels: PackedStringArray = [PromptTexts.ready_attack_option(weapon, mode)]
-	var attack_icon := mode if weapon.is_unarmed() else weapon.id
-	var icons: Array[Texture2D] = [Icons.of(attack_icon) if Icons.has_icon(attack_icon) else null]
+	var icons: Array[Texture2D] = [Icons.of_attack(weapon, mode)]
 	# Les trois déplacements : une seule réponse, précisée ensuite.
 	responses.append(READY_MOVE_GROUP)
 	labels.append(Texts.READY_MOVE_GROUP)
@@ -367,8 +365,8 @@ func _choose_ready() -> void:
 		elif response == MagicAction.ID:
 			# Le sort se lance maintenant : combien de charges ?
 			var charge_labels: PackedStringArray = []
-			for count in range(1, mini(MagicAction.MAX_CHARGES, session.player.quantity_of(wand.id)) + 1):
-				charge_labels.append(LogTexts.magic_charges_option(count, MagicAction.darts_for(count)))
+			for count in range(1, mini(wand.max_charges_per_use, session.player.quantity_of(wand.id)) + 1):
+				charge_labels.append(LogTexts.magic_charges_option(count, MagicAction.darts_for(wand, count)))
 			hud.set_hint(Texts.READY_MAGIC_PROMPT)
 			var count_picked := await session.command_bar.choose(charge_labels, no_icons, Texts.CHOICE_BACK)
 			if count_picked < 0:

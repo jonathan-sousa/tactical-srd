@@ -151,7 +151,7 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 		MagicAction.ID:
 			if not await _ask(question):
 				return decline
-			var darts := await _pick_readied_darts(readier, plan.charges)
+			var darts := await _pick_readied_darts(readier, plan.item, plan.charges)
 			if darts.is_empty():
 				return decline
 			var release := MagicAction.new(readier, plan.item, plan.charges, darts)
@@ -246,11 +246,11 @@ func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Acti
 				if combatant != readier:
 					found.append(InfluenceAction.new(readier, combatant, skill))
 	else:
-		for weapon in readier.weapons:
-			found.append(InteractAction.draw(readier, weapon))
-			found.append(InteractAction.stow(readier, weapon))
-		for item in GroundItems.items_in_reach(session.state, readier):
-			found.append(InteractAction.pick_up(readier, item.weapon.id, item.cell))
+		for item in readier.items:
+			found.append(InteractAction.draw(readier, item))
+			found.append(InteractAction.stow(readier, item))
+		for ground_item in GroundItems.items_in_reach(session.state, readier):
+			found.append(InteractAction.pick_up(readier, ground_item.item.id, ground_item.cell))
 	for action in found:
 		action.readied = true
 	return found
@@ -274,14 +274,14 @@ func _pick_ready_cell(readier: Combatant) -> Vector2i:
 
 ## Sort préparé, au déclencheur : une cible par fléchette, d'un clic sur le
 ## plateau. Clic droit : garder le sort (liste vide).
-func _pick_readied_darts(readier: Combatant, charges: int) -> Array[Combatant]:
-	var darts := MagicAction.darts_for(charges)
+func _pick_readied_darts(readier: Combatant, item: MagicItemDef, charges: int) -> Array[Combatant]:
+	var darts := MagicAction.darts_for(item, charges)
 	var targets: Array[Combatant] = []
 	session.picking_ready_cell = true
 	session.action_tip.hide_content()
 	var candidates: Array[Combatant] = []
 	for combatant in session.state.combatants:
-		if combatant != readier and MagicAction.can_target(session.state, readier, combatant).is_empty():
+		if combatant != readier and MagicAction.can_target(session.state, readier, item, combatant).is_empty():
 			candidates.append(combatant)
 	session.board.ring_cells = PlayerOptions.token_cells(session, candidates)
 	while targets.size() < darts:

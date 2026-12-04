@@ -14,7 +14,7 @@ const Fixtures := preload("res://tests/helpers/fixtures.gd")
 var _state: CombatState
 var _fighter: Combatant
 var _rogue: Combatant
-var _wand: WeaponDef
+var _wand: MagicItemDef
 
 
 ## Roublard (joue en premier) avec la baguette en main (7 charges),
@@ -93,7 +93,7 @@ func test_readying_magic_needs_a_wand_and_charges() -> void:
 	assert_str(_ready_magic(4).validate(_state)).is_equal(Action.INVALID_CHOICE)
 	_rogue.quantities[_wand.id] = 1
 	assert_str(_ready_magic(2).validate(_state)).is_equal(Action.NO_USES_LEFT)
-	_rogue.weapons.erase(_wand)
+	_rogue.items.erase(_wand)
 	_rogue.held.clear()
 	assert_str(_ready_magic(1).validate(_state)).is_equal(Action.NO_WEAPON)
 
@@ -203,7 +203,7 @@ func test_readying_the_last_charge_rolls_for_the_wand() -> void:
 	var events := _run(_ready_magic(1), [1])
 	var spent := _event(events, ChargesSpentEvent) as ChargesSpentEvent
 	assert_bool(spent.destroyed).is_true()
-	assert_object(_rogue.weapon_by_id(_wand.id)).is_null()
+	assert_object(_rogue.item_by_id(_wand.id)).is_null()
 	var release := MagicAction.new(_rogue, _wand, 1, _darts(_goblin(), 3))
 	release.readied = true
 	assert_str(release.validate(_state)).is_empty()

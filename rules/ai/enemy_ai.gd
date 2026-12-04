@@ -164,7 +164,7 @@ static func _weapon_here(state: CombatState, actor: Combatant, target: Combatant
 ## corps (la dernière dague du Sbire) : sans elle, il n'aurait plus de quoi
 ## frapper.
 static func _ranged_weapon(state: CombatState, actor: Combatant) -> WeaponDef:
-	for weapon in actor.weapons:
+	for weapon in actor.weapons():
 		if not weapon.has_range():
 			continue
 		if weapon.has_property(WeaponDef.AMMUNITION) and actor.quantity(weapon) <= 0:
@@ -183,7 +183,7 @@ static func _ranged_weapon(state: CombatState, actor: Combatant) -> WeaponDef:
 ## Première arme de corps à corps qu'il peut avoir en main pour attaquer ce
 ## tour-ci, ou `null`.
 static func _melee_weapon(state: CombatState, actor: Combatant) -> WeaponDef:
-	for weapon in actor.weapons:
+	for weapon in actor.weapons():
 		if weapon.kind == WeaponDef.Kind.MELEE and _can_wield(state, actor, weapon, Targeting.AttackKind.MELEE):
 			return weapon
 	return null
@@ -324,7 +324,7 @@ static func _first_aid_step(state: CombatState, actor: Combatant) -> Action:
 static func _off_hand_step(state: CombatState, actor: Combatant, target: Combatant) -> Action:
 	if not state.action_used or state.light_attack_weapon == null or target.is_dead:
 		return null
-	for weapon in actor.weapons:
+	for weapon in actor.weapons():
 		var attack := AttackAction.new(actor, target, weapon)
 		attack.off_hand = true
 		if attack.validate(state).is_empty():
@@ -334,17 +334,17 @@ static func _off_hand_step(state: CombatState, actor: Combatant, target: Combata
 
 ## Après l'attaque, l'interaction gratuite : ramasser une arme à portée de
 ## main dont il n'a plus aucun exemplaire, ou une arme qu'il lance dont il
-## n'a plus de réserve (les dagues du Sbire). `null` sinon. Choix d'IA : il
-## ne ramasse que les armes qu'il a déjà (celles de sa fiche).
+## n'a plus de réserve (les dagues du Sbire), ou un objet à lui qu'il a
+## lâché. `null` sinon. Choix d'IA : il ne ramasse que ce qu'il a déjà.
 static func _pick_up_step(state: CombatState, actor: Combatant) -> Action:
 	if not state.action_used or state.object_interaction_used or Grappling.free_hands(state, actor) <= 0:
 		return null
-	for item in GroundItems.items_in_reach(state, actor):
-		var own := actor.weapon_by_id(item.weapon.id)
+	for ground_item in GroundItems.items_in_reach(state, actor):
+		var own := actor.item_by_id(ground_item.item.id)
 		if own == null:
 			continue
 		if Inventory.carried(actor, own) == 0 or (Inventory.stacks(actor, own) and Inventory.stowed(actor, own) == 0):
-			var pick_up := InteractAction.pick_up(actor, own.id, item.cell)
+			var pick_up := InteractAction.pick_up(actor, own.id, ground_item.cell)
 			if pick_up.validate(state).is_empty():
 				return pick_up
 	return null

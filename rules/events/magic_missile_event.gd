@@ -5,7 +5,7 @@ class_name MagicMissileEvent
 extends CombatEvent
 
 var combatant: Combatant
-var item: WeaponDef
+var item: MagicItemDef
 var charges: int
 var targets: Array[Combatant] = []
 var dart_damage: Array[int] = []
@@ -20,7 +20,7 @@ var readied: bool = false
 
 func _init(
 	p_combatant: Combatant,
-	p_item: WeaponDef,
+	p_item: MagicItemDef,
 	p_charges: int,
 	p_targets: Array[Combatant],
 	p_dart_damage: Array[int],

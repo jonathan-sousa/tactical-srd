@@ -198,7 +198,7 @@ func test_save_written_by_1_7_3_is_restored() -> void:
 	assert_int(rogue.item_charges[&"wand_of_magic_missiles"]).is_equal(7)
 	assert_int(rogue.ammunition[&"shortbow"]).is_equal(19)
 	var state := CombatState.create_party(game.current_step().encounter, game.party_definitions(), game.party)
-	var wand := state.party()[1].weapon_by_id(&"wand_of_magic_missiles")
+	var wand := state.party()[1].item_by_id(&"wand_of_magic_missiles")
 	assert_object(wand).is_not_null()
 	assert_int(state.party()[1].quantity_of(&"wand_of_magic_missiles")).is_equal(7)
 	assert_int(state.party()[1].quantity_of(&"shortbow")).is_equal(19)

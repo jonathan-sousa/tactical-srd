@@ -11,6 +11,22 @@ func test_starts_with_max_hp() -> void:
 	assert_bool(fighter.reaction_available).is_true()
 
 
+## Les armes sont les objets qui en sont, dans l'ordre où il les a eus :
+## la fiche, puis ce qu'il a trouvé (le choix d'arme de l'IA en dépend).
+func test_weapons_are_the_items_that_are_weapons_in_order() -> void:
+	var rogue := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
+	var wand := Fixtures.wand()
+	Inventory.keep_found(rogue, wand, 1)
+	Inventory.keep_found(rogue, Fixtures.javelin(), 2)
+	var ids: Array[StringName] = []
+	for weapon in rogue.weapons():
+		ids.append(weapon.id)
+	assert_array(ids).contains_exactly([&"shortsword", &"shortbow", &"dagger", &"javelin"])
+	assert_array(rogue.items).contains([wand])
+	assert_object(rogue.item_by_id(wand.id)).is_same(wand)
+	assert_object(rogue.weapon_by_id(wand.id)).is_null()
+
+
 func test_armor_class_comes_from_definition() -> void:
 	assert_int(Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY).armor_class()).is_equal(15)
 

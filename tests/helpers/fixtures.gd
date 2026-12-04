@@ -96,16 +96,32 @@ static func dagger() -> WeaponDef:
 	return weapon
 
 
+## Projectile magique, conforme à data/spells/magic_missile.tres.
+static func magic_missile() -> SpellDef:
+	var spell := SpellDef.new()
+	spell.id = &"magic_missile"
+	spell.display_name = "Projectile magique"
+	spell.level = 1
+	spell.range_feet = 120
+	spell.darts = 3
+	spell.darts_per_level = 1
+	spell.dart_damage = "1d4+1"
+	spell.damage_type = DamageType.Type.FORCE
+	return spell
+
+
 ## Baguette de projectiles magiques, conforme à
-## data/weapons/wand_of_magic_missiles.tres : un objet tenu en main, 7 charges.
-static func wand() -> WeaponDef:
-	var wand := WeaponDef.new()
+## data/magic_items/wand_of_magic_missiles.tres : 7 charges, 3 au plus d'un
+## coup.
+static func wand() -> MagicItemDef:
+	var wand := MagicItemDef.new()
 	wand.id = &"wand_of_magic_missiles"
 	wand.display_name = "Baguette de projectiles magiques"
 	wand.short_name = "Baguette"
-	wand.kind = WeaponDef.Kind.ITEM
-	wand.damage_dice = ""
 	wand.charges = 7
+	wand.max_charges_per_use = 3
+	wand.crumbles_on_last_charge = true
+	wand.spell = magic_missile()
 	return wand
 
 

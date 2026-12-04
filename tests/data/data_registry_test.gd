@@ -17,6 +17,7 @@ func test_finds_each_definition_by_id() -> void:
 	assert_str(_registry.character(&"goblin_warrior").display_name).is_equal("Gobelin guerrier")
 	assert_str(_registry.weapon(&"greatsword").display_name).is_equal("Épée à deux mains")
 	assert_str(_registry.weapon(&"scimitar").display_name).is_equal("Cimeterre")
+	assert_str(_registry.item(&"wand_of_magic_missiles").display_name).is_equal("Baguette de projectiles magiques")
 	assert_object(_registry.encounter(&"goblin_ambush")).is_not_null()
 	assert_object(_registry.dialogue(&"intro")).is_not_null()
 	assert_object(_registry.dialogue(&"victory")).is_not_null()
@@ -26,6 +27,19 @@ func test_finds_each_definition_by_id() -> void:
 func test_unknown_id_returns_null() -> void:
 	assert_object(_registry.character(&"dragon")).is_null()
 	assert_object(_registry.weapon(&"")).is_null()
+	assert_object(_registry.item(&"../characters/fighter_lvl1")).is_null()
+
+
+func test_weapons_and_magic_items_share_one_table() -> void:
+	assert_object(_registry.item(&"dagger")).is_same(_registry.weapon(&"dagger"))
+	assert_object(_registry.item(&"wand_of_magic_missiles")).is_instanceof(MagicItemDef)
+	# Un objet magique n'est pas une arme.
+	assert_object(_registry.weapon(&"wand_of_magic_missiles")).is_null()
+
+
+func test_default_registry_is_loaded_once() -> void:
+	assert_object(DataRegistry.default()).is_same(DataRegistry.default())
+	assert_object(DataRegistry.default().item(&"dagger")).is_not_null()
 
 
 func test_characters_reference_the_shared_weapon_files() -> void:
@@ -40,5 +54,6 @@ func test_reports_badly_named_and_wrongly_typed_files() -> void:
 	assert_str(errors).contains("wrong_id.tres : id « another_id » différent du nom de fichier « wrong_id »")
 	assert_str(errors).contains("not_a_weapon.tres n'est pas un WeaponDef")
 	assert_str(errors).contains("Histoire introuvable")
+	assert_str(errors).contains("magic_items/twin.tres : id « twin » déjà pris")
 	assert_object(bad.character(&"another_id")).is_null()
 	assert_object(bad.weapon(&"not_a_weapon")).is_null()

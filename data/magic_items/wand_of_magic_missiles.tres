@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MagicItemDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/magic_item_def.gd" id="1_wand"]
+[ext_resource type="Resource" path="res://data/spells/magic_missile.tres" id="2_spell"]
+[ext_resource type="Texture2D" uid="uid://dt00v8frm53rx" path="res://assets/icons/commands.png" id="icons_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("icons_sheet")
+region = Rect2(864, 0, 32, 32)
+
+[resource]
+script = ExtResource("1_wand")
+id = &"wand_of_magic_missiles"
+display_name = "Baguette de projectiles magiques"
+short_name = "Baguette"
+icon = SubResource("AtlasTexture_icon")
+ground_icon = SubResource("AtlasTexture_icon")
+charges = 7
+max_charges_per_use = 3
+crumbles_on_last_charge = true
+spell = ExtResource("2_spell")

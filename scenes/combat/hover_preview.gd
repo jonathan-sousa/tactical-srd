@@ -34,7 +34,8 @@ func on_cell_hovered(cell: Vector2i) -> void:
 		hud.set_hint(Texts.STUDY_ARMED_HINT)
 		return
 	if session.magic_charges > 0:
-		hud.set_hint(LogTexts.magic_aim_hint(session.magic_targets, MagicAction.darts_for(session.magic_charges)))
+		var item := MagicAction.magic_item_of(session.player)
+		hud.set_hint(LogTexts.magic_aim_hint(session.magic_targets, MagicAction.darts_for(item, session.magic_charges)))
 		return
 	if session.influence_armed:
 		hud.set_hint(Texts.INFLUENCE_ARMED_HINT)

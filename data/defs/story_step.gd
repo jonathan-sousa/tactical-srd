@@ -19,7 +19,7 @@ enum Kind { DIALOGUE, ENCOUNTER }
 @export var short_rest: bool = false
 ## Objet trouvé en arrivant à cette étape (la Baguette de projectiles
 ## magiques, après l'embuscade), et le personnage qui le prend (id de fiche).
-@export var gift: WeaponDef
+@export var gift: ItemDef
 @export var gift_to: StringName
 ## Étape suivante après une défaite. Vide = écran de défaite standard
 ## (« Réessayer le combat » / « Menu principal »).

@@ -35,10 +35,10 @@ func test_bar_buttons_show_an_icon_above_their_name() -> void:
 	assert_bool(_command_bar().is_compact()).is_false()
 	# Le bouton Attaque montre l'arme choisie ; le volet, chaque arme.
 	var weapon: WeaponDef = _scene.session.weapon
-	assert_object(_command_bar().attack_button.icon).is_same(Icons.of(weapon.id))
+	assert_object(_command_bar().attack_button.icon).is_same(weapon.icon)
 	var buttons: Dictionary = _scene.session.weapon_buttons
 	for each: WeaponDef in buttons:
-		assert_object((buttons[each] as Button).icon).is_same(Icons.of(each.id))
+		assert_object((buttons[each] as Button).icon).is_same(each.icon)
 	assert_object(_action_button(ReadyAction.ID).icon).is_same(Icons.of(ReadyAction.ID))
 
 
@@ -156,7 +156,7 @@ func test_ready_is_chosen_in_two_steps_in_the_bar() -> void:
 	assert_int(responses.size()).is_equal(9)
 	assert_str(responses[1].text).is_equal(Texts.READY_MOVE_GROUP)
 	assert_str(responses[2].text).is_equal(Texts.READY_RESPONSE_NAMES[StandardAction.DODGE])
-	assert_object(responses[0].icon).is_same(Icons.of(_fighter().definition.weapons[0].id))
+	assert_object(responses[0].icon).is_same(_fighter().definition.weapons[0].icon)
 	# 1 : attaquer ; étape 2 : le déclencheur.
 	_runner.simulate_key_pressed(KEY_1)
 	await _runner.simulate_frames(2)

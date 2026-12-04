@@ -54,21 +54,17 @@ static func of(combatant: Combatant) -> PartyMember:
 	for id in _ammunition_ids(combatant.definition):
 		member.ammunition[id] = combatant.quantity_of(id)
 	for id in combatant.found:
-		var weapon := combatant.weapon_by_id(id)
-		if weapon == null or combatant.found[id] <= 0:
+		var item := combatant.item_by_id(id)
+		if item == null or combatant.found[id] <= 0:
 			continue
-		if weapon.has_property(WeaponDef.THROWN):
+		if item is WeaponDef and (item as WeaponDef).has_property(WeaponDef.THROWN):
 			member.extra_weapons[id] = combatant.found[id]
 		elif combatant.definition.weapon_by_id(id) == null:
 			# Une deuxième épée de même sorte ne servirait à rien : une seule.
 			member.extra_weapons[id] = 1
-	for weapon in combatant.weapons:
-		if (
-			weapon.kind == WeaponDef.Kind.ITEM
-			and member.extra_weapons.has(weapon.id)
-			and Inventory.carried(combatant, weapon) > 0
-		):
-			member.item_charges[weapon.id] = combatant.quantity_of(weapon.id)
+	for item in combatant.items:
+		if item is MagicItemDef and member.extra_weapons.has(item.id) and Inventory.carried(combatant, item) > 0:
+			member.item_charges[item.id] = combatant.quantity_of(item.id)
 	return member
 
 
@@ -120,11 +116,11 @@ func apply_to(combatant: Combatant) -> void:
 		combatant.hit_dice = hit_dice
 	combatant.lethal = lethal
 	for id in extra_weapons:
-		var weapon := WeaponDef.find(id)
-		if weapon != null:
-			Inventory.keep_found(combatant, weapon, extra_weapons[id])
+		var item := DataRegistry.default().item(id)
+		if item != null:
+			Inventory.keep_found(combatant, item, extra_weapons[id])
 	for id in item_charges:
-		if combatant.weapon_by_id(id) != null:
+		if combatant.item_by_id(id) != null:
 			combatant.quantities[id] = item_charges[id]
 	for id in ammunition:
 		if combatant.quantities.has(id):
@@ -209,7 +205,7 @@ static func from_dict(raw: Variant) -> PartyMember:
 		var count: Variant = extras[key]
 		if (
 			typeof(key) != TYPE_STRING
-			or WeaponDef.find(StringName(key)) == null
+			or DataRegistry.default().item(StringName(key)) == null
 			or not _is_whole_number(count)
 			or int(count) < 1
 		):
@@ -223,7 +219,7 @@ static func from_dict(raw: Variant) -> PartyMember:
 		var left: Variant = charges[key]
 		if (
 			typeof(key) != TYPE_STRING
-			or WeaponDef.find(StringName(key)) == null
+			or DataRegistry.default().item(StringName(key)) == null
 			or not _is_whole_number(left)
 			or int(left) < 0
 		):

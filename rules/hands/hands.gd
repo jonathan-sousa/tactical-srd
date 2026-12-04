@@ -39,8 +39,8 @@ static func for_attack(
 		return plan
 	# Mains disponibles pour des armes : celles qui n'agrippent personne.
 	var capacity := COUNT - Grappling.grappled_by(state, actor).size()
-	var held: Array[WeaponDef] = actor.held.duplicate()
-	var locked: Array[WeaponDef] = []
+	var held: Array[ItemDef] = actor.held.duplicate()
+	var locked: Array[ItemDef] = []
 	if busy != null and held.has(busy):
 		locked.append(busy)
 	var thrown := kind == Targeting.AttackKind.RANGED and weapon.has_property(WeaponDef.THROWN)
@@ -51,11 +51,11 @@ static func for_attack(
 		# L'arme n'est pas en main : rangée, ou au sol à portée de main.
 		var source: HandStep = null
 		if Inventory.stowed(actor, weapon) <= 0:
-			var item := GroundItems.item_in_reach(state, actor, weapon.id)
-			if item == null:
+			var ground_item := GroundItems.item_in_reach(state, actor, weapon.id)
+			if ground_item == null:
 				plan.reason = Action.NO_WEAPON
 				return plan
-			source = HandStep.new(HandStep.Kind.PICK_UP, weapon, item.cell)
+			source = HandStep.new(HandStep.Kind.PICK_UP, weapon, ground_item.cell)
 		elif not thrown:
 			source = HandStep.new(HandStep.Kind.DRAW, weapon)
 		# Il faut une main libre pour la prendre.
@@ -77,7 +77,7 @@ static func for_attack(
 		# L'autre main doit être libre au moment d'attaquer.
 		var others := held.duplicate()
 		others.erase(weapon)
-		for other: WeaponDef in others:
+		for other: ItemDef in others:
 			if locked.has(other):
 				plan.reason = Action.NO_FREE_HAND
 				return plan
@@ -134,18 +134,18 @@ static func apply(state: CombatState, actor: Combatant, plan: HandsPlan) -> Arra
 static func perform(state: CombatState, actor: Combatant, step: HandStep) -> void:
 	match step.kind:
 		HandStep.Kind.DRAW:
-			actor.held.append(step.weapon)
+			actor.held.append(step.item)
 		HandStep.Kind.STOW:
-			actor.held.erase(step.weapon)
+			actor.held.erase(step.item)
 		HandStep.Kind.PICK_UP:
-			var item := GroundItems.item_at(state, step.cell, step.weapon.id)
-			assert(item != null, "Rien à ramasser en %s." % step.cell)
-			state.ground.erase(item)
-			var own := Inventory.receive(actor, item.weapon)
-			if item.charges >= 0:
-				actor.quantities[own.id] = item.charges
-			# Trouvée (pas lâchée par lui ni par un allié) : elle est à lui.
-			if item.owner == null or item.owner.side != actor.side:
+			var ground_item := GroundItems.item_at(state, step.cell, step.item.id)
+			assert(ground_item != null, "Rien à ramasser en %s." % step.cell)
+			state.ground.erase(ground_item)
+			var own := Inventory.receive(actor, ground_item.item)
+			if ground_item.charges >= 0:
+				actor.quantities[own.id] = ground_item.charges
+			# Trouvé (pas lâché par lui ni par un allié) : il est à lui.
+			if ground_item.owner == null or ground_item.owner.side != actor.side:
 				actor.found[own.id] = actor.found.get(own.id, 0) + 1
 			actor.held.append(own)
 
@@ -162,7 +162,7 @@ static func throw(state: CombatState, actor: Combatant, weapon: WeaponDef, cell:
 
 ## Arme à ranger pour libérer une main : la dernière prise, sauf l'arme
 ## voulue et celle qui a déjà frappé. `null` s'il n'y en a pas.
-static func _stow_candidate(held: Array[WeaponDef], locked: Array[WeaponDef], wanted: WeaponDef) -> WeaponDef:
+static func _stow_candidate(held: Array[ItemDef], locked: Array[ItemDef], wanted: ItemDef) -> ItemDef:
 	for i in range(held.size() - 1, -1, -1):
 		if held[i] != wanted and not locked.has(held[i]):
 			return held[i]

@@ -62,7 +62,7 @@ static func test_summary(test: D20Test) -> String:
 ## Journal : « Guerrier sort son fléau. », « Guerrier ramasse un javelot
 ## (action Utiliser). »
 static func hands_changed_line(event: HandsChangedEvent) -> String:
-	var name := event.step.weapon.display_name.to_lower()
+	var name := event.step.item.display_name.to_lower()
 	var line := ""
 	match event.step.kind:
 		HandStep.Kind.DRAW:
@@ -79,8 +79,8 @@ static func hands_changed_line(event: HandsChangedEvent) -> String:
 ## Journal : « Guerrier, inconscient, lâche : épée à deux mains. »
 static func weapons_dropped_line(event: WeaponsDroppedEvent) -> String:
 	var names: PackedStringArray = []
-	for weapon in event.weapons:
-		names.append(weapon.display_name.to_lower())
+	for item in event.items:
+		names.append(item.display_name.to_lower())
 	return "%s, inconscient, lâche ce qu'il tient : %s." % [event.combatant.display_name, ", ".join(names)]
 
 

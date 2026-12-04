@@ -22,7 +22,10 @@ static func ready_response(plan: ReadiedPlan) -> String:
 	if plan.response == MagicAction.ID:
 		return (
 			"Projectile magique (%s, %s)"
-			% [HudTexts.count(plan.charges, "charge"), HudTexts.count(MagicAction.darts_for(plan.charges), "fléchette")]
+			% [
+				HudTexts.count(plan.charges, "charge"),
+				HudTexts.count(MagicAction.darts_for(plan.item, plan.charges), "fléchette")
+			]
 		)
 	return Texts.READY_RESPONSE_NAMES[plan.response].to_lower()
 
@@ -149,7 +152,7 @@ static func initiative_tie_prompt(window: InitiativeTieWindow, state: CombatStat
 static func hand_step_option(step: HandStep) -> String:
 	match step.kind:
 		HandStep.Kind.DRAW:
-			return "Sortir : %s" % step.weapon.display_name
+			return "Sortir : %s" % step.item.display_name
 		HandStep.Kind.STOW:
-			return "Ranger : %s" % step.weapon.display_name
-	return "Ramasser : %s" % step.weapon.display_name
+			return "Ranger : %s" % step.item.display_name
+	return "Ramasser : %s" % step.item.display_name

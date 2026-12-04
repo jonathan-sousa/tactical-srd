@@ -27,15 +27,20 @@ static func combatant_at(state: CombatState, raw: Variant) -> Combatant:
 	return state.combatant_at(cell) if cell != null else null
 
 
-## Arme `raw` de `actor`, ou `null`. `to_pick_up` : il ne l'a peut-être
-## pas encore, puisqu'il va la ramasser ; on la cherche parmi les armes du
+## Objet `raw` de `actor`, ou `null`. `to_pick_up` : il ne l'a peut-être
+## pas encore, puisqu'il va le ramasser ; on le cherche parmi les objets du
 ## jeu.
-static func weapon(actor: Combatant, raw: Variant, to_pick_up: bool = false) -> WeaponDef:
+static func item(actor: Combatant, raw: Variant, to_pick_up: bool = false) -> ItemDef:
 	if typeof(raw) != TYPE_STRING:
 		return null
 	if raw == str(WeaponDef.UNARMED_STRIKE):
 		return WeaponDef.unarmed_strike()
-	for own in actor.weapons:
+	for own in actor.items:
 		if str(own.id) == raw:
 			return own
-	return WeaponDef.find(StringName(raw)) if to_pick_up else null
+	return DataRegistry.default().item(StringName(raw)) if to_pick_up else null
+
+
+## Arme `raw` de `actor` (ou la frappe à mains nues), ou `null`.
+static func weapon(actor: Combatant, raw: Variant) -> WeaponDef:
+	return item(actor, raw) as WeaponDef

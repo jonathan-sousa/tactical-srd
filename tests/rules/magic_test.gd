@@ -12,7 +12,7 @@ const Fixtures := preload("res://tests/helpers/fixtures.gd")
 var _state: CombatState
 var _fighter: Combatant
 var _rogue: Combatant
-var _wand: WeaponDef
+var _wand: MagicItemDef
 
 
 ## Roublard (joue en premier) avec la baguette rangée (7 charges), Guerrier,
@@ -100,6 +100,37 @@ func test_extra_charges_add_darts_shared_between_targets() -> void:
 	assert_int(_rogue.quantity_of(_wand.id)).is_equal(5)
 
 
+## Le sort et les charges se lisent sur les fiches de l'objet et de son
+## sort : d'autres valeurs, un autre sort.
+func test_the_item_and_its_spell_decide_the_casting() -> void:
+	_fight([Vector2i(6, 2)])
+	_wand.max_charges_per_use = 1
+	_wand.spell.darts = 2
+	_wand.spell.dart_damage = "1d6"
+	_wand.spell.range_feet = 30
+	assert_int(MagicAction.darts_for(_wand, 1)).is_equal(2)
+	assert_str(_cast(1, [_goblin(), _goblin(), _goblin()]).validate(_state)).is_equal(Action.INVALID_CHOICE)
+	assert_str(_cast(2, [_goblin(), _goblin(), _goblin()]).validate(_state)).is_equal(Action.INVALID_CHOICE)
+	# 30 ft : six cases. Le gobelin en (6, 2) est à portée, pas en (7, 2).
+	var missile := _missile(_run(_cast(1, [_goblin(), _goblin()]), [6, 5]))
+	assert_array(missile.dart_damage).contains_exactly([6, 5])
+	assert_int(_goblin().hp).is_equal(40 - 11)
+	_goblin().position = Vector2i(7, 2)
+	assert_str(MagicAction.can_target(_state, _rogue, _wand, _goblin())).is_equal(Action.TARGET_OUT_OF_RANGE)
+
+
+func test_an_item_that_does_not_crumble_rolls_no_d20_on_its_last_charge() -> void:
+	_fight([Vector2i(6, 2)])
+	_wand.crumbles_on_last_charge = false
+	_rogue.quantities[_wand.id] = 1
+	# Pas de d20 : les trois dés sont ceux des fléchettes.
+	var missile := _missile(_run(_cast(1, [_goblin(), _goblin(), _goblin()]), [1, 1, 1]))
+	assert_int(missile.last_charge_roll).is_equal(0)
+	assert_bool(missile.destroyed).is_false()
+	assert_array(missile.dart_damage).contains_exactly([2, 2, 2])
+	assert_object(_rogue.item_by_id(_wand.id)).is_same(_wand)
+
+
 func test_no_more_than_three_charges_nor_more_than_left() -> void:
 	_fight([Vector2i(6, 2)])
 	var goblin := _goblin()
@@ -136,7 +167,7 @@ func test_a_dead_creature_is_no_target() -> void:
 	_goblin(1).hp = 0
 	_goblin(1).is_dead = true
 	assert_str(_cast(1, [_goblin(0), _goblin(0), _goblin(1)]).validate(_state)).is_equal(Action.NO_TARGET)
-	assert_str(MagicAction.can_target(_state, _rogue, null)).is_equal(Action.NO_TARGET)
+	assert_str(MagicAction.can_target(_state, _rogue, _wand, null)).is_equal(Action.NO_TARGET)
 
 
 func test_the_wand_must_be_in_hand_or_drawn_with_the_free_interaction() -> void:
@@ -157,9 +188,11 @@ func test_the_wand_must_be_in_hand_or_drawn_with_the_free_interaction() -> void:
 func test_a_wand_is_not_a_weapon() -> void:
 	_fight([Vector2i(1, 2)])
 	_rogue.held.append(_wand)
-	assert_str(AttackAction.new(_rogue, _goblin(), _wand).validate(_state)).is_equal(Action.NO_WEAPON)
-	assert_bool(_wand.is_weapon()).is_false()
+	assert_array(_rogue.weapons()).not_contains([_wand])
 	assert_array(_rogue.melee_weapons()).not_contains([_wand])
+	# Une attaque enregistrée avec la baguette ne se relit pas.
+	assert_object(RecordFields.weapon(_rogue, str(_wand.id))).is_null()
+	assert_object(RecordFields.item(_rogue, str(_wand.id))).is_same(_wand)
 
 
 func test_the_last_charge_may_destroy_the_wand() -> void:
@@ -169,7 +202,7 @@ func test_the_last_charge_may_destroy_the_wand() -> void:
 	var missile := _missile(_run(_cast(1, [_goblin(), _goblin(), _goblin()]), [1, 1, 1, 1]))
 	assert_int(missile.last_charge_roll).is_equal(1)
 	assert_bool(missile.destroyed).is_true()
-	assert_object(_rogue.weapon_by_id(_wand.id)).is_null()
+	assert_object(_rogue.item_by_id(_wand.id)).is_null()
 	assert_array(_rogue.held).not_contains([_wand])
 	assert_dict(PartyMember.of(_rogue).extra_weapons).is_empty()
 
@@ -180,7 +213,7 @@ func test_the_wand_survives_the_last_charge_on_anything_but_a_one() -> void:
 	# La charge se dépense au lancer : le d20 (2) d'abord, puis les fléchettes.
 	var missile := _missile(_run(_cast(1, [_goblin(), _goblin(), _goblin()]), [2, 1, 1, 1]))
 	assert_bool(missile.destroyed).is_false()
-	assert_object(_rogue.weapon_by_id(_wand.id)).is_not_null()
+	assert_object(_rogue.item_by_id(_wand.id)).is_not_null()
 	assert_int(_rogue.quantity_of(_wand.id)).is_equal(0)
 	_state.action_used = false
 	assert_str(_cast(1, [_goblin(), _goblin(), _goblin()]).validate(_state)).is_equal(Action.NO_USES_LEFT)
@@ -212,7 +245,7 @@ func test_charges_are_kept_from_one_fight_to_the_next() -> void:
 	var next := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
 	read.apply_to(next)
 	assert_int(next.quantity_of(_wand.id)).is_equal(5)
-	assert_array(next.held).not_contains([next.weapon_by_id(_wand.id)])
+	assert_array(next.held).not_contains([next.item_by_id(_wand.id)])
 
 
 func test_a_dropped_wand_keeps_its_charges() -> void:

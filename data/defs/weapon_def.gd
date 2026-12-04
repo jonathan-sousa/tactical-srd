@@ -1,24 +1,15 @@
 ## Définition d'une arme, éditable dans l'inspecteur et sauvegardée en .tres.
-##
-## Note Godot : une Resource est un objet de données sérialisable, un peu
-## comme un modèle ActiveRecord sans base de données : ses champs `@export`
-## apparaissent dans l'éditeur et sont écrits dans un fichier .tres.
-## Ce n'est pas un Node : on peut la créer et la tester sans aucune scène.
+## Un objet (ItemDef) avec lequel on attaque.
 class_name WeaponDef
-extends Resource
+extends ItemDef
 
 ## Arme de corps à corps (épée, javelot…) ou arme à distance (arc…). Un
 ## javelot reste une arme de corps à corps : il peut aussi être lancé grâce à
-## sa propriété Lancer. ITEM : un objet tenu en main qui n'est pas une arme
-## (la Baguette de projectiles magiques) ; il se sort, se range, tombe et se
-## ramasse comme une arme, mais ne sert pas à attaquer.
-enum Kind { MELEE, RANGED, ITEM }
+## sa propriété Lancer.
+enum Kind { MELEE, RANGED }
 ## Catégorie du SRD (« Simple » ou « Martial ») : elle dit qui maîtrise
 ## l'arme (CharacterDef.weapon_training).
 enum Category { SIMPLE, MARTIAL }
-
-## Dossier des armes du jeu : `<id>.tres` (convention de DataRegistry).
-const DATA_FOLDER := "res://data/weapons"
 
 # Propriétés d'arme du SRD 5.2.1 utilisées par le jeu.
 const FINESSE := &"finesse"
@@ -55,11 +46,6 @@ const UNARMED_STRIKE := &"unarmed_strike"
 # qu'en un exemplaire, créé au premier appel.
 static var _unarmed: WeaponDef
 
-## Identifiant stable, utilisé par la sauvegarde et le registre de données.
-@export var id: StringName
-@export var display_name: String
-## Nom court pour les boutons (« Épée »). Vide : `display_name`.
-@export var short_name: String
 @export var kind: Kind = Kind.MELEE
 @export var category: Category = Category.SIMPLE
 ## Dés de dégâts sans modificateur, par exemple "2d6".
@@ -78,37 +64,6 @@ static var _unarmed: WeaponDef
 ## Maîtrise de l'arme, utilisable seulement par qui la maîtrise
 ## (CharacterDef.weapon_masteries). Vide si aucune.
 @export var mastery: StringName = &""
-## Objet magique à charges (ITEM) : charges au départ (7 pour la baguette).
-## Elles se comptent dans Combatant.quantities.
-@export var charges: int = 0
-
-
-## Arme du jeu portant cet identifiant (`res://data/weapons/<id>.tres`),
-## ou `null`. Sert à relire une arme gardée par un personnage (sauvegarde)
-## ou ramassée (enregistrement d'un combat). L'identifiant vient d'un
-## fichier : on n'accepte que des lettres minuscules, chiffres et `_`, pour
-## ne jamais sortir du dossier, et on ne charge que depuis `res://`.
-static func find(weapon_id: StringName) -> WeaponDef:
-	var text := String(weapon_id)
-	if text.is_empty():
-		return null
-	for character in text:
-		if (
-			not (character >= "a" and character <= "z")
-			and not (character >= "0" and character <= "9")
-			and character != "_"
-		):
-			return null
-	var path := DATA_FOLDER.path_join(text + ".tres")
-	if not ResourceLoader.exists(path):
-		return null
-	var weapon := ResourceLoader.load(path) as WeaponDef
-	return weapon if weapon != null and weapon.id == weapon_id else null
-
-
-## Une arme, avec laquelle on attaque (pas un objet comme la baguette) ?
-func is_weapon() -> bool:
-	return kind != Kind.ITEM
 
 
 func has_property(property: StringName) -> bool:

@@ -7,7 +7,7 @@
 [ext_resource type="Resource" path="res://data/dialogues/after_ambush.tres" id="5_after"]
 [ext_resource type="Resource" path="res://data/encounters/goblin_band.tres" id="6_band"]
 [ext_resource type="Resource" path="res://data/dialogues/victory.tres" id="7_victory"]
-[ext_resource type="Resource" path="res://data/weapons/wand_of_magic_missiles.tres" id="8_wand"]
+[ext_resource type="Resource" path="res://data/magic_items/wand_of_magic_missiles.tres" id="8_wand"]
 
 [sub_resource type="Resource" id="Resource_intro"]
 script = ExtResource("2_1fs8j")
@@ -45,5 +45,6 @@ dialogue = ExtResource("7_victory")
 
 [resource]
 script = ExtResource("1_etlnp")
+party = Array[StringName]([&"fighter_lvl1", &"rogue_lvl1"])
 first_step = &"intro"
 steps = Array[ExtResource("2_1fs8j")]([SubResource("Resource_intro"), SubResource("Resource_ambush"), SubResource("Resource_after_ambush"), SubResource("Resource_band"), SubResource("Resource_victory")])

@@ -33,7 +33,7 @@ func test_a_weapon_found_in_a_fight_is_kept_for_the_next_one() -> void:
 	_game.new_game()
 	_game.complete_step(GameStateScript.Outcome.DONE)
 	var fighter := _survivor(8)
-	Inventory.keep_found(fighter, WeaponDef.find(&"dagger"), 1)
+	Inventory.keep_found(fighter, DataRegistry.default().item(&"dagger"), 1)
 	_game.complete_step(GameStateScript.Outcome.VICTORY, _survivors(fighter))
 	assert_dict(_game.party[0].extra_weapons).is_equal({&"dagger": 1})
 	var next := Combatant.new(_game.party_definitions()[0], Combatant.Side.PLAYER)
@@ -67,6 +67,14 @@ func test_new_game_starts_at_first_step_with_full_hp() -> void:
 	assert_bool(_game.party[0].heroic_inspiration).is_true()
 	assert_bool(_game.story_completed).is_false()
 	assert_bool(_game.has_game()).is_true()
+
+
+func test_the_party_is_the_one_named_by_the_story() -> void:
+	assert_array(_game.story.party).contains_exactly([&"fighter_lvl1", &"rogue_lvl1"])
+	var ids: Array[StringName] = []
+	for definition in _game.party_definitions():
+		ids.append(definition.id)
+	assert_array(ids).contains_exactly(_game.story.party)
 
 
 func test_no_game_before_new_game() -> void:

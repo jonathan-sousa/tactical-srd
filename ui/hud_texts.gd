@@ -65,9 +65,9 @@ static func resources_line(combatant: Combatant, sneak_attack_used: bool = false
 		)
 	if combatant.definition.heroic_inspiration:
 		parts.append("%s : %s" % ["Inspiration", "oui" if combatant.heroic_inspiration else "non"])
-	for weapon in combatant.weapons:
-		if weapon.kind == WeaponDef.Kind.ITEM and Inventory.carried(combatant, weapon) > 0:
-			parts.append("%s : %s" % [weapon.short_name, count(combatant.quantity_of(weapon.id), "charge")])
+	for item in combatant.items:
+		if item is MagicItemDef and Inventory.carried(combatant, item) > 0:
+			parts.append("%s : %s" % [item.short_name, count(combatant.quantity_of(item.id), "charge")])
 	return " · ".join(parts)
 
 
@@ -109,17 +109,17 @@ static func weapon_whereabouts(combatant: Combatant, weapon: WeaponDef, state: C
 
 
 static func _lies_on_ground(state: CombatState, weapon: WeaponDef) -> bool:
-	for item in state.ground:
-		if item.weapon.id == weapon.id:
+	for ground_item in state.ground:
+		if ground_item.item.id == weapon.id:
 			return true
 	return false
 
 
-## Armes posées sur une case : « Au sol : Javelot ×2, Dague ».
+## Objets posés sur une case : « Au sol : Javelot ×2, Dague ».
 static func ground_line(items: Array[GroundItem]) -> String:
 	var counts: Dictionary[String, int] = {}
-	for item in items:
-		counts[item.weapon.display_name] = counts.get(item.weapon.display_name, 0) + 1
+	for ground_item in items:
+		counts[ground_item.item.display_name] = counts.get(ground_item.item.display_name, 0) + 1
 	var names: PackedStringArray = []
 	for name: String in counts:
 		names.append(name if counts[name] == 1 else "%s ×%d" % [name, counts[name]])
@@ -138,7 +138,7 @@ static func hands_plan_line(plan: HandsPlan) -> String:
 				"%s %s (%s)"
 				% [
 					_step_verb(step.kind),
-					step.weapon.display_name.to_lower(),
+					step.item.display_name.to_lower(),
 					"pendant l'attaque" if during else "interaction gratuite"
 				]
 			)
@@ -157,7 +157,7 @@ static func _step_verb(kind: HandStep.Kind) -> String:
 
 ## Texte d'un bouton d'arme : « Javelot ×8 ».
 static func weapon_button(combatant: Combatant, weapon: WeaponDef) -> String:
-	var name := weapon.short_name if not weapon.short_name.is_empty() else weapon.display_name
+	var name := weapon.button_name()
 	if combatant.quantities.has(weapon.id):
 		return "%s ×%d" % [name, combatant.quantity(weapon)]
 	return name
@@ -459,16 +459,13 @@ static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: 
 	lines.append(Texts.colored("[b]%s[/b]" % Texts.SHEET_ATTACKS, Palette.GOLD))
 	if not known:
 		var names: PackedStringArray = []
-		for weapon in combatant.weapons:
-			if weapon.is_weapon():
-				names.append(weapon.display_name)
+		for weapon in combatant.weapons():
+			names.append(weapon.display_name)
 		lines.append("• " + ", ".join(names))
 		lines.append("")
 		lines.append(Texts.colored(Texts.SHEET_UNKNOWN, Palette.MUTED))
 		return "\n".join(lines)
-	for weapon in combatant.weapons:
-		if not weapon.is_weapon():
-			continue
+	for weapon in combatant.weapons():
 		var detail := weapon_tooltip(combatant, weapon).split("\n")
 		lines.append("• " + detail[0])
 		for i in range(1, detail.size()):

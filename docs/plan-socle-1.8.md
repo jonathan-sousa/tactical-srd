@@ -86,14 +86,14 @@ Issue #34.
 
 Issue #35.
 
-- [ ] `data/defs/item_def.gd` : `ItemDef` (`id`, `display_name`, `short_name`, `icon`, `ground_icon`). `WeaponDef` en hérite et perd `Kind.ITEM`, `charges`, `is_weapon()`, `find()`, `DATA_FOLDER`.
-- [ ] `MagicItemDef` (`charges`, `max_charges_per_use`, `crumbles_on_last_charge`, `spell`) et `SpellDef` (les paramètres de Projectile magique : portée, fléchettes, fléchettes par niveau, dégâts, type). Un sort d'une autre forme apportera ses scripts dans sa propre PR.
-- [ ] Dossiers : `data/weapons/` reste ; la baguette va dans `data/magic_items/` ; `data/spells/magic_missile.tres`. `DataRegistry` charge armes et objets magiques dans une seule table (`item(id)`, identifiant en double refusé) et offre `DataRegistry.default()`, qui remplace `WeaponDef.find` (5 appels : `interact_action.gd:43`, `record_fields.gd:41`, `party_member.gd:123,212,226`).
-- [ ] `Combatant.weapons` devient `items: Array[ItemDef]`, avec `weapons()` filtré dans le même ordre (le choix d'arme de l'IA en dépend). `held`, `HandStep`, `GroundItem`, `StoryStep.gift` sont typés `ItemDef` ; les attaques restent typées `WeaponDef`. Les tests `Kind.ITEM` deviennent `is MagicItemDef`.
-- [ ] `MagicAction` lit `item.spell` et `item.max_charges_per_use` ; ses constantes disparaissent. Ordre des dés gardé : d20 de la dernière charge d'abord, puis un dé par fléchette.
-- [ ] Icônes : champ `icon` des `.tres` (une `AtlasTexture`) ; `Icons.INDEX` ne garde que les actions ; `BoardView` dessine `ground_icon`.
-- [ ] Composition du groupe dans `data/story.tres` (`StoryDef.party`) au lieu de `GameState.PARTY_IDS`.
-- [ ] Étape la plus risquée : `Array[WeaponDef]` vers `Array[ItemDef]` (toujours `.assign`, jamais `=`), environ 140 lignes de tests à suivre. Capture d'écran du plateau et de la barre pour les icônes.
+- [x] `data/defs/item_def.gd` : `ItemDef` (`id`, `display_name`, `short_name`, `icon`, `ground_icon`). `WeaponDef` en hérite et perd `Kind.ITEM`, `charges`, `is_weapon()`, `find()`, `DATA_FOLDER`. `ItemDef.button_name()` remplace le choix nom court ou long fait dans `HudTexts`.
+- [x] `MagicItemDef` (`charges`, `max_charges_per_use`, `crumbles_on_last_charge`, `spell`) et `SpellDef` (les paramètres de Projectile magique : portée, fléchettes, fléchettes par niveau, dégâts, type). Un sort d'une autre forme apportera ses scripts dans sa propre PR. `SpellDef` porte aussi son niveau (`darts_at(niveau)`) ; une charge de plus monte le sort d'un niveau.
+- [x] Dossiers : `data/weapons/` reste ; la baguette va dans `data/magic_items/` ; `data/spells/magic_missile.tres`. `DataRegistry` charge armes et objets magiques dans une seule table (`item(id)`, identifiant en double refusé) et offre `DataRegistry.default()`, qui remplace `WeaponDef.find` (5 appels : `interact_action.gd:43`, `record_fields.gd:41`, `party_member.gd:123,212,226`).
+- [x] `Combatant.weapons` devient `items: Array[ItemDef]`, avec `weapons()` filtré dans le même ordre (le choix d'arme de l'IA en dépend). `held`, `HandStep`, `GroundItem`, `StoryStep.gift` sont typés `ItemDef` ; les attaques restent typées `WeaponDef`. Les tests `Kind.ITEM` deviennent `is MagicItemDef`. Les champs suivent leur type : `HandStep.item`, `GroundItem.item`, `WeaponsDroppedEvent.items` ; `Combatant.item_by_id` à côté de `weapon_by_id`. `CharacterDef.weapons` reste une liste d'armes (l'équipement de départ).
+- [x] `MagicAction` lit `item.spell` et `item.max_charges_per_use` ; ses constantes disparaissent. Ordre des dés gardé : d20 de la dernière charge d'abord, puis un dé par fléchette. `MagicAction.darts_for` et `can_target` reçoivent l'objet ; un objet qui ne s'effrite pas (`crumbles_on_last_charge` faux) ne lance pas de d20.
+- [x] Icônes : champ `icon` des `.tres` (une `AtlasTexture`) ; `Icons.INDEX` ne garde que les actions ; `BoardView` dessine `ground_icon` (l'arc, sans image, reste dessiné). `Icons.of_attack` donne l'icône d'une attaque, arme ou option à mains nues.
+- [x] Composition du groupe dans `data/story.tres` (`StoryDef.party`) au lieu de `GameState.PARTY_IDS`.
+- [x] Étape la plus risquée : `Array[WeaponDef]` vers `Array[ItemDef]` (toujours `.assign`, jamais `=`), environ 140 lignes de tests à suivre. Capture d'écran du plateau et de la barre pour les icônes : jointe à la PR.
 
 ### M4 — Armure
 

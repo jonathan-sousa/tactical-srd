@@ -25,22 +25,23 @@ var second_wind_uses: int
 var hit_dice: int
 ## Inspiration héroïque disponible ?
 var heroic_inspiration: bool
-## Armes qu'il a : celles de sa fiche, puis celles qu'il a ramassées ou
-## gardées d'un combat précédent (SRD : on peut ramasser n'importe quel
+## Objets qu'il a : les armes de sa fiche, puis ce qu'il a ramassé ou
+## gardé d'un combat précédent (SRD : on peut ramasser n'importe quel
 ## objet). La fiche, partagée, ne change jamais.
-var weapons: Array[WeaponDef] = []
-## Armes trouvées qui sont à lui, par id, en plus de sa fiche : ramassées
-## sur le champ de bataille (pas lâchées par un allié) ou gardées d'un
-## combat précédent. Elles le suivent au combat suivant, même lancées :
+var items: Array[ItemDef] = []
+## Objets trouvés qui sont à lui, par id, en plus de sa fiche : ramassés
+## sur le champ de bataille (pas lâchés par un allié) ou gardés d'un
+## combat précédent. Ils le suivent au combat suivant, même lancées :
 ## tout se récupère après le combat (PartyMember.extra_weapons).
 var found: Dictionary[StringName, int] = {}
-## Exemplaires restants des armes qui s'épuisent (javelots), par id.
+## Exemplaires restants des armes qui s'épuisent (javelots), munitions
+## d'un arc, ou charges d'un objet magique, par id.
 var quantities: Dictionary[StringName, int] = {}
-## Armes en main (deux mains au plus), parmi `weapons`. Deux dagues
+## Objets en main (deux mains au plus), parmi `items`. Deux dagues
 ## tenues comptent deux fois.
-var held: Array[WeaponDef] = []
-## Armes de `weapons` (sauf celles qui se comptent, comme les dagues) qu'il
-## n'a plus : lâchées au sol.
+var held: Array[ItemDef] = []
+## Objets de `items` (sauf ceux qui se comptent, comme les dagues) qu'il
+## n'a plus : lâchés au sol.
 var lost: Array[StringName] = []
 ## Numéro du dernier tour où Savage Attacker a servi (une fois par tour).
 var savage_attacker_turn: int = -1
@@ -74,7 +75,7 @@ func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_position: Vecto
 	second_wind_uses = p_definition.second_wind_uses
 	hit_dice = p_definition.level
 	heroic_inspiration = p_definition.heroic_inspiration
-	weapons.assign(p_definition.weapons)
+	items.assign(p_definition.weapons)
 	quantities.assign(p_definition.weapon_quantities)
 	held.assign(p_definition.starting_hands())
 
@@ -164,19 +165,33 @@ func quantity_of(id: StringName) -> int:
 	return quantities.get(id, 1)
 
 
-## Arme de `weapons` portant cet identifiant, ou `null`.
-func weapon_by_id(weapon_id: StringName) -> WeaponDef:
-	for weapon in weapons:
-		if weapon.id == weapon_id:
-			return weapon
+## Objet de `items` portant cet identifiant, ou `null`.
+func item_by_id(item_id: StringName) -> ItemDef:
+	for item in items:
+		if item.id == item_id:
+			return item
 	return null
 
 
+## Arme de `items` portant cet identifiant, ou `null`.
+func weapon_by_id(weapon_id: StringName) -> WeaponDef:
+	return item_by_id(weapon_id) as WeaponDef
+
+
+## Ses armes, dans l'ordre de `items` (le choix d'arme de l'IA en dépend).
+func weapons() -> Array[WeaponDef]:
+	var found_weapons: Array[WeaponDef] = []
+	for item in items:
+		if item is WeaponDef:
+			found_weapons.append(item as WeaponDef)
+	return found_weapons
+
+
 ## Armes de corps à corps qu'il porte (en main ou rangées), dans l'ordre de
-## `weapons`.
+## `items`.
 func melee_weapons() -> Array[WeaponDef]:
 	var melee: Array[WeaponDef] = []
-	for weapon in weapons:
+	for weapon in weapons():
 		if weapon.kind == WeaponDef.Kind.MELEE and Inventory.carried(self, weapon) > 0:
 			melee.append(weapon)
 	return melee
