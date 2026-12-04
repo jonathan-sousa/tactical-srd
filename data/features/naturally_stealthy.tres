@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="Feature" format=3]
+[gd_resource type="Resource" script_class="NaturallyStealthyFeature" format=3]
 
-[ext_resource type="Script" path="res://rules/features/feature.gd" id="1_feature"]
+[ext_resource type="Script" path="res://rules/features/naturally_stealthy_feature.gd" id="1_feature"]
 
 [resource]
 script = ExtResource("1_feature")

@@ -63,23 +63,12 @@ static func enemies_seeing(state: CombatState, combatant: Combatant) -> Array[Co
 
 
 ## `observer` a-t-il une vue dégagée sur `hider` s'il était en `cell` ? Les
-## obstacles cachent tout le monde. Discrétion naturelle du Halfelin : une
-## créature vivante d'au moins une taille de plus que lui le cache aussi.
+## obstacles cachent tout le monde ; une capacité peut aussi le cacher
+## (Discrétion naturelle du Halfelin : derrière une créature plus grande).
 static func sees_cell_of(state: CombatState, observer: Combatant, hider: Combatant, cell: Vector2i) -> bool:
 	if not state.line_of_sight.is_clear(observer.position, cell):
 		return false
-	if not hider.definition.has_feature(Feature.NATURALLY_STEALTHY):
-		return true
-	var screens: Array[Vector2i] = []
-	for combatant in state.combatants:
-		if (
-			combatant != hider
-			and combatant != observer
-			and not combatant.is_dead
-			and combatant.definition.size > hider.definition.size
-		):
-			screens.append(combatant.position)
-	return not LineOfSight.crosses_any(observer.position, cell, screens)
+	return not Features.conceals(state, hider, observer, cell)
 
 
 ## Jet de Dextérité (Discrétion) contre DD 15. En cas de réussite, le
