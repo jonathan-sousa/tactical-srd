@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/weapons/flail.tres" id="4_flail"]
 [ext_resource type="Resource" path="res://data/weapons/javelin.tres" id="5_javel"]
 [ext_resource type="Texture2D" path="res://assets/sprites/fighter.png" id="9_sprite"]
+[ext_resource type="Resource" path="res://data/armor/chain_mail.tres" id="10_armor"]
 
 [resource]
 script = ExtResource("1_w10rj")
@@ -19,8 +20,7 @@ intelligence = 8
 wisdom = 12
 max_hp = 12
 hit_die = 10
-armor_class = 16
-stealth_disadvantage = true
+armor = ExtResource("10_armor")
 initiative_bonus = 1
 weapons = Array[ExtResource("2_2nt1t")]([ExtResource("3_r0ivs"), ExtResource("4_flail"), ExtResource("5_javel")])
 weapon_quantities = Dictionary[StringName, int]({

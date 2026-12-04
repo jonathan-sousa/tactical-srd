@@ -99,9 +99,9 @@ Issue #35.
 
 Issue #36.
 
-- [ ] `data/defs/armor_def.gd` : `ArmorDef` (catégorie, CA de base, désavantage en Discrétion, Force requise, `armor_class_for(dex_modifier)`), `data/armor/chain_mail.tres` et `leather_armor.tres`, champ `armor` des fiches du Guerrier et du Roublard.
-- [ ] `Combatant.armor_class()` : armure portée, sinon CA du bloc pour un monstre, sinon 10 + Dextérité. `CharacterDef.stealth_disadvantage` disparaît ; `Stealth.roll_hide` lit l'armure. Résultat inchangé : 16 et 14.
-- [ ] `docs/rules-deviations.md`, premiers vrais écarts : maîtrise d'armure, perte de vitesse sous la Force requise (un test de données vérifie qu'aucune fiche n'est concernée), enfiler et retirer, boucliers. Décision de MJ : CA du bloc pour les monstres.
+- [x] `data/defs/armor_def.gd` : `ArmorDef` (catégorie, CA de base, désavantage en Discrétion, Force requise, `armor_class_for(dex_modifier)`), `data/armor/chain_mail.tres` et `leather_armor.tres`, champ `armor` des fiches du Guerrier et du Roublard. `ArmorDef` n'hérite pas d'`ItemDef` : l'armure ne se tient ni ne se ramasse. `CharacterDef.armor_class` reste, pour la CA du bloc d'un monstre.
+- [x] `Combatant.armor_class()` : armure portée, sinon CA du bloc pour un monstre, sinon 10 + Dextérité. `CharacterDef.stealth_disadvantage` disparaît ; `Stealth.roll_hide` lit l'armure. Résultat inchangé : 16 et 14.
+- [x] `docs/rules-deviations.md`, premiers vrais écarts : maîtrise d'armure, perte de vitesse sous la Force requise (un test de données vérifie qu'aucune fiche n'est concernée), enfiler et retirer, boucliers. Décision de MJ : CA du bloc pour les monstres.
 
 ### M5 — Capacités en entités (les règles lisent encore par identifiant)
 

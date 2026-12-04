@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ArmorDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/armor_def.gd" id="1_armor"]
+
+[resource]
+script = ExtResource("1_armor")
+id = &"leather_armor"
+display_name = "Armure de cuir"
+category = 0
+base_armor_class = 11

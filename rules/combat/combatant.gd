@@ -8,6 +8,9 @@ extends RefCounted
 
 enum Side { PLAYER, ENEMY }
 
+## CA sans armure, avant la Dextérité (SRD « Unarmored »).
+const UNARMORED_ARMOR_CLASS := 10
+
 var definition: CharacterDef
 ## Nom affiché : celui de la fiche, numéroté quand plusieurs combattants
 ## partagent la même (« Sbire gobelin 2 », voir CombatState.create_party).
@@ -91,8 +94,15 @@ func is_dying() -> bool:
 	return hp <= 0 and not is_dead and not is_stable
 
 
+## CA (SRD « Armor Class ») : celle de son armure ; sans armure, celle du
+## bloc pour un monstre, 10 + Dextérité pour un personnage (« Unarmored »).
 func armor_class() -> int:
-	return definition.armor_class
+	var dexterity_modifier := Abilities.modifier(definition.dexterity)
+	if definition.armor != null:
+		return definition.armor.armor_class_for(dexterity_modifier)
+	if definition.is_monster:
+		return definition.armor_class
+	return UNARMORED_ARMOR_CLASS + dexterity_modifier
 
 
 ## Bonus au jet d'attaque : modificateur de la caractéristique de l'arme,

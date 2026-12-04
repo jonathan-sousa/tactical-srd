@@ -27,8 +27,31 @@ func test_weapons_are_the_items_that_are_weapons_in_order() -> void:
 	assert_object(rogue.weapon_by_id(wand.id)).is_null()
 
 
-func test_armor_class_comes_from_definition() -> void:
+## SRD « Armor Class » : un monstre a la CA de son bloc ; un personnage,
+## celle de son armure, ou 10 + Dextérité sans armure.
+func test_armor_class_comes_from_the_armor_or_the_stat_block() -> void:
 	assert_int(Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY).armor_class()).is_equal(15)
+	assert_int(Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER).armor_class()).is_equal(16)
+	assert_int(Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER).armor_class()).is_equal(11 + 3)
+	var unarmored := Fixtures.rogue()
+	unarmored.armor = null
+	unarmored.armor_class = 18
+	assert_int(Combatant.new(unarmored, Combatant.Side.PLAYER).armor_class()).is_equal(10 + 3)
+
+
+## Légère : + DEX ; intermédiaire : + DEX, 2 au plus ; lourde : rien.
+func test_armor_categories_add_dexterity_differently() -> void:
+	var armor := ArmorDef.new()
+	armor.base_armor_class = 14
+	armor.category = ArmorDef.Category.LIGHT
+	assert_int(armor.armor_class_for(3)).is_equal(17)
+	assert_int(armor.armor_class_for(-1)).is_equal(13)
+	armor.category = ArmorDef.Category.MEDIUM
+	assert_int(armor.armor_class_for(3)).is_equal(16)
+	assert_int(armor.armor_class_for(-1)).is_equal(13)
+	armor.category = ArmorDef.Category.HEAVY
+	assert_int(armor.armor_class_for(3)).is_equal(14)
+	assert_int(armor.armor_class_for(-1)).is_equal(14)
 
 
 func test_attack_bonus_is_ability_modifier_plus_proficiency() -> void:
