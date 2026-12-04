@@ -15,21 +15,15 @@ func _init(p_decider: Combatant) -> void:
 	decider = p_decider
 
 
-## Fenêtre pour le premier combattant qui a Alert et au moins un allié
-## avec qui échanger, ou `null`.
-static func open(state: CombatState) -> InitiativeSwapWindow:
-	for entry in state.initiative:
-		var owner := entry.combatant
-		if not owner.definition.has_feature(Feature.ALERT) or owner.is_down():
-			continue
-		var window := InitiativeSwapWindow.new(owner)
-		for other in state.initiative:
-			var ally := other.combatant
-			if ally != owner and ally.side == owner.side and not ally.is_down():
-				window.allies.append(ally)
-		if not window.allies.is_empty():
-			return window
-	return null
+## Fenêtre d'échange pour `owner` (AlertFeature), avec ses alliés non
+## neutralisés, ou `null` s'il n'en a aucun.
+static func for_owner(state: CombatState, owner: Combatant) -> InitiativeSwapWindow:
+	var window := InitiativeSwapWindow.new(owner)
+	for other in state.initiative:
+		var ally := other.combatant
+		if ally != owner and ally.side == owner.side and not ally.is_down():
+			window.allies.append(ally)
+	return window if not window.allies.is_empty() else null
 
 
 func decline() -> Action:

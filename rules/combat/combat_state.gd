@@ -216,15 +216,16 @@ func _sort_initiative() -> Array[CombatEvent]:
 	return after_initiative_ties()
 
 
-## L'ordre d'initiative est fixé : on l'annonce. Alert : juste après,
-## échange possible avec un allié ; le premier tour attend la réponse (voir
-## InitiativeSwapWindow).
+## L'ordre d'initiative est fixé : on l'annonce. Juste après, une capacité
+## peut ouvrir une décision (Alert : échange avec un allié), dans l'ordre
+## d'initiative ; le premier tour attend la réponse.
 func after_initiative_ties() -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = [InitiativeRolledEvent.new(initiative)]
-	var window := InitiativeSwapWindow.open(self)
-	if window != null:
-		pending = window
-		return events
+	for entry in initiative:
+		var decision := Features.initiative_decision(self, entry.combatant)
+		if decision != null:
+			pending = decision
+			return events
 	events.append(TurnStartedEvent.new(active(), round))
 	return events
 

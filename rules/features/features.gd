@@ -73,6 +73,17 @@ static func d20_decision(state: CombatState, test: D20Test) -> PendingDecision:
 	return null
 
 
+## Première décision qu'une capacité de `owner` ouvre juste après le jet
+## d'initiative (Alert), ou `null`. Le moteur interroge les combattants dans
+## l'ordre d'initiative.
+static func initiative_decision(state: CombatState, owner: Combatant) -> PendingDecision:
+	for feature in owner.definition.features:
+		var decision := feature.initiative_decision(state, owner)
+		if decision != null:
+			return decision
+	return null
+
+
 # Déjà servie ce tour-ci, pour une capacité d'une fois par tour.
 static func _spent(state: CombatState, combatant: Combatant, feature: Feature) -> bool:
 	return feature.once_per_turn and combatant.has_used_on_turn(feature.id, state.turn_count)

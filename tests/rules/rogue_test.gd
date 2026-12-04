@@ -342,6 +342,14 @@ func test_alert_asks_to_swap_before_the_first_turn() -> void:
 		assert_bool(event is TurnStartedEvent).is_false()
 
 
+func test_only_alert_opens_an_initiative_decision() -> void:
+	_alert_fight([18, 2, 10])
+	assert_object(Features.initiative_decision(_state, _rogue)).is_instanceof(InitiativeSwapWindow)
+	assert_object(Features.initiative_decision(_state, _fighter)).is_null()
+	_rogue.hp = 0
+	assert_object(Features.initiative_decision(_state, _rogue)).is_null()
+
+
 func test_swapping_exchanges_the_two_initiatives() -> void:
 	_alert_fight([18, 2, 10])
 	var events := SwapInitiativeAction.new(_rogue, _fighter).execute(_state, _dice([]))
