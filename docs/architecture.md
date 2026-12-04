@@ -1,17 +1,43 @@
 # Architecture
 
-Projet Phénix est un jeu Godot 4.7 en GDScript typé. Le code est rangé en quatre couches, de la plus pure à la plus proche de l'écran : les règles (`rules/`), les données (`data/`), les services globaux (`autoload/`) et la présentation (`scenes/`, `ui/`). Une règle ne dépend jamais de l'écran : la présentation montre ce que le moteur a décidé, elle ne calcule jamais une règle elle-même.
+Projet Phénix est un jeu Godot 4.7 en GDScript typé. Le code est rangé en trois couches, de la plus pure à la plus proche de l'écran : le domaine (les règles de `rules/` et les types de fiches de `data/defs/`, avec le contenu en `.tres` de `data/`), les services globaux (`autoload/`) et la présentation (`scenes/`, `ui/`). Une règle ne dépend jamais de l'écran : la présentation montre ce que le moteur a décidé, elle ne calcule jamais une règle elle-même.
 
 ## Les couches
 
 | Dossier | Contenu | Dépend de |
 |---|---|---|
-| `rules/` | Moteur de règles du SRD 5.2.1 : classes `RefCounted` seulement, aucun nœud ni affichage. | `data/` (fiches en lecture) |
-| `data/` | Types de ressources (`CharacterDef`, `WeaponDef`, `EncounterDef`, `StoryDef`…) et leurs `.tres`. | rien |
-| `autoload/` | Services globaux de Godot (singletons) : enchaînement des écrans, partie en cours, sauvegarde, options, son, mode démo. | `rules/`, `data/` |
+| `rules/` | Moteur de règles du SRD 5.2.1 : classes `RefCounted` seulement, aucun nœud ni affichage. | `data/defs/` |
+| `data/defs/`, `data/data_registry.gd` | Types de fiches (`CharacterDef`, `WeaponDef`, `EncounterDef`, `StoryDef`…) et leur chargement. Une fiche emploie le vocabulaire du moteur (`Abilities`, `DamageType`, `DiceExpression`). | `rules/` |
+| `data/**/*.tres` | Le contenu : personnages, armes, rencontres, dialogues, histoire. | `data/defs/` |
+| `autoload/` | Services globaux de Godot (singletons) : enchaînement des écrans, partie en cours, sauvegarde, options, son, mode démo. Ils rendent des états, jamais des phrases. | le domaine |
 | `scenes/`, `ui/` | Écrans, scène de combat et ses composants, textes, thème. | toutes les couches |
 
-Un test (`tests/rules/architecture_test.gd`) vérifie qu'aucun script de `rules/` n'hérite de `Node` ni ne cite un autoload ou une classe de `scenes/`, `ui/` ou `autoload/`.
+`rules/` et `data/defs/` forment le domaine et se connaissent : une fiche lit les mots du moteur, le moteur lit les fiches. Un test (`tests/rules/architecture_test.gd`) vérifie qu'aucun script du domaine n'hérite de `Node` ni ne cite un autoload ou une classe de `scenes/`, `ui/` ou `autoload/`, et qu'aucun script de `autoload/` ne cite une classe de `scenes/` ou de `ui/` (les chemins des écrans restent permis à `SceneRouter`).
+
+Les textes : les règles ne composent jamais de phrase, elles rendent des codes (`Action.NO_AMMUNITION`, `Action.Cost.BONUS_ACTION`) et des données. Le nom et la description d'une entité de contenu sont des données de son `.tres` ; la présentation les affiche et compose le reste.
+
+## Glossaire
+
+Le code est en anglais, avec les mots du SRD ; les règles de nommage sont dans `AGENTS.md` (« Nomenclature »).
+
+| Mot du code | Sens |
+|---|---|
+| `combatant` | Un participant au combat (`Combatant`), personnage ou monstre. |
+| `actor` | Celui qui joue une `Action`. |
+| `token` | Le pion d'un combattant à l'écran (`TokenView`). |
+| `cell` | Une case de la grille (`Vector2i`). |
+| `square` | L'unité de distance : une case, 5 ft. |
+| `position` | Des pixels à l'écran, seulement dans la présentation. |
+| `target` | La créature visée par une action. |
+| `enemy`, `ally` | Un combattant de l'autre camp, du même camp. |
+| `reason` | Le code de refus d'une action (`validate`). |
+| `cost` | Ce qu'une action prend dans le tour (`Action.Cost`). |
+| `item`, `weapon` | Tout objet ; une arme quand il en faut une. |
+| `definition`, `*Def` | Une fiche de données de `data/defs/` (`CharacterDef`) ; la variable qui la tient s'appelle `definition`. |
+| `event` | Une chose qui s'est produite (`CombatEvent`), seul retour du moteur vers l'écran. |
+| `decision`, `*Window` | Une question en suspens (`PendingDecision`) et les fenêtres qui en héritent. |
+| `record` | L'enregistrement d'un combat (`CombatRecord`) ; `RECORD` : la valeur écrite pour une action, qui ne change jamais. |
+| `ready`, `readied`, `trigger` | Préparer une action (`ReadyAction`), ce qui a été préparé (`ReadiedPlan`), la condition qui la déclenche. |
 
 ## Le moteur de règles (`rules/`)
 
@@ -71,7 +97,7 @@ Quand un composant a besoin d'un autre, il le déclare comme référence typée 
 
 Les tests de la scène passent par les mêmes types : `CombatController`, sa `session` et ses composants, jamais une propriété privée lue par son nom.
 
-Les textes de l'interface sont dans `ui/` : `Texts` (mots, couleurs et aides communs), `LogTexts` (journal), `HudTexts` (bulles, barre, fiche, panneau) et `PromptTexts` (questions). Les règles ne renvoient que des codes (`Action.NO_AMMUNITION`) ; c'est la présentation qui choisit la phrase.
+Les textes de l'interface sont dans `ui/` : `Texts` (mots, couleurs et aides communs), `LogTexts` (journal), `HudTexts` (bulles, barre, fiche, panneau) et `PromptTexts` (questions). Les règles ne renvoient que des codes (`Action.NO_AMMUNITION`, le coût `Action.Cost`) ; c'est la présentation qui choisit la phrase et la couleur.
 
 ## Partie, sauvegarde et rejeu
 

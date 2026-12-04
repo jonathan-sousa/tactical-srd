@@ -17,9 +17,26 @@ Règles de travail du projet : un jeu tactique au tour par tour sous Godot, fid�
 - Style : le guide de style GDScript officiel, lignes de 120 caractères au plus. Déclarations dans l'ordre officiel : signaux, enums, constantes, variables exportées, variables publiques puis privées, `@onready`, puis méthodes. gdformat met en forme, gdlint vérifie (`scripts/lint.sh`, `--fix` pour reformater). Une exemption de lint se commente dans le fichier, avec sa raison.
 - Tests paramétrés de gdUnit4 : des paramètres courts (gdUnit4 relit leur texte, et la mise en forme de gdformat sur plusieurs lignes le casse). Pour des cas longs, une constante parcourue en boucle.
 - `rules/` ne contient que des classes `RefCounted`, jamais de Node. La présentation ne calcule jamais une règle.
+- Les règles ne composent jamais de phrase : elles rendent des codes et des données. Le nom et la description d'une entité de contenu sont des données de son `.tres` ; la présentation les affiche et compose le reste. Aucune phrase hors des classes de textes de `ui/` et des `.tres` de contenu.
 - Commenter les concepts Godot la première fois qu'ils apparaissent : le commanditaire vient de Ruby on Rails.
 - Aucun addon autre que gdUnit4 sans proposition et justification préalables.
 - Ne jamais charger une Resource (`.tres`, `.res`) depuis `user://`.
+
+## Nomenclature
+
+Le code est en anglais, avec les mots du SRD. Glossaire dans `docs/architecture.md`. Le code écrit avant ces règles s'y conforme au jalon M8 du plan socle (`docs/plan-socle-1.8.md`) ; tout nouveau code les suit déjà.
+
+- Un mot par notion. `combatant` : un participant au combat ; `actor` : celui qui joue une `Action` ; `token` : son pion à l'écran. `cell` : une case de la grille ; `square` : l'unité de distance (5 ft) ; `position` : des pixels, seulement dans la présentation. `target`, jamais `victim` ; `enemy`, jamais `hostile` ; `reason`, jamais `cause` ; `item` pour tout objet, `weapon` quand il faut une arme ; `definition` pour une variable qui tient un `*Def`.
+- Suffixes : `*Def` pour une fiche de données de `data/defs/` ; `*Feature` pour une capacité de `rules/features/` ; `*Action`, `*Event`, `*Window` dans leurs dossiers de `rules/`.
+- Booléens : un champ est un adjectif ou un participe nu, comme dans l'API de Godot (`dead`, `stable`, `hit`, `critical`, `ranged`) ; une méthode commence par `is_`, `has_`, `can_`, ou est un verbe conjugué (`knows`, `masters`, `conceals`). Une fonction qui rend un code de refus ne s'appelle pas `can_*`.
+- Actions : chaque action proposée au joueur a `const ID: StringName` ; `RECORD` est la valeur écrite dans les enregistrements et ne change jamais ; une nouvelle action donne la même valeur aux deux. Chaque action dit ce qu'elle coûte (`cost`).
+- Arguments : `state` d'abord, puis celui qui agit, puis le reste, `dice` en dernier.
+- Sérialisation : `to_dict` / `from_dict` pour un dictionnaire, `to_json` / `from_json` pour du texte, rien d'autre.
+- Événements : sujet puis participe passé (`CombatantHealedEvent`, `DeathSaveRolledEvent`) ; un jet se range en `roll: D20Roll`, `bonus`, `total()`.
+- Préparer : `Ready*` pour l'action et son mécanisme, `Readied*` pour ce qui a été préparé ; `trigger` désigne la condition, la créature qui la remplit s'appelle `enemy`.
+- Signaux au passé (`decision_answered`). Un gestionnaire branché par le nœud lui-même est privé (`_on_*`) ; branché par un parent, il est public (`on_*`).
+- Scènes : un `Label` finit par `Label`, un `Button` par `Button` ; une variable `@onready` porte le nom de son nœud (`_event_player` pour `%EventPlayer`).
+- Une valeur écrite dans un fichier (sauvegarde, enregistrement de combat, `RECORD`) ne change que par une migration versionnée, avec un fichier de référence de l'ancienne version dans `tests/fixtures/`.
 
 ## Markdown
 

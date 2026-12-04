@@ -68,11 +68,11 @@ Issue #32.
 
 Issue #33.
 
-- [ ] `AGENTS.md` : section « Nomenclature » (règles ci-dessous). `docs/architecture.md` : glossaire, et couches reformulées : « `rules/` et `data/defs/` forment le domaine et se connaissent ; `data/**/*.tres` est le contenu ; `autoload/` connaît le domaine ; la présentation connaît tout. »
-- [ ] Règle des textes : « Les règles ne composent jamais de phrase : elles rendent des codes et des données. Le nom et la description d'une entité de contenu sont des données de son `.tres` ; la présentation les affiche et compose le reste. »
-- [ ] `tests/rules/architecture_test.gd` : vérifie aussi `data/` (ni Node, ni autoload, ni présentation) et `autoload/` (aucune classe de `ui/` ni de `scenes/`).
-- [ ] `SaveManager.status_message()` supprimé : le menu choisit la phrase d'après `status`.
-- [ ] Coût d'une action dans les règles : `Action.Cost { ACTION, BONUS_ACTION, MOVEMENT, FREE }` et une méthode `cost()` par action ; `Texts` ne garde que les mots. `SECOND_WIND_ID` et `KNOCK_OUT_ID` quittent `ui/texts.gd` pour leur action.
+- [x] `AGENTS.md` : section « Nomenclature » (règles ci-dessous). `docs/architecture.md` : glossaire, et couches reformulées : « `rules/` et `data/defs/` forment le domaine et se connaissent ; `data/**/*.tres` est le contenu ; `autoload/` connaît le domaine ; la présentation connaît tout. »
+- [x] Règle des textes : « Les règles ne composent jamais de phrase : elles rendent des codes et des données. Le nom et la description d'une entité de contenu sont des données de son `.tres` ; la présentation les affiche et compose le reste. »
+- [x] `tests/rules/architecture_test.gd` : vérifie aussi `data/` (ni Node, ni autoload, ni présentation) et `autoload/` (aucune classe de `ui/` ni de `scenes/`).
+- [x] `SaveManager.status_message()` supprimé : le menu choisit la phrase d'après `status`.
+- [x] Coût d'une action dans les règles : `Action.Cost { ACTION, BONUS_ACTION, MOVEMENT, FREE }` et une méthode `cost()` par action ; `Texts` ne garde que les mots. Fait avec `REACTION` en plus (attaque d'opportunité, action préparée qui se déclenche) et `cost(state)` (Utiliser pour un deuxième geste avec un objet) ; `StandUpAction.cost` devient `squares_needed`. `SECOND_WIND_ID` et `KNOCK_OUT_ID` quittent `ui/texts.gd` pour leur action.
 
 ### M2 — Décisions polymorphes
 
@@ -177,7 +177,7 @@ Issue #42.
 - [ ] Codes de refus : un test par code déclaré et jamais vérifié pour son action. `AttackAction` : `TARGET_DEAD`, `BONUS_ACTION_ALREADY_USED`. `HideAction`, `InfluenceAction`, `SearchAction` : `ACTION_ALREADY_USED`. `InteractAction` : `NOTHING_TO_HANDLE`, `NO_WEAPON`, `NOT_HELD`, `NOTHING_TO_PICK_UP`. `MagicAction` : `ACTION_ALREADY_USED`, `NO_WEAPON`, `NO_TARGET`. `StandardAction` : `BONUS_ACTION_ALREADY_USED`, `INVALID_CHOICE`. `StudyAction`, `KeepDamageRollAction`, `OrderInitiativeAction`, `SwapInitiativeAction` : `NO_TARGET`. `ReadyAction` : `NO_WEAPON` hors magie. `UnarmedStrikeAction` : `ACTION_ALREADY_USED`, `NO_TARGET`, `TARGET_DEAD`, `TARGET_NOT_VISIBLE`.
 - [ ] État global : les tests qui modifient un autoload le rétablissent dans `after_test` (`dialogue_scene_test.gd:80-139`, `combat_scene_actions_test.gd:355`, `menu_scenes_test.gd:122`, `settings_test.gd:99-110`), et `audio_manager_test` remet `last_effect` à vide.
 - [ ] Attente réelle de 3,3 s remplacée par un délai réglable. Test de `SceneRouter`.
-- [ ] Couverture : selon la décision prise après M0, outil gardé (rapport en CI, sans seuil d'abord) ou retiré.
+- [ ] Couverture : outil gardé (décision du 4 décembre 2026) : `scripts/coverage.sh` lance hqf-godot-coverage sur la suite gdUnit4, et la CI publie le résumé, sans seuil.
 
 ## Clôture de la 1.8.0
 
