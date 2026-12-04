@@ -125,10 +125,11 @@ static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> 
 	var target := result.target
 	var weapon := result.weapon
 	var mastery := weapon.mastery if attacker.definition.masters(weapon) else &""
-	AttackResolver.roll_advantage_damage(result, dice)
-	if sneak_attack_applies(state, attacker, target, weapon, result.d20.mode):
-		attacker.turn_uses[Feature.SNEAK_ATTACK] = state.turn_count
-		AttackResolver.roll_sneak_attack(result, dice)
+	var extra_damage := Features.extra_damage_dice(state, attacker, target, weapon, result.d20.mode)
+	for feature in extra_damage:
+		if feature.once_per_turn:
+			attacker.turn_uses[feature.id] = state.turn_count
+		AttackResolver.roll_extra_damage(result, feature, extra_damage[feature], dice)
 	var events: Array[CombatEvent] = [AttackRolledEvent.new(result)]
 	events.append_array(
 		HitPoints.apply_damage(
@@ -166,34 +167,6 @@ static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> 
 ## attaque au corps à corps (SRD : « with a melee attack »).
 static func knocks_out(result: AttackResult) -> bool:
 	return not result.attacker.lethal and not result.is_ranged
-
-
-## Attaque sournoise (Roublard), une fois par tour : arme Finesse ou à
-## distance, et l'avantage, ou bien un allié non neutralisé à 5 ft de la
-## cible sans désavantage. `mode` : avantage ou désavantage du jet.
-static func sneak_attack_applies(
-	state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef, mode: Dice.RollMode
-) -> bool:
-	if (
-		not attacker.definition.has_feature(Feature.SNEAK_ATTACK)
-		or attacker.has_used_on_turn(Feature.SNEAK_ATTACK, state.turn_count)
-	):
-		return false
-	if not weapon.has_property(WeaponDef.FINESSE) and weapon.kind != WeaponDef.Kind.RANGED:
-		return false
-	if mode == Dice.RollMode.ADVANTAGE:
-		return true
-	if mode == Dice.RollMode.DISADVANTAGE:
-		return false
-	for ally in state.combatants:
-		if (
-			ally != attacker
-			and ally.side == attacker.side
-			and not ally.is_down()
-			and GridPathfinder.chebyshev(ally.position, target.position) <= 1
-		):
-			return true
-	return false
 
 
 ## Condition Unconscious : toute touche à 5 ft ou moins est un critique.

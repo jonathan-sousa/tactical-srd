@@ -75,3 +75,12 @@ func weapon_die_floor(_attacker: Combatant, _weapon: WeaponDef, _ranged: bool) -
 ## des deux jets ?
 func rolls_weapon_damage_twice(_state: CombatState, _attacker: Combatant, _weapon: WeaponDef) -> bool:
 	return false
+
+
+## Dés de dégâts que cette capacité ajoute à une touche, avant le doublement
+## du critique, ou `null`. `mode` : avantage ou désavantage du jet
+## d'attaque.
+func extra_damage_dice(
+	_state: CombatState, _attacker: Combatant, _target: Combatant, _weapon: WeaponDef, _mode: Dice.RollMode
+) -> DiceExpression:
+	return null

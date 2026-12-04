@@ -22,8 +22,9 @@ var graze_damage: int
 var cover_bonus: int
 ## Cases qui donnent cet abri (murets, créatures sur la ligne de tir).
 var cover_cells: Array[Vector2i] = []
-## L'Attaque sournoise s'ajouterait sur une touche (comptée dans les dégâts).
-var sneak_attack: bool
+## Capacités dont les dés s'ajouteraient sur une touche (Attaque sournoise),
+## comptés dans les dégâts.
+var extra_damage: Array[Feature] = []
 var advantage: AdvantageResult
 
 
@@ -51,19 +52,13 @@ static func of(
 	estimate.damage_min = count * lowest_die + dice.modifier + modifier
 	estimate.damage_max = count * dice.sides + dice.modifier + modifier
 
-	var advantage_damage := attacker.definition.feature(Feature.ADVANTAGE_DAMAGE) as AdvantageDamageFeature
-	if mode == Dice.RollMode.ADVANTAGE and advantage_damage != null:
-		var extra := DiceExpression.parse(advantage_damage.dice)
+	var extra_damage := Features.extra_damage_dice(state, attacker, target, weapon, mode)
+	for feature in extra_damage:
+		var extra := extra_damage[feature]
 		var extra_count := extra.count * (2 if always_critical else 1)
-		estimate.damage_min += extra_count
-		estimate.damage_max += extra_count * extra.sides
-	estimate.sneak_attack = AttackSequence.sneak_attack_applies(state, attacker, target, weapon, mode)
-	if estimate.sneak_attack:
-		var sneak_attack := attacker.definition.feature(Feature.SNEAK_ATTACK) as SneakAttackFeature
-		var sneak := DiceExpression.parse(sneak_attack.dice)
-		var sneak_count := sneak.count * (2 if always_critical else 1)
-		estimate.damage_min += sneak_count
-		estimate.damage_max += sneak_count * sneak.sides
+		estimate.damage_min += extra_count + extra.modifier
+		estimate.damage_max += extra_count * extra.sides + extra.modifier
+		estimate.extra_damage.append(feature)
 	estimate.damage_min = maxi(estimate.damage_min, 0)
 	estimate.damage_max = maxi(estimate.damage_max, 0)
 

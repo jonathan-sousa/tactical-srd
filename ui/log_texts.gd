@@ -248,11 +248,16 @@ static func attack_detail(result: AttackResult) -> String:
 		line += " ; %s" % damage_detail(result.damage_roll)
 		if result.discarded_damage_roll != null:
 			line += " ; meilleur de deux jets, l'autre faisait %d" % result.discarded_damage_roll.total
-		if result.advantage_damage_roll != null:
-			line += " ; avec l'avantage, %s" % damage_detail(result.advantage_damage_roll)
-		if result.sneak_attack_roll != null:
-			line += " ; %s, %s" % [Texts.SNEAK_ATTACK, damage_detail(result.sneak_attack_roll)]
+		for feature in result.extra_damage:
+			line += " ; %s, %s" % [extra_damage_label(feature), damage_detail(result.extra_damage[feature])]
 	return line + _advantage_detail(result.advantage)
+
+
+## Ce qui précède les dés en plus d'une capacité dans le détail d'une
+## attaque : son nom (« Attaque sournoise »), ou « avec l'avantage » pour
+## les dés du Gobelin, dont le nom répéterait les « dégâts ».
+static func extra_damage_label(feature: Feature) -> String:
+	return "avec l'avantage" if feature is AdvantageDamageFeature else feature.display_name
 
 
 static func _advantage_detail(advantage: AdvantageResult) -> String:

@@ -65,29 +65,30 @@ func test_sneak_attack_needs_finesse_and_advantage_or_an_ally_nearby() -> void:
 	var shortsword := _rogue.weapon_by_id(&"shortsword")
 	var normal := Dice.RollMode.NORMAL
 	# Le Guerrier, debout au contact du gobelin, suffit.
-	assert_bool(AttackSequence.sneak_attack_applies(_state, _rogue, _goblin, shortsword, normal)).is_true()
+	assert_bool(_sneaks(_rogue, shortsword, normal)).is_true()
 	# Avec le désavantage, jamais.
 	var disadvantage := Dice.RollMode.DISADVANTAGE
-	assert_bool(AttackSequence.sneak_attack_applies(_state, _rogue, _goblin, shortsword, disadvantage)).is_false()
+	assert_bool(_sneaks(_rogue, shortsword, disadvantage)).is_false()
 	# Allié à terre : il faut l'avantage.
 	_fighter.hp = 0
-	assert_bool(AttackSequence.sneak_attack_applies(_state, _rogue, _goblin, shortsword, normal)).is_false()
+	assert_bool(_sneaks(_rogue, shortsword, normal)).is_false()
 	var advantage := Dice.RollMode.ADVANTAGE
-	assert_bool(AttackSequence.sneak_attack_applies(_state, _rogue, _goblin, shortsword, advantage)).is_true()
+	assert_bool(_sneaks(_rogue, shortsword, advantage)).is_true()
 	# Une fois par tour.
 	_rogue.turn_uses[Feature.SNEAK_ATTACK] = _state.turn_count
-	assert_bool(AttackSequence.sneak_attack_applies(_state, _rogue, _goblin, shortsword, advantage)).is_false()
+	assert_bool(_sneaks(_rogue, shortsword, advantage)).is_false()
 
 
 func test_sneak_attack_needs_a_finesse_or_ranged_weapon() -> void:
 	var greatsword := Fixtures.greatsword()
-	(
-		assert_bool(AttackSequence.sneak_attack_applies(_state, _rogue, _goblin, greatsword, Dice.RollMode.ADVANTAGE))
-		. is_false()
-	)
+	assert_bool(_sneaks(_rogue, greatsword, Dice.RollMode.ADVANTAGE)).is_false()
 	# Le Guerrier n'a pas d'Attaque sournoise.
 	var shortsword := Fixtures.shortsword()
-	(
-		assert_bool(AttackSequence.sneak_attack_applies(_state, _fighter, _goblin, shortsword, Dice.RollMode.ADVANTAGE))
-		. is_false()
-	)
+	assert_bool(_sneaks(_fighter, shortsword, Dice.RollMode.ADVANTAGE)).is_false()
+
+
+## L'Attaque sournoise s'ajouterait-elle à une touche de `attacker` sur le
+## gobelin ?
+func _sneaks(attacker: Combatant, weapon: WeaponDef, mode: Dice.RollMode) -> bool:
+	var extra := Features.extra_damage_dice(_state, attacker, _goblin, weapon, mode)
+	return extra.has(attacker.definition.feature(Feature.SNEAK_ATTACK))
