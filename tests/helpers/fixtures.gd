@@ -171,6 +171,10 @@ static func feature(id: StringName) -> Feature:
 		Feature.HEROIC_INSPIRATION:
 			built = Feature.new()
 			built.uses = 1
+		Feature.GREAT_WEAPON_FIGHTING:
+			var great_weapon_fighting := GreatWeaponFightingFeature.new()
+			great_weapon_fighting.die_floor = 3
+			built = great_weapon_fighting
 		_:
 			built = Feature.new()
 	built.id = id

@@ -86,7 +86,7 @@ func test_great_weapon_fighting_turns_ones_and_twos_into_threes() -> void:
 	_goblin.hp = 50
 	# 15 + 5 : touché. 1 et 2 comptent comme 3 : 3 + 3 + 3 = 9.
 	var result := _attack(&"greatsword", [15, 1, 2])
-	assert_bool(result.great_weapon_fighting).is_true()
+	assert_int(result.damage_die_floor).is_equal(3)
 	assert_array(result.damage_roll.natural_rolls).is_equal([1, 2])
 	assert_array(result.damage_roll.rolls).is_equal([3, 3])
 	assert_int(result.damage).is_equal(9)
@@ -96,7 +96,7 @@ func test_great_weapon_fighting_needs_a_two_handed_weapon() -> void:
 	_start_next_to_goblin()
 	_goblin.hp = 50
 	var result := _attack(&"flail", [15, 1])
-	assert_bool(result.great_weapon_fighting).is_false()
+	assert_int(result.damage_die_floor).is_equal(1)
 	assert_int(result.damage).is_equal(4)
 
 

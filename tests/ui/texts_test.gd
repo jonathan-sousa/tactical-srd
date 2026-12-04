@@ -106,7 +106,7 @@ func test_great_weapon_fighting_shows_raised_dice() -> void:
 	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
 	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
 	var result := AttackResolver.roll_attack(fighter, goblin, Fixtures.greatsword(), FixedDice.new([15]))
-	AttackResolver.roll_damage(result, FixedDice.new([1, 5]), true)
+	AttackResolver.roll_damage(result, FixedDice.new([1, 5]), 3)
 	assert_str(LogTexts.attack_summary(result)).ends_with("touché, 11 dégâts tranchants")
 	assert_str(LogTexts.attack_detail(result)).ends_with("2d6+3 : 1→3 + 5 + 3")
 
@@ -115,7 +115,7 @@ func test_savage_attacker_shows_the_discarded_roll() -> void:
 	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
 	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
 	var result := AttackResolver.roll_attack(fighter, goblin, Fixtures.greatsword(), FixedDice.new([15]))
-	AttackResolver.roll_damage(result, FixedDice.new([2, 2, 6, 5]), false, true)
+	AttackResolver.roll_damage(result, FixedDice.new([2, 2, 6, 5]), 1, true)
 	assert_str(LogTexts.attack_detail(result)).ends_with("2d6+3 : 6 + 5 + 3 ; meilleur de deux jets, l'autre faisait 7")
 
 

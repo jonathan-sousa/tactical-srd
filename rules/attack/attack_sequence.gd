@@ -92,8 +92,8 @@ static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Arra
 			)
 		return events
 
-	var great_weapon_fighting := uses_great_weapon_fighting(attacker, weapon, result.is_ranged)
-	var first := AttackResolver.roll_weapon_damage(result, dice, great_weapon_fighting)
+	var die_floor := Features.weapon_die_floor(attacker, weapon, result.is_ranged)
+	var first := AttackResolver.roll_weapon_damage(result, dice, die_floor)
 	# Savage Attacker : « when you hit a target with a weapon » ; la frappe à
 	# mains nues n'en est pas une (et n'a pas de dé).
 	var savage_attacker := (
@@ -104,7 +104,7 @@ static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Arra
 	if savage_attacker:
 		# Savage Attacker : deux jets, l'attaquant choisit celui qu'il garde.
 		attacker.turn_uses[Feature.SAVAGE_ATTACKER] = state.turn_count
-		var second := AttackResolver.roll_weapon_damage(result, dice, great_weapon_fighting)
+		var second := AttackResolver.roll_weapon_damage(result, dice, die_floor)
 		var resume := func(kept: DiceRoll, next_dice: Dice) -> Array[CombatEvent]:
 			return _after_weapon_damage(state, result, kept, next_dice)
 		state.pending = SavageAttackerWindow.new(result, first, second, resume)
@@ -205,13 +205,3 @@ static func sneak_attack_applies(
 ## Condition Unconscious : toute touche à 5 ft ou moins est un critique.
 static func critical_on_hit(attacker: Combatant, target: Combatant) -> bool:
 	return target.is_down() and Targeting.distance_feet(attacker, target) <= Movement.FEET_PER_SQUARE
-
-
-## Great Weapon Fighting : arme de corps à corps à deux mains (ou
-## polyvalente), maniée au corps à corps.
-static func uses_great_weapon_fighting(attacker: Combatant, weapon: WeaponDef, is_ranged: bool) -> bool:
-	return (
-		attacker.definition.has_feature(Feature.GREAT_WEAPON_FIGHTING)
-		and not is_ranged
-		and (weapon.has_property(WeaponDef.TWO_HANDED) or weapon.has_property(WeaponDef.VERSATILE))
-	)

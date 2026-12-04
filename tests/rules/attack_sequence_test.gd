@@ -54,11 +54,11 @@ func test_a_hit_on_an_unconscious_target_within_5_feet_is_critical() -> void:
 func test_great_weapon_fighting_needs_a_two_handed_melee_weapon() -> void:
 	var greatsword := _fighter.weapon_by_id(&"greatsword")
 	var javelin := _fighter.weapon_by_id(&"javelin")
-	assert_bool(AttackSequence.uses_great_weapon_fighting(_fighter, greatsword, false)).is_true()
-	assert_bool(AttackSequence.uses_great_weapon_fighting(_fighter, greatsword, true)).is_false()
-	assert_bool(AttackSequence.uses_great_weapon_fighting(_fighter, javelin, false)).is_false()
+	assert_int(Features.weapon_die_floor(_fighter, greatsword, false)).is_equal(3)
+	assert_int(Features.weapon_die_floor(_fighter, greatsword, true)).is_equal(1)
+	assert_int(Features.weapon_die_floor(_fighter, javelin, false)).is_equal(1)
 	# Le Roublard n'a pas ce style de combat.
-	assert_bool(AttackSequence.uses_great_weapon_fighting(_rogue, greatsword, false)).is_false()
+	assert_int(Features.weapon_die_floor(_rogue, greatsword, false)).is_equal(1)
 
 
 func test_sneak_attack_needs_finesse_and_advantage_or_an_ally_nearby() -> void:

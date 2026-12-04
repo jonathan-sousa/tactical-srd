@@ -72,7 +72,8 @@ func test_dice_parameters_are_valid_dice() -> void:
 
 ## SRD 5.2.1 : Second Wind, deux utilisations au niveau 1, une revient au
 ## repos court, 1d10 + niveau ; Sneak Attack 1d6 au niveau 1 ; Inspiration
-## héroïque, une seule ; Gobelin guerrier, +1d4 avec l'avantage.
+## héroïque, une seule ; Gobelin guerrier, +1d4 avec l'avantage ; Great
+## Weapon Fighting, les 1 et 2 comptent comme des 3.
 func test_values_match_the_srd() -> void:
 	var second_wind := load(FEATURES_DIR.path_join("second_wind.tres")) as SecondWindFeature
 	assert_int(second_wind.uses).is_equal(2)
@@ -83,3 +84,7 @@ func test_values_match_the_srd() -> void:
 	assert_int(inspiration.uses).is_equal(1)
 	assert_int(inspiration.short_rest_regain).is_equal(0)
 	assert_str((load(FEATURES_DIR.path_join("advantage_damage.tres")) as AdvantageDamageFeature).dice).is_equal("1d4")
+	var great_weapon_fighting := (
+		load(FEATURES_DIR.path_join("great_weapon_fighting.tres")) as GreatWeaponFightingFeature
+	)
+	assert_int(great_weapon_fighting.die_floor).is_equal(3)

@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="Feature" format=3]
+[gd_resource type="Resource" script_class="GreatWeaponFightingFeature" format=3]
 
-[ext_resource type="Script" path="res://rules/features/feature.gd" id="1_feature"]
+[ext_resource type="Script" path="res://rules/features/great_weapon_fighting_feature.gd" id="1_feature"]
 
 [resource]
 script = ExtResource("1_feature")
 id = &"great_weapon_fighting"
 display_name = "Great Weapon Fighting"
 description = "avec une arme de corps à corps à deux mains, chaque 1 ou 2 d'un dé de dégâts compte comme un 3."
+die_floor = 3

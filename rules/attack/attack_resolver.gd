@@ -6,9 +6,6 @@
 class_name AttackResolver
 extends RefCounted
 
-## Great Weapon Fighting : un 1 ou un 2 sur un dé de dégâts compte comme 3.
-const GREAT_WEAPON_FIGHTING_MINIMUM := 3
-
 
 ## Attaque complète sans capacité particulière : jet d'attaque, puis dégâts
 ## si elle touche.
@@ -86,16 +83,15 @@ static func with_d20(previous: AttackResult, d20: D20Roll) -> AttackResult:
 
 
 ## Dégâts d'une attaque qui touche : dés de l'arme + modificateur. Au
-## critique, seuls les dés sont doublés. Avec Savage Attacker, les dés de
+## critique, seuls les dés sont doublés. `die_floor` : plus petite valeur
+## d'un dé de l'arme (Features.weapon_die_floor). Avec Savage Attacker, les dés de
 ## l'arme sont lancés deux fois et le meilleur total est gardé. Si le jet
 ## d'attaque avait l'avantage, les dés de son AdvantageDamageFeature
 ## s'ajoutent (doublés eux aussi au critique).
-static func roll_damage(
-	result: AttackResult, dice: Dice, great_weapon_fighting: bool = false, savage_attacker: bool = false
-) -> void:
-	var roll := roll_weapon_damage(result, dice, great_weapon_fighting)
+static func roll_damage(result: AttackResult, dice: Dice, die_floor: int = 1, savage_attacker: bool = false) -> void:
+	var roll := roll_weapon_damage(result, dice, die_floor)
 	if savage_attacker:
-		var second := roll_weapon_damage(result, dice, great_weapon_fighting)
+		var second := roll_weapon_damage(result, dice, die_floor)
 		if second.total > roll.total:
 			result.discarded_damage_roll = roll
 			roll = second
@@ -106,10 +102,10 @@ static func roll_damage(
 
 
 ## Lance les dés de l'arme d'une touche, modificateur compris (doublés au
-## critique, Great Weapon Fighting appliqué). Ne touche pas aux dégâts.
-static func roll_weapon_damage(result: AttackResult, dice: Dice, great_weapon_fighting: bool) -> DiceRoll:
-	result.great_weapon_fighting = great_weapon_fighting
-	return _roll_weapon_dice(_weapon_damage_expression(result), dice, great_weapon_fighting)
+## critique, aucun dé sous `die_floor`). Ne touche pas aux dégâts.
+static func roll_weapon_damage(result: AttackResult, dice: Dice, die_floor: int) -> DiceRoll:
+	result.damage_die_floor = die_floor
+	return _roll_weapon_dice(_weapon_damage_expression(result), dice, die_floor)
 
 
 ## Le jet des dés de l'arme gardé fixe les dégâts de la touche.
@@ -119,7 +115,8 @@ static func set_weapon_damage(result: AttackResult, roll: DiceRoll) -> void:
 
 
 ## Inspiration héroïque sur les dégâts : relance le plus bas des dés de
-## l'arme (Great Weapon Fighting s'applique au nouveau dé). Renvoie
+## l'arme (le plancher des dés, Great Weapon Fighting, s'applique au
+## nouveau dé). Renvoie
 ## [ancien dé, nouveau dé].
 static func reroll_lowest_damage_die(result: AttackResult, dice: Dice) -> Array[int]:
 	var roll := result.damage_roll
@@ -134,7 +131,7 @@ static func reroll_lowest_damage_die(result: AttackResult, dice: Dice) -> Array[
 	var old := naturals[lowest]
 	var new_value := dice.roll_die(roll.expression.sides)
 	naturals[lowest] = new_value
-	adjusted[lowest] = maxi(new_value, GREAT_WEAPON_FIGHTING_MINIMUM) if result.great_weapon_fighting else new_value
+	adjusted[lowest] = maxi(new_value, result.damage_die_floor)
 	set_weapon_damage(result, DiceRoll.new(roll.expression, adjusted, naturals))
 	return [old, new_value]
 
@@ -191,11 +188,11 @@ static func _weapon_damage_expression(result: AttackResult) -> DiceExpression:
 	return expression
 
 
-static func _roll_weapon_dice(expression: DiceExpression, dice: Dice, great_weapon_fighting: bool) -> DiceRoll:
+static func _roll_weapon_dice(expression: DiceExpression, dice: Dice, die_floor: int) -> DiceRoll:
 	var roll := dice.roll(expression)
-	if not great_weapon_fighting:
+	if die_floor <= 1:
 		return roll
 	var adjusted: Array[int] = []
 	for value in roll.rolls:
-		adjusted.append(maxi(value, GREAT_WEAPON_FIGHTING_MINIMUM))
+		adjusted.append(maxi(value, die_floor))
 	return DiceRoll.new(expression, adjusted, roll.rolls)

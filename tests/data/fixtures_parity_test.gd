@@ -94,6 +94,8 @@ func _feature_values(feature: Feature) -> Dictionary:
 		values["dice"] = (feature as AdvantageDamageFeature).dice
 	elif feature is SecondWindFeature:
 		values["dice"] = (feature as SecondWindFeature).healing_dice
+	elif feature is GreatWeaponFightingFeature:
+		values["die_floor"] = (feature as GreatWeaponFightingFeature).die_floor
 	return values
 
 

@@ -3,9 +3,14 @@
 ## « Species Traits »). Une entité de contenu, écrite dans
 ## `data/features/*.tres` : son nom et sa description sont des données.
 ##
-## Les règles la reconnaissent encore à son identifiant (constantes
-## ci-dessous). Une capacité qui a des paramètres (des dés, par exemple) a
-## son propre script, qui hérite de celui-ci.
+## Une capacité qui agit sur le jeu a son propre script, qui hérite de
+## celui-ci et redéfinit ses accroches (méthodes ci-dessous) ; ses
+## paramètres (des dés, par exemple) sont des champs de ce script. Le moteur
+## pose ses questions à toutes les capacités d'un combattant par Features.
+##
+## Une accroche est une question pure : elle rend une valeur ou une
+## nouvelle décision (PendingDecision), ne lance aucun dé, n'écrit aucun
+## état et ne garde rien. Par défaut, elle répond « rien de spécial ».
 ##
 ## Partagée par toutes les fiches qui l'ont, elle n'a pas d'état : ce qui
 ## change en combat (utilisations restantes, tour du dernier usage) vit dans
@@ -54,3 +59,9 @@ const ADVANTAGE_DAMAGE := &"advantage_damage"
 @export var uses: int = 0
 ## Utilisations rendues par un repos court (ShortRest), 0 si aucune.
 @export var short_rest_regain: int = 0
+
+
+## Plus petite valeur que compte un dé de dégâts de cette arme (1 : aucun
+## effet). `ranged` : attaque à distance.
+func weapon_die_floor(_attacker: Combatant, _weapon: WeaponDef, _ranged: bool) -> int:
+	return 1
