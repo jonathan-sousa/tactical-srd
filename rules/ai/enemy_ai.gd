@@ -92,45 +92,14 @@ static func next_action(state: CombatState, actor: Combatant) -> Action:
 	return end_turn
 
 
-## Réponse de l'IA à une décision en attente : elle saisit toujours
-## l'occasion d'une attaque d'opportunité avec sa première arme de corps à
-## corps en main (jamais à mains nues), met à terre plutôt que repousser
-## (Pousser), relance toujours un 1 (Chance du Halfelin) et un d20 raté
-## (Inspiration héroïque, jamais une réussite ni des dégâts), garde le
-## meilleur jet de Savage Attacker et laisse l'ordre d'initiative tel quel.
-## Avec Alert, elle laisse passer devant elle le premier allié qui jouait
-## après elle : le Guerrier engage, le Roublard frappe ensuite à son côté.
+## Réponse de l'IA à la décision en attente : chaque fenêtre la donne
+## (PendingDecision.ai_answer). Elle saisit l'occasion d'une attaque
+## d'opportunité, met à terre plutôt que repousser, relance un 1 (Chance du
+## Halfelin) et un d20 raté (Inspiration héroïque), garde le meilleur jet de
+## Savage Attacker, laisse l'ordre d'initiative tel quel et, avec Alert,
+## laisse passer devant elle le premier allié qui jouait après elle.
 static func decide(state: CombatState) -> Action:
-	var decision := state.pending
-	if decision is ReactionWindow:
-		var reaction := OpportunityAttackAction.new(decision.decider)
-		if reaction.weapon == null or reaction.weapon.is_unarmed():
-			return DeclineReactionAction.new(decision.decider)
-		return reaction
-	# L'IA ne prépare jamais d'action ; par sécurité, elle laisserait passer.
-	if decision is ReadyWindow:
-		return DeclineReadiedAction.new(decision.decider)
-	if decision is ShoveWindow:
-		return ChooseShoveAction.new(decision.decider, false)
-	if decision is LuckWindow:
-		return UseLuckAction.new(decision.decider)
-	if decision is InspirationWindow:
-		var test := (decision as InspirationWindow).test
-		if test != null and not test.is_success():
-			return UseInspirationAction.new(decision.decider)
-		return DeclineInspirationAction.new(decision.decider)
-	if decision is SavageAttackerWindow:
-		return KeepDamageRollAction.new(decision.decider, (decision as SavageAttackerWindow).best_index())
-	if decision is InitiativeTieWindow:
-		return OrderInitiativeAction.new(decision.decider, (decision as InitiativeTieWindow).tied[0])
-	if decision is InitiativeSwapWindow:
-		var rank := _initiative_rank(state, decision.decider)
-		for ally in (decision as InitiativeSwapWindow).allies:
-			if _initiative_rank(state, ally) > rank:
-				return SwapInitiativeAction.new(decision.decider, ally)
-		return DeclineSwapAction.new(decision.decider)
-	push_error("IA : décision inconnue.")
-	return null
+	return state.pending.ai_answer(state)
 
 
 # --- Agrippé -------------------------------------------------------------------
@@ -486,13 +455,6 @@ static func _path_length_to(actor: Combatant, target: Combatant, everywhere: Dic
 		if GridPathfinder.chebyshev(cell, target.position) <= 1:
 			shortest = mini(shortest, everywhere[cell])
 	return shortest
-
-
-static func _initiative_rank(state: CombatState, combatant: Combatant) -> int:
-	for i in state.initiative.size():
-		if state.initiative[i].combatant == combatant:
-			return i
-	return -1
 
 
 static func _has_conscious_enemy(state: CombatState, actor: Combatant) -> bool:

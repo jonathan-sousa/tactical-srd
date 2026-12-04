@@ -4,9 +4,30 @@
 class_name LuckWindow
 extends PendingDecision
 
+## Réglage d'options qui répond à cette question (Settings), écrit dans
+## le fichier des options.
+const CHOICE_KEY := "halfling_luck"
+
 var test: D20Test
 
 
 func _init(p_test: D20Test) -> void:
 	test = p_test
 	decider = p_test.combatant
+
+
+func decline() -> Action:
+	return DeclineLuckAction.new(decider)
+
+
+## L'IA relance toujours un 1.
+func ai_answer(_state: CombatState) -> Action:
+	return UseLuckAction.new(decider)
+
+
+func choice_key() -> String:
+	return CHOICE_KEY
+
+
+func automatic_answer(always: bool) -> Action:
+	return UseLuckAction.new(decider) if always else decline()

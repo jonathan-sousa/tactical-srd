@@ -18,3 +18,8 @@ func _init(p_readier: Combatant, p_trigger: Combatant, p_plan: ReadiedPlan, p_mo
 	trigger = p_trigger
 	plan = p_plan
 	move = p_move
+
+
+## L'IA ne prépare jamais d'action ; par sécurité, elle laisserait passer.
+func decline() -> Action:
+	return DeclineReadiedAction.new(decider)

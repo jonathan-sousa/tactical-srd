@@ -78,9 +78,9 @@ Issue #33.
 
 Issue #34.
 
-- [ ] `PendingDecision` reçoit `decline() -> Action`, `ai_answer(state) -> Action` (par défaut `decline()`), `choice_key() -> String`, `automatic_answer(always: bool) -> Action`. Chaque fenêtre de `rules/decisions/` les redéfinit ; un test parcourt le dossier.
-- [ ] Disparaissent : les chaînes de `combat_simulator.gd:70-87`, `enemy_ai.gd:103-133`, `combat_controller.gd:524-541`. `EnemyAI._initiative_rank` passe à `CombatState`.
-- [ ] Reste une table type → affichage : `DecisionPrompt.ask_player`, mise en `Dictionary[Script, Callable]` comme `EventPlayer`.
+- [x] `PendingDecision` reçoit `decline() -> Action`, `ai_answer(state) -> Action` (par défaut `decline()`), `choice_key() -> String`, `automatic_answer(always: bool) -> Action`. Chaque fenêtre de `rules/decisions/` les redéfinit ; un test parcourt le dossier. Seules les fenêtres où le choix change quelque chose redéfinissent `ai_answer`, `choice_key` et `automatic_answer` ; `tests/rules/decision_answers_test.gd` vérifie que chaque réponse est acceptée par sa fenêtre.
+- [x] Disparaissent : les chaînes de `combat_simulator.gd:70-87`, `enemy_ai.gd:103-133`, `combat_controller.gd:524-541`. `EnemyAI._initiative_rank` passe à `CombatState`.
+- [x] Reste une table type → affichage : `DecisionPrompt.ask_player`, mise en `Dictionary[Script, Callable]` comme `EventPlayer`. Les clés de réglage (`Settings.HALFLING_LUCK`, etc.) viennent des fenêtres, valeurs inchangées dans le fichier d'options.
 
 ### M3 — Objets (formats de fichiers inchangés)
 

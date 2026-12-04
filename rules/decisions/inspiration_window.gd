@@ -37,3 +37,14 @@ static func for_damage(result: AttackResult, resume: Callable) -> InspirationWin
 ## d20 qu'on peut relancer (0 pour des dégâts).
 func failed_roll() -> int:
 	return test.roll.natural if test != null else 0
+
+
+func decline() -> Action:
+	return DeclineInspirationAction.new(decider)
+
+
+## L'IA relance un d20 raté, jamais une réussite ni des dégâts.
+func ai_answer(_state: CombatState) -> Action:
+	if test != null and not test.is_success():
+		return UseInspirationAction.new(decider)
+	return decline()

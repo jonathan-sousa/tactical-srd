@@ -8,6 +8,10 @@
 class_name ReactionWindow
 extends PendingDecision
 
+## Réglage d'options qui répond à cette question (Settings), écrit dans
+## le fichier des options.
+const CHOICE_KEY := "opportunity_attack"
+
 var reactor: Combatant
 var mover: Combatant
 ## Cases qu'il reste à parcourir, la prochaine en premier.
@@ -34,3 +38,24 @@ func _init(
 	remaining_path = p_remaining_path
 	asked = p_asked
 	origin = p_mover.position
+
+
+func decline() -> Action:
+	return DeclineReactionAction.new(decider)
+
+
+## L'IA saisit toujours l'occasion avec sa première arme de corps à corps en
+## main, jamais à mains nues.
+func ai_answer(_state: CombatState) -> Action:
+	var reaction := OpportunityAttackAction.new(decider)
+	if reaction.weapon == null or reaction.weapon.is_unarmed():
+		return decline()
+	return reaction
+
+
+func choice_key() -> String:
+	return CHOICE_KEY
+
+
+func automatic_answer(always: bool) -> Action:
+	return OpportunityAttackAction.new(decider) if always else decline()

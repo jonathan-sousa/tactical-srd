@@ -18,3 +18,8 @@ func _init(p_shover: Combatant, p_target: Combatant, p_push_cell: Vector2i, p_re
 	target = p_target
 	push_cell = p_push_cell
 	reaction = p_reaction
+
+
+## Sans rien demander, et pour l'IA : mettre à terre plutôt que repousser.
+func decline() -> Action:
+	return ChooseShoveAction.new(decider, false)
