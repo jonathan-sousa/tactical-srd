@@ -106,18 +106,18 @@ static func initiative_line(entries: Array[InitiativeEntry]) -> String:
 
 
 ## Question d'Alert, juste après l'initiative.
-static func initiative_swap_prompt(decider: Combatant, ally: Combatant, state: CombatState) -> String:
+static func initiative_swap_prompt(state: CombatState, decider: Combatant, ally: Combatant) -> String:
 	return (
 		"Échanger votre initiative (%d) avec celle de %s (%d) ? (Alert)"
 		% [
-			initiative_of(decider, state),
+			initiative_of(state, decider),
 			ally.display_name,
-			initiative_of(ally, state),
+			initiative_of(state, ally),
 		]
 	)
 
 
-static func initiative_of(combatant: Combatant, state: CombatState) -> int:
+static func initiative_of(state: CombatState, combatant: Combatant) -> int:
 	for entry in state.initiative:
 		if entry.combatant == combatant:
 			return entry.total

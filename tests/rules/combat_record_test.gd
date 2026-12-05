@@ -29,7 +29,7 @@ func _round_trip(action: Action) -> Action:
 	var entry := CombatRecord.encode(action)
 	assert_dict(entry).is_not_empty()
 	var parsed: Dictionary = JSON.parse_string(JSON.stringify(entry))
-	var decoded := CombatRecord.decode(parsed, _fighter, _state)
+	var decoded := CombatRecord.decode(_state, _fighter, parsed)
 	assert_object(decoded).is_not_null()
 	assert_str((decoded.get_script() as Script).get_global_name()).is_equal(
 		(action.get_script() as Script).get_global_name()
@@ -87,7 +87,7 @@ func test_bad_entries_decode_to_null() -> void:
 	]
 	for entry in entries:
 		(
-			assert_object(CombatRecord.decode(entry, _fighter, _state))
+			assert_object(CombatRecord.decode(_state, _fighter, entry))
 			. override_failure_message("Accepté : %s" % entry)
 			. is_null()
 		)
@@ -237,6 +237,6 @@ func test_rogue_choices_round_trip() -> void:
 
 func test_attack_entries_without_off_hand_still_decode() -> void:
 	var entry := {"type": AttackAction.RECORD, "cell": [3, 1], "weapon": "greatsword", "blind": false}
-	var attack := CombatRecord.decode(entry, _fighter, _state) as AttackAction
+	var attack := CombatRecord.decode(_state, _fighter, entry) as AttackAction
 	assert_object(attack).is_not_null()
 	assert_bool(attack.off_hand).is_false()

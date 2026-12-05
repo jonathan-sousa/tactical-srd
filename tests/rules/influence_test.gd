@@ -198,7 +198,7 @@ func test_dc_is_fifteen_or_the_intelligence_score() -> void:
 func test_influencing_is_recorded_and_read_back() -> void:
 	_fight([Vector2i(6, 2)])
 	var entry := CombatRecord.encode(InfluenceAction.new(_rogue, _goblin(), CharacterDef.INTIMIDATION))
-	var decoded := CombatRecord.decode(entry, _rogue, _state) as InfluenceAction
+	var decoded := CombatRecord.decode(_state, _rogue, entry) as InfluenceAction
 	assert_object(decoded).is_not_null()
 	assert_object(decoded.target).is_same(_goblin())
 	assert_str(decoded.skill).is_equal(CharacterDef.INTIMIDATION)

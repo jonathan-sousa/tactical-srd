@@ -175,19 +175,19 @@ func test_escaping_a_grapple_uses_the_assisted_skill() -> void:
 	_run(HelpAction.assist(_rogue, _fighter, CharacterDef.ACROBATICS))
 	# Sans aide, le Guerrier prend l'Athlétisme (+5) ; aidé en Acrobaties,
 	# il prend les Acrobaties (+3, avec l'avantage).
-	assert_str(EscapeGrappleAction.skill(_fighter)).is_equal(CharacterDef.ATHLETICS)
-	assert_str(EscapeGrappleAction.skill(_fighter, _state)).is_equal(CharacterDef.ACROBATICS)
+	assert_str(EscapeGrappleAction.skill(null, _fighter)).is_equal(CharacterDef.ATHLETICS)
+	assert_str(EscapeGrappleAction.skill(_state, _fighter)).is_equal(CharacterDef.ACROBATICS)
 
 
 func test_assisting_is_recorded_and_read_back() -> void:
 	_fight(Vector2i(0, 0), Vector2i(0, 2), [Vector2i(9, 7)])
 	var entry := CombatRecord.encode(HelpAction.assist(_rogue, _fighter, CharacterDef.STEALTH))
-	var decoded := CombatRecord.decode(entry, _rogue, _state) as HelpAction
+	var decoded := CombatRecord.decode(_state, _rogue, entry) as HelpAction
 	assert_object(decoded).is_not_null()
 	assert_object(decoded.target).is_same(_fighter)
 	assert_str(decoded.skill).is_equal(CharacterDef.STEALTH)
 	(
-		assert_object(CombatRecord.decode({"type": HelpAction.RECORD, "cell": [0, 2], "skill": "nope"}, _rogue, _state))
+		assert_object(CombatRecord.decode(_state, _rogue, {"type": HelpAction.RECORD, "cell": [0, 2], "skill": "nope"}))
 		. is_null()
 	)
 

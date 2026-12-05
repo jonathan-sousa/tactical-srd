@@ -66,7 +66,7 @@ func to_record() -> Dictionary:
 
 ## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
 ## invalide.
-static func from_record(entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+static func from_record(_state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var cell: Variant = RecordFields.array_to_cell(entry.get("cell"))
 	var disengage_flag: Variant = entry.get("disengage", false)
 	if cell == null or typeof(disengage_flag) != TYPE_BOOL:

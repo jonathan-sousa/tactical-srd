@@ -52,10 +52,10 @@ func to_record() -> Dictionary:
 
 ## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
 ## invalide.
-static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	if typeof(entry.get("response")) != TYPE_DICTIONARY:
 		return null
-	var inner := CombatRecord.decode(entry["response"], actor, state)
+	var inner := CombatRecord.decode(state, actor, entry["response"])
 	if inner == null:
 		return null
 	inner.readied = true

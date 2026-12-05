@@ -446,7 +446,7 @@ func _next_replay_action() -> Action:
 	var entry := _replay.entries[_replay_index]
 	_replay_index += 1
 	var deciding := _session.state.pending.decider if _session.state.pending != null else _session.state.active()
-	var action := CombatRecord.decode(entry, deciding, _session.state)
+	var action := CombatRecord.decode(_session.state, deciding, entry)
 	var reason := "choix illisible" if action == null else Texts.reason(action.validate(_session.state))
 	if action == null or not action.validate(_session.state).is_empty():
 		Autoplay.report("rejeu : le choix %d (%s) ne correspond plus au combat : %s." % [_replay_index, entry, reason])

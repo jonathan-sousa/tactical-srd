@@ -309,7 +309,7 @@ func test_a_recorded_pick_up_of_a_found_weapon_replays() -> void:
 	_minion_dagger_at(Vector2i(1, 0))
 	var pick_up := InteractAction.pick_up(_fighter, &"dagger", Vector2i(1, 0))
 	var entry := CombatRecord.encode(pick_up)
-	var decoded := CombatRecord.decode(entry, _fighter, _state)
+	var decoded := CombatRecord.decode(_state, _fighter, entry)
 	assert_object(decoded).is_not_null()
 	_run(decoded)
 	assert_object(_fighter.weapon_by_id(&"dagger")).is_not_null()

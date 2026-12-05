@@ -33,6 +33,6 @@ func to_record() -> Dictionary:
 
 ## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
 ## invalide.
-static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var held_target := RecordFields.combatant_at(state, entry.get("cell"))
 	return ReleaseGrappleAction.new(actor, held_target) if held_target != null else null
