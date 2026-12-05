@@ -159,3 +159,29 @@ static func hand_step_option(step: HandStep) -> String:
 		HandStep.Kind.STOW:
 			return "Ranger : %s" % step.item.display_name
 	return "Ramasser : %s" % step.item.display_name
+
+
+## Question d'Alert, juste après l'initiative.
+static func initiative_swap_prompt(state: CombatState, decider: Combatant, ally: Combatant) -> String:
+	return (
+		"Échanger votre initiative (%d) avec celle de %s (%d) ? (Alert)"
+		% [
+			LogTexts.initiative_of(state, decider),
+			ally.display_name,
+			LogTexts.initiative_of(state, ally),
+		]
+	)
+
+
+static func magic_prompt(left: int) -> String:
+	return "Projectile magique : combien de charges ? (il en reste %d)" % left
+
+
+## Question d'Influencer : la façon.
+static func influence_prompt(target: Combatant) -> String:
+	return "Influencer %s : comment ?" % target.display_name
+
+
+## Question de l'action Aider sur un allié debout : la compétence.
+static func assist_prompt(ally: Combatant) -> String:
+	return "Aider %s : avec quelle compétence ?" % ally.display_name

@@ -74,7 +74,7 @@ func _ask_swap(window: InitiativeSwapWindow, prefix: String) -> Action:
 		controller.take_command(decider)
 	hud.refresh()
 	for ally in window.allies:
-		if await _ask(prefix + LogTexts.initiative_swap_prompt(session.state, decider, ally)):
+		if await _ask(prefix + PromptTexts.initiative_swap_prompt(session.state, decider, ally)):
 			return SwapInitiativeAction.new(decider, ally)
 	return window.decline()
 

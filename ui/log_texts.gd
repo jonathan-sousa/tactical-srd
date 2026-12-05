@@ -105,18 +105,6 @@ static func initiative_line(entries: Array[InitiativeEntry]) -> String:
 	return "Initiative : %s." % ", ".join(parts)
 
 
-## Question d'Alert, juste après l'initiative.
-static func initiative_swap_prompt(state: CombatState, decider: Combatant, ally: Combatant) -> String:
-	return (
-		"Échanger votre initiative (%d) avec celle de %s (%d) ? (Alert)"
-		% [
-			initiative_of(state, decider),
-			ally.display_name,
-			initiative_of(state, ally),
-		]
-	)
-
-
 static func initiative_of(state: CombatState, combatant: Combatant) -> int:
 	for entry in state.initiative:
 		if entry.combatant == combatant:
@@ -445,10 +433,6 @@ static func magic_charges_option(charges: int, darts: int) -> String:
 	return "%s : %s" % [HudTexts.count(charges, "charge"), HudTexts.count(darts, "fléchette")]
 
 
-static func magic_prompt(left: int) -> String:
-	return "Projectile magique : combien de charges ? (il en reste %d)" % left
-
-
 ## Visée des fléchettes : « Projectile magique : fléchette 2 / 4, cliquez
 ## une cible (Gobelin 1) ; clic ailleurs pour annuler. »
 ## Sort préparé, au déclencheur : « fléchette 1 / 3, cliquez une cible ;
@@ -473,11 +457,6 @@ static func magic_aim_hint(targets: Array[Combatant], darts: int) -> String:
 		"Projectile magique : fléchette %d / %d, cliquez une cible%s ; clic ailleurs pour annuler."
 		% [targets.size() + 1, darts, so_far]
 	)
-
-
-## Question d'Influencer : la façon.
-static func influence_prompt(target: Combatant) -> String:
-	return "Influencer %s : comment ?" % target.display_name
 
 
 static func search_attempted_line(event: SearchAttemptedEvent) -> String:
@@ -657,11 +636,6 @@ static func check_assisted_line(event: CheckAssistedEvent) -> String:
 			Texts.SKILL_NAMES.get(event.skill, str(event.skill))
 		]
 	)
-
-
-## Question de l'action Aider sur un allié debout : la compétence.
-static func assist_prompt(ally: Combatant) -> String:
-	return "Aider %s : avec quelle compétence ?" % ally.display_name
 
 
 static func effect_ended_line(event: EffectEndedEvent) -> String:
