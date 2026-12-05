@@ -4,12 +4,8 @@
 ## en plus ; chacune touche une créature que l'on voit, à 120 ft, et fait
 ## 1d4 + 1 dégâts de force. La dernière charge : 1d20, sur un 1 la baguette
 ## tombe en poussière.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _rogue: Combatant
 var _wand: MagicItemDef
@@ -45,17 +41,6 @@ func _fight(goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []) -> voi
 
 func _goblin(index: int = 0) -> Combatant:
 	return _state.combatants[2 + index]
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
-
-
-func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
-	assert_str(action.validate(_state)).is_empty()
-	return action.execute(_state, _dice(rolls))
 
 
 func _targets(list: Array) -> Array[Combatant]:

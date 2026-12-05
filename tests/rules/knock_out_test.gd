@@ -1,19 +1,9 @@
 ## Assommer plutôt que tuer (SRD « Knocking Out a Creature ») : un
 ## personnage qui décoche « Attaque létale » laisse à 1 PV, inconsciente, la
 ## créature qu'une attaque au corps à corps ferait tomber à 0 PV.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
 
 
 ## Guerrier en (0, 0), un gobelin au contact en (1, 0) et un autre loin. Le

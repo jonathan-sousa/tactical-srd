@@ -2,20 +2,10 @@
 ## rangée pendant l'attaque (action Attaque), une interaction gratuite par
 ## tour, l'action Utiliser pour la deuxième, les armes lancées qui restent
 ## au sol, et l'inconscient qui lâche ce qu'il tient.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _rogue: Combatant
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
 
 
 ## Guerrier complet en (0, 0), Roublard en (0, 2), gobelins aux cases
@@ -49,16 +39,6 @@ func _goblins() -> Array[Combatant]:
 
 func _weapon(who: Combatant, id: StringName) -> WeaponDef:
 	return who.definition.weapon_by_id(id)
-
-
-func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
-	assert_str(action.validate(_state)).is_empty()
-	return action.execute(_state, _dice(rolls))
-
-
-func _end_turns_until(who: Combatant) -> void:
-	while _state.active() != who:
-		_run(EndTurnAction.new(_state.active()))
 
 
 # --- En main au début --------------------------------------------------------

@@ -2,16 +2,7 @@
 ## d'initiative, arme de l'attaque d'opportunité, Inspiration héroïque selon
 ## le réglage (après un échec, après chaque dé, jamais), et leur
 ## enregistrement pour le rejeu.
-extends GdUnitTestSuite
-
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
+extends "res://tests/helpers/rules_suite.gd"
 
 
 static func _first(events: Array[CombatEvent], script: Script) -> CombatEvent:

@@ -1,11 +1,7 @@
 ## Le Roublard halfelin : Attaque sournoise, Vex, Chance, Discrétion
 ## naturelle, Alert (échange d'initiative), combat à deux armes, flèches.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _rogue: Combatant
 
@@ -33,12 +29,6 @@ func _fight(
 
 func _goblin(index: int = 0) -> Combatant:
 	return _state.combatants[2 + index]
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
 
 
 func _weapon(id: StringName) -> WeaponDef:

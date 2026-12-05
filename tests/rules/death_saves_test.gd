@@ -1,12 +1,8 @@
 ## 0 PV (SRD 5.2.1, « Dropping to 0 Hit Points ») : mort du monstre, dégâts
 ## massifs, personnage inconscient et à terre, jets contre la mort, attaques
 ## contre un combattant inconscient, se relever.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _goblin: Combatant
 
@@ -22,12 +18,6 @@ func _start(goblin_cell: Vector2i = Vector2i(1, 1), fighter: CharacterDef = null
 	_state.start(FixedDice.new([10, 5]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
 
 
 ## Fait tomber le Guerrier à 0 PV, puis passe au tour du Gobelin.

@@ -1,10 +1,6 @@
 ## Foncer, Se désengager, Esquiver, et la durée de leurs effets.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _goblin: Combatant
 
@@ -17,15 +13,6 @@ func before_test() -> void:
 	_state.start(FixedDice.new([10, 5]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
-
-
-func _run(action: Action, dice: Dice = FixedDice.new([])) -> Array[CombatEvent]:
-	assert_str(action.validate(_state)).is_empty()
-	return action.execute(_state, dice)
-
-
-func _has_event(events: Array[CombatEvent], script: Script) -> bool:
-	return events.any(func(event: CombatEvent) -> bool: return event.get_script() == script)
 
 
 func test_dash_doubles_movement_and_uses_the_action() -> void:
@@ -68,7 +55,7 @@ func test_dodge_gives_disadvantage_until_the_dodger_next_turn() -> void:
 	_run(EndTurnAction.new(_fighter))
 
 	# Désavantage : 18 et 3, on garde 3. 3 + 4 = 7 contre CA 16, raté.
-	var events := _run(AttackAction.new(_goblin, _fighter), FixedDice.new([18, 3]))
+	var events := _run(AttackAction.new(_goblin, _fighter), [18, 3])
 	var result := (events[0] as AttackRolledEvent).result
 	assert_int(result.d20.mode).is_equal(Dice.RollMode.DISADVANTAGE)
 	assert_int(result.d20.natural).is_equal(3)

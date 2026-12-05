@@ -4,12 +4,8 @@
 ## il refuse (l'action n'est pas prise) ; DD 15 ou son Intelligence, la plus
 ## haute ; désavantage, car il est hostile ; réussi, il quitte le combat ;
 ## raté, on ne réessaie pas de la même façon sur lui pendant ce combat.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _rogue: Combatant
 
@@ -37,17 +33,6 @@ func _fight(goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []) -> voi
 
 func _goblin(index: int = 0) -> Combatant:
 	return _state.combatants[2 + index]
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
-
-
-func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
-	assert_str(action.validate(_state)).is_empty()
-	return action.execute(_state, _dice(rolls))
 
 
 func _influenced(events: Array[CombatEvent]) -> InfluenceAttemptedEvent:

@@ -1,12 +1,7 @@
 ## La bande : le Sbire gobelin et ses dagues, l'IA face à un groupe
 ## (choix de la cible, déplacements entre alliés), et des combats complets
 ## sur la vraie rencontre.
-extends GdUnitTestSuite
-
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
+extends "res://tests/helpers/rules_suite.gd"
 
 
 ## Combat sur une grille vide (sauf `blocked`) : des Guerriers de base aux
@@ -34,12 +29,6 @@ func _fight(grid: Vector2i, starts: Array[Vector2i], enemies: Array[Array], bloc
 	while _state.pending != null:
 		EnemyAI.decide(_state).execute(_state, _dice([]))
 	assert_object(_state.active()).is_same(_state.combatants[starts.size()])
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
 
 
 ## Joue le tour de l'IA jusqu'au bout et renvoie ses actions.

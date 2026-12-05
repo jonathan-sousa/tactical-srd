@@ -1,11 +1,7 @@
 ## Attaques d'opportunité : quitter l'allonge d'un ennemi suspend le
 ## déplacement et ouvre une fenêtre de réaction.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _goblin: Combatant
 
@@ -18,11 +14,6 @@ func before_test() -> void:
 	_state.start(FixedDice.new([1, 20]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
-
-
-func _run(action: Action, dice: Dice = FixedDice.new([])) -> Array[CombatEvent]:
-	assert_str(action.validate(_state)).is_empty()
-	return action.execute(_state, dice)
 
 
 func _goblin_walks_away() -> Array[CombatEvent]:
@@ -58,7 +49,7 @@ func test_no_reaction_without_a_window() -> void:
 func test_opportunity_attack_hits_then_the_move_resumes() -> void:
 	_goblin_walks_away()
 	# 15 + 5 = 20 contre CA 15 : touché. 2d6+3 avec 1 et 1 : 5 dégâts.
-	var events := _run(OpportunityAttackAction.new(_fighter), FixedDice.new([15, 1, 1]))
+	var events := _run(OpportunityAttackAction.new(_fighter), [15, 1, 1])
 	var result := (events[0] as AttackRolledEvent).result
 	assert_bool(result.opportunity).is_true()
 	assert_bool(result.hit).is_true()
@@ -82,7 +73,7 @@ func test_declining_keeps_the_reaction_and_resumes_the_move() -> void:
 func test_opportunity_attack_can_end_the_combat() -> void:
 	_goblin_walks_away()
 	# 20 naturel : 4d6+3 avec quatre 6 = 27 dégâts.
-	_run(OpportunityAttackAction.new(_fighter), FixedDice.new([20, 6, 6, 6, 6]))
+	_run(OpportunityAttackAction.new(_fighter), [20, 6, 6, 6, 6])
 	assert_bool(_state.over).is_true()
 	assert_int(_state.winner).is_equal(Combatant.Side.PLAYER)
 	assert_that(_goblin.cell).is_equal(Vector2i(4, 3))
@@ -111,7 +102,7 @@ func test_no_opportunity_attack_once_the_reaction_is_spent() -> void:
 
 func test_reaction_comes_back_at_the_start_of_the_reactor_turn() -> void:
 	_goblin_walks_away()
-	_run(OpportunityAttackAction.new(_fighter), FixedDice.new([2]))
+	_run(OpportunityAttackAction.new(_fighter), [2])
 	assert_bool(_fighter.reaction_available).is_false()
 	_run(EndTurnAction.new(_goblin))
 	assert_object(_state.active()).is_same(_fighter)

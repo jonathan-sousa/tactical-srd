@@ -1,11 +1,7 @@
 ## Gobelin guerrier complet : arc court, +1d4 dégâts avec l'avantage,
 ## Nimble Escape, compétences.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _goblin: Combatant
 
@@ -21,12 +17,6 @@ func _start(goblin_cell: Vector2i) -> void:
 	_state.start(_dice([5, 10]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
-
-
-func _dice(values: Array) -> FixedDice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
 
 
 func _bow() -> WeaponDef:
