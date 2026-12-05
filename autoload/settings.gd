@@ -6,6 +6,13 @@
 ## Note Godot : ConfigFile lit et écrit un fichier de type .ini, avec des
 ## sections et des clés. On vérifie tout de même le type de chaque valeur :
 ## le fichier peut avoir été modifié à la main.
+##
+## Sécurité : ConfigFile sait recréer n'importe quelle valeur de Godot à
+## partir de son texte, y compris un objet qui porte un script : un fichier
+## piégé exécuterait ce script dès sa lecture. Le texte n'est donc confié à
+## ConfigFile que si chaque ligne est une section, un commentaire ou une
+## valeur simple (nombre, booléen, chaîne) ; sinon tout le fichier est
+## ignoré.
 extends Node
 
 ## Émis quand le joueur change la taille du texte : les écrans ouverts
@@ -26,6 +33,11 @@ enum Choice { ASK, ALWAYS, NEVER }
 
 const DEFAULT_PATH := "user://settings.cfg"
 const DEFAULT_VOLUME := 1.0
+## Ligne admise dans le fichier : vide, commentaire, section, ou clé = nombre,
+## booléen ou chaîne sans guillemet ni barre oblique inverse à l'intérieur.
+const PLAIN_LINE := (
+	'^(|[;#].*|\\[[A-Za-z0-9_]+\\]|[A-Za-z0-9_]+ *= *(true|false|-?[0-9]+(\\.[0-9]+)?(e[+-]?[0-9]+)?|"[^"\\\\]*"))$'
+)
 
 const SPEED_PACES: Dictionary[CombatSpeed, float] = {
 	CombatSpeed.SLOW: 3.0,
@@ -75,7 +87,10 @@ func load_settings() -> void:
 	combat_speed = CombatSpeed.NORMAL
 	_reset_choices()
 	var config := ConfigFile.new()
-	if config.load(path) != OK:
+	if not FileAccess.file_exists(path):
+		return
+	var text := FileAccess.get_file_as_string(path)
+	if not is_plain(text) or config.parse(text) != OK:
 		return
 	master_volume = _read_volume(config, "master_volume")
 	music_volume = _read_volume(config, "music_volume")
@@ -152,7 +167,17 @@ func save_settings() -> Error:
 	for key in CHOICE_KEYS:
 		config.set_value("choices", key, int(choice(key)))
 	config.set_value("choices", "heroic_inspiration", int(inspiration_offer))
-	return config.save(path)
+	return SaveManager.write_text(path, config.encode_to_text())
+
+
+## Vrai si chaque ligne du texte est une ligne simple (PLAIN_LINE) : rien
+## qui demande à ConfigFile de créer un objet.
+static func is_plain(text: String) -> bool:
+	var line_pattern := RegEx.create_from_string(PLAIN_LINE)
+	for line in text.split("\n"):
+		if line_pattern.search(line.strip_edges()) == null:
+			return false
+	return true
 
 
 func set_master_volume(volume: float) -> void:
