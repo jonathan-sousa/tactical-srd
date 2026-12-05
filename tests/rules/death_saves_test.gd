@@ -15,9 +15,9 @@ var _goblin: Combatant
 ## donnée. Initiative : Guerrier 10 + 1, Gobelin 5 + 2 : le Guerrier commence.
 func _start(goblin_cell: Vector2i = Vector2i(1, 1), fighter: CharacterDef = null) -> void:
 	var cells: Array[Vector2i] = [goblin_cell]
-	var definition := fighter if fighter != null else Fixtures.fighter()
+	var definition := fighter if fighter != null else Fixtures.bare_fighter()
 	_state = CombatState.create(
-		Fixtures.encounter(Vector2i(12, 3), Vector2i(0, 1), cells, [], Fixtures.full_goblin()), definition
+		Fixtures.encounter(Vector2i(12, 3), Vector2i(0, 1), cells, [], Fixtures.goblin_warrior()), definition
 	)
 	_state.start(FixedDice.new([10, 5]))
 	_fighter = _state.combatants[0]
@@ -217,7 +217,7 @@ func test_healing_wakes_up_and_resets_death_saves() -> void:
 
 
 func test_failed_death_save_offers_heroic_inspiration() -> void:
-	var definition := Fixtures.fighter()
+	var definition := Fixtures.bare_fighter()
 	Fixtures.add_feature(definition, Feature.HEROIC_INSPIRATION)
 	_start(Vector2i(1, 1), definition)
 	_drop_fighter()
@@ -238,7 +238,7 @@ func test_failed_death_save_offers_heroic_inspiration() -> void:
 
 
 func test_declining_inspiration_keeps_the_failed_death_save() -> void:
-	var definition := Fixtures.fighter()
+	var definition := Fixtures.bare_fighter()
 	Fixtures.add_feature(definition, Feature.HEROIC_INSPIRATION)
 	_start(Vector2i(1, 1), definition)
 	_drop_fighter()

@@ -24,9 +24,9 @@ func _dice(values: Array) -> Dice:
 func _fight(goblin_cells: Array[Vector2i]) -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
 	# Sans Savage Attacker ni Inspiration : pas de décision en cours de route.
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
-	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
+	var party: Array[CharacterDef] = [fighter, Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells), party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	# Un 1 ouvrirait la Chance du Halfelin : le Roublard tire 2.
@@ -73,12 +73,12 @@ func test_each_starts_with_its_main_weapon_in_hand() -> void:
 
 func test_an_encounter_can_put_another_weapon_in_hand() -> void:
 	var placement := EnemyPlacement.new()
-	placement.character = Fixtures.full_goblin()
+	placement.character = Fixtures.goblin_warrior()
 	placement.cell = Vector2i(5, 0)
 	placement.held = [Fixtures.shortbow()]
 	var encounter := Fixtures.encounter(Vector2i(8, 8), Vector2i(0, 0), [])
 	encounter.enemies = [placement]
-	var state := CombatState.create(encounter, Fixtures.fighter())
+	var state := CombatState.create(encounter, Fixtures.bare_fighter())
 	var goblin := state.combatants[1]
 	assert_int(goblin.held.size()).is_equal(1)
 	assert_str(goblin.held[0].id).is_equal("shortbow")
@@ -87,7 +87,7 @@ func test_an_encounter_can_put_another_weapon_in_hand() -> void:
 
 
 func test_a_sheet_can_put_another_weapon_in_hand() -> void:
-	var definition := Fixtures.full_fighter()
+	var definition := Fixtures.fighter_lvl1()
 	var flail := definition.weapon_by_id(&"flail")
 	definition.held_at_start = [flail]
 	assert_array(Combatant.new(definition, Combatant.Side.PLAYER).held).contains_exactly([flail])

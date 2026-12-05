@@ -13,7 +13,8 @@ var _goblin: Combatant
 func before_test() -> void:
 	var cells: Array[Vector2i] = [Vector2i(6, 1)]
 	_state = CombatState.create(
-		Fixtures.encounter(Vector2i(12, 3), Vector2i(0, 1), cells, [], Fixtures.full_goblin()), Fixtures.full_fighter()
+		Fixtures.encounter(Vector2i(12, 3), Vector2i(0, 1), cells, [], Fixtures.goblin_warrior()),
+		Fixtures.fighter_lvl1()
 	)
 	# Initiative : le Guerrier commence.
 	var dice: Array[int] = [20, 1]

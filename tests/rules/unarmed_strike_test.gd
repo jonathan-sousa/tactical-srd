@@ -33,12 +33,12 @@ func _fight(
 	keep_feats: bool = false
 ) -> void:
 	var starts: Array[Vector2i] = [fighter_cell, rogue_cell]
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	if not keep_feats:
 		Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
-	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
+	var party: Array[CharacterDef] = [fighter, Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(
-		Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked, Fixtures.full_goblin()), party
+		Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked, Fixtures.goblin_warrior()), party
 	)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	# Un 1 ouvrirait la Chance du Halfelin : le Roublard tire 2.

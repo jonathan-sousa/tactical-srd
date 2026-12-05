@@ -8,8 +8,8 @@ var _goblin: Combatant
 
 
 func before_test() -> void:
-	_fighter = Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
-	_goblin = Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
+	_fighter = Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
+	_goblin = Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 
 
 func test_highest_total_goes_first() -> void:
@@ -36,7 +36,7 @@ func test_tie_puts_player_first() -> void:
 
 
 func test_tie_between_same_side_keeps_input_order() -> void:
-	var other_goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
+	var other_goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	var order := Initiative.roll_order([_goblin, other_goblin], FixedDice.new([8, 8]))
 	assert_object(order[0].combatant).is_same(_goblin)
 	assert_object(order[1].combatant).is_same(other_goblin)

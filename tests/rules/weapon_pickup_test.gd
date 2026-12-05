@@ -23,9 +23,9 @@ func _dice(values: Array) -> Dice:
 ## (40 PV). Le Guerrier joue d'abord.
 func _fight(goblin_cell: Vector2i = Vector2i(6, 0)) -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
-	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
+	var party: Array[CharacterDef] = [fighter, Fixtures.rogue_lvl1()]
 	var goblins: Array[Vector2i] = [goblin_cell]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblins), party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
@@ -54,7 +54,7 @@ func _end_turns_until(who: Combatant) -> void:
 
 ## Un Sbire a lancé une dague : elle est au sol, sans propriétaire du groupe.
 func _minion_dagger_at(cell: Vector2i) -> WeaponDef:
-	var minion := Combatant.new(Fixtures.minion(), Combatant.Side.ENEMY, Vector2i(11, 7))
+	var minion := Combatant.new(Fixtures.goblin_minion(), Combatant.Side.ENEMY, Vector2i(11, 7))
 	var dagger := minion.weapon_by_id(&"dagger")
 	_state.ground.append(GroundItem.new(dagger, cell, minion))
 	return dagger
@@ -104,7 +104,7 @@ func test_a_picked_up_dagger_can_be_thrown() -> void:
 func test_a_bow_picked_up_without_arrows_cannot_shoot() -> void:
 	_fight()
 	_fighter.held.clear()
-	var archer := Combatant.new(Fixtures.full_goblin(), Combatant.Side.ENEMY, Vector2i(11, 7))
+	var archer := Combatant.new(Fixtures.goblin_warrior(), Combatant.Side.ENEMY, Vector2i(11, 7))
 	var bow := archer.weapon_by_id(&"shortbow")
 	_state.ground.append(GroundItem.new(bow, Vector2i(1, 0), archer))
 	_run(InteractAction.pick_up(_fighter, &"shortbow", Vector2i(1, 0)))
@@ -124,7 +124,7 @@ func test_available_weapons_are_carried_or_within_reach_with_ammunition() -> voi
 	_state.ground[0].cell = Vector2i(1, 0)
 	assert_bool(AttackAction.is_weapon_available(_state, _fighter, greatsword)).is_true()
 	# Un arc ramassé sans flèches.
-	var archer := Combatant.new(Fixtures.full_goblin(), Combatant.Side.ENEMY, Vector2i(11, 7))
+	var archer := Combatant.new(Fixtures.goblin_warrior(), Combatant.Side.ENEMY, Vector2i(11, 7))
 	var bow := archer.weapon_by_id(&"shortbow")
 	_state.ground.append(GroundItem.new(bow, Vector2i(1, 1), archer))
 	_fighter.held.clear()
@@ -247,9 +247,9 @@ func test_one_more_dagger_for_the_rogue_is_kept_too() -> void:
 
 
 func test_a_kept_weapon_is_carried_into_the_next_fight() -> void:
-	var member := PartyMember.fresh(Fixtures.full_fighter())
+	var member := PartyMember.fresh(Fixtures.fighter_lvl1())
 	member.extra_items = {&"dagger": 2}
-	var fighter := Combatant.new(Fixtures.full_fighter(), Combatant.Side.PLAYER)
+	var fighter := Combatant.new(Fixtures.fighter_lvl1(), Combatant.Side.PLAYER)
 	member.apply_to(fighter)
 	var dagger := fighter.weapon_by_id(&"dagger")
 	assert_object(dagger).is_not_null()
@@ -260,16 +260,16 @@ func test_a_kept_weapon_is_carried_into_the_next_fight() -> void:
 
 
 func test_a_kept_dagger_adds_to_the_rogues_own() -> void:
-	var member := PartyMember.fresh(Fixtures.rogue())
+	var member := PartyMember.fresh(Fixtures.rogue_lvl1())
 	member.extra_items = {&"dagger": 1}
-	var rogue := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
+	var rogue := Combatant.new(Fixtures.rogue_lvl1(), Combatant.Side.PLAYER)
 	member.apply_to(rogue)
 	assert_int(Inventory.carried(rogue, rogue.weapon_by_id(&"dagger"))).is_equal(3)
 	assert_int(rogue.items.size()).is_equal(3)
 
 
 func test_kept_weapons_are_saved_and_read_back() -> void:
-	var member := PartyMember.fresh(Fixtures.full_fighter())
+	var member := PartyMember.fresh(Fixtures.fighter_lvl1())
 	member.extra_items = {&"dagger": 1, &"scimitar": 1}
 	var read := PartyMember.from_dict(JSON.parse_string(JSON.stringify(member.to_dict())))
 	assert_object(read).is_not_null()
@@ -277,13 +277,13 @@ func test_kept_weapons_are_saved_and_read_back() -> void:
 
 
 func test_older_saves_have_no_kept_weapons() -> void:
-	var dict := PartyMember.fresh(Fixtures.full_fighter()).to_dict()
+	var dict := PartyMember.fresh(Fixtures.fighter_lvl1()).to_dict()
 	dict.erase("extra_items")
 	assert_dict(PartyMember.from_dict(dict).extra_items).is_empty()
 
 
 func test_an_unknown_kept_weapon_makes_the_save_invalid() -> void:
-	var dict := PartyMember.fresh(Fixtures.full_fighter()).to_dict()
+	var dict := PartyMember.fresh(Fixtures.fighter_lvl1()).to_dict()
 	dict["extra_items"] = {"../../user/evil": 1}
 	assert_object(PartyMember.from_dict(dict)).is_null()
 	dict["extra_items"] = {"dagger": 0}

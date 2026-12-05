@@ -20,7 +20,7 @@ func _dice(values: Array) -> Dice:
 ## Guerrier commence.
 func before_test() -> void:
 	var cells: Array[Vector2i] = [Vector2i(1, 0), Vector2i(11, 7)]
-	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.fighter())
+	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.bare_fighter())
 	_state.start(_dice([20, 1, 1]))
 	_fighter = _state.combatants[0]
 

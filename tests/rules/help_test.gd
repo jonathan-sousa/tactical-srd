@@ -16,7 +16,7 @@ var _rogue: Combatant
 func _fight(fighter_cell: Vector2i, rogue_cell: Vector2i, goblin_cells: Array[Vector2i]) -> void:
 	var starts: Array[Vector2i] = [fighter_cell, rogue_cell]
 	var encounter := Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells)
-	var party: Array[CharacterDef] = [Fixtures.fighter(), Fixtures.rogue()]
+	var party: Array[CharacterDef] = [Fixtures.bare_fighter(), Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(encounter, party)
 	var rolls: Array = [20, 2]
 	for cell in goblin_cells:
@@ -179,8 +179,8 @@ func test_ai_keeps_fighting_while_the_dying_ally_is_not_in_danger() -> void:
 
 
 func test_medicine_is_a_wisdom_skill() -> void:
-	assert_int(Fixtures.fighter().skill_bonus(CharacterDef.MEDICINE)).is_equal(1)
-	assert_int(Fixtures.rogue().skill_bonus(CharacterDef.MEDICINE)).is_equal(1)
+	assert_int(Fixtures.bare_fighter().skill_bonus(CharacterDef.MEDICINE)).is_equal(1)
+	assert_int(Fixtures.rogue_lvl1().skill_bonus(CharacterDef.MEDICINE)).is_equal(1)
 
 
 func test_help_round_trips_in_a_record() -> void:

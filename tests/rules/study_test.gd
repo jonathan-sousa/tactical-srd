@@ -17,10 +17,10 @@ var _rogue: Combatant
 func _fight(goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = [], enemy: CharacterDef = null) -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 2), Vector2i(0, 0)]
 	var encounter := Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked, enemy)
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
 	Fixtures.remove_feature(fighter, Feature.HEROIC_INSPIRATION)
-	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
+	var party: Array[CharacterDef] = [fighter, Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(encounter, party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	var rolls: Array = [2, 20]
@@ -57,9 +57,9 @@ func _studied(events: Array[CombatEvent]) -> StudyAttemptedEvent:
 
 
 func test_goblins_are_fey_known_through_arcana() -> void:
-	assert_str(Fixtures.goblin().creature_type).is_equal(CharacterDef.FEY)
-	assert_str(StudyAction.skill_for(Fixtures.goblin())).is_equal(CharacterDef.ARCANA)
-	assert_str(StudyAction.skill_for(Fixtures.minion())).is_equal(CharacterDef.ARCANA)
+	assert_str(Fixtures.bare_goblin().creature_type).is_equal(CharacterDef.FEY)
+	assert_str(StudyAction.skill_for(Fixtures.bare_goblin())).is_equal(CharacterDef.ARCANA)
+	assert_str(StudyAction.skill_for(Fixtures.goblin_minion())).is_equal(CharacterDef.ARCANA)
 
 
 func test_a_successful_study_makes_the_monster_known() -> void:
@@ -131,7 +131,7 @@ func test_studying_takes_the_action() -> void:
 func test_known_monsters_carry_over_to_the_next_fight() -> void:
 	var known: Array[StringName] = [&"goblin_warrior"]
 	var starts: Array[Vector2i] = [Vector2i(0, 2)]
-	var party: Array[CharacterDef] = [Fixtures.rogue()]
+	var party: Array[CharacterDef] = [Fixtures.rogue_lvl1()]
 	var enemies: Array[Vector2i] = [Vector2i(6, 2)]
 	var state := CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, enemies), party, [], known)
 	assert_bool(Knowledge.knows(state, state.combatants[1].definition)).is_true()

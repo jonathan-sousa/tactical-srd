@@ -24,10 +24,10 @@ func _fight(
 ) -> void:
 	var starts: Array[Vector2i] = [fighter_cell, rogue_cell]
 	var encounter := Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked)
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
 	Fixtures.remove_feature(fighter, Feature.HEROIC_INSPIRATION)
-	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
+	var party: Array[CharacterDef] = [fighter, Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(encounter, party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	var rolls: Array = [2, 20]
@@ -198,7 +198,7 @@ func test_assisting_is_recorded_and_read_back() -> void:
 
 
 func test_sheets_list_their_skill_proficiencies() -> void:
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	for skill: StringName in [
 		CharacterDef.ATHLETICS,
 		CharacterDef.INTIMIDATION,
@@ -211,7 +211,7 @@ func test_sheets_list_their_skill_proficiencies() -> void:
 	]:
 		assert_bool(fighter.is_skill_proficient(skill)).override_failure_message("Guerrier : %s" % skill).is_true()
 	assert_int(fighter.skill_proficiencies.size()).is_equal(8)
-	var rogue := Fixtures.rogue()
+	var rogue := Fixtures.rogue_lvl1()
 	for skill: StringName in [
 		CharacterDef.SLEIGHT_OF_HAND,
 		CharacterDef.STEALTH,

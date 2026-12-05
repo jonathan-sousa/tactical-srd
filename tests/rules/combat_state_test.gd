@@ -13,7 +13,7 @@ var _goblin: Combatant
 ## Initiative : Guerrier 10 + 1 = 11, Gobelin 5 + 2 = 7, le Guerrier commence.
 func before_test() -> void:
 	var cells: Array[Vector2i] = [Vector2i(5, 0)]
-	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.fighter())
+	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.bare_fighter())
 	_state.start(FixedDice.new([10, 5]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
@@ -29,7 +29,7 @@ func _run(action: Action, dice: Dice = FixedDice.new([])) -> Array[CombatEvent]:
 
 func test_start_rolls_initiative_and_starts_first_turn() -> void:
 	var cells: Array[Vector2i] = [Vector2i(5, 0)]
-	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.fighter())
+	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.bare_fighter())
 	var events := state.start(FixedDice.new([10, 5]))
 	assert_int(events.size()).is_equal(2)
 	assert_object(events[0]).is_instanceof(InitiativeRolledEvent)
@@ -154,7 +154,7 @@ func test_new_round_after_everyone_played() -> void:
 
 func test_dead_combatant_is_skipped() -> void:
 	var cells: Array[Vector2i] = [Vector2i(5, 0), Vector2i(7, 0)]
-	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.fighter())
+	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.bare_fighter())
 	# Initiative : Guerrier 11, premier Gobelin 9, second Gobelin 7.
 	state.start(FixedDice.new([10, 7, 5]))
 	HitPoints.apply_damage(state, state.combatants[1], 10, DamageType.Type.SLASHING)
@@ -191,8 +191,12 @@ func test_player_at_zero_hit_points_is_dying_and_the_fight_goes_on() -> void:
 
 func test_player_can_start_with_remaining_hit_points() -> void:
 	var cells: Array[Vector2i] = [Vector2i(5, 0)]
-	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.fighter(), 7)
+	var state := CombatState.create(
+		Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.bare_fighter(), 7
+	)
 	assert_int(state.combatants[0].hp).is_equal(7)
 	# Jamais au-delà du maximum.
-	var healed := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.fighter(), 99)
+	var healed := CombatState.create(
+		Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.bare_fighter(), 99
+	)
 	assert_int(healed.combatants[0].hp).is_equal(12)

@@ -12,8 +12,8 @@ var _greatsword: WeaponDef
 
 
 func before_test() -> void:
-	_fighter = Combatant.new(Fixtures.full_fighter(), Combatant.Side.PLAYER, Vector2i(0, 0))
-	_goblin = Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY, Vector2i(1, 0))
+	_fighter = Combatant.new(Fixtures.fighter_lvl1(), Combatant.Side.PLAYER, Vector2i(0, 0))
+	_goblin = Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY, Vector2i(1, 0))
 	_greatsword = _fighter.weapon_by_id(&"greatsword")
 
 
@@ -32,7 +32,7 @@ func test_a_readied_attack_must_hit_the_trigger_with_the_chosen_weapon() -> void
 	assert_bool(plan.accepts(_readied(AttackAction.new(_fighter, _goblin, _greatsword)), _goblin)).is_true()
 	# Pas jouée en réaction, une autre cible, une autre arme : refusé.
 	assert_bool(plan.accepts(AttackAction.new(_fighter, _goblin, _greatsword), _goblin)).is_false()
-	var other := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY, Vector2i(0, 1))
+	var other := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY, Vector2i(0, 1))
 	assert_bool(plan.accepts(_readied(AttackAction.new(_fighter, other, _greatsword)), _goblin)).is_false()
 	var flail := _fighter.weapon_by_id(&"flail")
 	assert_bool(plan.accepts(_readied(AttackAction.new(_fighter, _goblin, flail)), _goblin)).is_false()
@@ -92,7 +92,7 @@ func test_an_unknown_response_accepts_nothing() -> void:
 func test_a_readied_spell_releases_exactly_its_charges() -> void:
 	var plan := _plan(MagicAction.ID)
 	plan.charges = 2
-	var wand := Fixtures.wand()
+	var wand := Fixtures.wand_of_magic_missiles()
 	var two := _readied(MagicAction.new(_fighter, wand, 2, [_goblin, _goblin, _goblin, _goblin]))
 	var one := _readied(MagicAction.new(_fighter, wand, 1, [_goblin, _goblin, _goblin]))
 	assert_bool(plan.accepts(two, _goblin)).is_true()
@@ -100,6 +100,6 @@ func test_a_readied_spell_releases_exactly_its_charges() -> void:
 
 
 func test_only_the_readier_can_take_it() -> void:
-	var rogue := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER, Vector2i(2, 2))
+	var rogue := Combatant.new(Fixtures.rogue_lvl1(), Combatant.Side.PLAYER, Vector2i(2, 2))
 	assert_bool(_plan(SearchAction.ID).accepts(_readied(SearchAction.new(rogue)), null)).is_false()
 	assert_bool(_plan(SearchAction.ID).accepts(null, null)).is_false()

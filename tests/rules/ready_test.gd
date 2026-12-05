@@ -24,11 +24,11 @@ func _fight(
 	fighter_cell: Vector2i, rogue_cell: Vector2i, goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []
 ) -> void:
 	var starts: Array[Vector2i] = [fighter_cell, rogue_cell]
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
-	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
+	var party: Array[CharacterDef] = [fighter, Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(
-		Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked, Fixtures.full_goblin()), party
+		Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked, Fixtures.goblin_warrior()), party
 	)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	var rolls: Array = [20, 2]
