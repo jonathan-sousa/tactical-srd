@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Ajouté
+
+- Intégration continue : la couverture des tests est mesurée sur chaque PR et sur `main`, et publiée en artefact « couverture » (sans seuil, sans bloquer une PR).
+
 ## [1.8.0] - 2026-12-05
 
 Version socle : le contenu devient des entités qu'on ajoute en `.tres`, le code suit une seule nomenclature, les tests sont outillés. Le jeu se comporte comme en 1.7.3 : les parties de démo des graines 42, 7 et 1234 sont identiques ligne à ligne, et les dés sont lancés dans le même ordre. Suivi détaillé dans `docs/plan-socle-1.8.md` (jalons M0 à M10).
