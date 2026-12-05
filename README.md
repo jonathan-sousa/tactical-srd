@@ -204,11 +204,14 @@ data/
   spells/      sorts lancés par les objets magiques
   encounters/
   dialogues/
+  story.tres   l'histoire : ses étapes et le groupe qui la joue
 scenes/        title, menu, dialogue, combat, options, credits
 ui/            composants réutilisables, Theme commun, textes et palette
 assets/        tuiles, sprites, interface, police et sons (voir assets/CREDITS.md)
 tests/         gdUnit4, par couche : rules/, data/, autoload/, scenes/, ui/
-docs/          architecture, règles et tests, écarts de règles, plan qualité
+  helpers/     suites de base, dés truqués, fiches de test
+  fixtures/    fichiers de référence (sauvegardes, enregistrements, traces de dés)
+docs/          architecture, règles et tests, écarts de règles, plans
 scripts/       outils en ligne de commande
 ```
 
@@ -296,6 +299,7 @@ Critères d'acceptation de la v1 :
 - Le journal affiche chaque jet avec son détail : vérifié et couvert par des tests.
 - Tous les tests passent en ligne de commande : `scripts/test.sh`.
 - Ajouter un ennemi ne demande que de modifier une rencontre de `data/encounters/` (une entrée de plus dans `enemies`) : c'est ainsi qu'est construite la bande.
+- Depuis la 1.8.0, une arme, une armure, un objet magique ou une capacité d'une sorte déjà connue du moteur s'ajoute aussi par un `.tres`, donné ensuite à une fiche (`data/weapons/`, `data/armor/`, `data/magic_items/`, `data/features/`).
 
 Les simplifications de règles sont listées dans `docs/rules-deviations.md`.
 
