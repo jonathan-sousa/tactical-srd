@@ -12,7 +12,7 @@ script = ExtResource("1_options")
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="OptionsTitle" type="Label" parent="Content"]
+[node name="OptionsTitleLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
@@ -35,7 +35,7 @@ size_flags_vertical = 4
 step = 5.0
 value = 100.0
 
-[node name="VolumeValue" type="Label" parent="Content/VolumeRow"]
+[node name="VolumeValueLabel" type="Label" parent="Content/VolumeRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
@@ -58,7 +58,7 @@ size_flags_vertical = 4
 step = 5.0
 value = 100.0
 
-[node name="MusicValue" type="Label" parent="Content/MusicRow"]
+[node name="MusicValueLabel" type="Label" parent="Content/MusicRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
@@ -81,17 +81,17 @@ size_flags_vertical = 4
 step = 5.0
 value = 100.0
 
-[node name="SfxValue" type="Label" parent="Content/SfxRow"]
+[node name="SfxValueLabel" type="Label" parent="Content/SfxRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 horizontal_alignment = 2
 
-[node name="FullscreenCheck" type="CheckButton" parent="Content"]
+[node name="FullscreenCheckButton" type="CheckButton" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="LargeTextCheck" type="CheckButton" parent="Content"]
+[node name="LargeTextCheckButton" type="CheckButton" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
 

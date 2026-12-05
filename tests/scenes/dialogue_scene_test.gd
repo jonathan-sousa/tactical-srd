@@ -66,7 +66,7 @@ func test_history_lists_lines_already_read_and_pauses_the_dialogue() -> void:
 	_runner.simulate_key_pressed(KEY_H)
 	await _runner.await_input_processed()
 	assert_bool(_scene.is_history_open()).is_true()
-	var history: RichTextLabel = _scene.get_node("%HistoryText")
+	var history: RichTextLabel = _scene.get_node("%HistoryTextLabel")
 	assert_str(history.get_parsed_text()).contains(_dialogue.lines[0].text)
 	assert_str(history.get_parsed_text()).contains(_dialogue.lines[1].text)
 	# Historique ouvert : Entrée ne fait pas avancer le dialogue.

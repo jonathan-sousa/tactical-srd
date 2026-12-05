@@ -298,7 +298,7 @@ func test_choosing_the_javelin_throws_it_at_range() -> void:
 	await _start(FIGHTER_FIRST + [15, 1, 1])
 	_place_goblin(_fighter().cell + Vector2i(5, 1))
 	var javelin: WeaponDef = _fighter().definition.weapons[2]
-	_action_bar().on_weapon_pressed(javelin)
+	_action_bar()._on_weapon_pressed(javelin)
 	_flows().on_cell_clicked(_goblin().cell)
 	await _settle()
 	assert_int(_fighter().quantity(javelin)).is_equal(7)

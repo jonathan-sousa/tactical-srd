@@ -34,7 +34,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 16
 
-[node name="CreditsTitle" type="Label" parent="Content"]
+[node name="CreditsTitleLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
@@ -45,7 +45,7 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="CreditsBody" type="RichTextLabel" parent="Content/Panel"]
+[node name="CreditsBodyLabel" type="RichTextLabel" parent="Content/Panel"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 2

@@ -85,7 +85,7 @@ func test_aiming_from_afar_draws_the_line_of_fire() -> void:
 	for weapon in _fighter().definition.weapons:
 		if weapon.id == &"javelin":
 			javelin = weapon
-	_action_bar().on_weapon_pressed(javelin)
+	_action_bar()._on_weapon_pressed(javelin)
 	_hover().on_cell_hovered(_goblin().cell)
 	assert_array(_board().aim).contains_exactly([_fighter().cell, _goblin().cell])
 	assert_str(_tooltip().text()).contains("Javelot")
@@ -163,20 +163,20 @@ func test_turn_budget_pips_follow_the_turn() -> void:
 
 func test_hovering_dash_previews_the_extended_reach() -> void:
 	await _start(FIGHTER_FIRST)
-	_action_bar().on_action_hovered(StandardAction.DASH, _action_button(StandardAction.DASH))
+	_action_bar()._on_action_hovered(StandardAction.DASH, _action_button(StandardAction.DASH))
 	assert_array(_board().reach_preview).is_not_empty()
 	var far := _board().reach_preview[0]
 	assert_bool(_board().reachable.has(far)).is_false()
 	assert_bool(_action_tip().visible).is_true()
 	assert_str(_action_tip().text()).contains("6 cases → 12 cases")
-	_action_bar().on_action_unhovered(_action_button(StandardAction.DASH))
+	_action_bar()._on_action_unhovered(_action_button(StandardAction.DASH))
 	assert_array(_board().reach_preview).is_empty()
 	assert_bool(_action_tip().visible).is_false()
 
 
 func test_hovering_hide_shows_the_cells_out_of_sight() -> void:
 	await _start(FIGHTER_FIRST)
-	_action_bar().on_action_hovered(HideAction.ID, _action_button(HideAction.ID))
+	_action_bar()._on_action_hovered(HideAction.ID, _action_button(HideAction.ID))
 	assert_array(_board().hiding_preview).is_equal(Stealth.hiding_cells(_state(), _fighter()))
 	assert_str(_action_tip().text()).contains(Texts.PREVIEW_HIDE_CELLS)
 
@@ -187,7 +187,7 @@ func test_a_disabled_action_explains_why() -> void:
 	await _settle()
 	var dash := _action_button(StandardAction.DASH)
 	assert_bool(dash.disabled).is_true()
-	_action_bar().on_action_hovered(StandardAction.DASH, dash)
+	_action_bar()._on_action_hovered(StandardAction.DASH, dash)
 	assert_str(_action_tip().text()).contains(
 		Texts.reason(StandardAction.new(_fighter(), StandardAction.DASH).validate(_state()))
 	)

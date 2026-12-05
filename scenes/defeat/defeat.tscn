@@ -37,7 +37,7 @@ grow_vertical = 2
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="DefeatTitle" type="Label" parent="Content"]
+[node name="DefeatTitleLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
@@ -45,7 +45,7 @@ theme_override_colors/font_color = Color(1, 0.45, 0.4, 1)
 theme_override_font_sizes/font_size = 56
 horizontal_alignment = 1
 
-[node name="DefeatMessage" type="Label" parent="Content"]
+[node name="DefeatMessageLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1

@@ -34,7 +34,7 @@ layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="PauseTitle" type="Label" parent="Panel/Content"]
+[node name="PauseTitleLabel" type="Label" parent="Panel/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
