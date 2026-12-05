@@ -124,7 +124,7 @@ func test_a_readied_attack_strikes_the_enemy_entering_reach() -> void:
 	assert_object(window).is_not_null()
 	assert_object(window.decider).is_same(_fighter)
 	assert_object(window.enemy).is_same(goblin)
-	assert_that(goblin.position).is_equal(Vector2i(3, 0))
+	assert_that(goblin.cell).is_equal(Vector2i(3, 0))
 	assert_int(_events_of(events, ReadyTriggerOccurredEvent).size()).is_equal(1)
 	# 15 + 5 = 20 : touché ; 2d6 à 3 et 3, + 3 : 9 dégâts.
 	var attack := _readied(AttackAction.new(_fighter, goblin, _weapon(_fighter, &"greatsword")))
@@ -139,7 +139,7 @@ func test_a_readied_attack_strikes_the_enemy_entering_reach() -> void:
 	assert_bool(Effects.has_effect(_state, _fighter, Effect.READIED)).is_false()
 	# Son déplacement reprend : la réaction du Guerrier est prise, pas
 	# d'attaque d'opportunité en quittant son allonge.
-	assert_that(goblin.position).is_equal(Vector2i(0, 0))
+	assert_that(goblin.cell).is_equal(Vector2i(0, 0))
 	assert_object(_state.pending).is_null()
 	# Le tour du gobelin n'a rien perdu : action intacte, 5 cases parcourues.
 	assert_bool(_state.action_used).is_false()
@@ -207,13 +207,13 @@ func test_a_readied_shot_at_an_enemy_who_appears() -> void:
 	var window := _state.pending as ReadyWindow
 	assert_object(window).is_not_null()
 	assert_object(window.decider).is_same(_rogue)
-	assert_that(goblin.position).is_equal(Vector2i(4, 3))
+	assert_that(goblin.cell).is_equal(Vector2i(4, 3))
 	# 15 + 5 = 20 : touché ; 1d6 + 3 : 4 + 3. Pas d'Attaque sournoise (ni
 	# avantage, ni allié au contact).
 	var shot := _readied(AttackAction.new(_rogue, goblin, _weapon(_rogue, &"shortbow")))
 	_run(TriggerReadiedAction.new(_rogue, shot), [15, 4])
 	assert_int(goblin.hp).is_equal(33)
-	assert_that(goblin.position).is_equal(Vector2i(4, 4))
+	assert_that(goblin.cell).is_equal(Vector2i(4, 4))
 
 
 func test_an_enemy_revealed_by_its_attack_triggers_after_the_attack() -> void:
@@ -248,7 +248,7 @@ func test_a_readied_move_then_the_enemy_moves_on() -> void:
 	var goblin := _goblin()
 	_run(MoveAction.new(goblin, Vector2i(0, 0)))
 	assert_object(_state.pending).is_instanceof(ReadyWindow)
-	assert_that(goblin.position).is_equal(Vector2i(3, 0))
+	assert_that(goblin.cell).is_equal(Vector2i(3, 0))
 	# Le Guerrier recule jusqu'à sa vitesse (6 cases) : il quitte l'allonge
 	# du gobelin, qui peut faire une attaque d'opportunité.
 	var away := MoveAction.readied_move(_fighter, Vector2i(2, 6))
@@ -259,8 +259,8 @@ func test_a_readied_move_then_the_enemy_moves_on() -> void:
 	assert_object(reaction.decider).is_same(goblin)
 	_run(DeclineReactionAction.new(goblin))
 	# Le Guerrier arrive, puis le gobelin reprend son chemin.
-	assert_that(_fighter.position).is_equal(Vector2i(2, 6))
-	assert_that(goblin.position).is_equal(Vector2i(0, 0))
+	assert_that(_fighter.cell).is_equal(Vector2i(2, 6))
+	assert_that(goblin.cell).is_equal(Vector2i(0, 0))
 	assert_object(_state.pending).is_null()
 	assert_int(_state.movement_left).is_equal(1)
 
@@ -278,7 +278,7 @@ func test_readied_disengage_moves_without_opportunity_attack() -> void:
 	_run(MoveAction.new(goblin, Vector2i(3, 0)))
 	_run(TriggerReadiedAction.new(_fighter, MoveAction.readied_move(_fighter, Vector2i(2, 6), true)))
 	assert_object(_state.pending).is_null()
-	assert_that(_fighter.position).is_equal(Vector2i(2, 6))
+	assert_that(_fighter.cell).is_equal(Vector2i(2, 6))
 	assert_bool(goblin.reaction_available).is_true()
 
 
@@ -339,7 +339,7 @@ func test_a_readied_grapple() -> void:
 	# Sauvegarde du gobelin : 3 + 2 = 5 contre DD 13 : agrippé, il s'arrête.
 	_run(TriggerReadiedAction.new(_fighter, grapple), [3])
 	assert_bool(Grappling.is_grappled(_state, goblin)).is_true()
-	assert_that(goblin.position).is_equal(Vector2i(3, 0))
+	assert_that(goblin.cell).is_equal(Vector2i(3, 0))
 	assert_int(_state.movement_left).is_equal(0)
 
 

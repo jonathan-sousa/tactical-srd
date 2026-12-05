@@ -143,7 +143,7 @@ static func move_line(event: CombatantMovedEvent) -> String:
 ## « Guerrier tente d'agripper Gobelin guerrier : Dextérité 5 + 2 = 7
 ## contre DD 13, raté. »
 static func saving_throw_rolled_line(event: SavingThrowRolledEvent) -> String:
-	var verb := "d'agripper" if event.cause == UnarmedStrikeAction.GRAPPLE_CAUSE else "de pousser"
+	var verb := "d'agripper" if event.reason == UnarmedStrikeAction.GRAPPLE_REASON else "de pousser"
 	var head := "%s tente %s %s" % [event.source.display_name, verb, event.combatant.display_name]
 	if event.auto_failed:
 		return "%s : inconscient, sa sauvegarde échoue d'office." % head
@@ -598,7 +598,7 @@ static func aftermath_line(event: AftermathStartedEvent) -> String:
 
 
 static func died_line(event: CombatantDiedEvent) -> String:
-	return Texts.DEATH_CAUSES[event.cause] % event.combatant.display_name
+	return Texts.DEATH_REASONS[event.reason] % event.combatant.display_name
 
 
 static func effect_applied_line(event: EffectAppliedEvent) -> String:

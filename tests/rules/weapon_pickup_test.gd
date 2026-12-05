@@ -98,7 +98,7 @@ func test_a_picked_up_dagger_can_be_thrown() -> void:
 	assert_int(Targeting.attack_kind(_fighter, _goblin(), dagger)).is_equal(Targeting.AttackKind.RANGED)
 	_run(attack, [15, 2])
 	assert_int(Inventory.carried(_fighter, dagger)).is_equal(0)
-	assert_int(GroundItems.items_at(_state, _goblin().position).size()).is_equal(1)
+	assert_int(GroundItems.items_at(_state, _goblin().cell).size()).is_equal(1)
 
 
 func test_a_bow_picked_up_without_arrows_cannot_shoot() -> void:
@@ -190,7 +190,7 @@ func test_rogue_can_wield_the_greatsword_of_a_fallen_fighter() -> void:
 	var greatsword := _fighter.weapon_by_id(&"greatsword")
 	HitPoints.apply_damage(_state, _fighter, _fighter.hp, DamageType.Type.SLASHING)
 	_end_turns_until(_rogue)
-	_rogue.position = Vector2i(1, 1)
+	_rogue.cell = Vector2i(1, 1)
 	_rogue.held.clear()
 	_run(InteractAction.pick_up(_rogue, &"greatsword", Vector2i(0, 0)))
 	assert_object(_rogue.weapon_by_id(&"greatsword")).is_same(greatsword)
@@ -230,7 +230,7 @@ func test_an_allys_weapon_goes_back_to_its_owner() -> void:
 	_fight(Vector2i(1, 2))
 	HitPoints.apply_damage(_state, _fighter, _fighter.hp, DamageType.Type.SLASHING)
 	_end_turns_until(_rogue)
-	_rogue.position = Vector2i(1, 1)
+	_rogue.cell = Vector2i(1, 1)
 	_rogue.held.clear()
 	_run(InteractAction.pick_up(_rogue, &"greatsword", Vector2i(0, 0)))
 	assert_dict(PartyMember.of(_rogue).extra_items).is_empty()

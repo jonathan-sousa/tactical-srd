@@ -88,7 +88,7 @@ func test_minion_throws_a_dagger_from_afar_and_loses_it() -> void:
 		Targeting.AttackKind.RANGED
 	)
 	assert_int(minion.quantity(attacks[0].weapon)).is_equal(2)
-	assert_that(minion.position).is_equal(Vector2i(5, 1))
+	assert_that(minion.cell).is_equal(Vector2i(5, 1))
 
 
 func test_minion_keeps_its_last_dagger_for_melee() -> void:
@@ -100,7 +100,7 @@ func test_minion_keeps_its_last_dagger_for_melee() -> void:
 	assert_object(played[0]).is_instanceof(MoveAction)
 	var attacks := _attacks(played)
 	assert_int(attacks.size()).is_equal(1)
-	assert_int(GridPathfinder.chebyshev(minion.position, attacks[0].target.position)).is_equal(1)
+	assert_int(GridPathfinder.chebyshev(minion.cell, attacks[0].target.cell)).is_equal(1)
 	assert_int(minion.quantity(dagger)).is_equal(1)
 
 
@@ -171,7 +171,7 @@ func test_goblins_walk_through_each_other_to_reach_the_fight() -> void:
 	)
 	var attacks := _attacks(_play_turn(_dice([1])))
 	assert_int(attacks.size()).is_equal(1)
-	assert_that(_enemy(0).position).is_equal(Vector2i(1, 0))
+	assert_that(_enemy(0).cell).is_equal(Vector2i(1, 0))
 
 
 # --- Noms ----------------------------------------------------------------------------

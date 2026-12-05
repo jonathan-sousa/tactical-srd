@@ -30,7 +30,7 @@ func test_moving_through_difficult_terrain_spends_double() -> void:
 	var state := _state(difficult, Vector2i(12, 1), Vector2i(11, 0))
 	var fighter := state.combatants[0]
 	_run(state, MoveAction.new(fighter, Vector2i(3, 0)))
-	assert_that(fighter.position).is_equal(Vector2i(3, 0))
+	assert_that(fighter.cell).is_equal(Vector2i(3, 0))
 	# 2 + 2 + 1 = 5 cases sur 6.
 	assert_int(state.movement_left).is_equal(1)
 
@@ -73,11 +73,11 @@ func test_leaving_reach_from_difficult_terrain_still_provokes() -> void:
 	var state := _state(difficult, Vector2i(12, 1), Vector2i(3, 0))
 	var fighter := state.combatants[0]
 	var goblin := state.combatants[1]
-	fighter.position = Vector2i(2, 0)
+	fighter.cell = Vector2i(2, 0)
 	var events := _run(state, MoveAction.new(fighter, Vector2i(0, 0)))
 	assert_object((events.back() as ReactionTriggeredEvent).reactor).is_same(goblin)
 	_run(state, DeclineReactionAction.new(goblin))
-	assert_that(fighter.position).is_equal(Vector2i(0, 0))
+	assert_that(fighter.cell).is_equal(Vector2i(0, 0))
 	# (1, 0) en broussailles : 2, puis (0, 0) : 1.
 	assert_int(state.movement_left).is_equal(3)
 
@@ -102,7 +102,7 @@ func test_an_enemy_crosses_an_incapacitated_creature_as_difficult_terrain() -> v
 	assert_array(path).contains_exactly([Vector2i(1, 0), Vector2i(2, 0)])
 	assert_int(Movement.path_cost(state, goblin, path)).is_equal(3)
 	_run(state, MoveAction.new(goblin, Vector2i(2, 0)))
-	assert_that(goblin.position).is_equal(Vector2i(2, 0))
+	assert_that(goblin.cell).is_equal(Vector2i(2, 0))
 	assert_int(state.movement_left).is_equal(3)
 
 
@@ -168,7 +168,7 @@ func test_a_prone_creature_crawls_at_double_cost() -> void:
 	var fighter := state.combatants[0]
 	assert_bool(Movement.is_crawling(state, fighter)).is_true()
 	_run(state, MoveAction.new(fighter, Vector2i(2, 0)))
-	assert_that(fighter.position).is_equal(Vector2i(2, 0))
+	assert_that(fighter.cell).is_equal(Vector2i(2, 0))
 	assert_int(state.movement_left).is_equal(2)
 	# Toujours à terre : ramper ne relève pas.
 	assert_bool(Effects.has_effect(state, fighter, Effect.PRONE)).is_true()

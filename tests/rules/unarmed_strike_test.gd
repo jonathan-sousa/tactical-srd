@@ -326,8 +326,8 @@ func test_the_grappler_drags_its_target_at_double_cost() -> void:
 	# allonge. Chaque case coûte 2 (une taille de moins seulement).
 	var events := _run(MoveAction.new(_fighter, Vector2i(1, 2)))
 	assert_object(_state.pending).is_null()
-	assert_that(_fighter.position).is_equal(Vector2i(1, 2))
-	assert_that(_goblin().position).is_equal(Vector2i(2, 2))
+	assert_that(_fighter.cell).is_equal(Vector2i(1, 2))
+	assert_that(_goblin().cell).is_equal(Vector2i(2, 2))
 	assert_int(_state.movement_left).is_equal(4)
 	var moves := _events_of(events, CombatantMovedEvent)
 	assert_int(moves.size()).is_equal(2)
@@ -404,7 +404,7 @@ func test_the_grapple_ends_when_the_target_is_pushed_away() -> void:
 	_end_turns_until(_rogue)
 	_run(UnarmedStrikeAction.new(_rogue, _goblin(), SHOVE), [1])
 	var events := _run(ChooseShoveAction.new(_rogue, true))
-	assert_that(_goblin().position).is_equal(Vector2i(4, 3))
+	assert_that(_goblin().cell).is_equal(Vector2i(4, 3))
 	assert_bool(Grappling.is_grappled(_state, _goblin())).is_false()
 	assert_str((_events_of(events, GrappleEndedEvent)[0] as GrappleEndedEvent).reason).is_equal(
 		GrappleEndedEvent.DISTANCE
@@ -431,14 +431,14 @@ func test_a_failed_shove_asks_push_or_prone() -> void:
 	assert_that(window.push_cell).is_equal(Vector2i(4, 2))
 	_run(ChooseShoveAction.new(_fighter, false))
 	assert_bool(Effects.has_effect(_state, _goblin(), Effect.PRONE)).is_true()
-	assert_that(_goblin().position).is_equal(Vector2i(3, 2))
+	assert_that(_goblin().cell).is_equal(Vector2i(3, 2))
 
 
 func test_a_shove_pushes_five_feet_away() -> void:
 	_fight(Vector2i(2, 2), Vector2i(0, 6), [Vector2i(3, 2)])
 	_run(UnarmedStrikeAction.new(_fighter, _goblin(), SHOVE), [3])
 	var events := _run(ChooseShoveAction.new(_fighter, true))
-	assert_that(_goblin().position).is_equal(Vector2i(4, 2))
+	assert_that(_goblin().cell).is_equal(Vector2i(4, 2))
 	assert_bool((_events_of(events, CombatantMovedEvent)[0] as CombatantMovedEvent).forced).is_true()
 	assert_bool(Effects.has_effect(_state, _goblin(), Effect.PRONE)).is_false()
 
@@ -447,7 +447,7 @@ func test_a_successful_shove_save_changes_nothing() -> void:
 	_fight(Vector2i(2, 2), Vector2i(0, 6), [Vector2i(3, 2)])
 	_run(UnarmedStrikeAction.new(_fighter, _goblin(), SHOVE), [12])
 	assert_object(_state.pending).is_null()
-	assert_that(_goblin().position).is_equal(Vector2i(3, 2))
+	assert_that(_goblin().cell).is_equal(Vector2i(3, 2))
 
 
 func test_the_push_goes_aside_when_straight_back_is_blocked() -> void:
@@ -481,7 +481,7 @@ func test_opportunity_attack_with_an_unarmed_strike() -> void:
 	assert_array(OpportunityAttacks.opportunity_weapons(_state, _fighter)).contains([WeaponDef.unarmed_strike()])
 	var events := _run(OpportunityAttackAction.new(_fighter, WeaponDef.unarmed_strike()), [15])
 	assert_int((_events_of(events, DamageDealtEvent)[0] as DamageDealtEvent).amount).is_equal(4)
-	assert_that(_goblin().position).is_equal(Vector2i(5, 2))
+	assert_that(_goblin().cell).is_equal(Vector2i(5, 2))
 
 
 func test_an_opportunity_grapple_stops_the_move() -> void:
@@ -490,7 +490,7 @@ func test_an_opportunity_grapple_stops_the_move() -> void:
 	_run(UnarmedStrikeAction.reaction(_fighter, GRAPPLE), [3])
 	assert_object(_state.pending).is_null()
 	assert_bool(_fighter.reaction_available).is_false()
-	assert_that(_goblin().position).is_equal(Vector2i(3, 2))
+	assert_that(_goblin().cell).is_equal(Vector2i(3, 2))
 	assert_int(_state.movement_left).is_equal(0)
 
 
@@ -499,7 +499,7 @@ func test_an_opportunity_shove_prone_stops_the_move() -> void:
 	_goblin_walks_away()
 	_run(UnarmedStrikeAction.reaction(_fighter, SHOVE), [3])
 	_run(ChooseShoveAction.new(_fighter, false))
-	assert_that(_goblin().position).is_equal(Vector2i(3, 2))
+	assert_that(_goblin().cell).is_equal(Vector2i(3, 2))
 	assert_bool(Effects.has_effect(_state, _goblin(), Effect.PRONE)).is_true()
 	# Il garde son déplacement : il peut se relever et repartir.
 	assert_int(_state.movement_left).is_equal(6)

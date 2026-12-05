@@ -9,7 +9,7 @@ const HALF_COVER_BONUS := 2
 
 ## Bonus d'abri de `target` contre une attaque de `attacker` depuis sa case.
 static func cover_bonus(state: CombatState, attacker: Combatant, target: Combatant) -> int:
-	return cover_between(state, attacker, attacker.position, target, target.position)
+	return cover_between(state, attacker, attacker.cell, target, target.cell)
 
 
 ## Bonus d'abri de `target` en `to` contre `attacker` en `from` : abri
@@ -27,7 +27,7 @@ static func cover_between(
 ## Cases qui donnent un abri à `target` contre `attacker` (murets et
 ## créatures sur la ligne de tir), pour les montrer au joueur.
 static func cover_cells(state: CombatState, attacker: Combatant, target: Combatant) -> Array[Vector2i]:
-	return cover_cells_between(state, attacker, attacker.position, target, target.position)
+	return cover_cells_between(state, attacker, attacker.cell, target, target.cell)
 
 
 static func cover_cells_between(
@@ -42,7 +42,7 @@ static func cover_cells_between(
 			or Stealth.is_hidden_from(state, combatant, attacker)
 		):
 			continue
-		screens.append(combatant.position)
+		screens.append(combatant.cell)
 	var crossed: Array[Vector2i] = []
 	for cell in screens:
 		if LineOfSight.crosses_any(from, to, [cell]):

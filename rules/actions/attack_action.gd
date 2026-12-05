@@ -36,7 +36,7 @@ func _init(p_actor: Combatant, p_target: Combatant, p_weapon: WeaponDef = null) 
 	super(p_actor)
 	target = p_target
 	if p_target != null:
-		cell = p_target.position
+		cell = p_target.cell
 	weapon = p_weapon if p_weapon != null else p_actor.melee_weapon()
 
 
@@ -137,11 +137,11 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		if weapon.has_property(WeaponDef.LIGHT):
 			state.light_attack_weapon = weapon
 			state.light_attack_thrown = (Targeting.attack_kind_at(actor, cell, weapon) == Targeting.AttackKind.RANGED)
-	var victim := target if target != null else state.combatant_at(cell)
-	if victim == null:
+	var actual_target := target if target != null else state.combatant_at(cell)
+	if actual_target == null:
 		events.append(EmptyCellAttackedEvent.new(actor, cell, weapon))
 		return events
-	events.append_array(AttackSequence.begin(state, actor, victim, weapon, dice, false, null, off_hand, readied))
+	events.append_array(AttackSequence.begin(state, actor, actual_target, weapon, dice, false, null, off_hand, readied))
 	return events
 
 
@@ -173,10 +173,10 @@ static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -
 	if entry["blind"]:
 		attack = AttackAction.at_cell(actor, target_cell, record_weapon)
 	else:
-		var victim := state.combatant_at(target_cell)
-		if victim == null:
+		var actual_target := state.combatant_at(target_cell)
+		if actual_target == null:
 			return null
-		attack = AttackAction.new(actor, victim, record_weapon)
+		attack = AttackAction.new(actor, actual_target, record_weapon)
 	attack.off_hand = record_off_hand
 	return attack
 

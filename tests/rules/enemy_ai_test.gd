@@ -75,7 +75,7 @@ func test_adjacent_goblin_strikes_then_disengages_and_retreats_to_cover() -> voi
 	assert_bool(disengage.bonus_action).is_true()
 	# Désengagé : pas d'attaque d'opportunité, et il finit hors de vue.
 	assert_bool(_fighter.reaction_available).is_true()
-	assert_bool(Stealth.is_out_of_sight_at(_state, _goblin, _goblin.position)).is_true()
+	assert_bool(Stealth.is_out_of_sight_at(_state, _goblin, _goblin.cell)).is_true()
 
 
 func test_out_of_sight_goblin_hides_first_then_shoots_with_advantage() -> void:
@@ -93,11 +93,11 @@ func test_out_of_sight_goblin_hides_first_then_shoots_with_advantage() -> void:
 
 func test_goblin_in_sight_shoots_from_where_it_stands() -> void:
 	_goblin_turn(Vector2i(1, 3), Vector2i(8, 3))
-	var start := _goblin.position
+	var start := _goblin.cell
 	var played := _play_turn(_dice([1]))
 	assert_array(_types(played)).is_equal(["AttackAction", "EndTurnAction"])
 	assert_object((played[0] as AttackAction).weapon).is_same(_goblin.definition.weapons[1])
-	assert_that(_goblin.position).is_equal(start)
+	assert_that(_goblin.cell).is_equal(start)
 
 
 func test_goblin_finishes_an_unconscious_fighter_in_melee() -> void:
@@ -107,7 +107,7 @@ func test_goblin_finishes_an_unconscious_fighter_in_melee() -> void:
 	# 2d6 + 2 et 2d4 ; puis le jet contre la mort du Guerrier (10).
 	var played := _play_turn(_dice([12, 3, 1, 1, 1, 1, 10]))
 	assert_array(_types(played)).is_equal(["MoveAction", "AttackAction", "EndTurnAction"])
-	assert_int(GridPathfinder.chebyshev(_goblin.position, _fighter.position)).is_equal(1)
+	assert_int(GridPathfinder.chebyshev(_goblin.cell, _fighter.cell)).is_equal(1)
 	assert_object((played[1] as AttackAction).weapon).is_same(_goblin.melee_weapon())
 	assert_int(_fighter.death_save_failures).is_equal(2)
 

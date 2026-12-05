@@ -74,10 +74,10 @@ static func _ready_targets(state: CombatState, plan: ReadiedPlan) -> Array[Comba
 			continue
 		match plan.trigger:
 			ReadyAction.ADJACENT:
-				if GridPathfinder.chebyshev(readier.position, enemy.position) > 1:
+				if GridPathfinder.chebyshev(readier.cell, enemy.cell) > 1:
 					continue
 			ReadyAction.IN_RANGE:
-				if Targeting.attack_kind_at(readier, enemy.position, plan.weapon) == Targeting.AttackKind.NONE:
+				if Targeting.attack_kind_at(readier, enemy.cell, plan.weapon) == Targeting.AttackKind.NONE:
 					continue
 		found.append(enemy)
 	return found

@@ -75,8 +75,8 @@ func test_party_members_start_on_their_cells_in_order() -> void:
 	assert_int(party.size()).is_equal(2)
 	assert_str(party[0].definition.id).is_equal("fighter_lvl1")
 	assert_str(party[1].definition.id).is_equal("fighter_b")
-	assert_that(party[0].position).is_equal(Vector2i(0, 0))
-	assert_that(party[1].position).is_equal(Vector2i(1, 0))
+	assert_that(party[0].cell).is_equal(Vector2i(0, 0))
+	assert_that(party[1].cell).is_equal(Vector2i(1, 0))
 	for member in party:
 		assert_int(member.side).is_equal(Combatant.Side.PLAYER)
 	assert_int(state.combatants[2].side).is_equal(Combatant.Side.ENEMY)
@@ -98,7 +98,7 @@ func test_can_move_through_an_ally() -> void:
 	var state := _party_state([Vector2i(0, 0), Vector2i(1, 0)], [Vector2i(6, 0)])
 	var fighter := state.party()[0]
 	_run(state, MoveAction.new(fighter, Vector2i(2, 0)))
-	assert_that(fighter.position).is_equal(Vector2i(2, 0))
+	assert_that(fighter.cell).is_equal(Vector2i(2, 0))
 	assert_int(state.movement_left).is_equal(4)
 
 
@@ -115,7 +115,7 @@ func test_cannot_move_through_an_enemy() -> void:
 	# Le gobelin, derrière les deux personnages, ne peut pas passer.
 	var state := _party_state([Vector2i(1, 0), Vector2i(2, 0)], [Vector2i(6, 0)])
 	var goblin := state.combatants[2]
-	goblin.position = Vector2i(3, 0)
+	goblin.cell = Vector2i(3, 0)
 	assert_array(Movement.find_path(state, goblin, Vector2i(0, 0))).is_empty()
 
 
@@ -136,7 +136,7 @@ func test_bumping_a_hidden_enemy_from_an_ally_cell_stops_there() -> void:
 	var goblin := state.combatants[2]
 	Effects.add_effect(state, Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 20))
 	var events := _run(state, MoveAction.new(fighter, Vector2i(3, 0)))
-	assert_that(fighter.position).is_equal(Vector2i(1, 0))
+	assert_that(fighter.cell).is_equal(Vector2i(1, 0))
 	assert_int(state.movement_left).is_equal(5)
 	assert_object(events.back()).is_instanceof(CombatantRevealedEvent)
 	assert_str((events.back() as CombatantRevealedEvent).reason).is_equal(CombatantRevealedEvent.BUMPED)
@@ -181,12 +181,12 @@ func test_downed_on_an_ally_cell_stays_there() -> void:
 	var goblin := state.combatants[2]
 	fighter.hp = 1
 	_run(state, MoveAction.new(fighter, Vector2i(1, 2)))
-	assert_that(fighter.position).is_equal(Vector2i(1, 1))
+	assert_that(fighter.cell).is_equal(Vector2i(1, 1))
 	assert_object(state.pending).is_instanceof(ReactionWindow)
 	# Attaque d'opportunité : 15 + 4 touche, 3 + 2 = 5 dégâts.
 	_run(state, OpportunityAttackAction.new(goblin), FixedDice.new([15, 3]))
 	assert_bool(fighter.is_dying()).is_true()
-	assert_that(fighter.position).is_equal(Vector2i(1, 1))
+	assert_that(fighter.cell).is_equal(Vector2i(1, 1))
 
 
 # --- Fin du combat -----------------------------------------------------------

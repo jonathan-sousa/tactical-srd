@@ -89,7 +89,7 @@ func on_chip_hovered(combatant: Combatant, rect: Rect2) -> void:
 	var body := Texts.unit_body(
 		combatant,
 		Effects.effects_on(session.state, combatant),
-		GridPathfinder.chebyshev(session.player.position, token.cell),
+		GridPathfinder.chebyshev(session.player.cell, token.cell),
 		Knowledge.shows_exact_hp(session.state, combatant)
 	)
 	if combatant.side != session.player.side and Stealth.is_hidden_from(session.state, combatant, session.player):
@@ -156,7 +156,7 @@ func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 	var body := Texts.unit_body(
 		enemy,
 		Effects.effects_on(session.state, enemy),
-		GridPathfinder.chebyshev(session.player.position, cell),
+		GridPathfinder.chebyshev(session.player.cell, cell),
 		Knowledge.shows_exact_hp(session.state, enemy)
 	)
 	if Stealth.is_hidden_from(session.state, enemy, session.player):
@@ -177,10 +177,10 @@ func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 		var plan := attack.hands_plan(session.state)
 		if not plan.steps.is_empty():
 			body += "\n" + Texts.colored(HudTexts.hands_plan_line(plan), Palette.MUTED)
-		if GridPathfinder.chebyshev(session.player.position, enemy.position) > 1:
-			session.board.aim = [session.player.position, enemy.position]
+		if GridPathfinder.chebyshev(session.player.cell, enemy.cell) > 1:
+			session.board.aim = [session.player.cell, enemy.cell]
 		session.board.cover_marks = estimate.cover_cells
-		session.tooltip.keep_clear = _cells_rect([session.player.position, enemy.position])
+		session.tooltip.keep_clear = _cells_rect([session.player.cell, enemy.cell])
 	_show_unit_tooltip(enemy, body)
 
 
@@ -209,12 +209,12 @@ func _unarmed_estimate(strike: UnarmedStrikeAction) -> String:
 ## Survol d'un allié (ou du personnage commandé) : PV, effets, jets contre la
 ## mort ; s'il est mourant, la chance de le stabiliser.
 func _hover_ally(ally: Combatant) -> void:
-	var distance := GridPathfinder.chebyshev(session.player.position, ally.position)
+	var distance := GridPathfinder.chebyshev(session.player.cell, ally.cell)
 	var body := Texts.unit_body(ally, Effects.effects_on(session.state, ally), distance, true)
 	if ally == session.player:
 		body += "\n" + Texts.colored(Texts.TOOLTIP_YOUR_TURN, Palette.MUTED)
 	else:
-		var action := PlayerOptions.action_for_cell(session, ally.position)
+		var action := PlayerOptions.action_for_cell(session, ally.cell)
 		if action is HelpAction:
 			var reason := action.validate(session.state)
 			body += (
@@ -226,7 +226,7 @@ func _hover_ally(ally: Combatant) -> void:
 
 
 func _show_unit_tooltip(combatant: Combatant, body: String) -> void:
-	var items := GroundItems.items_at(session.state, combatant.position)
+	var items := GroundItems.items_at(session.state, combatant.cell)
 	if not items.is_empty() and not Stealth.is_hidden_from(session.state, combatant, session.player):
 		body += "\n" + Texts.colored(HudTexts.ground_line(items), Palette.MUTED)
 	var fraction := _hp_fraction(combatant)
@@ -255,7 +255,7 @@ func _hover_ground(cell: Vector2i) -> void:
 		session.board.path_preview = path
 		session.board.path_cost = Movement.path_cost(session.state, session.player, path)
 		session.board.path_warning = not attackers.is_empty()
-		var shown: Array[Vector2i] = [session.player.position]
+		var shown: Array[Vector2i] = [session.player.cell]
 		shown.append_array(path)
 		session.tooltip.keep_clear = _cells_rect(shown)
 		if not attackers.is_empty():

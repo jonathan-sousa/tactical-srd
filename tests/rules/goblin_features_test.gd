@@ -109,7 +109,7 @@ func test_shortbow_cannot_strike_in_melee_but_shoots_with_disadvantage() -> void
 	_start(Vector2i(1, 1))
 	var result := _attack(_bow(), [14, 3])
 	assert_bool(result.ranged).is_true()
-	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.HOSTILE_NEARBY])
+	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.ENEMY_NEARBY])
 
 
 func test_goblin_has_no_weapon_mastery() -> void:

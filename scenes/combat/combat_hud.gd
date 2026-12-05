@@ -124,7 +124,7 @@ func refresh() -> void:
 func _spread_shared_tokens() -> void:
 	for combatant: Combatant in session.tokens:
 		var token := session.tokens[combatant]
-		if combatant.dead or token.cell != combatant.position:
+		if combatant.dead or token.cell != combatant.cell:
 			continue
 		var center := session.board.cell_center(token.cell)
 		var sharing := Movement.sharing_cell(session.state, combatant)

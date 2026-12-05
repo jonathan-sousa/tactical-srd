@@ -103,14 +103,14 @@ func test_path_leaving_reach_lists_the_opportunity_attacker() -> void:
 	var stays: Array[Vector2i] = [Vector2i(0, 0)]
 	assert_array(OpportunityAttacks.opportunity_attackers(_state, _fighter, stays)).is_empty()
 	# Gobelin en (0,2) : le premier pas vers (1,0) sort de son allonge.
-	_goblin.position = Vector2i(0, 2)
+	_goblin.cell = Vector2i(0, 2)
 	var out: Array[Vector2i] = [Vector2i(1, 0), Vector2i(2, 0)]
 	assert_array(OpportunityAttacks.opportunity_attackers(_state, _fighter, out)).contains_exactly([_goblin])
 
 
 func test_disengaged_mover_provokes_nothing() -> void:
 	_start()
-	_goblin.position = Vector2i(0, 2)
+	_goblin.cell = Vector2i(0, 2)
 	var out: Array[Vector2i] = [Vector2i(1, 0), Vector2i(2, 0)]
 	Effects.add_effect(_state, Effect.new(Effect.DISENGAGED, _fighter, _fighter, Effect.Expiry.END_OF_SOURCE_TURN))
 	assert_array(OpportunityAttacks.opportunity_attackers(_state, _fighter, out)).is_empty()
@@ -118,7 +118,7 @@ func test_disengaged_mover_provokes_nothing() -> void:
 
 func test_hidden_mover_provokes_nothing() -> void:
 	_start()
-	_goblin.position = Vector2i(0, 2)
+	_goblin.cell = Vector2i(0, 2)
 	var out: Array[Vector2i] = [Vector2i(1, 0), Vector2i(2, 0)]
 	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, _fighter, _fighter, Effect.Expiry.UNTIL_REMOVED, 15))
 	assert_array(OpportunityAttacks.opportunity_attackers(_state, _fighter, out)).is_empty()

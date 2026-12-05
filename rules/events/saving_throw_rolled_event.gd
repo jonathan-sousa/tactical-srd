@@ -1,5 +1,5 @@
 ## Un combattant a fait un jet de sauvegarde, contre Agripper ou Pousser
-## (`cause`) de `source`.
+## (`reason`) de `source`.
 class_name SavingThrowRolledEvent
 extends CombatEvent
 
@@ -12,8 +12,8 @@ var dc: int
 var success: bool
 ## Échec automatique, sans jet (condition Unconscious).
 var auto_failed: bool
-## Ce qui a demandé le jet (UnarmedStrikeAction.GRAPPLE_CAUSE…).
-var cause: StringName
+## Ce qui a demandé le jet (UnarmedStrikeAction.GRAPPLE_REASON…).
+var reason: StringName
 var source: Combatant
 ## Un 1 a été relancé grâce à la Chance du Halfelin.
 var lucky: bool = false
@@ -26,7 +26,7 @@ func _init(
 	p_bonus: int,
 	p_dc: int,
 	p_success: bool,
-	p_cause: StringName,
+	p_reason: StringName,
 	p_source: Combatant
 ) -> void:
 	combatant = p_combatant
@@ -36,7 +36,7 @@ func _init(
 	dc = p_dc
 	success = p_success
 	auto_failed = p_roll == null
-	cause = p_cause
+	reason = p_reason
 	source = p_source
 
 

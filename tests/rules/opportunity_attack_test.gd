@@ -36,7 +36,7 @@ func test_leaving_reach_suspends_the_move() -> void:
 	assert_object(triggered.reactor).is_same(_fighter)
 	assert_object(triggered.mover).is_same(_goblin)
 	# Le Gobelin n'a pas encore bougé ni dépensé de déplacement.
-	assert_that(_goblin.position).is_equal(Vector2i(4, 3))
+	assert_that(_goblin.cell).is_equal(Vector2i(4, 3))
 	assert_int(_state.movement_left).is_equal(6)
 	assert_object(_state.pending.decider).is_same(_fighter)
 
@@ -64,7 +64,7 @@ func test_opportunity_attack_hits_then_the_move_resumes() -> void:
 	assert_bool(result.hit).is_true()
 	assert_int(_goblin.hp).is_equal(5)
 	assert_object(events.back()).is_instanceof(CombatantMovedEvent)
-	assert_that(_goblin.position).is_equal(Vector2i(6, 3))
+	assert_that(_goblin.cell).is_equal(Vector2i(6, 3))
 	assert_int(_state.movement_left).is_equal(4)
 	assert_bool(_fighter.reaction_available).is_false()
 	assert_object(_state.pending).is_null()
@@ -74,7 +74,7 @@ func test_declining_keeps_the_reaction_and_resumes_the_move() -> void:
 	_goblin_walks_away()
 	var events := _run(DeclineReactionAction.new(_fighter))
 	assert_object(events[0]).is_instanceof(ReactionDeclinedEvent)
-	assert_that(_goblin.position).is_equal(Vector2i(6, 3))
+	assert_that(_goblin.cell).is_equal(Vector2i(6, 3))
 	assert_bool(_fighter.reaction_available).is_true()
 	assert_object(_state.pending).is_null()
 
@@ -85,7 +85,7 @@ func test_opportunity_attack_can_end_the_combat() -> void:
 	_run(OpportunityAttackAction.new(_fighter), FixedDice.new([20, 6, 6, 6, 6]))
 	assert_bool(_state.over).is_true()
 	assert_int(_state.winner).is_equal(Combatant.Side.PLAYER)
-	assert_that(_goblin.position).is_equal(Vector2i(4, 3))
+	assert_that(_goblin.cell).is_equal(Vector2i(4, 3))
 
 
 func test_disengaged_mover_provokes_nothing() -> void:
@@ -93,7 +93,7 @@ func test_disengaged_mover_provokes_nothing() -> void:
 	var events := _goblin_walks_away()
 	assert_object(events[0]).is_instanceof(CombatantMovedEvent)
 	assert_object(_state.pending).is_null()
-	assert_that(_goblin.position).is_equal(Vector2i(6, 3))
+	assert_that(_goblin.cell).is_equal(Vector2i(6, 3))
 
 
 func test_moving_within_reach_provokes_nothing() -> void:
@@ -106,7 +106,7 @@ func test_no_opportunity_attack_once_the_reaction_is_spent() -> void:
 	_fighter.reaction_available = false
 	_goblin_walks_away()
 	assert_object(_state.pending).is_null()
-	assert_that(_goblin.position).is_equal(Vector2i(6, 3))
+	assert_that(_goblin.cell).is_equal(Vector2i(6, 3))
 
 
 func test_reaction_comes_back_at_the_start_of_the_reactor_turn() -> void:
@@ -122,12 +122,12 @@ func test_entering_reach_is_free_but_leaving_it_triggers() -> void:
 	# Tous les plus courts chemins de (3,1) à (0,3) longent le Guerrier en
 	# (1,1) : le Gobelin entre dans son allonge sans rien provoquer, puis
 	# s'arrête juste avant d'en sortir.
-	_fighter.position = Vector2i(1, 1)
-	_goblin.position = Vector2i(3, 1)
+	_fighter.cell = Vector2i(1, 1)
+	_goblin.cell = Vector2i(3, 1)
 	var events := _run(MoveAction.new(_goblin, Vector2i(0, 3)))
 	assert_object(events[0]).is_instanceof(CombatantMovedEvent)
 	assert_object(events.back()).is_instanceof(ReactionTriggeredEvent)
-	assert_int(GridPathfinder.chebyshev(_goblin.position, _fighter.position)).is_equal(1)
+	assert_int(GridPathfinder.chebyshev(_goblin.cell, _fighter.cell)).is_equal(1)
 
 
 func test_enemy_ai_takes_the_opportunity() -> void:

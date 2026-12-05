@@ -84,8 +84,8 @@ func test_threat_cells_agree_with_opportunity_attacks() -> void:
 	# Quitter une case menacée vers une case qui ne l'est pas provoque.
 	var state := _state(Vector2i(5, 3))
 	var fighter := state.combatants[0]
-	fighter.position = Vector2i(4, 3)
-	assert_bool(OpportunityAttacks.threat_cells(state, fighter).has(fighter.position)).is_true()
+	fighter.cell = Vector2i(4, 3)
+	assert_bool(OpportunityAttacks.threat_cells(state, fighter).has(fighter.cell)).is_true()
 	var path: Array[Vector2i] = [Vector2i(3, 3)]
 	assert_array(OpportunityAttacks.opportunity_attackers(state, fighter, path)).contains_exactly([state.combatants[1]])
 
@@ -110,8 +110,8 @@ func test_hiding_cells_agree_with_can_hide() -> void:
 	var blocked: Array[Vector2i] = [Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4)]
 	var state := _state(Vector2i(10, 3), blocked)
 	var fighter := state.combatants[0]
-	fighter.position = Vector2i(4, 3)
-	assert_bool(Stealth.hiding_cells(state, fighter).has(fighter.position)).is_true()
+	fighter.cell = Vector2i(4, 3)
+	assert_bool(Stealth.hiding_cells(state, fighter).has(fighter.cell)).is_true()
 	assert_bool(Stealth.can_hide(state, fighter)).is_true()
 
 
@@ -207,9 +207,9 @@ func test_enemies_seeing_a_combatant() -> void:
 	var blocked: Array[Vector2i] = [Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4)]
 	var state := _state(Vector2i(10, 3), blocked)
 	var fighter := state.combatants[0]
-	fighter.position = Vector2i(4, 3)
+	fighter.cell = Vector2i(4, 3)
 	assert_array(Stealth.enemies_seeing(state, fighter)).is_empty()
-	fighter.position = Vector2i(8, 3)
+	fighter.cell = Vector2i(8, 3)
 	assert_array(Stealth.enemies_seeing(state, fighter)).contains_exactly([state.combatants[1]])
 	# Un ennemi inconscient ne voit rien.
 	state.combatants[1].hp = 0

@@ -148,7 +148,7 @@ static func _check_death_saves(state: CombatState, combatant: Combatant) -> Arra
 	return []
 
 
-static func _die(state: CombatState, combatant: Combatant, cause: StringName) -> Array[CombatEvent]:
+static func _die(state: CombatState, combatant: Combatant, reason: StringName) -> Array[CombatEvent]:
 	combatant.hp = 0
 	combatant.dead = true
 	combatant.stable = false
@@ -162,6 +162,6 @@ static func _die(state: CombatState, combatant: Combatant, cause: StringName) ->
 			kept.append(effect)
 	state.effects = kept
 	var events := released
-	events.append(CombatantDiedEvent.new(combatant, cause))
+	events.append(CombatantDiedEvent.new(combatant, reason))
 	events.append_array(state.check_end())
 	return events
