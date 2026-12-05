@@ -125,6 +125,7 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Propriétés des armes : Finesse, Lourde, Deux mains, Lancer, Munitions, Légère | `weapon_pickup_test` › `finesse_keeps_dexterity_when_it_is_better`, `a_heavy_weapon_under_strength_13_has_disadvantage` ; `hands_test` |
 | Mains : tenir, sortir et ranger une arme | `hands_test` |
 | Ramasser n'importe quelle arme ; une arme trouvée est gardée | `weapon_pickup_test` |
+| Armure : CA de base, plus la Dextérité selon la catégorie (légère, intermédiaire, lourde) ; sans armure, 10 + Dextérité | `combatant_test` › `armor_class_comes_from_the_armor_or_the_stat_block`, `armor_categories_add_dexterity_differently` |
 | Armure : désavantage en Discrétion (cotte de mailles) | `help_check_test` › `help_cancels_the_armor_disadvantage_on_stealth` |
 | Baguette de projectiles magiques : charges, dernière charge | `magic_test` ; `concentration_test` |
 

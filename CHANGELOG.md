@@ -4,11 +4,34 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.8.0] - 2026-12-05
+
+Version socle : le contenu devient des entités qu'on ajoute en `.tres`, le code suit une seule nomenclature, les tests sont outillés. Le jeu se comporte comme en 1.7.3 : les parties de démo des graines 42, 7 et 1234 sont identiques ligne à ligne, et les dés sont lancés dans le même ordre. Suivi détaillé dans `docs/plan-socle-1.8.md` (jalons M0 à M10).
+
+### Ajouté
+
+- Objets en entités : `ItemDef`, dont héritent les armes (`WeaponDef`), les objets magiques (`MagicItemDef`, la baguette) et les sorts qu'ils lancent (`SpellDef`, Projectile magique) ; chaque objet porte son icône. Le groupe de l'histoire est décrit dans `data/story.tres`.
+- Armure : pièce d'équipement (`ArmorDef`, `data/armor/`), qui donne la CA des personnages et le désavantage en Discrétion ; les monstres gardent la CA de leur bloc. Premiers écarts d'armure consignés dans `docs/rules-deviations.md` (maîtrise, Force requise, enfiler et retirer).
+- Capacités en entités : `Feature` et ses scripts à paramètres, une fiche par capacité dans `data/features/` (nom, description, utilisations, récupération). Leur comportement passe par des accroches lues par le moteur (`Features`) : Great Weapon Fighting, Savage Attacker, Attaque sournoise, dégâts du Gobelin avec l'avantage, Nimble Escape, Discrétion naturelle, Chance du Halfelin, Alert.
+- `CombatSetup` : le combat à jouer (rejeu, escarmouche, histoire, scène seule) se résout et se teste sans scène.
+- Tests : traces des dés de combats complets, fichiers de référence 1.7.3, chaque code de refus de chaque action, `SceneRouter`, modes de visée de la scène de combat ; une suite de base pour les tests de règles ; 995 tests au total.
+- Couverture des tests : `scripts/coverage.sh` (hqf-godot-coverage, outil externe lancé par uv, rien dans `addons/`) ; 88,4 % des lignes, 98,5 % pour `rules/`.
+- `mise.toml` : versions d'uv et de gdtoolkit pour le poste de travail, vérifiées par un test.
+
 ### Modifié
 
-- Scène de combat : noms publics du contrôleur plus parlants (`try_action`, `take_command`, `after_action`, `answer_pending`). Suivi dans `docs/plan-suites-1.7.3.md`.
-- Règles : `Movement` est seul à écrire le déplacement restant du tour, et reçoit `speed_in_squares`, `FEET_PER_SQUARE` et `SLOW_SQUARES` ; `AttackKind` passe à `Targeting` ; le suivi des tentatives d'Influencer passe à `InfluenceAction` ; le déclencheur d'une action préparée est un `ReadyTrigger` typé.
-- Tests du dialogue et du menu pause : ils passent par des types (`DialogueBox`, `PauseMenu`) ; plus aucun test ne lit une propriété ou n'appelle une méthode par son nom.
+- Sauvegarde v6 et enregistrement de combat v7 : les ressources des capacités se rangent par identifiant, les objets gardés dans `extra_items`. Les sauvegardes et enregistrements des versions précédentes se lisent toujours (migrations versionnées, fichiers de référence 1.7.1 et 1.7.3).
+- Nomenclature écrite dans `AGENTS.md` et appliquée à tout le code : un mot par notion (glossaire dans `docs/architecture.md`), booléens sans préfixe, identité des actions (`ID`, `RECORD`), ordre des arguments, sérialisation `to_dict` / `from_dict`, événements nommés sujet puis participe passé, famille Ready / Readied.
+- Couches vérifiées par un test : `data/` et `autoload/` ne citent pas la présentation. Le coût de chaque action et les calculs de règle sortent de la présentation pour `rules/` ; les règles ne composent aucune phrase.
+- Décisions en suspens polymorphes : chaque fenêtre de décision dit comment la refuser, comment l'IA y répond et comment y répondre automatiquement.
+- Scène de combat : un seul mode de visée (`CombatSession.mode`) ; textes des effets en une table d'entrées (`EffectTexts`) ; questions au joueur dans `PromptTexts` ; noms publics du contrôleur plus parlants.
+- Règles : `Movement` est seul à écrire le déplacement restant du tour ; `AttackKind` passe à `Targeting` ; le suivi des tentatives d'Influencer passe à `InfluenceAction`.
+- Fiche d'un combattant agrippé : « Vitesse 0 », comme pour un combattant à terre.
+- Tests : plus aucun ne lit une propriété ou n'appelle une méthode par son nom ; chacun remet en place les autoloads qu'il change ; plus d'attente réelle de 3 s.
+
+### Retiré
+
+- Code mort : le signal `combat_finished`, jamais écouté, et des fonctions jamais appelées (dont `EscapeGrappleAction.success_chance`) ; le contrôle de ligne de vue d'Agripper et Pousser, qui ne pouvait jamais refuser.
 
 ## [1.7.3] - 2026-12-03
 
@@ -152,7 +175,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.3...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.3...v1.8.0
 [1.7.3]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.0...v1.7.1
