@@ -128,7 +128,7 @@ func _choose_magic() -> void:
 	hover_preview.clear_hover()
 	action_bar.clear_action_preview()
 	hud.refresh()
-	hud.set_hint(LogTexts.magic_prompt(session.player.quantity_of(item.id)))
+	hud.set_hint(PromptTexts.magic_prompt(session.player.quantity_of(item.id)))
 	var picked := await session.command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
 	session.busy = was_busy
 	hud.refresh()
@@ -213,7 +213,7 @@ func _influence(target: Combatant) -> void:
 	hover_preview.clear_hover()
 	action_bar.clear_action_preview()
 	hud.refresh()
-	hud.set_hint(LogTexts.influence_prompt(target))
+	hud.set_hint(PromptTexts.influence_prompt(target))
 	var picked := await session.command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
 	hud.set_hint("")
 	session.busy = was_busy
@@ -242,7 +242,7 @@ func _help(target: Combatant) -> void:
 	hover_preview.clear_hover()
 	action_bar.clear_action_preview()
 	hud.refresh()
-	hud.set_hint(LogTexts.assist_prompt(target))
+	hud.set_hint(PromptTexts.assist_prompt(target))
 	var picked := await session.command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
 	hud.set_hint("")
 	session.busy = was_busy

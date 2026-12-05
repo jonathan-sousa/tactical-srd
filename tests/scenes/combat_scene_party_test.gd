@@ -159,7 +159,7 @@ func test_helping_a_standing_ally_asks_the_skill_in_the_bar() -> void:
 	_flows().on_action_pressed(HelpAction.ID)
 	await _runner.simulate_frames(2)
 	assert_bool(bar.is_choosing()).is_true()
-	assert_str(_hint()).is_equal(LogTexts.assist_prompt(party[1]))
+	assert_str(_hint()).is_equal(PromptTexts.assist_prompt(party[1]))
 	var skills := bar.choice_buttons()
 	assert_str(skills[0].text).is_equal(Texts.SKILL_NAMES[CharacterDef.PERCEPTION])
 	# 2 : Discrétion.
