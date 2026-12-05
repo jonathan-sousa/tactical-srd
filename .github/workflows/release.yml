@@ -42,6 +42,20 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Tout l'historique : il faut voir si le commit du tag est dans main.
+          fetch-depth: 0
+
+      # Un tag ne publie que du code passé par main (relu, CI verte) : pas
+      # un commit d'une branche de travail, même tagué par erreur.
+      - name: Le tag vient de main
+        if: github.ref_type == 'tag'
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Le commit du tag ${GITHUB_REF_NAME} n'est pas dans l'historique de main."
+            exit 1
+          fi
 
       - name: Version du jeu
         id: version
@@ -81,6 +95,18 @@ jobs:
           "$GODOT" --headless --path . --export-release "Linux" build/linux/ProjetPhenix.x86_64
           test -s build/windows/ProjetPhenix.exe
           test -s build/linux/ProjetPhenix.x86_64
+
+      # Le binaire publié lui-même, pas seulement le projet : il démarre sans
+      # erreur ni avertissement (comme le projet dans tests.yml).
+      - name: Le jeu exporté démarre
+        run: |
+          # pipefail : un plantage fait échouer l'étape, même muet.
+          set -o pipefail
+          timeout 120 build/linux/ProjetPhenix.x86_64 --headless --quit-after 30 2>&1 | tee exported-startup.log
+          if grep -E "ERROR|WARNING" exported-startup.log; then
+            echo "::error::Le jeu exporté affiche des erreurs ou des avertissements au démarrage."
+            exit 1
+          fi
 
       - name: Archives
         env:
