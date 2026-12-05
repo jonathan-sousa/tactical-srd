@@ -120,7 +120,7 @@ const RecordedGames := preload("res://tests/helpers/recorded_games.gd")
 func _initialize() -> void:
 	var out_path: String = OS.get_cmdline_user_args()[0]
 	var save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/save-v5-1.7.3.json"))
-	var game := RecordedGames.record(42, &"goblin_band", PartyMember.list_from(save["party"]))
+	var game := RecordedGames.record(42, &"goblin_band", PartyMember.from_dict_list(save["party"]))
 	var file := FileAccess.open(out_path, FileAccess.WRITE)
 	file.store_string(game.to_json() + "\n")
 	file.close()

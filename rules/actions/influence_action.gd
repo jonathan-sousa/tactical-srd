@@ -92,13 +92,13 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	return state.roll_test(test, dice)
 
 
-func to_record() -> Dictionary:
+func to_dict() -> Dictionary:
 	return {"type": RECORD, "cell": RecordFields.cell_to_array(target.position), "skill": str(skill)}
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var influenced := RecordFields.combatant_at(state, entry.get("cell"))
 	var influence_skill: Variant = entry.get("skill")
 	if influenced == null or typeof(influence_skill) != TYPE_STRING or not SKILLS.has(StringName(influence_skill)):

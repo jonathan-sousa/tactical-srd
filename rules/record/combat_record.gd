@@ -39,7 +39,7 @@ var encounter_id: StringName
 ## Situation des personnages au début du combat (elle dépend de l'histoire),
 ## dans l'ordre du groupe.
 var party: Array[PartyMember] = []
-## Choix du joueur, tous personnages confondus, encodés par `encode`. Le
+## Choix du joueur, tous personnages confondus (Action.to_dict). Le
 ## personnage qui joue un choix est celui dont c'est le tour, ou celui qui
 ## doit répondre à une décision : on ne l'écrit pas.
 var entries: Array[Dictionary] = []
@@ -59,15 +59,9 @@ static func outcome_of(state: CombatState) -> Dictionary:
 	return {"winner": int(state.winner), "round": state.round, "hp": hp}
 
 
-## Encode un choix du joueur (voir Action.to_record). Dictionnaire vide si
-## l'action n'est pas un choix enregistrable.
-static func encode(action: Action) -> Dictionary:
-	return action.to_record()
-
-
 ## Reconstruit l'action d'un choix enregistré, pour `actor`, avec le
-## `from_record` de son type. `null` si l'entrée est invalide.
-static func decode(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+## `from_dict` de son type. `null` si l'entrée est invalide.
+static func action_from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	# Un fichier modifié à la main peut contenir n'importe quoi : le type doit
 	# être une chaîne avant d'être cherché dans la table.
 	var type: Variant = entry.get("type")
@@ -79,49 +73,49 @@ static func decode(state: CombatState, actor: Combatant, entry: Dictionary) -> A
 	return decoder.call(state, actor, entry)
 
 
-## Types de choix que `decode` sait lire (le `RECORD` de chaque action).
+## Types de choix que `action_from_dict` sait lire (le `RECORD` de chaque action).
 static func known_types() -> Array[String]:
 	var types: Array[String] = []
 	types.assign(_decoders().keys())
 	return types
 
 
-## Lecteur de chaque type de choix (from_record de l'action), construit
+## Lecteur de chaque type de choix (from_dict de l'action), construit
 ## au premier usage.
 static func _decoders() -> Dictionary[String, Callable]:
 	if _decoder_table.is_empty():
 		_decoder_table = {
-			AttackAction.RECORD: AttackAction.from_record,
-			ChooseShoveAction.RECORD: ChooseShoveAction.from_record,
-			DeclineInspirationAction.RECORD: DeclineInspirationAction.from_record,
-			DeclineLuckAction.RECORD: DeclineLuckAction.from_record,
-			DeclineReactionAction.RECORD: DeclineReactionAction.from_record,
-			DeclineReadiedAction.RECORD: DeclineReadiedAction.from_record,
-			DeclineSwapAction.RECORD: DeclineSwapAction.from_record,
-			EndTurnAction.RECORD: EndTurnAction.from_record,
-			EscapeGrappleAction.RECORD: EscapeGrappleAction.from_record,
-			HelpAction.RECORD: HelpAction.from_record,
-			HideAction.RECORD: HideAction.from_record,
-			InfluenceAction.RECORD: InfluenceAction.from_record,
-			InteractAction.RECORD: InteractAction.from_record,
-			KeepDamageRollAction.RECORD: KeepDamageRollAction.from_record,
-			MagicAction.RECORD: MagicAction.from_record,
-			MoveAction.RECORD: MoveAction.from_record,
-			OpportunityAttackAction.RECORD: OpportunityAttackAction.from_record,
-			OrderInitiativeAction.RECORD: OrderInitiativeAction.from_record,
-			ReadyAction.RECORD: ReadyAction.from_record,
-			ReleaseGrappleAction.RECORD: ReleaseGrappleAction.from_record,
-			SearchAction.RECORD: SearchAction.from_record,
-			SecondWindAction.RECORD: SecondWindAction.from_record,
-			SetLethalAction.RECORD: SetLethalAction.from_record,
-			StandUpAction.RECORD: StandUpAction.from_record,
-			StandardAction.RECORD: StandardAction.from_record,
-			StudyAction.RECORD: StudyAction.from_record,
-			SwapInitiativeAction.RECORD: SwapInitiativeAction.from_record,
-			TriggerReadiedAction.RECORD: TriggerReadiedAction.from_record,
-			UnarmedStrikeAction.RECORD: UnarmedStrikeAction.from_record,
-			UseInspirationAction.RECORD: UseInspirationAction.from_record,
-			UseLuckAction.RECORD: UseLuckAction.from_record,
+			AttackAction.RECORD: AttackAction.from_dict,
+			ChooseShoveAction.RECORD: ChooseShoveAction.from_dict,
+			DeclineInspirationAction.RECORD: DeclineInspirationAction.from_dict,
+			DeclineLuckAction.RECORD: DeclineLuckAction.from_dict,
+			DeclineReactionAction.RECORD: DeclineReactionAction.from_dict,
+			DeclineReadiedAction.RECORD: DeclineReadiedAction.from_dict,
+			DeclineSwapAction.RECORD: DeclineSwapAction.from_dict,
+			EndTurnAction.RECORD: EndTurnAction.from_dict,
+			EscapeGrappleAction.RECORD: EscapeGrappleAction.from_dict,
+			HelpAction.RECORD: HelpAction.from_dict,
+			HideAction.RECORD: HideAction.from_dict,
+			InfluenceAction.RECORD: InfluenceAction.from_dict,
+			InteractAction.RECORD: InteractAction.from_dict,
+			KeepDamageRollAction.RECORD: KeepDamageRollAction.from_dict,
+			MagicAction.RECORD: MagicAction.from_dict,
+			MoveAction.RECORD: MoveAction.from_dict,
+			OpportunityAttackAction.RECORD: OpportunityAttackAction.from_dict,
+			OrderInitiativeAction.RECORD: OrderInitiativeAction.from_dict,
+			ReadyAction.RECORD: ReadyAction.from_dict,
+			ReleaseGrappleAction.RECORD: ReleaseGrappleAction.from_dict,
+			SearchAction.RECORD: SearchAction.from_dict,
+			SecondWindAction.RECORD: SecondWindAction.from_dict,
+			SetLethalAction.RECORD: SetLethalAction.from_dict,
+			StandUpAction.RECORD: StandUpAction.from_dict,
+			StandardAction.RECORD: StandardAction.from_dict,
+			StudyAction.RECORD: StudyAction.from_dict,
+			SwapInitiativeAction.RECORD: SwapInitiativeAction.from_dict,
+			TriggerReadiedAction.RECORD: TriggerReadiedAction.from_dict,
+			UnarmedStrikeAction.RECORD: UnarmedStrikeAction.from_dict,
+			UseInspirationAction.RECORD: UseInspirationAction.from_dict,
+			UseLuckAction.RECORD: UseLuckAction.from_dict,
 		}
 	return _decoder_table
 
@@ -134,7 +128,7 @@ func to_json() -> String:
 				"version": VERSION,
 				"seed": seed_value,
 				"encounter": str(encounter_id),
-				"party": PartyMember.list_to(party),
+				"party": PartyMember.to_dict_list(party),
 				"entries": entries,
 				"outcome": outcome,
 				"inspiration_offer": int(inspiration_offer),
@@ -160,7 +154,7 @@ static func from_json(text: String) -> CombatRecord:
 		or typeof(data.get("outcome")) != TYPE_DICTIONARY
 	):
 		return null
-	var members := PartyMember.list_from(data.get("party"))
+	var members := PartyMember.from_dict_list(data.get("party"))
 	if members.is_empty():
 		return null
 	var record := CombatRecord.new()

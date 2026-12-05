@@ -39,11 +39,11 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	return events
 
 
-func to_record() -> Dictionary:
+func to_dict() -> Dictionary:
 	return {"type": RECORD}
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(_state: CombatState, actor: Combatant, _entry: Dictionary) -> Action:
+static func from_dict(_state: CombatState, actor: Combatant, _entry: Dictionary) -> Action:
 	return UseInspirationAction.new(actor)

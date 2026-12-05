@@ -159,16 +159,16 @@ func _after_save(
 	return events
 
 
-func to_record() -> Dictionary:
+func to_dict() -> Dictionary:
 	var entry := {"type": RECORD, "mode": MODE_NAMES.find_key(mode), "reaction": opportunity}
 	if not opportunity:
 		entry["cell"] = RecordFields.cell_to_array(target.position)
 	return entry
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var record_mode: Variant = entry.get("mode")
 	if (
 		typeof(record_mode) != TYPE_STRING

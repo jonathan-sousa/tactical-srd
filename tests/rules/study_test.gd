@@ -139,7 +139,7 @@ func test_known_monsters_carry_over_to_the_next_fight() -> void:
 
 func test_studying_is_recorded_and_read_back() -> void:
 	_fight([Vector2i(6, 2)])
-	var entry := CombatRecord.encode(StudyAction.new(_rogue, _goblin()))
-	var decoded := CombatRecord.decode(_state, _rogue, entry) as StudyAction
+	var entry := StudyAction.new(_rogue, _goblin()).to_dict()
+	var decoded := CombatRecord.action_from_dict(_state, _rogue, entry) as StudyAction
 	assert_object(decoded).is_not_null()
 	assert_object(decoded.target).is_same(_goblin())

@@ -48,13 +48,13 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	return events
 
 
-func to_record() -> Dictionary:
+func to_dict() -> Dictionary:
 	return {"type": RECORD, "ally": RecordFields.cell_to_array(ally.position)}
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	# L'allié est désigné par sa case : au début du combat, chacun est sur sa
 	# case de départ.
 	var swap_ally := RecordFields.combatant_at(state, entry.get("ally"))

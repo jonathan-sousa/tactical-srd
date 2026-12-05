@@ -145,7 +145,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	return events
 
 
-func to_record() -> Dictionary:
+func to_dict() -> Dictionary:
 	return {
 		"type": RECORD,
 		"cell": RecordFields.cell_to_array(cell),
@@ -155,9 +155,9 @@ func to_record() -> Dictionary:
 	}
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var target_cell: Variant = RecordFields.array_to_cell(entry.get("cell"))
 	var record_weapon := RecordFields.weapon(actor, entry.get("weapon"))
 	# `off_hand` : absent des enregistrements d'avant le Roublard.

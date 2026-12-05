@@ -28,11 +28,11 @@ func _execute(_state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	return []
 
 
-func to_record() -> Dictionary:
+func to_dict() -> Dictionary:
 	return {"type": RECORD, "lethal": lethal}
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(_state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+static func from_dict(_state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	return SetLethalAction.new(actor, entry["lethal"]) if typeof(entry.get("lethal")) == TYPE_BOOL else null
