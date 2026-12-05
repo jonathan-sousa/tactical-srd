@@ -5,7 +5,7 @@ class_name ReadyWindow
 extends PendingDecision
 
 ## L'ennemi qui a déclenché (cible d'une attaque préparée).
-var trigger: Combatant
+var enemy: Combatant
 var plan: ReadiedPlan
 ## Déplacement suspendu par le déclencheur, à reprendre ensuite (sous la
 ## forme d'une fenêtre de réaction, voir Movement.resume_movement), ou
@@ -13,9 +13,9 @@ var plan: ReadiedPlan
 var move: ReactionWindow
 
 
-func _init(p_readier: Combatant, p_trigger: Combatant, p_plan: ReadiedPlan, p_move: ReactionWindow) -> void:
+func _init(p_readier: Combatant, p_enemy: Combatant, p_plan: ReadiedPlan, p_move: ReactionWindow) -> void:
 	decider = p_readier
-	trigger = p_trigger
+	enemy = p_enemy
 	plan = p_plan
 	move = p_move
 

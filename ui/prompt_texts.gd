@@ -62,7 +62,7 @@ static func ready_trigger(plan: ReadiedPlan) -> String:
 static func ready_prompt(window: ReadyWindow) -> String:
 	return (
 		"%s.\nAction préparée : %s ?"
-		% [LogTexts.trigger_happened(window.plan, window.trigger), ready_response(window.plan)]
+		% [LogTexts.trigger_happened(window.plan, window.enemy), ready_response(window.plan)]
 	)
 
 

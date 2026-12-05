@@ -58,7 +58,7 @@ const CONCENTRATING := &"concentrating"
 ## `value` garde le DD pour se libérer.
 const GRAPPLED := &"grappled"
 ## Action Préparer : une action est prête, jusqu'au début de son prochain
-## tour (le détail est dans Readying.readied_plan).
+## tour (le détail est dans Ready.readied_plan).
 const READIED := &"readied"
 
 var id: StringName

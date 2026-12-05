@@ -171,7 +171,7 @@ func test_ready_is_chosen_in_two_steps_in_the_bar() -> void:
 	_runner.simulate_key_pressed(KEY_1)
 	await _settle()
 	assert_bool(bar.is_choosing()).is_false()
-	var plan := Readying.readied_plan(_state(), _fighter())
+	var plan := Ready.readied_plan(_state(), _fighter())
 	assert_object(plan).is_not_null()
 	assert_str(plan.response).is_equal(AttackAction.ID)
 	assert_str(plan.trigger).is_equal(ReadyAction.ADJACENT)
@@ -193,7 +193,7 @@ func test_ready_moves_are_grouped_then_chosen() -> void:
 	assert_str(_hint()).contains(Texts.READY_RESPONSE_NAMES[StandardAction.DISENGAGE])
 	_runner.simulate_key_pressed(KEY_1)
 	await _settle()
-	assert_str(Readying.readied_plan(_state(), _fighter()).response).is_equal(StandardAction.DISENGAGE)
+	assert_str(Ready.readied_plan(_state(), _fighter()).response).is_equal(StandardAction.DISENGAGE)
 
 
 func test_escape_at_the_first_ready_step_gives_up() -> void:
@@ -204,7 +204,7 @@ func test_escape_at_the_first_ready_step_gives_up() -> void:
 	_runner.simulate_key_pressed(KEY_ESCAPE)
 	await _settle()
 	assert_bool(bar.is_choosing()).is_false()
-	assert_object(Readying.readied_plan(_state(), _fighter())).is_null()
+	assert_object(Ready.readied_plan(_state(), _fighter())).is_null()
 	assert_bool(_state().action_used).is_false()
 
 

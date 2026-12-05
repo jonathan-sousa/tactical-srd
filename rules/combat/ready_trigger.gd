@@ -1,6 +1,6 @@
 ## Le déclencheur d'une action préparée qui vient de se produire : qui avait
 ## préparé son action, et l'ennemi qui l'a déclenchée (voir
-## Readying.next_ready_trigger).
+## Ready.next_ready_trigger).
 class_name ReadyTrigger
 extends RefCounted
 
