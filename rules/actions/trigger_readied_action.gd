@@ -29,7 +29,7 @@ func _cost(_state: CombatState) -> Cost:
 
 func _validate(state: CombatState) -> StringName:
 	var window := state.pending as ReadyWindow
-	if not window.plan.accepts(response, window.trigger):
+	if not window.plan.accepts(response, window.enemy):
 		return NOT_READIED
 	return response._validate(state)
 
@@ -38,10 +38,10 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var window := state.pending as ReadyWindow
 	state.pending = null
 	actor.reaction_available = false
-	Readying.clear_readied(state, actor)
+	Ready.clear_readied(state, actor)
 	if window.move != null:
 		state.suspended_moves.append(window.move)
-	var events: Array[CombatEvent] = [ReadiedActionTakenEvent.new(actor, window.trigger, window.plan)]
+	var events: Array[CombatEvent] = [ReadiedActionTakenEvent.new(actor, window.enemy, window.plan)]
 	events.append_array(response._execute(state, dice))
 	return events
 

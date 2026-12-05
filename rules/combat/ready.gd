@@ -1,7 +1,7 @@
 ## Actions préparées (SRD « Ready ») : préparer, retrouver le plan d'un
 ## combattant, l'annuler, et repérer le déclencheur qui vient de se
 ## produire. Règles pures sur l'état du combat.
-class_name Readying
+class_name Ready
 extends RefCounted
 
 
@@ -33,11 +33,11 @@ static func clear_readied(state: CombatState, combatant: Combatant) -> void:
 
 
 static func open_ready_window(
-	state: CombatState, readier: Combatant, trigger: Combatant, move: ReactionWindow
+	state: CombatState, readier: Combatant, enemy: Combatant, move: ReactionWindow
 ) -> Array[CombatEvent]:
 	var plan := state.readied_plans[readier]
-	state.pending = ReadyWindow.new(readier, trigger, plan, move)
-	return [ReadyTriggerOccurredEvent.new(readier, trigger, plan)]
+	state.pending = ReadyWindow.new(readier, enemy, plan, move)
+	return [ReadyTriggerOccurredEvent.new(readier, enemy, plan)]
 
 
 ## Premier déclencheur d'action préparée qui vient de se produire, ou `null`

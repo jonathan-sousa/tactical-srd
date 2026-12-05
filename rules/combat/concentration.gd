@@ -52,5 +52,5 @@ static func after_damage(state: CombatState, target: Combatant, amount: int) -> 
 static func lose(state: CombatState, combatant: Combatant, reason: StringName) -> Array[CombatEvent]:
 	if not Effects.remove_effect(state, combatant, Effect.CONCENTRATING):
 		return []
-	Readying.clear_readied(state, combatant)
+	Ready.clear_readied(state, combatant)
 	return [ConcentrationLostEvent.new(combatant, reason)]
