@@ -50,9 +50,9 @@ func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
 	return action.execute(_state, _dice(rolls))
 
 
-func _influenced(events: Array[CombatEvent]) -> InfluencedEvent:
+func _influenced(events: Array[CombatEvent]) -> InfluenceAttemptedEvent:
 	for event in events:
-		if event is InfluencedEvent:
+		if event is InfluenceAttemptedEvent:
 			return event
 	return null
 

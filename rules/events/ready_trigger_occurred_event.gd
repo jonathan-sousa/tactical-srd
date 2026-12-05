@@ -1,6 +1,6 @@
 ## Le déclencheur d'une action préparée s'est produit : `readier` peut
 ## réagir contre `trigger`.
-class_name ReadyTriggeredEvent
+class_name ReadyTriggerOccurredEvent
 extends CombatEvent
 
 var readier: Combatant

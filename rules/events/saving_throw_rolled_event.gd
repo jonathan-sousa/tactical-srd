@@ -1,6 +1,6 @@
 ## Un combattant a fait un jet de sauvegarde, contre Agripper ou Pousser
 ## (`cause`) de `source`.
-class_name SavingThrowEvent
+class_name SavingThrowRolledEvent
 extends CombatEvent
 
 var combatant: Combatant

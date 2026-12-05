@@ -8,7 +8,7 @@ extends RefCounted
 
 ## Journal : « Roublard prépare son action : attaquer (Arc court), si un
 ## ennemi apparaît. »
-static func readied_line(event: ReadiedEvent) -> String:
+static func action_readied_line(event: ActionReadiedEvent) -> String:
 	return (
 		"%s prépare son action : %s, %s."
 		% [
@@ -19,7 +19,7 @@ static func readied_line(event: ReadiedEvent) -> String:
 	)
 
 
-static func ready_triggered_line(event: ReadyTriggeredEvent) -> String:
+static func ready_trigger_occurred_line(event: ReadyTriggerOccurredEvent) -> String:
 	return (
 		"Déclencheur : %s. %s peut réagir (action préparée)."
 		% [trigger_happened(event.plan, event.trigger), event.readier.display_name]
@@ -35,7 +35,7 @@ static func trigger_happened(plan: ReadiedPlan, trigger: Combatant) -> String:
 	return "%s apparaît : %s le voit" % [trigger.display_name, plan.combatant.display_name]
 
 
-static func readied_taken_line(event: ReadiedTakenEvent) -> String:
+static func readied_action_taken_line(event: ReadiedActionTakenEvent) -> String:
 	return "%s réagit : %s (action préparée)." % [event.combatant.display_name, PromptTexts.ready_response(event.plan)]
 
 
@@ -77,7 +77,7 @@ static func hands_changed_line(event: HandsChangedEvent) -> String:
 
 
 ## Journal : « Guerrier, inconscient, lâche : épée à deux mains. »
-static func weapons_dropped_line(event: WeaponsDroppedEvent) -> String:
+static func items_dropped_line(event: ItemsDroppedEvent) -> String:
 	var names: PackedStringArray = []
 	for item in event.items:
 		names.append(item.display_name.to_lower())
@@ -132,7 +132,7 @@ static func turn_line(event: TurnStartedEvent) -> String:
 	return "Tour de %s" % event.combatant.display_name
 
 
-static func move_line(event: MovedEvent) -> String:
+static func move_line(event: CombatantMovedEvent) -> String:
 	if event.pushed:
 		return "%s est repoussé d'une case." % event.combatant.display_name
 	if event.forced:
@@ -142,7 +142,7 @@ static func move_line(event: MovedEvent) -> String:
 
 ## « Guerrier tente d'agripper Gobelin guerrier : Dextérité 5 + 2 = 7
 ## contre DD 13, raté. »
-static func saving_throw_line(event: SavingThrowEvent) -> String:
+static func saving_throw_rolled_line(event: SavingThrowRolledEvent) -> String:
 	var verb := "d'agripper" if event.cause == UnarmedStrikeAction.GRAPPLE_CAUSE else "de pousser"
 	var head := "%s tente %s %s" % [event.source.display_name, verb, event.combatant.display_name]
 	if event.auto_failed:
@@ -309,24 +309,24 @@ static func hide_line(event: HideAttemptedEvent) -> String:
 	)
 
 
-static func revealed_line(event: RevealedEvent) -> String:
+static func combatant_revealed_line(event: CombatantRevealedEvent) -> String:
 	var name := event.combatant.display_name
 	var observer := event.observer.display_name if event.observer != null else ""
 	match event.reason:
-		RevealedEvent.ATTACKED:
+		CombatantRevealedEvent.ATTACKED:
 			return "%s sort de sa cachette pour attaquer !" % name
-		RevealedEvent.SEEN:
+		CombatantRevealedEvent.SEEN:
 			return "%s voit %s à découvert : il n'est plus caché." % [observer, name]
-		RevealedEvent.NOTICED:
+		CombatantRevealedEvent.NOTICED:
 			return "%s remarque %s qui se faufile (Perception passive) : il n'est plus caché." % [observer, name]
-		RevealedEvent.BUMPED:
+		CombatantRevealedEvent.BUMPED:
 			return "%s heurte %s, caché sur son chemin !" % [observer, name]
 	return "%s est trouvé : il n'est plus caché." % name
 
 
 ## « Roublard étudie Gobelin guerrier 1 (Arcanes 9 + 1 = 10 contre DD 10) :
 ## il connaît désormais les gobelins guerriers. »
-static func studied_line(event: StudiedEvent) -> String:
+static func study_attempted_line(event: StudyAttemptedEvent) -> String:
 	var roll := (
 		"%s %d%s %s = %d contre DD %d"
 		% [
@@ -348,7 +348,7 @@ static func studied_line(event: StudiedEvent) -> String:
 
 ## « Roublard persuade Gobelin guerrier 1 de se rendre (Persuasion 14 + 2
 ## = 16 contre DD 15, désavantage) : il quitte le combat. »
-static func influenced_line(event: InfluencedEvent) -> String:
+static func influence_attempted_line(event: InfluenceAttemptedEvent) -> String:
 	var roll := (
 		"%s %d%s %s = %d contre DD %d, désavantage"
 		% [
@@ -372,7 +372,7 @@ static func influenced_line(event: InfluencedEvent) -> String:
 
 ## « Roublard lance Projectile magique (baguette, 2 charges) : Gobelin 1
 ## 3 + 5, Gobelin 2 4 + 2. Reste 5 charges. »
-static func magic_missile_line(event: MagicMissileEvent) -> String:
+static func magic_missile_cast_line(event: MagicMissileCastEvent) -> String:
 	var per_target: Dictionary[Combatant, PackedStringArray] = {}
 	for i in event.targets.size():
 		var target := event.targets[i]
@@ -398,7 +398,7 @@ static func magic_missile_line(event: MagicMissileEvent) -> String:
 	return line
 
 
-static func wand_crumbled_line(event: MagicMissileEvent) -> String:
+static func wand_crumbled_line(event: MagicMissileCastEvent) -> String:
 	return "Dernière charge : d20 = 1, la %s tombe en poussière." % event.item.short_name.to_lower()
 
 
@@ -423,7 +423,7 @@ static func charges_spent_line(event: ChargesSpentEvent) -> String:
 
 
 ## « Roublard garde sa Concentration (Constitution 9 + 2 = 11 contre DD 10). »
-static func concentration_save_line(event: ConcentrationSaveEvent) -> String:
+static func concentration_save_rolled_line(event: ConcentrationSaveRolledEvent) -> String:
 	var roll := (
 		"Constitution %d%s %s = %d contre DD %d"
 		% [event.roll.natural, Texts.LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total(), event.dc]
@@ -479,7 +479,7 @@ static func influence_prompt(target: Combatant) -> String:
 	return "Influencer %s : comment ?" % target.display_name
 
 
-static func search_line(event: SearchedEvent) -> String:
+static func search_attempted_line(event: SearchAttemptedEvent) -> String:
 	var name := event.combatant.display_name
 	var roll := (
 		"Perception %d%s %s = %d"
@@ -493,14 +493,14 @@ static func search_line(event: SearchedEvent) -> String:
 	return "%s cherche (%s) et trouve %s." % [name, roll, ", ".join(found)]
 
 
-static func empty_cell_attack_line(event: AttackedEmptyCellEvent) -> String:
+static func empty_cell_attack_line(event: EmptyCellAttackedEvent) -> String:
 	return (
 		"%s attaque à l'aveugle (%s) : il n'y a personne, raté."
 		% [event.attacker.display_name, event.weapon.display_name]
 	)
 
 
-static func death_save_line(event: DeathSaveEvent) -> String:
+static func death_save_rolled_line(event: DeathSaveRolledEvent) -> String:
 	var name := event.combatant.display_name
 	var tally := "%s, %s" % [HudTexts.count(event.successes, "réussite"), HudTexts.count(event.failures, "échec")]
 	if event.natural == 0:
@@ -614,7 +614,7 @@ static func graze_line(event: DamageDealtEvent) -> String:
 	)
 
 
-static func healed_line(event: HealedEvent) -> String:
+static func combatant_healed_line(event: CombatantHealedEvent) -> String:
 	return (
 		"%s reprend son souffle : +%d PV (%s), %d PV."
 		% [

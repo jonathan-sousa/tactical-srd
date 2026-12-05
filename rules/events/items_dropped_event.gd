@@ -1,6 +1,6 @@
 ## Un combattant tombé inconscient a lâché ce qu'il tenait, dans sa case
 ## (SRD « Unconscious » : « you drop whatever you're holding »).
-class_name WeaponsDroppedEvent
+class_name ItemsDroppedEvent
 extends CombatEvent
 
 var combatant: Combatant

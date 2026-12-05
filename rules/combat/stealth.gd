@@ -99,7 +99,7 @@ static func reveal(
 ) -> Array[CombatEvent]:
 	if not Effects.remove_effect(state, combatant, Effect.HIDDEN):
 		return []
-	return [RevealedEvent.new(combatant, combatant.position, reason, observer)]
+	return [CombatantRevealedEvent.new(combatant, combatant.position, reason, observer)]
 
 
 ## Perception passive (SRD « Passive Perception ») : 10 + bonus de Sagesse
@@ -120,7 +120,7 @@ static func reveal_exposed(state: CombatState, skip: Combatant = null) -> Array[
 			continue
 		for enemy in state.living_enemies_of(hidden):
 			if not enemy.is_down() and sees_cell_of(state, enemy, hidden, hidden.position):
-				events.append_array(reveal(state, hidden, RevealedEvent.SEEN, enemy))
+				events.append_array(reveal(state, hidden, CombatantRevealedEvent.SEEN, enemy))
 				break
 	return events
 

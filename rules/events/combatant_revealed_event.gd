@@ -1,6 +1,6 @@
 ## Un combattant caché ne l'est plus : il a attaqué, ou un ennemi l'a trouvé.
 ## `cell` est la case où il se trouvait à ce moment-là.
-class_name RevealedEvent
+class_name CombatantRevealedEvent
 extends CombatEvent
 
 ## Il a fait un jet d'attaque : sa position est révélée.

@@ -57,4 +57,4 @@ static func drop_held(state: CombatState, combatant: Combatant) -> Array[CombatE
 			ground_item.charges = combatant.quantity_of(item.id)
 			combatant.quantities.erase(item.id)
 		state.ground.append(ground_item)
-	return [WeaponsDroppedEvent.new(combatant, dropped, combatant.position)]
+	return [ItemsDroppedEvent.new(combatant, dropped, combatant.position)]

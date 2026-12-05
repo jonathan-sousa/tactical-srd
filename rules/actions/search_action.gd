@@ -34,7 +34,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		actor, D20Test.Kind.ABILITY_CHECK, D20Test.PERCEPTION, Dice.RollMode.NORMAL, bonus, lowest_dc
 	)
 	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
-		var event := SearchedEvent.new(actor, roll, bonus)
+		var event := SearchAttemptedEvent.new(actor, roll, bonus)
 		event.lucky = roll.luck_rerolls > 0
 		var events: Array[CombatEvent] = [event]
 		for enemy in Stealth.hidden_enemies_of(state, actor):
@@ -42,7 +42,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 			if event.total() >= dc:
 				event.found.append(enemy)
 				event.found_dcs.append(dc)
-				events.append_array(Stealth.reveal(state, enemy, RevealedEvent.FOUND))
+				events.append_array(Stealth.reveal(state, enemy, CombatantRevealedEvent.FOUND))
 		return events
 	return state.roll_test(test, dice)
 

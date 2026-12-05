@@ -97,7 +97,7 @@ func test_ready_spends_the_action_and_lasts_until_the_next_turn() -> void:
 	)
 	assert_bool(_state.action_used).is_true()
 	assert_bool(Effects.has_effect(_state, _fighter, Effect.READIED)).is_true()
-	var readied := _events_of(events, ReadiedEvent)[0] as ReadiedEvent
+	var readied := _events_of(events, ActionReadiedEvent)[0] as ActionReadiedEvent
 	assert_str(readied.plan.response).is_equal(AttackAction.ID)
 	assert_str(ReadyAction.new(_fighter, AttackAction.ID, ReadyAction.IN_RANGE).validate(_state)).is_equal(
 		Action.ACTION_ALREADY_USED
@@ -125,15 +125,15 @@ func test_a_readied_attack_strikes_the_enemy_entering_reach() -> void:
 	assert_object(window.decider).is_same(_fighter)
 	assert_object(window.trigger).is_same(goblin)
 	assert_that(goblin.position).is_equal(Vector2i(3, 0))
-	assert_int(_events_of(events, ReadyTriggeredEvent).size()).is_equal(1)
+	assert_int(_events_of(events, ReadyTriggerOccurredEvent).size()).is_equal(1)
 	# 15 + 5 = 20 : touché ; 2d6 à 3 et 3, + 3 : 9 dégâts.
 	var attack := _readied(AttackAction.new(_fighter, goblin, _weapon(_fighter, &"greatsword")))
 	events = _run(TriggerReadiedAction.new(_fighter, attack), [15, 3, 3])
-	var taken := _events_of(events, ReadiedTakenEvent)
+	var taken := _events_of(events, ReadiedActionTakenEvent)
 	assert_int(taken.size()).is_equal(1)
-	assert_object((taken[0] as ReadiedTakenEvent).combatant).is_same(_fighter)
-	assert_object((taken[0] as ReadiedTakenEvent).trigger).is_same(goblin)
-	assert_str((taken[0] as ReadiedTakenEvent).plan.response).is_equal(AttackAction.ID)
+	assert_object((taken[0] as ReadiedActionTakenEvent).combatant).is_same(_fighter)
+	assert_object((taken[0] as ReadiedActionTakenEvent).trigger).is_same(goblin)
+	assert_str((taken[0] as ReadiedActionTakenEvent).plan.response).is_equal(AttackAction.ID)
 	assert_int(goblin.hp).is_equal(31)
 	assert_bool(_fighter.reaction_available).is_false()
 	assert_bool(Effects.has_effect(_state, _fighter, Effect.READIED)).is_false()
@@ -236,7 +236,7 @@ func test_an_enemy_revealed_by_its_attack_triggers_after_the_attack() -> void:
 	assert_object(window).is_not_null()
 	assert_object(window.trigger).is_same(goblin)
 	assert_object(window.move).is_null()
-	assert_int(_events_of(events, ReadyTriggeredEvent).size()).is_equal(1)
+	assert_int(_events_of(events, ReadyTriggerOccurredEvent).size()).is_equal(1)
 	# 15 + 5 = 20 : touché ; 2d6 à 3 et 3, + 3 : 9 dégâts.
 	var strike := _readied(AttackAction.new(_fighter, goblin, _weapon(_fighter, &"greatsword")))
 	_run(TriggerReadiedAction.new(_fighter, strike), [15, 3, 3])

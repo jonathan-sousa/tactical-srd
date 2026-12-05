@@ -1,7 +1,7 @@
 ## Action Magie : Projectile magique lancé depuis une baguette. `targets` et
 ## `dart_damage` vont de pair, une entrée par fléchette (1d4 + 1 de force).
 ## Les fléchettes frappent en même temps : chaque cible subit leur somme.
-class_name MagicMissileEvent
+class_name MagicMissileCastEvent
 extends CombatEvent
 
 var combatant: Combatant

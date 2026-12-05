@@ -159,10 +159,10 @@ func test_death_save_lines() -> void:
 	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
 	fighter.death_save_successes = 1
 	fighter.death_save_failures = 2
-	assert_str(LogTexts.death_save_line(DeathSaveEvent.new(fighter, 1))).is_equal(
+	assert_str(LogTexts.death_save_rolled_line(DeathSaveRolledEvent.new(fighter, 1))).is_equal(
 		"Jet contre la mort de Guerrier : 1, 1 naturel, deux échecs (1 réussite, 2 échecs)."
 	)
-	assert_str(LogTexts.death_save_line(DeathSaveEvent.new(fighter, 0, true))).is_equal(
+	assert_str(LogTexts.death_save_rolled_line(DeathSaveRolledEvent.new(fighter, 0, true))).is_equal(
 		"Guerrier est frappé à 0 PV : deux échecs (coup critique) aux jets contre la mort (1 réussite, 2 échecs)."
 	)
 	assert_str(HudTexts.death_saves_line(fighter)).is_equal("Jets contre la mort : 1 réussite, 2 échecs")
@@ -286,14 +286,16 @@ func test_every_reveal_reason_has_its_own_line() -> void:
 	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
 	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
 	var lines: Array[String] = []
-	for constant: String in (RevealedEvent as Script).get_script_constant_map():
-		var reason: StringName = (RevealedEvent as Script).get_script_constant_map()[constant]
-		var line := LogTexts.revealed_line(RevealedEvent.new(goblin, Vector2i.ZERO, reason, fighter))
+	for constant: String in (CombatantRevealedEvent as Script).get_script_constant_map():
+		var reason: StringName = (CombatantRevealedEvent as Script).get_script_constant_map()[constant]
+		var line := LogTexts.combatant_revealed_line(CombatantRevealedEvent.new(goblin, Vector2i.ZERO, reason, fighter))
 		assert_str(line).contains(goblin.definition.display_name)
 		assert_array(lines).override_failure_message("Même ligne pour %s" % reason).not_contains([line])
 		lines.append(line)
 	assert_int(lines.size()).is_equal(5)
-	var seen := LogTexts.revealed_line(RevealedEvent.new(goblin, Vector2i.ZERO, RevealedEvent.SEEN, fighter))
+	var seen := LogTexts.combatant_revealed_line(
+		CombatantRevealedEvent.new(goblin, Vector2i.ZERO, CombatantRevealedEvent.SEEN, fighter)
+	)
 	assert_str(seen).contains(fighter.definition.display_name)
 
 

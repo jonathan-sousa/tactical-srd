@@ -139,7 +139,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 			state.light_attack_thrown = (Targeting.attack_kind_at(actor, cell, weapon) == Targeting.AttackKind.RANGED)
 	var victim := target if target != null else state.combatant_at(cell)
 	if victim == null:
-		events.append(AttackedEmptyCellEvent.new(actor, cell, weapon))
+		events.append(EmptyCellAttackedEvent.new(actor, cell, weapon))
 		return events
 	events.append_array(AttackSequence.begin(state, actor, victim, weapon, dice, false, null, off_hand, readied))
 	return events

@@ -53,7 +53,7 @@ static func _apply_damage(
 		# Un combattant stabilisé qui subit des dégâts recommence ses jets.
 		target.stable = false
 		target.death_save_failures += 2 if critical else 1
-		at_zero.append(DeathSaveEvent.new(target, 0, critical))
+		at_zero.append(DeathSaveRolledEvent.new(target, 0, critical))
 		at_zero.append_array(_check_death_saves(state, target))
 		return at_zero
 
@@ -104,8 +104,8 @@ static func roll_death_save(state: CombatState, combatant: Combatant, dice: Dice
 		var events := resolve_death_save(state, combatant, roll.natural)
 		if roll.luck_rerolls > 0:
 			for event in events:
-				if event is DeathSaveEvent:
-					(event as DeathSaveEvent).lucky = true
+				if event is DeathSaveRolledEvent:
+					(event as DeathSaveRolledEvent).lucky = true
 		return events
 	return state.roll_test(test, dice)
 
@@ -117,7 +117,7 @@ static func resolve_death_save(state: CombatState, combatant: Combatant, natural
 		# Debout ou presque : il joue ce tour-ci, mais reste à terre.
 		if combatant == state.active():
 			Movement.reset_movement(state, combatant)
-		var revived_event := DeathSaveEvent.new(combatant, natural, false, true)
+		var revived_event := DeathSaveRolledEvent.new(combatant, natural, false, true)
 		revived_event.success = true
 		var revived: Array[CombatEvent] = [revived_event]
 		# Après le combat, le dernier mourant relevé : c'est fini.
@@ -129,7 +129,7 @@ static func resolve_death_save(state: CombatState, combatant: Combatant, natural
 		combatant.death_save_successes += 1
 	else:
 		combatant.death_save_failures += 2 if natural == 1 else 1
-	var save := DeathSaveEvent.new(combatant, natural)
+	var save := DeathSaveRolledEvent.new(combatant, natural)
 	save.success = success
 	var events: Array[CombatEvent] = [save]
 	events.append_array(_check_death_saves(state, combatant))

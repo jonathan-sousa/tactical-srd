@@ -39,7 +39,7 @@ static func after_damage(state: CombatState, target: Combatant, amount: int) -> 
 	)
 	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= dc
-		var event := ConcentrationSaveEvent.new(target, roll, bonus, dc, success)
+		var event := ConcentrationSaveRolledEvent.new(target, roll, bonus, dc, success)
 		event.lucky = roll.luck_rerolls > 0
 		var events: Array[CombatEvent] = [event]
 		if not success:

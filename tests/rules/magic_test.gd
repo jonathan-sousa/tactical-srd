@@ -68,9 +68,9 @@ func _cast(charges: int, targets: Array) -> MagicAction:
 	return MagicAction.new(_rogue, _wand, charges, _targets(targets))
 
 
-func _missile(events: Array[CombatEvent]) -> MagicMissileEvent:
+func _missile(events: Array[CombatEvent]) -> MagicMissileCastEvent:
 	for event in events:
-		if event is MagicMissileEvent:
+		if event is MagicMissileCastEvent:
 			return event
 	return null
 
