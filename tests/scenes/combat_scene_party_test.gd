@@ -94,9 +94,11 @@ func test_last_roll_shows_the_players_hit() -> void:
 func test_last_roll_reads_from_the_players_side() -> void:
 	await _start(FIGHTER_FIRST)
 	# Le gobelin se cache : mauvais pour le joueur ; il rate : bon.
-	await _events().play([HideAttemptedEvent.new(_goblin(), 15, 6, true, true)])
+	await _events().play(
+		[HideAttemptedEvent.new(_goblin(), D20Roll.new(Dice.RollMode.NORMAL, [15], 15), 6, true, true)]
+	)
 	assert_int(_last_roll().mood).is_equal(LastRollPanel.Mood.BAD)
-	await _events().play([HideAttemptedEvent.new(_goblin(), 2, 6, false, true)])
+	await _events().play([HideAttemptedEvent.new(_goblin(), D20Roll.new(Dice.RollMode.NORMAL, [2], 2), 6, false, true)])
 	assert_int(_last_roll().mood).is_equal(LastRollPanel.Mood.GOOD)
 	assert_str(_last_roll().headline()).contains("raté")
 

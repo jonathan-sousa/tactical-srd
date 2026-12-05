@@ -89,7 +89,7 @@ func test_success_with_disadvantage_makes_it_leave_the_fight() -> void:
 	var events := _run(InfluenceAction.new(_rogue, goblin, CharacterDef.PERSUASION), [18, 14])
 	var influenced := _influenced(events)
 	assert_object(influenced).is_not_null()
-	assert_int(influenced.total).is_equal(16)
+	assert_int(influenced.total()).is_equal(16)
 	assert_int(influenced.dc).is_equal(15)
 	assert_bool(influenced.success).is_true()
 	assert_bool(_state.action_used).is_true()
