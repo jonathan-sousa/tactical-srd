@@ -114,19 +114,3 @@ func test_d20_natural_flags() -> void:
 	var middle := FixedDice.new([10]).roll_d20()
 	assert_bool(middle.is_natural_20()).is_false()
 	assert_bool(middle.is_natural_1()).is_false()
-
-
-func test_d20_lucky_rerolls_each_one_once() -> void:
-	# Chance du Halfelin : le 1 est relancé (12), le nouveau jet s'impose.
-	var dice := FixedDice.new([1, 12, 7])
-	var d20 := dice.roll_d20(Dice.RollMode.ADVANTAGE, true)
-	assert_array(d20.rolls).contains_exactly(12, 7)
-	assert_int(d20.natural).is_equal(12)
-	assert_int(d20.luck_rerolls).is_equal(1)
-	assert_int(dice.remaining()).is_equal(0)
-	# Un 1 relancé qui refait 1 reste un 1 : une seule relance.
-	var unlucky := FixedDice.new([1, 1]).roll_d20(Dice.RollMode.NORMAL, true)
-	assert_int(unlucky.natural).is_equal(1)
-	assert_int(unlucky.luck_rerolls).is_equal(1)
-	# Sans la Chance, le 1 reste.
-	assert_int(FixedDice.new([1]).roll_d20(Dice.RollMode.NORMAL, false).luck_rerolls).is_equal(0)

@@ -34,11 +34,6 @@ static func for_damage(result: AttackResult, resume: Callable) -> InspirationWin
 	return window
 
 
-## d20 qu'on peut relancer (0 pour des dégâts).
-func failed_roll() -> int:
-	return test.roll.natural if test != null else 0
-
-
 func decline() -> Action:
 	return DeclineInspirationAction.new(decider)
 

@@ -9,12 +9,7 @@ extends RefCounted
 ## impossible.
 enum AttackKind { NONE, MELEE, RANGED }
 
-
 ## Allonge de l'arme en cases : 5 ft = cases adjacentes, diagonales comprises.
-static func is_within_reach(attacker: Combatant, target: Combatant, weapon: WeaponDef) -> bool:
-	return is_cell_within_reach(attacker, target.cell, weapon)
-
-
 @warning_ignore("integer_division")
 static func is_cell_within_reach(attacker: Combatant, cell: Vector2i, weapon: WeaponDef) -> bool:
 	var reach := maxi(weapon.reach_feet / Movement.FEET_PER_SQUARE, 1)

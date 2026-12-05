@@ -84,19 +84,11 @@ static func with_d20(previous: AttackResult, d20: D20Roll) -> AttackResult:
 
 ## Dégâts d'une attaque qui touche : dés de l'arme + modificateur. Au
 ## critique, seuls les dés sont doublés. `die_floor` : plus petite valeur
-## d'un dé de l'arme (Features.weapon_die_floor). Avec Savage Attacker, les
-## dés de l'arme sont lancés deux fois et le meilleur total est gardé. Les
-## dés en plus des capacités (`roll_extra_damage`) sont lancés à part.
-static func roll_damage(result: AttackResult, dice: Dice, die_floor: int = 1, savage_attacker: bool = false) -> void:
-	var roll := roll_weapon_damage(result, dice, die_floor)
-	if savage_attacker:
-		var second := roll_weapon_damage(result, dice, die_floor)
-		if second.total > roll.total:
-			result.discarded_damage_roll = roll
-			roll = second
-		else:
-			result.discarded_damage_roll = second
-	set_weapon_damage(result, roll)
+## d'un dé de l'arme (Features.weapon_die_floor). Savage Attacker (deux jets,
+## le joueur garde l'un) passe par AttackSequence. Les dés en plus des
+## capacités (`roll_extra_damage`) sont lancés à part.
+static func roll_damage(result: AttackResult, dice: Dice, die_floor: int = 1) -> void:
+	set_weapon_damage(result, roll_weapon_damage(result, dice, die_floor))
 
 
 ## Lance les dés de l'arme d'une touche, modificateur compris (doublés au
