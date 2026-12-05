@@ -10,9 +10,9 @@ const MASSIVE_DAMAGE := &"massive_damage"
 const DEATH_SAVES := &"death_saves"
 
 var combatant: Combatant
-var cause: StringName
+var reason: StringName
 
 
-func _init(p_combatant: Combatant, p_cause: StringName) -> void:
+func _init(p_combatant: Combatant, p_reason: StringName) -> void:
 	combatant = p_combatant
-	cause = p_cause
+	reason = p_reason

@@ -37,7 +37,7 @@ func _init(
 	mover = p_mover
 	remaining_path = p_remaining_path
 	asked = p_asked
-	origin = p_mover.position
+	origin = p_mover.cell
 
 
 func decline() -> Action:

@@ -5,7 +5,7 @@ extends "res://tests/helpers/combat_scene_suite.gd"
 func test_hovering_an_enemy_shows_the_tooltip_with_hit_chance() -> void:
 	await _start(FIGHTER_FIRST)
 	_put_goblin_next_to_fighter()
-	_hover().on_cell_hovered(_goblin().position)
+	_hover().on_cell_hovered(_goblin().cell)
 	assert_bool(_tooltip().visible).is_true()
 	var text := _tooltip().text()
 	assert_str(text).contains("Gobelin guerrier · CA 15")
@@ -20,7 +20,7 @@ func test_enemy_hit_points_are_approximate_until_the_monster_is_studied() -> voi
 	_goblin().hp = 7
 	var token: TokenView = _scene.session.tokens[_goblin()]
 	assert_bool(token.exact_hp).is_false()
-	_hover().on_cell_hovered(_goblin().position)
+	_hover().on_cell_hovered(_goblin().cell)
 	assert_str(_tooltip().text()).contains("Blessé")
 	assert_str(_tooltip().text()).not_contains("7 / 10")
 	# Étudié : ses PV s'affichent en chiffres.
@@ -42,7 +42,7 @@ func test_an_unknown_monster_sheet_hides_its_attacks_and_traits() -> void:
 
 func test_hovering_open_grass_shows_only_the_path_cost() -> void:
 	await _start(FIGHTER_FIRST)
-	var next := _fighter().position + Vector2i(1, 0)
+	var next := _fighter().cell + Vector2i(1, 0)
 	_hover().on_cell_hovered(next)
 	assert_bool(_tooltip().visible).is_false()
 	assert_int(_board().path_cost).is_equal(1)
@@ -71,11 +71,11 @@ func test_hovering_undergrowth_explains_its_rule_and_counts_double() -> void:
 func test_path_out_of_reach_warns_of_an_opportunity_attack() -> void:
 	await _start(FIGHTER_FIRST)
 	_put_goblin_next_to_fighter()
-	var away := _fighter().position + Vector2i(-1, 0)
+	var away := _fighter().cell + Vector2i(-1, 0)
 	_hover().on_cell_hovered(away)
 	assert_str(_tooltip().text()).contains("Attaque d'opportunité de Gobelin guerrier")
 	assert_bool(_board().path_warning).is_true()
-	assert_bool(_board().threat_preview.has(_fighter().position)).is_true()
+	assert_bool(_board().threat_preview.has(_fighter().cell)).is_true()
 
 
 func test_aiming_from_afar_draws_the_line_of_fire() -> void:
@@ -86,22 +86,22 @@ func test_aiming_from_afar_draws_the_line_of_fire() -> void:
 		if weapon.id == &"javelin":
 			javelin = weapon
 	_action_bar().on_weapon_pressed(javelin)
-	_hover().on_cell_hovered(_goblin().position)
-	assert_array(_board().aim).contains_exactly([_fighter().position, _goblin().position])
+	_hover().on_cell_hovered(_goblin().cell)
+	assert_array(_board().aim).contains_exactly([_fighter().cell, _goblin().cell])
 	assert_str(_tooltip().text()).contains("Javelot")
 
 
 func test_tooltip_hides_when_leaving_the_board() -> void:
 	await _start(FIGHTER_FIRST)
 	_put_goblin_next_to_fighter()
-	_hover().on_cell_hovered(_goblin().position)
+	_hover().on_cell_hovered(_goblin().cell)
 	_hover().on_cell_hovered(BoardView.NO_CELL)
 	assert_bool(_tooltip().visible).is_false()
 
 
 func test_right_click_opens_the_enemy_sheet_and_escape_closes_it() -> void:
 	await _start(FIGHTER_FIRST)
-	_hover().on_cell_right_clicked(_goblin().position)
+	_hover().on_cell_right_clicked(_goblin().cell)
 	assert_bool(_sheet().visible).is_true()
 	var text := _sheet().text()
 	assert_str(text).contains("Gobelin guerrier")
@@ -121,14 +121,14 @@ func test_right_click_opens_the_enemy_sheet_and_escape_closes_it() -> void:
 func test_sheet_explains_effects() -> void:
 	await _start(FIGHTER_FIRST)
 	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED))
-	_hover().on_cell_right_clicked(_goblin().position)
+	_hover().on_cell_right_clicked(_goblin().cell)
 	assert_str(_sheet().text()).contains(Texts.EFFECT_DESCRIPTIONS[Effect.PRONE])
 
 
 func test_no_sheet_for_a_hidden_enemy() -> void:
 	await _start(FIGHTER_FIRST)
 	Effects.add_effect(_state(), Effect.new(Effect.HIDDEN, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED, 20))
-	_hover().on_cell_right_clicked(_goblin().position)
+	_hover().on_cell_right_clicked(_goblin().cell)
 	assert_bool(_sheet().visible).is_false()
 
 
@@ -138,7 +138,7 @@ func test_alt_shows_the_tactical_view_while_held() -> void:
 	_runner.simulate_action_press("tactical_view")
 	await _runner.simulate_frames(1)
 	assert_bool(_board().tactical).is_true()
-	assert_bool(_board().tactical_threats.has(_fighter().position)).is_true()
+	assert_bool(_board().tactical_threats.has(_fighter().cell)).is_true()
 	var token: TokenView = _scene.session.tokens[_goblin()]
 	assert_str(token.label_text).contains("Indemne")
 	assert_str((_scene.get_node("%HintLabel") as Label).text).is_equal(Texts.TACTICAL_LEGEND)
@@ -153,7 +153,7 @@ func test_turn_budget_pips_follow_the_turn() -> void:
 	assert_bool(_budget().action_available).is_true()
 	assert_bool(_budget().bonus_available).is_true()
 	assert_int(_budget().movement_left).is_equal(6)
-	_flows().on_cell_clicked(_fighter().position + Vector2i(2, 0))
+	_flows().on_cell_clicked(_fighter().cell + Vector2i(2, 0))
 	await _settle()
 	assert_int(_budget().movement_left).is_equal(4)
 	_runner.simulate_key_pressed(KEY_3)

@@ -40,7 +40,7 @@ static func opportunity_weapons(state: CombatState, combatant: Combatant) -> Arr
 ## prévisualisations et à l'IA : chacun peut encore décider de ne pas réagir.
 static func opportunity_attackers(state: CombatState, mover: Combatant, path: Array[Vector2i]) -> Array[Combatant]:
 	var found: Array[Combatant] = []
-	var from := mover.position
+	var from := mover.cell
 	for cell in path:
 		var reactor := opportunity_reactor(state, mover, from, cell, found)
 		while reactor != null:
@@ -86,7 +86,7 @@ static func _opportunity_attackers_of(state: CombatState, mover: Combatant) -> A
 
 ## `cell` est-elle dans l'allonge de `other`, et la voit-il ?
 static func _threatens(state: CombatState, other: Combatant, weapon: WeaponDef, cell: Vector2i) -> bool:
-	return Targeting.is_cell_within_reach(other, cell, weapon) and state.line_of_sight.is_clear(other.position, cell)
+	return Targeting.is_cell_within_reach(other, cell, weapon) and state.line_of_sight.is_clear(other.cell, cell)
 
 
 ## Zones de menace : pour chaque case que `mover` ne pourrait pas quitter
@@ -100,8 +100,8 @@ static func threat_cells(state: CombatState, mover: Combatant) -> Dictionary[Vec
 		var reach := maxi(weapon.reach_feet / Movement.FEET_PER_SQUARE, 1)
 		for dx in range(-reach, reach + 1):
 			for dy in range(-reach, reach + 1):
-				var cell := other.position + Vector2i(dx, dy)
-				if cell == other.position or not state.pathfinder.is_inside(cell) or state.pathfinder.is_blocked(cell):
+				var cell := other.cell + Vector2i(dx, dy)
+				if cell == other.cell or not state.pathfinder.is_inside(cell) or state.pathfinder.is_blocked(cell):
 					continue
 				if not _threatens(state, other, weapon, cell):
 					continue

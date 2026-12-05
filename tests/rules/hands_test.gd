@@ -322,7 +322,7 @@ func test_any_dagger_joins_the_rogues_own() -> void:
 	_fight([Vector2i(9, 7)])
 	_state.ground.append(GroundItem.new(Fixtures.dagger(), Vector2i(1, 0)))
 	_end_turns_until(_rogue)
-	_rogue.position = Vector2i(1, 1)
+	_rogue.cell = Vector2i(1, 1)
 	assert_int(GroundItems.items_in_reach(_state, _rogue).size()).is_equal(1)
 	_run(InteractAction.pick_up(_rogue, &"dagger", Vector2i(1, 0)))
 	assert_int(_rogue.quantity(_weapon(_rogue, &"dagger"))).is_equal(3)
@@ -407,7 +407,7 @@ func test_a_knocked_out_monster_drops_its_weapon_too() -> void:
 	_run(AttackAction.new(_fighter, goblin, _weapon(_fighter, &"greatsword")), [15, 3, 3])
 	assert_bool(goblin.knocked_out).is_true()
 	assert_array(goblin.held).is_empty()
-	assert_int(GroundItems.items_at(_state, goblin.position).size()).is_equal(1)
+	assert_int(GroundItems.items_at(_state, goblin.cell).size()).is_equal(1)
 
 
 # --- Attaque d'opportunité ------------------------------------------------------

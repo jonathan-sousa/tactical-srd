@@ -19,7 +19,7 @@ var display_name: String
 var number: int = 0
 var side: Combatant.Side
 var hp: int
-var position: Vector2i
+var cell: Vector2i
 ## Réaction encore disponible ? Une seule entre deux de ses tours (SRD).
 var reaction_available: bool = true
 ## Utilisations restantes des capacités qui en comptent (Second souffle,
@@ -67,11 +67,11 @@ var lethal := true
 var knocked_out := false
 
 
-func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_position: Vector2i = Vector2i.ZERO) -> void:
+func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_cell: Vector2i = Vector2i.ZERO) -> void:
 	definition = p_definition
 	display_name = p_definition.display_name
 	side = p_side
-	position = p_position
+	cell = p_cell
 	hp = p_definition.max_hp
 	for feature in p_definition.features:
 		if feature.uses > 0:

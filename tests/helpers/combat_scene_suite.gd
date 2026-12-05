@@ -112,7 +112,7 @@ func _settle() -> void:
 ## Place le Gobelin juste à droite du Guerrier, pour tester une attaque sans
 ## dépendre des déplacements.
 func _put_goblin_next_to_fighter() -> void:
-	var cell := _fighter().position + Vector2i(1, 0)
+	var cell := _fighter().cell + Vector2i(1, 0)
 	assert_object(_state().combatant_at(cell)).is_null()
 	_place_goblin(cell)
 	# Embusqué, il tient son arc ; au contact, son cimeterre (sinon, pas
@@ -123,7 +123,7 @@ func _put_goblin_next_to_fighter() -> void:
 ## Déplace le Gobelin dans le moteur et son pion avec lui : les clics visent
 ## les pions affichés.
 func _place_goblin(cell: Vector2i) -> void:
-	_goblin().position = cell
+	_goblin().cell = cell
 	var token: TokenView = _scene.session.tokens[_goblin()]
 	token.cell = cell
 	token.position = (_scene.get_node("%Board") as BoardView).cell_center(cell)
@@ -137,7 +137,7 @@ func _goblin_walks_away_from_fighter(dice: Array) -> void:
 	await _runner.simulate_frames(2)
 	_put_goblin_next_to_fighter()
 	# (3,5) : libre, et le premier pas sort déjà de l'allonge du Guerrier en (1,3).
-	var away := _goblin().position + Vector2i(1, 2)
+	var away := _goblin().cell + Vector2i(1, 2)
 	MoveAction.new(_goblin(), away).execute(_state(), _scene.dice)
 	assert_object(_state().pending).is_not_null()
 	_scene.answer_pending()

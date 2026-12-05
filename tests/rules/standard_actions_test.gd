@@ -38,7 +38,7 @@ func test_dash_doubles_movement_and_uses_the_action() -> void:
 
 func test_dash_after_moving_adds_full_speed() -> void:
 	# Gobelin écarté pour que s'éloigner ne provoque pas d'attaque d'opportunité.
-	_goblin.position = Vector2i(10, 7)
+	_goblin.cell = Vector2i(10, 7)
 	_run(MoveAction.new(_fighter, Vector2i(3, 0)))
 	assert_int(_state.movement_left).is_equal(3)
 	_run(StandardAction.new(_fighter, StandardAction.DASH))

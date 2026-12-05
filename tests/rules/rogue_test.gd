@@ -293,7 +293,7 @@ func test_rogue_can_hide_behind_a_larger_ally() -> void:
 
 func test_a_larger_creature_on_the_line_conceals_the_rogue() -> void:
 	_fight(Vector2i(3, 3), Vector2i(1, 3), [Vector2i(6, 3)])
-	assert_bool(Features.conceals(_state, _rogue, _goblin(), _rogue.position)).is_true()
+	assert_bool(Features.conceals(_state, _rogue, _goblin(), _rogue.cell)).is_true()
 	# Ailleurs, rien entre eux.
 	assert_bool(Features.conceals(_state, _rogue, _goblin(), Vector2i(1, 0))).is_false()
 

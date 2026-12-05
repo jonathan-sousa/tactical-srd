@@ -77,10 +77,10 @@ func test_every_standard_action_and_effect_has_texts() -> void:
 			. is_true()
 		)
 	for constant: String in (CombatantDiedEvent as Script).get_script_constant_map():
-		var cause: StringName = (CombatantDiedEvent as Script).get_script_constant_map()[constant]
+		var reason: StringName = (CombatantDiedEvent as Script).get_script_constant_map()[constant]
 		(
-			assert_bool(Texts.DEATH_CAUSES.has(cause))
-			. override_failure_message("Cause de mort sans texte : %s" % cause)
+			assert_bool(Texts.DEATH_REASONS.has(reason))
+			. override_failure_message("Cause de mort sans texte : %s" % reason)
 			. is_true()
 		)
 	for id: StringName in [SearchAction.ID, StandUpAction.ID, HideAction.ID]:

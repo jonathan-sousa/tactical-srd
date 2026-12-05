@@ -57,10 +57,7 @@ static func release_grapples_of(state: CombatState, grappler: Combatant, reason:
 static func end_distant_grapples(state: CombatState) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
 	for effect: Effect in state.effects.duplicate():
-		if (
-			effect.id == Effect.GRAPPLED
-			and GridPathfinder.chebyshev(effect.source.position, effect.target.position) > 1
-		):
+		if effect.id == Effect.GRAPPLED and GridPathfinder.chebyshev(effect.source.cell, effect.target.cell) > 1:
 			events.append_array(end_grapple(state, effect.target, effect.source, GrappleEndedEvent.DISTANCE))
 	return events
 
@@ -71,16 +68,14 @@ static func end_distant_grapples(state: CombatState) -> Array[CombatEvent]:
 ## de cette direction (puis la plus haute, la plus à gauche). NO_CELL s'il
 ## n'y en a pas.
 static func push_cell(state: CombatState, pusher: Combatant, target: Combatant) -> Vector2i:
-	var direction := Vector2i(
-		signi(target.position.x - pusher.position.x), signi(target.position.y - pusher.position.y)
-	)
-	var straight := target.position + direction
-	var distance := GridPathfinder.chebyshev(pusher.position, target.position)
+	var direction := Vector2i(signi(target.cell.x - pusher.cell.x), signi(target.cell.y - pusher.cell.y))
+	var straight := target.cell + direction
+	var distance := GridPathfinder.chebyshev(pusher.cell, target.cell)
 	var best := CombatState.NO_CELL
 	var best_score: Array[int] = []
 	for offset in GridPathfinder.NEIGHBOUR_OFFSETS:
-		var cell := target.position + offset
-		if GridPathfinder.chebyshev(pusher.position, cell) <= distance:
+		var cell := target.cell + offset
+		if GridPathfinder.chebyshev(pusher.cell, cell) <= distance:
 			continue
 		if (
 			not state.pathfinder.is_inside(cell)
@@ -98,8 +93,8 @@ static func push_cell(state: CombatState, pusher: Combatant, target: Combatant) 
 ## Repousse `target` sur `cell` : un déplacement forcé, qui ne provoque pas
 ## d'attaque d'opportunité. Une prise désormais hors de portée prend fin.
 static func push(state: CombatState, target: Combatant, cell: Vector2i) -> Array[CombatEvent]:
-	var from := target.position
-	target.position = cell
+	var from := target.cell
+	target.cell = cell
 	var path: Array[Vector2i] = [cell]
 	var moved := CombatantMovedEvent.new(target, from, path, false, true)
 	moved.pushed = true

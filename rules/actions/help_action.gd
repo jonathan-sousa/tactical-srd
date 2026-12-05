@@ -49,7 +49,7 @@ func _validate(state: CombatState) -> StringName:
 		return _validate_assist(state)
 	if target == null or target == actor or target.dead:
 		return NO_TARGET
-	if GridPathfinder.chebyshev(actor.position, target.position) > 1:
+	if GridPathfinder.chebyshev(actor.cell, target.cell) > 1:
 		return TARGET_OUT_OF_REACH
 	if target.side == actor.side:
 		return &"" if target.is_dying() else NOT_DYING
@@ -63,7 +63,7 @@ func _validate_assist(state: CombatState) -> StringName:
 		return NO_TARGET
 	if not CharacterDef.SKILL_ABILITIES.has(skill) or not actor.definition.is_skill_proficient(skill):
 		return NOT_PROFICIENT
-	if not state.line_of_sight.is_clear(actor.position, target.position):
+	if not state.line_of_sight.is_clear(actor.cell, target.cell):
 		return TARGET_NOT_VISIBLE
 	return &""
 
@@ -100,7 +100,7 @@ func _stabilize(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 
 
 func to_dict() -> Dictionary:
-	var entry := {"type": RECORD, "cell": RecordFields.cell_to_array(target.position)}
+	var entry := {"type": RECORD, "cell": RecordFields.cell_to_array(target.cell)}
 	if not skill.is_empty():
 		entry["skill"] = str(skill)
 	return entry

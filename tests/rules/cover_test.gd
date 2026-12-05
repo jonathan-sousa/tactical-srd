@@ -91,7 +91,7 @@ func test_a_line_grazing_a_low_wall_corner_gives_no_cover() -> void:
 
 func test_a_low_wall_blocks_movement() -> void:
 	_fight(Vector2i(0, 3), [Vector2i(8, 3)], [Vector2i(1, 3)])
-	var reachable := Movement.reachable_from(_state, _fighter, _fighter.position, 6)
+	var reachable := Movement.reachable_from(_state, _fighter, _fighter.cell, 6)
 	assert_bool(reachable.has(Vector2i(1, 3))).is_false()
 	var path := Movement.find_path(_state, _fighter, Vector2i(2, 3))
 	assert_bool(path.has(Vector2i(1, 3))).is_false()
@@ -100,7 +100,7 @@ func test_a_low_wall_blocks_movement() -> void:
 
 func test_a_low_wall_does_not_block_sight_nor_allow_hiding() -> void:
 	_fight(Vector2i(0, 3), [Vector2i(3, 3)], [Vector2i(2, 3)])
-	assert_bool(_state.line_of_sight.is_clear(_fighter.position, _goblin.position)).is_true()
+	assert_bool(_state.line_of_sight.is_clear(_fighter.cell, _goblin.cell)).is_true()
 	assert_bool(Stealth.can_hide(_state, _goblin)).is_false()
 
 

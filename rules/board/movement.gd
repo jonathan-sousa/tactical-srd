@@ -63,7 +63,7 @@ static func blocking_cells(state: CombatState, mover: Combatant) -> Array[Vector
 	var cells: Array[Vector2i] = []
 	for combatant in state.combatants:
 		if _is_known_enemy(state, mover, combatant) and not combatant.is_down():
-			cells.append(combatant.position)
+			cells.append(combatant.cell)
 	# En traînant une créature agrippée, on ne traverse personne : elle
 	# finirait dans la case d'un autre (décision de MJ).
 	if not Grappling.grappled_by(state, mover).is_empty():
@@ -80,7 +80,7 @@ static func pass_through_cells(state: CombatState, mover: Combatant) -> Array[Ve
 		if combatant == mover or combatant.dead:
 			continue
 		if combatant.side == mover.side or (_is_known_enemy(state, mover, combatant) and combatant.is_down()):
-			cells.append(combatant.position)
+			cells.append(combatant.cell)
 	return cells
 
 
@@ -92,7 +92,7 @@ static func creature_difficult_cells(state: CombatState, mover: Combatant) -> Ar
 	var cells: Array[Vector2i] = []
 	for combatant in state.combatants:
 		if _is_known_enemy(state, mover, combatant) and combatant.is_down():
-			cells.append(combatant.position)
+			cells.append(combatant.cell)
 	return cells
 
 
@@ -107,7 +107,7 @@ static func _is_known_enemy(state: CombatState, mover: Combatant, other: Combata
 
 static func find_path(state: CombatState, mover: Combatant, destination: Vector2i) -> Array[Vector2i]:
 	return state.pathfinder.find_path(
-		mover.position,
+		mover.cell,
 		destination,
 		blocking_cells(state, mover),
 		pass_through_cells(state, mover),
@@ -149,7 +149,7 @@ static func is_difficult_terrain(state: CombatState, cell: Vector2i) -> bool:
 ## Cases où le combattant actif peut aller avec son déplacement restant.
 static func reachable_cells(state: CombatState) -> Dictionary[Vector2i, int]:
 	var mover := state.active()
-	return reachable_from(state, mover, mover.position, state.movement_left)
+	return reachable_from(state, mover, mover.cell, state.movement_left)
 
 
 ## Cases où `mover` pourrait finir un déplacement d'au plus `budget` cases
@@ -211,7 +211,7 @@ static func walk(
 		var skip: Array[Combatant] = []
 		if i == 0:
 			skip = already_asked
-		var reactor := OpportunityAttacks.opportunity_reactor(state, mover, mover.position, path[i], skip)
+		var reactor := OpportunityAttacks.opportunity_reactor(state, mover, mover.cell, path[i], skip)
 		if reactor != null:
 			events.append_array(trip.flush())
 			var asked := skip.duplicate()
@@ -256,7 +256,7 @@ static func resume_movement(state: CombatState, window: ReactionWindow) -> Array
 		return []
 	var mover := window.mover
 	if (
-		mover.position != window.origin
+		mover.cell != window.origin
 		or speed_in_squares(state, mover) == 0
 		or (is_crawling(state, mover) and not window.crawling)
 	):
@@ -269,7 +269,7 @@ static func resume_movement(state: CombatState, window: ReactionWindow) -> Array
 ## Ennemi caché de `mover` sur cette case, ou `null`.
 static func _hidden_enemy_at(state: CombatState, mover: Combatant, cell: Vector2i) -> Combatant:
 	for combatant in state.combatants:
-		if not combatant.dead and combatant.position == cell and Stealth.is_hidden_from(state, combatant, mover):
+		if not combatant.dead and combatant.cell == cell and Stealth.is_hidden_from(state, combatant, mover):
 			return combatant
 	return null
 
@@ -278,7 +278,7 @@ static func _hidden_enemy_at(state: CombatState, mover: Combatant, cell: Vector2
 static func sharing_cell(state: CombatState, combatant: Combatant) -> Array[Combatant]:
 	var found: Array[Combatant] = []
 	for other in state.combatants:
-		if other != combatant and not other.dead and other.position == combatant.position:
+		if other != combatant and not other.dead and other.cell == combatant.cell:
 			found.append(other)
 	return found
 
@@ -315,20 +315,20 @@ class _Trip:
 		mover = p_mover
 		unseen = p_unseen
 		dragged = p_dragged
-		_from = p_mover.position
+		_from = p_mover.cell
 		for target in dragged:
-			_dragged_from.append(target.position)
+			_dragged_from.append(target.cell)
 			_dragged_paths.append([])
 
 	## Un pas de `mover` ; une créature traînée qui n'est plus à son contact
 	## prend la case qu'il quitte.
 	func step(cell: Vector2i) -> void:
-		var left := mover.position
-		mover.position = cell
+		var left := mover.cell
+		mover.cell = cell
 		_walked.append(cell)
 		for k in dragged.size():
-			if GridPathfinder.chebyshev(dragged[k].position, cell) > 1:
-				dragged[k].position = left
+			if GridPathfinder.chebyshev(dragged[k].cell, cell) > 1:
+				dragged[k].cell = left
 				_dragged_paths[k].append(left)
 
 	## Événements des pas faits depuis le dernier appel.
@@ -336,13 +336,13 @@ class _Trip:
 		var events: Array[CombatEvent] = []
 		if not _walked.is_empty():
 			events.append(CombatantMovedEvent.new(mover, _from, _walked, unseen))
-			_from = mover.position
+			_from = mover.cell
 			_walked = []
 		for k in dragged.size():
 			if not _dragged_paths[k].is_empty():
 				var path: Array[Vector2i] = []
 				path.assign(_dragged_paths[k])
 				events.append(CombatantMovedEvent.new(dragged[k], _dragged_from[k], path, false, true))
-				_dragged_from[k] = dragged[k].position
+				_dragged_from[k] = dragged[k].cell
 				_dragged_paths[k] = []
 		return events

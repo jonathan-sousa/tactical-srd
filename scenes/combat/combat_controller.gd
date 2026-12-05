@@ -283,7 +283,7 @@ func _ready() -> void:
 	Settings.large_text_changed.connect(func(_enabled: bool) -> void: _combat_hud.apply_text_size())
 	for combatant in _session.state.combatants:
 		var token := TokenView.new()
-		token.setup(combatant, combatant.position, _session.board.cell_center(combatant.position))
+		token.setup(combatant, combatant.cell, _session.board.cell_center(combatant.cell))
 		_tokens_root.add_child(token)
 		_session.tokens[combatant] = token
 		token.exact_hp = Knowledge.shows_exact_hp(_session.state, combatant)

@@ -47,7 +47,7 @@ func test_a_hit_on_an_unconscious_target_within_5_feet_is_critical() -> void:
 	assert_bool(AttackSequence.is_automatic_critical(_fighter, _goblin)).is_false()
 	_goblin.hp = 0
 	assert_bool(AttackSequence.is_automatic_critical(_fighter, _goblin)).is_true()
-	_goblin.position = Vector2i(3, 0)
+	_goblin.cell = Vector2i(3, 0)
 	assert_bool(AttackSequence.is_automatic_critical(_fighter, _goblin)).is_false()
 
 

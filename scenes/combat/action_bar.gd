@@ -320,7 +320,7 @@ func _action_preview_text(id: StringName) -> String:
 			var speed := Movement.speed_in_squares(session.state, session.player)
 			var current := Movement.reachable_cells(session.state)
 			var extended := Movement.reachable_from(
-				session.state, session.player, session.player.position, session.state.movement_left + speed
+				session.state, session.player, session.player.cell, session.state.movement_left + speed
 			)
 			var extra: Array[Vector2i] = []
 			for cell: Vector2i in extended:

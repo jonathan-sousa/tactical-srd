@@ -62,7 +62,7 @@ func test_monster_dies_at_zero_hp() -> void:
 	assert_bool(_goblin.dead).is_true()
 	var died := _events_of(events, CombatantDiedEvent)
 	assert_int(died.size()).is_equal(1)
-	assert_str((died[0] as CombatantDiedEvent).cause).is_equal(CombatantDiedEvent.MONSTER_AT_ZERO)
+	assert_str((died[0] as CombatantDiedEvent).reason).is_equal(CombatantDiedEvent.MONSTER_AT_ZERO)
 	assert_bool(_state.over).is_true()
 	assert_int(_state.winner).is_equal(Combatant.Side.PLAYER)
 	# Un mort ne tient plus sa case.
@@ -89,7 +89,7 @@ func test_massive_damage_kills_outright() -> void:
 	# 18 dégâts : 6 pour tomber à 0, il en reste 12, ses PV maximum.
 	var events := HitPoints.apply_damage(_state, _fighter, 18, DamageType.Type.SLASHING)
 	assert_bool(_fighter.dead).is_true()
-	assert_str((_events_of(events, CombatantDiedEvent)[0] as CombatantDiedEvent).cause).is_equal(
+	assert_str((_events_of(events, CombatantDiedEvent)[0] as CombatantDiedEvent).reason).is_equal(
 		CombatantDiedEvent.MASSIVE_DAMAGE
 	)
 	assert_bool(_state.over).is_true()
@@ -117,7 +117,7 @@ func test_unconscious_fighter_makes_no_opportunity_attack() -> void:
 	_drop_fighter()
 	var events := MoveAction.new(_goblin, Vector2i(4, 1)).execute(_state, _dice([]))
 	assert_object(_state.pending).is_null()
-	assert_that(_goblin.position).is_equal(Vector2i(4, 1))
+	assert_that(_goblin.cell).is_equal(Vector2i(4, 1))
 	assert_int(_events_of(events, ReactionTriggeredEvent).size()).is_equal(0)
 
 
@@ -182,7 +182,7 @@ func test_three_failures_kill() -> void:
 	_fighter.death_save_failures = 2
 	var events := _goblin_ends_turn([5])
 	assert_bool(_fighter.dead).is_true()
-	assert_str((_events_of(events, CombatantDiedEvent)[0] as CombatantDiedEvent).cause).is_equal(
+	assert_str((_events_of(events, CombatantDiedEvent)[0] as CombatantDiedEvent).reason).is_equal(
 		CombatantDiedEvent.DEATH_SAVES
 	)
 	assert_bool(_state.over).is_true()

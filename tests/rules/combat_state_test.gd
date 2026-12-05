@@ -41,8 +41,8 @@ func test_start_rolls_initiative_and_starts_first_turn() -> void:
 
 
 func test_combatants_start_on_their_cells() -> void:
-	assert_that(_fighter.position).is_equal(Vector2i(0, 0))
-	assert_that(_goblin.position).is_equal(Vector2i(5, 0))
+	assert_that(_fighter.cell).is_equal(Vector2i(0, 0))
+	assert_that(_goblin.cell).is_equal(Vector2i(5, 0))
 	assert_int(_fighter.side).is_equal(Combatant.Side.PLAYER)
 	assert_int(_goblin.side).is_equal(Combatant.Side.ENEMY)
 
@@ -63,7 +63,7 @@ func test_move_event_contains_the_path() -> void:
 	var moved := events[0] as CombatantMovedEvent
 	assert_that(moved.from).is_equal(Vector2i(0, 0))
 	assert_array(moved.path).contains_exactly(Vector2i(1, 1), Vector2i(2, 2))
-	assert_that(_fighter.position).is_equal(Vector2i(2, 2))
+	assert_that(_fighter.cell).is_equal(Vector2i(2, 2))
 
 
 func test_cannot_move_beyond_speed_in_one_go() -> void:
