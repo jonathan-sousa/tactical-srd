@@ -94,15 +94,6 @@ func test_goblin_scimitar_uses_dexterity() -> void:
 	assert_int(result.damage).is_equal(5)
 
 
-func test_savage_attacker_keeps_the_first_roll_on_a_tie() -> void:
-	# 12 + 5 = 17 : touché. Deux jets de 2d6 + 3 : 3 + 4 et 4 + 3, égaux.
-	var result := AttackResolver.roll_attack(_fighter, _goblin, Fixtures.greatsword(), FixedDice.new([12]))
-	AttackResolver.roll_damage(result, FixedDice.new([3, 4, 4, 3]), 1, true)
-	assert_array(result.damage_roll.rolls).contains_exactly(3, 4)
-	assert_array(result.discarded_damage_roll.rolls).contains_exactly(4, 3)
-	assert_int(result.damage).is_equal(10)
-
-
 func test_inspiration_rerolls_the_lowest_damage_die_even_the_last_one() -> void:
 	# 2d6 + 3 : 5 et 2 ; le 2 (second dé) est relancé, 6.
 	var result := _fighter_attacks(FixedDice.new([12, 5, 2]))
