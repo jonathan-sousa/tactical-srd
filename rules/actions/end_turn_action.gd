@@ -2,6 +2,8 @@
 class_name EndTurnAction
 extends Action
 
+const ID := &"end_turn"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "end_turn"
 

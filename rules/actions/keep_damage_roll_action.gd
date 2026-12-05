@@ -3,6 +3,8 @@
 class_name KeepDamageRollAction
 extends Action
 
+const ID := &"keep_damage_roll"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "keep_damage_roll"
 

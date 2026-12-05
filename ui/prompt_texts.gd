@@ -15,7 +15,7 @@ static func ready_trigger_prompt(response: String) -> String:
 ## Réponse préparée, en clair : « attaquer (Épée à deux mains) », « agripper »,
 ## « se déplacer ».
 static func ready_response(plan: ReadiedPlan) -> String:
-	if plan.response == ReadyAction.ATTACK:
+	if plan.response == AttackAction.ID:
 		if plan.is_grapple_or_shove():
 			return Texts.UNARMED_MODE_NAMES[plan.unarmed_mode].to_lower()
 		return "attaquer (%s)" % plan.weapon.display_name

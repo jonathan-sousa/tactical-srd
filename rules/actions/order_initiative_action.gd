@@ -4,6 +4,8 @@
 class_name OrderInitiativeAction
 extends Action
 
+const ID := &"order_initiative"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "order_initiative"
 

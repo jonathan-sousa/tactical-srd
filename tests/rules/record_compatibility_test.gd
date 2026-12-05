@@ -112,6 +112,9 @@ func test_every_recordable_action_has_a_reader() -> void:
 		declared[type] = path
 		if not CombatRecord.known_types().has(type):
 			fail("%s déclare RECORD « %s » mais CombatRecord ne sait pas le lire." % [path, type])
+		# Nomenclature : une action proposée au joueur a aussi son ID.
+		if typeof(constants.get("ID")) != TYPE_STRING_NAME:
+			fail("%s déclare RECORD mais pas d'ID (StringName)." % path)
 	# Et la table ne lit rien que personne ne déclare.
 	for type in CombatRecord.known_types():
 		if not declared.has(type):

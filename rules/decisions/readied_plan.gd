@@ -6,7 +6,7 @@ class_name ReadiedPlan
 extends RefCounted
 
 var combatant: Combatant
-## Réponse : ReadyAction.ATTACK, ReadyAction.MOVE, ou l'identifiant d'une
+## Réponse : AttackAction.ID, MoveAction.ID, ou l'identifiant d'une
 ## action (StandardAction.DODGE, SearchAction.ID…).
 var response: StringName
 ## Déclencheur : ReadyAction.ADJACENT, IN_RANGE ou APPEARS.
@@ -53,7 +53,7 @@ func accepts(action: Action, trigger_creature: Combatant) -> bool:
 	if action == null or not action.readied or action.actor != combatant:
 		return false
 	match response:
-		ReadyAction.ATTACK:
+		AttackAction.ID:
 			if is_grapple_or_shove():
 				var strike := action as UnarmedStrikeAction
 				var mode := (
@@ -71,7 +71,7 @@ func accepts(action: Action, trigger_creature: Combatant) -> bool:
 			return (
 				attack != null and not attack.off_hand and attack.weapon == weapon and attack.target == trigger_creature
 			)
-		ReadyAction.MOVE, StandardAction.DASH:
+		MoveAction.ID, StandardAction.DASH:
 			return action is MoveAction and not (action as MoveAction).disengage
 		StandardAction.DISENGAGE:
 			return action is MoveAction and (action as MoveAction).disengage

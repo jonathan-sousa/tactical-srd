@@ -25,11 +25,9 @@ const ID := &"ready"
 
 ## Réponses : attaquer (l'action Attaque, une attaque), se déplacer jusqu'à
 ## sa vitesse, ou une autre action de la barre.
-const ATTACK := &"attack"
-const MOVE := &"move"
 const RESPONSES: Array[StringName] = [
-	ATTACK,
-	MOVE,
+	AttackAction.ID,
+	MoveAction.ID,
 	StandardAction.DASH,
 	StandardAction.DISENGAGE,
 	StandardAction.DODGE,
