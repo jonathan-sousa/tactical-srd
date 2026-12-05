@@ -423,7 +423,7 @@ func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:
 	var body := (
 		HudTexts.weapon_tooltip(session.player, weapon)
 		+ "\n"
-		+ Texts.colored(HudTexts.weapon_whereabouts(session.player, weapon, session.state), Palette.ALLY)
+		+ Texts.colored(HudTexts.weapon_whereabouts(session.state, session.player, weapon), Palette.ALLY)
 	)
 	_show_button_tip(title, body, button)
 

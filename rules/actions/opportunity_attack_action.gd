@@ -61,7 +61,7 @@ func to_record() -> Dictionary:
 
 ## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
 ## invalide.
-static func from_record(entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+static func from_record(_state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	# `weapon` : absent avant la v3, la première arme de corps à corps.
 	if not entry.has("weapon"):
 		return OpportunityAttackAction.new(actor)

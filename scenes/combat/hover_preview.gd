@@ -74,7 +74,7 @@ func open_sheet(combatant: Combatant) -> void:
 	session.action_tip.hide_content()
 	session.sheet.open(
 		HudTexts.combatant_sheet(
-			combatant, session.state, is_enemy, Knowledge.shows_exact_hp(session.state, combatant)
+			session.state, combatant, is_enemy, Knowledge.shows_exact_hp(session.state, combatant)
 		),
 		session.board_area.get_global_rect()
 	)

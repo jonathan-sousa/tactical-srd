@@ -147,8 +147,8 @@ static func hit_die_prompt(definition: CharacterDef, member: PartyMember) -> Str
 
 
 ## Égalité d'initiative entre personnages.
-static func initiative_tie_prompt(window: InitiativeTieWindow, state: CombatState) -> String:
-	return "Égalité d'initiative (%d) : qui joue en premier ?" % LogTexts.initiative_of(window.tied[0], state)
+static func initiative_tie_prompt(state: CombatState, window: InitiativeTieWindow) -> String:
+	return "Égalité d'initiative (%d) : qui joue en premier ?" % LogTexts.initiative_of(state, window.tied[0])
 
 
 ## Un geste proposé par le bouton Interagir : « Ramasser : Javelot ».

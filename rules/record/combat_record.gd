@@ -67,7 +67,7 @@ static func encode(action: Action) -> Dictionary:
 
 ## Reconstruit l'action d'un choix enregistré, pour `actor`, avec le
 ## `from_record` de son type. `null` si l'entrée est invalide.
-static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+static func decode(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	# Un fichier modifié à la main peut contenir n'importe quoi : le type doit
 	# être une chaîne avant d'être cherché dans la table.
 	var type: Variant = entry.get("type")
@@ -76,7 +76,7 @@ static func decode(entry: Dictionary, actor: Combatant, state: CombatState) -> A
 	var decoder: Callable = _decoders().get(type, Callable())
 	if not decoder.is_valid():
 		return null
-	return decoder.call(entry, actor, state)
+	return decoder.call(state, actor, entry)
 
 
 ## Types de choix que `decode` sait lire (le `RECORD` de chaque action).

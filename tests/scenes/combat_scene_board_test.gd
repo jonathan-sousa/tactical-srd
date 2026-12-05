@@ -32,11 +32,11 @@ func test_enemy_hit_points_are_approximate_until_the_monster_is_studied() -> voi
 
 func test_an_unknown_monster_sheet_hides_its_attacks_and_traits() -> void:
 	await _start(FIGHTER_FIRST)
-	var sheet := HudTexts.combatant_sheet(_goblin(), _state(), true, false)
+	var sheet := HudTexts.combatant_sheet(_state(), _goblin(), true, false)
 	assert_str(sheet).contains(Texts.SHEET_UNKNOWN).not_contains("au toucher")
 	assert_str(sheet).contains("CA 15")
 	_state().known_monsters.append(_goblin().definition.id)
-	sheet = HudTexts.combatant_sheet(_goblin(), _state(), true, true)
+	sheet = HudTexts.combatant_sheet(_state(), _goblin(), true, true)
 	assert_str(sheet).not_contains(Texts.SHEET_UNKNOWN).contains("au toucher")
 
 

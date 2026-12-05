@@ -27,7 +27,7 @@ func refresh() -> void:
 	# Une arme ramassée rejoint le volet Attaque : on reconstruit la barre.
 	if session.weapon_buttons.size() != PlayerOptions.attack_weapons(session).size():
 		action_bar.build_command_bar()
-	session.panel.refresh(session.player, session.state)
+	session.panel.refresh(session.state, session.player)
 	session.initiative_bar.refresh(session.state, session.player)
 	for combatant: Combatant in session.tokens:
 		session.tokens[combatant].conditions = Effects.effects_on(session.state, combatant)

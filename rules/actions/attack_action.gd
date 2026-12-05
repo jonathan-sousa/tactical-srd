@@ -157,7 +157,7 @@ func to_record() -> Dictionary:
 
 ## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
 ## invalide.
-static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var target_cell: Variant = RecordFields.array_to_cell(entry.get("cell"))
 	var record_weapon := RecordFields.weapon(actor, entry.get("weapon"))
 	# `off_hand` : absent des enregistrements d'avant le Roublard.

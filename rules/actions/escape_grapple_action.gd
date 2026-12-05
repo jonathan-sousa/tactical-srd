@@ -14,7 +14,7 @@ const RECORD := "escape"
 ## Compétence la plus sûre pour se libérer : celle où un allié l'aide
 ## (action Aider, `state` donné), sinon Acrobaties si son bonus est plus
 ## grand, sinon Athlétisme.
-static func skill(combatant: Combatant, state: CombatState = null) -> StringName:
+static func skill(state: CombatState, combatant: Combatant) -> StringName:
 	if state != null:
 		for helped: StringName in [CharacterDef.ACROBATICS, CharacterDef.ATHLETICS]:
 			if Effects.assist_for(state, combatant, helped) != null:
@@ -27,7 +27,7 @@ static func skill(combatant: Combatant, state: CombatState = null) -> StringName
 
 ## Chance de se libérer, de 0.0 à 1.0.
 static func success_chance(combatant: Combatant, dc: int) -> float:
-	var bonus := combatant.definition.skill_bonus(skill(combatant))
+	var bonus := combatant.definition.skill_bonus(skill(null, combatant))
 	var faces := 0
 	for natural in range(1, 21):
 		if natural + bonus >= dc:
@@ -52,7 +52,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var grapple := Effects.effect_on(state, actor, Effect.GRAPPLED)
 	var grappler := grapple.source
 	var dc := grapple.value
-	var used := skill(actor, state)
+	var used := skill(state, actor)
 	var bonus := actor.definition.skill_bonus(used)
 	var label := D20Test.ACROBATICS if used == CharacterDef.ACROBATICS else D20Test.ATHLETICS
 	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, label, Dice.RollMode.NORMAL, bonus, dc)
@@ -73,5 +73,5 @@ func to_record() -> Dictionary:
 
 ## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
 ## invalide.
-static func from_record(_entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+static func from_record(_state: CombatState, actor: Combatant, _entry: Dictionary) -> Action:
 	return EscapeGrappleAction.new(actor)

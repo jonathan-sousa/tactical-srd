@@ -38,5 +38,5 @@ func to_record() -> Dictionary:
 
 ## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
 ## invalide.
-static func from_record(_entry: Dictionary, actor: Combatant, _state: CombatState) -> Action:
+static func from_record(_state: CombatState, actor: Combatant, _entry: Dictionary) -> Action:
 	return StandUpAction.new(actor)

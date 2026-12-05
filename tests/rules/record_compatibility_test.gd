@@ -48,7 +48,7 @@ func test_entries_written_by_1_7_1_read_and_write_back_identically() -> void:
 		types[str(entry["type"])] = true
 		var actor := _actor_at(state, case["actor_cell"])
 		assert_object(actor).override_failure_message("Personne en %s" % [case["actor_cell"]]).is_not_null()
-		var action := CombatRecord.decode(entry, actor, state)
+		var action := CombatRecord.decode(state, actor, entry)
 		assert_object(action).override_failure_message("Illisible : %s" % [entry]).is_not_null()
 		if action == null:
 			continue
