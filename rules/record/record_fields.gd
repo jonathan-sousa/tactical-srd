@@ -1,5 +1,5 @@
 ## Champs communs des enregistrements de combat (cases, armes, nombres),
-## écrits et relus par les actions (Action.to_record, from_record). Le
+## écrits et relus par les actions (Action.to_dict, from_dict). Le
 ## fichier vient de `user://` : chaque valeur relue est vérifiée.
 class_name RecordFields
 extends RefCounted

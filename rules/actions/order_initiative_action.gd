@@ -38,12 +38,12 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	return state.after_initiative_ties()
 
 
-func to_record() -> Dictionary:
+func to_dict() -> Dictionary:
 	return {"type": RECORD, "first": RecordFields.cell_to_array(first.position)}
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var first_one := RecordFields.combatant_at(state, entry.get("first"))
 	return OrderInitiativeAction.new(actor, first_one) if first_one != null else null

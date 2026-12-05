@@ -191,7 +191,7 @@ func _validate(raw: Dictionary) -> Dictionary:
 	var completed: Variant = raw.get("story_completed", false)
 	if typeof(completed) != TYPE_BOOL:
 		return {}
-	var members := PartyMember.list_from(raw.get("party"))
+	var members := PartyMember.from_dict_list(raw.get("party"))
 	if members.is_empty():
 		return {}
 	var saved_at: Variant = raw.get("saved_at", "")
@@ -210,7 +210,7 @@ func _validate(raw: Dictionary) -> Dictionary:
 		"saved_at": saved_at if typeof(saved_at) == TYPE_STRING else "",
 		"story_step": raw["story_step"],
 		"story_completed": completed,
-		"party": PartyMember.list_to(members),
+		"party": PartyMember.to_dict_list(members),
 		"pending_rest": pending_rest,
 		"known_monsters": (known as Array).duplicate(),
 	}
@@ -225,7 +225,7 @@ func restore_into(game: GameStateScript) -> bool:
 		game
 		. restore(
 			StringName(data["story_step"]),
-			PartyMember.list_from(data["party"]),
+			PartyMember.from_dict_list(data["party"]),
 			data["story_completed"],
 			data["pending_rest"],
 			_known_from(data["known_monsters"]),
@@ -247,7 +247,7 @@ static func snapshot(game: GameStateScript) -> Dictionary:
 		"saved_at": Time.get_datetime_string_from_system(true) + "Z",
 		"story_step": str(game.current_step_id),
 		"story_completed": game.story_completed,
-		"party": PartyMember.list_to(game.party),
+		"party": PartyMember.to_dict_list(game.party),
 		"pending_rest": game.pending_rest,
 		"known_monsters": _known_to(game.known_monsters),
 	}

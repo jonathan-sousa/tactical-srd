@@ -127,7 +127,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	return events
 
 
-func to_record() -> Dictionary:
+func to_dict() -> Dictionary:
 	var entry := {
 		"type": RECORD,
 		"response": str(response),
@@ -140,9 +140,9 @@ func to_record() -> Dictionary:
 	return entry
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(_state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+static func from_dict(_state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var record_response: Variant = entry.get("response")
 	var record_trigger: Variant = entry.get("trigger")
 	var ready_weapon := RecordFields.weapon(actor, entry.get("weapon"))

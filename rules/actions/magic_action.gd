@@ -166,16 +166,16 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	return events
 
 
-func to_record() -> Dictionary:
+func to_dict() -> Dictionary:
 	var cells: Array = []
 	for dart_target in targets:
 		cells.append(RecordFields.cell_to_array(dart_target.position))
 	return {"type": RECORD, "item": str(item.id), "charges": charges, "targets": cells}
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	# Une baguette tombée en poussière en préparant le sort : on la retrouve
 	# parmi les armes du jeu.
 	var magic_item := RecordFields.item(actor, entry.get("item"), true) as MagicItemDef

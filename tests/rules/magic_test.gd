@@ -285,8 +285,8 @@ func test_a_wand_picked_up_by_an_ally_comes_back_with_its_starting_charges() -> 
 
 func test_casting_is_recorded_and_read_back() -> void:
 	_fight([Vector2i(6, 2), Vector2i(8, 4)])
-	var entry := CombatRecord.encode(_cast(2, [_goblin(0), _goblin(1), _goblin(1), _goblin(0)]))
-	var decoded := CombatRecord.decode(_state, _rogue, entry) as MagicAction
+	var entry := _cast(2, [_goblin(0), _goblin(1), _goblin(1), _goblin(0)]).to_dict()
+	var decoded := CombatRecord.action_from_dict(_state, _rogue, entry) as MagicAction
 	assert_object(decoded).is_not_null()
 	assert_int(decoded.charges).is_equal(2)
 	assert_array(decoded.targets).contains_exactly([_goblin(0), _goblin(1), _goblin(1), _goblin(0)])

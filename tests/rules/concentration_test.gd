@@ -211,7 +211,7 @@ func test_readying_the_last_charge_rolls_for_the_wand() -> void:
 
 func test_readying_magic_is_recorded_and_read_back() -> void:
 	_fight()
-	var decoded := CombatRecord.decode(_state, _rogue, CombatRecord.encode(_ready_magic(3))) as ReadyAction
+	var decoded := CombatRecord.action_from_dict(_state, _rogue, _ready_magic(3).to_dict()) as ReadyAction
 	assert_object(decoded).is_not_null()
 	assert_str(decoded.response).is_equal(MagicAction.ID)
 	assert_int(decoded.charges).is_equal(3)

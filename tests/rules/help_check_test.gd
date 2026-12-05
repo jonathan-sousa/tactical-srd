@@ -181,13 +181,15 @@ func test_escaping_a_grapple_uses_the_assisted_skill() -> void:
 
 func test_assisting_is_recorded_and_read_back() -> void:
 	_fight(Vector2i(0, 0), Vector2i(0, 2), [Vector2i(9, 7)])
-	var entry := CombatRecord.encode(HelpAction.assist(_rogue, _fighter, CharacterDef.STEALTH))
-	var decoded := CombatRecord.decode(_state, _rogue, entry) as HelpAction
+	var entry := HelpAction.assist(_rogue, _fighter, CharacterDef.STEALTH).to_dict()
+	var decoded := CombatRecord.action_from_dict(_state, _rogue, entry) as HelpAction
 	assert_object(decoded).is_not_null()
 	assert_object(decoded.target).is_same(_fighter)
 	assert_str(decoded.skill).is_equal(CharacterDef.STEALTH)
 	(
-		assert_object(CombatRecord.decode(_state, _rogue, {"type": HelpAction.RECORD, "cell": [0, 2], "skill": "nope"}))
+		assert_object(
+			CombatRecord.action_from_dict(_state, _rogue, {"type": HelpAction.RECORD, "cell": [0, 2], "skill": "nope"})
+		)
 		. is_null()
 	)
 

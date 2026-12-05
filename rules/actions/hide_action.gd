@@ -50,11 +50,11 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	return Stealth.roll_hide(state, actor, dice, bonus_action)
 
 
-func to_record() -> Dictionary:
+func to_dict() -> Dictionary:
 	return {"type": RECORD, "bonus": bonus_action}
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(_state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+static func from_dict(_state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	return HideAction.new(actor, entry["bonus"]) if typeof(entry.get("bonus")) == TYPE_BOOL else null
