@@ -284,6 +284,7 @@ func test_hint_reminds_the_gestures_on_the_player_turn() -> void:
 func test_a_refusal_shows_in_red_then_fades() -> void:
 	await _start(FIGHTER_FIRST)
 	var hint: Label = _scene.get_node("%HintLabel")
+	_hud().warning_seconds = 0.1
 	# Foncer deux fois : la seconde est refusée (action déjà utilisée).
 	_runner.simulate_key_pressed(KEY_1)
 	await _settle()
@@ -296,7 +297,7 @@ func test_a_refusal_shows_in_red_then_fades() -> void:
 	# Le survol ne l'efface pas ; le délai, si.
 	_hover().on_cell_hovered(_fighter().cell + Vector2i(1, 0))
 	assert_str(hint.text).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
-	await get_tree().create_timer(3.3).timeout
+	await get_tree().create_timer(0.2).timeout
 	assert_str(hint.text).is_not_equal(Texts.reason(Action.ACTION_ALREADY_USED))
 	assert_that(hint.get_theme_color(&"font_color")).is_not_equal(Palette.DANGER)
 

@@ -15,6 +15,9 @@ const CREDITS := "res://scenes/credits/credits.tscn"
 
 const FADE_DURATION := 0.25
 
+## Durée de chaque fondu ; un test la raccourcit.
+var fade_duration := FADE_DURATION
+
 var _veil := ColorRect.new()
 var _busy := false
 ## Scène en cours d'ouverture.
@@ -54,11 +57,7 @@ func go_to(scene_path: String) -> void:
 	await _fade_to(1.0)
 
 	get_tree().paused = false
-	var error := get_tree().change_scene_to_file(scene_path)
-	if error != OK:
-		push_error("SceneRouter : impossible d'ouvrir %s (%s)." % [scene_path, error_string(error)])
-	else:
-		await get_tree().scene_changed
+	await _open(scene_path)
 
 	await _fade_to(0.0)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -70,7 +69,17 @@ func go_to(scene_path: String) -> void:
 		go_to(next)
 
 
+## Remplace la scène en cours, une fois le voile noir. Un test la redéfinit :
+## le lanceur de gdUnit4 est lui-même la scène en cours.
+func _open(scene_path: String) -> void:
+	var error := get_tree().change_scene_to_file(scene_path)
+	if error != OK:
+		push_error("SceneRouter : impossible d'ouvrir %s (%s)." % [scene_path, error_string(error)])
+		return
+	await get_tree().scene_changed
+
+
 func _fade_to(alpha: float) -> void:
 	var tween := create_tween()
-	tween.tween_property(_veil, "modulate:a", alpha, FADE_DURATION)
+	tween.tween_property(_veil, "modulate:a", alpha, fade_duration)
 	await tween.finished

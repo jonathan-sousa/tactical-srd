@@ -5,7 +5,8 @@
 class_name CombatHud
 extends Node
 
-## Un refus reste affiché ce temps-là sous le plateau, puis s'efface.
+## Un refus reste affiché ce temps-là sous le plateau, puis s'efface (voir
+## `warning_seconds`).
 const HINT_WARNING_SECONDS := 3.0
 ## Rounds pendant lesquels le rappel des gestes s'affiche sous le plateau.
 const HINT_GESTURE_ROUNDS := 2
@@ -17,6 +18,8 @@ const HINT_GESTURE_ROUNDS := 2
 
 ## État partagé de la scène (donné par le contrôleur).
 var session: CombatSession
+## Durée d'affichage d'un refus ; un test la raccourcit.
+var warning_seconds := HINT_WARNING_SECONDS
 
 ## Numéro du dernier message de la ligne d'aide : un refus ne s'efface que
 ## s'il est encore affiché.
@@ -140,7 +143,7 @@ func _spread_shared_tokens() -> void:
 
 ## Ligne d'aide sous le plateau : seulement ce qui sert sur le moment (un
 ## mode en cours, le tour adverse, un refus…). `warning` : un refus, en
-## rouge, qui s'efface de lui-même au bout de HINT_WARNING_SECONDS.
+## rouge, qui s'efface de lui-même au bout de `warning_seconds`.
 func set_hint(text: String, warning: bool = false) -> void:
 	session.hint_label.text = text
 	_hint_serial += 1
@@ -152,7 +155,7 @@ func set_hint(text: String, warning: bool = false) -> void:
 	var serial := _hint_serial
 	# Note Godot : create_timer(durée, false) : le minuteur s'arrête pendant
 	# la pause.
-	await get_tree().create_timer(HINT_WARNING_SECONDS, false).timeout
+	await get_tree().create_timer(warning_seconds, false).timeout
 	if serial == _hint_serial and is_inside_tree():
 		set_hint(idle_hint())
 
