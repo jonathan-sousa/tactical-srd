@@ -36,7 +36,7 @@ var _autoplay_wait := 0.0
 @onready var _skip_button: Button = %SkipButton
 @onready var _history_button: Button = %HistoryButton
 @onready var _history_panel: PanelContainer = %HistoryPanel
-@onready var _history_text: RichTextLabel = %HistoryText
+@onready var _history_text_label: RichTextLabel = %HistoryTextLabel
 
 
 func _ready() -> void:
@@ -192,16 +192,16 @@ func toggle_history() -> void:
 		_history_panel.hide()
 		_history_button.text = Texts.DIALOGUE_HISTORY
 		return
-	_history_text.clear()
+	_history_text_label.clear()
 	for i in _index + 1:
 		var line := dialogue.lines[i]
-		_history_text.push_color(Palette.GOLD)
-		_history_text.add_text(line.speaker)
-		_history_text.pop()
-		_history_text.newline()
-		_history_text.add_text(line.text)
-		_history_text.newline()
-		_history_text.newline()
+		_history_text_label.push_color(Palette.GOLD)
+		_history_text_label.add_text(line.speaker)
+		_history_text_label.pop()
+		_history_text_label.newline()
+		_history_text_label.add_text(line.text)
+		_history_text_label.newline()
+		_history_text_label.newline()
 	_history_panel.show()
 	_history_button.text = Texts.DIALOGUE_HISTORY_CLOSE
 
@@ -212,7 +212,7 @@ func is_history_open() -> bool:
 
 func _apply_text_size() -> void:
 	_text_label.add_theme_font_size_override(&"font_size", Settings.font_size(22, 26))
-	_history_text.add_theme_font_size_override(&"normal_font_size", Settings.font_size(18, 22))
+	_history_text_label.add_theme_font_size_override(&"normal_font_size", Settings.font_size(18, 22))
 
 
 static func _key_shortcut(key: Key) -> Shortcut:

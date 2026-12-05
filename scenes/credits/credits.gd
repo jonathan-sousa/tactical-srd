@@ -10,18 +10,18 @@ const MUTED_COLOR := Palette.MUTED
 ## Texte de la licence de la police, livré avec le jeu (voir export_presets.cfg).
 const FONT_LICENSE_PATH := "res://assets/fonts/OFL.txt"
 
-@onready var _title_label: Label = %CreditsTitle
-@onready var _body: RichTextLabel = %CreditsBody
-@onready var _back_button: Button = %CreditsBackButton
+@onready var _credits_title_label: Label = %CreditsTitleLabel
+@onready var _credits_body_label: RichTextLabel = %CreditsBodyLabel
+@onready var _credits_back_button: Button = %CreditsBackButton
 
 
 func _ready() -> void:
-	_title_label.text = Texts.CREDITS
+	_credits_title_label.text = Texts.CREDITS
 	AudioManager.play_music(AudioManager.MENU_MUSIC)
-	_back_button.text = Texts.BACK
-	_back_button.pressed.connect(_back)
+	_credits_back_button.text = Texts.BACK
+	_credits_back_button.pressed.connect(_back)
 	_fill()
-	_back_button.grab_focus()
+	_credits_back_button.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -35,7 +35,7 @@ func _back() -> void:
 
 
 func _fill() -> void:
-	_body.clear()
+	_credits_body_label.clear()
 	_heading(str(ProjectSettings.get_setting("application/config/name")))
 
 	_heading(Texts.CREDITS_RULES)
@@ -68,29 +68,29 @@ func _fill() -> void:
 	for name: String in licenses:
 		_subheading(name)
 		_paragraph(licenses[name], MUTED_COLOR)
-	_body.scroll_to_line(0)
+	_credits_body_label.scroll_to_line(0)
 
 
 func _heading(text: String) -> void:
-	_body.push_font_size(26)
-	_body.push_color(HEADING_COLOR)
-	_body.add_text(text)
-	_body.pop()
-	_body.pop()
-	_body.add_text("\n\n")
+	_credits_body_label.push_font_size(26)
+	_credits_body_label.push_color(HEADING_COLOR)
+	_credits_body_label.add_text(text)
+	_credits_body_label.pop()
+	_credits_body_label.pop()
+	_credits_body_label.add_text("\n\n")
 
 
 func _subheading(text: String) -> void:
-	_body.push_color(HEADING_COLOR)
-	_body.add_text(text)
-	_body.pop()
-	_body.add_text("\n")
+	_credits_body_label.push_color(HEADING_COLOR)
+	_credits_body_label.add_text(text)
+	_credits_body_label.pop()
+	_credits_body_label.add_text("\n")
 
 
 func _paragraph(text: String, color: Color = Color(0.92, 0.9, 0.86)) -> void:
-	_body.push_color(color)
+	_credits_body_label.push_color(color)
 	# add_text n'interprète pas le BBCode : les textes de licence s'affichent
 	# tels quels, crochets compris.
-	_body.add_text(text)
-	_body.pop()
-	_body.add_text("\n\n")
+	_credits_body_label.add_text(text)
+	_credits_body_label.pop()
+	_credits_body_label.add_text("\n\n")
