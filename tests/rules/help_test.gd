@@ -110,7 +110,7 @@ func test_stabilizing_a_dying_ally() -> void:
 	# Médecine : 9 + 1 = 10 contre DD 10, réussi.
 	var events := HelpAction.new(_fighter, _rogue).execute(_state, _dice([9]))
 	var attempt := events[0] as StabilizeAttemptedEvent
-	assert_int(attempt.total).is_equal(10)
+	assert_int(attempt.total()).is_equal(10)
 	assert_bool(attempt.success).is_true()
 	assert_bool(_rogue.stable).is_true()
 	assert_bool(_rogue.is_dying()).is_false()
@@ -150,7 +150,7 @@ func test_halfling_luck_applies_to_the_medicine_check() -> void:
 	assert_object(_state.pending).is_instanceof(LuckWindow)
 	var events := UseLuckAction.new(_rogue).execute(_state, _dice([12]))
 	var attempt := events[0] as StabilizeAttemptedEvent
-	assert_int(attempt.d20).is_equal(12)
+	assert_int(attempt.roll.natural).is_equal(12)
 	assert_bool(attempt.lucky).is_true()
 	assert_bool(_fighter.stable).is_true()
 

@@ -170,11 +170,18 @@ func test_death_save_lines() -> void:
 
 func test_hide_line_keeps_the_successful_total_secret() -> void:
 	var goblin := Combatant.new(Fixtures.full_goblin(), Combatant.Side.ENEMY)
-	var hidden := LogTexts.hide_line(HideAttemptedEvent.new(goblin, 12, 6, true, true))
+	var hidden := LogTexts.hide_line(
+		HideAttemptedEvent.new(goblin, D20Roll.new(Dice.RollMode.NORMAL, [12], 12), 6, true, true)
+	)
 	assert_str(hidden).is_equal("Gobelin guerrier se cache (Nimble Escape) : invisible tant qu'on ne l'a pas trouvé.")
 	assert_str(hidden).not_contains("18")
-	assert_str(LogTexts.hide_line(HideAttemptedEvent.new(goblin, 5, 6, false, false))).is_equal(
-		"Gobelin guerrier tente de se cacher : Discrétion 5 + 6 = 11 contre DD 15, raté."
+	(
+		assert_str(
+			LogTexts.hide_line(
+				HideAttemptedEvent.new(goblin, D20Roll.new(Dice.RollMode.NORMAL, [5], 5), 6, false, false)
+			)
+		)
+		. is_equal("Gobelin guerrier tente de se cacher : Discrétion 5 + 6 = 11 contre DD 15, raté.")
 	)
 
 

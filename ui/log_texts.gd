@@ -300,10 +300,10 @@ static func hide_line(event: HideAttemptedEvent) -> String:
 		% [
 			name,
 			how,
-			event.d20,
+			event.roll.natural,
 			Texts.LUCK_NOTE if event.lucky else "",
 			signed(event.bonus),
-			event.total,
+			event.total(),
 			Stealth.HIDE_DC,
 		]
 	)
@@ -331,10 +331,10 @@ static func studied_line(event: StudiedEvent) -> String:
 		"%s %d%s %s = %d contre DD %d"
 		% [
 			Texts.SKILL_NAMES.get(event.skill, str(event.skill)),
-			event.d20,
+			event.roll.natural,
 			Texts.LUCK_NOTE if event.lucky else "",
 			signed(event.bonus),
-			event.total,
+			event.total(),
 			event.dc
 		]
 	)
@@ -353,10 +353,10 @@ static func influenced_line(event: InfluencedEvent) -> String:
 		"%s %d%s %s = %d contre DD %d, désavantage"
 		% [
 			Texts.SKILL_NAMES.get(event.skill, str(event.skill)),
-			event.d20,
+			event.roll.natural,
 			Texts.LUCK_NOTE if event.lucky else "",
 			signed(event.bonus),
-			event.total,
+			event.total(),
 			event.dc
 		]
 	)
@@ -426,7 +426,7 @@ static func charges_spent_line(event: ChargesSpentEvent) -> String:
 static func concentration_save_line(event: ConcentrationSaveEvent) -> String:
 	var roll := (
 		"Constitution %d%s %s = %d contre DD %d"
-		% [event.d20, Texts.LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total, event.dc]
+		% [event.roll.natural, Texts.LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total(), event.dc]
 	)
 	if event.success:
 		return "%s garde sa Concentration (%s)." % [event.combatant.display_name, roll]
@@ -483,7 +483,7 @@ static func search_line(event: SearchedEvent) -> String:
 	var name := event.combatant.display_name
 	var roll := (
 		"Perception %d%s %s = %d"
-		% [event.d20, Texts.LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total]
+		% [event.roll.natural, Texts.LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total()]
 	)
 	if event.found.is_empty():
 		return "%s cherche (%s) : rien." % [name, roll]
@@ -530,10 +530,10 @@ static func stabilize_line(event: StabilizeAttemptedEvent) -> String:
 		% [
 			event.helper.display_name,
 			event.patient.display_name,
-			event.d20,
+			event.roll.natural,
 			Texts.LUCK_NOTE if event.lucky else "",
 			signed(event.bonus),
-			event.total,
+			event.total(),
 			HelpAction.STABILIZE_DC,
 			"stabilisé, il ne fait plus de jets contre la mort." if event.success else "raté, il est toujours mourant.",
 		]
