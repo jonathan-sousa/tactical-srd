@@ -258,11 +258,15 @@ func on_knock_out_pressed() -> void:
 		controller.try_action(SetLethalAction.new(session.player, not session.player.lethal))
 
 
+## Fin de tour (bouton ou Espace). Hors du tour du joueur, rien ne change :
+## un mode de visée ouvert à ce moment-là appartient à une question en cours
+## (la case d'une action préparée), qui attend toujours son clic.
 func on_end_turn_pressed() -> void:
+	if not PlayerOptions.is_player_turn(session):
+		return
 	session.mode = CombatSession.TargetingMode.NONE
 	session.magic_charges = 0
-	if PlayerOptions.is_player_turn(session):
-		controller.try_action(EndTurnAction.new(session.player))
+	controller.try_action(EndTurnAction.new(session.player))
 
 
 func on_cell_clicked(cell: Vector2i) -> void:

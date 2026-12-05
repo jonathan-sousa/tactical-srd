@@ -57,6 +57,29 @@ func test_ending_the_turn_leaves_the_targeting_mode() -> void:
 	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.NONE)
 
 
+## Pendant le tour adverse, une action préparée attend sa case. Espace ne
+## touche pas à ce choix : le clic suivant désigne toujours la case (avant la
+## 1.8.1, Espace effaçait le mode et la question restait ouverte à jamais).
+func test_space_during_an_enemy_turn_keeps_the_readied_cell_choice() -> void:
+	# Le Gobelin commence, et sa pause avant d'agir tient le tour ouvert.
+	await _start(GOBLIN_FIRST, 30.0)
+	await _runner.simulate_frames(2)
+	assert_object(_state().active()).is_same(_goblin())
+	var prompt := _scene.get_node("%DecisionPrompt") as DecisionPrompt
+	var cell := _fighter().cell + Vector2i(0, 1)
+	# Note Godot : une coroutine appelée sans await s'exécute jusqu'à sa
+	# première attente, puis la main revient ici.
+	prompt._pick_ready_cell(_fighter())
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.READY_CELL)
+	_runner.simulate_key_pressed(KEY_SPACE)
+	await _runner.simulate_frames(2)
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.READY_CELL)
+	assert_object(_state().active()).is_same(_goblin())
+	_flows().on_cell_clicked(cell)
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.NONE)
+	assert_dict(_scene.session.board.reachable).is_empty()
+
+
 func test_magic_missile_aims_one_dart_per_click_then_casts() -> void:
 	# Trois fléchettes de 1d4 + 1 : 2 + 1 chacune, 9 dégâts au premier gobelin.
 	await _start_against_two([2, 2, 2])
