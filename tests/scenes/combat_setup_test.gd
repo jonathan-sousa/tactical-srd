@@ -42,6 +42,18 @@ func test_a_replay_plays_the_recorded_fight_again() -> void:
 	assert_bool(setup.recorded).is_false()
 
 
+## Le groupe d'un rejeu passe par les mêmes bornes que celui d'une
+## sauvegarde : pas plus de capacités que la fiche n'en donne.
+func test_a_replayed_party_is_kept_within_its_sheets() -> void:
+	var record := _record()
+	record.party[0].resources[Feature.SECOND_WIND] = 50
+	record.party[0].hp = 500
+	var setup := CombatSetup.for_replay(_registry, record)
+	assert_int(setup.members[0].uses_left(Feature.SECOND_WIND)).is_equal(
+		_registry.character(&"fighter_lvl1").feature(Feature.SECOND_WIND).uses
+	)
+	assert_int(setup.members[0].hp).is_equal(_registry.character(&"fighter_lvl1").max_hp)
+
 func test_a_skirmish_takes_the_default_party_unless_one_is_asked() -> void:
 	var asked := CombatSetup.for_skirmish(_registry, &"goblin_band", DUO, FIGHTER)
 	assert_array(asked.party_ids).contains_exactly(DUO)

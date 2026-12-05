@@ -46,6 +46,10 @@ static func for_replay(registry: DataRegistry, record: CombatRecord) -> CombatSe
 		ids.append(member.id)
 	var setup := _create(Mode.REPLAY, registry, record.encounter_id, registry.encounter(record.encounter_id), ids)
 	setup.members = record.party
+	# Les mêmes bornes que pour une sauvegarde (GameState.restore).
+	if setup.definitions.size() == setup.members.size():
+		for i in setup.members.size():
+			setup.members[i].clamp_to(setup.definitions[i])
 	setup.replay = record
 	return setup
 

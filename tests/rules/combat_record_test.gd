@@ -79,6 +79,10 @@ func test_bad_entries_decode_to_null() -> void:
 		{"type": "interact", "kind": "juggle", "weapon": "greatsword", "cell": [0, 1]},
 		{"type": "interact", "kind": "draw", "weapon": "bazooka", "cell": [0, 1]},
 		{"type": "interact", "kind": "stow", "weapon": "greatsword", "cell": "ici"},
+		{"type": "interact", "kind": 5, "weapon": "greatsword", "cell": [0, 1]},
+		{"type": "interact", "kind": ["pick_up"], "weapon": "greatsword", "cell": [0, 1]},
+		{"type": "trigger_readied", "response": {"type": "trigger_readied", "response": {"type": "end_turn"}}},
+		{"type": "trigger_readied", "response": {"type": "ready", "response": "dodge", "trigger": "adjacent"}},
 		{"type": "magic", "item": "bazooka", "charges": 1, "targets": [[3, 1]]},
 		{"type": "magic", "item": "wand_of_magic_missiles", "charges": 1.5, "targets": [[3, 1]]},
 		{"type": "magic", "item": "wand_of_magic_missiles", "charges": 1, "targets": "gobelin"},
@@ -87,6 +91,7 @@ func test_bad_entries_decode_to_null() -> void:
 		{"type": "hide"},
 	]
 	for entry in entries:
+		await assert_error(func() -> void: CombatRecord.action_from_dict(_state, _fighter, entry)).is_success()
 		(
 			assert_object(CombatRecord.action_from_dict(_state, _fighter, entry))
 			. override_failure_message("Accepté : %s" % entry)
@@ -95,11 +100,11 @@ func test_bad_entries_decode_to_null() -> void:
 
 
 ## JSON lit tous les nombres en flottants : un entier y est un flottant sans
-## partie décimale, et fini.
+## partie décimale, fini, et assez petit pour être exact (2^53 au plus).
 func test_whole_numbers_read_from_json() -> void:
-	for whole: Variant in [12, 12.0, -3.0, 0.0]:
+	for whole: Variant in [12, 12.0, -3.0, 0.0, 9007199254740992.0, -9007199254740992.0]:
 		assert_bool(RecordFields.is_whole_number(whole)).override_failure_message(str(whole)).is_true()
-	for other: Variant in [2.5, INF, -INF, NAN, "12", true, null, [1]]:
+	for other: Variant in [2.5, INF, -INF, NAN, "12", true, null, [1], 1e300, -1e300, 9007199254740994.0]:
 		assert_bool(RecordFields.is_whole_number(other)).override_failure_message(str(other)).is_false()
 
 

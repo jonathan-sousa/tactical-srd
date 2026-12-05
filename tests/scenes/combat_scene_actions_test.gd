@@ -391,6 +391,23 @@ func test_player_choices_are_recorded_with_the_seed() -> void:
 	assert_bool(recorded.entries.has({"type": EndTurnAction.RECORD})).is_true()
 
 
+## Un rejeu dont la rencontre n'existe pas ne se monte pas : le contrôleur
+## le signale (par défaut, le jeu quitte avec le code 1 au lieu de tourner
+## sans fin).
+func test_a_replay_that_cannot_be_set_up_is_refused() -> void:
+	const RecordedGames := preload("res://tests/helpers/recorded_games.gd")
+	var recorded := RecordedGames.record(4)
+	recorded.encounter_id = &"nowhere"
+	Autoplay.replay = recorded
+	var refused: Array[CombatSetup.Mode] = []
+	_scene = auto_free(CombatScene.instantiate())
+	_scene.on_invalid_setup = func(setup: CombatSetup) -> void: refused.append(setup.mode)
+	_runner = scene_runner(_scene)
+	await _runner.simulate_frames(2)
+	assert_array(refused).contains_exactly([CombatSetup.Mode.REPLAY])
+	assert_object(_scene.session.state).is_null()
+
+
 func test_replay_mode_reproduces_the_recorded_combat() -> void:
 	const RecordedGames := preload("res://tests/helpers/recorded_games.gd")
 	var recorded := RecordedGames.record(4)

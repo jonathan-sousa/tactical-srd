@@ -51,9 +51,14 @@ func to_dict() -> Dictionary:
 
 
 ## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
-## invalide.
+## invalide. La réponse ne peut être ni une autre réponse préparée ni
+## Préparer : un fichier modifié à la main ne fait pas lire une imbrication
+## sans fin.
 static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	if typeof(entry.get("response")) != TYPE_DICTIONARY:
+		return null
+	var response_type: Variant = (entry["response"] as Dictionary).get("type")
+	if response_type in [RECORD, ReadyAction.RECORD]:
 		return null
 	var inner := CombatRecord.action_from_dict(state, actor, entry["response"])
 	if inner == null:

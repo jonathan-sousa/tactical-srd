@@ -9,6 +9,11 @@
 class_name PartyMember
 extends RefCounted
 
+## Exemplaires gardés au plus d'une arme de jet trouvée : un garde-fou
+## contre un fichier modifié à la main, bien au-delà de ce qu'une partie
+## ramasse.
+const MAX_FOUND_ITEMS := 99
+
 ## Identifiant de la fiche (CharacterDef.id).
 var id: StringName
 var hp: int
@@ -92,7 +97,10 @@ static func _ammunition_ids(definition: CharacterDef) -> Array[StringName]:
 
 
 ## Ramène les valeurs dans ce que permet la fiche : de 1 PV au maximum,
-## jamais plus de ressources que la fiche n'en donne.
+## jamais plus de ressources que la fiche n'en donne. Les objets trouvés
+## suivent ce que `of` écrit : un seul exemplaire d'un objet qui ne se lance
+## pas, et des charges seulement pour un objet magique, jamais plus que les
+## siennes.
 func clamp_to(definition: CharacterDef) -> void:
 	hp = clampi(hp, 1, definition.max_hp)
 	# Seulement les capacités de la fiche qui comptent leurs utilisations ;
@@ -108,6 +116,20 @@ func clamp_to(definition: CharacterDef) -> void:
 		var full: int = definition.weapon_quantities[id]
 		kept[id] = clampi(ammunition.get(id, full), 0, full)
 	ammunition = kept
+	var items_kept: Dictionary[StringName, int] = {}
+	for id in extra_items:
+		var item := DataRegistry.default().item(id)
+		if item is WeaponDef and (item as WeaponDef).has_property(WeaponDef.THROWN):
+			items_kept[id] = clampi(extra_items[id], 1, MAX_FOUND_ITEMS)
+		elif item != null:
+			items_kept[id] = 1
+	extra_items = items_kept
+	var charges_kept: Dictionary[StringName, int] = {}
+	for id in item_charges:
+		var magic_item := DataRegistry.default().item(id) as MagicItemDef
+		if magic_item != null:
+			charges_kept[id] = clampi(item_charges[id], 0, magic_item.charges)
+	item_charges = charges_kept
 
 
 ## Utilisations restantes de cette capacité (0 s'il ne l'a pas).
@@ -131,8 +153,10 @@ func apply_to(combatant: Combatant) -> void:
 	for id in item_charges:
 		if combatant.item_by_id(id) != null:
 			combatant.quantities[id] = item_charges[id]
-	for id in ammunition:
-		if combatant.quantities.has(id):
+	# Seules les armes à munitions de la fiche en comptent : une autre clé
+	# (fichier modifié à la main) est ignorée.
+	for id in _ammunition_ids(combatant.definition):
+		if ammunition.has(id) and combatant.quantities.has(id):
 			combatant.quantities[id] = mini(ammunition[id], combatant.definition.weapon_quantities[id])
 
 
