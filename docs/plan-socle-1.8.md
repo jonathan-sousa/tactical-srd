@@ -188,7 +188,7 @@ Issue #43.
 - [x] Version 1.8.0 dans `project.godot` et `export_presets.cfg` (`1.8.0.0`).
 - [x] `docs/architecture.md` et `docs/srd-tests.md` à jour, README (arborescence, prérequis).
 - [x] Partie complète jouée depuis une sauvegarde 1.7.3. Dans le vrai jeu (fenêtre virtuelle) : la sauvegarde `save-v5-1.7.3.json` posée, « Continuer » ouvre le combat de la bande (Roublard : baguette à 7 charges, 19 flèches) ; le mode démo le joue (graine 7 : victoire au round 3), lit le dialogue de victoire et revient au menu. La sauvegarde finale est en v6, histoire terminée. Avec la graine 42, la bande gagne au round 3 et l'écran de défaite s'ouvre.
-- [ ] PR, fusion, tag `v1.8.0`, release.
+- [x] PR, fusion, tag `v1.8.0`, release. Release « Projet Phénix 1.8.0 » publiée le 5 décembre 2026, avec les exports Windows et Linux.
 
 ## Nomenclature (à écrire dans `AGENTS.md` en M1, à appliquer en M8)
 
