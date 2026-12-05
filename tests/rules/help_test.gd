@@ -185,7 +185,9 @@ func test_medicine_is_a_wisdom_skill() -> void:
 
 func test_help_round_trips_in_a_record() -> void:
 	_fight(Vector2i(4, 3), Vector2i(0, 7), [Vector2i(5, 3)])
-	var entry := CombatRecord.encode(HelpAction.new(_fighter, _goblin()))
-	var decoded := CombatRecord.decode(_state, _fighter, JSON.parse_string(JSON.stringify(entry))) as HelpAction
+	var entry := HelpAction.new(_fighter, _goblin()).to_dict()
+	var decoded := (
+		CombatRecord.action_from_dict(_state, _fighter, JSON.parse_string(JSON.stringify(entry))) as HelpAction
+	)
 	assert_object(decoded).is_not_null()
 	assert_object(decoded.target).is_same(_goblin())

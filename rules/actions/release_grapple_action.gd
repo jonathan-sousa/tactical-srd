@@ -27,12 +27,12 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	return Grappling.end_grapple(state, target, actor, GrappleEndedEvent.RELEASED)
 
 
-func to_record() -> Dictionary:
+func to_dict() -> Dictionary:
 	return {"type": RECORD, "cell": RecordFields.cell_to_array(target.position)}
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var held_target := RecordFields.combatant_at(state, entry.get("cell"))
 	return ReleaseGrappleAction.new(actor, held_target) if held_target != null else null

@@ -354,14 +354,14 @@ func test_ready_choices_are_recorded() -> void:
 	var ready := ReadyAction.new(
 		_fighter, AttackAction.ID, ReadyAction.APPEARS, WeaponDef.unarmed_strike(), UnarmedStrikeAction.SHOVE_ID
 	)
-	var decoded := CombatRecord.decode(_state, _fighter, _json(CombatRecord.encode(ready))) as ReadyAction
+	var decoded := CombatRecord.action_from_dict(_state, _fighter, _json(ready.to_dict())) as ReadyAction
 	assert_str(str(decoded.response)).is_equal("attack")
 	assert_str(str(decoded.trigger)).is_equal("appears")
 	assert_object(decoded.weapon).is_same(WeaponDef.unarmed_strike())
 	assert_str(str(decoded.unarmed_mode)).is_equal("shove")
 	var trigger := TriggerReadiedAction.new(_fighter, MoveAction.readied_move(_fighter, Vector2i(2, 6), true))
 	var decoded_trigger := (
-		CombatRecord.decode(_state, _fighter, _json(CombatRecord.encode(trigger))) as TriggerReadiedAction
+		CombatRecord.action_from_dict(_state, _fighter, _json(trigger.to_dict())) as TriggerReadiedAction
 	)
 	var move := decoded_trigger.response as MoveAction
 	assert_bool(move.readied).is_true()
@@ -369,7 +369,7 @@ func test_ready_choices_are_recorded() -> void:
 	assert_that(move.destination).is_equal(Vector2i(2, 6))
 	(
 		assert_object(
-			CombatRecord.decode(_state, _fighter, _json(CombatRecord.encode(DeclineReadiedAction.new(_fighter))))
+			CombatRecord.action_from_dict(_state, _fighter, _json(DeclineReadiedAction.new(_fighter).to_dict()))
 		)
 		. is_instanceof(DeclineReadiedAction)
 	)

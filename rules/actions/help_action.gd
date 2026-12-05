@@ -99,16 +99,16 @@ func _stabilize(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	return state.roll_test(test, dice)
 
 
-func to_record() -> Dictionary:
+func to_dict() -> Dictionary:
 	var entry := {"type": RECORD, "cell": RecordFields.cell_to_array(target.position)}
 	if not skill.is_empty():
 		entry["skill"] = str(skill)
 	return entry
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var helped := RecordFields.combatant_at(state, entry.get("cell"))
 	if helped == null:
 		return null

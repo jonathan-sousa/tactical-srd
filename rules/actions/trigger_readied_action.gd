@@ -46,16 +46,16 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	return events
 
 
-func to_record() -> Dictionary:
-	return {"type": RECORD, "response": response.to_record()}
+func to_dict() -> Dictionary:
+	return {"type": RECORD, "response": response.to_dict()}
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	if typeof(entry.get("response")) != TYPE_DICTIONARY:
 		return null
-	var inner := CombatRecord.decode(state, actor, entry["response"])
+	var inner := CombatRecord.action_from_dict(state, actor, entry["response"])
 	if inner == null:
 		return null
 	inner.readied = true

@@ -57,16 +57,16 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	return Movement.walk(state, actor, Movement.find_path(state, actor, destination), [], not readied)
 
 
-func to_record() -> Dictionary:
+func to_dict() -> Dictionary:
 	var entry := {"type": RECORD, "cell": RecordFields.cell_to_array(destination)}
 	if disengage:
 		entry["disengage"] = true
 	return entry
 
 
-## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
+## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide.
-static func from_record(_state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
+static func from_dict(_state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var cell: Variant = RecordFields.array_to_cell(entry.get("cell"))
 	var disengage_flag: Variant = entry.get("disengage", false)
 	if cell == null or typeof(disengage_flag) != TYPE_BOOL:

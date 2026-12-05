@@ -162,6 +162,6 @@ func _execute(_state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 ## Choix enregistrable (CombatRecord) : son type (`RECORD` de la classe)
 ## et ce qu'il faut pour le rejouer. Vide si l'action n'est pas un choix
 ## enregistrable. Chaque action enregistrable a aussi un
-## `static func from_record(state, actor, entry)` qui la relit.
-func to_record() -> Dictionary:
+## `static func from_dict(state, actor, entry)` qui la relit.
+func to_dict() -> Dictionary:
 	return {}

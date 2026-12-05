@@ -56,7 +56,7 @@ static func replay(recorded: CombatRecord) -> CombatState:
 		if deciding.side == Combatant.Side.PLAYER:
 			if index >= recorded.entries.size():
 				return null
-			action = CombatRecord.decode(state, deciding, recorded.entries[index])
+			action = CombatRecord.action_from_dict(state, deciding, recorded.entries[index])
 			index += 1
 		elif state.pending != null:
 			action = EnemyAI.decide(state)
@@ -71,5 +71,5 @@ static func replay(recorded: CombatRecord) -> CombatState:
 
 static func _play(state: CombatState, action: Action, recorded: CombatRecord, dice: Dice) -> void:
 	if action.actor.side == Combatant.Side.PLAYER:
-		recorded.entries.append(CombatRecord.encode(action))
+		recorded.entries.append(action.to_dict())
 	action.execute(state, dice)

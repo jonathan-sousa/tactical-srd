@@ -111,7 +111,7 @@ func test_lethal_setting_is_saved_and_recorded() -> void:
 	)
 	assert_bool(old.lethal).is_true()
 	var decoded := (
-		CombatRecord.decode(_state, _fighter, CombatRecord.encode(SetLethalAction.new(_fighter, false)))
+		CombatRecord.action_from_dict(_state, _fighter, SetLethalAction.new(_fighter, false).to_dict())
 		as SetLethalAction
 	)
 	assert_bool(decoded.lethal).is_false()

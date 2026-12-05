@@ -236,7 +236,7 @@ static func from_dict(raw: Variant) -> PartyMember:
 
 ## Lit une liste de personnages (au moins un). Vide si l'un d'eux est
 ## invalide.
-static func list_from(raw: Variant) -> Array[PartyMember]:
+static func from_dict_list(raw: Variant) -> Array[PartyMember]:
 	var members: Array[PartyMember] = []
 	if typeof(raw) != TYPE_ARRAY or (raw as Array).is_empty():
 		return members
@@ -248,7 +248,7 @@ static func list_from(raw: Variant) -> Array[PartyMember]:
 	return members
 
 
-static func list_to(members: Array[PartyMember]) -> Array[Dictionary]:
+static func to_dict_list(members: Array[PartyMember]) -> Array[Dictionary]:
 	var dicts: Array[Dictionary] = []
 	for member in members:
 		dicts.append(member.to_dict())
