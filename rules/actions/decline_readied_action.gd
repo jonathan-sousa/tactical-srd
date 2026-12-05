@@ -18,7 +18,7 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	state.pending = null
 	if window.move != null:
 		state.suspended_moves.append(window.move)
-	return [ReactionDeclinedEvent.new(actor, window.trigger)]
+	return [ReactionDeclinedEvent.new(actor, window.enemy)]
 
 
 func to_dict() -> Dictionary:

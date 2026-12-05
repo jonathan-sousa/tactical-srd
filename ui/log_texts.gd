@@ -22,17 +22,17 @@ static func action_readied_line(event: ActionReadiedEvent) -> String:
 static func ready_trigger_occurred_line(event: ReadyTriggerOccurredEvent) -> String:
 	return (
 		"Déclencheur : %s. %s peut réagir (action préparée)."
-		% [trigger_happened(event.plan, event.trigger), event.readier.display_name]
+		% [trigger_happened(event.plan, event.enemy), event.readier.display_name]
 	)
 
 
-static func trigger_happened(plan: ReadiedPlan, trigger: Combatant) -> String:
+static func trigger_happened(plan: ReadiedPlan, enemy: Combatant) -> String:
 	match plan.trigger:
 		ReadyAction.ADJACENT:
-			return "%s arrive au contact de %s" % [trigger.display_name, plan.combatant.display_name]
+			return "%s arrive au contact de %s" % [enemy.display_name, plan.combatant.display_name]
 		ReadyAction.IN_RANGE:
-			return "%s entre à portée de %s" % [trigger.display_name, plan.combatant.display_name]
-	return "%s apparaît : %s le voit" % [trigger.display_name, plan.combatant.display_name]
+			return "%s entre à portée de %s" % [enemy.display_name, plan.combatant.display_name]
+	return "%s apparaît : %s le voit" % [enemy.display_name, plan.combatant.display_name]
 
 
 static func readied_action_taken_line(event: ReadiedActionTakenEvent) -> String:

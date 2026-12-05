@@ -200,9 +200,9 @@ func _readied_response(readier: Combatant, window: ReadyWindow) -> Action:
 					if plan.unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID
 					else UnarmedStrikeAction.Mode.SHOVE
 				)
-				response = UnarmedStrikeAction.new(readier, window.trigger, mode)
+				response = UnarmedStrikeAction.new(readier, window.enemy, mode)
 			else:
-				response = AttackAction.new(readier, window.trigger, plan.weapon)
+				response = AttackAction.new(readier, window.enemy, plan.weapon)
 		StandardAction.DODGE:
 			response = StandardAction.new(readier, StandardAction.DODGE)
 		SearchAction.ID:

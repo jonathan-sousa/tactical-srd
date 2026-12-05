@@ -416,9 +416,9 @@ func after_action() -> Array[CombatEvent]:
 		events.append_array(Movement.resume_movement(self, suspended_moves.pop_back()))
 	if pending != null or over:
 		return events
-	var fired := Readying.next_ready_trigger(self)
+	var fired := Ready.next_ready_trigger(self)
 	if fired != null:
-		events.append_array(Readying.open_ready_window(self, fired.readier, fired.enemy, null))
+		events.append_array(Ready.open_ready_window(self, fired.readier, fired.enemy, null))
 	return events
 
 

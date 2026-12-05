@@ -106,7 +106,7 @@ func test_ready_spends_the_action_and_lasts_until_the_next_turn() -> void:
 	_run(EndTurnAction.new(_fighter))
 	_end_turns_until(_fighter)
 	assert_bool(Effects.has_effect(_state, _fighter, Effect.READIED)).is_false()
-	assert_object(Readying.readied_plan(_state, _fighter)).is_null()
+	assert_object(Ready.readied_plan(_state, _fighter)).is_null()
 
 
 func test_unknown_response_or_trigger_is_refused() -> void:
@@ -123,7 +123,7 @@ func test_a_readied_attack_strikes_the_enemy_entering_reach() -> void:
 	var window := _state.pending as ReadyWindow
 	assert_object(window).is_not_null()
 	assert_object(window.decider).is_same(_fighter)
-	assert_object(window.trigger).is_same(goblin)
+	assert_object(window.enemy).is_same(goblin)
 	assert_that(goblin.position).is_equal(Vector2i(3, 0))
 	assert_int(_events_of(events, ReadyTriggerOccurredEvent).size()).is_equal(1)
 	# 15 + 5 = 20 : touché ; 2d6 à 3 et 3, + 3 : 9 dégâts.
@@ -132,7 +132,7 @@ func test_a_readied_attack_strikes_the_enemy_entering_reach() -> void:
 	var taken := _events_of(events, ReadiedActionTakenEvent)
 	assert_int(taken.size()).is_equal(1)
 	assert_object((taken[0] as ReadiedActionTakenEvent).combatant).is_same(_fighter)
-	assert_object((taken[0] as ReadiedActionTakenEvent).trigger).is_same(goblin)
+	assert_object((taken[0] as ReadiedActionTakenEvent).enemy).is_same(goblin)
 	assert_str((taken[0] as ReadiedActionTakenEvent).plan.response).is_equal(AttackAction.ID)
 	assert_int(goblin.hp).is_equal(31)
 	assert_bool(_fighter.reaction_available).is_false()
@@ -234,7 +234,7 @@ func test_an_enemy_revealed_by_its_attack_triggers_after_the_attack() -> void:
 	var events := _run(AttackAction.new(goblin, _fighter, goblin.melee_weapon()), [2, 2])
 	var window := _state.pending as ReadyWindow
 	assert_object(window).is_not_null()
-	assert_object(window.trigger).is_same(goblin)
+	assert_object(window.enemy).is_same(goblin)
 	assert_object(window.move).is_null()
 	assert_int(_events_of(events, ReadyTriggerOccurredEvent).size()).is_equal(1)
 	# 15 + 5 = 20 : touché ; 2d6 à 3 et 3, + 3 : 9 dégâts.
@@ -332,7 +332,7 @@ func test_readied_search_finds_a_hidden_enemy() -> void:
 
 func test_a_readied_grapple() -> void:
 	_fighter_readies(AttackAction.ID, ReadyAction.ADJACENT)
-	Readying.readied_plan(_state, _fighter).unarmed_mode = UnarmedStrikeAction.GRAPPLE_ID
+	Ready.readied_plan(_state, _fighter).unarmed_mode = UnarmedStrikeAction.GRAPPLE_ID
 	var goblin := _goblin()
 	_run(MoveAction.new(goblin, Vector2i(0, 0)))
 	var grapple := _readied(UnarmedStrikeAction.new(_fighter, goblin, UnarmedStrikeAction.Mode.GRAPPLE))

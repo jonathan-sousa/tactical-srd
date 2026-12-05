@@ -3,11 +3,11 @@ class_name ReadiedActionTakenEvent
 extends CombatEvent
 
 var combatant: Combatant
-var trigger: Combatant
+var enemy: Combatant
 var plan: ReadiedPlan
 
 
-func _init(p_combatant: Combatant, p_trigger: Combatant, p_plan: ReadiedPlan) -> void:
+func _init(p_combatant: Combatant, p_enemy: Combatant, p_plan: ReadiedPlan) -> void:
 	combatant = p_combatant
-	trigger = p_trigger
+	enemy = p_enemy
 	plan = p_plan
