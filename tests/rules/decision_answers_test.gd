@@ -36,7 +36,7 @@ func _windows() -> Array[PendingDecision]:
 	var test := D20Test.new(_fighter, D20Test.Kind.ABILITY_CHECK, D20Test.PERCEPTION, Dice.RollMode.NORMAL, 0, 15)
 	test.roll = D20Roll.new(Dice.RollMode.NORMAL, [1], 1)
 	var greatsword := _fighter.definition.weapons[0]
-	var plan := ReadiedPlan.new(_fighter, ReadyAction.ATTACK, ReadyAction.ADJACENT, greatsword)
+	var plan := ReadiedPlan.new(_fighter, AttackAction.ID, ReadyAction.ADJACENT, greatsword)
 	var result := AttackResult.new()
 	result.attacker = _fighter
 	result.target = _goblin

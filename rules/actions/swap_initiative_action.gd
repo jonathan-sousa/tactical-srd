@@ -3,6 +3,8 @@
 class_name SwapInitiativeAction
 extends Action
 
+const ID := &"swap_initiative"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "swap_initiative"
 

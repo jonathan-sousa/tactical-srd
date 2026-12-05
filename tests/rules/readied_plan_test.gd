@@ -27,7 +27,7 @@ func _readied(action: Action) -> Action:
 
 
 func test_a_readied_attack_must_hit_the_trigger_with_the_chosen_weapon() -> void:
-	var plan := _plan(ReadyAction.ATTACK)
+	var plan := _plan(AttackAction.ID)
 	assert_bool(plan.is_grapple_or_shove()).is_false()
 	assert_bool(plan.accepts(_readied(AttackAction.new(_fighter, _goblin, _greatsword)), _goblin)).is_true()
 	# Pas jouée en réaction, une autre cible, une autre arme : refusé.
@@ -39,7 +39,7 @@ func test_a_readied_attack_must_hit_the_trigger_with_the_chosen_weapon() -> void
 
 
 func test_a_readied_grapple_must_grapple_the_trigger() -> void:
-	var plan := _plan(ReadyAction.ATTACK, UnarmedStrikeAction.GRAPPLE_ID)
+	var plan := _plan(AttackAction.ID, UnarmedStrikeAction.GRAPPLE_ID)
 	assert_bool(plan.is_grapple_or_shove()).is_true()
 	var grapple := _readied(UnarmedStrikeAction.new(_fighter, _goblin, UnarmedStrikeAction.Mode.GRAPPLE))
 	assert_bool(plan.accepts(grapple, _goblin)).is_true()

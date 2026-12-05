@@ -11,6 +11,8 @@
 class_name OpportunityAttackAction
 extends Action
 
+const ID := &"opportunity_attack"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "opportunity_attack"
 

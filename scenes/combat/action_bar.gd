@@ -125,7 +125,7 @@ func build_command_bar() -> void:
 	# Préparer : sa réponse et son déclencheur se choisissent ensuite ; le
 	# bouton ne vérifie que l'action du tour.
 	session.action_factories[ReadyAction.ID] = func() -> Action:
-		return ReadyAction.new(session.player, ReadyAction.ATTACK, ReadyAction.ADJACENT)
+		return ReadyAction.new(session.player, AttackAction.ID, ReadyAction.ADJACENT)
 	var common: Array[StringName] = COMMON_ACTIONS.duplicate()
 	if session.player.definition.has_feature(Feature.SECOND_WIND):
 		session.action_factories[SecondWindAction.ID] = func() -> Action: return SecondWindAction.new(session.player)

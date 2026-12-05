@@ -7,6 +7,8 @@
 class_name UseInspirationAction
 extends Action
 
+const ID := &"use_inspiration"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "use_inspiration"
 

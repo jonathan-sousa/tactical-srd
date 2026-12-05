@@ -238,7 +238,7 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 ## Action Préparer : les réponses (sauf l'attaque, nommée d'après l'arme)
 ## et les déclencheurs, tels que le joueur les choisit.
 const READY_RESPONSE_NAMES: Dictionary[StringName, String] = {
-	ReadyAction.MOVE: "Se déplacer",
+	MoveAction.ID: "Se déplacer",
 	StandardAction.DASH: "Foncer",
 	StandardAction.DISENGAGE: "Se désengager",
 	StandardAction.DODGE: "Esquiver",

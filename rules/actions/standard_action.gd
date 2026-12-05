@@ -17,6 +17,8 @@ const DODGE := &"dodge"
 
 const ALL: Array[StringName] = [DASH, DISENGAGE, DODGE]
 
+const ID := &"standard"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "standard"
 

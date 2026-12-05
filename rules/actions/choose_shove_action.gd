@@ -3,6 +3,8 @@
 class_name ChooseShoveAction
 extends Action
 
+const ID := &"choose_shove"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "shove_choice"
 

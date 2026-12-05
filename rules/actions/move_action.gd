@@ -5,6 +5,8 @@
 class_name MoveAction
 extends Action
 
+const ID := &"move"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "move"
 

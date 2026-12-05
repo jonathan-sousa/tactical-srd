@@ -173,7 +173,7 @@ func test_ready_is_chosen_in_two_steps_in_the_bar() -> void:
 	assert_bool(bar.is_choosing()).is_false()
 	var plan := Readying.readied_plan(_state(), _fighter())
 	assert_object(plan).is_not_null()
-	assert_str(plan.response).is_equal(ReadyAction.ATTACK)
+	assert_str(plan.response).is_equal(AttackAction.ID)
 	assert_str(plan.trigger).is_equal(ReadyAction.ADJACENT)
 
 

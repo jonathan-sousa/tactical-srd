@@ -12,7 +12,7 @@ signal ready_cell_picked(cell: Vector2i)
 
 ## Préparer : la réponse « Se déplacer… » regroupe ces trois-là.
 const READY_MOVE_GROUP := &"ready_move_group"
-const READY_MOVES: Array[StringName] = [ReadyAction.MOVE, StandardAction.DASH, StandardAction.DISENGAGE]
+const READY_MOVES: Array[StringName] = [MoveAction.ID, StandardAction.DASH, StandardAction.DISENGAGE]
 
 # Note Godot : une variable @export d'un type de nœud se règle dans la scène
 # (combat.tscn) : Godot y garde le chemin du nœud et donne la référence avant
@@ -309,13 +309,13 @@ func on_cell_clicked(cell: Vector2i) -> void:
 func _choose_ready() -> void:
 	var weapon := session.weapon if session.weapon != null else WeaponDef.unarmed_strike()
 	var mode := session.unarmed_mode if weapon.is_unarmed() else &""
-	var responses: Array[StringName] = [ReadyAction.ATTACK]
+	var responses: Array[StringName] = [AttackAction.ID]
 	var labels: PackedStringArray = [PromptTexts.ready_attack_option(weapon, mode)]
 	var icons: Array[Texture2D] = [Icons.of_attack(weapon, mode)]
 	# Les trois déplacements : une seule réponse, précisée ensuite.
 	responses.append(READY_MOVE_GROUP)
 	labels.append(Texts.READY_MOVE_GROUP)
-	icons.append(Icons.of(ReadyAction.MOVE))
+	icons.append(Icons.of(MoveAction.ID))
 	var wand := MagicAction.magic_item_of(session.player)
 	for id: StringName in Texts.READY_RESPONSE_NAMES:
 		if id == EscapeGrappleAction.ID and not Grappling.is_grappled(session.state, session.player):

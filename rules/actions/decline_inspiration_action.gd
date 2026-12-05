@@ -3,6 +3,8 @@
 class_name DeclineInspirationAction
 extends Action
 
+const ID := &"decline_inspiration"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "decline_inspiration"
 

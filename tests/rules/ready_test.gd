@@ -93,13 +93,13 @@ func _fighter_readies(response: StringName, trigger: StringName) -> void:
 func test_ready_spends_the_action_and_lasts_until_the_next_turn() -> void:
 	_fight(Vector2i(2, 1), Vector2i(0, 6), [Vector2i(5, 0)])
 	var events := _run(
-		ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.IN_RANGE, _weapon(_fighter, &"greatsword"))
+		ReadyAction.new(_fighter, AttackAction.ID, ReadyAction.IN_RANGE, _weapon(_fighter, &"greatsword"))
 	)
 	assert_bool(_state.action_used).is_true()
 	assert_bool(Effects.has_effect(_state, _fighter, Effect.READIED)).is_true()
 	var readied := _events_of(events, ReadiedEvent)[0] as ReadiedEvent
-	assert_str(readied.plan.response).is_equal(ReadyAction.ATTACK)
-	assert_str(ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.IN_RANGE).validate(_state)).is_equal(
+	assert_str(readied.plan.response).is_equal(AttackAction.ID)
+	assert_str(ReadyAction.new(_fighter, AttackAction.ID, ReadyAction.IN_RANGE).validate(_state)).is_equal(
 		Action.ACTION_ALREADY_USED
 	)
 	# Au début de son prochain tour, c'est fini.
@@ -112,13 +112,11 @@ func test_ready_spends_the_action_and_lasts_until_the_next_turn() -> void:
 func test_unknown_response_or_trigger_is_refused() -> void:
 	_fight(Vector2i(2, 1), Vector2i(0, 6), [Vector2i(5, 0)])
 	assert_str(ReadyAction.new(_fighter, &"fly", ReadyAction.IN_RANGE).validate(_state)).is_equal(Action.INVALID_CHOICE)
-	assert_str(ReadyAction.new(_fighter, ReadyAction.ATTACK, &"sunrise").validate(_state)).is_equal(
-		Action.INVALID_CHOICE
-	)
+	assert_str(ReadyAction.new(_fighter, AttackAction.ID, &"sunrise").validate(_state)).is_equal(Action.INVALID_CHOICE)
 
 
 func test_a_readied_attack_strikes_the_enemy_entering_reach() -> void:
-	_fighter_readies(ReadyAction.ATTACK, ReadyAction.IN_RANGE)
+	_fighter_readies(AttackAction.ID, ReadyAction.IN_RANGE)
 	var goblin := _goblin()
 	# Il va de (5, 0) à (0, 0) : en (3, 0), il entre dans l'allonge.
 	var events := _run(MoveAction.new(goblin, Vector2i(0, 0)))
@@ -135,7 +133,7 @@ func test_a_readied_attack_strikes_the_enemy_entering_reach() -> void:
 	assert_int(taken.size()).is_equal(1)
 	assert_object((taken[0] as ReadiedTakenEvent).combatant).is_same(_fighter)
 	assert_object((taken[0] as ReadiedTakenEvent).trigger).is_same(goblin)
-	assert_str((taken[0] as ReadiedTakenEvent).plan.response).is_equal(ReadyAction.ATTACK)
+	assert_str((taken[0] as ReadiedTakenEvent).plan.response).is_equal(AttackAction.ID)
 	assert_int(goblin.hp).is_equal(31)
 	assert_bool(_fighter.reaction_available).is_false()
 	assert_bool(Effects.has_effect(_state, _fighter, Effect.READIED)).is_false()
@@ -149,7 +147,7 @@ func test_a_readied_attack_strikes_the_enemy_entering_reach() -> void:
 
 
 func test_ignoring_the_trigger_keeps_the_readied_action() -> void:
-	_fighter_readies(ReadyAction.ATTACK, ReadyAction.IN_RANGE)
+	_fighter_readies(AttackAction.ID, ReadyAction.IN_RANGE)
 	var goblin := _goblin()
 	_run(MoveAction.new(goblin, Vector2i(3, 0)))
 	assert_object(_state.pending).is_instanceof(ReadyWindow)
@@ -167,7 +165,7 @@ func test_ignoring_the_trigger_keeps_the_readied_action() -> void:
 
 func test_only_enemies_trigger_and_not_on_its_own_turn() -> void:
 	_fight(Vector2i(2, 1), Vector2i(6, 6), [Vector2i(9, 0)])
-	_run(ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.ADJACENT, _weapon(_fighter, &"greatsword")))
+	_run(ReadyAction.new(_fighter, AttackAction.ID, ReadyAction.ADJACENT, _weapon(_fighter, &"greatsword")))
 	# Le Guerrier s'approche lui-même : rien pendant son tour.
 	_run(MoveAction.new(_fighter, Vector2i(7, 1)))
 	_run(MoveAction.new(_fighter, Vector2i(8, 1)))
@@ -179,14 +177,14 @@ func test_only_enemies_trigger_and_not_on_its_own_turn() -> void:
 
 
 func test_a_readied_reaction_needs_the_reaction() -> void:
-	_fighter_readies(ReadyAction.ATTACK, ReadyAction.IN_RANGE)
+	_fighter_readies(AttackAction.ID, ReadyAction.IN_RANGE)
 	_fighter.reaction_available = false
 	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
 	assert_object(_state.pending).is_null()
 
 
 func test_the_attack_must_be_the_one_readied() -> void:
-	_fighter_readies(ReadyAction.ATTACK, ReadyAction.IN_RANGE)
+	_fighter_readies(AttackAction.ID, ReadyAction.IN_RANGE)
 	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
 	var flail := _readied(AttackAction.new(_fighter, _goblin(), _weapon(_fighter, &"flail")))
 	assert_str(TriggerReadiedAction.new(_fighter, flail).validate(_state)).is_equal(Action.NOT_READIED)
@@ -203,7 +201,7 @@ func test_a_readied_shot_at_an_enemy_who_appears() -> void:
 	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 10))
 	_end_turns_until(_rogue)
 	_rogue.held.assign([_weapon(_rogue, &"shortbow")])
-	_run(ReadyAction.new(_rogue, ReadyAction.ATTACK, ReadyAction.APPEARS, _weapon(_rogue, &"shortbow")))
+	_run(ReadyAction.new(_rogue, AttackAction.ID, ReadyAction.APPEARS, _weapon(_rogue, &"shortbow")))
 	_end_turns_until(goblin)
 	_run(MoveAction.new(goblin, Vector2i(4, 4)))
 	var window := _state.pending as ReadyWindow
@@ -227,7 +225,7 @@ func test_an_enemy_revealed_by_its_attack_triggers_after_the_attack() -> void:
 	_fight(Vector2i(2, 2), Vector2i(0, 2), [Vector2i(4, 2)], tree)
 	var goblin := _goblin()
 	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 20))
-	_run(ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.APPEARS, _weapon(_fighter, &"greatsword")))
+	_run(ReadyAction.new(_fighter, AttackAction.ID, ReadyAction.APPEARS, _weapon(_fighter, &"greatsword")))
 	_end_turns_until(goblin)
 	_run(MoveAction.new(goblin, Vector2i(3, 3)))
 	assert_object(_state.pending).is_null()
@@ -246,7 +244,7 @@ func test_an_enemy_revealed_by_its_attack_triggers_after_the_attack() -> void:
 
 
 func test_a_readied_move_then_the_enemy_moves_on() -> void:
-	_fighter_readies(ReadyAction.MOVE, ReadyAction.ADJACENT)
+	_fighter_readies(MoveAction.ID, ReadyAction.ADJACENT)
 	var goblin := _goblin()
 	_run(MoveAction.new(goblin, Vector2i(0, 0)))
 	assert_object(_state.pending).is_instanceof(ReadyWindow)
@@ -268,7 +266,7 @@ func test_a_readied_move_then_the_enemy_moves_on() -> void:
 
 
 func test_a_readied_move_is_limited_to_its_speed() -> void:
-	_fighter_readies(ReadyAction.MOVE, ReadyAction.ADJACENT)
+	_fighter_readies(MoveAction.ID, ReadyAction.ADJACENT)
 	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
 	var too_far := MoveAction.readied_move(_fighter, Vector2i(9, 7))
 	assert_str(TriggerReadiedAction.new(_fighter, too_far).validate(_state)).is_equal(Action.NOT_ENOUGH_MOVEMENT)
@@ -333,7 +331,7 @@ func test_readied_search_finds_a_hidden_enemy() -> void:
 
 
 func test_a_readied_grapple() -> void:
-	_fighter_readies(ReadyAction.ATTACK, ReadyAction.ADJACENT)
+	_fighter_readies(AttackAction.ID, ReadyAction.ADJACENT)
 	Readying.readied_plan(_state, _fighter).unarmed_mode = UnarmedStrikeAction.GRAPPLE_ID
 	var goblin := _goblin()
 	_run(MoveAction.new(goblin, Vector2i(0, 0)))
@@ -346,15 +344,15 @@ func test_a_readied_grapple() -> void:
 
 
 func test_ai_never_readies_and_declines() -> void:
-	_fighter_readies(ReadyAction.ATTACK, ReadyAction.IN_RANGE)
+	_fighter_readies(AttackAction.ID, ReadyAction.IN_RANGE)
 	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
 	assert_object(EnemyAI.decide(_state)).is_instanceof(DeclineReadiedAction)
 
 
 func test_ready_choices_are_recorded() -> void:
-	_fighter_readies(ReadyAction.ATTACK, ReadyAction.IN_RANGE)
+	_fighter_readies(AttackAction.ID, ReadyAction.IN_RANGE)
 	var ready := ReadyAction.new(
-		_fighter, ReadyAction.ATTACK, ReadyAction.APPEARS, WeaponDef.unarmed_strike(), UnarmedStrikeAction.SHOVE_ID
+		_fighter, AttackAction.ID, ReadyAction.APPEARS, WeaponDef.unarmed_strike(), UnarmedStrikeAction.SHOVE_ID
 	)
 	var decoded := CombatRecord.decode(_json(CombatRecord.encode(ready)), _fighter, _state) as ReadyAction
 	assert_str(str(decoded.response)).is_equal("attack")
