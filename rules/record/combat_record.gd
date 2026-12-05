@@ -140,9 +140,12 @@ func to_json() -> String:
 
 ## Lit un enregistrement. `null` si le texte n'en est pas un valide.
 static func from_json(text: String) -> CombatRecord:
-	var raw: Variant = JSON.parse_string(text)
-	if typeof(raw) != TYPE_DICTIONARY:
+	# Note Godot : JSON.parse_string affiche une erreur dans la console pour
+	# un texte invalide ; une instance de JSON rend l'erreur sans l'afficher.
+	var json := JSON.new()
+	if json.parse(text) != OK or typeof(json.data) != TYPE_DICTIONARY:
 		return null
+	var raw: Variant = json.data
 	var version: Variant = (raw as Dictionary).get("version")
 	if not RecordFields.is_whole_number(version) or int(version) < 1 or int(version) > VERSION:
 		return null

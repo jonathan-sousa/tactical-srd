@@ -103,8 +103,10 @@ func to_dict() -> Dictionary:
 ## invalide.
 static func from_dict(_state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var step_kind: Variant = entry.get("kind")
-	var hand_item := RecordFields.item(actor, entry.get("weapon"), entry.get("kind") == "pick_up")
+	if typeof(step_kind) != TYPE_STRING or not HAND_STEP_NAMES.has(step_kind):
+		return null
+	var hand_item := RecordFields.item(actor, entry.get("weapon"), step_kind == "pick_up")
 	var item_cell: Variant = RecordFields.array_to_cell(entry.get("cell"))
-	if typeof(step_kind) != TYPE_STRING or not HAND_STEP_NAMES.has(step_kind) or hand_item == null or item_cell == null:
+	if hand_item == null or item_cell == null:
 		return null
 	return InteractAction.new(actor, HandStep.new(HAND_STEP_NAMES[step_kind], hand_item, item_cell))

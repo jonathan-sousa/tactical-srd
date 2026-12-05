@@ -48,6 +48,11 @@ var encounter_override: EncounterDef
 ## Ce qui se passe à la fin d'un combat de l'histoire. Par défaut,
 ## GameState.finish_step ; les tests le remplacent pour ne pas changer de scène.
 var on_story_end: Callable
+## Ce qui se passe quand le combat demandé ne peut pas se monter (rencontre
+## ou fiche introuvable), reçoit le CombatSetup. Par défaut, un rejeu ou une
+## escarmouche de la ligne de commande quitte le jeu avec le code 1, sans
+## quoi le processus ne finirait jamais ; les tests le remplacent.
+var on_invalid_setup: Callable
 ## État partagé avec les composants de la scène (voir CombatSession). En
 ## lecture seule : la scène le crée et le garde.
 var session: CombatSession:
@@ -166,6 +171,9 @@ func _ready() -> void:
 	var setup := _choose_setup()
 	if not setup.is_valid():
 		_report_invalid_setup(setup)
+		if not on_invalid_setup.is_valid():
+			on_invalid_setup = _quit_after_invalid_setup
+		on_invalid_setup.call(setup)
 		return
 	setup.settle(dice != null, Autoplay.enabled, Autoplay.seed_value, seed_value, Settings.inspiration_offer)
 	_story_mode = setup.mode == CombatSetup.Mode.STORY
@@ -213,6 +221,13 @@ func _report_invalid_setup(setup: CombatSetup) -> void:
 				% [setup.encounter_id, setup.party_ids]
 			)
 		)
+
+
+## Rejeu ou escarmouche lancés en ligne de commande, impossibles à monter :
+## le jeu quitte avec le code 1 (comme pour un fichier de rejeu illisible).
+func _quit_after_invalid_setup(setup: CombatSetup) -> void:
+	if setup.mode == CombatSetup.Mode.REPLAY or setup.mode == CombatSetup.Mode.SKIRMISH:
+		get_tree().quit.call_deferred(1)
 
 
 ## Crée l'état du combat et, si le combat s'enregistre, son enregistrement.

@@ -4,18 +4,21 @@
 class_name RecordFields
 extends RefCounted
 
+## Plus grand entier qu'un float représente exactement (2^53). Au-delà, sa
+## conversion en int dépend de la machine (1e300 devient négatif sur x86).
+const MAX_EXACT_NUMBER := 9007199254740992.0
 
 ## Piège Godot : JSON ne distingue pas entiers et décimaux, tout nombre lu
 ## devient un float. On accepte 12 et 12.0, mais ni 2.5, ni l'infini, ni
-## "12". Seul test « nombre entier » du jeu : sauvegarde, groupe et
-## enregistrement de combat s'en servent.
+## "12", ni un nombre au-delà de 2^53. Seul test « nombre entier » du jeu :
+## sauvegarde, groupe et enregistrement de combat s'en servent.
 static func is_whole_number(value: Variant) -> bool:
 	if typeof(value) == TYPE_INT:
 		return true
 	if typeof(value) != TYPE_FLOAT:
 		return false
 	var number: float = value
-	return is_finite(number) and number == floorf(number)
+	return is_finite(number) and number == floorf(number) and absf(number) <= MAX_EXACT_NUMBER
 
 
 static func cell_to_array(cell: Vector2i) -> Array[int]:

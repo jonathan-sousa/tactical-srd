@@ -296,6 +296,33 @@ func test_a_saved_member_with_one_bad_field_is_rejected() -> void:
 	assert_object(PartyMember.from_dict(without_resources)).is_null()
 
 
+## Un fichier modifié à la main ne donne pas plus que ce que le jeu permet :
+## les charges d'un objet magique bornées aux siennes, pas de charges pour un
+## objet qui n'en a pas, un seul exemplaire d'un objet qui ne se lance pas,
+## et un nombre raisonnable d'armes de jet trouvées.
+func test_a_saved_member_keeps_no_more_items_and_charges_than_possible() -> void:
+	var raw := PartyMember.fresh(Fixtures.fighter_lvl1()).to_dict()
+	raw["extra_items"] = {"wand_of_magic_missiles": 3, "dagger": 500}
+	raw["item_charges"] = {"wand_of_magic_missiles": 9999, "javelin": 999}
+	var member := PartyMember.from_dict(raw)
+	assert_object(member).is_not_null()
+	member.clamp_to(Fixtures.fighter_lvl1())
+	assert_dict(member.item_charges).is_equal({&"wand_of_magic_missiles": 7})
+	assert_int(member.extra_items[&"wand_of_magic_missiles"]).is_equal(1)
+	assert_int(member.extra_items[&"dagger"]).is_equal(PartyMember.MAX_FOUND_ITEMS)
+
+
+## Des munitions notées pour une arme qui n'en a pas (une dague trouvée) ne
+## font pas planter la reprise.
+func test_ammunition_for_a_weapon_without_any_is_ignored() -> void:
+	var member := PartyMember.fresh(Fixtures.fighter_lvl1())
+	member.extra_items[&"dagger"] = 3
+	member.ammunition[&"dagger"] = 1
+	var fighter := Combatant.new(Fixtures.fighter_lvl1(), Combatant.Side.PLAYER)
+	await assert_error(func() -> void: member.apply_to(fighter)).is_success()
+	assert_int(fighter.quantity_of(&"dagger")).is_equal(3)
+
+
 func test_a_member_is_written_with_its_resources_by_feature() -> void:
 	var member := PartyMember.fresh(Fixtures.fighter_lvl1())
 	member.resources[Feature.SECOND_WIND] = 1
