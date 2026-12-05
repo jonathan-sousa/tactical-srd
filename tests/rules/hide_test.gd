@@ -6,15 +6,11 @@
 ## s'il finit son tour en vue d'un ennemi conscient, quand un ennemi finit
 ## son déplacement en vue de lui, quand une Perception passive suffisante le
 ## voit passer, ou quand on le heurte.
-extends GdUnitTestSuite
-
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
+extends "res://tests/helpers/rules_suite.gd"
 
 ## Un mur en colonne x = 5 coupe la vue entre les deux moitiés de la grille.
 const WALL: Array[Vector2i] = [Vector2i(5, 1), Vector2i(5, 2), Vector2i(5, 3)]
 
-var _state: CombatState
 var _fighter: Combatant
 var _goblin: Combatant
 
@@ -33,12 +29,6 @@ func _start(goblin_first: bool = true, ambush: bool = false, initiative: Array =
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
 	return events
-
-
-func _dice(values: Array) -> FixedDice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
 
 
 func _run(action: Action, values: Array = []) -> Array[CombatEvent]:

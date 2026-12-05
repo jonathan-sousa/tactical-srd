@@ -1,12 +1,8 @@
 ## Abri partiel (SRD « Cover ») : un muret ou une autre créature entre
 ## l'attaquant et la cible donne +2 à la CA. Un muret bloque le passage mais
 ## pas la vue ; il ne suffit pas pour se cacher.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _goblin: Combatant
 
@@ -31,12 +27,6 @@ func _fight(
 	_state.start(_dice(rolls))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
 
 
 # --- Qui donne un abri --------------------------------------------------------------

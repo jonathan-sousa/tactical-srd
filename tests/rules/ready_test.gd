@@ -1,20 +1,10 @@
 ## Action Préparer (SRD 5.2.1 « Ready ») : dépenser son action pour agir
 ## plus tard par sa réaction, quand un déclencheur choisi se produit, avant
 ## le début de son prochain tour.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _rogue: Combatant
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
 
 
 ## Guerrier complet (sans Savage Attacker ni Inspiration), Roublard, et
@@ -54,16 +44,6 @@ func _goblin() -> Combatant:
 
 func _weapon(who: Combatant, id: StringName) -> WeaponDef:
 	return who.definition.weapon_by_id(id)
-
-
-func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
-	assert_str(action.validate(_state)).is_empty()
-	return action.execute(_state, _dice(rolls))
-
-
-func _end_turns_until(who: Combatant) -> void:
-	while _state.active() != who:
-		_run(EndTurnAction.new(_state.active()))
 
 
 func _events_of(events: Array[CombatEvent], script: Script) -> Array[CombatEvent]:

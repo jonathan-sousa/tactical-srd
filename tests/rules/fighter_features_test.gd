@@ -4,13 +4,9 @@
 ## Fiche de départ : Fixtures.fighter_lvl1(), dont chaque test retire ce qui
 ## brouillerait les dés (Savage Attacker relance les dés de dégâts,
 ## l'Inspiration ouvre une décision sur un échec).
-extends GdUnitTestSuite
-
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
+extends "res://tests/helpers/rules_suite.gd"
 
 var _definition: CharacterDef
-var _state: CombatState
 var _fighter: Combatant
 var _goblin: Combatant
 

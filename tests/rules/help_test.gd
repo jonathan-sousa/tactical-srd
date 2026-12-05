@@ -1,12 +1,8 @@
 ## Action Aider (SRD « Help ») : distraire un ennemi au contact (avantage à
 ## la prochaine attaque d'un allié contre lui), ou stabiliser un allié
 ## mourant au contact (Sagesse (Médecine) DD 10).
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _rogue: Combatant
 
@@ -30,12 +26,6 @@ func _fight(fighter_cell: Vector2i, rogue_cell: Vector2i, goblin_cells: Array[Ve
 
 func _goblin(index: int = 0) -> Combatant:
 	return _state.combatants[2 + index]
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
 
 
 func _end_turns_until(who: Combatant) -> void:

@@ -6,12 +6,8 @@
 ## turn. If your Concentration is broken, the spell dissipates. » Dégâts :
 ## sauvegarde de Constitution, DD 10 ou la moitié des dégâts (30 au plus) ;
 ## Neutralisé ou mort : la Concentration cesse.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _rogue: Combatant
 var _wand: MagicItemDef
@@ -46,17 +42,6 @@ func _fight(goblin_cell: Vector2i = Vector2i(6, 2)) -> void:
 
 func _goblin() -> Combatant:
 	return _state.combatants[2]
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
-
-
-func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
-	assert_str(action.validate(_state)).is_empty()
-	return action.execute(_state, _dice(rolls))
 
 
 func _ready_magic(charges: int = 1) -> ReadyAction:

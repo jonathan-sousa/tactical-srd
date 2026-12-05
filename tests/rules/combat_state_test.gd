@@ -1,10 +1,6 @@
 ## Tours, déplacements, attaques et fin de combat, sans aucune scène.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _goblin: Combatant
 
@@ -17,11 +13,6 @@ func before_test() -> void:
 	_state.start(FixedDice.new([10, 5]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
-
-
-func _run(action: Action, dice: Dice = FixedDice.new([])) -> Array[CombatEvent]:
-	assert_str(action.validate(_state)).is_empty()
-	return action.execute(_state, dice)
 
 
 # --- Démarrage ---------------------------------------------------------------
@@ -93,7 +84,7 @@ func test_attack_diagonally_adjacent_target() -> void:
 func test_attack_resolves_and_applies_damage() -> void:
 	_run(MoveAction.new(_fighter, Vector2i(4, 0)))
 	# 15 + 5 = 20 contre CA 15 : touché, 2d6+3 = 1 + 2 + 3 = 6.
-	var events := _run(AttackAction.new(_fighter, _goblin), FixedDice.new([15, 1, 2]))
+	var events := _run(AttackAction.new(_fighter, _goblin), [15, 1, 2])
 	assert_object(events[0]).is_instanceof(AttackRolledEvent)
 	var damage := events[1] as DamageDealtEvent
 	assert_int(damage.amount).is_equal(6)
@@ -104,14 +95,14 @@ func test_attack_resolves_and_applies_damage() -> void:
 
 func test_missed_attack_deals_no_damage() -> void:
 	_run(MoveAction.new(_fighter, Vector2i(4, 0)))
-	var events := _run(AttackAction.new(_fighter, _goblin), FixedDice.new([2]))
+	var events := _run(AttackAction.new(_fighter, _goblin), [2])
 	assert_int(events.size()).is_equal(1)
 	assert_int(_goblin.hp).is_equal(10)
 
 
 func test_only_one_attack_per_turn_but_can_still_move() -> void:
 	_run(MoveAction.new(_fighter, Vector2i(4, 0)))
-	_run(AttackAction.new(_fighter, _goblin), FixedDice.new([2]))
+	_run(AttackAction.new(_fighter, _goblin), [2])
 	assert_str(AttackAction.new(_fighter, _goblin).validate(_state)).is_equal(Action.ACTION_ALREADY_USED)
 	# 4 cases utilisées, il en reste 2 après l'action. On reste au contact du
 	# Gobelin (pas d'attaque d'opportunité). La diagonale vers (5,1) longe
@@ -136,7 +127,7 @@ func test_cannot_act_outside_its_turn() -> void:
 
 func test_end_turn_passes_to_next_and_resets_budget() -> void:
 	_run(MoveAction.new(_fighter, Vector2i(4, 0)))
-	_run(AttackAction.new(_fighter, _goblin), FixedDice.new([2]))
+	_run(AttackAction.new(_fighter, _goblin), [2])
 	var events := _run(EndTurnAction.new(_fighter))
 	assert_object((events[0] as TurnStartedEvent).combatant).is_same(_goblin)
 	assert_object(_state.active()).is_same(_goblin)
@@ -168,7 +159,7 @@ func test_dead_combatant_is_skipped() -> void:
 func test_combat_ends_when_last_enemy_falls() -> void:
 	_goblin.take_damage(9)
 	_run(MoveAction.new(_fighter, Vector2i(4, 0)))
-	var events := _run(AttackAction.new(_fighter, _goblin), FixedDice.new([15, 1, 1]))
+	var events := _run(AttackAction.new(_fighter, _goblin), [15, 1, 1])
 	# Un monstre meurt dès qu'il tombe à 0 PV.
 	assert_object(events[2]).is_instanceof(CombatantDiedEvent)
 	var ended := events[3] as CombatEndedEvent
@@ -181,7 +172,7 @@ func test_player_at_zero_hit_points_is_dying_and_the_fight_goes_on() -> void:
 	_fighter.take_damage(11)
 	_run(EndTurnAction.new(_fighter))
 	_run(MoveAction.new(_goblin, Vector2i(1, 0)))
-	var events := _run(AttackAction.new(_goblin, _fighter), FixedDice.new([15, 3]))
+	var events := _run(AttackAction.new(_goblin, _fighter), [15, 3])
 	# Il tombe, puis lâche son arme (inconscient).
 	assert_object(events[events.size() - 2]).is_instanceof(CombatantDownedEvent)
 	assert_object(events.back()).is_instanceof(ItemsDroppedEvent)

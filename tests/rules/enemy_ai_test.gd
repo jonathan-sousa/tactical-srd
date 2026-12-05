@@ -1,12 +1,8 @@
 ## IA du Gobelin : se cacher d'abord, tirer de loin, frapper au contact, se
 ## désengager avant de reculer à l'abri, achever un Guerrier inconscient.
 ## Chaque action proposée est valide et le tour se termine toujours.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _goblin: Combatant
 
@@ -23,12 +19,6 @@ func _goblin_turn(player_cell: Vector2i, goblin_cell: Vector2i, blocked: Array[V
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
 	assert_object(_state.active()).is_same(_goblin)
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
 
 
 ## Joue le tour de l'IA jusqu'au bout et renvoie ses actions. Les réactions

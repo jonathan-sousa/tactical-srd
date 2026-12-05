@@ -3,16 +3,12 @@
 ## son prochain test avec cette compétence, jusqu'au début du prochain tour
 ## de l'aidant. Décision de MJ : « near enough to assist verbally or
 ## physically » devient « l'aidant et l'allié se voient ».
-extends GdUnitTestSuite
-
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
+extends "res://tests/helpers/rules_suite.gd"
 
 ## Un muret de cases bloquées : le Guerrier, en (0, 2), est hors de vue du
 ## gobelin en (9, 7), mais voit le Roublard en (0, 0).
 const COVER: Array[Vector2i] = [Vector2i(1, 2), Vector2i(1, 3), Vector2i(0, 3), Vector2i(1, 1)]
 
-var _state: CombatState
 var _fighter: Combatant
 var _rogue: Combatant
 
@@ -46,17 +42,6 @@ func _fight(
 
 func _goblin() -> Combatant:
 	return _state.combatants[2]
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
-
-
-func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
-	assert_str(action.validate(_state)).is_empty()
-	return action.execute(_state, _dice(rolls))
 
 
 func _end_turns_until(who: Combatant) -> void:

@@ -1,15 +1,6 @@
 ## Repos court (SRD « Short Rest ») : dépenser un dé de vie pour regagner
 ## des PV (dé + CON, au moins 1), et Second Wind récupère une utilisation.
-extends GdUnitTestSuite
-
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
+extends "res://tests/helpers/rules_suite.gd"
 
 
 func test_a_wounded_character_spends_its_hit_die() -> void:

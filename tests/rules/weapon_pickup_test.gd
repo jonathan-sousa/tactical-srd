@@ -3,20 +3,10 @@
 ## propriété de maîtrise ne joue que pour les armes de ses Weapon Mastery,
 ## Finesse laisse choisir Force ou Dextérité, Lourde donne le désavantage
 ## sous 13. Une arme trouvée est gardée d'un combat à l'autre.
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _rogue: Combatant
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
 
 
 ## Guerrier complet en (0, 0), Roublard en (0, 2), un gobelin en (6, 0)
@@ -40,16 +30,6 @@ func _fight(goblin_cell: Vector2i = Vector2i(6, 0)) -> void:
 
 func _goblin() -> Combatant:
 	return _state.combatants[2]
-
-
-func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
-	assert_str(action.validate(_state)).is_empty()
-	return action.execute(_state, _dice(rolls))
-
-
-func _end_turns_until(who: Combatant) -> void:
-	while _state.active() != who:
-		_run(EndTurnAction.new(_state.active()))
 
 
 ## Un Sbire a lancé une dague : elle est au sol, sans propriétaire du groupe.

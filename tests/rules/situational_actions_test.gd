@@ -1,12 +1,8 @@
 ## Actions de situation : elles ne sont proposées que quand la situation s'y
 ## prête (un ennemi caché à chercher, une arme à portée de main, être à
 ## terre, une baguette, une prise à rompre ou à lâcher).
-extends GdUnitTestSuite
+extends "res://tests/helpers/rules_suite.gd"
 
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
-
-var _state: CombatState
 var _fighter: Combatant
 var _goblin: Combatant
 
@@ -21,12 +17,6 @@ func before_test() -> void:
 	_state.start(_dice([20, 1]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
-
-
-func _dice(values: Array) -> Dice:
-	var typed: Array[int] = []
-	typed.assign(values)
-	return FixedDice.new(typed)
 
 
 func _applies(id: StringName) -> bool:

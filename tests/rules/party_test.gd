@@ -1,10 +1,7 @@
 ## Combat à plusieurs personnages joueurs : création du groupe, déplacement
 ## à travers les alliés (SRD « Moving Around Other Creatures »), fin du
 ## combat quand un camp n'a plus personne en lice.
-extends GdUnitTestSuite
-
-const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
-const Fixtures := preload("res://tests/helpers/fixtures.gd")
+extends "res://tests/helpers/rules_suite.gd"
 
 ## Initiative : 20 pour le premier personnage, 1 pour les autres ; le
 ## premier personnage commence toujours.
@@ -53,11 +50,6 @@ func _party_state(
 	return state
 
 
-func _run(state: CombatState, action: Action, dice: Dice = FixedDice.new([])) -> Array[CombatEvent]:
-	assert_str(action.validate(state)).is_empty()
-	return action.execute(state, dice)
-
-
 static func _moves(events: Array[CombatEvent]) -> Array[CombatantMovedEvent]:
 	var moves: Array[CombatantMovedEvent] = []
 	for event: CombatEvent in events:
@@ -97,7 +89,7 @@ func test_can_move_through_an_ally() -> void:
 	# Couloir d'une case de large : la Guerrière barre le passage.
 	var state := _party_state([Vector2i(0, 0), Vector2i(1, 0)], [Vector2i(6, 0)])
 	var fighter := state.party()[0]
-	_run(state, MoveAction.new(fighter, Vector2i(2, 0)))
+	_run_on(state, MoveAction.new(fighter, Vector2i(2, 0)))
 	assert_that(fighter.cell).is_equal(Vector2i(2, 0))
 	assert_int(state.movement_left).is_equal(4)
 
@@ -135,7 +127,7 @@ func test_bumping_a_hidden_enemy_from_an_ally_cell_stops_there() -> void:
 	var fighter := state.party()[0]
 	var goblin := state.combatants[2]
 	Effects.add_effect(state, Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 20))
-	var events := _run(state, MoveAction.new(fighter, Vector2i(3, 0)))
+	var events := _run_on(state, MoveAction.new(fighter, Vector2i(3, 0)))
 	assert_that(fighter.cell).is_equal(Vector2i(1, 0))
 	assert_int(state.movement_left).is_equal(5)
 	assert_object(events.back()).is_instanceof(CombatantRevealedEvent)
@@ -148,9 +140,9 @@ func test_ending_a_turn_in_an_ally_space_knocks_prone() -> void:
 	var fighter := state.party()[0]
 	var goblin := state.combatants[2]
 	Effects.add_effect(state, Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 20))
-	_run(state, MoveAction.new(fighter, Vector2i(3, 0)))
+	_run_on(state, MoveAction.new(fighter, Vector2i(3, 0)))
 	# Même taille que la Guerrière : à la fin de son tour, il est à terre.
-	var events := _run(state, EndTurnAction.new(fighter))
+	var events := _run_on(state, EndTurnAction.new(fighter))
 	assert_bool(Effects.has_effect(state, fighter, Effect.PRONE)).is_true()
 	var applied := false
 	for event: CombatEvent in events:
@@ -164,10 +156,10 @@ func test_leaving_the_shared_space_before_the_end_of_turn_avoids_falling() -> vo
 	var fighter := state.party()[0]
 	var goblin := state.combatants[2]
 	Effects.add_effect(state, Effect.new(Effect.HIDDEN, goblin, goblin, Effect.Expiry.UNTIL_REMOVED, 20))
-	_run(state, MoveAction.new(fighter, Vector2i(3, 0)))
+	_run_on(state, MoveAction.new(fighter, Vector2i(3, 0)))
 	# Il ressort par la case libre du dessous.
-	_run(state, MoveAction.new(fighter, Vector2i(1, 1)))
-	_run(state, EndTurnAction.new(fighter))
+	_run_on(state, MoveAction.new(fighter, Vector2i(1, 1)))
+	_run_on(state, EndTurnAction.new(fighter))
 	assert_bool(Effects.has_effect(state, fighter, Effect.PRONE)).is_false()
 
 
@@ -180,11 +172,11 @@ func test_downed_on_an_ally_cell_stays_there() -> void:
 	var fighter := state.party()[0]
 	var goblin := state.combatants[2]
 	fighter.hp = 1
-	_run(state, MoveAction.new(fighter, Vector2i(1, 2)))
+	_run_on(state, MoveAction.new(fighter, Vector2i(1, 2)))
 	assert_that(fighter.cell).is_equal(Vector2i(1, 1))
 	assert_object(state.pending).is_instanceof(ReactionWindow)
 	# Attaque d'opportunité : 15 + 4 touche, 3 + 2 = 5 dégâts.
-	_run(state, OpportunityAttackAction.new(goblin), FixedDice.new([15, 3]))
+	_run_on(state, OpportunityAttackAction.new(goblin), [15, 3])
 	assert_bool(fighter.is_dying()).is_true()
 	assert_that(fighter.cell).is_equal(Vector2i(1, 1))
 
@@ -235,9 +227,7 @@ func test_no_enemy_left_but_a_dying_companion_keeps_the_fight_going() -> void:
 	Effects.add_effect(state, Effect.new(Effect.PRONE, party[1], party[1], Effect.Expiry.UNTIL_REMOVED))
 	goblin.hp = 1
 	# 15 + 5 touche ; 1 + 1 + 3 = 5 dégâts.
-	var events := _run(
-		state, AttackAction.new(party[0], goblin, party[0].definition.weapons[0]), FixedDice.new([15, 1, 1])
-	)
+	var events := _run_on(state, AttackAction.new(party[0], goblin, party[0].definition.weapons[0]), [15, 1, 1])
 	assert_bool(state.over).is_false()
 	assert_bool(state.aftermath).is_true()
 	var started := false
@@ -263,7 +253,7 @@ func test_stabilizing_the_last_dying_ends_in_victory_and_waking_later() -> void:
 	state.check_end()
 	assert_bool(state.aftermath).is_true()
 	# Aider : Médecine 15 + 1, réussi ; puis 1d4 heures : 3.
-	var events := _run(state, HelpAction.new(party[0], party[1]), FixedDice.new([15, 3]))
+	var events := _run_on(state, HelpAction.new(party[0], party[1]), [15, 3])
 	assert_bool(state.over).is_true()
 	assert_int(state.winner).is_equal(Combatant.Side.PLAYER)
 	assert_int(party[1].hp).is_equal(1)
