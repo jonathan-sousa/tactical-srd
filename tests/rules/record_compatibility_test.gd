@@ -26,9 +26,9 @@ func _read(file_name: String) -> String:
 
 
 func _actor_at(state: CombatState, cell: Array) -> Combatant:
-	var position := Vector2i(int(cell[0]), int(cell[1]))
+	var wanted := Vector2i(int(cell[0]), int(cell[1]))
 	for combatant in state.combatants:
-		if combatant.position == position:
+		if combatant.cell == wanted:
 			return combatant
 	return null
 

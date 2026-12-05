@@ -346,21 +346,18 @@ func active() -> Combatant:
 ## Un mort ne compte plus : sa case est libre.
 func combatant_at(cell: Vector2i) -> Combatant:
 	for combatant in combatants:
-		if not combatant.dead and combatant.position == cell:
+		if not combatant.dead and combatant.cell == cell:
 			return combatant
 	return null
 
 
 ## Ennemis debout au contact de `combatant` (à 5 ft) qui le voient.
-func hostiles_next_to(combatant: Combatant) -> Array[Combatant]:
-	var hostiles: Array[Combatant] = []
+func enemies_next_to(combatant: Combatant) -> Array[Combatant]:
+	var enemies: Array[Combatant] = []
 	for enemy in living_enemies_of(combatant):
-		if (
-			GridPathfinder.chebyshev(enemy.position, combatant.position) <= 1
-			and Targeting.can_see(self, enemy, combatant)
-		):
-			hostiles.append(enemy)
-	return hostiles
+		if GridPathfinder.chebyshev(enemy.cell, combatant.cell) <= 1 and Targeting.can_see(self, enemy, combatant):
+			enemies.append(enemy)
+	return enemies
 
 
 ## Ennemis vivants (debout, inconscients ou cachés) de `combatant`.
@@ -423,7 +420,7 @@ func after_action() -> Array[CombatEvent]:
 
 
 ## Jet de sauvegarde de `combatant` en Force ou en Dextérité contre `dc`,
-## demandé par `source` (`cause` : Agripper, Pousser). `then` est la suite,
+## demandé par `source` (`reason` : Agripper, Pousser). `then` est la suite,
 ## selon la réussite : Callable(success: bool, dice: Dice) ->
 ## Array[CombatEvent]. C'est un test d20 : la Chance du Halfelin et
 ## l'Inspiration héroïque peuvent le suspendre. Inconscient, l'échec est
@@ -432,7 +429,7 @@ func roll_saving_throw(
 	combatant: Combatant,
 	ability: Abilities.Ability,
 	dc: int,
-	cause: StringName,
+	reason: StringName,
 	source: Combatant,
 	then: Callable,
 	dice: Dice,
@@ -443,7 +440,7 @@ func roll_saving_throw(
 	)
 	if SavingThrows.auto_fails(combatant, ability):
 		var failed: Array[CombatEvent] = [
-			SavingThrowRolledEvent.new(combatant, ability, null, 0, dc, false, cause, source)
+			SavingThrowRolledEvent.new(combatant, ability, null, 0, dc, false, reason, source)
 		]
 		failed.append_array(then.call(false, dice))
 		return failed
@@ -454,7 +451,7 @@ func roll_saving_throw(
 	)
 	test.finish = func(roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= dc
-		var event := SavingThrowRolledEvent.new(combatant, ability, roll, bonus, dc, success, cause, source)
+		var event := SavingThrowRolledEvent.new(combatant, ability, roll, bonus, dc, success, reason, source)
 		event.lucky = roll.luck_rerolls > 0
 		var events: Array[CombatEvent] = [event]
 		events.append_array(then.call(success, next_dice))

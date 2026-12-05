@@ -27,10 +27,10 @@ static func items_at(state: CombatState, cell: Vector2i) -> Array[GroundItem]:
 static func items_in_reach(state: CombatState, actor: Combatant) -> Array[GroundItem]:
 	var found: Array[GroundItem] = []
 	for ground_item in state.ground:
-		if ground_item.cell == actor.position:
+		if ground_item.cell == actor.cell:
 			found.append(ground_item)
 	for ground_item in state.ground:
-		if ground_item.cell != actor.position and GridPathfinder.chebyshev(ground_item.cell, actor.position) <= 1:
+		if ground_item.cell != actor.cell and GridPathfinder.chebyshev(ground_item.cell, actor.cell) <= 1:
 			found.append(ground_item)
 	return found
 
@@ -51,10 +51,10 @@ static func drop_held(state: CombatState, combatant: Combatant) -> Array[CombatE
 	var dropped: Array[ItemDef] = combatant.held.duplicate()
 	for item in dropped:
 		Inventory.release(combatant, item)
-		var ground_item := GroundItem.new(item, combatant.position, combatant)
+		var ground_item := GroundItem.new(item, combatant.cell, combatant)
 		if item is MagicItemDef:
 			# Les charges de la baguette restent dans la baguette.
 			ground_item.charges = combatant.quantity_of(item.id)
 			combatant.quantities.erase(item.id)
 		state.ground.append(ground_item)
-	return [ItemsDroppedEvent.new(combatant, dropped, combatant.position)]
+	return [ItemsDroppedEvent.new(combatant, dropped, combatant.cell)]

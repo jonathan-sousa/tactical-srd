@@ -27,7 +27,7 @@ func _ally_next_to(state: CombatState, attacker: Combatant, target: Combatant) -
 			ally != attacker
 			and ally.side == attacker.side
 			and not ally.is_down()
-			and GridPathfinder.chebyshev(ally.position, target.position) <= 1
+			and GridPathfinder.chebyshev(ally.cell, target.cell) <= 1
 		):
 			return true
 	return false

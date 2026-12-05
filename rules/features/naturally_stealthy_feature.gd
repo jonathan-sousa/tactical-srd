@@ -14,5 +14,5 @@ func conceals(state: CombatState, hider: Combatant, observer: Combatant, cell: V
 			and not combatant.dead
 			and combatant.definition.size > hider.definition.size
 		):
-			screens.append(combatant.position)
-	return LineOfSight.crosses_any(observer.position, cell, screens)
+			screens.append(combatant.cell)
+	return LineOfSight.crosses_any(observer.cell, cell, screens)

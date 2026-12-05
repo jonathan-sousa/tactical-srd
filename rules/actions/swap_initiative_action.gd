@@ -49,7 +49,7 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 
 
 func to_dict() -> Dictionary:
-	return {"type": RECORD, "ally": RecordFields.cell_to_array(ally.position)}
+	return {"type": RECORD, "ally": RecordFields.cell_to_array(ally.cell)}
 
 
 ## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est

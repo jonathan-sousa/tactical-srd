@@ -61,7 +61,7 @@ func test_a_ranged_attack_still_kills() -> void:
 	SetLethalAction.new(_fighter, false).execute(_state, _dice([]))
 	var far := _state.combatants[2]
 	far.hp = 2
-	far.position = Vector2i(4, 0)
+	far.cell = Vector2i(4, 0)
 	var javelin := Fixtures.javelin()
 	_fighter.items.append(javelin)
 	_fighter.quantities[javelin.id] = 3

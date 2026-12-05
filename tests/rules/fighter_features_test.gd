@@ -251,7 +251,7 @@ func test_throwing_a_javelin_uses_one_but_stabbing_does_not() -> void:
 	_attack(&"javelin", [2])
 	assert_int(_fighter.quantity(_weapon(&"javelin"))).is_equal(8)
 
-	_goblin.position = Vector2i(5, 1)
+	_goblin.cell = Vector2i(5, 1)
 	_state.action_used = false
 	_attack(&"javelin", [2])
 	assert_int(_fighter.quantity(_weapon(&"javelin"))).is_equal(7)
@@ -273,16 +273,16 @@ func test_long_range_gives_disadvantage_and_beyond_is_out_of_range() -> void:
 	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.LONG_RANGE])
 
 	# 125 ft : au-delà des 120 ft de portée longue.
-	_goblin.position = Vector2i(25, 1)
+	_goblin.cell = Vector2i(25, 1)
 	_state.action_used = false
 	var attack := AttackAction.new(_fighter, _goblin, _weapon(&"javelin"))
 	assert_str(attack.validate(_state)).is_equal(Action.TARGET_OUT_OF_RANGE)
 
 
-func test_ranged_attack_with_a_hostile_next_to_you_has_disadvantage() -> void:
+func test_ranged_attack_with_an_enemy_next_to_you_has_disadvantage() -> void:
 	_start([Vector2i(5, 1), Vector2i(1, 1)])
 	var advantage := AdvantageResolver.for_attack(_state, _fighter, _goblin, _weapon(&"javelin"))
-	assert_array(advantage.disadvantages).contains([AdvantageResolver.HOSTILE_NEARBY])
+	assert_array(advantage.disadvantages).contains([AdvantageResolver.ENEMY_NEARBY])
 
 
 func test_cannot_attack_through_an_obstacle() -> void:
@@ -398,9 +398,9 @@ func test_opportunity_attack_miss_then_inspiration_then_the_move_resumes() -> vo
 	_run(MoveAction.new(_goblin, Vector2i(3, 1)))
 	_run(OpportunityAttackAction.new(_fighter), [4])
 	assert_object(_state.pending).is_instanceof(InspirationWindow)
-	assert_that(_goblin.position).is_equal(Vector2i(1, 1))
+	assert_that(_goblin.cell).is_equal(Vector2i(1, 1))
 	_run(DeclineInspirationAction.new(_fighter))
-	assert_that(_goblin.position).is_equal(Vector2i(3, 1))
+	assert_that(_goblin.cell).is_equal(Vector2i(3, 1))
 	# Graze sur l'attaque d'opportunité ratée.
 	assert_int(_goblin.hp).is_equal(7)
 

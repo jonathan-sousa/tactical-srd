@@ -169,7 +169,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 func to_dict() -> Dictionary:
 	var cells: Array = []
 	for dart_target in targets:
-		cells.append(RecordFields.cell_to_array(dart_target.position))
+		cells.append(RecordFields.cell_to_array(dart_target.cell))
 	return {"type": RECORD, "item": str(item.id), "charges": charges, "targets": cells}
 
 

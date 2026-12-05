@@ -35,7 +35,7 @@ func _cost(_state: CombatState) -> Cost:
 
 
 func _validate(state: CombatState) -> StringName:
-	if destination == actor.position:
+	if destination == actor.cell:
 		return SAME_CELL
 	var path := Movement.find_path(state, actor, destination)
 	if path.is_empty():

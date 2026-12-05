@@ -9,7 +9,7 @@ func test_situational_actions_show_only_when_they_apply() -> void:
 	]:
 		assert_bool(_action_button(id).visible).override_failure_message(str(id)).is_false()
 	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
-	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().position + Vector2i(1, 0)))
+	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().cell + Vector2i(1, 0)))
 	_hud().refresh()
 	assert_bool(_action_button(StandUpAction.ID).visible).is_true()
 	assert_bool(_action_button(InteractAction.PICK_UP_ID).visible).is_true()
@@ -47,7 +47,7 @@ func test_a_crowded_bar_shows_icons_only() -> void:
 	# À terre près d'une arme : Se relever et Ramasser s'ajoutent aux cinq
 	# actions courantes du Guerrier.
 	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
-	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().position + Vector2i(1, 0)))
+	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().cell + Vector2i(1, 0)))
 	_hud().refresh()
 	await _runner.simulate_frames(1)
 	var bar := _command_bar()
@@ -262,7 +262,7 @@ func test_a_bar_button_tip_sits_on_the_side_panel() -> void:
 
 func test_cursor_shows_what_a_click_would_do() -> void:
 	await _start(FIGHTER_FIRST)
-	_hover().on_cell_hovered(_fighter().position + Vector2i(1, 0))
+	_hover().on_cell_hovered(_fighter().cell + Vector2i(1, 0))
 	assert_int(_hover().cursor_shape).is_equal(Input.CURSOR_POINTING_HAND)
 	_hover().on_cell_hovered(Vector2i(11, 7))
 	assert_int(_hover().cursor_shape).is_equal(Input.CURSOR_FORBIDDEN)
@@ -272,12 +272,12 @@ func test_cursor_shows_what_a_click_would_do() -> void:
 
 func test_hint_reminds_the_gestures_on_the_player_turn() -> void:
 	await _start(FIGHTER_FIRST)
-	_hover().on_cell_hovered(_fighter().position + Vector2i(1, 0))
+	_hover().on_cell_hovered(_fighter().cell + Vector2i(1, 0))
 	assert_str((_scene.get_node("%HintLabel") as Label).text).is_equal(Texts.TACTICAL_HINT)
 	# Après les premiers rounds, la ligne se tait (le rappel est dans le menu
 	# Pause, page « Commandes »).
 	_state().round = 3
-	_hover().on_cell_hovered(_fighter().position + Vector2i(0, 1))
+	_hover().on_cell_hovered(_fighter().cell + Vector2i(0, 1))
 	assert_str((_scene.get_node("%HintLabel") as Label).text).is_empty()
 
 
@@ -294,7 +294,7 @@ func test_a_refusal_shows_in_red_then_fades() -> void:
 	assert_str(hint.text).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
 	assert_that(hint.get_theme_color(&"font_color")).is_equal(Palette.DANGER)
 	# Le survol ne l'efface pas ; le délai, si.
-	_hover().on_cell_hovered(_fighter().position + Vector2i(1, 0))
+	_hover().on_cell_hovered(_fighter().cell + Vector2i(1, 0))
 	assert_str(hint.text).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
 	await get_tree().create_timer(3.3).timeout
 	assert_str(hint.text).is_not_equal(Texts.reason(Action.ACTION_ALREADY_USED))
@@ -314,7 +314,7 @@ func test_hovering_during_the_enemy_turn_keeps_its_message() -> void:
 func test_hit_shows_floating_damage() -> void:
 	await _start(FIGHTER_FIRST + [15, 1, 1, 1, 1])
 	_put_goblin_next_to_fighter()
-	_flows().on_cell_clicked(_goblin().position)
+	_flows().on_cell_clicked(_goblin().cell)
 	# Élan puis clignotement (environ 0,45 s), puis le « −9 » apparaît.
 	await _runner.simulate_frames(12, 50)
 	var floating := 0
@@ -344,7 +344,7 @@ func test_combat_plays_its_music_and_hit_sounds() -> void:
 	await _start(FIGHTER_FIRST + [15, 1, 1, 1, 1])
 	assert_object(AudioManager.current_music()).is_same(AudioManager.COMBAT_MUSIC)
 	_put_goblin_next_to_fighter()
-	_flows().on_cell_clicked(_goblin().position)
+	_flows().on_cell_clicked(_goblin().cell)
 	await _settle()
 	assert_str(AudioManager.last_effect).is_equal(AudioManager.HIT)
 

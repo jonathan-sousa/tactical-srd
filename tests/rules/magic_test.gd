@@ -115,7 +115,7 @@ func test_the_item_and_its_spell_decide_the_casting() -> void:
 	var missile := _missile(_run(_cast(1, [_goblin(), _goblin()]), [6, 5]))
 	assert_array(missile.dart_damage).contains_exactly([6, 5])
 	assert_int(_goblin().hp).is_equal(40 - 11)
-	_goblin().position = Vector2i(7, 2)
+	_goblin().cell = Vector2i(7, 2)
 	assert_str(MagicAction.validate_target(_state, _rogue, _wand, _goblin())).is_equal(Action.TARGET_OUT_OF_RANGE)
 
 
@@ -158,7 +158,7 @@ func test_targets_must_be_seen_and_within_120_feet() -> void:
 	# 25 cases : 125 ft, trop loin.
 	_fight([Vector2i(25, 2)])
 	assert_str(_cast(1, [_goblin(), _goblin(), _goblin()]).validate(_state)).is_equal(Action.TARGET_OUT_OF_RANGE)
-	_goblin().position = Vector2i(24, 2)
+	_goblin().cell = Vector2i(24, 2)
 	assert_str(_cast(1, [_goblin(), _goblin(), _goblin()]).validate(_state)).is_empty()
 
 
@@ -254,13 +254,13 @@ func test_a_dropped_wand_keeps_its_charges() -> void:
 	_rogue.held.append(_wand)
 	_rogue.quantities[_wand.id] = 4
 	GroundItems.drop_held(_state, _rogue)
-	var item := GroundItems.items_at(_state, _rogue.position)[0]
+	var item := GroundItems.items_at(_state, _rogue.cell)[0]
 	assert_int(item.charges).is_equal(4)
 	# Le Guerrier la ramasse : les charges suivent la baguette.
-	_fighter.position = Vector2i(0, 1)
+	_fighter.cell = Vector2i(0, 1)
 	_fighter.held.clear()
 	_state.object_interaction_used = false
-	Hands.perform(_state, _fighter, HandStep.new(HandStep.Kind.PICK_UP, _wand, _rogue.position))
+	Hands.perform(_state, _fighter, HandStep.new(HandStep.Kind.PICK_UP, _wand, _rogue.cell))
 	assert_int(_fighter.quantity_of(_wand.id)).is_equal(4)
 
 
@@ -272,9 +272,9 @@ func test_a_wand_picked_up_by_an_ally_comes_back_with_its_starting_charges() -> 
 	_rogue.held.assign([_wand])
 	_rogue.quantities[_wand.id] = 4
 	HitPoints.apply_damage(_state, _rogue, _rogue.hp, DamageType.Type.SLASHING)
-	_fighter.position = Vector2i(0, 1)
+	_fighter.cell = Vector2i(0, 1)
 	_fighter.held.clear()
-	Hands.perform(_state, _fighter, HandStep.new(HandStep.Kind.PICK_UP, _wand, _rogue.position))
+	Hands.perform(_state, _fighter, HandStep.new(HandStep.Kind.PICK_UP, _wand, _rogue.cell))
 	# Après le combat, elle revient au Roublard, avec les charges du début :
 	# celles dépensées entre-temps ne sont pas connues.
 	var after := PartyMember.after_combat(before, _rogue)

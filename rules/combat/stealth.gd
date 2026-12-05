@@ -40,7 +40,7 @@ static func hidden_enemies_of(state: CombatState, observer: Combatant) -> Array[
 ## ennemi conscient. Sur notre grille, un obstacle qui coupe la vue est un
 ## abri total : la condition d'abri est remplie du même coup.
 static func can_hide(state: CombatState, combatant: Combatant) -> bool:
-	return is_out_of_sight_at(state, combatant, combatant.position)
+	return is_out_of_sight_at(state, combatant, combatant.cell)
 
 
 ## Cette case est-elle hors de la ligne de vue de tous les ennemis
@@ -57,7 +57,7 @@ static func is_out_of_sight_at(state: CombatState, combatant: Combatant, cell: V
 static func enemies_seeing(state: CombatState, combatant: Combatant) -> Array[Combatant]:
 	var seeing: Array[Combatant] = []
 	for enemy in state.living_enemies_of(combatant):
-		if not enemy.is_down() and sees_cell_of(state, enemy, combatant, combatant.position):
+		if not enemy.is_down() and sees_cell_of(state, enemy, combatant, combatant.cell):
 			seeing.append(enemy)
 	return seeing
 
@@ -66,7 +66,7 @@ static func enemies_seeing(state: CombatState, combatant: Combatant) -> Array[Co
 ## obstacles cachent tout le monde ; une capacité peut aussi le cacher
 ## (Discrétion naturelle du Halfelin : derrière une créature plus grande).
 static func sees_cell_of(state: CombatState, observer: Combatant, hider: Combatant, cell: Vector2i) -> bool:
-	if not state.line_of_sight.is_clear(observer.position, cell):
+	if not state.line_of_sight.is_clear(observer.cell, cell):
 		return false
 	return not Features.conceals(state, hider, observer, cell)
 
@@ -99,7 +99,7 @@ static func reveal(
 ) -> Array[CombatEvent]:
 	if not Effects.remove_effect(state, combatant, Effect.HIDDEN):
 		return []
-	return [CombatantRevealedEvent.new(combatant, combatant.position, reason, observer)]
+	return [CombatantRevealedEvent.new(combatant, combatant.cell, reason, observer)]
 
 
 ## Perception passive (SRD « Passive Perception ») : 10 + bonus de Sagesse
@@ -119,7 +119,7 @@ static func reveal_exposed(state: CombatState, skip: Combatant = null) -> Array[
 		if hidden == skip or hidden.dead or not is_hidden(state, hidden):
 			continue
 		for enemy in state.living_enemies_of(hidden):
-			if not enemy.is_down() and sees_cell_of(state, enemy, hidden, hidden.position):
+			if not enemy.is_down() and sees_cell_of(state, enemy, hidden, hidden.cell):
 				events.append_array(reveal(state, hidden, CombatantRevealedEvent.SEEN, enemy))
 				break
 	return events

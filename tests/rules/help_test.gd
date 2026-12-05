@@ -165,7 +165,7 @@ func test_ai_character_goes_to_stabilize_an_ally_one_failure_from_death() -> voi
 	var move := EnemyAI.next_action(_state, _fighter)
 	assert_object(move).is_instanceof(MoveAction)
 	move.execute(_state, _dice([]))
-	assert_int(GridPathfinder.chebyshev(_fighter.position, _rogue.position)).is_equal(1)
+	assert_int(GridPathfinder.chebyshev(_fighter.cell, _rogue.cell)).is_equal(1)
 	var help := EnemyAI.next_action(_state, _fighter)
 	assert_object(help).is_instanceof(HelpAction)
 	assert_object((help as HelpAction).target).is_same(_rogue)

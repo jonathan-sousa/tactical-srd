@@ -6,7 +6,7 @@ const Fixtures := preload("res://tests/helpers/fixtures.gd")
 func test_starts_with_max_hp() -> void:
 	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER, Vector2i(2, 3))
 	assert_int(fighter.hp).is_equal(12)
-	assert_that(fighter.position).is_equal(Vector2i(2, 3))
+	assert_that(fighter.cell).is_equal(Vector2i(2, 3))
 	assert_bool(fighter.is_down()).is_false()
 	assert_bool(fighter.reaction_available).is_true()
 

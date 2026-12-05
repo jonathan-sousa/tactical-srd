@@ -29,10 +29,10 @@ func test_clicking_past_an_ally_walks_through_it() -> void:
 	var party := _state().party()
 	_flows().on_cell_clicked(Vector2i(1, 0))
 	await _runner.simulate_frames(1)
-	assert_that(party[0].position).is_equal(Vector2i(0, 0))
+	assert_that(party[0].cell).is_equal(Vector2i(0, 0))
 	_flows().on_cell_clicked(Vector2i(2, 0))
 	await _settle()
-	assert_that(party[0].position).is_equal(Vector2i(2, 0))
+	assert_that(party[0].cell).is_equal(Vector2i(2, 0))
 
 
 func test_initiative_bar_has_a_chip_per_combatant_in_turn_order() -> void:
@@ -83,7 +83,7 @@ func test_right_clicking_a_chip_opens_the_sheet() -> void:
 func test_last_roll_shows_the_players_hit() -> void:
 	await _start(FIGHTER_FIRST + [15, 1, 1, 1, 1])
 	_put_goblin_next_to_fighter()
-	_flows().on_cell_clicked(_goblin().position)
+	_flows().on_cell_clicked(_goblin().cell)
 	await _settle()
 	assert_bool(_last_roll().visible).is_true()
 	assert_int(_last_roll().mood).is_equal(LastRollPanel.Mood.GOOD)
@@ -138,15 +138,15 @@ func test_clicking_a_dying_ally_next_to_you_stabilizes_it() -> void:
 func test_help_button_then_a_click_distracts_an_enemy_in_reach() -> void:
 	await _start_two_fighters([])
 	var goblin := _state().combatants[2]
-	goblin.position = Vector2i(0, 1)
+	goblin.cell = Vector2i(0, 1)
 	var token: TokenView = _scene.session.tokens[goblin]
-	token.cell = goblin.position
+	token.cell = goblin.cell
 	# Deux cibles : le gobelin (distraire) et l'autre Guerrier, en vue
 	# (aider à un test). On désigne le gobelin.
 	_flows().on_action_pressed(HelpAction.ID)
 	await _settle()
 	assert_str(_hint()).is_equal(Texts.HELP_ARMED_HINT)
-	_flows().on_cell_clicked(goblin.position)
+	_flows().on_cell_clicked(goblin.cell)
 	await _settle()
 	assert_bool(Effects.has_effect(_state(), goblin, Effect.HELPED)).is_true()
 

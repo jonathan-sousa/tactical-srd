@@ -72,7 +72,7 @@ static func interaction_for_button(session: CombatSession) -> Action:
 	if not possible.is_empty():
 		return possible[0]
 	var player := session.player
-	return InteractAction.new(player, HandStep.new(HandStep.Kind.PICK_UP, null, player.position))
+	return InteractAction.new(player, HandStep.new(HandStep.Kind.PICK_UP, null, player.cell))
 
 
 ## Ramassages possibles maintenant (un objet à portée de main).
@@ -94,7 +94,7 @@ static func pick_up_for_button(session: CombatSession) -> Action:
 	var in_reach := GroundItems.items_in_reach(session.state, player)
 	if not in_reach.is_empty():
 		return InteractAction.pick_up(player, in_reach[0].item.id, in_reach[0].cell)
-	return InteractAction.new(player, HandStep.new(HandStep.Kind.PICK_UP, null, player.position))
+	return InteractAction.new(player, HandStep.new(HandStep.Kind.PICK_UP, null, player.cell))
 
 
 ## Pour le bouton Lâcher prise : la première créature agrippée, ou aucune
@@ -223,7 +223,7 @@ static func action_for_cell(session: CombatSession, cell: Vector2i) -> Action:
 	var state := session.state
 	var player := session.player
 	var weapon := session.weapon
-	if cell == player.position:
+	if cell == player.cell:
 		return null
 	# Un allié mourant au contact : on le stabilise (action Aider).
 	var ally := state.combatant_at(cell)

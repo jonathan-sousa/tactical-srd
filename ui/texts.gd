@@ -385,7 +385,7 @@ const ADVANTAGE_REASONS: Dictionary[StringName, String] = {
 	AdvantageResolver.TARGET_DODGING: "la cible esquive",
 	AdvantageResolver.ATTACKER_SAPPED: "attaquant sapé",
 	AdvantageResolver.LONG_RANGE: "longue portée",
-	AdvantageResolver.HOSTILE_NEARBY: "ennemi au contact",
+	AdvantageResolver.ENEMY_NEARBY: "ennemi au contact",
 	AdvantageResolver.ATTACKER_HIDDEN: "attaquant caché",
 	AdvantageResolver.TARGET_UNSEEN: "cible invisible",
 	AdvantageResolver.TARGET_UNCONSCIOUS: "cible inconsciente",
@@ -398,8 +398,8 @@ const ADVANTAGE_REASONS: Dictionary[StringName, String] = {
 	AdvantageResolver.HEAVY_WEAPON: "arme trop lourde",
 }
 
-## Causes de mort, pour le journal.
-const DEATH_CAUSES: Dictionary[StringName, String] = {
+## Raisons de mort, pour le journal.
+const DEATH_REASONS: Dictionary[StringName, String] = {
 	CombatantDiedEvent.MONSTER_AT_ZERO: "%s tombe à 0 PV et meurt.",
 	CombatantDiedEvent.MASSIVE_DAMAGE: "Dégâts massifs : %s meurt sur le coup.",
 	CombatantDiedEvent.DEATH_SAVES: "Troisième échec : %s meurt.",

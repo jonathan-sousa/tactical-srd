@@ -70,19 +70,19 @@ func test_player_moves_then_ends_turn_and_goblin_plays() -> void:
 	# Des 1 naturels pour le Gobelin : il rate sa cachette et son tir.
 	await _start(FIGHTER_FIRST + [1, 1, 1])
 	var reachable := Movement.reachable_cells(_state())
-	var destination := _fighter().position + Vector2i(1, 0)
+	var destination := _fighter().cell + Vector2i(1, 0)
 	assert_bool(reachable.has(destination)).is_true()
 
 	_flows().on_cell_clicked(destination)
 	await _settle()
-	assert_that(_fighter().position).is_equal(destination)
+	assert_that(_fighter().cell).is_equal(destination)
 	assert_int(_state().movement_left).is_equal(Movement.speed_in_squares(_state(), _fighter()) - 1)
 
-	var goblin_start := _goblin().position
+	var goblin_start := _goblin().cell
 	_flows().on_end_turn_pressed()
 	await _settle()
 	# Le Gobelin a joué son tour, puis la main revient au Guerrier au round 2.
-	assert_that(_goblin().position).is_not_equal(goblin_start)
+	assert_that(_goblin().cell).is_not_equal(goblin_start)
 	assert_object(_state().active()).is_same(_fighter())
 	assert_int(_state().round).is_equal(2)
 
@@ -102,7 +102,7 @@ func test_standalone_victory_shows_result_panel() -> void:
 	# 27 dégâts, le Gobelin tombe.
 	await _start(FIGHTER_FIRST + [20, 6, 6, 6, 6, 6, 6, 6, 6])
 	_put_goblin_next_to_fighter()
-	_flows().on_cell_clicked(_goblin().position)
+	_flows().on_cell_clicked(_goblin().cell)
 	await _settle()
 	assert_bool(_state().over).is_true()
 	assert_int(_state().winner).is_equal(Combatant.Side.PLAYER)
@@ -141,13 +141,13 @@ func test_story_victory_reports_remaining_hp_without_result_panel() -> void:
 	assert_bool(_fighter().uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
 
 	var goblin := _state().combatants[2]
-	var cell := _fighter().position + Vector2i(1, 0)
+	var cell := _fighter().cell + Vector2i(1, 0)
 	if _state().combatant_at(cell) != null:
-		cell = _fighter().position + Vector2i(0, -1)
-	goblin.position = cell
+		cell = _fighter().cell + Vector2i(0, -1)
+	goblin.cell = cell
 	var token: TokenView = _scene.session.tokens[goblin]
 	token.cell = cell
-	_flows().on_cell_clicked(goblin.position)
+	_flows().on_cell_clicked(goblin.cell)
 	await _settle()
 	await _runner.simulate_frames(2)
 	assert_array(reported).is_equal([[GameState.Outcome.VICTORY, 7, 2]])
@@ -157,17 +157,17 @@ func test_story_victory_reports_remaining_hp_without_result_panel() -> void:
 func test_pause_freezes_the_enemy_turn() -> void:
 	await _start(GOBLIN_FIRST + [1, 1, 1], 0.5)
 	await _runner.simulate_frames(2)
-	var goblin_start := _goblin().position
+	var goblin_start := _goblin().cell
 	assert_object(_state().active()).is_same(_goblin())
 
 	get_tree().paused = true
 	await _runner.simulate_frames(40, 100)
-	assert_that(_goblin().position).is_equal(goblin_start)
+	assert_that(_goblin().cell).is_equal(goblin_start)
 	assert_object(_state().active()).is_same(_goblin())
 
 	get_tree().paused = false
 	await _settle()
-	assert_that(_goblin().position).is_not_equal(goblin_start)
+	assert_that(_goblin().cell).is_not_equal(goblin_start)
 	assert_object(_state().active()).is_same(_fighter())
 
 
@@ -206,10 +206,10 @@ func test_goblin_reacts_when_the_fighter_walks_away() -> void:
 	# 1 naturel : l'attaque d'opportunité du Gobelin rate.
 	await _start(FIGHTER_FIRST + [1])
 	_put_goblin_next_to_fighter()
-	var away := _fighter().position + Vector2i(-1, 0)
+	var away := _fighter().cell + Vector2i(-1, 0)
 	_flows().on_cell_clicked(away)
 	await _settle()
-	assert_that(_fighter().position).is_equal(away)
+	assert_that(_fighter().cell).is_equal(away)
 	assert_bool(_goblin().reaction_available).is_false()
 	assert_bool(_reaction_panel().visible).is_false()
 
@@ -256,7 +256,7 @@ func test_savage_attacker_asks_which_roll_to_keep() -> void:
 	await _start(FIGHTER_FIRST + [15, 4, 4, 6, 6])
 	_put_goblin_next_to_fighter()
 	_goblin().hp = 30
-	_flows().on_cell_clicked(_goblin().position)
+	_flows().on_cell_clicked(_goblin().cell)
 	await _settle()
 	assert_bool(_reaction_panel().visible).is_true()
 	assert_object(_state().pending).is_instanceof(SavageAttackerWindow)
@@ -281,7 +281,7 @@ func test_missed_attack_offers_heroic_inspiration() -> void:
 	# 2 + 5 = 7 : raté. Relance : 15, touché, 2d6 à 4 et 4 deux fois : 11.
 	await _start(FIGHTER_FIRST + [2, 15, 4, 4, 4, 4])
 	_put_goblin_next_to_fighter()
-	_flows().on_cell_clicked(_goblin().position)
+	_flows().on_cell_clicked(_goblin().cell)
 	await _settle()
 	assert_bool(_reaction_panel().visible).is_true()
 	var question: Label = _scene.get_node("%DecisionQuestionLabel")
@@ -296,10 +296,10 @@ func test_missed_attack_offers_heroic_inspiration() -> void:
 func test_choosing_the_javelin_throws_it_at_range() -> void:
 	# 15 + 5 : touché à 25 ft ; 1d6 à 1 et 1 (Savage Attacker) : 4 dégâts.
 	await _start(FIGHTER_FIRST + [15, 1, 1])
-	_place_goblin(_fighter().position + Vector2i(5, 1))
+	_place_goblin(_fighter().cell + Vector2i(5, 1))
 	var javelin: WeaponDef = _fighter().definition.weapons[2]
 	_action_bar().on_weapon_pressed(javelin)
-	_flows().on_cell_clicked(_goblin().position)
+	_flows().on_cell_clicked(_goblin().cell)
 	await _settle()
 	assert_int(_fighter().quantity(javelin)).is_equal(7)
 	assert_int(_goblin().hp).is_equal(6)
@@ -322,7 +322,7 @@ func test_clicking_the_ghost_attacks_blindly() -> void:
 	# Désavantage : 10 et 10, 15 contre CA 15 : touché. 2d6 + 3 deux fois
 	# (Savage Attacker), tout à 6 : 15 dégâts, le Gobelin meurt.
 	await _start(AMBUSHED_FIGHTER_FIRST + [10, 10, 6, 6, 6, 6])
-	var cell := _fighter().position + Vector2i(1, 0)
+	var cell := _fighter().cell + Vector2i(1, 0)
 	_place_goblin(cell)
 	_flows().on_cell_clicked(cell)
 	await _settle()
