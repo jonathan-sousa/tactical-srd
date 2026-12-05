@@ -6,5 +6,6 @@
 script = ExtResource("1_feature")
 id = &"nimble_escape"
 display_name = "Fuite agile (Nimble Escape)"
+short_name = "Nimble Escape"
 description = "se désengager ou se cacher par une action bonus."
 actions = Array[StringName]([&"disengage", &"hide"])

@@ -73,7 +73,11 @@ static func sees_cell_of(state: CombatState, observer: Combatant, hider: Combata
 
 ## Jet de Dextérité (Discrétion) contre DD 15. En cas de réussite, le
 ## combattant est caché et son total devient le DD pour le trouver.
-static func roll_hide(state: CombatState, combatant: Combatant, dice: Dice, bonus_action: bool) -> Array[CombatEvent]:
+## `bonus_action_feature` : la capacité qui le fait se cacher par une action
+## bonus, ou `null`.
+static func roll_hide(
+	state: CombatState, combatant: Combatant, dice: Dice, bonus_action_feature: Feature
+) -> Array[CombatEvent]:
 	var bonus := combatant.definition.skill_bonus(CharacterDef.STEALTH)
 	# Une armure lourde ou intermédiaire peut gêner la Discrétion.
 	var armor := combatant.definition.armor
@@ -82,7 +86,7 @@ static func roll_hide(state: CombatState, combatant: Combatant, dice: Dice, bonu
 	var test := D20Test.new(combatant, D20Test.Kind.ABILITY_CHECK, CharacterDef.STEALTH, mode, bonus, HIDE_DC)
 	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= HIDE_DC
-		var event := HideAttemptedEvent.new(combatant, roll, bonus, success, bonus_action)
+		var event := HideAttemptedEvent.new(combatant, roll, bonus, success, bonus_action_feature)
 		event.lucky = roll.luck_rerolls > 0
 		if success:
 			Effects.add_effect(

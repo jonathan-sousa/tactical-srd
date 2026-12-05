@@ -10,18 +10,25 @@ const FEET_PER_SQUARE := 5
 ## Le Ralentissement (maîtrise Slow) retire 10 ft de vitesse, soit 2 cases.
 const SLOW_SQUARES := 2
 
-# Division entière voulue (30 ft / 5 = 6 cases) : on fait taire
-# l'avertissement de Godot qui signale toute division entre deux int.
+
 ## Vitesse en cases, Ralentissement compris. Nulle pour un combattant
 ## inconscient ou agrippé (conditions Unconscious et Grappled : « Speed 0 »).
-@warning_ignore("integer_division")
 static func speed_in_squares(state: CombatState, combatant: Combatant) -> int:
 	if combatant.is_down() or Grappling.is_grappled(state, combatant):
 		return 0
-	var squares := combatant.definition.speed_feet / FEET_PER_SQUARE
+	var count := squares(combatant.definition.speed_feet)
 	if Effects.has_effect(state, combatant, Effect.SLOWED):
-		squares -= SLOW_SQUARES
-	return maxi(squares, 0)
+		count -= SLOW_SQUARES
+	return maxi(count, 0)
+
+
+## Cases entières dans une distance en pieds (une case : 5 ft) ; ce qui
+## ne remplit pas une case ne compte pas. Division entière voulue (30 ft / 5
+## = 6 cases) : on fait taire l'avertissement de Godot qui signale toute
+## division entre deux int.
+@warning_ignore("integer_division")
+static func squares(feet: int) -> int:
+	return feet / FEET_PER_SQUARE
 
 
 # --- Déplacement restant du tour --------------------------------------------
@@ -38,7 +45,12 @@ static func reset_movement(state: CombatState, combatant: Combatant) -> void:
 
 ## Foncer : sa vitesse une fois de plus.
 static func add_dash(state: CombatState, combatant: Combatant) -> void:
-	state.movement_left += speed_in_squares(state, combatant)
+	state.movement_left = movement_after_dash(state, combatant)
+
+
+## Déplacement qui lui resterait ce tour s'il fonçait maintenant.
+static func movement_after_dash(state: CombatState, combatant: Combatant) -> int:
+	return state.movement_left + speed_in_squares(state, combatant)
 
 
 ## Cases dépensées (en marchant, en se relevant).

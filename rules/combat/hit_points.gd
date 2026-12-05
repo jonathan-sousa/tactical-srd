@@ -17,6 +17,12 @@ const DEATH_SAVE_DC := 10
 const DEATH_SAVES_NEEDED := 3
 
 
+## Part des PV qui restent, de 0 (aucun) à 1 (tous). `hp` peut être une
+## valeur animée, entre deux nombres entiers.
+static func fraction(hp: float, max_hp: int) -> float:
+	return clampf(hp / max_hp, 0.0, 1.0)
+
+
 ## Inflige des dégâts et applique tout ce qui en découle.
 static func apply_damage(
 	state: CombatState,

@@ -61,7 +61,7 @@ func refresh(state: CombatState, viewer: Combatant) -> void:
 		chip.status = HudTexts.chip_status(combatant, exact, hidden)
 		chip.alarming = combatant.is_dying() or combatant.dead
 		if exact:
-			chip.hp_fraction = clampf(float(combatant.hp) / combatant.definition.max_hp, 0.0, 1.0)
+			chip.hp_fraction = HitPoints.fraction(combatant.hp, combatant.definition.max_hp)
 		else:
 			chip.hp_fraction = HealthStatus.bar_fraction(HealthStatus.of_combatant(combatant))
 		chip.queue_redraw()

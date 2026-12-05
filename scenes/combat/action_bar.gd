@@ -175,7 +175,7 @@ func on_attack_hovered() -> void:
 	else:
 		body = HudTexts.weapon_tooltip(session.player, session.weapon)
 	body += "\n" + Texts.colored(Texts.ATTACK_SLOT_HINT, Palette.MUTED)
-	if _has_off_hand():
+	if AttackAction.has_off_hand_weapons(session.player):
 		body += "\n" + Texts.colored(Texts.OFF_HAND_REMINDER_TOOLTIP, Palette.MUTED)
 	_show_button_tip(
 		HudTexts.action_tip_title(Texts.ATTACK_TITLE, Texts.COST_ACTION, Palette.ACTION),
@@ -317,17 +317,15 @@ func show_action_preview() -> void:
 func _action_preview_text(id: StringName) -> String:
 	match id:
 		StandardAction.DASH:
-			var speed := Movement.speed_in_squares(session.state, session.player)
+			var after_dash := Movement.movement_after_dash(session.state, session.player)
 			var current := Movement.reachable_cells(session.state)
-			var extended := Movement.reachable_from(
-				session.state, session.player, session.player.cell, session.state.movement_left + speed
-			)
+			var extended := Movement.reachable_from(session.state, session.player, session.player.cell, after_dash)
 			var extra: Array[Vector2i] = []
 			for cell: Vector2i in extended:
 				if not current.has(cell):
 					extra.append(cell)
 			session.board.reach_preview = extra
-			return HudTexts.preview_dash(session.state.movement_left, session.state.movement_left + speed)
+			return HudTexts.preview_dash(session.state.movement_left, after_dash)
 		StandardAction.DISENGAGE:
 			var threats := OpportunityAttacks.threat_cells(session.state, session.player)
 			var cells: Array[Vector2i] = []
@@ -432,12 +430,3 @@ func _on_weapon_pressed(weapon: WeaponDef) -> void:
 	session.weapon = weapon
 	session.unarmed_mode = WeaponDef.UNARMED_STRIKE
 	hud.refresh()
-
-
-## Deux armes légères : l'attaque de la main libre est possible.
-func _has_off_hand() -> bool:
-	var light := 0
-	for weapon in session.player.weapons():
-		if weapon.properties.has(WeaponDef.LIGHT):
-			light += 1
-	return light >= 2

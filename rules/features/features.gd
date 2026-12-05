@@ -48,10 +48,16 @@ static func extra_damage_dice(
 ## Une de ses capacités lui permet-elle de prendre cette action par une
 ## action bonus (Nimble Escape : se désengager, se cacher) ?
 static func allows_bonus_action(combatant: Combatant, action_id: StringName) -> bool:
+	return bonus_action_feature(combatant, action_id) != null
+
+
+## La capacité qui lui permet de prendre cette action par une action bonus,
+## ou `null`.
+static func bonus_action_feature(combatant: Combatant, action_id: StringName) -> Feature:
 	for feature in combatant.definition.features:
 		if feature.allows_bonus_action(action_id):
-			return true
-	return false
+			return feature
+	return null
 
 
 ## Une capacité de `hider` le cache-t-elle à `observer`, s'il était en

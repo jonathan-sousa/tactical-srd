@@ -283,8 +283,8 @@ static func reasons(codes: Array[StringName]) -> String:
 
 static func action_line(event: ActionTakenEvent) -> String:
 	var line: String = Texts.ACTION_LOG[event.action] % event.combatant.display_name
-	if event.bonus_action:
-		line += " (Nimble Escape, action bonus)"
+	if event.bonus_action_feature != null:
+		line += " (%s, action bonus)" % Texts.feature_short_name(event.bonus_action_feature)
 	return line
 
 
@@ -292,7 +292,8 @@ static func action_line(event: ActionTakenEvent) -> String:
 ## secret tant qu'on ne l'a pas trouvé : c'est le DD pour le trouver.
 static func hide_line(event: HideAttemptedEvent) -> String:
 	var name := event.combatant.display_name
-	var how := " (Nimble Escape)" if event.bonus_action else ""
+	var feature := event.bonus_action_feature
+	var how := " (%s)" % Texts.feature_short_name(feature) if feature != null else ""
 	if event.success:
 		return "%s se cache%s : invisible tant qu'on ne l'a pas trouvé." % [name, how]
 	return (

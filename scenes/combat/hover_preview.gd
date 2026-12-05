@@ -303,5 +303,5 @@ func _threat_cells_of(attackers: Array[Combatant]) -> Array[Vector2i]:
 ## Remplissage de la barre de PV montrée pour ce combattant.
 func _hp_fraction(combatant: Combatant) -> float:
 	if Knowledge.shows_exact_hp(session.state, combatant):
-		return clampf(float(combatant.hp) / combatant.definition.max_hp, 0.0, 1.0)
+		return HitPoints.fraction(combatant.hp, combatant.definition.max_hp)
 	return HealthStatus.bar_fraction(HealthStatus.of_combatant(combatant))

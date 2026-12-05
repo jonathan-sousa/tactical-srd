@@ -647,8 +647,18 @@ static func effect_name(id: StringName) -> String:
 	return EFFECT_NAMES.get(id, str(id))
 
 
+## Nom d'une capacité dans le journal : son nom court, sinon son nom.
+static func feature_short_name(feature: Feature) -> String:
+	return feature.short_name if not feature.short_name.is_empty() else feature.display_name
+
+
 static func squares(count: int) -> String:
 	return "%d case%s" % [count, "" if count <= 1 else "s"]
+
+
+## Vitesse sur la fiche : « 6 cases », ou « 0 » pour qui ne peut pas bouger.
+static func speed(count: int) -> String:
+	return squares(count) if count > 0 else "0"
 
 
 ## « 55 % ».

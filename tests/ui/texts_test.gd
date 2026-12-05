@@ -3,6 +3,8 @@ extends GdUnitTestSuite
 
 const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
+## Capacité du jeu, pour son nom court dans le journal.
+const NIMBLE_ESCAPE := preload("res://data/features/nimble_escape.tres")
 
 
 func _goblin_attacks(values: Array[int], mode: Dice.RollMode = Dice.RollMode.NORMAL) -> AttackResult:
@@ -171,17 +173,31 @@ func test_death_save_lines() -> void:
 	assert_str(HudTexts.death_saves_line(fighter)).is_equal("Jets contre la mort : 1 réussite, 2 échecs")
 
 
+## L'action bonus d'une capacité nomme la capacité (nom court du .tres).
+func test_action_line_names_the_feature_behind_a_bonus_action() -> void:
+	var goblin := Combatant.new(Fixtures.goblin_warrior(), Combatant.Side.ENEMY)
+	(
+		assert_str(LogTexts.action_line(ActionTakenEvent.new(goblin, StandardAction.DISENGAGE, NIMBLE_ESCAPE)))
+		. is_equal(
+			"Gobelin guerrier se désengage : pas d'attaque d'opportunité contre lui ce tour-ci. (Nimble Escape, action bonus)"
+		)
+	)
+	assert_str(LogTexts.action_line(ActionTakenEvent.new(goblin, StandardAction.DODGE))).is_equal(
+		"Gobelin guerrier esquive : les attaques contre lui auront le désavantage."
+	)
+
+
 func test_hide_line_keeps_the_successful_total_secret() -> void:
 	var goblin := Combatant.new(Fixtures.goblin_warrior(), Combatant.Side.ENEMY)
 	var hidden := LogTexts.hide_line(
-		HideAttemptedEvent.new(goblin, D20Roll.new(Dice.RollMode.NORMAL, [12], 12), 6, true, true)
+		HideAttemptedEvent.new(goblin, D20Roll.new(Dice.RollMode.NORMAL, [12], 12), 6, true, NIMBLE_ESCAPE)
 	)
 	assert_str(hidden).is_equal("Gobelin guerrier se cache (Nimble Escape) : invisible tant qu'on ne l'a pas trouvé.")
 	assert_str(hidden).not_contains("18")
 	(
 		assert_str(
 			LogTexts.hide_line(
-				HideAttemptedEvent.new(goblin, D20Roll.new(Dice.RollMode.NORMAL, [5], 5), 6, false, false)
+				HideAttemptedEvent.new(goblin, D20Roll.new(Dice.RollMode.NORMAL, [5], 5), 6, false, null)
 			)
 		)
 		. is_equal("Gobelin guerrier tente de se cacher : Discrétion 5 + 6 = 11 contre DD 15, raté.")

@@ -322,7 +322,7 @@ static func _first_aid_step(state: CombatState, actor: Combatant) -> Action:
 ## Après l'action Attaque avec une arme Légère : l'attaque de la main libre
 ## sur la même cible, avec la première autre arme Légère possible.
 static func _off_hand_step(state: CombatState, actor: Combatant, target: Combatant) -> Action:
-	if not state.action_used or state.light_attack_weapon == null or target.dead:
+	if not AttackAction.is_off_hand_open(state) or target.dead:
 		return null
 	for weapon in actor.weapons():
 		var attack := AttackAction.new(actor, target, weapon)
