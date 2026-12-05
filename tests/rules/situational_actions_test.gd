@@ -14,7 +14,7 @@ var _goblin: Combatant
 func before_test() -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 0)]
 	var goblins: Array[Vector2i] = [Vector2i(1, 0)]
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	var party: Array[CharacterDef] = [fighter]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(8, 8), starts, goblins), party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
@@ -55,7 +55,7 @@ func test_search_needs_a_hidden_enemy() -> void:
 
 
 func test_pick_up_needs_a_weapon_within_reach() -> void:
-	var dagger := Combatant.new(Fixtures.minion(), Combatant.Side.ENEMY, Vector2i(7, 7)).weapon_by_id(&"dagger")
+	var dagger := Combatant.new(Fixtures.goblin_minion(), Combatant.Side.ENEMY, Vector2i(7, 7)).weapon_by_id(&"dagger")
 	_state.ground.append(GroundItem.new(dagger, Vector2i(0, 1), null))
 	assert_bool(_applies(InteractAction.PICK_UP_ID)).is_true()
 
@@ -66,7 +66,7 @@ func test_stand_up_needs_to_be_prone() -> void:
 
 
 func test_magic_needs_a_wand() -> void:
-	Inventory.keep_found(_fighter, Fixtures.wand(), 1)
+	Inventory.keep_found(_fighter, Fixtures.wand_of_magic_missiles(), 1)
 	assert_bool(_applies(MagicAction.ID)).is_true()
 
 

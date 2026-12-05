@@ -18,7 +18,7 @@ func _state(
 	var encounter := Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells, blocked)
 	encounter.low_walls = low_walls
 	encounter.difficult_cells = difficult
-	var state := CombatState.create(encounter, Fixtures.fighter())
+	var state := CombatState.create(encounter, Fixtures.bare_fighter())
 	state.start(FixedDice.new([20, 1]))
 	return state
 
@@ -138,7 +138,7 @@ func test_cover_cells_name_the_low_wall_in_the_way() -> void:
 
 func test_a_creature_in_the_way_gives_cover_too() -> void:
 	var cells: Array[Vector2i] = [Vector2i(6, 0), Vector2i(3, 0)]
-	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.fighter())
+	var state := CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells), Fixtures.bare_fighter())
 	state.start(FixedDice.new([20, 1, 1]))
 	assert_array(Cover.cover_cells(state, state.combatants[0], state.combatants[1])).contains_exactly([Vector2i(3, 0)])
 

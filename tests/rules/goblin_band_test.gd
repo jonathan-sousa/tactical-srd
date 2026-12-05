@@ -23,7 +23,7 @@ func _fight(grid: Vector2i, starts: Array[Vector2i], enemies: Array[Array], bloc
 		encounter.enemies.append(placement)
 	var party: Array[CharacterDef] = []
 	for i in starts.size():
-		party.append(Fixtures.fighter())
+		party.append(Fixtures.bare_fighter())
 	_state = CombatState.create_party(encounter, party)
 	var rolls: Array = []
 	for combatant in _state.combatants:
@@ -78,7 +78,7 @@ func _enemy(index: int) -> Combatant:
 
 
 func test_minion_throws_a_dagger_from_afar_and_loses_it() -> void:
-	_fight(Vector2i(12, 8), [Vector2i(1, 1)], [[Fixtures.minion(), Vector2i(5, 1)]])
+	_fight(Vector2i(12, 8), [Vector2i(1, 1)], [[Fixtures.goblin_minion(), Vector2i(5, 1)]])
 	var minion := _enemy(0)
 	# 20 ft : portée normale de la dague. 1 naturel : raté.
 	var attacks := _attacks(_play_turn(_dice([1])))
@@ -92,7 +92,7 @@ func test_minion_throws_a_dagger_from_afar_and_loses_it() -> void:
 
 
 func test_minion_keeps_its_last_dagger_for_melee() -> void:
-	_fight(Vector2i(12, 8), [Vector2i(1, 1)], [[Fixtures.minion(), Vector2i(5, 1)]])
+	_fight(Vector2i(12, 8), [Vector2i(1, 1)], [[Fixtures.goblin_minion(), Vector2i(5, 1)]])
 	var minion := _enemy(0)
 	var dagger := minion.definition.weapons[0]
 	minion.quantities[dagger.id] = 1
@@ -105,7 +105,7 @@ func test_minion_keeps_its_last_dagger_for_melee() -> void:
 
 
 func test_adjacent_minion_stabs_without_losing_its_dagger() -> void:
-	_fight(Vector2i(12, 8), [Vector2i(1, 1)], [[Fixtures.minion(), Vector2i(2, 1)]])
+	_fight(Vector2i(12, 8), [Vector2i(1, 1)], [[Fixtures.goblin_minion(), Vector2i(2, 1)]])
 	var minion := _enemy(0)
 	var attacks := _attacks(_play_turn(_dice([1])))
 	assert_int(attacks.size()).is_equal(1)
@@ -117,7 +117,7 @@ func test_adjacent_minion_stabs_without_losing_its_dagger() -> void:
 
 
 func test_goblin_prefers_a_standing_character_to_a_downed_one() -> void:
-	_fight(Vector2i(12, 8), [Vector2i(3, 3), Vector2i(7, 3)], [[Fixtures.goblin(), Vector2i(4, 4)]])
+	_fight(Vector2i(12, 8), [Vector2i(3, 3), Vector2i(7, 3)], [[Fixtures.bare_goblin(), Vector2i(4, 4)]])
 	var downed := _state.combatants[0]
 	var standing := _state.combatants[1]
 	downed.hp = 0
@@ -129,7 +129,7 @@ func test_goblin_prefers_a_standing_character_to_a_downed_one() -> void:
 
 
 func test_goblin_strikes_a_downed_character_when_no_one_else_is_within_reach() -> void:
-	_fight(Vector2i(12, 8), [Vector2i(0, 4), Vector2i(11, 4)], [[Fixtures.goblin(), Vector2i(1, 4)]])
+	_fight(Vector2i(12, 8), [Vector2i(0, 4), Vector2i(11, 4)], [[Fixtures.bare_goblin(), Vector2i(1, 4)]])
 	var downed := _state.combatants[0]
 	downed.hp = 0
 	# Avantage contre un personnage à terre : 1 et 1, raté. Puis son jet
@@ -143,7 +143,7 @@ func test_goblin_goes_for_the_closest_character_by_path_length() -> void:
 	# A est à 3 cases à vol d'oiseau mais derrière un mur (5 cases de
 	# chemin) ; B est à 4 cases, en ligne droite (3 cases de chemin).
 	var wall: Array[Vector2i] = [Vector2i(4, 1), Vector2i(5, 1), Vector2i(6, 1)]
-	_fight(Vector2i(12, 8), [Vector2i(5, 0), Vector2i(9, 3)], [[Fixtures.goblin(), Vector2i(5, 3)]], wall)
+	_fight(Vector2i(12, 8), [Vector2i(5, 0), Vector2i(9, 3)], [[Fixtures.bare_goblin(), Vector2i(5, 3)]], wall)
 	var attacks := _attacks(_play_turn(_dice([1])))
 	assert_int(attacks.size()).is_equal(1)
 	assert_object(attacks[0].target).is_same(_state.combatants[1])
@@ -156,7 +156,9 @@ func test_approach_stops_short_of_an_ally_standing_where_it_would_stop() -> void
 	# Couloir d'une case de large : le gobelin passe par la case de son allié,
 	# mais ne peut pas s'y arrêter.
 	_fight(
-		Vector2i(12, 1), [Vector2i(11, 0)], [[Fixtures.goblin(), Vector2i(0, 0)], [Fixtures.goblin(), Vector2i(6, 0)]]
+		Vector2i(12, 1),
+		[Vector2i(11, 0)],
+		[[Fixtures.bare_goblin(), Vector2i(0, 0)], [Fixtures.bare_goblin(), Vector2i(6, 0)]]
 	)
 	var action := EnemyAI.next_action(_state, _state.active())
 	assert_str(action.validate(_state)).is_empty()
@@ -167,7 +169,9 @@ func test_approach_stops_short_of_an_ally_standing_where_it_would_stop() -> void
 func test_goblins_walk_through_each_other_to_reach_the_fight() -> void:
 	# Couloir : le gobelin du fond traverse son allié pour aller au contact.
 	_fight(
-		Vector2i(12, 1), [Vector2i(0, 0)], [[Fixtures.goblin(), Vector2i(4, 0)], [Fixtures.goblin(), Vector2i(2, 0)]]
+		Vector2i(12, 1),
+		[Vector2i(0, 0)],
+		[[Fixtures.bare_goblin(), Vector2i(4, 0)], [Fixtures.bare_goblin(), Vector2i(2, 0)]]
 	)
 	var attacks := _attacks(_play_turn(_dice([1])))
 	assert_int(attacks.size()).is_equal(1)
@@ -178,7 +182,7 @@ func test_goblins_walk_through_each_other_to_reach_the_fight() -> void:
 
 
 func test_identical_creatures_are_numbered() -> void:
-	var state := CombatState.create_party(DataRegistry.load_from().encounter(&"goblin_band"), [Fixtures.fighter()])
+	var state := CombatState.create_party(DataRegistry.load_from().encounter(&"goblin_band"), [Fixtures.bare_fighter()])
 	var names: Array[String] = []
 	for combatant in state.combatants:
 		names.append(combatant.display_name)

@@ -15,7 +15,8 @@ var _goblin: Combatant
 func _start(goblin_cell: Vector2i) -> void:
 	var cells: Array[Vector2i] = [goblin_cell]
 	_state = CombatState.create(
-		Fixtures.encounter(Vector2i(30, 3), Vector2i(0, 1), cells, [], Fixtures.full_goblin()), Fixtures.fighter()
+		Fixtures.encounter(Vector2i(30, 3), Vector2i(0, 1), cells, [], Fixtures.goblin_warrior()),
+		Fixtures.bare_fighter()
 	)
 	_state.start(_dice([5, 10]))
 	_fighter = _state.combatants[0]
@@ -163,11 +164,11 @@ func test_fighter_has_no_nimble_escape() -> void:
 
 
 func test_skill_bonuses() -> void:
-	assert_int(Fixtures.full_goblin().skill_bonus(CharacterDef.STEALTH)).is_equal(6)
+	assert_int(Fixtures.goblin_warrior().skill_bonus(CharacterDef.STEALTH)).is_equal(6)
 	# Sans maîtrise : le modificateur de la caractéristique (SAG 8, DEX 13).
-	assert_int(Fixtures.full_goblin().skill_bonus(CharacterDef.PERCEPTION)).is_equal(-1)
-	assert_int(Fixtures.full_fighter().skill_bonus(CharacterDef.PERCEPTION)).is_equal(3)
-	assert_int(Fixtures.fighter().skill_bonus(CharacterDef.STEALTH)).is_equal(1)
+	assert_int(Fixtures.goblin_warrior().skill_bonus(CharacterDef.PERCEPTION)).is_equal(-1)
+	assert_int(Fixtures.fighter_lvl1().skill_bonus(CharacterDef.PERCEPTION)).is_equal(3)
+	assert_int(Fixtures.bare_fighter().skill_bonus(CharacterDef.STEALTH)).is_equal(1)
 
 
 func _run_end_turn() -> void:

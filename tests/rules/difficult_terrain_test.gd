@@ -14,7 +14,7 @@ func _state(difficult: Array[Vector2i], grid := Vector2i(12, 8), enemy_cell := V
 	var cells: Array[Vector2i] = [enemy_cell]
 	var encounter := Fixtures.encounter(grid, Vector2i(0, 0), cells)
 	encounter.difficult_cells = difficult
-	var state := CombatState.create(encounter, Fixtures.fighter())
+	var state := CombatState.create(encounter, Fixtures.bare_fighter())
 	state.start(FixedDice.new([20, 1]))
 	return state
 
@@ -88,7 +88,7 @@ func test_leaving_reach_from_difficult_terrain_still_provokes() -> void:
 ## Guerrier inconscient en (1, 0), Gobelin en (0, 0) : un couloir d'une case.
 func _downed_fighter_in_corridor() -> CombatState:
 	var cells: Array[Vector2i] = [Vector2i(0, 0)]
-	var state := CombatState.create(Fixtures.encounter(Vector2i(6, 1), Vector2i(1, 0), cells), Fixtures.fighter())
+	var state := CombatState.create(Fixtures.encounter(Vector2i(6, 1), Vector2i(1, 0), cells), Fixtures.bare_fighter())
 	# Le Gobelin commence.
 	state.start(FixedDice.new([1, 20]))
 	state.combatants[0].hp = 0
@@ -123,7 +123,7 @@ func test_an_ally_space_is_not_difficult_terrain() -> void:
 	# SRD : « Another creature's space is Difficult Terrain for you unless
 	# that creature is Tiny or your ally. »
 	var cells: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0)]
-	var state := CombatState.create(Fixtures.encounter(Vector2i(6, 1), Vector2i(5, 0), cells), Fixtures.fighter())
+	var state := CombatState.create(Fixtures.encounter(Vector2i(6, 1), Vector2i(5, 0), cells), Fixtures.bare_fighter())
 	state.start(FixedDice.new([1, 20, 19]))
 	var back_goblin := state.combatants[1]
 	var path := Movement.find_path(state, back_goblin, Vector2i(2, 0))
@@ -140,7 +140,7 @@ func test_enemy_ai_stops_where_its_movement_runs_out() -> void:
 	var cells: Array[Vector2i] = [Vector2i(10, 0)]
 	var encounter := Fixtures.encounter(Vector2i(11, 1), Vector2i(0, 0), cells)
 	encounter.difficult_cells = difficult
-	var state := CombatState.create(encounter, Fixtures.fighter())
+	var state := CombatState.create(encounter, Fixtures.bare_fighter())
 	state.start(FixedDice.new([1, 20]))
 	var goblin := state.combatants[1]
 	var action := EnemyAI.next_action(state, goblin)

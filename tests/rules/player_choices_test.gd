@@ -25,10 +25,10 @@ static func _first(events: Array[CombatEvent], script: Script) -> CombatEvent:
 func _party_state(rolls: Array, grid := Vector2i(12, 8)) -> CombatState:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
 	var encounter := Fixtures.party_encounter(grid, starts, [Vector2i(11, 7)] as Array[Vector2i])
-	var second := Fixtures.fighter()
+	var second := Fixtures.bare_fighter()
 	second.id = &"fighter_b"
 	second.display_name = "Guerrière"
-	var party: Array[CharacterDef] = [Fixtures.fighter(), second]
+	var party: Array[CharacterDef] = [Fixtures.bare_fighter(), second]
 	var state := CombatState.create_party(encounter, party)
 	state.start(_dice(rolls))
 	return state
@@ -67,8 +67,8 @@ func test_ai_keeps_the_tied_order() -> void:
 # --- Arme de l'attaque d'opportunité --------------------------------------------------
 
 
-func _goblin_leaves_full_fighter() -> CombatState:
-	var definition := Fixtures.full_fighter()
+func _goblin_leaves_fighter() -> CombatState:
+	var definition := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(definition, Feature.SAVAGE_ATTACKER)
 	Fixtures.remove_feature(definition, Feature.HEROIC_INSPIRATION)
 	var state := CombatState.create(
@@ -81,7 +81,7 @@ func _goblin_leaves_full_fighter() -> CombatState:
 
 
 func test_opportunity_attack_with_the_chosen_melee_weapon() -> void:
-	var state := _goblin_leaves_full_fighter()
+	var state := _goblin_leaves_fighter()
 	var fighter := state.combatants[0]
 	var flail: WeaponDef = fighter.definition.weapons[1]
 	# Une réaction ne sort pas d'arme : le fléau doit être en main.
@@ -95,7 +95,7 @@ func test_opportunity_attack_with_the_chosen_melee_weapon() -> void:
 
 
 func test_opportunity_attack_refuses_a_weapon_that_is_not_melee() -> void:
-	var state := _goblin_leaves_full_fighter()
+	var state := _goblin_leaves_fighter()
 	var fighter := state.combatants[0]
 	var bow := Fixtures.shortbow()
 	assert_str(OpportunityAttackAction.new(fighter, bow).validate(state)).is_equal(Action.NO_WEAPON)
@@ -105,7 +105,7 @@ func test_opportunity_attack_refuses_a_weapon_that_is_not_melee() -> void:
 
 
 func _inspired_fighter_state(offer: CombatState.InspirationOffer) -> CombatState:
-	var definition := Fixtures.full_fighter()
+	var definition := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(definition, Feature.SAVAGE_ATTACKER)
 	var state := CombatState.create(
 		Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 1), [Vector2i(1, 1)] as Array[Vector2i]), definition
@@ -224,7 +224,7 @@ func test_new_choices_are_recorded_and_read_back() -> void:
 func test_record_keeps_the_inspiration_setting() -> void:
 	var record := CombatRecord.new()
 	record.encounter_id = &"goblin_ambush"
-	record.party = [PartyMember.fresh(Fixtures.fighter())]
+	record.party = [PartyMember.fresh(Fixtures.bare_fighter())]
 	record.inspiration_offer = CombatState.InspirationOffer.ON_EVERY_DIE
 	var read := CombatRecord.from_json(record.to_json())
 	assert_int(read.inspiration_offer).is_equal(CombatState.InspirationOffer.ON_EVERY_DIE)

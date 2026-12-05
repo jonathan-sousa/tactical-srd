@@ -23,10 +23,10 @@ func _fight(goblin_cell: Vector2i = Vector2i(6, 2)) -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 2), Vector2i(0, 0)]
 	var goblins: Array[Vector2i] = [goblin_cell]
 	var encounter := Fixtures.party_encounter(Vector2i(30, 8), starts, goblins)
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
 	Fixtures.remove_feature(fighter, Feature.HEROIC_INSPIRATION)
-	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
+	var party: Array[CharacterDef] = [fighter, Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(encounter, party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	_state.start(_dice([2, 20, 2]))
@@ -35,7 +35,7 @@ func _fight(goblin_cell: Vector2i = Vector2i(6, 2)) -> void:
 	if _state.pending is InitiativeSwapWindow:
 		DeclineSwapAction.new(_rogue).execute(_state, _dice([]))
 	assert_object(_state.active()).is_same(_rogue)
-	_wand = Fixtures.wand()
+	_wand = Fixtures.wand_of_magic_missiles()
 	Inventory.keep_found(_rogue, _wand, 1)
 	_rogue.quantities[_wand.id] = _wand.charges
 	_rogue.held.clear()

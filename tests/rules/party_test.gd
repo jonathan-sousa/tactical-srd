@@ -37,7 +37,7 @@ const BAD_MEMBER_FIELDS: Array[Dictionary] = [
 
 ## Un deuxième Guerrier, pour former un groupe sans nouvelle classe.
 static func _second_fighter() -> CharacterDef:
-	var def := Fixtures.fighter()
+	var def := Fixtures.bare_fighter()
 	def.id = &"fighter_b"
 	def.display_name = "Guerrière"
 	return def
@@ -46,7 +46,7 @@ static func _second_fighter() -> CharacterDef:
 func _party_state(
 	starts: Array[Vector2i], enemy_cells: Array[Vector2i], blocked: Array[Vector2i] = [], grid := Vector2i(7, 1)
 ) -> CombatState:
-	var party: Array[CharacterDef] = [Fixtures.fighter(), _second_fighter()]
+	var party: Array[CharacterDef] = [Fixtures.bare_fighter(), _second_fighter()]
 	var state := CombatState.create_party(Fixtures.party_encounter(grid, starts, enemy_cells, blocked), party)
 	var dice := FixedDice.new(FIRST_PC_STARTS.slice(0, state.combatants.size()))
 	state.start(dice)
@@ -84,7 +84,7 @@ func test_party_members_start_on_their_cells_in_order() -> void:
 
 func test_single_player_creation_still_works() -> void:
 	var state := CombatState.create(
-		Fixtures.encounter(Vector2i(7, 1), Vector2i(0, 0), [Vector2i(6, 0)]), Fixtures.fighter(), 5
+		Fixtures.encounter(Vector2i(7, 1), Vector2i(0, 0), [Vector2i(6, 0)]), Fixtures.bare_fighter(), 5
 	)
 	assert_int(state.party().size()).is_equal(1)
 	assert_int(state.party()[0].hp).is_equal(5)
@@ -293,7 +293,7 @@ func test_victory_wakes_a_stable_party_member_after_hours() -> void:
 
 
 func test_a_saved_member_with_one_bad_field_is_rejected() -> void:
-	var good := PartyMember.fresh(Fixtures.rogue()).to_dict()
+	var good := PartyMember.fresh(Fixtures.rogue_lvl1()).to_dict()
 	good["item_charges"] = {"wand_of_magic_missiles": 0}
 	assert_object(PartyMember.from_dict(good)).is_not_null()
 	for bad: Dictionary in BAD_MEMBER_FIELDS:
@@ -307,7 +307,7 @@ func test_a_saved_member_with_one_bad_field_is_rejected() -> void:
 
 
 func test_a_member_is_written_with_its_resources_by_feature() -> void:
-	var member := PartyMember.fresh(Fixtures.full_fighter())
+	var member := PartyMember.fresh(Fixtures.fighter_lvl1())
 	member.resources[Feature.SECOND_WIND] = 1
 	member.extra_items[&"dagger"] = 1
 	var written: Dictionary = JSON.parse_string(JSON.stringify(member.to_dict()))
@@ -366,6 +366,6 @@ func test_an_upgraded_member_with_a_missing_or_bad_value_is_still_rejected() -> 
 
 
 func test_a_member_already_upgraded_or_not_a_dictionary_passes_unchanged() -> void:
-	var current := PartyMember.fresh(Fixtures.rogue()).to_dict()
+	var current := PartyMember.fresh(Fixtures.rogue_lvl1()).to_dict()
 	assert_dict(PartyMember.upgrade_legacy(current)).is_equal(current)
 	assert_str(PartyMember.upgrade_legacy("voleur")).is_equal("voleur")

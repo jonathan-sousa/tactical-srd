@@ -15,7 +15,8 @@ var _goblin: Combatant
 func _start(goblin_cell: Vector2i = Vector2i(1, 1)) -> void:
 	var cells: Array[Vector2i] = [goblin_cell]
 	_state = CombatState.create(
-		Fixtures.encounter(Vector2i(12, 3), Vector2i(0, 1), cells, [], Fixtures.full_goblin()), Fixtures.full_fighter()
+		Fixtures.encounter(Vector2i(12, 3), Vector2i(0, 1), cells, [], Fixtures.goblin_warrior()),
+		Fixtures.fighter_lvl1()
 	)
 	_state.start(FixedDice.new([10, 5]))
 	_fighter = _state.combatants[0]
@@ -43,7 +44,7 @@ func test_greatsword_against_ac_15() -> void:
 
 func test_natural_1_and_20_bound_the_hit_chance() -> void:
 	_start()
-	_goblin.definition = Fixtures.full_goblin()
+	_goblin.definition = Fixtures.goblin_warrior()
 	_goblin.definition.armor_class = 40
 	var hopeless := AttackEstimate.of(_state, _fighter, _goblin, _weapon(_fighter, &"greatsword"))
 	assert_float(hopeless.hit_chance).is_equal_approx(0.05, 0.0001)

@@ -10,8 +10,8 @@ var _goblin: Combatant
 # Note gdUnit4 : before_test() s'exécute avant chaque test (comme `setup`
 # dans Minitest), donc chaque test repart de combattants neufs.
 func before_test() -> void:
-	_fighter = Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER, Vector2i(0, 0))
-	_goblin = Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY, Vector2i(1, 0))
+	_fighter = Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER, Vector2i(0, 0))
+	_goblin = Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY, Vector2i(1, 0))
 
 
 func _fighter_attacks(dice: Dice, mode: Dice.RollMode = Dice.RollMode.NORMAL) -> AttackResult:
