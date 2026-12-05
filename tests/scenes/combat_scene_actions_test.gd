@@ -266,7 +266,7 @@ func test_cursor_shows_what_a_click_would_do() -> void:
 	assert_int(_hover().cursor_shape).is_equal(Input.CURSOR_POINTING_HAND)
 	_hover().on_cell_hovered(Vector2i(11, 7))
 	assert_int(_hover().cursor_shape).is_equal(Input.CURSOR_FORBIDDEN)
-	_hover().on_cell_hovered(BoardView.NO_CELL)
+	_hover().on_cell_hovered(CombatState.NO_CELL)
 	assert_int(_hover().cursor_shape).is_equal(Input.CURSOR_ARROW)
 
 

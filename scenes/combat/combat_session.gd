@@ -45,9 +45,9 @@ var picking_ready_cell: bool = false
 
 # --- Survol -------------------------------------------------------------------
 
-## Case survolée sur le plateau (BoardView.NO_CELL hors du plateau) : la
+## Case survolée sur le plateau (CombatState.NO_CELL hors du plateau) : la
 ## bulle et les aperçus sont recalculés quand l'état change.
-var hovered_cell: Vector2i = BoardView.NO_CELL
+var hovered_cell: Vector2i = CombatState.NO_CELL
 ## Vue tactique affichée (touche Alt maintenue).
 var tactical: bool = false
 ## Bouton d'action survolé (ou qui a le focus), et son code ; vide sinon.

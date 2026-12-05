@@ -7,7 +7,7 @@ class_name HoverPreview
 extends Node
 
 ## Clic droit pendant le choix d'une case préparée : pas de case
-## (BoardView.NO_CELL). Le contrôleur le relaie.
+## (CombatState.NO_CELL). Le contrôleur le relaie.
 signal ready_cell_picked(cell: Vector2i)
 
 ## Voir CombatHud (ligne d'aide).
@@ -25,7 +25,7 @@ func on_cell_hovered(cell: Vector2i) -> void:
 	# Hors de son tour, la ligne d'aide garde son message (« Tour de
 	# l'adversaire… ») : seuls la bulle et les aperçus s'effacent.
 	clear_hover(PlayerOptions.is_player_turn(session))
-	if not PlayerOptions.is_player_turn(session) or cell == BoardView.NO_CELL or session.sheet.visible:
+	if not PlayerOptions.is_player_turn(session) or cell == CombatState.NO_CELL or session.sheet.visible:
 		return
 	if session.help_armed:
 		hud.set_hint(Texts.HELP_ARMED_HINT)
@@ -55,7 +55,7 @@ func on_cell_hovered(cell: Vector2i) -> void:
 ## caché n'en a pas : on ne sait pas qui il est ni s'il est là).
 func on_cell_right_clicked(cell: Vector2i) -> void:
 	if session.picking_ready_cell:
-		ready_cell_picked.emit(BoardView.NO_CELL)
+		ready_cell_picked.emit(CombatState.NO_CELL)
 		return
 	if not PlayerOptions.is_player_turn(session):
 		return

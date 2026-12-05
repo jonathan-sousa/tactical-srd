@@ -370,7 +370,7 @@ func test_feature_names_in_the_tooltip_and_the_prompts() -> void:
 	estimate.extra_damage.append(rogue.definition.feature(Feature.SNEAK_ATTACK))
 	var shortsword := rogue.weapon_by_id(&"shortsword")
 	assert_str(Texts.attack_tooltip(shortsword, estimate, false)).contains("★ Attaque sournoise comprise")
-	var test := D20Test.new(rogue, D20Test.Kind.ABILITY_CHECK, D20Test.PERCEPTION, Dice.RollMode.NORMAL, 5, 15)
+	var test := D20Test.new(rogue, D20Test.Kind.ABILITY_CHECK, CharacterDef.PERCEPTION, Dice.RollMode.NORMAL, 5, 15)
 	test.roll = D20Roll.new(Dice.RollMode.NORMAL, [1], 1)
 	assert_str(PromptTexts.luck_prompt(test)).ends_with(
 		"Chance du Halfelin : relancer le 1 ? (le nouveau jet s'impose)"

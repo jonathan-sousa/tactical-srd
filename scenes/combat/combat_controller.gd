@@ -15,7 +15,7 @@ signal decision_answered(accepted: bool)
 ## Émis quand le joueur choisit une réponse parmi plusieurs (arme, jet…).
 signal choice_made(index: int)
 ## Émis quand le joueur choisit la case d'un déplacement préparé
-## (BoardView.NO_CELL : il reste où il est).
+## (CombatState.NO_CELL : il reste où il est).
 signal ready_cell_picked(cell: Vector2i)
 
 ## Pas à pas : un clic ou Espace fait jouer l'action adverse suivante.

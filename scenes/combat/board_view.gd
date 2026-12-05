@@ -11,13 +11,12 @@ extends Node2D
 
 ## Émis au clic sur une case de la grille.
 signal cell_clicked(cell: Vector2i)
-## Émis quand la souris change de case (`NO_CELL` hors de la grille).
+## Émis quand la souris change de case (`CombatState.NO_CELL` hors de la grille).
 signal cell_hovered(cell: Vector2i)
 ## Clic droit sur une case : la fiche du combattant qui s'y trouve.
 signal cell_right_clicked(cell: Vector2i)
 
 const CELL_SIZE := 64
-const NO_CELL := Vector2i(-1, -1)
 
 ## Planche de tuiles et taille d'une tuile dans la planche.
 const TILES: Texture2D = preload("res://assets/tiles/tiny_town.png")
@@ -163,7 +162,7 @@ var ground_items: Dictionary[Vector2i, Array] = {}:
 ## combattant à terre reste visible.
 var _items_layer: Node2D
 
-var _hovered := NO_CELL
+var _hovered := CombatState.NO_CELL
 ## Couches de tuiles déjà créées (le sol, puis les obstacles).
 var _layer_count := 0
 
@@ -255,7 +254,7 @@ func _cell_under_mouse() -> Vector2i:
 	# de la mise à l'échelle de la fenêtre (stretch canvas_items).
 	var cell := Vector2i((get_local_mouse_position() / CELL_SIZE).floor())
 	if cell.x < 0 or cell.y < 0 or cell.x >= grid_size.x or cell.y >= grid_size.y:
-		return NO_CELL
+		return CombatState.NO_CELL
 	return cell
 
 
@@ -270,11 +269,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			cell_hovered.emit(cell)
 	elif _is_click(event, MOUSE_BUTTON_LEFT):
 		var cell := _cell_under_mouse()
-		if cell != NO_CELL:
+		if cell != CombatState.NO_CELL:
 			cell_clicked.emit(cell)
 	elif _is_click(event, MOUSE_BUTTON_RIGHT):
 		var cell := _cell_under_mouse()
-		if cell != NO_CELL:
+		if cell != CombatState.NO_CELL:
 			cell_right_clicked.emit(cell)
 
 
@@ -333,7 +332,7 @@ func _draw() -> void:
 	for cell in cover_marks:
 		_draw_shield(cell_center(cell))
 
-	if _hovered != NO_CELL:
+	if _hovered != CombatState.NO_CELL:
 		draw_rect(Rect2(Vector2(_hovered) * CELL_SIZE, Vector2.ONE * CELL_SIZE).grow(-2), HOVER_COLOR, false, 2.0)
 
 
