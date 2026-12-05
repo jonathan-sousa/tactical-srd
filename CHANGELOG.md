@@ -7,6 +7,20 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 ### Ajouté
 
 - Intégration continue : la couverture des tests est mesurée sur chaque PR et sur `main`, et publiée en artefact « couverture » (sans seuil, sans bloquer une PR).
+- Publication : le binaire Linux exporté démarre une fois, sans erreur ni avertissement, avant d'être publié ; un tag dont le commit n'est pas dans l'historique de `main` ne publie rien.
+
+### Sécurité
+
+- Un fichier d'options (`user://settings.cfg`) piégé pouvait faire exécuter du code au démarrage : `ConfigFile` sait recréer un objet porteur d'un script. Le fichier n'est plus lu que s'il ne contient que des valeurs simples (nombres, booléens, chaînes) ; sinon les options par défaut s'appliquent.
+- `scripts/coverage.sh` effaçait son dossier de travail sans vérifier ce qu'il contenait : avec `..` ou `~`, il effaçait le projet ou le dossier personnel. Il n'efface plus qu'un dossier vide ou qu'il a lui-même créé.
+
+### Corrigé
+
+- Espace pendant le tour adverse, alors qu'une action préparée attendait sa case ou ses cibles, bloquait le combat : la question restait ouverte sans pouvoir y répondre.
+- Une sauvegarde, un enregistrement de combat ou les options écrits sur un disque plein remplaçaient le bon fichier par un fichier tronqué. L'ancien fichier reste maintenant en place, et l'écriture signale l'erreur.
+- Un enregistrement de combat modifié à la main ne fait plus planter le rejeu (type d'un geste, munitions d'une arme qui n'en a pas, imbrication de réponses préparées), et un rejeu impossible à monter quitte avec le code 1 au lieu de tourner sans fin.
+- Une sauvegarde ou un rejeu modifiés à la main sont ramenés à ce que le jeu permet : charges d'un objet magique bornées aux siennes, un seul exemplaire d'un objet trouvé qui ne se lance pas, aucun nombre au-delà de 2^53.
+- `scripts/coverage.sh` perdait les mesures avec un dossier de travail donné en chemin relatif, et ne marchait pas sous macOS (`realpath -m`). La CI de couverture installe Python 3.14, que demande l'outil.
 
 ## [1.8.0] - 2026-12-05
 
