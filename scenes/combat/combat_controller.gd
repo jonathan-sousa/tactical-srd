@@ -81,7 +81,7 @@ var _logged_round := 0
 # Note Godot : `%Nom` retrouve un nœud marqué « nom unique » dans la scène,
 # sans dépendre de son chemin exact. @onready attend que la scène soit prête.
 ## Lecture des événements du moteur (journal, pions, textes flottants).
-@onready var _events: EventPlayer = %EventPlayer
+@onready var _event_player: EventPlayer = %EventPlayer
 ## Voir CombatHud.
 @onready var _combat_hud: CombatHud = %CombatHud
 ## Voir DecisionPrompt.
@@ -92,11 +92,11 @@ var _logged_round := 0
 @onready var _action_bar: ActionBar = %ActionBar
 ## Voir HoverPreview.
 @onready var _hover_preview: HoverPreview = %HoverPreview
-@onready var _tokens_root: Node2D = %Tokens
+@onready var _tokens: Node2D = %Tokens
 
-@onready var _last_roll: LastRollPanel = %LastRollPanel
+@onready var _last_roll_panel: LastRollPanel = %LastRollPanel
 
-@onready var _log: CombatLog = %CombatLog
+@onready var _combat_log: CombatLog = %CombatLog
 
 @onready var _result_panel: PanelContainer = %ResultPanel
 @onready var _result_label: Label = %ResultLabel
@@ -110,7 +110,7 @@ var _logged_round := 0
 func _wire_components() -> bool:
 	# Une scène mal montée échoue ici, tout de suite, plutôt qu'au premier
 	# clic (assert disparaît des exports : push_error reste).
-	for component: Node in [_events, _combat_hud, _decision_prompt, _action_flows, _action_bar, _hover_preview]:
+	for component: Node in [_event_player, _combat_hud, _decision_prompt, _action_flows, _action_bar, _hover_preview]:
 		if component == null:
 			push_error("Scène de combat : un composant manque.")
 			return false
@@ -227,21 +227,21 @@ func _ready() -> void:
 		dice = Dice.seeded(seed_value)
 	# Les vues que l'EventPlayer anime, et les événements que le contrôleur
 	# rejoue lui-même (ils changent le déroulé du combat).
-	_events.bind_views(_log, _last_roll, _session.initiative_bar, _session.board, _tokens_root)
-	_events.handle(TurnStartedEvent, _on_turn_started)
-	_events.handle(CombatEndedEvent, _on_combat_ended)
-	_events.handle(ActionReadiedEvent, _on_action_readied)
-	_events.handle(ReadyTriggerOccurredEvent, _on_ready_trigger_occurred)
-	_events.handle(ReadiedActionTakenEvent, _on_readied_action_taken)
-	_events.view_changed.connect(_combat_hud.refresh)
-	_events.knowledge_changed.connect(_on_knowledge_changed)
+	_event_player.bind_views(_combat_log, _last_roll_panel, _session.initiative_bar, _session.board, _tokens)
+	_event_player.handle(TurnStartedEvent, _on_turn_started)
+	_event_player.handle(CombatEndedEvent, _on_combat_ended)
+	_event_player.handle(ActionReadiedEvent, _on_action_readied)
+	_event_player.handle(ReadyTriggerOccurredEvent, _on_ready_trigger_occurred)
+	_event_player.handle(ReadiedActionTakenEvent, _on_readied_action_taken)
+	_event_player.view_changed.connect(_combat_hud.refresh)
+	_event_player.knowledge_changed.connect(_on_knowledge_changed)
 
 	# Les monstres étudiés plus tôt dans l'histoire restent connus.
 	var known: Array[StringName] = []
 	if _story_mode:
 		known = GameState.known_monsters
 	_session.state = CombatState.create_party(encounter, definitions, members, known)
-	_events.setup(_session.state, _session.tokens, _story_mode)
+	_event_player.setup(_session.state, _session.tokens, _story_mode)
 	# Quand proposer l'Inspiration héroïque : le réglage du joueur, celui de
 	# l'enregistrement en rejeu, le réglage par défaut en mode démo (le
 	# combat doit rester celui du simulateur).
@@ -284,7 +284,7 @@ func _ready() -> void:
 	for combatant in _session.state.combatants:
 		var token := TokenView.new()
 		token.setup(combatant, combatant.cell, _session.board.cell_center(combatant.cell))
-		_tokens_root.add_child(token)
+		_tokens.add_child(token)
 		_session.tokens[combatant] = token
 		token.exact_hp = Knowledge.shows_exact_hp(_session.state, combatant)
 		token.stepped.connect(AudioManager.play.bind(AudioManager.STEP))
@@ -527,16 +527,16 @@ func _automatic_answer(decision: PendingDecision) -> Action:
 
 
 func _on_action_readied(event: ActionReadiedEvent) -> void:
-	_log.add_line(LogTexts.action_readied_line(event))
+	_combat_log.add_line(LogTexts.action_readied_line(event))
 	_combat_hud.refresh()
 
 
 func _on_ready_trigger_occurred(event: ReadyTriggerOccurredEvent) -> void:
-	_log.add_line(LogTexts.ready_trigger_occurred_line(event), EventPlayer.LOG_MUTED_COLOR)
+	_combat_log.add_line(LogTexts.ready_trigger_occurred_line(event), EventPlayer.LOG_MUTED_COLOR)
 
 
 func _on_readied_action_taken(event: ReadiedActionTakenEvent) -> void:
-	_log.add_line(LogTexts.readied_action_taken_line(event))
+	_combat_log.add_line(LogTexts.readied_action_taken_line(event))
 
 
 ## Le joueur tente une action : refusée avec sa raison, ou jouée.
@@ -559,7 +559,7 @@ func try_action(action: Action) -> void:
 
 ## Rejoue les événements du moteur, dans l'ordre (voir EventPlayer).
 func _play(events: Array[CombatEvent]) -> void:
-	await _events.play(events)
+	await _event_player.play(events)
 
 
 # --- Rejeu des événements ----------------------------------------------------
@@ -572,8 +572,8 @@ func _on_turn_started(event: TurnStartedEvent) -> void:
 	_session.influence_armed = false
 	if event.round != _logged_round:
 		_logged_round = event.round
-		_log.add_header(LogTexts.round_header(event.round))
-	_log.add_line(LogTexts.turn_line(event), EventPlayer.LOG_TURN_COLOR)
+		_combat_log.add_header(LogTexts.round_header(event.round))
+	_combat_log.add_line(LogTexts.turn_line(event), EventPlayer.LOG_TURN_COLOR)
 	for combatant: Combatant in _session.tokens:
 		_session.tokens[combatant].active = combatant == event.combatant
 	if event.combatant.side == Combatant.Side.PLAYER and event.combatant != _session.player:
@@ -615,7 +615,7 @@ func _on_combat_ended(event: CombatEndedEvent) -> void:
 		_save_record()
 	if _replay != null:
 		_check_replay_outcome()
-	_log.add_line(LogTexts.end_line(event.winner), EventPlayer.LOG_TURN_COLOR)
+	_combat_log.add_line(LogTexts.end_line(event.winner), EventPlayer.LOG_TURN_COLOR)
 	AudioManager.play_jingle(
 		AudioManager.VICTORY_JINGLE if event.winner == Combatant.Side.PLAYER else AudioManager.DEFEAT_JINGLE
 	)
@@ -641,7 +641,7 @@ func _on_knowledge_changed() -> void:
 
 func _place_board() -> void:
 	_session.board.position = _session.board_area.global_position
-	_events.board_origin = _session.board.position
+	_event_player.board_origin = _session.board.position
 	if _session.tooltip != null:
 		_session.tooltip.bounds = _session.board_area.get_global_rect()
 

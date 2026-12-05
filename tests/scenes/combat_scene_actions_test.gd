@@ -56,7 +56,7 @@ func test_a_crowded_bar_shows_icons_only() -> void:
 	assert_str(disengage.text).is_empty()
 	assert_object(disengage.icon).is_not_null()
 	# Le nom reste dans la bulle.
-	_action_bar().on_action_hovered(StandardAction.DISENGAGE, disengage)
+	_action_bar()._on_action_hovered(StandardAction.DISENGAGE, disengage)
 	assert_str(_action_tip().text()).contains(Texts.action_name(StandardAction.DISENGAGE))
 	# Debout, l'arme ramassée ailleurs : les noms reviennent.
 	Effects.remove_effect(_state(), _fighter(), Effect.PRONE)
@@ -241,7 +241,7 @@ func test_escape_closes_a_flyout_without_pausing() -> void:
 func test_a_bar_button_tip_sits_on_the_side_panel() -> void:
 	await _start(FIGHTER_FIRST)
 	var hide := _action_button(HideAction.ID)
-	_action_bar().on_action_hovered(HideAction.ID, hide)
+	_action_bar()._on_action_hovered(HideAction.ID, hide)
 	await _runner.simulate_frames(2)
 	var tip := _action_tip()
 	assert_bool(tip.visible).is_true()
@@ -255,7 +255,7 @@ func test_a_bar_button_tip_sits_on_the_side_panel() -> void:
 	_command_bar().more_button.pressed.emit()
 	await _runner.simulate_frames(2)
 	var ready := _action_button(ReadyAction.ID)
-	_action_bar().on_action_hovered(ReadyAction.ID, ready)
+	_action_bar()._on_action_hovered(ReadyAction.ID, ready)
 	await _runner.simulate_frames(2)
 	assert_float(tip.get_global_rect().end.y).is_less_equal(_command_bar().open_flyout_rect().position.y)
 

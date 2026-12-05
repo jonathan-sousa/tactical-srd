@@ -13,37 +13,37 @@ var _choice_pickers: Dictionary[String, OptionButton] = {}
 ## Liste de la vitesse des combats.
 var _speed_picker: OptionButton
 
-@onready var _title_label: Label = %OptionsTitle
+@onready var _options_title_label: Label = %OptionsTitleLabel
 @onready var _volume_label: Label = %VolumeLabel
 @onready var _volume_slider: HSlider = %VolumeSlider
-@onready var _volume_value: Label = %VolumeValue
+@onready var _volume_value_label: Label = %VolumeValueLabel
 @onready var _music_label: Label = %MusicLabel
 @onready var _music_slider: HSlider = %MusicSlider
-@onready var _music_value: Label = %MusicValue
+@onready var _music_value_label: Label = %MusicValueLabel
 @onready var _sfx_label: Label = %SfxLabel
 @onready var _sfx_slider: HSlider = %SfxSlider
-@onready var _sfx_value: Label = %SfxValue
-@onready var _fullscreen_check: CheckButton = %FullscreenCheck
-@onready var _large_text_check: CheckButton = %LargeTextCheck
-@onready var _back_button: Button = %OptionsBackButton
+@onready var _sfx_value_label: Label = %SfxValueLabel
+@onready var _fullscreen_check_button: CheckButton = %FullscreenCheckButton
+@onready var _large_text_check_button: CheckButton = %LargeTextCheckButton
+@onready var _options_back_button: Button = %OptionsBackButton
 
 
 func _ready() -> void:
-	_title_label.text = Texts.OPTIONS
+	_options_title_label.text = Texts.OPTIONS
 	_volume_label.text = Texts.MASTER_VOLUME
 	_music_label.text = Texts.MUSIC_VOLUME
 	_sfx_label.text = Texts.EFFECTS_VOLUME
-	_fullscreen_check.text = Texts.FULLSCREEN
-	_large_text_check.text = Texts.LARGE_TEXT
-	_back_button.text = Texts.BACK
+	_fullscreen_check_button.text = Texts.FULLSCREEN
+	_large_text_check_button.text = Texts.LARGE_TEXT
+	_options_back_button.text = Texts.BACK
 	_build_choices()
 	sync_from_settings()
 	_volume_slider.value_changed.connect(_on_volume_changed)
 	_music_slider.value_changed.connect(_on_music_changed)
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
-	_fullscreen_check.toggled.connect(func(enabled: bool) -> void: Settings.set_fullscreen(enabled))
-	_large_text_check.toggled.connect(func(enabled: bool) -> void: Settings.set_large_text(enabled))
-	_back_button.pressed.connect(func() -> void: closed.emit())
+	_fullscreen_check_button.toggled.connect(func(enabled: bool) -> void: Settings.set_fullscreen(enabled))
+	_large_text_check_button.toggled.connect(func(enabled: bool) -> void: Settings.set_large_text(enabled))
+	_options_back_button.pressed.connect(func() -> void: closed.emit())
 
 
 ## Affiche les valeurs actuelles et donne le focus clavier au premier réglage.
@@ -53,8 +53,8 @@ func sync_from_settings() -> void:
 	_volume_slider.set_value_no_signal(roundf(Settings.master_volume * 100.0))
 	_music_slider.set_value_no_signal(roundf(Settings.music_volume * 100.0))
 	_sfx_slider.set_value_no_signal(roundf(Settings.effects_volume * 100.0))
-	_fullscreen_check.set_pressed_no_signal(Settings.fullscreen)
-	_large_text_check.set_pressed_no_signal(Settings.large_text)
+	_fullscreen_check_button.set_pressed_no_signal(Settings.fullscreen)
+	_large_text_check_button.set_pressed_no_signal(Settings.large_text)
 	_sync_choices()
 	_update_volume_label()
 	if is_visible_in_tree():
@@ -85,16 +85,16 @@ func _on_sfx_changed(value: float) -> void:
 
 
 func _update_volume_label() -> void:
-	_volume_value.text = "%d %%" % int(_volume_slider.value)
-	_music_value.text = "%d %%" % int(_music_slider.value)
-	_sfx_value.text = "%d %%" % int(_sfx_slider.value)
+	_volume_value_label.text = "%d %%" % int(_volume_slider.value)
+	_music_value_label.text = "%d %%" % int(_music_slider.value)
+	_sfx_value_label.text = "%d %%" % int(_sfx_slider.value)
 
 
 ## Section « Choix en combat » : une liste par choix (demander, toujours,
 ## jamais ; pour l'Inspiration, quand la proposer). Construite en code : les
 ## lignes suivent Settings.CHOICE_KEYS.
 func _build_choices() -> void:
-	var content := _back_button.get_parent()
+	var content := _options_back_button.get_parent()
 	# Vitesse des combats, juste avant les choix en combat.
 	var speed_line := HBoxContainer.new()
 	speed_line.add_theme_constant_override(&"separation", 16)
@@ -114,12 +114,12 @@ func _build_choices() -> void:
 	)
 	speed_line.add_child(_speed_picker)
 	content.add_child(speed_line)
-	content.move_child(speed_line, _back_button.get_index())
+	content.move_child(speed_line, _options_back_button.get_index())
 	var header := Label.new()
 	header.text = Texts.COMBAT_CHOICES
 	header.theme_type_variation = &"AccentLabel"
 	content.add_child(header)
-	content.move_child(header, _back_button.get_index())
+	content.move_child(header, _options_back_button.get_index())
 	var rows: Array = [
 		[
 			Settings.HALFLING_LUCK,
@@ -168,7 +168,7 @@ func _build_choices() -> void:
 		picker.item_selected.connect(_on_choice_selected.bind(key, picker))
 		line.add_child(picker)
 		content.add_child(line)
-		content.move_child(line, _back_button.get_index())
+		content.move_child(line, _options_back_button.get_index())
 		_choice_pickers[key] = picker
 
 

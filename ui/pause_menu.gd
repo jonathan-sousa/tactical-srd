@@ -19,31 +19,31 @@ var _controls_button: Button
 var _controls_center: CenterContainer
 var _controls_panel: ControlsPanel
 
-@onready var _title_label: Label = %PauseTitle
+@onready var _pause_title_label: Label = %PauseTitleLabel
 @onready var _resume_button: Button = %ResumeButton
-@onready var _options_button: Button = %PauseOptionsButton
-@onready var _menu_button: Button = %BackToMenuButton
+@onready var _pause_options_button: Button = %PauseOptionsButton
+@onready var _back_to_menu_button: Button = %BackToMenuButton
 @onready var _panel: PanelContainer = %Panel
 @onready var _options_center: CenterContainer = %OptionsCenter
-@onready var _options_panel: OptionsPanel = %PauseOptionsPanel
+@onready var _pause_options_panel: OptionsPanel = %PauseOptionsPanel
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
-	_title_label.text = Texts.PAUSE
+	_pause_title_label.text = Texts.PAUSE
 	_resume_button.text = Texts.RESUME
-	_options_button.text = Texts.OPTIONS
-	_menu_button.text = Texts.BACK_TO_MENU
+	_pause_options_button.text = Texts.OPTIONS
+	_back_to_menu_button.text = Texts.BACK_TO_MENU
 	_resume_button.pressed.connect(close)
-	_options_button.pressed.connect(_on_options_pressed)
-	_menu_button.pressed.connect(_on_menu_pressed)
-	_options_panel.closed.connect(_close_options)
+	_pause_options_button.pressed.connect(_on_options_pressed)
+	_back_to_menu_button.pressed.connect(_on_menu_pressed)
+	_pause_options_panel.closed.connect(_close_options)
 	# Page « Commandes » : un bouton après Options, et sa page, centrée.
 	_controls_button = Button.new()
 	_controls_button.text = Texts.CONTROLS
 	_controls_button.custom_minimum_size = Vector2(0, 44)
-	_options_button.add_sibling(_controls_button)
+	_pause_options_button.add_sibling(_controls_button)
 	_controls_button.pressed.connect(_on_controls_pressed)
 	_controls_center = CenterContainer.new()
 	_controls_center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -84,7 +84,7 @@ func close() -> void:
 func _on_options_pressed() -> void:
 	_panel.visible = false
 	_options_center.visible = true
-	_options_panel.sync_from_settings()
+	_pause_options_panel.sync_from_settings()
 
 
 ## Retour des options vers les boutons de la pause (Échap y compris : le
@@ -92,7 +92,7 @@ func _on_options_pressed() -> void:
 func _close_options() -> void:
 	_options_center.visible = false
 	_panel.visible = true
-	_options_button.grab_focus()
+	_pause_options_button.grab_focus()
 
 
 func _on_controls_pressed() -> void:

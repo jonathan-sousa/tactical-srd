@@ -164,7 +164,7 @@ func test_pause_menu_lists_the_controls() -> void:
 func test_credits_show_srd_attribution_verbatim_and_godot_license() -> void:
 	var runner := scene_runner("res://scenes/credits/credits.tscn")
 	await runner.simulate_frames(2)
-	var text := (runner.scene().get_node("%CreditsBody") as RichTextLabel).get_parsed_text()
+	var text := (runner.scene().get_node("%CreditsBodyLabel") as RichTextLabel).get_parsed_text()
 	assert_str(text).contains(Texts.SRD_ATTRIBUTION)
 	assert_str(text).contains("https://www.dndbeyond.com/srd")
 	assert_str(text).contains(Engine.get_license_text())

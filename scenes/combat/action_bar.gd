@@ -56,7 +56,7 @@ func build_command_bar() -> void:
 		var weapon := weapons[i]
 		var button := _make_choice_button(group)
 		button.icon = weapon.icon
-		button.pressed.connect(on_weapon_pressed.bind(weapon))
+		button.pressed.connect(_on_weapon_pressed.bind(weapon))
 		button.mouse_entered.connect(_on_weapon_hovered.bind(weapon, button))
 		if i < KeyMap.WEAPON_KEYS.size():
 			session.command_bar.add_action(
@@ -223,8 +223,8 @@ func _add_action_button(id: StringName, tier: CommandBar.Tier) -> Button:
 	button.icon = Icons.of(id)
 	button.add_child(_cost_stripe(_cost_color(_cost_of(id))))
 	button.pressed.connect(action_flows.on_action_pressed.bind(id))
-	button.mouse_entered.connect(on_action_hovered.bind(id, button))
-	button.mouse_exited.connect(on_action_unhovered.bind(button))
+	button.mouse_entered.connect(_on_action_hovered.bind(id, button))
+	button.mouse_exited.connect(_on_action_unhovered.bind(button))
 	if KeyMap.ACTION_KEYS.has(id):
 		session.command_bar.add_action(
 			button, tier, key_shortcut(KeyMap.ACTION_KEYS[id]), OS.get_keycode_string(KeyMap.ACTION_KEYS[id])
@@ -259,13 +259,13 @@ static func _cost_stripe(color: Color) -> ColorRect:
 
 ## Survol d'un bouton d'action : sa bulle (coût, effet, raison d'un refus) et
 ## son aperçu sur le plateau.
-func on_action_hovered(id: StringName, button: Button) -> void:
+func _on_action_hovered(id: StringName, button: Button) -> void:
 	session.hovered_action = id
 	session.hovered_action_button = button
 	show_action_preview()
 
 
-func on_action_unhovered(button: Button) -> void:
+func _on_action_unhovered(button: Button) -> void:
 	if button == session.hovered_action_button:
 		clear_action_preview()
 
@@ -428,7 +428,7 @@ func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:
 	_show_button_tip(title, body, button)
 
 
-func on_weapon_pressed(weapon: WeaponDef) -> void:
+func _on_weapon_pressed(weapon: WeaponDef) -> void:
 	session.weapon = weapon
 	session.unarmed_mode = WeaponDef.UNARMED_STRIKE
 	hud.refresh()
