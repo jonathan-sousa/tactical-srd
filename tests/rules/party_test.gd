@@ -196,9 +196,9 @@ func test_fight_goes_on_while_one_party_member_stands() -> void:
 	var state := _party_state([Vector2i(0, 0), Vector2i(2, 0)], [Vector2i(6, 0)])
 	var second := state.party()[1]
 	second.hp = 0
-	second.is_stable = true
+	second.stable = true
 	assert_array(state.check_end()).is_empty()
-	assert_bool(state.is_over).is_false()
+	assert_bool(state.over).is_false()
 
 
 func test_a_dead_companion_ends_the_adventure() -> void:
@@ -206,9 +206,9 @@ func test_a_dead_companion_ends_the_adventure() -> void:
 	var state := _party_state([Vector2i(0, 0), Vector2i(2, 0)], [Vector2i(6, 0)])
 	var second := state.party()[1]
 	second.hp = 0
-	second.is_dead = true
+	second.dead = true
 	state.check_end()
-	assert_bool(state.is_over).is_true()
+	assert_bool(state.over).is_true()
 	assert_int(state.winner).is_equal(Combatant.Side.ENEMY)
 
 
@@ -217,9 +217,9 @@ func test_defeat_when_every_party_member_is_stable() -> void:
 	var party := state.party()
 	for member in party:
 		member.hp = 0
-		member.is_stable = true
+		member.stable = true
 	var events := state.check_end()
-	assert_bool(state.is_over).is_true()
+	assert_bool(state.over).is_true()
 	assert_int(state.winner).is_equal(Combatant.Side.ENEMY)
 	assert_object(events.back()).is_instanceof(CombatEndedEvent)
 
@@ -238,7 +238,7 @@ func test_no_enemy_left_but_a_dying_companion_keeps_the_fight_going() -> void:
 	var events := _run(
 		state, AttackAction.new(party[0], goblin, party[0].definition.weapons[0]), FixedDice.new([15, 1, 1])
 	)
-	assert_bool(state.is_over).is_false()
+	assert_bool(state.over).is_false()
 	assert_bool(state.aftermath).is_true()
 	var started := false
 	for event: CombatEvent in events:
@@ -249,7 +249,7 @@ func test_no_enemy_left_but_a_dying_companion_keeps_the_fight_going() -> void:
 	assert_int(party[1].hp).is_equal(0)
 	# Tant qu'elle est mourante, la fin du combat n'est pas rejouée.
 	assert_array(state.check_end()).is_empty()
-	assert_bool(state.is_over).is_false()
+	assert_bool(state.over).is_false()
 
 
 func test_stabilizing_the_last_dying_ends_in_victory_and_waking_later() -> void:
@@ -257,14 +257,14 @@ func test_stabilizing_the_last_dying_ends_in_victory_and_waking_later() -> void:
 	var party := state.party()
 	var goblin := state.combatants[2]
 	goblin.hp = 0
-	goblin.is_dead = true
+	goblin.dead = true
 	party[1].hp = 0
 	Effects.add_effect(state, Effect.new(Effect.PRONE, party[1], party[1], Effect.Expiry.UNTIL_REMOVED))
 	state.check_end()
 	assert_bool(state.aftermath).is_true()
 	# Aider : Médecine 15 + 1, réussi ; puis 1d4 heures : 3.
 	var events := _run(state, HelpAction.new(party[0], party[1]), FixedDice.new([15, 3]))
-	assert_bool(state.is_over).is_true()
+	assert_bool(state.over).is_true()
 	assert_int(state.winner).is_equal(Combatant.Side.PLAYER)
 	assert_int(party[1].hp).is_equal(1)
 	var woke: CombatantRecoveredEvent = null
@@ -279,14 +279,14 @@ func test_victory_wakes_a_stable_party_member_after_hours() -> void:
 	var state := _party_state([Vector2i(0, 0), Vector2i(2, 0)], [Vector2i(6, 0)])
 	var party := state.party()
 	party[1].hp = 0
-	party[1].is_stable = true
+	party[1].stable = true
 	state.combatants[2].hp = 0
-	state.combatants[2].is_dead = true
+	state.combatants[2].dead = true
 	state.current_dice = FixedDice.new([2])
 	state.check_end()
 	assert_int(state.winner).is_equal(Combatant.Side.PLAYER)
 	assert_int(party[1].hp).is_equal(1)
-	assert_bool(party[1].is_stable).is_false()
+	assert_bool(party[1].stable).is_false()
 
 
 # --- Personnage enregistré ----------------------------------------------------

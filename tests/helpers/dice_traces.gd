@@ -71,7 +71,7 @@ static func _use_wand(state: CombatState, rogue: Combatant, dice: Dice) -> bool:
 	var target: Combatant = null
 	var wand := rogue.item_by_id(WAND) as MagicItemDef
 	for enemy in state.living_enemies_of(rogue):
-		if MagicAction.can_target(state, rogue, wand, enemy).is_empty():
+		if MagicAction.validate_target(state, rogue, wand, enemy).is_empty():
 			target = enemy
 			break
 	if target == null:
@@ -83,7 +83,7 @@ static func _use_wand(state: CombatState, rogue: Combatant, dice: Dice) -> bool:
 	if not action.validate(state).is_empty():
 		return false
 	action.execute(state, dice)
-	while state.pending != null and not state.is_over:
+	while state.pending != null and not state.over:
 		EnemyAI.decide(state).execute(state, dice)
 	return true
 

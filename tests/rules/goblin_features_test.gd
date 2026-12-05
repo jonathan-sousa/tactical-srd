@@ -84,7 +84,7 @@ func test_bonus_die_is_doubled_on_a_critical() -> void:
 func test_shortbow_shoots_80_ft_normally_and_up_to_320_ft_with_disadvantage() -> void:
 	_start(Vector2i(16, 1))
 	var close := _attack(_bow(), [14, 3])
-	assert_bool(close.is_ranged).is_true()
+	assert_bool(close.ranged).is_true()
 	assert_int(close.d20.mode).is_equal(Dice.RollMode.NORMAL)
 
 	_start(Vector2i(17, 1))
@@ -108,7 +108,7 @@ func test_goblin_arrows_are_not_counted() -> void:
 func test_shortbow_cannot_strike_in_melee_but_shoots_with_disadvantage() -> void:
 	_start(Vector2i(1, 1))
 	var result := _attack(_bow(), [14, 3])
-	assert_bool(result.is_ranged).is_true()
+	assert_bool(result.ranged).is_true()
 	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.HOSTILE_NEARBY])
 
 

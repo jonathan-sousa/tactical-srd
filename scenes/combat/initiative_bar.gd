@@ -57,9 +57,9 @@ func refresh(state: CombatState, viewer: Combatant) -> void:
 			viewer != null and combatant.side != viewer.side and Stealth.is_hidden_from(state, combatant, viewer)
 		)
 		var exact := Knowledge.shows_exact_hp(state, combatant)
-		chip.is_active = combatant == active
+		chip.active = combatant == active
 		chip.status = HudTexts.chip_status(combatant, exact, hidden)
-		chip.alarming = combatant.is_dying() or combatant.is_dead
+		chip.alarming = combatant.is_dying() or combatant.dead
 		if exact:
 			chip.hp_fraction = clampf(float(combatant.hp) / combatant.definition.max_hp, 0.0, 1.0)
 		else:
@@ -108,7 +108,7 @@ class Chip:
 
 	var combatant: Combatant
 	var initiative := 0
-	var is_active := false
+	var active := false
 	## Texte sous la barre de PV : « 7 / 10 », « Blessé », « Mourant »…
 	var status := ""
 	## État à signaler en rouge (mourant, mort).
@@ -132,11 +132,11 @@ class Chip:
 		var frame := StyleBoxFlat.new()
 		frame.bg_color = BACK_COLOR
 		frame.set_corner_radius_all(4)
-		frame.set_border_width_all(3 if is_active else 2)
-		frame.border_color = Palette.GOLD if is_active else side_color.darkened(0.2)
+		frame.set_border_width_all(3 if active else 2)
+		frame.border_color = Palette.GOLD if active else side_color.darkened(0.2)
 		draw_style_box(frame, Rect2(Vector2.ZERO, size))
 		# Mort : la pastille s'éteint.
-		var fade := Color(1, 1, 1, DEAD_ALPHA) if combatant.is_dead else Color.WHITE
+		var fade := Color(1, 1, 1, DEAD_ALPHA) if combatant.dead else Color.WHITE
 		var sprite := combatant.definition.sprite
 		var sprite_top := (size.y - SPRITE_SIZE) / 2.0
 		if sprite != null:
@@ -147,7 +147,7 @@ class Chip:
 		# Ligne 1 : nom, et score d'initiative à droite.
 		var score := str(initiative)
 		var score_width := font.get_string_size(score, HORIZONTAL_ALIGNMENT_LEFT, -1.0, SMALL_FONT_SIZE).x
-		var name_color := Palette.GOLD if is_active else Palette.TEXT
+		var name_color := Palette.GOLD if active else Palette.TEXT
 		var baseline := PADDING + font.get_ascent(NAME_FONT_SIZE)
 		draw_string(
 			font,
@@ -173,7 +173,7 @@ class Chip:
 			_draw_death_saves(bar)
 		else:
 			draw_rect(bar, TokenView.HP_BACK_COLOR)
-			if not combatant.is_dead:
+			if not combatant.dead:
 				draw_rect(
 					Rect2(bar.position, Vector2(bar.size.x * hp_fraction, bar.size.y)), TokenView.hp_color(hp_fraction)
 				)

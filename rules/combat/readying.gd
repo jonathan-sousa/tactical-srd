@@ -45,7 +45,7 @@ static func open_ready_window(
 ## pendant son propre tour, ni s'il est neutralisé ou a déjà pris sa
 ## réaction.
 static func next_ready_trigger(state: CombatState) -> ReadyTrigger:
-	if state.pending != null or state.is_over:
+	if state.pending != null or state.over:
 		return null
 	for readier in state.combatants:
 		var plan := readied_plan(state, readier)

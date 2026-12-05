@@ -230,7 +230,7 @@ func until_player_turn(limit: int = 1500) -> bool:
 		await process_frame
 		if decision_open():
 			return true
-		if state() != null and (state().is_over or _is_player_turn()):
+		if state() != null and (state().over or _is_player_turn()):
 			await frames(3)
 			return true
 	fail("le joueur n'a pas eu la main à temps")

@@ -31,7 +31,7 @@ const ASSIST_SKILLS: Array[StringName] = [
 ## Le joueur a-t-il la main : rien ne se joue, le combat continue, et c'est le
 ## tour du personnage commandé ?
 static func is_player_turn(session: CombatSession) -> bool:
-	return not session.busy and not session.state.is_over and session.state.active() == session.player
+	return not session.busy and not session.state.over and session.state.active() == session.player
 
 
 ## L'action que propose le bouton `id` (voir CombatSession.action_factories).
@@ -115,7 +115,7 @@ static func magic_for_button(session: CombatSession) -> Action:
 	if item == null:
 		return MagicAction.new(player, item, 1, targets)
 	for enemy in state.living_enemies_of(player):
-		if MagicAction.can_target(state, player, item, enemy).is_empty():
+		if MagicAction.validate_target(state, player, item, enemy).is_empty():
 			for i in MagicAction.darts_for(item, 1):
 				targets.append(enemy)
 			break
@@ -271,7 +271,7 @@ static func _off_hand_or(session: CombatSession, attack: AttackAction) -> Attack
 ## sa dernière position connue, s'il est caché), ou `null`.
 static func enemy_token_at(session: CombatSession, cell: Vector2i) -> Combatant:
 	for combatant: Combatant in session.tokens:
-		if combatant.side != session.player.side and not combatant.is_dead and session.tokens[combatant].cell == cell:
+		if combatant.side != session.player.side and not combatant.dead and session.tokens[combatant].cell == cell:
 			return combatant
 	return null
 

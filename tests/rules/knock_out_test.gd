@@ -34,7 +34,7 @@ func test_lethal_by_default() -> void:
 	_goblin().hp = 2
 	# 15 + 5 touche ; 2d6 + 3 = 5 : le gobelin meurt.
 	AttackAction.new(_fighter, _goblin(), _fighter.definition.weapons[0]).execute(_state, _dice([15, 1, 1]))
-	assert_bool(_goblin().is_dead).is_true()
+	assert_bool(_goblin().dead).is_true()
 
 
 func test_non_lethal_melee_attack_knocks_out() -> void:
@@ -44,7 +44,7 @@ func test_non_lethal_melee_attack_knocks_out() -> void:
 	var events := AttackAction.new(_fighter, _goblin(), _fighter.definition.weapons[0]).execute(
 		_state, _dice([15, 1, 1])
 	)
-	assert_bool(_goblin().is_dead).is_false()
+	assert_bool(_goblin().dead).is_false()
 	assert_int(_goblin().hp).is_equal(1)
 	assert_bool(_goblin().knocked_out).is_true()
 	assert_bool(_goblin().is_down()).is_true()
@@ -68,7 +68,7 @@ func test_a_ranged_attack_still_kills() -> void:
 	# Lancer à 4 cases, un gobelin au contact : désavantage, 15 et 15 ;
 	# 15 + 5 touche ; 1d6 + 3 = 4.
 	AttackAction.new(_fighter, far, javelin).execute(_state, _dice([15, 15, 1]))
-	assert_bool(far.is_dead).is_true()
+	assert_bool(far.dead).is_true()
 
 
 func test_damage_to_a_knocked_out_monster_kills_it() -> void:
@@ -77,17 +77,17 @@ func test_damage_to_a_knocked_out_monster_kills_it() -> void:
 	AttackAction.new(_fighter, _goblin(), _fighter.definition.weapons[0]).execute(_state, _dice([15, 1, 1]))
 	SetLethalAction.new(_fighter, true).execute(_state, _dice([]))
 	HitPoints.apply_damage(_state, _goblin(), 3, DamageType.Type.SLASHING)
-	assert_bool(_goblin().is_dead).is_true()
+	assert_bool(_goblin().dead).is_true()
 	assert_bool(_goblin().knocked_out).is_false()
 
 
 func test_knocked_out_enemies_no_longer_fight() -> void:
 	SetLethalAction.new(_fighter, false).execute(_state, _dice([]))
 	_state.combatants[2].hp = 0
-	_state.combatants[2].is_dead = true
+	_state.combatants[2].dead = true
 	_goblin().hp = 1
 	AttackAction.new(_fighter, _goblin(), _fighter.definition.weapons[0]).execute(_state, _dice([15, 1, 1]))
-	assert_bool(_state.is_over).is_true()
+	assert_bool(_state.over).is_true()
 	assert_int(_state.winner).is_equal(Combatant.Side.PLAYER)
 
 

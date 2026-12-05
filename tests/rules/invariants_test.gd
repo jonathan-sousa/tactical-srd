@@ -27,7 +27,7 @@ func test_rules_hold_after_every_action() -> void:
 		)
 		if not sim.refused.is_empty():
 			problems.append("graine %d : actions refusées %s" % [seed_value, sim.refused])
-		if not sim.state.is_over:
+		if not sim.state.over:
 			problems.append("graine %d : combat non terminé" % seed_value)
 		if problems.size() > 20:
 			break
@@ -39,10 +39,10 @@ func _check_state(state: CombatState, where: String, problems: Array[String]) ->
 		var name := combatant.definition.display_name
 		if combatant.hp < 0 or combatant.hp > combatant.definition.max_hp:
 			problems.append("%s : %s a %d PV" % [where, name, combatant.hp])
-		if combatant.is_dead and combatant.hp != 0:
+		if combatant.dead and combatant.hp != 0:
 			problems.append("%s : %s mort avec %d PV" % [where, name, combatant.hp])
 		# Trois échecs : il est mort ; trois réussites : stabilisé (compteurs remis à zéro).
-		if not combatant.is_dead and (combatant.death_save_successes > 2 or combatant.death_save_failures > 2):
+		if not combatant.dead and (combatant.death_save_successes > 2 or combatant.death_save_failures > 2):
 			problems.append(
 				(
 					"%s : %s a %d réussites et %d échecs"
@@ -60,13 +60,13 @@ func _check_state(state: CombatState, where: String, problems: Array[String]) ->
 			problems.append("%s : %s caché avec un DD de %d" % [where, name, Stealth.hide_dc(state, combatant)])
 		if combatant.is_down() and Stealth.is_hidden(state, combatant):
 			problems.append("%s : %s à terre mais caché" % [where, name])
-	if not state.is_over:
-		if state.active().is_dead:
+	if not state.over:
+		if state.active().dead:
 			problems.append("%s : c'est le tour d'un mort" % where)
 		if state.movement_left < 0:
 			problems.append("%s : déplacement restant négatif" % where)
 	for effect in state.effects:
-		if effect.target.is_dead:
+		if effect.target.dead:
 			problems.append("%s : effet %s sur un mort" % [where, effect.id])
 
 

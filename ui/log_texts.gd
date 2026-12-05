@@ -208,20 +208,20 @@ static func attack_summary(result: AttackResult) -> String:
 	var verb := "attaque"
 	if result.advantage != null and result.advantage.disadvantages.has(AdvantageResolver.TARGET_UNSEEN):
 		verb = "attaque à l'aveugle"
-	elif result.is_opportunity:
+	elif result.opportunity:
 		verb = "attaque d'opportunité"
 	elif result.off_hand:
 		verb = "attaque de la main libre"
 	elif result.readied:
 		verb = "attaque préparée"
-	elif result.is_ranged:
+	elif result.ranged:
 		verb = "lance" if result.weapon.has_property(WeaponDef.THROWN) else "tire"
 	var outcome := "raté"
 	if result.d20.is_natural_1():
 		outcome = "1 naturel, raté"
-	elif result.is_hit:
+	elif result.hit:
 		var hit := "touché"
-		if result.is_critical:
+		if result.critical:
 			hit = (
 				"20 naturel, coup critique"
 				if result.d20.is_natural_20()
@@ -244,7 +244,7 @@ static func attack_detail(result: AttackResult) -> String:
 	)
 	if result.cover_bonus > 0:
 		line += " (%s)" % HudTexts.cover_text(result.cover_bonus)
-	if result.is_hit:
+	if result.hit:
 		line += " ; %s" % damage_detail(result.damage_roll)
 		if result.discarded_damage_roll != null:
 			line += " ; meilleur de deux jets, l'autre faisait %d" % result.discarded_damage_roll.total

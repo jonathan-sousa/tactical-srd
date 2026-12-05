@@ -12,7 +12,7 @@ func answers() -> Script:
 
 
 # Un jet contre la mort se fait à 0 PV, inconscient.
-func usable_while_incapacitated() -> bool:
+func is_usable_while_incapacitated() -> bool:
 	return true
 
 

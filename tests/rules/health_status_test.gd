@@ -33,7 +33,7 @@ func test_status_of_a_combatant() -> void:
 	assert_int(HealthStatus.of_combatant(goblin)).is_equal(HealthStatus.Status.UNHURT)
 	goblin.hp = 4
 	assert_int(HealthStatus.of_combatant(goblin)).is_equal(HealthStatus.Status.BLOODIED)
-	goblin.is_dead = true
+	goblin.dead = true
 	assert_int(HealthStatus.of_combatant(goblin)).is_equal(HealthStatus.Status.DOWN)
 
 

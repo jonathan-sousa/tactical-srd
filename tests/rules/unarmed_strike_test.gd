@@ -585,7 +585,7 @@ func test_unarmed_choices_are_recorded() -> void:
 	assert_int(grapple.mode).is_equal(GRAPPLE)
 	assert_object(grapple.target).is_same(_goblin())
 	var reaction := _round_trip(UnarmedStrikeAction.reaction(_fighter, SHOVE), _fighter) as UnarmedStrikeAction
-	assert_bool(reaction.is_reaction).is_true()
+	assert_bool(reaction.opportunity).is_true()
 	assert_int(reaction.mode).is_equal(SHOVE)
 	assert_bool((_round_trip(ChooseShoveAction.new(_fighter, true), _fighter) as ChooseShoveAction).push).is_true()
 	assert_object(_round_trip(EscapeGrappleAction.new(_goblin()), _goblin())).is_instanceof(EscapeGrappleAction)

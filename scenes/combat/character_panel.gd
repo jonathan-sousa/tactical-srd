@@ -44,7 +44,7 @@ func _ready() -> void:
 func refresh(combatant: Combatant, state: CombatState) -> void:
 	var definition := combatant.definition
 	var speed := Movement.speed_in_squares(state, combatant)
-	var is_turn := state.active() == combatant and not state.is_over
+	var is_turn := state.active() == combatant and not state.over
 	_name_label.text = combatant.display_name
 	_hp_label.text = (
 		"%s : %d / %d · %s : %d"

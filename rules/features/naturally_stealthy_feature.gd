@@ -11,7 +11,7 @@ func conceals(state: CombatState, hider: Combatant, observer: Combatant, cell: V
 		if (
 			combatant != hider
 			and combatant != observer
-			and not combatant.is_dead
+			and not combatant.dead
 			and combatant.definition.size > hider.definition.size
 		):
 			screens.append(combatant.position)

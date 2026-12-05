@@ -22,7 +22,7 @@ static func begin(
 	target: Combatant,
 	weapon: WeaponDef,
 	dice: Dice,
-	is_opportunity: bool = false,
+	opportunity: bool = false,
 	resume: ReactionWindow = null,
 	off_hand: bool = false,
 	readied: bool = false,
@@ -31,11 +31,11 @@ static func begin(
 
 	var advantage := AdvantageResolver.for_attack(state, attacker, target, weapon)
 	var prepared := AttackResolver.prepare_attack(
-		attacker, target, weapon, critical_on_hit(attacker, target), Cover.cover_bonus(state, attacker, target)
+		attacker, target, weapon, is_automatic_critical(attacker, target), Cover.cover_bonus(state, attacker, target)
 	)
 	prepared.advantage = advantage
-	prepared.is_opportunity = is_opportunity
-	prepared.is_ranged = kind == Targeting.AttackKind.RANGED
+	prepared.opportunity = opportunity
+	prepared.ranged = kind == Targeting.AttackKind.RANGED
 	prepared.off_hand = off_hand
 	prepared.readied = readied
 
@@ -81,7 +81,7 @@ static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Arra
 	var weapon := result.weapon
 	var mastery := weapon.mastery if attacker.definition.masters(weapon) else &""
 
-	if not result.is_hit:
+	if not result.hit:
 		var events: Array[CombatEvent] = [AttackRolledEvent.new(result)]
 		# Graze : le modificateur de caractéristique, même en cas d'échec.
 		var graze := attacker.damage_modifier(weapon)
@@ -92,7 +92,7 @@ static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Arra
 			)
 		return events
 
-	var die_floor := Features.weapon_die_floor(attacker, weapon, result.is_ranged)
+	var die_floor := Features.weapon_die_floor(attacker, weapon, result.ranged)
 	var first := AttackResolver.roll_weapon_damage(result, dice, die_floor)
 	var twice := Features.rolling_weapon_damage_twice(state, attacker, weapon)
 	if twice != null:
@@ -133,7 +133,7 @@ static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> 
 	var events: Array[CombatEvent] = [AttackRolledEvent.new(result)]
 	events.append_array(
 		HitPoints.apply_damage(
-			state, target, result.damage, result.damage_type, false, result.is_critical, knocks_out(result)
+			state, target, result.damage, result.damage_type, false, result.critical, knocks_out(result)
 		)
 	)
 	if target.is_down():
@@ -166,9 +166,9 @@ static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> 
 ## L'attaque assomme-t-elle au lieu de tuer ? Attaquant non létal, et une
 ## attaque au corps à corps (SRD : « with a melee attack »).
 static func knocks_out(result: AttackResult) -> bool:
-	return not result.attacker.lethal and not result.is_ranged
+	return not result.attacker.lethal and not result.ranged
 
 
 ## Condition Unconscious : toute touche à 5 ft ou moins est un critique.
-static func critical_on_hit(attacker: Combatant, target: Combatant) -> bool:
+static func is_automatic_critical(attacker: Combatant, target: Combatant) -> bool:
 	return target.is_down() and Targeting.distance_feet(attacker, target) <= Movement.FEET_PER_SQUARE

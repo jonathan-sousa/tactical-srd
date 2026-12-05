@@ -366,7 +366,7 @@ func test_blind_attack_on_the_right_cell_has_disadvantage() -> void:
 	assert_object(result.target).is_same(_goblin)
 	assert_int(result.d20.mode).is_equal(Dice.RollMode.DISADVANTAGE)
 	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.TARGET_UNSEEN])
-	assert_bool(result.is_hit).is_true()
+	assert_bool(result.hit).is_true()
 	# Touché, mais pas trouvé : il reste caché.
 	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
 

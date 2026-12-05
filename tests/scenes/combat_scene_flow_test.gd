@@ -104,7 +104,7 @@ func test_standalone_victory_shows_result_panel() -> void:
 	_put_goblin_next_to_fighter()
 	_flows().on_cell_clicked(_goblin().position)
 	await _settle()
-	assert_bool(_state().is_over).is_true()
+	assert_bool(_state().over).is_true()
 	assert_int(_state().winner).is_equal(Combatant.Side.PLAYER)
 	assert_bool((_scene.get_node("%ResultPanel") as Control).visible).is_true()
 	assert_str((_scene.get_node("%ResultLabel") as Label).text).is_equal(Texts.VICTORY)
@@ -290,7 +290,7 @@ func test_missed_attack_offers_heroic_inspiration() -> void:
 	_runner.simulate_key_pressed(KEY_O)
 	await _settle()
 	assert_bool(_fighter().uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
-	assert_bool(_state().is_over).is_true()
+	assert_bool(_state().over).is_true()
 
 
 func test_choosing_the_javelin_throws_it_at_range() -> void:
@@ -310,12 +310,12 @@ func test_ambush_shows_the_hidden_goblin_as_a_ghost_until_found() -> void:
 	await _start(AMBUSHED_FIGHTER_FIRST + [20])
 	var token: TokenView = _scene.session.tokens[_goblin()]
 	assert_bool(Stealth.is_hidden(_state(), _goblin())).is_true()
-	assert_bool(token.is_ghost).is_true()
+	assert_bool(token.ghost).is_true()
 	# Chercher (touche 5) : 20 + 3 = 23, au-dessus de sa Discrétion (18).
 	_runner.simulate_key_pressed(KEY_5)
 	await _settle()
 	assert_bool(Stealth.is_hidden(_state(), _goblin())).is_false()
-	assert_bool(token.is_ghost).is_false()
+	assert_bool(token.ghost).is_false()
 
 
 func test_clicking_the_ghost_attacks_blindly() -> void:
@@ -326,8 +326,8 @@ func test_clicking_the_ghost_attacks_blindly() -> void:
 	_place_goblin(cell)
 	_flows().on_cell_clicked(cell)
 	await _settle()
-	assert_bool(_goblin().is_dead).is_true()
-	assert_bool(_state().is_over).is_true()
+	assert_bool(_goblin().dead).is_true()
+	assert_bool(_state().over).is_true()
 
 
 func test_unconscious_player_turn_passes_with_a_death_save() -> void:
@@ -338,8 +338,8 @@ func test_unconscious_player_turn_passes_with_a_death_save() -> void:
 	_fighter().death_save_successes = 2
 	_scene.after_action()
 	await _settle()
-	assert_bool(_fighter().is_stable).is_true()
-	assert_bool(_state().is_over).is_true()
+	assert_bool(_fighter().stable).is_true()
+	assert_bool(_state().over).is_true()
 	assert_str((_scene.get_node("%ResultLabel") as Label).text).is_equal(Texts.DEFEAT)
 
 

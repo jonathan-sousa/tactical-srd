@@ -126,7 +126,7 @@ func test_the_more_flyout_holds_ready_help_and_interact() -> void:
 	await _start(FIGHTER_FIRST)
 	var bar := _command_bar()
 	for id: StringName in [ReadyAction.ID, HelpAction.ID, InteractAction.ID]:
-		assert_bool(bar.in_flyout(_action_button(id))).override_failure_message(str(id)).is_true()
+		assert_bool(bar.is_in_flyout(_action_button(id))).override_failure_message(str(id)).is_true()
 	bar.more_button.pressed.emit()
 	assert_bool(bar.is_flyout_open()).is_true()
 	assert_bool(_action_button(ReadyAction.ID).is_visible_in_tree()).is_true()
@@ -359,9 +359,9 @@ func test_demo_mode_plays_the_same_fight_as_the_simulator() -> void:
 	_runner = scene_runner(_scene)
 	for _frame: int in 600:
 		await _runner.simulate_frames(1, 50)
-		if _state().is_over:
+		if _state().over:
 			break
-	assert_bool(_state().is_over).is_true()
+	assert_bool(_state().over).is_true()
 	# Même graine : la scène et le simulateur jouent le même combat.
 	var sim := Scenarios.play(1)
 	assert_int(_state().round).is_equal(sim.state.round)
@@ -378,7 +378,7 @@ func test_player_choices_are_recorded_with_the_seed() -> void:
 	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	await _settle()
-	if _state().active() == _fighter() and not _state().is_over:
+	if _state().active() == _fighter() and not _state().over:
 		_flows().on_end_turn_pressed()
 		await _settle()
 	var recorded := CombatRecord.from_json(FileAccess.get_file_as_string(TEST_RECORD_PATH))
@@ -400,7 +400,7 @@ func test_replay_mode_reproduces_the_recorded_combat() -> void:
 	_runner = scene_runner(_scene)
 	for _frame: int in 900:
 		await _runner.simulate_frames(1, 50)
-		if _state().is_over:
+		if _state().over:
 			break
-	assert_bool(_state().is_over).is_true()
+	assert_bool(_state().over).is_true()
 	assert_dict(CombatRecord.outcome_of(_state())).is_equal(recorded.outcome)

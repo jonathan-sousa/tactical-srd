@@ -127,7 +127,7 @@ func test_the_released_spell_needs_one_living_target_per_dart() -> void:
 	too_many_charges.readied = true
 	assert_str(too_many_charges.validate(_state)).is_equal(Action.INVALID_CHOICE)
 	_goblin().hp = 0
-	_goblin().is_dead = true
+	_goblin().dead = true
 	var at_the_dead := MagicAction.new(_rogue, _wand, 1, _darts(_goblin(), 3))
 	at_the_dead.readied = true
 	assert_str(at_the_dead.validate(_state)).is_equal(Action.NO_TARGET)

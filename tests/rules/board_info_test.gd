@@ -195,7 +195,7 @@ func test_cell_info_occupant_as_seen_by_the_observer() -> void:
 	assert_object(CellInfo.of(state, Vector2i(5, 3), fighter).occupant).is_null()
 	# Un mort non plus : sa case est libre.
 	Effects.remove_effect(state, goblin, Effect.HIDDEN)
-	goblin.is_dead = true
+	goblin.dead = true
 	assert_object(CellInfo.of(state, Vector2i(5, 3), fighter).occupant).is_null()
 
 

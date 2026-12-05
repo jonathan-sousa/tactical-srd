@@ -19,20 +19,20 @@ var cover_bonus: int = 0
 ## a été résolue directement par AttackResolver (tests).
 var advantage: AdvantageResult
 ## Attaque d'opportunité (réaction) plutôt qu'action Attaque.
-var is_opportunity: bool = false
+var opportunity: bool = false
 ## Attaque à distance (tir ou lancer) plutôt qu'au corps à corps.
-var is_ranged: bool = false
+var ranged: bool = false
 ## Attaque de la main libre (propriété Light), en action bonus : sans le
 ## modificateur de caractéristique aux dégâts, sauf s'il est négatif.
 var off_hand: bool = false
 ## Action préparée, jouée par la réaction (action Préparer).
 var readied: bool = false
 
-var is_hit: bool = false
-var is_critical: bool = false
+var hit: bool = false
+var critical: bool = false
 ## Toute touche est un critique : cible inconsciente à 5 ft ou moins
 ## (condition Unconscious, « Automatic Critical Hits »).
-var critical_on_hit: bool = false
+var automatic_critical: bool = false
 
 ## `null` si l'attaque rate.
 var damage_roll: DiceRoll

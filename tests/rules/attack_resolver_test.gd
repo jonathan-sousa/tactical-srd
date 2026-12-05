@@ -26,15 +26,15 @@ func test_total_equal_to_armor_class_hits() -> void:
 	var result := _fighter_attacks(FixedDice.new([10, 1, 1]))
 	assert_int(result.attack_total).is_equal(15)
 	assert_int(result.target_armor_class).is_equal(15)
-	assert_bool(result.is_hit).is_true()
-	assert_bool(result.is_critical).is_false()
+	assert_bool(result.hit).is_true()
+	assert_bool(result.critical).is_false()
 
 
 func test_total_below_armor_class_misses() -> void:
 	# 9 + 5 = 14 contre CA 15 : raté, et aucun dé de dégâts n'est lancé.
 	var dice := FixedDice.new([9])
 	var result := _fighter_attacks(dice)
-	assert_bool(result.is_hit).is_false()
+	assert_bool(result.hit).is_false()
 	assert_object(result.damage_roll).is_null()
 	assert_int(result.damage).is_equal(0)
 	assert_int(dice.remaining()).is_equal(0)
@@ -43,16 +43,16 @@ func test_total_below_armor_class_misses() -> void:
 func test_natural_20_hits_and_is_critical_even_against_high_armor_class() -> void:
 	_goblin.definition.armor_class = 30
 	var result := _fighter_attacks(FixedDice.new([20, 1, 2, 3, 4]))
-	assert_bool(result.is_hit).is_true()
-	assert_bool(result.is_critical).is_true()
+	assert_bool(result.hit).is_true()
+	assert_bool(result.critical).is_true()
 
 
 func test_natural_1_misses_even_against_low_armor_class() -> void:
 	_goblin.definition.armor_class = 1
 	var dice := FixedDice.new([1])
 	var result := _fighter_attacks(dice)
-	assert_bool(result.is_hit).is_false()
-	assert_bool(result.is_critical).is_false()
+	assert_bool(result.hit).is_false()
+	assert_bool(result.critical).is_false()
 	assert_int(dice.remaining()).is_equal(0)
 
 
@@ -81,7 +81,7 @@ func test_damage_is_never_negative() -> void:
 	_fighter.definition.strength = 1
 	_goblin.definition.armor_class = 1
 	var result := _fighter_attacks(FixedDice.new([10, 1, 1]))
-	assert_bool(result.is_hit).is_true()
+	assert_bool(result.hit).is_true()
 	assert_int(result.damage_roll.total).is_equal(-3)
 	assert_int(result.damage).is_equal(0)
 
@@ -90,7 +90,7 @@ func test_goblin_scimitar_uses_dexterity() -> void:
 	var result := AttackResolver.resolve(_goblin, _fighter, Fixtures.scimitar(), FixedDice.new([12, 3]))
 	# 12 + 4 = 16 contre CA 16 : touché, 1d6+2 = 5.
 	assert_int(result.attack_bonus).is_equal(4)
-	assert_bool(result.is_hit).is_true()
+	assert_bool(result.hit).is_true()
 	assert_int(result.damage).is_equal(5)
 
 
@@ -118,18 +118,18 @@ func test_inspiration_rerolls_the_lowest_damage_die_even_the_last_one() -> void:
 func test_advantage_uses_higher_d20() -> void:
 	var result := _fighter_attacks(FixedDice.new([3, 18, 1, 1]), Dice.RollMode.ADVANTAGE)
 	assert_int(result.d20.natural).is_equal(18)
-	assert_bool(result.is_hit).is_true()
+	assert_bool(result.hit).is_true()
 
 
 func test_disadvantage_uses_lower_d20() -> void:
 	var result := _fighter_attacks(FixedDice.new([18, 3]), Dice.RollMode.DISADVANTAGE)
 	assert_int(result.d20.natural).is_equal(3)
-	assert_bool(result.is_hit).is_false()
+	assert_bool(result.hit).is_false()
 
 
 func test_disadvantage_with_a_natural_20_still_uses_lower_d20() -> void:
 	var result := _fighter_attacks(FixedDice.new([20, 5]), Dice.RollMode.DISADVANTAGE)
-	assert_bool(result.is_critical).is_false()
+	assert_bool(result.critical).is_false()
 
 
 # --- Pureté et reproductibilité ----------------------------------------------
@@ -145,5 +145,5 @@ func test_same_seed_gives_same_attack() -> void:
 		var first := _fighter_attacks(Dice.seeded(seed_value))
 		var second := _fighter_attacks(Dice.seeded(seed_value))
 		assert_array(first.d20.rolls).is_equal(second.d20.rolls)
-		assert_bool(first.is_hit).is_equal(second.is_hit)
+		assert_bool(first.hit).is_equal(second.hit)
 		assert_int(first.damage).is_equal(second.damage)
