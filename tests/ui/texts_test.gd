@@ -65,12 +65,6 @@ func test_every_standard_action_and_effect_has_texts() -> void:
 		assert_bool(Texts.ACTION_NAMES.has(kind)).is_true()
 		assert_bool(Texts.ACTION_DESCRIPTIONS.has(kind)).is_true()
 		assert_bool(Texts.ACTION_LOG.has(kind)).is_true()
-	for id: StringName in [
-		Effect.DODGING, Effect.DISENGAGED, Effect.SAPPED, Effect.SLOWED, Effect.HIDDEN, Effect.PRONE
-	]:
-		assert_bool(Texts.EFFECT_NAMES.has(id)).is_true()
-		assert_bool(Texts.EFFECT_APPLIED_LOG.has(id)).is_true()
-		assert_bool(Texts.EFFECT_ENDED_LOG.has(id)).is_true()
 	for constant: String in (AdvantageResolver as Script).get_script_constant_map():
 		var code: StringName = (AdvantageResolver as Script).get_script_constant_map()[constant]
 		(
@@ -296,9 +290,21 @@ static func _plain(bbcode: String) -> String:
 	return regex.sub(bbcode, "", true)
 
 
-func test_every_effect_has_a_badge() -> void:
-	for id: StringName in Texts.EFFECT_NAMES:
-		assert_bool(Texts.EFFECT_BADGES.has(id)).override_failure_message("Effet sans pastille : %s" % id).is_true()
+## Chaque effet du moteur (constantes de Effect) a son entrée complète :
+## nom, pastille, lignes du journal, description.
+func test_every_effect_has_its_texts_and_badge() -> void:
+	var ids: Array[StringName] = []
+	for constant: String in (Effect as Script).get_script_constant_map():
+		var value: Variant = (Effect as Script).get_script_constant_map()[constant]
+		if value is StringName:
+			ids.append(value)
+	assert_array(EffectTexts.ids()).contains_exactly_in_any_order(ids)
+	for id in ids:
+		var entry := EffectTexts.of(id)
+		for text: String in [entry.name, entry.badge, entry.applied_log, entry.ended_log, entry.description]:
+			assert_str(text).override_failure_message("Texte manquant : %s" % id).is_not_empty()
+		assert_str(entry.applied_log).contains("%s")
+		assert_str(entry.ended_log).contains("%s")
 
 
 func test_every_reveal_reason_has_its_own_line() -> void:
@@ -325,15 +331,6 @@ func test_cover_is_shown_next_to_the_armor_class() -> void:
 		goblin, fighter, Fixtures.scimitar(), FixedDice.new([13]), Dice.RollMode.NORMAL, false, Cover.HALF_COVER_BONUS
 	)
 	assert_str(LogTexts.attack_detail(result)).is_equal("13 + 4 = 17 contre CA 18 (abri partiel, +2 CA)")
-
-
-func test_every_effect_has_a_description() -> void:
-	for id: StringName in Texts.EFFECT_NAMES:
-		(
-			assert_bool(Texts.EFFECT_DESCRIPTIONS.has(id))
-			. override_failure_message("Effet sans description : %s" % id)
-			. is_true()
-		)
 
 
 func test_feature_titles_show_their_dice() -> void:

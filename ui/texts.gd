@@ -300,51 +300,6 @@ const ACTION_LOG: Dictionary[StringName, String] = {
 	HelpAction.ID: "%s prend l'action Aider.",
 }
 
-const EFFECT_NAMES: Dictionary[StringName, String] = {
-	Effect.DODGING: "Esquive",
-	Effect.DISENGAGED: "Désengagé",
-	Effect.SAPPED: "Sapé",
-	Effect.SLOWED: "Ralenti",
-	Effect.HIDDEN: "Caché",
-	Effect.PRONE: "À terre",
-	Effect.VEXED: "Exposé (Vex)",
-	Effect.HELPED: "Distrait",
-	Effect.GRAPPLED: "Agrippé",
-	Effect.READIED: "Préparé",
-	Effect.ASSISTED: "Aidé",
-	Effect.CONCENTRATING: "Concentration",
-}
-
-const EFFECT_APPLIED_LOG: Dictionary[StringName, String] = {
-	Effect.DODGING: "%s esquive.",
-	Effect.DISENGAGED: "%s se désengage.",
-	Effect.SAPPED: "%s est sapé (Sap) : désavantage à sa prochaine attaque.",
-	Effect.SLOWED: "%s est ralenti (Slow) : 10 ft (2 cases) de vitesse en moins.",
-	Effect.HIDDEN: "%s se cache.",
-	Effect.PRONE: "%s tombe à terre.",
-	Effect.VEXED: "%s est exposé (Vex) : avantage à la prochaine attaque de celui qui l'a touché.",
-	Effect.HELPED: "%s est distrait : la prochaine attaque d'un allié contre lui aura l'avantage.",
-	Effect.GRAPPLED: "%s est agrippé : vitesse 0.",
-	Effect.READIED: "%s prépare son action.",
-	Effect.ASSISTED: "%s est aidé.",
-	Effect.CONCENTRATING: "%s se concentre sur son sort préparé.",
-}
-
-const EFFECT_ENDED_LOG: Dictionary[StringName, String] = {
-	Effect.DODGING: "%s n'esquive plus.",
-	Effect.DISENGAGED: "%s n'est plus désengagé.",
-	Effect.SAPPED: "%s n'est plus sapé.",
-	Effect.SLOWED: "%s n'est plus ralenti.",
-	Effect.HIDDEN: "%s n'est plus caché.",
-	Effect.PRONE: "%s se relève.",
-	Effect.VEXED: "%s n'est plus exposé (Vex).",
-	Effect.HELPED: "%s n'est plus distrait.",
-	Effect.GRAPPLED: "%s n'est plus agrippé.",
-	Effect.READIED: "%s n'a plus d'action préparée.",
-	Effect.ASSISTED: "%s n'est plus aidé.",
-	Effect.CONCENTRATING: "%s relâche sa Concentration : le sort préparé se dissipe.",
-}
-
 ## Maîtrises d'arme, nommées comme dans le SRD 5.2.1 (en anglais).
 const MASTERY_DESCRIPTIONS: Dictionary[StringName, String] = {
 	WeaponDef.GRAZE: "Graze : en cas d'échec, inflige quand même votre modificateur de caractéristique.",
@@ -362,22 +317,6 @@ const PROPERTY_NAMES: Dictionary[StringName, String] = {
 	WeaponDef.TWO_HANDED: "Deux mains",
 	WeaponDef.VERSATILE: "Polyvalente",
 	WeaponDef.AMMUNITION: "Munitions",
-}
-
-## Pastille d'un effet sur un pion : une lettre.
-const EFFECT_BADGES: Dictionary[StringName, String] = {
-	Effect.DODGING: "E",
-	Effect.DISENGAGED: "D",
-	Effect.SAPPED: "S",
-	Effect.SLOWED: "R",
-	Effect.HIDDEN: "C",
-	Effect.PRONE: "T",
-	Effect.VEXED: "V",
-	Effect.HELPED: "A",
-	Effect.GRAPPLED: "G",
-	Effect.READIED: "P",
-	Effect.ASSISTED: "+",
-	Effect.CONCENTRATING: "*",
 }
 
 ## Raisons d'avantage ou de désavantage, affichées après le jet.
@@ -524,31 +463,6 @@ const AFTERMATH_HINT := "Plus d'ennemi debout : stabilisez le mourant (Aider au 
 const TACTICAL_LEGEND := "Vue tactique : sombre = arbre (bloque passage et vue), « +2 » = palissade (abri partiel), « x2 » = broussailles (2 cases), rouge = zone de menace."
 const TACTICAL_HINT := "Clic droit sur un pion : sa fiche. Alt maintenu : vue tactique."
 
-## Ce que fait chaque effet, en clair (SRD 5.2.1).
-const EFFECT_DESCRIPTIONS: Dictionary[StringName, String] = {
-	Effect.DODGING:
-	"jusqu'au début de son prochain tour, les attaques contre lui ont le désavantage s'il voit l'attaquant.",
-	Effect.DISENGAGED: "ses déplacements ne provoquent pas d'attaque d'opportunité jusqu'à la fin de son tour.",
-	Effect.SAPPED:
-	"désavantage à sa prochaine attaque (maîtrise Sap), jusqu'au début du prochain tour de qui l'a touché.",
-	Effect.SLOWED:
-	"vitesse réduite de 10 ft, soit 2 cases (maîtrise Slow), jusqu'au début du prochain tour de qui l'a touché.",
-	Effect.HIDDEN:
-	"ses ennemis ne savent pas où il est tant qu'ils ne l'ont pas trouvé ; avantage à ses attaques, désavantage aux attaques contre lui.",
-	Effect.PRONE:
-	"au contact, on l'attaque avec l'avantage ; à distance, avec le désavantage. Désavantage à ses attaques. Il rampe (chaque case coûte double) ou se relève pour la moitié de sa vitesse.",
-	Effect.VEXED: "la prochaine attaque de qui l'a touché contre lui a l'avantage (maîtrise Vex).",
-	Effect.HELPED: "la prochaine attaque d'un allié de l'aidant contre lui a l'avantage (action Aider).",
-	Effect.GRAPPLED:
-	"vitesse 0 ; désavantage à ses attaques contre un autre que son agrippeur, qui peut le traîner. Il se libère par une action (Athlétisme ou Acrobaties contre le DD de la prise).",
-	Effect.READIED:
-	"une action prête, jouée par sa réaction quand son déclencheur se produit, jusqu'au début de son prochain tour.",
-	Effect.CONCENTRATING:
-	"garde un sort préparé jusqu'au début de son prochain tour ; des dégâts demandent une sauvegarde de Constitution (DD 10 ou la moitié des dégâts), et tomber inconscient la brise.",
-	Effect.ASSISTED:
-	"avantage à son prochain test de la compétence choisie par l'aidant, avant le début du prochain tour de l'aidant (action Aider).",
-}
-
 ## Influencer : les deux façons, dans la barre.
 const INFLUENCE_OPTIONS: Dictionary[StringName, String] = {
 	CharacterDef.INTIMIDATION: "Intimider : fuir",
@@ -644,7 +558,8 @@ static func action_name(kind: StringName) -> String:
 
 
 static func effect_name(id: StringName) -> String:
-	return EFFECT_NAMES.get(id, str(id))
+	var entry := EffectTexts.of(id)
+	return entry.name if entry != null else str(id)
 
 
 ## Nom d'une capacité dans le journal : son nom court, sinon son nom.
