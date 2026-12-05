@@ -603,7 +603,7 @@ static func died_line(event: CombatantDiedEvent) -> String:
 
 
 static func effect_applied_line(event: EffectAppliedEvent) -> String:
-	return Texts.EFFECT_APPLIED_LOG[event.effect_id] % event.combatant.display_name
+	return EffectTexts.of(event.effect_id).applied_log % event.combatant.display_name
 
 
 ## Ligne du journal pour des dégâts sans jet propre (Graze). Les dégâts
@@ -665,7 +665,7 @@ static func assist_prompt(ally: Combatant) -> String:
 
 
 static func effect_ended_line(event: EffectEndedEvent) -> String:
-	return Texts.EFFECT_ENDED_LOG[event.effect_id] % event.combatant.display_name
+	return EffectTexts.of(event.effect_id).ended_log % event.combatant.display_name
 
 
 static func reaction_triggered_line(event: ReactionTriggeredEvent) -> String:

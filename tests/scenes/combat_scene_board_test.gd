@@ -122,7 +122,7 @@ func test_sheet_explains_effects() -> void:
 	await _start(FIGHTER_FIRST)
 	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED))
 	_hover().on_cell_right_clicked(_goblin().cell)
-	assert_str(_sheet().text()).contains(Texts.EFFECT_DESCRIPTIONS[Effect.PRONE])
+	assert_str(_sheet().text()).contains(EffectTexts.of(Effect.PRONE).description)
 
 
 func test_no_sheet_for_a_hidden_enemy() -> void:

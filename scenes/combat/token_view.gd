@@ -25,19 +25,8 @@ const HP_HIGH_COLOR := Color(0.35, 0.85, 0.4)
 const HP_MID_COLOR := Color(0.95, 0.65, 0.2)
 const HP_LOW_COLOR := Color(0.9, 0.25, 0.2)
 const HP_BAR_DURATION := 0.35
-## Pastilles d'effets : couleur de fond de chacune (la lettre vient de
-## Texts.EFFECT_BADGES).
+## Pastilles d'effets : rayon (lettre et couleur dans EffectTexts).
 const BADGE_RADIUS := 9.0
-const BADGE_COLORS: Dictionary[StringName, Color] = {
-	Effect.DODGING: Color(0.3, 0.6, 0.95),
-	Effect.DISENGAGED: Color(0.45, 0.75, 0.55),
-	Effect.SAPPED: Color(0.65, 0.4, 0.8),
-	Effect.SLOWED: Color(0.35, 0.7, 0.85),
-	Effect.HIDDEN: Color(0.4, 0.4, 0.45),
-	Effect.PRONE: Color(0.75, 0.55, 0.3),
-	Effect.VEXED: Color(0.9, 0.45, 0.2),
-	Effect.HELPED: Color(0.85, 0.75, 0.25),
-}
 const STEP_DURATION := 0.12
 ## Taille du texte de l'étiquette (vue tactique).
 const LABEL_FONT_SIZE := 14
@@ -289,9 +278,11 @@ func _draw() -> void:
 	# Pastilles d'effets en haut à droite, de droite à gauche.
 	var badge_center := Vector2(RADIUS - 2.0, -RADIUS + 2.0)
 	for id in conditions:
-		draw_circle(badge_center, BADGE_RADIUS, BADGE_COLORS.get(id, Color.DIM_GRAY))
+		var entry := EffectTexts.of(id)
+		var badge_color := entry.badge_color if entry != null else EffectTexts.DEFAULT_BADGE_COLOR
+		draw_circle(badge_center, BADGE_RADIUS, badge_color)
 		draw_arc(badge_center, BADGE_RADIUS, 0.0, TAU, 24, Color(0.05, 0.05, 0.08), 1.5)
-		var letter: String = Texts.EFFECT_BADGES.get(id, "?")
+		var letter := entry.badge if entry != null else "?"
 		var letter_size := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_CENTER, -1, 13)
 		draw_string(
 			font,
