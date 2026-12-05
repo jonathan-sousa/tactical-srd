@@ -52,6 +52,8 @@ const ADVANTAGE_DAMAGE := &"advantage_damage"
 ## Identifiant stable : les règles le lisent (constantes ci-dessus).
 @export var id: StringName
 @export var display_name: String
+## Nom court, pour le journal (« Nimble Escape ») ; vide : `display_name`.
+@export var short_name: String
 ## Ce qu'elle fait, en une phrase, pour la fiche du combattant.
 @export var description: String
 ## Utilisations entre deux repos, 0 si elle n'en compte pas (Second

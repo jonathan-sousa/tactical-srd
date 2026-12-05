@@ -444,7 +444,7 @@ func test_chain_mail_gives_disadvantage_on_stealth() -> void:
 	)
 	# Désavantage : 18 et 3, on garde 3.
 	# Raté : l'Inspiration héroïque est proposée ; il la refuse.
-	assert_array(Stealth.roll_hide(state, state.combatants[0], FixedDice.new([18, 3] as Array[int]), false)).is_empty()
+	assert_array(Stealth.roll_hide(state, state.combatants[0], FixedDice.new([18, 3] as Array[int]), null)).is_empty()
 	var event := (
 		DeclineInspirationAction.new(state.combatants[0]).execute(state, FixedDice.new([] as Array[int]))[0]
 		as HideAttemptedEvent

@@ -9,11 +9,15 @@ extends RefCounted
 ## impossible.
 enum AttackKind { NONE, MELEE, RANGED }
 
-## Allonge de l'arme en cases : 5 ft = cases adjacentes, diagonales comprises.
-@warning_ignore("integer_division")
+
+## Allonge de l'arme en cases, une au moins : 5 ft = cases adjacentes,
+## diagonales comprises.
+static func reach_squares(weapon: WeaponDef) -> int:
+	return maxi(Movement.squares(weapon.reach_feet), 1)
+
+
 static func is_cell_within_reach(attacker: Combatant, cell: Vector2i, weapon: WeaponDef) -> bool:
-	var reach := maxi(weapon.reach_feet / Movement.FEET_PER_SQUARE, 1)
-	return GridPathfinder.chebyshev(attacker.cell, cell) <= reach
+	return GridPathfinder.chebyshev(attacker.cell, cell) <= reach_squares(weapon)
 
 
 ## `observer` voit-il `target` ? Il doit être conscient, avoir une ligne

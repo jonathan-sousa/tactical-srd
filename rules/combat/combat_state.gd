@@ -166,7 +166,7 @@ func start(dice: Dice) -> Array[CombatEvent]:
 	if encounter.ambush:
 		for combatant in combatants:
 			if combatant.side == Combatant.Side.ENEMY and Stealth.can_hide(self, combatant):
-				events.append_array(Stealth.roll_hide(self, combatant, dice, false))
+				events.append_array(Stealth.roll_hide(self, combatant, dice, null))
 
 	_initiative_tests.clear()
 	for combatant in combatants:

@@ -108,7 +108,7 @@ func hands_plan(state: CombatState) -> HandsPlan:
 ## encore une en main, autre que celle qui a frappé (sauf si elle a été
 ## lancée).
 func _validate_off_hand(state: CombatState) -> StringName:
-	if actor.definition.is_monster or state.light_attack_weapon == null:
+	if actor.definition.is_monster or not is_off_hand_open(state):
 		return NO_OFF_HAND_ATTACK
 	if state.bonus_action_used:
 		return BONUS_ACTION_ALREADY_USED
@@ -184,6 +184,24 @@ static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -
 ## L'arme peut-elle servir à attaquer maintenant ? La frappe à mains nues,
 ## toujours ; une arme portée ou à portée de main (ramassée pendant
 ## l'attaque), avec des munitions si elle en demande.
+## L'attaque de la main libre est-elle ouverte ce tour ? Il faut avoir
+## frappé avec une arme Légère par l'action Attaque.
+static func is_off_hand_open(state: CombatState) -> bool:
+	return state.light_attack_weapon != null
+
+
+## A-t-il de quoi se battre à deux armes : deux armes Légères au moins (un
+## personnage : les monstres n'ont pas cette règle) ?
+static func has_off_hand_weapons(actor: Combatant) -> bool:
+	if actor.definition.is_monster:
+		return false
+	var light := 0
+	for weapon in actor.weapons():
+		if weapon.has_property(WeaponDef.LIGHT):
+			light += 1
+	return light >= 2
+
+
 static func is_weapon_available(state: CombatState, actor: Combatant, weapon: WeaponDef) -> bool:
 	if weapon.is_unarmed():
 		return true

@@ -257,7 +257,7 @@ func _draw() -> void:
 			Color.WHITE
 		)
 
-	var ratio := clampf(_shown_hp / combatant.definition.max_hp, 0.0, 1.0)
+	var ratio := HitPoints.fraction(_shown_hp, combatant.definition.max_hp)
 	if not exact_hp:
 		var status := (
 			HealthStatus.Status.DOWN

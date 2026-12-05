@@ -124,7 +124,8 @@ func test_nimble_escape_disengages_with_the_bonus_action() -> void:
 	var disengage := StandardAction.new(_goblin, StandardAction.DISENGAGE, true)
 	assert_str(disengage.validate(_state)).is_empty()
 	var events := disengage.execute(_state, _dice([]))
-	assert_bool((events[0] as ActionTakenEvent).bonus_action).is_true()
+	# L'événement nomme la capacité qui donne l'action bonus.
+	assert_str((events[0] as ActionTakenEvent).bonus_action_feature.id).is_equal(Feature.NIMBLE_ESCAPE)
 	assert_bool(_state.bonus_action_used).is_true()
 	assert_bool(_state.action_used).is_false()
 	assert_bool(Effects.has_effect(_state, _goblin, Effect.DISENGAGED)).is_true()
@@ -153,6 +154,8 @@ func test_nimble_escape_allows_disengage_and_hide_as_bonus_actions() -> void:
 	assert_bool(Features.allows_bonus_action(_goblin, HideAction.ID)).is_true()
 	assert_bool(Features.allows_bonus_action(_goblin, StandardAction.DASH)).is_false()
 	assert_bool(Features.allows_bonus_action(_fighter, HideAction.ID)).is_false()
+	assert_str(Features.bonus_action_feature(_goblin, HideAction.ID).id).is_equal(Feature.NIMBLE_ESCAPE)
+	assert_object(Features.bonus_action_feature(_fighter, HideAction.ID)).is_null()
 
 
 func test_fighter_has_no_nimble_escape() -> void:

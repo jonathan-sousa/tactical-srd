@@ -104,3 +104,27 @@ func _scripts(dir_path: String) -> Array[String]:
 	for sub_dir in DirAccess.get_directories_at(dir_path):
 		found.append_array(_scripts(dir_path.path_join(sub_dir)))
 	return found
+
+
+func test_feet_count_in_whole_squares() -> void:
+	assert_int(Movement.squares(30)).is_equal(6)
+	assert_int(Movement.squares(80)).is_equal(16)
+	# Une distance qui ne remplit pas une case ne compte pas.
+	assert_int(Movement.squares(7)).is_equal(1)
+
+
+func test_dash_gives_the_speed_once_more_on_top_of_the_movement_left() -> void:
+	var speed := Movement.speed_in_squares(_state, _fighter)
+	Movement.spend_movement(_state, 2)
+	assert_int(Movement.movement_after_dash(_state, _fighter)).is_equal(2 * speed - 2)
+	Movement.add_dash(_state, _fighter)
+	assert_int(_state.movement_left).is_equal(2 * speed - 2)
+
+
+func test_reach_counts_in_squares_at_least_one() -> void:
+	var greatsword := Fixtures.greatsword()
+	assert_int(Targeting.reach_squares(greatsword)).is_equal(1)
+	greatsword.reach_feet = 10
+	assert_int(Targeting.reach_squares(greatsword)).is_equal(2)
+	greatsword.reach_feet = 0
+	assert_int(Targeting.reach_squares(greatsword)).is_equal(1)

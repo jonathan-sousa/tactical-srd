@@ -47,7 +47,8 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		state.bonus_action_used = true
 	else:
 		_spend_action(state)
-	return Stealth.roll_hide(state, actor, dice, bonus_action)
+	var feature := Features.bonus_action_feature(actor, ID) if bonus_action else null
+	return Stealth.roll_hide(state, actor, dice, feature)
 
 
 func to_dict() -> Dictionary:

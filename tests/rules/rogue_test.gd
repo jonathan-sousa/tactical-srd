@@ -245,7 +245,7 @@ func test_declining_luck_keeps_the_one() -> void:
 func test_luck_on_hide_and_death_saves_but_not_for_the_fighter() -> void:
 	var wall: Array[Vector2i] = [Vector2i(5, 3), Vector2i(5, 4), Vector2i(5, 5)]
 	_fight(Vector2i(0, 7), Vector2i(4, 4), [Vector2i(8, 4)], wall)
-	assert_array(Stealth.roll_hide(_state, _rogue, _dice([1]), false)).is_empty()
+	assert_array(Stealth.roll_hide(_state, _rogue, _dice([1]), null)).is_empty()
 	var hide := _first(UseLuckAction.new(_rogue).execute(_state, _dice([10])), HideAttemptedEvent) as HideAttemptedEvent
 	assert_int(hide.roll.natural).is_equal(10)
 	assert_bool(hide.lucky).is_true()
@@ -420,8 +420,16 @@ func test_off_hand_attack_after_a_light_weapon_without_the_modifier() -> void:
 	assert_int(_rogue.quantity(_weapon(&"dagger"))).is_equal(2)
 
 
+func test_two_light_weapons_allow_an_off_hand_attack() -> void:
+	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
+	# Épée courte et dagues : deux armes Légères. L'espadon du Guerrier n'en est pas une.
+	assert_bool(AttackAction.has_off_hand_weapons(_rogue)).is_true()
+	assert_bool(AttackAction.has_off_hand_weapons(_fighter)).is_false()
+
+
 func test_off_hand_needs_an_attack_with_a_light_weapon_first() -> void:
 	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
+	assert_bool(AttackAction.is_off_hand_open(_state)).is_false()
 	var early := AttackAction.new(_rogue, _goblin(), _weapon(&"dagger"))
 	early.off_hand = true
 	assert_str(early.validate(_state)).is_equal(Action.NO_OFF_HAND_ATTACK)
@@ -439,6 +447,7 @@ func test_off_hand_must_use_a_different_light_weapon() -> void:
 	_goblin().definition.max_hp = 40
 	_goblin().hp = 40
 	_attack(_goblin(), &"shortsword", [5])
+	assert_bool(AttackAction.is_off_hand_open(_state)).is_true()
 	var same := AttackAction.new(_rogue, _goblin(), _weapon(&"shortsword"))
 	same.off_hand = true
 	assert_str(same.validate(_state)).is_equal(Action.OFF_HAND_WEAPON)

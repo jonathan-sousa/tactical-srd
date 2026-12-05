@@ -324,3 +324,11 @@ static func _attack_of(events: Array[CombatEvent]) -> AttackResult:
 		if event is AttackRolledEvent:
 			return (event as AttackRolledEvent).result
 	return null
+
+
+func test_the_share_of_hit_points_left_stays_between_none_and_all() -> void:
+	assert_float(HitPoints.fraction(6, 12)).is_equal(0.5)
+	assert_float(HitPoints.fraction(-3, 12)).is_equal(0.0)
+	assert_float(HitPoints.fraction(15, 12)).is_equal(1.0)
+	# Une valeur animée, entre deux nombres entiers.
+	assert_float(HitPoints.fraction(4.5, 9)).is_equal(0.5)

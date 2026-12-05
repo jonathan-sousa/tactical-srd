@@ -67,7 +67,8 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 			Effects.add_effect(state, Effect.new(Effect.DISENGAGED, actor, actor, Effect.Expiry.END_OF_SOURCE_TURN))
 		DODGE:
 			Effects.add_effect(state, Effect.new(Effect.DODGING, actor, actor, Effect.Expiry.START_OF_SOURCE_TURN))
-	return [ActionTakenEvent.new(actor, kind, bonus_action)]
+	var feature := Features.bonus_action_feature(actor, kind) if bonus_action else null
+	return [ActionTakenEvent.new(actor, kind, feature)]
 
 
 func to_dict() -> Dictionary:

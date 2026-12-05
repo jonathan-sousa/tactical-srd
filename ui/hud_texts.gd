@@ -165,7 +165,6 @@ static func attack_button(weapon_name: String) -> String:
 
 ## Fiche d'une arme pour l'infobulle : bonus, dégâts, portée, propriétés,
 ## maîtrise, et ce qui la gêne (non maîtrisée, trop lourde).
-@warning_ignore("integer_division")
 static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
 	var expression := weapon.base_damage().with_modifier(combatant.damage_modifier(weapon))
 	var lines: PackedStringArray = [
@@ -188,8 +187,8 @@ static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
 					% [
 						weapon.range_normal_feet,
 						weapon.range_long_feet,
-						Texts.squares(weapon.range_normal_feet / Movement.FEET_PER_SQUARE),
-						Texts.squares(weapon.range_long_feet / Movement.FEET_PER_SQUARE),
+						Texts.squares(Movement.squares(weapon.range_normal_feet)),
+						Texts.squares(Movement.squares(weapon.range_long_feet)),
 					]
 				)
 			)
@@ -414,7 +413,7 @@ static func combatant_sheet(state: CombatState, combatant: Combatant, is_enemy: 
 					Texts.health_text(combatant, known),
 					Texts.ARMOR_CLASS,
 					combatant.armor_class(),
-					Texts.squares(Movement.speed_in_squares(state, combatant)) if not combatant.is_down() else "0",
+					Texts.speed(Movement.speed_in_squares(state, combatant)),
 					LogTexts.initiative_of(state, combatant),
 				]
 			)

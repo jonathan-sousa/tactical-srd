@@ -41,7 +41,7 @@ static func _nimble_disengage(sim: CombatSimulator) -> bool:
 	for event in sim.events:
 		if event is ActionTakenEvent:
 			var taken := event as ActionTakenEvent
-			if taken.bonus_action and taken.action == StandardAction.DISENGAGE:
+			if taken.bonus_action_feature != null and taken.action == StandardAction.DISENGAGE:
 				return true
 	return false
 

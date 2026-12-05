@@ -251,7 +251,7 @@ static func action_for_cell(session: CombatSession, cell: Vector2i) -> Action:
 ## arme Légère possible. Sinon `attack`, refusée avec sa raison.
 static func _off_hand_or(session: CombatSession, attack: AttackAction) -> AttackAction:
 	var state := session.state
-	if not state.action_used or state.light_attack_weapon == null:
+	if not AttackAction.is_off_hand_open(state):
 		return attack
 	var candidates: Array[WeaponDef] = [session.weapon]
 	candidates.append_array(session.player.weapons())
