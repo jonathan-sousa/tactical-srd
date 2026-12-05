@@ -2,6 +2,10 @@
 extends GdUnitTestSuite
 
 
+func after_test() -> void:
+	AudioManager.last_effect = &""
+
+
 func test_music_and_effects_have_their_own_bus() -> void:
 	for bus: StringName in [AudioManager.MUSIC_BUS, AudioManager.EFFECTS_BUS]:
 		var index := AudioServer.get_bus_index(bus)
