@@ -1,7 +1,8 @@
 ## Outils du projet. Ceux de scripts/ (banc de scénarios, recherche de
 ## graines) ne sont lancés que par `-s`, jamais par le jeu ni par les autres
 ## tests : on vérifie ici qu'ils compilent toujours (typage strict compris).
-## Ceux du lint (gdtoolkit) ont la même version partout.
+## Ceux du lint (gdtoolkit) et de la couverture (uv) ont la même version
+## partout.
 extends GdUnitTestSuite
 
 const TOOLS: Array[String] = [
@@ -16,6 +17,11 @@ const GDTOOLKIT_PINS: Dictionary[String, String] = {
 	"res://scripts/lint.sh": 'GDTOOLKIT_VERSION="([0-9.]+)"',
 	"res://.github/workflows/tests.yml": "gdtoolkit==([0-9.]+)",
 	"res://README.md": "gdtoolkit==([0-9.]+)",
+}
+
+## Fichiers qui citent la version d'uv (couverture), et comment la lire.
+const UV_PINS: Dictionary[String, String] = {
+	"res://.github/workflows/coverage.yml": "uv==([0-9.]+)",
 }
 
 
@@ -35,6 +41,16 @@ func test_gdtoolkit_version_is_the_same_everywhere() -> void:
 	for path: String in GDTOOLKIT_PINS:
 		var message := "gdtoolkit %s attendu dans %s" % [expected, path]
 		assert_str(_version_in(path, GDTOOLKIT_PINS[path])).override_failure_message(message).is_equal(expected)
+
+
+## uv lance l'outil de couverture : même version pour le poste de travail
+## (`mise.toml`) et la CI.
+func test_uv_version_is_the_same_everywhere() -> void:
+	var expected := _version_in("res://mise.toml", 'uv = "([0-9.]+)"')
+	assert_str(expected).override_failure_message("Version d'uv introuvable dans mise.toml").is_not_empty()
+	for path: String in UV_PINS:
+		var message := "uv %s attendu dans %s" % [expected, path]
+		assert_str(_version_in(path, UV_PINS[path])).override_failure_message(message).is_equal(expected)
 
 
 static func _version_in(path: String, pattern: String) -> String:

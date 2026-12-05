@@ -1,0 +1,51 @@
+# Couverture des lignes de GDScript par la suite gdUnit4 (scripts/coverage.sh,
+# outil hqf-godot-coverage lancé par uv). Une mesure, pas un check : aucun
+# seuil, et ce workflow n'est pas exigé par la ruleset de main. Le rapport
+# (résumé, JSON, pages HTML) est publié en artefact « couverture ».
+#
+# Les actions sont épinglées par SHA de commit (le tag en commentaire),
+# comme dans tests.yml.
+name: Couverture
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Lecture seule : ce workflow n'écrit rien dans le dépôt.
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Godot
+        id: godot
+        uses: ./.github/actions/setup-godot
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      # Même version que mise.toml (vérifié par tests/tools_test.gd).
+      - name: Installation de uv
+        run: pip install "uv==0.13.12"
+
+      - name: Couverture
+        run: GODOT_BIN="${{ steps.godot.outputs.godot }}" scripts/coverage.sh "$RUNNER_TEMP/coverage"
+
+      - name: Rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: couverture
+          path: |
+            ${{ runner.temp }}/coverage/summary.txt
+            ${{ runner.temp }}/coverage/coverage.json
+            ${{ runner.temp }}/coverage/html/
+          if-no-files-found: ignore

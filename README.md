@@ -157,7 +157,7 @@ Couverture des lignes de GDScript par la suite :
 GODOT_BIN=/chemin/vers/godot scripts/coverage.sh
 ```
 
-L'outil copie le projet hors du dépôt (`/tmp/tactical-srd-coverage` par défaut), y ajoute une sonde par ligne de code (hors `addons/`, `tests/` et `scripts/`), lance la suite sur cette copie, puis écrit un résumé par dossier (`summary.txt`) et une page par fichier (`html/index.html`, lignes non couvertes en rouge). C'est une mesure, sans seuil.
+L'outil copie le projet hors du dépôt (`/tmp/tactical-srd-coverage` par défaut), y ajoute une sonde par ligne de code (hors `addons/`, `tests/` et `scripts/`), lance la suite sur cette copie, puis écrit un résumé par dossier (`summary.txt`) et une page par fichier (`html/index.html`, lignes non couvertes en rouge). C'est une mesure, sans seuil : la CI la publie en artefact « couverture » (`.github/workflows/coverage.yml`), sans bloquer une PR.
 
 ### Combats automatiques et graines
 
