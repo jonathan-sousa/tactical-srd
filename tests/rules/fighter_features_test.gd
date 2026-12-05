@@ -1,7 +1,7 @@
 ## Guerrier niveau 1 complet : Great Weapon Fighting, Savage Attacker,
 ## maîtrises (Graze, Sap, Slow), javelots, Second Wind, Inspiration héroïque.
 ##
-## Fiche de départ : Fixtures.full_fighter(), dont chaque test retire ce qui
+## Fiche de départ : Fixtures.fighter_lvl1(), dont chaque test retire ce qui
 ## brouillerait les dés (Savage Attacker relance les dés de dégâts,
 ## l'Inspiration ouvre une décision sur un échec).
 extends GdUnitTestSuite
@@ -16,7 +16,7 @@ var _goblin: Combatant
 
 
 func before_test() -> void:
-	_definition = Fixtures.full_fighter()
+	_definition = Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(_definition, Feature.SAVAGE_ATTACKER)
 	Fixtures.remove_feature(_definition, Feature.HEROIC_INSPIRATION)
 

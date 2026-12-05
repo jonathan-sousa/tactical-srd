@@ -15,7 +15,7 @@ var _goblin: Combatant
 ## Guerrier en (3,3), Gobelin au contact en (4,3) ; le Guerrier commence.
 func before_test() -> void:
 	var cells: Array[Vector2i] = [Vector2i(4, 3)]
-	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.fighter())
+	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.bare_fighter())
 	_state.start(FixedDice.new([10, 5]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
@@ -41,7 +41,7 @@ func test_actions_take_the_action() -> void:
 		HelpAction.new(_fighter, _goblin),
 		StudyAction.new(_fighter, _goblin),
 		InfluenceAction.new(_fighter, _goblin, &"intimidation"),
-		MagicAction.new(_fighter, Fixtures.wand(), 1, []),
+		MagicAction.new(_fighter, Fixtures.wand_of_magic_missiles(), 1, []),
 		EscapeGrappleAction.new(_fighter),
 		ReadyAction.new(_fighter, AttackAction.ID, ReadyAction.ADJACENT, greatsword),
 		UnarmedStrikeAction.new(_fighter, _goblin, UnarmedStrikeAction.Mode.GRAPPLE),

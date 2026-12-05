@@ -17,7 +17,7 @@ var _goblin: Combatant
 func before_test() -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
 	var goblins: Array[Vector2i] = [Vector2i(1, 1)]
-	var party: Array[CharacterDef] = [Fixtures.full_fighter(), Fixtures.rogue()]
+	var party: Array[CharacterDef] = [Fixtures.fighter_lvl1(), Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(8, 8), starts, goblins), party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	_fighter = _state.combatants[0]

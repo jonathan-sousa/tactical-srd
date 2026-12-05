@@ -20,10 +20,10 @@ var _wand: MagicItemDef
 func _fight(goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []) -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 2), Vector2i(0, 0)]
 	var encounter := Fixtures.party_encounter(Vector2i(30, 8), starts, goblin_cells, blocked)
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
 	Fixtures.remove_feature(fighter, Feature.HEROIC_INSPIRATION)
-	var party: Array[CharacterDef] = [fighter, Fixtures.rogue()]
+	var party: Array[CharacterDef] = [fighter, Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(encounter, party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	var rolls: Array = [2, 20]
@@ -35,7 +35,7 @@ func _fight(goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []) -> voi
 	if _state.pending is InitiativeSwapWindow:
 		DeclineSwapAction.new(_rogue).execute(_state, _dice([]))
 	assert_object(_state.active()).is_same(_rogue)
-	_wand = Fixtures.wand()
+	_wand = Fixtures.wand_of_magic_missiles()
 	Inventory.keep_found(_rogue, _wand, 1)
 	_rogue.quantities[_wand.id] = _wand.charges
 	for goblin: Combatant in _state.combatants.slice(2):
@@ -242,7 +242,7 @@ func test_charges_are_kept_from_one_fight_to_the_next() -> void:
 	assert_dict(member.item_charges).is_equal({_wand.id: 5})
 	var read := PartyMember.from_dict(JSON.parse_string(JSON.stringify(member.to_dict())))
 	assert_dict(read.item_charges).is_equal({_wand.id: 5})
-	var next := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
+	var next := Combatant.new(Fixtures.rogue_lvl1(), Combatant.Side.PLAYER)
 	read.apply_to(next)
 	assert_int(next.quantity_of(_wand.id)).is_equal(5)
 	assert_array(next.held).not_contains([next.item_by_id(_wand.id)])

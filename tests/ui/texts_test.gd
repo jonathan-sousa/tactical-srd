@@ -6,8 +6,8 @@ const Fixtures := preload("res://tests/helpers/fixtures.gd")
 
 
 func _goblin_attacks(values: Array[int], mode: Dice.RollMode = Dice.RollMode.NORMAL) -> AttackResult:
-	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
-	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
+	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
 	return AttackResolver.resolve(goblin, fighter, Fixtures.scimitar(), FixedDice.new(values), mode)
 
 
@@ -103,8 +103,8 @@ func test_opportunity_attack_line_shows_disadvantage_reason() -> void:
 
 
 func test_great_weapon_fighting_shows_raised_dice() -> void:
-	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
-	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
+	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	var result := AttackResolver.roll_attack(fighter, goblin, Fixtures.greatsword(), FixedDice.new([15]))
 	AttackResolver.roll_damage(result, FixedDice.new([1, 5]), 3)
 	assert_str(LogTexts.attack_summary(result)).ends_with("touché, 11 dégâts tranchants")
@@ -112,16 +112,16 @@ func test_great_weapon_fighting_shows_raised_dice() -> void:
 
 
 func test_savage_attacker_shows_the_discarded_roll() -> void:
-	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
-	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
+	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	var result := AttackResolver.roll_attack(fighter, goblin, Fixtures.greatsword(), FixedDice.new([15]))
 	AttackResolver.roll_damage(result, FixedDice.new([2, 2, 6, 5]), 1, true)
 	assert_str(LogTexts.attack_detail(result)).ends_with("2d6+3 : 6 + 5 + 3 ; meilleur de deux jets, l'autre faisait 7")
 
 
 func test_thrown_javelin_line() -> void:
-	var fighter := Combatant.new(Fixtures.full_fighter(), Combatant.Side.PLAYER)
-	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
+	var fighter := Combatant.new(Fixtures.fighter_lvl1(), Combatant.Side.PLAYER)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	var result := AttackResolver.resolve(fighter, goblin, Fixtures.javelin(), FixedDice.new([5]))
 	result.ranged = true
 	assert_str(LogTexts.attack_summary(result)).starts_with("Guerrier lance (Javelot) : ")
@@ -134,8 +134,8 @@ func test_every_damage_type_has_a_label() -> void:
 
 
 func test_goblin_advantage_die_is_shown() -> void:
-	var goblin := Combatant.new(Fixtures.full_goblin(), Combatant.Side.ENEMY)
-	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
+	var goblin := Combatant.new(Fixtures.goblin_warrior(), Combatant.Side.ENEMY)
+	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
 	var result := AttackResolver.resolve(
 		goblin, fighter, Fixtures.scimitar(), FixedDice.new([7, 15, 3]), Dice.RollMode.ADVANTAGE
 	)
@@ -146,8 +146,8 @@ func test_goblin_advantage_die_is_shown() -> void:
 
 
 func test_automatic_critical_on_an_unconscious_target_is_explained() -> void:
-	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
-	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
+	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
 	var result := AttackResolver.roll_attack(
 		goblin, fighter, Fixtures.scimitar(), FixedDice.new([12]), Dice.RollMode.NORMAL, true
 	)
@@ -156,7 +156,7 @@ func test_automatic_critical_on_an_unconscious_target_is_explained() -> void:
 
 
 func test_death_save_lines() -> void:
-	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
+	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
 	fighter.death_save_successes = 1
 	fighter.death_save_failures = 2
 	assert_str(LogTexts.death_save_rolled_line(DeathSaveRolledEvent.new(fighter, 1))).is_equal(
@@ -169,7 +169,7 @@ func test_death_save_lines() -> void:
 
 
 func test_hide_line_keeps_the_successful_total_secret() -> void:
-	var goblin := Combatant.new(Fixtures.full_goblin(), Combatant.Side.ENEMY)
+	var goblin := Combatant.new(Fixtures.goblin_warrior(), Combatant.Side.ENEMY)
 	var hidden := LogTexts.hide_line(
 		HideAttemptedEvent.new(goblin, D20Roll.new(Dice.RollMode.NORMAL, [12], 12), 6, true, true)
 	)
@@ -186,8 +186,8 @@ func test_hide_line_keeps_the_successful_total_secret() -> void:
 
 
 func test_initiative_line_explains_surprise() -> void:
-	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
-	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
+	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
 	var surprised := InitiativeEntry.new(fighter, D20Roll.new(Dice.RollMode.DISADVANTAGE, [15, 4], 4), 1)
 	var hidden := InitiativeEntry.new(goblin, D20Roll.new(Dice.RollMode.ADVANTAGE, [3, 12], 12), 2)
 	var expected := (
@@ -216,14 +216,14 @@ func test_attack_tooltip_shows_the_estimate() -> void:
 
 
 func test_opportunity_warning_names_the_attackers() -> void:
-	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	assert_str(_plain(HudTexts.opportunity_warning([goblin]))).is_equal(
 		"▼ Attaque d'opportunité de Gobelin guerrier (Se désengager l'évite)."
 	)
 
 
 func test_chip_status_puts_the_state_before_hit_points() -> void:
-	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	goblin.hp = 7
 	assert_str(HudTexts.chip_status(goblin, true, false)).is_equal("7 / 10")
 	assert_str(HudTexts.chip_status(goblin, false, false)).is_equal("Blessé")
@@ -246,7 +246,7 @@ func test_last_roll_mood_reads_from_the_players_side() -> void:
 
 
 func test_health_text_exact_or_approximate() -> void:
-	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	goblin.hp = 7
 	assert_str(Texts.health_text(goblin, true)).is_equal("PV 7 / 10")
 	assert_str(Texts.health_text(goblin, false)).is_equal("Blessé")
@@ -257,7 +257,7 @@ func test_health_text_exact_or_approximate() -> void:
 
 
 func test_unit_title_and_body() -> void:
-	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	goblin.hp = 7
 	var effects: Array[StringName] = [Effect.SAPPED]
 	assert_str(_plain(Texts.unit_title(goblin, true))).is_equal("Gobelin guerrier · CA 15")
@@ -283,8 +283,8 @@ func test_every_effect_has_a_badge() -> void:
 
 
 func test_every_reveal_reason_has_its_own_line() -> void:
-	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
-	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
+	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
 	var lines: Array[String] = []
 	for constant: String in (CombatantRevealedEvent as Script).get_script_constant_map():
 		var reason: StringName = (CombatantRevealedEvent as Script).get_script_constant_map()[constant]
@@ -300,8 +300,8 @@ func test_every_reveal_reason_has_its_own_line() -> void:
 
 
 func test_cover_is_shown_next_to_the_armor_class() -> void:
-	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
-	var fighter := Combatant.new(Fixtures.fighter(), Combatant.Side.PLAYER)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
+	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
 	var result := AttackResolver.roll_attack(
 		goblin, fighter, Fixtures.scimitar(), FixedDice.new([13]), Dice.RollMode.NORMAL, false, Cover.HALF_COVER_BONUS
 	)
@@ -339,7 +339,7 @@ func test_resources_of_the_fighter_and_the_rogue() -> void:
 
 
 func test_tactical_label() -> void:
-	var goblin := Combatant.new(Fixtures.minion(), Combatant.Side.ENEMY)
+	var goblin := Combatant.new(Fixtures.goblin_minion(), Combatant.Side.ENEMY)
 	goblin.number = 2
 	goblin.hp = 3
 	assert_str(HudTexts.tactical_label(goblin, false)).ends_with("2 · En sang")
@@ -347,10 +347,10 @@ func test_tactical_label() -> void:
 
 
 func test_weapon_tooltip_tells_when_a_picked_up_weapon_is_not_proficient_or_too_heavy() -> void:
-	var rogue := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
+	var rogue := Combatant.new(Fixtures.rogue_lvl1(), Combatant.Side.PLAYER)
 	var tooltip := HudTexts.weapon_tooltip(rogue, Fixtures.greatsword())
 	assert_str(tooltip).contains(Texts.WEAPON_NOT_PROFICIENT).contains("Trop lourde (Force sous 13)")
-	var fighter := Combatant.new(Fixtures.full_fighter(), Combatant.Side.PLAYER)
+	var fighter := Combatant.new(Fixtures.fighter_lvl1(), Combatant.Side.PLAYER)
 	tooltip = HudTexts.weapon_tooltip(fighter, fighter.weapon_by_id(&"greatsword"))
 	assert_str(tooltip).not_contains(Texts.WEAPON_NOT_PROFICIENT).not_contains("Trop lourde")
 	# Une dague ramassée : maîtrisée, mais sans sa propriété Nick.

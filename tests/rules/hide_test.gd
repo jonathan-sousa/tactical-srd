@@ -23,9 +23,9 @@ var _goblin: Combatant
 ## hors de vue. `goblin_first` : le Gobelin commence (5 + 1 contre 10 + 2).
 func _start(goblin_first: bool = true, ambush: bool = false, initiative: Array = []) -> Array[CombatEvent]:
 	var cells: Array[Vector2i] = [Vector2i(8, 2)]
-	var encounter := Fixtures.encounter(Vector2i(12, 5), Vector2i(1, 2), cells, WALL, Fixtures.full_goblin())
+	var encounter := Fixtures.encounter(Vector2i(12, 5), Vector2i(1, 2), cells, WALL, Fixtures.goblin_warrior())
 	encounter.ambush = ambush
-	_state = CombatState.create(encounter, Fixtures.full_fighter())
+	_state = CombatState.create(encounter, Fixtures.fighter_lvl1())
 	var values: Array = initiative
 	if values.is_empty():
 		values = [5, 10] if goblin_first else [10, 5]
@@ -428,9 +428,9 @@ func test_failed_ambush_means_no_surprise() -> void:
 
 func test_no_ambush_from_a_goblin_in_plain_sight() -> void:
 	var cells: Array[Vector2i] = [Vector2i(8, 2)]
-	var encounter := Fixtures.encounter(Vector2i(12, 5), Vector2i(1, 2), cells, [], Fixtures.full_goblin())
+	var encounter := Fixtures.encounter(Vector2i(12, 5), Vector2i(1, 2), cells, [], Fixtures.goblin_warrior())
 	encounter.ambush = true
-	_state = CombatState.create(encounter, Fixtures.full_fighter())
+	_state = CombatState.create(encounter, Fixtures.fighter_lvl1())
 	var dice := _dice([10, 5])
 	var events := _state.start(dice)
 	assert_object(events[0]).is_instanceof(InitiativeRolledEvent)

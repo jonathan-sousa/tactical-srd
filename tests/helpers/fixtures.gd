@@ -1,6 +1,8 @@
-## Fiches de test construites dans le code, conformes au tableau « Fiches de
-## la v1 » du brief. Les .tres du jeu arrivent au J2 ; ces fiches permettent
-## de tester le moteur sans rien charger depuis le disque.
+## Fiches de test construites dans le code, pour tester le moteur sans rien
+## charger depuis le disque. Une aide conforme à une fiche du jeu porte son
+## identifiant (`fighter_lvl1()` vaut data/characters/fighter_lvl1.tres, ce que
+## vérifie fixtures_parity_test) ; `bare_*` est une fiche réduite, que les
+## tests complètent.
 extends RefCounted
 
 
@@ -113,7 +115,7 @@ static func magic_missile() -> SpellDef:
 ## Baguette de projectiles magiques, conforme à
 ## data/magic_items/wand_of_magic_missiles.tres : 7 charges, 3 au plus d'un
 ## coup.
-static func wand() -> MagicItemDef:
+static func wand_of_magic_missiles() -> MagicItemDef:
 	var wand := MagicItemDef.new()
 	wand.id = &"wand_of_magic_missiles"
 	wand.display_name = "Baguette de projectiles magiques"
@@ -220,7 +222,8 @@ static func add_feature(definition: CharacterDef, id: StringName) -> void:
 		definition.features.append(feature(id))
 
 
-static func fighter() -> CharacterDef:
+## Guerrier réduit : l'espadon seul, sans capacité.
+static func bare_fighter() -> CharacterDef:
 	var def := CharacterDef.new()
 	def.id = &"fighter_lvl1"
 	def.display_name = "Guerrier"
@@ -242,7 +245,8 @@ static func fighter() -> CharacterDef:
 	return def
 
 
-static func goblin() -> CharacterDef:
+## Gobelin guerrier réduit : le cimeterre seul, sans capacité.
+static func bare_goblin() -> CharacterDef:
 	var def := CharacterDef.new()
 	def.id = &"goblin_warrior"
 	def.display_name = "Gobelin guerrier"
@@ -264,10 +268,10 @@ static func goblin() -> CharacterDef:
 	return def
 
 
-## Gobelin guerrier complet, conforme à data/characters/goblin_warrior.tres :
+## Gobelin guerrier, conforme à data/characters/goblin_warrior.tres :
 ## arc court, Discrétion +6, Nimble Escape, +1d4 dégâts avec l'avantage.
-static func full_goblin() -> CharacterDef:
-	var def := goblin()
+static func goblin_warrior() -> CharacterDef:
+	var def := bare_goblin()
 	def.weapons = [scimitar(), shortbow()]
 	def.skill_bonuses = {CharacterDef.STEALTH: 6}
 	def.features = features([Feature.NIMBLE_ESCAPE, Feature.ADVANTAGE_DAMAGE])
@@ -276,8 +280,8 @@ static func full_goblin() -> CharacterDef:
 
 ## Sbire gobelin, conforme à data/characters/goblin_minion.tres : 3 dagues
 ## (corps à corps ou lancer), CA 12, 7 PV, Discrétion +6, Nimble Escape.
-static func minion() -> CharacterDef:
-	var def := goblin()
+static func goblin_minion() -> CharacterDef:
+	var def := bare_goblin()
 	def.id = &"goblin_minion"
 	def.display_name = "Sbire gobelin"
 	def.max_hp = 7
@@ -289,11 +293,11 @@ static func minion() -> CharacterDef:
 	return def
 
 
-## Guerrier complet du sprint 2, conforme à data/characters/fighter_lvl1.tres :
+## Guerrier, conforme à data/characters/fighter_lvl1.tres :
 ## trois armes, Great Weapon Fighting, Savage Attacker, maîtrises, Second
 ## Wind et Inspiration héroïque. Les tests retirent ce qu'ils n'utilisent pas.
-static func full_fighter() -> CharacterDef:
-	var def := fighter()
+static func fighter_lvl1() -> CharacterDef:
+	var def := bare_fighter()
 	def.weapons = [greatsword(), flail(), javelin()]
 	def.weapon_quantities = {&"javelin": 8}
 	def.species = "Humain"
@@ -336,7 +340,7 @@ static func full_fighter() -> CharacterDef:
 ## Roublard halfelin, conforme à data/characters/rogue_lvl1.tres : épée
 ## courte, arc court (20 flèches), 2 dagues, Attaque sournoise 1d6, Vex,
 ## Chance, Discrétion naturelle et Alert.
-static func rogue() -> CharacterDef:
+static func rogue_lvl1() -> CharacterDef:
 	var def := CharacterDef.new()
 	def.id = &"rogue_lvl1"
 	def.display_name = "Roublard"
@@ -396,7 +400,7 @@ static func encounter(
 	def.blocked_cells = blocked
 	for cell in enemy_cells:
 		var placement := EnemyPlacement.new()
-		placement.character = enemy if enemy != null else goblin()
+		placement.character = enemy if enemy != null else bare_goblin()
 		placement.cell = cell
 		def.enemies.append(placement)
 	return def

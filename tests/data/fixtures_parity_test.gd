@@ -12,20 +12,20 @@ func before() -> void:
 	_registry = DataRegistry.load_from()
 
 
-func test_full_fighter_matches_the_game_sheet() -> void:
-	_assert_same(Fixtures.full_fighter(), _registry.character(&"fighter_lvl1"))
+func test_fighter_lvl1_matches_the_game_sheet() -> void:
+	_assert_same(Fixtures.fighter_lvl1(), _registry.character(&"fighter_lvl1"))
 
 
-func test_rogue_matches_the_game_sheet() -> void:
-	_assert_same(Fixtures.rogue(), _registry.character(&"rogue_lvl1"))
+func test_rogue_lvl1_matches_the_game_sheet() -> void:
+	_assert_same(Fixtures.rogue_lvl1(), _registry.character(&"rogue_lvl1"))
 
 
-func test_full_goblin_matches_the_game_sheet() -> void:
-	_assert_same(Fixtures.full_goblin(), _registry.character(&"goblin_warrior"))
+func test_goblin_warrior_matches_the_game_sheet() -> void:
+	_assert_same(Fixtures.goblin_warrior(), _registry.character(&"goblin_warrior"))
 
 
-func test_minion_matches_the_game_sheet() -> void:
-	_assert_same(Fixtures.minion(), _registry.character(&"goblin_minion"))
+func test_goblin_minion_matches_the_game_sheet() -> void:
+	_assert_same(Fixtures.goblin_minion(), _registry.character(&"goblin_minion"))
 
 
 ## Chaque capacité construite dans le code a les valeurs que lisent les

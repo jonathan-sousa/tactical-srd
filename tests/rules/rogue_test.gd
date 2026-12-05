@@ -18,7 +18,7 @@ func _fight(
 ) -> void:
 	var starts: Array[Vector2i] = [fighter_cell, rogue_cell]
 	var encounter := Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells, blocked)
-	var party: Array[CharacterDef] = [Fixtures.fighter(), Fixtures.rogue()]
+	var party: Array[CharacterDef] = [Fixtures.bare_fighter(), Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(encounter, party)
 	var rolls: Array = [1, 20]
 	for cell in goblin_cells:
@@ -263,7 +263,7 @@ func test_luck_on_hide_and_death_saves_but_not_for_the_fighter() -> void:
 func test_luck_on_initiative_before_the_order_is_set() -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(4, 4)]
 	var encounter := Fixtures.party_encounter(Vector2i(12, 8), starts, [Vector2i(8, 4)] as Array[Vector2i])
-	var party: Array[CharacterDef] = [Fixtures.fighter(), Fixtures.rogue()]
+	var party: Array[CharacterDef] = [Fixtures.bare_fighter(), Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(encounter, party)
 	# Guerrier 10, Roublard 1 (Chance), Gobelin 5.
 	var events := _state.start(_dice([10, 1, 5]))
@@ -326,7 +326,7 @@ func test_hidden_behind_the_fighter_the_rogue_stays_unseen() -> void:
 func _alert_fight(rolls: Array) -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 1)]
 	var goblins: Array[Vector2i] = [Vector2i(8, 4)]
-	var party: Array[CharacterDef] = [Fixtures.fighter(), Fixtures.rogue()]
+	var party: Array[CharacterDef] = [Fixtures.bare_fighter(), Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblins), party)
 	_state.start(_dice(rolls))
 	_fighter = _state.combatants[0]
@@ -377,7 +377,7 @@ func test_declining_keeps_the_order() -> void:
 func test_no_swap_with_an_incapacitated_ally() -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 1)]
 	var goblins: Array[Vector2i] = [Vector2i(8, 4)]
-	var party: Array[CharacterDef] = [Fixtures.fighter(), Fixtures.rogue()]
+	var party: Array[CharacterDef] = [Fixtures.bare_fighter(), Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblins), party)
 	_state.combatants[0].hp = 0
 	_state.start(_dice([18, 2, 10, 10]))
@@ -396,7 +396,7 @@ func test_ai_swaps_to_let_the_fighter_go_first() -> void:
 func _state_start_events(rolls: Array) -> Array[CombatEvent]:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 1)]
 	var goblins: Array[Vector2i] = [Vector2i(8, 4)]
-	var party: Array[CharacterDef] = [Fixtures.fighter(), Fixtures.rogue()]
+	var party: Array[CharacterDef] = [Fixtures.bare_fighter(), Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblins), party)
 	_fighter = _state.combatants[0]
 	_rogue = _state.combatants[1]
@@ -462,8 +462,8 @@ func test_two_daggers_make_two_different_weapons() -> void:
 
 func test_monsters_use_their_stat_block_not_two_weapon_fighting() -> void:
 	var minion_cells: Array[Vector2i] = [Vector2i(1, 0)]
-	var encounter := Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), minion_cells, [], Fixtures.minion())
-	_state = CombatState.create(encounter, Fixtures.fighter())
+	var encounter := Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), minion_cells, [], Fixtures.goblin_minion())
+	_state = CombatState.create(encounter, Fixtures.bare_fighter())
 	_state.start(_dice([1, 20]))
 	var minion := _state.combatants[1]
 	AttackAction.new(minion, _state.combatants[0], minion.definition.weapons[0]).execute(_state, _dice([5]))
@@ -482,9 +482,9 @@ func test_each_shot_spends_an_arrow() -> void:
 
 
 func test_half_the_spent_arrows_are_recovered_after_the_fight() -> void:
-	var before := PartyMember.fresh(Fixtures.rogue())
+	var before := PartyMember.fresh(Fixtures.rogue_lvl1())
 	assert_int(before.ammunition[&"shortbow"]).is_equal(20)
-	var rogue := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
+	var rogue := Combatant.new(Fixtures.rogue_lvl1(), Combatant.Side.PLAYER)
 	rogue.quantities[&"shortbow"] = 15
 	var after := PartyMember.after_combat(before, rogue)
 	# 5 tirées : 2 récupérées (arrondi vers le bas).
@@ -494,11 +494,11 @@ func test_half_the_spent_arrows_are_recovered_after_the_fight() -> void:
 
 
 func test_arrows_are_saved_and_restored() -> void:
-	var member := PartyMember.fresh(Fixtures.rogue())
+	var member := PartyMember.fresh(Fixtures.rogue_lvl1())
 	member.ammunition[&"shortbow"] = 12
 	var read := PartyMember.from_dict(JSON.parse_string(JSON.stringify(member.to_dict())))
 	assert_int(read.ammunition[&"shortbow"]).is_equal(12)
-	var rogue := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
+	var rogue := Combatant.new(Fixtures.rogue_lvl1(), Combatant.Side.PLAYER)
 	read.apply_to(rogue)
 	assert_int(rogue.quantities[&"shortbow"]).is_equal(12)
 
@@ -507,7 +507,7 @@ func test_a_member_saved_without_arrows_has_a_full_quiver() -> void:
 	var raw := {"def_id": "rogue_lvl1", "hp_current": 10, "resources": {}}
 	var member := PartyMember.from_dict(raw)
 	assert_object(member).is_not_null()
-	member.clamp_to(Fixtures.rogue())
+	member.clamp_to(Fixtures.rogue_lvl1())
 	assert_int(member.ammunition[&"shortbow"]).is_equal(20)
 
 

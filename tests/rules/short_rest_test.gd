@@ -13,7 +13,7 @@ func _dice(values: Array) -> Dice:
 
 
 func test_a_wounded_character_spends_its_hit_die() -> void:
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	var member := PartyMember.fresh(fighter)
 	member.hp = 3
 	var result := ShortRest.take(member, fighter, _dice([6]))
@@ -25,7 +25,7 @@ func test_a_wounded_character_spends_its_hit_die() -> void:
 
 
 func test_healing_stops_at_the_maximum() -> void:
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	var member := PartyMember.fresh(fighter)
 	member.hp = 10
 	var result := ShortRest.take(member, fighter, _dice([9]))
@@ -34,7 +34,7 @@ func test_healing_stops_at_the_maximum() -> void:
 
 
 func test_no_hit_die_spent_at_full_health() -> void:
-	var rogue := Fixtures.rogue()
+	var rogue := Fixtures.rogue_lvl1()
 	var member := PartyMember.fresh(rogue)
 	var result := ShortRest.take(member, rogue, _dice([]))
 	assert_int(result.hit_die_roll).is_equal(0)
@@ -42,7 +42,7 @@ func test_no_hit_die_spent_at_full_health() -> void:
 
 
 func test_no_hit_die_left_no_healing() -> void:
-	var rogue := Fixtures.rogue()
+	var rogue := Fixtures.rogue_lvl1()
 	var member := PartyMember.fresh(rogue)
 	member.hp = 2
 	member.hit_dice = 0
@@ -52,7 +52,7 @@ func test_no_hit_die_left_no_healing() -> void:
 
 
 func test_rogue_uses_a_d8() -> void:
-	var rogue := Fixtures.rogue()
+	var rogue := Fixtures.rogue_lvl1()
 	var member := PartyMember.fresh(rogue)
 	member.hp = 1
 	ShortRest.take(member, rogue, _dice([8]))
@@ -60,7 +60,7 @@ func test_rogue_uses_a_d8() -> void:
 
 
 func test_second_wind_regains_one_use() -> void:
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	var member := PartyMember.fresh(fighter)
 	member.resources[Feature.SECOND_WIND] = 0
 	var result := ShortRest.take(member, fighter, _dice([]))
@@ -72,7 +72,7 @@ func test_second_wind_regains_one_use() -> void:
 
 func test_heroic_inspiration_does_not_come_back() -> void:
 	# Elle revient au repos long (trait Ingénieux de l'Humain), pas au court.
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	var member := PartyMember.fresh(fighter)
 	member.resources[Feature.HEROIC_INSPIRATION] = 0
 	ShortRest.take(member, fighter, _dice([]))
@@ -80,7 +80,7 @@ func test_heroic_inspiration_does_not_come_back() -> void:
 
 
 func test_hit_dice_are_saved_and_default_to_full() -> void:
-	var member := PartyMember.fresh(Fixtures.rogue())
+	var member := PartyMember.fresh(Fixtures.rogue_lvl1())
 	member.hit_dice = 0
 	var read := PartyMember.from_dict(JSON.parse_string(JSON.stringify(member.to_dict())))
 	assert_int(read.hit_dice).is_equal(0)
@@ -90,20 +90,20 @@ func test_hit_dice_are_saved_and_default_to_full() -> void:
 			{"def_id": "rogue_lvl1", "hp_current": 10, "second_wind_uses": 0, "heroic_inspiration": false}
 		)
 	)
-	old.clamp_to(Fixtures.rogue())
+	old.clamp_to(Fixtures.rogue_lvl1())
 	assert_int(old.hit_dice).is_equal(1)
 
 
 func test_hit_dice_survive_a_fight() -> void:
-	var before := PartyMember.fresh(Fixtures.rogue())
+	var before := PartyMember.fresh(Fixtures.rogue_lvl1())
 	before.hit_dice = 0
-	var rogue := Combatant.new(Fixtures.rogue(), Combatant.Side.PLAYER)
+	var rogue := Combatant.new(Fixtures.rogue_lvl1(), Combatant.Side.PLAYER)
 	before.apply_to(rogue)
 	assert_int(PartyMember.after_combat(before, rogue).hit_dice).is_equal(0)
 
 
 func test_the_player_may_keep_the_hit_die() -> void:
-	var fighter := Fixtures.full_fighter()
+	var fighter := Fixtures.fighter_lvl1()
 	var member := PartyMember.fresh(fighter)
 	member.hp = 3
 	assert_bool(ShortRest.can_spend_hit_die(member, fighter)).is_true()

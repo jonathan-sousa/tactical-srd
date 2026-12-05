@@ -29,7 +29,7 @@ func test_zero_hit_points_is_down() -> void:
 
 
 func test_status_of_a_combatant() -> void:
-	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	assert_int(HealthStatus.of_combatant(goblin)).is_equal(HealthStatus.Status.UNHURT)
 	goblin.hp = 4
 	assert_int(HealthStatus.of_combatant(goblin)).is_equal(HealthStatus.Status.BLOODIED)
