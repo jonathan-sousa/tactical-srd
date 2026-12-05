@@ -66,7 +66,7 @@ func test_hide_succeeds_against_dc_15_and_its_total_becomes_the_dc() -> void:
 	var events := _run(HideAction.new(_goblin), [9])
 	var attempt := events[0] as HideAttemptedEvent
 	assert_bool(attempt.success).is_true()
-	assert_int(attempt.total).is_equal(15)
+	assert_int(attempt.total()).is_equal(15)
 	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
 	assert_int(Stealth.hide_dc(_state, _goblin)).is_equal(15)
 	assert_bool(_state.action_used).is_true()
@@ -317,7 +317,7 @@ func test_search_finds_the_goblin_when_meeting_its_stealth_total() -> void:
 	# Perception + 3 : 12 + 3 = 15, le total de sa Discrétion.
 	var events := _run(SearchAction.new(_fighter), [12])
 	var search := events[0] as SearchedEvent
-	assert_int(search.total).is_equal(15)
+	assert_int(search.total()).is_equal(15)
 	assert_array(search.found).contains_exactly([_goblin])
 	assert_str((events[1] as RevealedEvent).reason).is_equal(RevealedEvent.FOUND)
 	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
@@ -449,5 +449,5 @@ func test_chain_mail_gives_disadvantage_on_stealth() -> void:
 		DeclineInspirationAction.new(state.combatants[0]).execute(state, FixedDice.new([] as Array[int]))[0]
 		as HideAttemptedEvent
 	)
-	assert_int(event.d20).is_equal(3)
+	assert_int(event.roll.natural).is_equal(3)
 	assert_bool(event.success).is_false()

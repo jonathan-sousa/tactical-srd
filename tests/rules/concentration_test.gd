@@ -143,7 +143,7 @@ func test_damage_calls_for_a_constitution_save() -> void:
 	var save := _event(events, ConcentrationSaveEvent) as ConcentrationSaveEvent
 	assert_object(save).is_not_null()
 	assert_int(save.dc).is_equal(10)
-	assert_int(save.total).is_equal(9)
+	assert_int(save.total()).is_equal(9)
 	assert_bool(save.success).is_false()
 	assert_bool(Effects.has_effect(_state, _rogue, Effect.CONCENTRATING)).is_false()
 	assert_object(Readying.readied_plan(_state, _rogue)).is_null()

@@ -88,7 +88,7 @@ func _stabilize(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	)
 	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= STABILIZE_DC
-		var event := StabilizeAttemptedEvent.new(actor, target, roll.natural, bonus, success)
+		var event := StabilizeAttemptedEvent.new(actor, target, roll, bonus, success)
 		event.lucky = roll.luck_rerolls > 0
 		var events: Array[CombatEvent] = [event]
 		if success:

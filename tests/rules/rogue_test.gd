@@ -247,7 +247,7 @@ func test_luck_on_hide_and_death_saves_but_not_for_the_fighter() -> void:
 	_fight(Vector2i(0, 7), Vector2i(4, 4), [Vector2i(8, 4)], wall)
 	assert_array(Stealth.roll_hide(_state, _rogue, _dice([1]), false)).is_empty()
 	var hide := _first(UseLuckAction.new(_rogue).execute(_state, _dice([10])), HideAttemptedEvent) as HideAttemptedEvent
-	assert_int(hide.d20).is_equal(10)
+	assert_int(hide.roll.natural).is_equal(10)
 	assert_bool(hide.lucky).is_true()
 	assert_array(HitPoints.roll_death_save(_state, _rogue, _dice([1]))).is_empty()
 	var save := _first(UseLuckAction.new(_rogue).execute(_state, _dice([12])), DeathSaveEvent) as DeathSaveEvent

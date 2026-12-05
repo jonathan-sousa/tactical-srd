@@ -82,11 +82,11 @@ static func roll_hide(state: CombatState, combatant: Combatant, dice: Dice, bonu
 	var test := D20Test.new(combatant, D20Test.Kind.ABILITY_CHECK, D20Test.STEALTH, mode, bonus, HIDE_DC)
 	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= HIDE_DC
-		var event := HideAttemptedEvent.new(combatant, roll.natural, bonus, success, bonus_action)
+		var event := HideAttemptedEvent.new(combatant, roll, bonus, success, bonus_action)
 		event.lucky = roll.luck_rerolls > 0
 		if success:
 			Effects.add_effect(
-				state, Effect.new(Effect.HIDDEN, combatant, combatant, Effect.Expiry.UNTIL_REMOVED, event.total)
+				state, Effect.new(Effect.HIDDEN, combatant, combatant, Effect.Expiry.UNTIL_REMOVED, event.total())
 			)
 		return [event]
 	return state.roll_test(test, dice)
