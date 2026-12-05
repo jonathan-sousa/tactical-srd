@@ -185,34 +185,34 @@ func test_new_choices_are_recorded_and_read_back() -> void:
 	var state := _party_state([10, 10, 1])
 	var fighter := state.combatants[0]
 	var second := state.combatants[1]
-	var luck := CombatRecord.decode(CombatRecord.encode(UseLuckAction.new(fighter)), fighter, state)
+	var luck := CombatRecord.decode(state, fighter, CombatRecord.encode(UseLuckAction.new(fighter)))
 	assert_object(luck).is_instanceof(UseLuckAction)
 	(
-		assert_object(CombatRecord.decode(CombatRecord.encode(DeclineLuckAction.new(fighter)), fighter, state))
+		assert_object(CombatRecord.decode(state, fighter, CombatRecord.encode(DeclineLuckAction.new(fighter))))
 		. is_instanceof(DeclineLuckAction)
 	)
 	var kept := (
-		CombatRecord.decode(CombatRecord.encode(KeepDamageRollAction.new(fighter, 1)), fighter, state)
+		CombatRecord.decode(state, fighter, CombatRecord.encode(KeepDamageRollAction.new(fighter, 1)))
 		as KeepDamageRollAction
 	)
 	assert_int(kept.index).is_equal(1)
 	var order := (
-		CombatRecord.decode(CombatRecord.encode(OrderInitiativeAction.new(fighter, second)), fighter, state)
+		CombatRecord.decode(state, fighter, CombatRecord.encode(OrderInitiativeAction.new(fighter, second)))
 		as OrderInitiativeAction
 	)
 	assert_object(order.first).is_same(second)
 	var reaction := (
-		CombatRecord.decode(CombatRecord.encode(OpportunityAttackAction.new(fighter)), fighter, state)
+		CombatRecord.decode(state, fighter, CombatRecord.encode(OpportunityAttackAction.new(fighter)))
 		as OpportunityAttackAction
 	)
 	assert_object(reaction.weapon).is_same(fighter.melee_weapon())
 	# Une arme que ce personnage n'a pas : entrée invalide.
 	(
-		assert_object(CombatRecord.decode({"type": OpportunityAttackAction.RECORD, "weapon": "flail"}, fighter, state))
+		assert_object(CombatRecord.decode(state, fighter, {"type": OpportunityAttackAction.RECORD, "weapon": "flail"}))
 		. is_null()
 	)
 	# Sans arme dans l'entrée (enregistrement d'avant la v3) : la première.
-	var old := CombatRecord.decode({"type": OpportunityAttackAction.RECORD}, fighter, state) as OpportunityAttackAction
+	var old := CombatRecord.decode(state, fighter, {"type": OpportunityAttackAction.RECORD}) as OpportunityAttackAction
 	assert_object(old.weapon).is_same(fighter.melee_weapon())
 
 

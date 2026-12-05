@@ -54,7 +54,7 @@ func to_record() -> Dictionary:
 
 ## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
 ## invalide.
-static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	# L'allié est désigné par sa case : au début du combat, chacun est sur sa
 	# case de départ.
 	var swap_ally := RecordFields.combatant_at(state, entry.get("ally"))

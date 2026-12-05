@@ -434,8 +434,8 @@ func roll_saving_throw(
 	dc: int,
 	cause: StringName,
 	source: Combatant,
+	then: Callable,
 	dice: Dice,
-	then: Callable
 ) -> Array[CombatEvent]:
 	assert(
 		ability == Abilities.Ability.STRENGTH or ability == Abilities.Ability.DEXTERITY,

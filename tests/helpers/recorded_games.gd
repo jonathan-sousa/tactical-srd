@@ -26,12 +26,12 @@ static func record(
 	state.start(dice)
 	# Alert : l'échange d'initiative se décide avant le premier tour.
 	while state.pending != null:
-		_play(state, dice, EnemyAI.decide(state), recorded)
+		_play(state, EnemyAI.decide(state), recorded, dice)
 	var steps := 0
 	while not state.over and steps < CombatSimulator.MAX_ACTIONS:
-		_play(state, dice, EnemyAI.next_action(state, state.active()), recorded)
+		_play(state, EnemyAI.next_action(state, state.active()), recorded, dice)
 		while state.pending != null and not state.over:
-			_play(state, dice, EnemyAI.decide(state), recorded)
+			_play(state, EnemyAI.decide(state), recorded, dice)
 		steps += 1
 	recorded.outcome = CombatRecord.outcome_of(state)
 	return recorded
@@ -56,7 +56,7 @@ static func replay(recorded: CombatRecord) -> CombatState:
 		if deciding.side == Combatant.Side.PLAYER:
 			if index >= recorded.entries.size():
 				return null
-			action = CombatRecord.decode(recorded.entries[index], deciding, state)
+			action = CombatRecord.decode(state, deciding, recorded.entries[index])
 			index += 1
 		elif state.pending != null:
 			action = EnemyAI.decide(state)
@@ -69,7 +69,7 @@ static func replay(recorded: CombatRecord) -> CombatState:
 	return state
 
 
-static func _play(state: CombatState, dice: Dice, action: Action, recorded: CombatRecord) -> void:
+static func _play(state: CombatState, action: Action, recorded: CombatRecord, dice: Dice) -> void:
 	if action.actor.side == Combatant.Side.PLAYER:
 		recorded.entries.append(CombatRecord.encode(action))
 	action.execute(state, dice)

@@ -41,7 +41,7 @@ func _ready() -> void:
 	move_child(hands_row, budget_index + 1)
 
 
-func refresh(combatant: Combatant, state: CombatState) -> void:
+func refresh(state: CombatState, combatant: Combatant) -> void:
 	var definition := combatant.definition
 	var speed := Movement.speed_in_squares(state, combatant)
 	var is_turn := state.active() == combatant and not state.over
@@ -58,7 +58,7 @@ func refresh(combatant: Combatant, state: CombatState) -> void:
 		movement,
 		speed
 	)
-	hands_label.text = HudTexts.hands_line(combatant, state)
+	hands_label.text = HudTexts.hands_line(state, combatant)
 	hands_label.tooltip_text = hands_label.text
 	_resources_label.text = HudTexts.resources_line(
 		combatant, combatant.has_used_on_turn(Feature.SNEAK_ATTACK, state.turn_count)

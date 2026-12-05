@@ -446,7 +446,7 @@ func test_interactions_are_recorded() -> void:
 		InteractAction.pick_up(_fighter, &"javelin", Vector2i(1, 0)),
 	]
 	for action in actions:
-		var decoded := CombatRecord.decode(CombatRecord.encode(action), _fighter, _state) as InteractAction
+		var decoded := CombatRecord.decode(_state, _fighter, CombatRecord.encode(action)) as InteractAction
 		assert_object(decoded).is_not_null()
 		assert_int(decoded.step.kind).is_equal(action.step.kind)
 		assert_object(decoded.step.item).is_same(action.step.item)

@@ -74,7 +74,7 @@ func _ask_swap(window: InitiativeSwapWindow, prefix: String) -> Action:
 		controller.take_command(decider)
 	hud.refresh()
 	for ally in window.allies:
-		if await _ask(prefix + LogTexts.initiative_swap_prompt(decider, ally, session.state)):
+		if await _ask(prefix + LogTexts.initiative_swap_prompt(session.state, decider, ally)):
 			return SwapInitiativeAction.new(decider, ally)
 	return window.decline()
 
@@ -83,7 +83,7 @@ func _ask_tie(tie: InitiativeTieWindow, _prefix: String) -> Action:
 	var names: PackedStringArray = []
 	for combatant in tie.tied:
 		names.append(combatant.display_name)
-	var first := await ask_choice(PromptTexts.initiative_tie_prompt(tie, session.state), names)
+	var first := await ask_choice(PromptTexts.initiative_tie_prompt(session.state, tie), names)
 	return OrderInitiativeAction.new(tie.decider, tie.tied[maxi(first, 0)])
 
 

@@ -572,7 +572,7 @@ func _round_trip(action: Action, actor: Combatant) -> Action:
 	var entry := CombatRecord.encode(action)
 	assert_dict(entry).is_not_empty()
 	var json: Dictionary = JSON.parse_string(JSON.stringify(entry))
-	return CombatRecord.decode(json, actor, _state)
+	return CombatRecord.decode(_state, actor, json)
 
 
 func test_unarmed_choices_are_recorded() -> void:

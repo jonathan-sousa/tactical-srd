@@ -131,7 +131,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var cause := GRAPPLE_CAUSE if mode == Mode.GRAPPLE else SHOVE_CAUSE
 	var after := func(success: bool, next_dice: Dice) -> Array[CombatEvent]:
 		return _after_save(state, victim, success, save_dc, window, next_dice)
-	events.append_array(state.roll_saving_throw(victim, ability, save_dc, cause, actor, dice, after))
+	events.append_array(state.roll_saving_throw(victim, ability, save_dc, cause, actor, after, dice))
 	return events
 
 
@@ -168,7 +168,7 @@ func to_record() -> Dictionary:
 
 ## Relit un choix enregistré par `to_record` ; `null` si l'entrée est
 ## invalide.
-static func from_record(entry: Dictionary, actor: Combatant, state: CombatState) -> Action:
+static func from_record(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var record_mode: Variant = entry.get("mode")
 	if (
 		typeof(record_mode) != TYPE_STRING

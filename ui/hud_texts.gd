@@ -67,7 +67,7 @@ static func resources_line(combatant: Combatant, sneak_attack_used: bool = false
 
 ## Ce qu'il tient : « Mains : Épée à deux mains · libre », « Mains : Épée
 ## à deux mains · agrippe Gobelin guerrier ».
-static func hands_line(combatant: Combatant, state: CombatState) -> String:
+static func hands_line(state: CombatState, combatant: Combatant) -> String:
 	var names: PackedStringArray = []
 	for weapon in combatant.held:
 		names.append(weapon.display_name)
@@ -83,7 +83,7 @@ static func hands_line(combatant: Combatant, state: CombatState) -> String:
 
 ## Où est cette arme : « En main. », « 7 rangés. », « Au sol, à portée de
 ## main. »
-static func weapon_whereabouts(combatant: Combatant, weapon: WeaponDef, state: CombatState) -> String:
+static func weapon_whereabouts(state: CombatState, combatant: Combatant, weapon: WeaponDef) -> String:
 	var parts: PackedStringArray = []
 	var held := combatant.held.count(weapon)
 	var stowed := Inventory.stowed(combatant, weapon)
@@ -391,7 +391,7 @@ static func feature_line(feature: Feature) -> String:
 ## `known` : PV exacts, attaques et capacités affichés (toujours pour un
 ## personnage ; pour un monstre, une fois étudié). Sinon, la fiche ne montre
 ## que ce qui se voit : son état, sa CA, ses armes.
-static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: bool, known: bool) -> String:
+static func combatant_sheet(state: CombatState, combatant: Combatant, is_enemy: bool, known: bool) -> String:
 	var lines: PackedStringArray = []
 	(
 		lines
@@ -415,7 +415,7 @@ static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: 
 					Texts.ARMOR_CLASS,
 					combatant.armor_class(),
 					Texts.squares(Movement.speed_in_squares(state, combatant)) if not combatant.is_down() else "0",
-					LogTexts.initiative_of(combatant, state),
+					LogTexts.initiative_of(state, combatant),
 				]
 			)
 		)
