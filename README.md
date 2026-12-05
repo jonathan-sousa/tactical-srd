@@ -175,15 +175,16 @@ autoload/      singletons : SceneRouter, GameState, SaveManager, Settings, Audio
 rules/         moteur de règles pur (RefCounted, aucun Node)
   actions/     actions du joueur et de l'IA (déplacement, attaque, se cacher…)
   ai/          IA des ennemis et simulateur de combats
-  attack/      résolution et prévision des attaques
+  attack/      résolution et prévision des attaques, avantage et désavantage
   board/       grille : chemins, ligne de vue, cases
-  combat/      état du combat, combattants, initiative, effets, PV
-  decisions/   choix en suspens (réactions, fenêtres de décision, actions préparées)
-  dice/        dés, tests d20, caractéristiques, jets de sauvegarde, avantage
+  combat/      état du combat, combattants, initiative, effets, PV, actions préparées
+  decisions/   choix en suspens (réactions, fenêtres de décision)
+  dice/        dés, tests d20, caractéristiques, jets de sauvegarde
   events/      événements émis par le moteur, rejoués par la présentation
   features/    capacités : style de combat, dons, traits, capacités de classe
   hands/       objets en main et au sol
-  record/      enregistrement des combats, état du groupe entre deux combats
+  party/       le groupe entre deux combats, repos court
+  record/      enregistrement des combats
 data/
   defs/        scripts des types de Resource (CharacterDef, ItemDef, WeaponDef…)
   characters/  .tres des personnages et monstres
