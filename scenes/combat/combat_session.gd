@@ -11,6 +11,15 @@
 class_name CombatSession
 extends RefCounted
 
+## Ce qu'attend le prochain clic sur le plateau, après un bouton :
+## - HELP : la créature à aider (ennemi à distraire, allié à stabiliser) ;
+## - STUDY, INFLUENCE : l'ennemi à étudier, à influencer ;
+## - MAGIC : une cible par fléchette de Projectile magique ;
+## - READY_CELL : la case d'un déplacement préparé, ou les cibles d'un sort
+##   préparé, au déclencheur.
+## NONE : un clic agit normalement (déplacement, attaque).
+enum TargetingMode { NONE, HELP, STUDY, INFLUENCE, MAGIC, READY_CELL }
+
 # --- État du combat -------------------------------------------------------------
 
 var state: CombatState
@@ -29,19 +38,12 @@ var weapon: WeaponDef
 ## Option de la frappe à mains nues choisie, quand `weapon` est la frappe à
 ## mains nues (Frapper, Agripper ou Pousser).
 var unarmed_mode: StringName = WeaponDef.UNARMED_STRIKE
-## Bouton Aider pressé : le prochain clic désigne l'ennemi à distraire ou
-## l'allié à stabiliser.
-var help_armed: bool = false
-## Étudier attend un clic sur l'ennemi à étudier.
-var study_armed: bool = false
-## Influencer attend un clic sur l'ennemi à influencer.
-var influence_armed: bool = false
-## Projectile magique : charges choisies, et les cibles des fléchettes déjà
-## désignées. 0 charge : on ne vise pas.
+## Ce qu'attend le prochain clic sur le plateau.
+var mode := TargetingMode.NONE
+## Projectile magique (mode MAGIC) : charges choisies, et les cibles des
+## fléchettes déjà désignées.
 var magic_charges: int = 0
 var magic_targets: Array[Combatant] = []
-## Un déplacement préparé attend sa case : le prochain clic la donne.
-var picking_ready_cell: bool = false
 
 # --- Survol -------------------------------------------------------------------
 
