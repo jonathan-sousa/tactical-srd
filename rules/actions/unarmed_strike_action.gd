@@ -93,10 +93,10 @@ func _validate(state: CombatState) -> StringName:
 		return TARGET_DEAD
 	if Stealth.is_hidden_from(state, actual_target, actor):
 		return NO_TARGET
+	# Au contact, la ligne de vue est toujours dégagée (voir LineOfSight) :
+	# rien à vérifier de plus.
 	if GridPathfinder.chebyshev(actor.cell, actual_target.cell) > 1:
 		return TARGET_OUT_OF_REACH
-	if not Targeting.has_line_of_sight_to(state, actor, actual_target.cell):
-		return TARGET_NOT_VISIBLE
 	if actual_target.definition.size > actor.definition.size + 1:
 		return TARGET_TOO_LARGE
 	if mode == Mode.GRAPPLE:
