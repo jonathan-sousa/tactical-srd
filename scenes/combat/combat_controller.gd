@@ -163,70 +163,62 @@ func _wire_components() -> bool:
 func _ready() -> void:
 	if not _wire_components():
 		return
-	var encounter: EncounterDef
-	var registry := GameState.registry
-	var ids: Array[StringName] = party_ids
-	# Situation de départ du groupe : PV et ressources de leurs fiches, sauf
-	# dans l'histoire (ressources sans repos) et en rejeu (celle du fichier).
-	var members: Array[PartyMember] = []
-	var step := GameState.current_step()
-	_replay = Autoplay.replay
-	if _replay != null:
-		encounter = registry.encounter(_replay.encounter_id)
-		members = _replay.party
-		ids = []
-		for member in members:
-			ids.append(member.id)
-	elif not Autoplay.encounter_id.is_empty():
-		# Escarmouche lancée depuis la ligne de commande (voir Autoplay).
-		encounter = registry.encounter(Autoplay.encounter_id)
-		if not Autoplay.party_ids.is_empty():
-			ids = Autoplay.party_ids
-	elif step != null and step.kind == StoryStep.Kind.ENCOUNTER:
-		_story_mode = true
-		encounter = step.encounter
-		members = GameState.party
-		ids = GameState.story.party
-	else:
-		encounter = encounter_override if encounter_override != null else registry.encounter(encounter_id)
-	var definitions: Array[CharacterDef] = []
-	for id in ids:
-		if registry.character(id) != null:
-			definitions.append(registry.character(id))
-	if (
-		encounter == null
-		or definitions.size() != ids.size()
-		or ids.is_empty()
-		or encounter.player_starts.size() < ids.size()
-	):
-		if _story_mode:
-			push_error(
-				(
-					"Combat : l'étape « %s » n'a pas de rencontre, ou une fiche du groupe est introuvable."
-					% GameState.current_step_id
-				)
-			)
-		else:
-			push_error(
-				(
-					"Combat : rencontre « %s » introuvable, sans assez de cases de départ, ou fiche introuvable parmi %s."
-					% [encounter_id if Autoplay.encounter_id.is_empty() else Autoplay.encounter_id, ids]
-				)
-			)
+	var setup := _choose_setup()
+	if not setup.is_valid():
+		_report_invalid_setup(setup)
 		return
+	setup.settle(dice != null, Autoplay.enabled, Autoplay.seed_value, seed_value, Settings.inspiration_offer)
+	_story_mode = setup.mode == CombatSetup.Mode.STORY
+	_replay = setup.replay
+	seed_value = setup.seed_value
+	if dice == null:
+		dice = Dice.seeded(seed_value)
 	if not on_story_end.is_valid():
 		on_story_end = GameState.finish_step
-	var record_choices := dice == null and not Autoplay.enabled and _replay == null
-	if dice == null:
-		if _replay != null:
-			seed_value = _replay.seed_value
-		elif Autoplay.enabled:
-			seed_value = Autoplay.seed_value
-		elif seed_value < 0:
-			seed_value = randi()
-		dice = Dice.seeded(seed_value)
-	# Les vues que l'EventPlayer anime, et les événements que le contrôleur
-	# rejoue lui-même (ils changent le déroulé du combat).
+	_start_state(setup)
+	_build_views(setup.encounter)
+	_connect_views()
+	_start_combat()
+
+
+## La façon de lancer ce combat, d'après les autoloads : un rejeu, une
+## escarmouche de la ligne de commande (Autoplay), l'étape en cours de
+## l'histoire, sinon la scène seule (réglages de l'inspecteur ou d'un test).
+func _choose_setup() -> CombatSetup:
+	var registry := GameState.registry
+	var step := GameState.current_step()
+	if Autoplay.replay != null:
+		return CombatSetup.for_replay(registry, Autoplay.replay)
+	if not Autoplay.encounter_id.is_empty():
+		return CombatSetup.for_skirmish(registry, Autoplay.encounter_id, Autoplay.party_ids, party_ids)
+	if step != null and step.kind == StoryStep.Kind.ENCOUNTER:
+		return CombatSetup.for_story(
+			registry, step.encounter, GameState.story.party, GameState.party, GameState.known_monsters
+		)
+	return CombatSetup.standalone(registry, encounter_id, encounter_override, party_ids)
+
+
+func _report_invalid_setup(setup: CombatSetup) -> void:
+	if setup.mode == CombatSetup.Mode.STORY:
+		push_error(
+			(
+				"Combat : l'étape « %s » n'a pas de rencontre, ou une fiche du groupe est introuvable."
+				% GameState.current_step_id
+			)
+		)
+	else:
+		push_error(
+			(
+				"Combat : rencontre « %s » introuvable, sans assez de cases de départ, ou fiche introuvable parmi %s."
+				% [setup.encounter_id, setup.party_ids]
+			)
+		)
+
+
+## Crée l'état du combat et, si le combat s'enregistre, son enregistrement.
+## Branche d'abord l'EventPlayer : les vues qu'il anime, et les événements
+## que le contrôleur rejoue lui-même (ils changent le déroulé du combat).
+func _start_state(setup: CombatSetup) -> void:
 	_event_player.bind_views(_combat_log, _last_roll_panel, _session.initiative_bar, _session.board, _tokens)
 	_event_player.handle(TurnStartedEvent, _on_turn_started)
 	_event_player.handle(CombatEndedEvent, _on_combat_ended)
@@ -236,26 +228,16 @@ func _ready() -> void:
 	_event_player.view_changed.connect(_combat_hud.refresh)
 	_event_player.knowledge_changed.connect(_on_knowledge_changed)
 
-	# Les monstres étudiés plus tôt dans l'histoire restent connus.
-	var known: Array[StringName] = []
-	if _story_mode:
-		known = GameState.known_monsters
-	_session.state = CombatState.create_party(encounter, definitions, members, known)
+	_session.state = CombatState.create_party(setup.encounter, setup.definitions, setup.members, setup.known_monsters)
 	_event_player.setup(_session.state, _session.tokens, _story_mode)
-	# Quand proposer l'Inspiration héroïque : le réglage du joueur, celui de
-	# l'enregistrement en rejeu, le réglage par défaut en mode démo (le
-	# combat doit rester celui du simulateur).
-	if _replay != null:
-		_session.state.inspiration_offer = _replay.inspiration_offer
-	elif not Autoplay.enabled:
-		_session.state.inspiration_offer = Settings.inspiration_offer
+	_session.state.inspiration_offer = setup.inspiration_offer
 	_session.player = _session.state.party()[0]
 	if _replay != null:
 		Autoplay.report("rejeu : graine %d, %d choix du joueur." % [_replay.seed_value, _replay.entries.size()])
-	if record_choices:
+	if setup.recorded:
 		_record = CombatRecord.new()
 		_record.seed_value = seed_value
-		_record.encounter_id = encounter.id
+		_record.encounter_id = setup.encounter.id
 		for member in _session.state.party():
 			_record.party.append(PartyMember.of(member))
 		_record.inspiration_offer = _session.state.inspiration_offer
@@ -263,6 +245,10 @@ func _ready() -> void:
 	for member in _session.state.party():
 		_chosen_weapons[member] = member.melee_weapon()
 	_session.weapon = _chosen_weapons[_session.player]
+
+
+## Plateau, bulles, fiche et pions.
+func _build_views(encounter: EncounterDef) -> void:
 	_session.board.setup(encounter)
 	_session.tooltip = BoardTooltip.new()
 	$Hud.add_child(_session.tooltip)
@@ -289,6 +275,9 @@ func _ready() -> void:
 		token.exact_hp = Knowledge.shows_exact_hp(_session.state, combatant)
 		token.stepped.connect(AudioManager.play.bind(AudioManager.STEP))
 
+
+## Branche le plateau, la barre d'initiative et les boutons sur les composants.
+func _connect_views() -> void:
 	# Note Godot : connecter un signal = s'abonner à un événement (callback).
 	_session.board.cell_clicked.connect(_action_flows.on_cell_clicked)
 	_session.board.cell_hovered.connect(_hover_preview.on_cell_hovered)
@@ -312,8 +301,6 @@ func _ready() -> void:
 	_session.decision_yes.pressed.connect(func() -> void: decision_answered.emit(true))
 	_session.decision_no.pressed.connect(func() -> void: decision_answered.emit(false))
 	_session.decision_panel.hide()
-
-	_start_combat()
 
 
 func _input(event: InputEvent) -> void:
