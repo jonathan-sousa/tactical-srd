@@ -24,7 +24,7 @@ Règles de travail du projet : un jeu tactique au tour par tour sous Godot, fid�
 
 ## Nomenclature
 
-Le code est en anglais, avec les mots du SRD. Glossaire dans `docs/architecture.md`. Le code écrit avant ces règles s'y conforme au jalon M8 du plan socle (`docs/plan-socle-1.8.md`) ; tout nouveau code les suit déjà.
+Le code est en anglais, avec les mots du SRD. Glossaire dans `docs/architecture.md`. Tout le code s'y conforme depuis le jalon M8 du plan socle (`docs/plan-socle-1.8.md`).
 
 - Un mot par notion. `combatant` : un participant au combat ; `actor` : celui qui joue une `Action` ; `token` : son pion à l'écran. `cell` : une case de la grille ; `square` : l'unité de distance (5 ft) ; `position` : des pixels, seulement dans la présentation. `target`, jamais `victim` ; `enemy`, jamais `hostile` ; `reason`, jamais `cause` ; `item` pour tout objet, `weapon` quand il faut une arme ; `definition` pour une variable qui tient un `*Def`.
 - Suffixes : `*Def` pour une fiche de données de `data/defs/` ; `*Feature` pour une capacité de `rules/features/` ; `*Action`, `*Event`, `*Window` dans leurs dossiers de `rules/`.

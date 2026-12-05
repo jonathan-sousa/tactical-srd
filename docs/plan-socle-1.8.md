@@ -147,18 +147,18 @@ Issue #40.
 
 Application des règles de « Nomenclature » au code que M2 à M7 n'ont pas réécrit, par lots purement mécaniques : un commit par règle, tests inchangés hors renommages.
 
-- [ ] Booléens.
-- [ ] Identité des actions (`ID` et `RECORD`).
-- [ ] Ordre des arguments.
-- [ ] Verbes de sérialisation.
-- [ ] Événements.
-- [ ] Famille Ready.
-- [ ] Glossaire : `position` vers `cell`, `victim`, `hostile`, `cause`.
-- [ ] Constantes en double.
-- [ ] Nœuds et variables `@onready`.
-- [ ] Aides de `Fixtures` nommées comme les fiches.
-- [ ] Déplacements de fichiers.
-- [ ] Code mort repéré en M0 : `Targeting.is_within_reach`, `InspirationWindow.failed_roll` (aucun appel) ; paramètres que seuls les tests utilisent, `savage_attacker` de `AttackResolver.roll_damage` et `lucky` de `Dice.roll_d20` (le jeu passe par `SavageAttackerWindow` et `LuckWindow`), à revoir en M6.
+- [x] Booléens : les champs en `is_` deviennent des adjectifs nus (`dead`, `stable`, `hit`, `critical`, `ranged`, `over`…). `UnarmedStrikeAction.is_reaction` devient `opportunity` ; `AttackResult.critical_on_hit` devient `automatic_critical` (méthode `is_automatic_critical()`) ; `weapon_available`, `usable_while_incapacitated`, `tried`, `in_flyout` prennent `is_` ou `has_` ; `MagicAction.can_target`, qui rend un code, devient `validate_target`.
+- [x] Identité des actions : `const ID` sur les 18 actions qui n'en avaient pas ; `ReadyAction.ATTACK` et `MOVE` cèdent la place à `AttackAction.ID` et `MoveAction.ID`. Un test vérifie que chaque `RECORD` a son `ID`. Aucun `RECORD` ne change.
+- [x] Ordre des arguments : `from_dict(state, actor, entry)`, `CombatRecord.action_from_dict(state, actor, entry)`, les fonctions de textes (`HudTexts`, `LogTexts`, `PromptTexts`), `CharacterPanel.refresh`, `EscapeGrappleAction.skill` et `CombatState.roll_saving_throw` (`dice` en dernier).
+- [x] Verbes de sérialisation : `Action.to_record` / `from_record` deviennent `to_dict` / `from_dict` ; `CombatRecord.encode` disparaît (`action.to_dict()`), `decode` devient `action_from_dict` ; `PartyMember.list_to` / `list_from` deviennent `to_dict_list` / `from_dict_list`.
+- [x] Événements : 15 classes renommées (sujet puis participe passé), avec leurs gestionnaires d'`EventPlayer` et leurs lignes de journal ; les jets des événements de Se cacher, Chercher, Étudier, Influencer, Stabiliser et Concentration se rangent en `roll`, `bonus`, `total()`.
+- [x] Famille Ready : `Readying` devient `Ready` ; la créature qui remplit la condition s'appelle `enemy` (`ReadyWindow`, `ReadyTriggerOccurredEvent`, `ReadiedActionTakenEvent`).
+- [x] Glossaire : `Combatant.position` devient `cell` (les pixels de la présentation gardent `position`) ; `victim` devient `actual_target` ; `HOSTILE_NEARBY` devient `ENEMY_NEARBY` (code de refus, jamais écrit dans un fichier) ; `cause` devient `reason`.
+- [x] Constantes en double : `NO_CELL` n'est plus déclaré que dans `CombatState` ; les compétences de `D20Test` cèdent la place à celles de `CharacterDef`.
+- [x] Nœuds et variables `@onready` : douze nœuds renommés (`…Label`, `…Button`), chaque variable `@onready` porte le nom de son nœud. Les trois gestionnaires que la barre d'actions branche elle-même deviennent privés (`_on_*`). Les signaux étaient déjà au passé.
+- [x] Aides de `Fixtures` nommées comme les fiches : `fighter_lvl1()`, `rogue_lvl1()`, `goblin_warrior()`, `goblin_minion()`, `wand_of_magic_missiles()` valent les `.tres` du même identifiant ; les fiches réduites s'appellent `bare_fighter()` et `bare_goblin()`.
+- [x] Déplacements de fichiers : `readied_plan.gd` dans `rules/combat/`, `advantage_resolver.gd` et `advantage_result.gd` (qui ne sert qu'aux attaques) dans `rules/attack/`, `party_member.gd` et `short_rest*.gd` dans `rules/party/`.
+- [x] Code mort repéré en M0, que M6 n'avait pas retiré : `Targeting.is_within_reach`, `InspirationWindow.failed_roll`, le paramètre `savage_attacker` de `AttackResolver.roll_damage` et `lucky` de `Dice.roll_d20`, avec leurs deux tests (le jeu passe par `SavageAttackerWindow` et `LuckWindow`, testées ailleurs).
 
 ### M9 — Scène de combat
 
