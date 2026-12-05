@@ -101,7 +101,7 @@ static func push(state: CombatState, target: Combatant, cell: Vector2i) -> Array
 	var from := target.position
 	target.position = cell
 	var path: Array[Vector2i] = [cell]
-	var moved := MovedEvent.new(target, from, path, false, true)
+	var moved := CombatantMovedEvent.new(target, from, path, false, true)
 	moved.pushed = true
 	var events: Array[CombatEvent] = [moved]
 	events.append_array(end_distant_grapples(state))

@@ -1,6 +1,6 @@
 ## Un combattant a pris l'action Chercher : test de Sagesse (Perception)
 ## contre le jet de Discrétion de chaque ennemi caché.
-class_name SearchedEvent
+class_name SearchAttemptedEvent
 extends CombatEvent
 
 var combatant: Combatant

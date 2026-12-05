@@ -1,5 +1,5 @@
 ## Un combattant prépare une action (action Préparer).
-class_name ReadiedEvent
+class_name ActionReadiedEvent
 extends CombatEvent
 
 var plan: ReadiedPlan

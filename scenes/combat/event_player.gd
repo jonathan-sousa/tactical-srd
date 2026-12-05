@@ -92,7 +92,7 @@ func _register_handlers() -> void:
 		. merge(
 			{
 				InitiativeRolledEvent: _on_initiative_rolled,
-				MovedEvent: _on_moved,
+				CombatantMovedEvent: _on_combatant_moved,
 				AttackRolledEvent: _on_attack_rolled,
 				DamageDealtEvent: _on_damage_dealt,
 				CombatantDownedEvent: _on_combatant_downed,
@@ -101,13 +101,13 @@ func _register_handlers() -> void:
 				ReactionTriggeredEvent: _on_reaction_triggered,
 				ReactionDeclinedEvent: _on_reaction_declined,
 				EffectAppliedEvent: _on_effect_applied,
-				HealedEvent: _on_healed,
+				CombatantHealedEvent: _on_combatant_healed,
 				InspirationUsedEvent: _on_inspiration_used,
 				HideAttemptedEvent: _on_hide_attempted,
-				RevealedEvent: _on_revealed,
-				SearchedEvent: _on_searched,
-				AttackedEmptyCellEvent: _on_attacked_empty_cell,
-				DeathSaveEvent: _on_death_save,
+				CombatantRevealedEvent: _on_combatant_revealed,
+				SearchAttemptedEvent: _on_search_attempted,
+				EmptyCellAttackedEvent: _on_empty_cell_attacked,
+				DeathSaveRolledEvent: _on_death_save_rolled,
 				CombatantStabilizedEvent: _on_combatant_stabilized,
 				CombatantRecoveredEvent: _on_combatant_recovered,
 				CombatantKnockedOutEvent: _on_combatant_knocked_out,
@@ -116,16 +116,16 @@ func _register_handlers() -> void:
 				StabilizeAttemptedEvent: _on_stabilize_attempted,
 				InitiativeSwappedEvent: _on_initiative_swapped,
 				HandsChangedEvent: _on_hands_changed,
-				WeaponsDroppedEvent: _on_weapons_dropped,
-				SavingThrowEvent: _on_saving_throw,
+				ItemsDroppedEvent: _on_items_dropped,
+				SavingThrowRolledEvent: _on_saving_throw_rolled,
 				EscapeAttemptedEvent: _on_escape_attempted,
 				GrappleEndedEvent: _on_grapple_ended,
 				AssistGivenEvent: _on_assist_given,
-				StudiedEvent: _on_studied,
-				InfluencedEvent: _on_influenced,
-				MagicMissileEvent: _on_magic_missile,
+				StudyAttemptedEvent: _on_study_attempted,
+				InfluenceAttemptedEvent: _on_influence_attempted,
+				MagicMissileCastEvent: _on_magic_missile_cast,
 				ChargesSpentEvent: _on_charges_spent,
-				ConcentrationSaveEvent: _on_concentration_save,
+				ConcentrationSaveRolledEvent: _on_concentration_save_rolled,
 				ConcentrationLostEvent: _on_concentration_lost,
 				CheckAssistedEvent: _on_check_assisted,
 			}
@@ -139,10 +139,12 @@ func _on_charges_spent(event: ChargesSpentEvent) -> void:
 	view_changed.emit()
 
 
-func _on_concentration_save(event: ConcentrationSaveEvent) -> void:
-	_log.add_line(LogTexts.concentration_save_line(event))
+func _on_concentration_save_rolled(event: ConcentrationSaveRolledEvent) -> void:
+	_log.add_line(LogTexts.concentration_save_rolled_line(event))
 	_last_roll.show_roll(
-		LogTexts.concentration_save_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+		LogTexts.concentration_save_rolled_line(event),
+		"",
+		LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
 	)
 	view_changed.emit()
 
@@ -154,9 +156,9 @@ func _on_concentration_lost(event: ConcentrationLostEvent) -> void:
 
 ## Projectile magique : le journal donne chaque fléchette ; les dégâts
 ## s'affichent ensuite, cible par cible (DamageDealtEvent).
-func _on_magic_missile(event: MagicMissileEvent) -> void:
-	_log.add_line(LogTexts.magic_missile_line(event))
-	_last_roll.show_roll(LogTexts.magic_missile_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant)))
+func _on_magic_missile_cast(event: MagicMissileCastEvent) -> void:
+	_log.add_line(LogTexts.magic_missile_cast_line(event))
+	_last_roll.show_roll(LogTexts.magic_missile_cast_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant)))
 	AudioManager.play(AudioManager.SWING)
 	if event.destroyed:
 		_log.add_line(LogTexts.wand_crumbled_line(event), LOG_MUTED_COLOR)
@@ -165,10 +167,10 @@ func _on_magic_missile(event: MagicMissileEvent) -> void:
 
 ## Influencer : réussi, l'ennemi quitte le combat ; son pion et sa pastille
 ## disparaissent.
-func _on_influenced(event: InfluencedEvent) -> void:
-	_log.add_line(LogTexts.influenced_line(event))
+func _on_influence_attempted(event: InfluenceAttemptedEvent) -> void:
+	_log.add_line(LogTexts.influence_attempted_line(event))
 	_last_roll.show_roll(
-		LogTexts.influenced_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+		LogTexts.influence_attempted_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
 	)
 	if event.success and _tokens.has(event.target):
 		var token: TokenView = _tokens[event.target]
@@ -186,10 +188,10 @@ func _on_influenced(event: InfluencedEvent) -> void:
 
 ## Étudier : réussi, ce type de monstre est connu (PV exacts, fiche
 ## complète), et le reste pour toute l'histoire.
-func _on_studied(event: StudiedEvent) -> void:
-	_log.add_line(LogTexts.studied_line(event))
+func _on_study_attempted(event: StudyAttemptedEvent) -> void:
+	_log.add_line(LogTexts.study_attempted_line(event))
 	_last_roll.show_roll(
-		LogTexts.studied_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+		LogTexts.study_attempted_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
 	)
 	AudioManager.play(AudioManager.SEARCH)
 	if event.success:
@@ -215,15 +217,15 @@ func _on_hands_changed(event: HandsChangedEvent) -> void:
 	_log.add_line(LogTexts.hands_changed_line(event), LOG_MUTED_COLOR)
 
 
-func _on_weapons_dropped(event: WeaponsDroppedEvent) -> void:
-	_log.add_line(LogTexts.weapons_dropped_line(event), LOG_MUTED_COLOR)
+func _on_items_dropped(event: ItemsDroppedEvent) -> void:
+	_log.add_line(LogTexts.items_dropped_line(event), LOG_MUTED_COLOR)
 
 
 ## Agripper ou Pousser : l'attaquant s'élance, la cible fait son jet.
-func _on_saving_throw(event: SavingThrowEvent) -> void:
-	_log.add_line(LogTexts.saving_throw_line(event))
+func _on_saving_throw_rolled(event: SavingThrowRolledEvent) -> void:
+	_log.add_line(LogTexts.saving_throw_rolled_line(event))
 	_last_roll.show_roll(
-		LogTexts.saving_throw_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
+		LogTexts.saving_throw_rolled_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
 	)
 	AudioManager.play(AudioManager.SWING)
 	await _tokens[event.source].lunge(_tokens[event.combatant].position)
@@ -268,7 +270,7 @@ func _on_initiative_swapped(event: InitiativeSwappedEvent) -> void:
 	_log.add_line(LogTexts.initiative_swapped_line(event), LOG_MUTED_COLOR)
 
 
-func _on_moved(event: MovedEvent) -> void:
+func _on_combatant_moved(event: CombatantMovedEvent) -> void:
 	# Un ennemi caché se déplace sans être vu : son pion reste à sa
 	# dernière position connue.
 	if event.unseen and event.combatant.side != Combatant.Side.PLAYER:
@@ -323,9 +325,9 @@ func _on_effect_applied(event: EffectAppliedEvent) -> void:
 	view_changed.emit()
 
 
-func _on_healed(event: HealedEvent) -> void:
-	_log.add_line(LogTexts.healed_line(event), LOG_HEAL_COLOR)
-	_last_roll.show_roll(LogTexts.healed_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant)))
+func _on_combatant_healed(event: CombatantHealedEvent) -> void:
+	_log.add_line(LogTexts.combatant_healed_line(event), LOG_HEAL_COLOR)
+	_last_roll.show_roll(LogTexts.combatant_healed_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant)))
 	_float(_tokens[event.combatant].position, "+%d" % event.amount, FLOAT_HEAL_COLOR)
 	AudioManager.play(AudioManager.HEAL)
 	_tokens[event.combatant].refresh()
@@ -376,13 +378,13 @@ func _on_combatant_recovered(event: CombatantRecoveredEvent) -> void:
 	view_changed.emit()
 
 
-func _on_death_save(event: DeathSaveEvent) -> void:
+func _on_death_save_rolled(event: DeathSaveRolledEvent) -> void:
 	var revived := event.revived
-	_log.add_line(LogTexts.death_save_line(event), LOG_HEAL_COLOR if revived else LOG_DOWN_COLOR)
+	_log.add_line(LogTexts.death_save_rolled_line(event), LOG_HEAL_COLOR if revived else LOG_DOWN_COLOR)
 	# Un jet lancé, pas un échec dû à des dégâts reçus à 0 PV.
 	if event.natural > 0:
 		_last_roll.show_roll(
-			LogTexts.death_save_line(event),
+			LogTexts.death_save_rolled_line(event),
 			"",
 			LastRollPanel.mood_of(_is_ours(event.combatant) == event.success, revived)
 		)
@@ -405,8 +407,8 @@ func _on_hide_attempted(event: HideAttemptedEvent) -> void:
 
 
 ## Révélé : le pion quitte sa dernière position connue pour sa vraie case.
-func _on_revealed(event: RevealedEvent) -> void:
-	_log.add_line(LogTexts.revealed_line(event), LOG_TURN_COLOR)
+func _on_combatant_revealed(event: CombatantRevealedEvent) -> void:
+	_log.add_line(LogTexts.combatant_revealed_line(event), LOG_TURN_COLOR)
 	AudioManager.play(AudioManager.REVEAL)
 	var token := _tokens[event.combatant]
 	token.cell = event.cell
@@ -415,16 +417,18 @@ func _on_revealed(event: RevealedEvent) -> void:
 	view_changed.emit()
 
 
-func _on_searched(event: SearchedEvent) -> void:
-	_log.add_line(LogTexts.search_line(event))
+func _on_search_attempted(event: SearchAttemptedEvent) -> void:
+	_log.add_line(LogTexts.search_attempted_line(event))
 	_last_roll.show_roll(
-		LogTexts.search_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) != event.found.is_empty())
+		LogTexts.search_attempted_line(event),
+		"",
+		LastRollPanel.mood_of(_is_ours(event.combatant) != event.found.is_empty())
 	)
 	AudioManager.play(AudioManager.SEARCH)
 	view_changed.emit()
 
 
-func _on_attacked_empty_cell(event: AttackedEmptyCellEvent) -> void:
+func _on_empty_cell_attacked(event: EmptyCellAttackedEvent) -> void:
 	_log.add_line(LogTexts.empty_cell_attack_line(event))
 	AudioManager.play(AudioManager.SWING)
 	await _tokens[event.attacker].lunge(_board.cell_center(event.cell))

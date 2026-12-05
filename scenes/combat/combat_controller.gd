@@ -230,9 +230,9 @@ func _ready() -> void:
 	_events.bind_views(_log, _last_roll, _session.initiative_bar, _session.board, _tokens_root)
 	_events.handle(TurnStartedEvent, _on_turn_started)
 	_events.handle(CombatEndedEvent, _on_combat_ended)
-	_events.handle(ReadiedEvent, _on_readied)
-	_events.handle(ReadyTriggeredEvent, _on_ready_triggered)
-	_events.handle(ReadiedTakenEvent, _on_readied_taken)
+	_events.handle(ActionReadiedEvent, _on_action_readied)
+	_events.handle(ReadyTriggerOccurredEvent, _on_ready_trigger_occurred)
+	_events.handle(ReadiedActionTakenEvent, _on_readied_action_taken)
 	_events.view_changed.connect(_combat_hud.refresh)
 	_events.knowledge_changed.connect(_on_knowledge_changed)
 
@@ -526,17 +526,17 @@ func _automatic_answer(decision: PendingDecision) -> Action:
 	return null
 
 
-func _on_readied(event: ReadiedEvent) -> void:
-	_log.add_line(LogTexts.readied_line(event))
+func _on_action_readied(event: ActionReadiedEvent) -> void:
+	_log.add_line(LogTexts.action_readied_line(event))
 	_combat_hud.refresh()
 
 
-func _on_ready_triggered(event: ReadyTriggeredEvent) -> void:
-	_log.add_line(LogTexts.ready_triggered_line(event), EventPlayer.LOG_MUTED_COLOR)
+func _on_ready_trigger_occurred(event: ReadyTriggerOccurredEvent) -> void:
+	_log.add_line(LogTexts.ready_trigger_occurred_line(event), EventPlayer.LOG_MUTED_COLOR)
 
 
-func _on_readied_taken(event: ReadiedTakenEvent) -> void:
-	_log.add_line(LogTexts.readied_taken_line(event))
+func _on_readied_action_taken(event: ReadiedActionTakenEvent) -> void:
+	_log.add_line(LogTexts.readied_action_taken_line(event))
 
 
 ## Le joueur tente une action : refusée avec sa raison, ou jouée.

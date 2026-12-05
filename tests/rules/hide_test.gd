@@ -124,13 +124,13 @@ func test_hidden_goblin_ending_its_turn_in_plain_sight_is_found() -> void:
 	# vu, et il reste caché tant que son tour dure.
 	var events := _run(MoveAction.new(_goblin, Vector2i(5, 4)))
 	assert_int(events.size()).is_equal(1)
-	assert_bool((events[0] as MovedEvent).unseen).is_true()
+	assert_bool((events[0] as CombatantMovedEvent).unseen).is_true()
 	assert_bool(_state.line_of_sight.is_clear(_fighter.position, _goblin.position)).is_true()
 	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
 	# Il finit son tour en vue du Guerrier : trouvé.
 	events = _run(EndTurnAction.new(_goblin))
-	var revealed := events[0] as RevealedEvent
-	assert_str(revealed.reason).is_equal(RevealedEvent.SEEN)
+	var revealed := events[0] as CombatantRevealedEvent
+	assert_str(revealed.reason).is_equal(CombatantRevealedEvent.SEEN)
 	assert_object(revealed.observer).is_same(_fighter)
 	assert_that(revealed.cell).is_equal(Vector2i(5, 4))
 	assert_bool(Targeting.can_see(_state, _fighter, _goblin)).is_true()
@@ -156,7 +156,7 @@ func test_hidden_goblin_steps_out_and_shoots_with_advantage() -> void:
 	# D'abord les gestes (ranger le cimeterre, sortir l'arc), puis il se
 	# révèle en tirant.
 	var after_hands := events.filter(func(event: CombatEvent) -> bool: return not event is HandsChangedEvent)
-	assert_str((after_hands[0] as RevealedEvent).reason).is_equal(RevealedEvent.ATTACKED)
+	assert_str((after_hands[0] as CombatantRevealedEvent).reason).is_equal(CombatantRevealedEvent.ATTACKED)
 	var result := (after_hands[1] as AttackRolledEvent).result
 	assert_array(result.advantage.advantages).contains([AdvantageResolver.ATTACKER_HIDDEN])
 	assert_int(_fighter.hp).is_equal(5)
@@ -168,9 +168,9 @@ func test_fighter_walking_around_the_wall_finds_the_hidden_goblin() -> void:
 	_end_turn()
 	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
 	var events := _run(MoveAction.new(_fighter, Vector2i(6, 4)))
-	assert_object(events[0]).is_instanceof(MovedEvent)
-	var revealed := events[1] as RevealedEvent
-	assert_str(revealed.reason).is_equal(RevealedEvent.SEEN)
+	assert_object(events[0]).is_instanceof(CombatantMovedEvent)
+	var revealed := events[1] as CombatantRevealedEvent
+	assert_str(revealed.reason).is_equal(CombatantRevealedEvent.SEEN)
 	assert_object(revealed.observer).is_same(_fighter)
 	assert_that(revealed.cell).is_equal(Vector2i(8, 2))
 	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
@@ -201,15 +201,15 @@ func test_high_passive_perception_notices_the_hidden_mover_on_the_first_cell_in_
 
 	var events := _run(MoveAction.new(_goblin, Vector2i(4, 4)))
 	# Le début du trajet, jusqu'à la case où il est remarqué, n'est pas vu.
-	var hidden_part := events[0] as MovedEvent
+	var hidden_part := events[0] as CombatantMovedEvent
 	assert_bool(hidden_part.unseen).is_true()
 	assert_that(hidden_part.path.back()).is_equal(path[first_in_view])
-	var revealed := events[1] as RevealedEvent
-	assert_str(revealed.reason).is_equal(RevealedEvent.NOTICED)
+	var revealed := events[1] as CombatantRevealedEvent
+	assert_str(revealed.reason).is_equal(CombatantRevealedEvent.NOTICED)
 	assert_object(revealed.observer).is_same(_fighter)
 	assert_that(revealed.cell).is_equal(path[first_in_view])
 	# La suite du trajet est vue.
-	var rest := events[2] as MovedEvent
+	var rest := events[2] as CombatantMovedEvent
 	assert_bool(rest.unseen).is_false()
 	assert_that(rest.path.back()).is_equal(Vector2i(4, 4))
 
@@ -232,8 +232,8 @@ func test_walking_into_a_hidden_goblin_bumps_into_it() -> void:
 	# Sa case n'est pas exclue des chemins : le Guerrier ignore qu'il y est.
 	assert_array(Movement.find_path(_state, _fighter, Vector2i(2, 2))).contains_exactly([Vector2i(2, 2)])
 	var events := _run(MoveAction.new(_fighter, Vector2i(2, 2)))
-	var revealed := events[0] as RevealedEvent
-	assert_str(revealed.reason).is_equal(RevealedEvent.BUMPED)
+	var revealed := events[0] as CombatantRevealedEvent
+	assert_str(revealed.reason).is_equal(CombatantRevealedEvent.BUMPED)
 	assert_object(revealed.observer).is_same(_fighter)
 	assert_that(_fighter.position).is_equal(Vector2i(1, 2))
 	assert_int(_state.movement_left).is_equal(6)
@@ -248,8 +248,8 @@ func test_bumping_stops_the_move_on_the_previous_cell() -> void:
 	var path := Movement.find_path(_state, _fighter, Vector2i(3, 2))
 	assert_int(path.size()).is_equal(2)
 	var events := _run(MoveAction.new(_fighter, Vector2i(3, 2)))
-	assert_object(events[0]).is_instanceof(MovedEvent)
-	assert_str((events[1] as RevealedEvent).reason).is_equal(RevealedEvent.BUMPED)
+	assert_object(events[0]).is_instanceof(CombatantMovedEvent)
+	assert_str((events[1] as CombatantRevealedEvent).reason).is_equal(CombatantRevealedEvent.BUMPED)
 	assert_that(_fighter.position).is_equal(path[0])
 	assert_int(_state.movement_left).is_equal(5)
 
@@ -264,11 +264,11 @@ func test_fighter_waking_up_in_view_finds_the_hidden_goblin() -> void:
 	_goblin.position = Vector2i(3, 2)
 	var events := _run(EndTurnAction.new(_goblin), [20])
 	assert_bool(_fighter.is_down()).is_false()
-	var revealed := events.back() as RevealedEvent
+	var revealed := events.back() as CombatantRevealedEvent
 	assert_object(revealed).is_not_null()
-	assert_str(revealed.reason).is_equal(RevealedEvent.SEEN)
+	assert_str(revealed.reason).is_equal(CombatantRevealedEvent.SEEN)
 	for event: CombatEvent in events.slice(0, events.size() - 1):
-		assert_object(event).is_not_instanceof(RevealedEvent)
+		assert_object(event).is_not_instanceof(CombatantRevealedEvent)
 	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
 
 
@@ -279,8 +279,8 @@ func test_hidden_attacker_has_advantage_and_is_revealed() -> void:
 	# Avantage : 3 et 15, on garde 15 ; 15 + 4 = 19 contre CA 16 : touché.
 	# 1d6 + 2 et 1d4 (avantage) : 3 + 2 + 2 = 7.
 	var events := _run(AttackAction.new(_goblin, _fighter), [3, 15, 3, 2])
-	var revealed := events[0] as RevealedEvent
-	assert_str(revealed.reason).is_equal(RevealedEvent.ATTACKED)
+	var revealed := events[0] as CombatantRevealedEvent
+	assert_str(revealed.reason).is_equal(CombatantRevealedEvent.ATTACKED)
 	var result := (events[1] as AttackRolledEvent).result
 	assert_array(result.advantage.advantages).contains([AdvantageResolver.ATTACKER_HIDDEN])
 	assert_int(result.damage).is_equal(7)
@@ -316,10 +316,10 @@ func test_search_finds_the_goblin_when_meeting_its_stealth_total() -> void:
 	_end_turn()
 	# Perception + 3 : 12 + 3 = 15, le total de sa Discrétion.
 	var events := _run(SearchAction.new(_fighter), [12])
-	var search := events[0] as SearchedEvent
+	var search := events[0] as SearchAttemptedEvent
 	assert_int(search.total()).is_equal(15)
 	assert_array(search.found).contains_exactly([_goblin])
-	assert_str((events[1] as RevealedEvent).reason).is_equal(RevealedEvent.FOUND)
+	assert_str((events[1] as CombatantRevealedEvent).reason).is_equal(CombatantRevealedEvent.FOUND)
 	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
 	assert_bool(_state.action_used).is_true()
 
@@ -332,7 +332,7 @@ func test_search_below_the_stealth_total_finds_nothing() -> void:
 	# Test raté : le Guerrier peut relancer grâce à l'Inspiration héroïque.
 	assert_object(_state.pending).is_instanceof(InspirationWindow)
 	events = _run(DeclineInspirationAction.new(_fighter))
-	assert_array((events[0] as SearchedEvent).found).is_empty()
+	assert_array((events[0] as SearchAttemptedEvent).found).is_empty()
 	assert_bool(Stealth.is_hidden(_state, _goblin)).is_true()
 
 
@@ -375,7 +375,7 @@ func test_blind_attack_on_an_empty_cell_misses_without_a_roll() -> void:
 	_goblin_hidden_in_plain_sight()
 	var javelin: WeaponDef = _fighter.definition.weapons[2]
 	var events := _run(AttackAction.at_cell(_fighter, Vector2i(3, 3), javelin))
-	assert_object(events[0]).is_instanceof(AttackedEmptyCellEvent)
+	assert_object(events[0]).is_instanceof(EmptyCellAttackedEvent)
 	assert_bool(_state.action_used).is_true()
 	# Le javelot est quand même lancé.
 	assert_int(_fighter.quantity(javelin)).is_equal(7)

@@ -442,7 +442,9 @@ func roll_saving_throw(
 		"Jet de sauvegarde non prévu : %d" % ability
 	)
 	if SavingThrows.auto_fails(combatant, ability):
-		var failed: Array[CombatEvent] = [SavingThrowEvent.new(combatant, ability, null, 0, dc, false, cause, source)]
+		var failed: Array[CombatEvent] = [
+			SavingThrowRolledEvent.new(combatant, ability, null, 0, dc, false, cause, source)
+		]
 		failed.append_array(then.call(false, dice))
 		return failed
 	var bonus := SavingThrows.bonus(combatant, ability)
@@ -452,7 +454,7 @@ func roll_saving_throw(
 	)
 	test.finish = func(roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= dc
-		var event := SavingThrowEvent.new(combatant, ability, roll, bonus, dc, success, cause, source)
+		var event := SavingThrowRolledEvent.new(combatant, ability, roll, bonus, dc, success, cause, source)
 		event.lucky = roll.luck_rerolls > 0
 		var events: Array[CombatEvent] = [event]
 		events.append_array(then.call(success, next_dice))

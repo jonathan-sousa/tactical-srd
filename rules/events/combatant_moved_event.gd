@@ -1,6 +1,6 @@
 ## Un combattant s'est déplacé de `from` en suivant `path` (case de départ
 ## exclue, dernière case = arrivée).
-class_name MovedEvent
+class_name CombatantMovedEvent
 extends CombatEvent
 
 var combatant: Combatant

@@ -153,7 +153,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 			dart += dice.roll_die(dart_damage.sides)
 		damage.append(dart)
 		totals[target] = totals.get(target, 0) + dart
-	var missile := MagicMissileEvent.new(actor, item, charges, targets, damage, left)
+	var missile := MagicMissileCastEvent.new(actor, item, charges, targets, damage, left)
 	if spent != null:
 		missile.last_charge_roll = spent.last_charge_roll
 		missile.destroyed = spent.destroyed

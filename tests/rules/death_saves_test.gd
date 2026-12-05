@@ -128,14 +128,14 @@ func test_death_save_at_start_of_turn_counts_success_and_failure() -> void:
 	_start()
 	_drop_fighter()
 	var events := _goblin_ends_turn([10])
-	var save := _events_of(events, DeathSaveEvent)[0] as DeathSaveEvent
+	var save := _events_of(events, DeathSaveRolledEvent)[0] as DeathSaveRolledEvent
 	assert_int(save.natural).is_equal(10)
 	assert_bool(save.success).is_true()
 	assert_int(_fighter.death_save_successes).is_equal(1)
 	assert_object(_state.active()).is_same(_fighter)
 
 	EndTurnAction.new(_fighter).execute(_state, _dice([]))
-	var failed := _events_of(_goblin_ends_turn([9]), DeathSaveEvent)[0] as DeathSaveEvent
+	var failed := _events_of(_goblin_ends_turn([9]), DeathSaveRolledEvent)[0] as DeathSaveRolledEvent
 	assert_bool(failed.success).is_false()
 	assert_int(_fighter.death_save_failures).is_equal(1)
 	assert_int(_fighter.death_save_successes).is_equal(1)
@@ -153,7 +153,7 @@ func test_natural_20_restores_1_hp_and_the_turn_is_played_prone() -> void:
 	_drop_fighter()
 	_fighter.death_save_failures = 2
 	var events := _goblin_ends_turn([20])
-	assert_bool((_events_of(events, DeathSaveEvent)[0] as DeathSaveEvent).revived).is_true()
+	assert_bool((_events_of(events, DeathSaveRolledEvent)[0] as DeathSaveRolledEvent).revived).is_true()
 	assert_int(_fighter.hp).is_equal(1)
 	assert_bool(_fighter.is_down()).is_false()
 	assert_int(_fighter.death_save_failures).is_equal(0)
@@ -193,7 +193,7 @@ func test_damage_at_zero_hp_is_a_failure_and_two_on_a_critical() -> void:
 	_drop_fighter()
 	var events := HitPoints.apply_damage(_state, _fighter, 3, DamageType.Type.SLASHING)
 	assert_int(_fighter.death_save_failures).is_equal(1)
-	assert_int((_events_of(events, DeathSaveEvent)[0] as DeathSaveEvent).natural).is_equal(0)
+	assert_int((_events_of(events, DeathSaveRolledEvent)[0] as DeathSaveRolledEvent).natural).is_equal(0)
 	HitPoints.apply_damage(_state, _fighter, 3, DamageType.Type.SLASHING, false, true)
 	assert_bool(_fighter.dead).is_true()
 
@@ -222,7 +222,7 @@ func test_failed_death_save_offers_heroic_inspiration() -> void:
 	_start(Vector2i(1, 1), definition)
 	_drop_fighter()
 	var events := _goblin_ends_turn([4])
-	assert_int(_events_of(events, DeathSaveEvent).size()).is_equal(0)
+	assert_int(_events_of(events, DeathSaveRolledEvent).size()).is_equal(0)
 	var window := _state.pending as InspirationWindow
 	assert_object(window).is_not_null()
 	assert_object(window.decider).is_same(_fighter)

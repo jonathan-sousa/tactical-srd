@@ -47,7 +47,7 @@ static func _nimble_disengage(sim: CombatSimulator) -> bool:
 
 
 static func _second_wind(sim: CombatSimulator) -> bool:
-	return _has(sim, HealedEvent)
+	return _has(sim, CombatantHealedEvent)
 
 
 static func _inspiration(sim: CombatSimulator) -> bool:
@@ -63,14 +63,14 @@ static func _graze(sim: CombatSimulator) -> bool:
 
 static func _search_finds(sim: CombatSimulator) -> bool:
 	for event in sim.events:
-		if event is SearchedEvent and not (event as SearchedEvent).found.is_empty():
+		if event is SearchAttemptedEvent and not (event as SearchAttemptedEvent).found.is_empty():
 			return true
 	return false
 
 
 static func _revived(sim: CombatSimulator) -> bool:
 	for event in sim.events:
-		if event is DeathSaveEvent and (event as DeathSaveEvent).revived:
+		if event is DeathSaveRolledEvent and (event as DeathSaveRolledEvent).revived:
 			return true
 	return false
 

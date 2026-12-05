@@ -60,7 +60,7 @@ func test_movement_can_be_split_up_to_speed() -> void:
 
 func test_move_event_contains_the_path() -> void:
 	var events := _run(MoveAction.new(_fighter, Vector2i(2, 2)))
-	var moved := events[0] as MovedEvent
+	var moved := events[0] as CombatantMovedEvent
 	assert_that(moved.from).is_equal(Vector2i(0, 0))
 	assert_array(moved.path).contains_exactly(Vector2i(1, 1), Vector2i(2, 2))
 	assert_that(_fighter.position).is_equal(Vector2i(2, 2))
@@ -184,7 +184,7 @@ func test_player_at_zero_hit_points_is_dying_and_the_fight_goes_on() -> void:
 	var events := _run(AttackAction.new(_goblin, _fighter), FixedDice.new([15, 3]))
 	# Il tombe, puis lâche son arme (inconscient).
 	assert_object(events[events.size() - 2]).is_instanceof(CombatantDownedEvent)
-	assert_object(events.back()).is_instanceof(WeaponsDroppedEvent)
+	assert_object(events.back()).is_instanceof(ItemsDroppedEvent)
 	assert_bool(_fighter.is_dying()).is_true()
 	assert_bool(_state.over).is_false()
 

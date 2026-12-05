@@ -49,9 +49,9 @@ func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
 	return action.execute(_state, _dice(rolls))
 
 
-func _studied(events: Array[CombatEvent]) -> StudiedEvent:
+func _studied(events: Array[CombatEvent]) -> StudyAttemptedEvent:
 	for event in events:
-		if event is StudiedEvent:
+		if event is StudyAttemptedEvent:
 			return event
 	return null
 

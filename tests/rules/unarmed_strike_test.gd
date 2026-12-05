@@ -132,7 +132,7 @@ func test_an_unconscious_creature_fails_strength_and_dexterity_saves() -> void:
 	assert_float(SavingThrows.fail_chance(_state, _goblin(), 13)).is_equal(1.0)
 	# Aucun dé lancé : l'échec est automatique.
 	var events := _run(UnarmedStrikeAction.new(_fighter, _goblin(), GRAPPLE))
-	var save := _events_of(events, SavingThrowEvent)[0] as SavingThrowEvent
+	var save := _events_of(events, SavingThrowRolledEvent)[0] as SavingThrowRolledEvent
 	assert_bool(save.auto_failed).is_true()
 	assert_bool(Grappling.is_grappled(_state, _goblin())).is_true()
 
@@ -208,7 +208,7 @@ func test_grapple_dc_is_eight_plus_strength_and_proficiency() -> void:
 func test_a_failed_save_grapples_the_target() -> void:
 	_fight(Vector2i(2, 2), Vector2i(0, 6), [Vector2i(3, 2)])
 	var events := _run(UnarmedStrikeAction.new(_fighter, _goblin(), GRAPPLE), [3])
-	var save := _events_of(events, SavingThrowEvent)[0] as SavingThrowEvent
+	var save := _events_of(events, SavingThrowRolledEvent)[0] as SavingThrowRolledEvent
 	assert_int(save.ability).is_equal(Abilities.Ability.DEXTERITY)
 	assert_int(save.total()).is_equal(5)
 	assert_int(save.dc).is_equal(13)
@@ -329,10 +329,10 @@ func test_the_grappler_drags_its_target_at_double_cost() -> void:
 	assert_that(_fighter.position).is_equal(Vector2i(1, 2))
 	assert_that(_goblin().position).is_equal(Vector2i(2, 2))
 	assert_int(_state.movement_left).is_equal(4)
-	var moves := _events_of(events, MovedEvent)
+	var moves := _events_of(events, CombatantMovedEvent)
 	assert_int(moves.size()).is_equal(2)
-	assert_bool((moves[1] as MovedEvent).forced).is_true()
-	assert_object((moves[1] as MovedEvent).combatant).is_same(_goblin())
+	assert_bool((moves[1] as CombatantMovedEvent).forced).is_true()
+	assert_object((moves[1] as CombatantMovedEvent).combatant).is_same(_goblin())
 	assert_bool(Grappling.is_grappled(_state, _goblin())).is_true()
 
 
@@ -439,7 +439,7 @@ func test_a_shove_pushes_five_feet_away() -> void:
 	_run(UnarmedStrikeAction.new(_fighter, _goblin(), SHOVE), [3])
 	var events := _run(ChooseShoveAction.new(_fighter, true))
 	assert_that(_goblin().position).is_equal(Vector2i(4, 2))
-	assert_bool((_events_of(events, MovedEvent)[0] as MovedEvent).forced).is_true()
+	assert_bool((_events_of(events, CombatantMovedEvent)[0] as CombatantMovedEvent).forced).is_true()
 	assert_bool(Effects.has_effect(_state, _goblin(), Effect.PRONE)).is_false()
 
 

@@ -1,6 +1,6 @@
 ## Un jet contre la mort, ou un échec dû à des dégâts subis à 0 PV.
 ## `successes` et `failures` sont les compteurs après le jet.
-class_name DeathSaveEvent
+class_name DeathSaveRolledEvent
 extends CombatEvent
 
 var combatant: Combatant

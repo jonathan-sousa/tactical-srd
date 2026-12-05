@@ -1,5 +1,5 @@
 ## Sauvegarde de Constitution pour garder sa Concentration après des dégâts.
-class_name ConcentrationSaveEvent
+class_name ConcentrationSaveRolledEvent
 extends CombatEvent
 
 var combatant: Combatant
