@@ -259,14 +259,15 @@ func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Acti
 ## Attend la case d'un déplacement préparé : les cases à portée de sa
 ## vitesse s'allument ; clic gauche pour choisir, clic droit pour rester.
 func _pick_ready_cell(readier: Combatant) -> Vector2i:
-	session.picking_ready_cell = true
+	var previous := session.mode
+	session.mode = CombatSession.TargetingMode.READY_CELL
 	session.action_tip.hide_content()
 	session.board.reachable = Movement.reachable_from(
 		session.state, readier, readier.cell, Movement.speed_in_squares(session.state, readier)
 	)
 	hud.set_hint(Texts.READY_CELL_HINT)
 	var cell: Vector2i = await ready_cell_picked
-	session.picking_ready_cell = false
+	session.mode = previous
 	session.board.reachable = {}
 	hud.set_hint("")
 	return cell
@@ -277,7 +278,8 @@ func _pick_ready_cell(readier: Combatant) -> Vector2i:
 func _pick_readied_darts(readier: Combatant, item: MagicItemDef, charges: int) -> Array[Combatant]:
 	var darts := MagicAction.darts_for(item, charges)
 	var targets: Array[Combatant] = []
-	session.picking_ready_cell = true
+	var previous := session.mode
+	session.mode = CombatSession.TargetingMode.READY_CELL
 	session.action_tip.hide_content()
 	var candidates: Array[Combatant] = []
 	for combatant in session.state.combatants:
@@ -293,7 +295,7 @@ func _pick_readied_darts(readier: Combatant, item: MagicItemDef, charges: int) -
 		var target := session.state.combatant_at(cell)
 		if target != null and candidates.has(target):
 			targets.append(target)
-	session.picking_ready_cell = false
+	session.mode = previous
 	session.board.ring_cells = []
 	hud.set_hint("")
 	return targets

@@ -13,6 +13,12 @@ signal ready_cell_picked(cell: Vector2i)
 ## Préparer : la réponse « Se déplacer… » regroupe ces trois-là.
 const READY_MOVE_GROUP := &"ready_move_group"
 const READY_MOVES: Array[StringName] = [MoveAction.ID, StandardAction.DASH, StandardAction.DISENGAGE]
+## Ligne d'aide de chaque mode qui attend une créature désignée d'un clic.
+const TARGETING_HINTS: Dictionary[CombatSession.TargetingMode, String] = {
+	CombatSession.TargetingMode.HELP: Texts.HELP_ARMED_HINT,
+	CombatSession.TargetingMode.STUDY: Texts.STUDY_ARMED_HINT,
+	CombatSession.TargetingMode.INFLUENCE: Texts.INFLUENCE_ARMED_HINT,
+}
 
 # Note Godot : une variable @export d'un type de nœud se règle dans la scène
 # (combat.tscn) : Godot y garde le chemin du nœud et donne la référence avant
@@ -66,14 +72,8 @@ func on_action_pressed(id: StringName) -> void:
 		if urged.size() == 1:
 			await _influence(urged[0])
 		else:
-			session.influence_armed = not urged.is_empty()
-			hud.set_hint(
-				(
-					Texts.INFLUENCE_ARMED_HINT
-					if session.influence_armed
-					else Texts.reason(PlayerOptions.influence_for_button(session).validate(session.state))
-				),
-				not session.influence_armed
+			_aim_or_explain(
+				not urged.is_empty(), CombatSession.TargetingMode.INFLUENCE, PlayerOptions.influence_for_button(session)
 			)
 		return
 	if id == StudyAction.ID:
@@ -82,14 +82,8 @@ func on_action_pressed(id: StringName) -> void:
 		if studies.size() == 1:
 			controller.try_action(studies[0])
 		else:
-			session.study_armed = not studies.is_empty()
-			hud.set_hint(
-				(
-					Texts.STUDY_ARMED_HINT
-					if session.study_armed
-					else Texts.reason(PlayerOptions.study_for_button(session).validate(session.state))
-				),
-				not session.study_armed
+			_aim_or_explain(
+				not studies.is_empty(), CombatSession.TargetingMode.STUDY, PlayerOptions.study_for_button(session)
 			)
 		return
 	if id == HelpAction.ID:
@@ -98,17 +92,22 @@ func on_action_pressed(id: StringName) -> void:
 		if targets.size() == 1:
 			await _help(targets[0].target)
 		else:
-			session.help_armed = not targets.is_empty()
-			hud.set_hint(
-				(
-					Texts.HELP_ARMED_HINT
-					if session.help_armed
-					else Texts.reason(PlayerOptions.help_for_button(session).validate(session.state))
-				),
-				not session.help_armed
+			_aim_or_explain(
+				not targets.is_empty(), CombatSession.TargetingMode.HELP, PlayerOptions.help_for_button(session)
 			)
 		return
 	controller.try_action(PlayerOptions.action_from_factory(session, id))
+
+
+## Une cible à désigner (`possible`) : le prochain clic la donne (`mode`), la
+## ligne d'aide le dit. Sinon, la ligne d'aide dit pourquoi `probe` est
+## impossible.
+func _aim_or_explain(possible: bool, mode: CombatSession.TargetingMode, probe: Action) -> void:
+	session.mode = mode if possible else CombatSession.TargetingMode.NONE
+	if possible:
+		hud.set_hint(TARGETING_HINTS[mode])
+	else:
+		hud.set_hint(Texts.reason(probe.validate(session.state)), true)
 
 
 ## Magie : les charges se choisissent dans la barre, puis on clique une
@@ -136,6 +135,7 @@ func _choose_magic() -> void:
 	if picked < 0:
 		hud.set_hint("")
 		return
+	session.mode = CombatSession.TargetingMode.MAGIC
 	session.magic_charges = picked + 1
 	session.magic_targets.clear()
 	hud.set_hint(LogTexts.magic_aim_hint(session.magic_targets, MagicAction.darts_for(item, session.magic_charges)))
@@ -164,6 +164,7 @@ func _aim_dart(cell: Vector2i) -> void:
 		or target == session.player
 		or not MagicAction.validate_target(session.state, session.player, item, target).is_empty()
 	):
+		session.mode = CombatSession.TargetingMode.NONE
 		session.magic_charges = 0
 		session.magic_targets.clear()
 		session.board.ring_cells = []
@@ -175,6 +176,7 @@ func _aim_dart(cell: Vector2i) -> void:
 		hud.set_hint(LogTexts.magic_aim_hint(session.magic_targets, darts))
 		return
 	var cast := MagicAction.new(session.player, item, session.magic_charges, session.magic_targets.duplicate())
+	session.mode = CombatSession.TargetingMode.NONE
 	session.magic_charges = 0
 	session.magic_targets.clear()
 	session.board.ring_cells = []
@@ -257,47 +259,46 @@ func on_knock_out_pressed() -> void:
 
 
 func on_end_turn_pressed() -> void:
-	session.help_armed = false
+	session.mode = CombatSession.TargetingMode.NONE
 	session.magic_charges = 0
-	session.study_armed = false
-	session.influence_armed = false
 	if PlayerOptions.is_player_turn(session):
 		controller.try_action(EndTurnAction.new(session.player))
 
 
 func on_cell_clicked(cell: Vector2i) -> void:
-	if session.picking_ready_cell:
+	if session.mode == CombatSession.TargetingMode.READY_CELL:
 		ready_cell_picked.emit(cell)
 		return
 	if not PlayerOptions.is_player_turn(session):
 		return
-	if session.magic_charges > 0:
+	var mode := session.mode
+	if mode == CombatSession.TargetingMode.MAGIC:
 		_aim_dart(cell)
 		return
-	if session.influence_armed:
-		session.influence_armed = false
-		var urged := PlayerOptions.enemy_token_at(session, cell)
-		if urged != null:
-			await _influence(urged)
-		else:
-			hud.set_hint("")
-		return
-	if session.study_armed:
-		session.study_armed = false
-		var studied := PlayerOptions.enemy_token_at(session, cell)
-		if studied != null:
-			controller.try_action(StudyAction.new(session.player, studied))
-		else:
-			hud.set_hint("")
-		return
-	if session.help_armed:
-		session.help_armed = false
-		var occupant := session.state.combatant_at(cell)
-		if occupant != null and not Stealth.is_hidden_from(session.state, occupant, session.player):
-			await _help(occupant)
-		else:
-			hud.set_hint("")
-		return
+	if mode != CombatSession.TargetingMode.NONE:
+		session.mode = CombatSession.TargetingMode.NONE
+	match mode:
+		CombatSession.TargetingMode.INFLUENCE:
+			var urged := PlayerOptions.enemy_token_at(session, cell)
+			if urged != null:
+				await _influence(urged)
+			else:
+				hud.set_hint("")
+			return
+		CombatSession.TargetingMode.STUDY:
+			var studied := PlayerOptions.enemy_token_at(session, cell)
+			if studied != null:
+				controller.try_action(StudyAction.new(session.player, studied))
+			else:
+				hud.set_hint("")
+			return
+		CombatSession.TargetingMode.HELP:
+			var occupant := session.state.combatant_at(cell)
+			if occupant != null and not Stealth.is_hidden_from(session.state, occupant, session.player):
+				await _help(occupant)
+			else:
+				hud.set_hint("")
+			return
 	var action := PlayerOptions.action_for_cell(session, cell)
 	if action != null:
 		controller.try_action(action)

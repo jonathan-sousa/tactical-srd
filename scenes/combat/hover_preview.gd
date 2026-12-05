@@ -27,18 +27,12 @@ func on_cell_hovered(cell: Vector2i) -> void:
 	clear_hover(PlayerOptions.is_player_turn(session))
 	if not PlayerOptions.is_player_turn(session) or cell == CombatState.NO_CELL or session.sheet.visible:
 		return
-	if session.help_armed:
-		hud.set_hint(Texts.HELP_ARMED_HINT)
+	if ActionFlows.TARGETING_HINTS.has(session.mode):
+		hud.set_hint(ActionFlows.TARGETING_HINTS[session.mode])
 		return
-	if session.study_armed:
-		hud.set_hint(Texts.STUDY_ARMED_HINT)
-		return
-	if session.magic_charges > 0:
+	if session.mode == CombatSession.TargetingMode.MAGIC:
 		var item := MagicAction.magic_item_of(session.player)
 		hud.set_hint(LogTexts.magic_aim_hint(session.magic_targets, MagicAction.darts_for(item, session.magic_charges)))
-		return
-	if session.influence_armed:
-		hud.set_hint(Texts.INFLUENCE_ARMED_HINT)
 		return
 	var shown := PlayerOptions.enemy_token_at(session, cell)
 	if shown != null:
@@ -54,7 +48,7 @@ func on_cell_hovered(cell: Vector2i) -> void:
 ## Clic droit : la fiche du combattant visible sur cette case (un ennemi
 ## caché n'en a pas : on ne sait pas qui il est ni s'il est là).
 func on_cell_right_clicked(cell: Vector2i) -> void:
-	if session.picking_ready_cell:
+	if session.mode == CombatSession.TargetingMode.READY_CELL:
 		ready_cell_picked.emit(CombatState.NO_CELL)
 		return
 	if not PlayerOptions.is_player_turn(session):
