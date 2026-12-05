@@ -32,20 +32,41 @@ if ! command -v uvx > /dev/null; then
 	exit 1
 fi
 
+# Dossier de travail en chemin absolu : la suite tourne depuis la copie, et
+# GDCOV_OUT doit y désigner le même dossier. Son dossier parent est créé au
+# besoin ; `cd … && pwd -P` plutôt que `realpath -m`, absent de macOS.
 out="${1:-${TMPDIR:-/tmp}/tactical-srd-coverage}"
-case "$(realpath -m "$out")/" in
-"$(pwd)/"*)
+if [ -d "$out" ]; then
+	out="$(cd "$out" && pwd -P)"
+else
+	mkdir -p "$(dirname "$out")"
+	out="$(cd "$(dirname "$out")" && pwd -P)/$(basename "$out")"
+fi
+project="$(pwd -P)"
+case "$out/" in
+"$project/"*)
 	echo "Le dossier de travail doit être hors du projet : gdcov y copie le projet." >&2
 	exit 1
 	;;
 esac
+# Le dossier est effacé à chaque mesure : seulement s'il est vide ou si ce
+# script l'a créé (il y laisse un marqueur). Un dossier existant d'autre
+# chose (.., ~, un dossier qui contient le projet) n'est jamais effacé.
+marker="$out/.tactical-srd-coverage"
+if [ -d "$out" ] && [ -n "$(ls -A "$out")" ] && [ ! -f "$marker" ]; then
+	echo "$out existe et n'a pas été créé par ce script : choisir un dossier vide ou absent." >&2
+	exit 1
+fi
 
 gdcov() {
 	uvx --from "git+https://github.com/olivierpons/hqf-godot-coverage@$GDCOV_COMMIT" gdcov "$@"
 }
 
 rm -rf "$out"
+mkdir -p "$out"
+touch "$marker"
 gdcov instrument -p . -o "$out" -e 'addons/*' -e 'tests/*' -e 'scripts/*'
+touch "$marker"
 
 # La suite tourne sur la copie instrumentée ; à la fermeture, les sondes
 # écrivent leurs compteurs dans GDCOV_OUT. Le rapport s'écrit même si un
