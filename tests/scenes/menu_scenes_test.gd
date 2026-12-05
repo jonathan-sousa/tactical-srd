@@ -34,7 +34,9 @@ func after_test() -> void:
 	SaveManager.path = _real_save_path
 	Settings.path = _real_settings_path
 	SaveManager.reload()
+	# Les vraies options, et les volumes qui vont avec.
 	Settings.load_settings()
+	Settings.apply_volume()
 
 
 func _remove_test_files() -> void:
@@ -119,7 +121,6 @@ func test_options_screen_changes_and_saves_volume() -> void:
 	slider.value = 40
 	assert_float(Settings.master_volume).is_equal_approx(0.4, 0.001)
 	assert_bool(FileAccess.file_exists(TEST_SETTINGS)).is_true()
-	Settings.set_master_volume(1.0)
 
 
 func test_pause_menu_opens_options_and_escape_comes_back() -> void:

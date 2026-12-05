@@ -15,6 +15,8 @@ func before_test() -> void:
 
 func after_test() -> void:
 	_cleanup()
+	# Une instance de test peut avoir réglé les bus audio : ceux du jeu.
+	Settings.apply_volume()
 
 
 func _cleanup() -> void:
@@ -97,7 +99,6 @@ func test_file_from_before_the_music_volume_keeps_its_master_volume() -> void:
 
 
 func test_volumes_are_applied_to_their_bus() -> void:
-	var saved_music: float = Settings.music_volume
 	_settings.music_volume = 0.5
 	_settings.effects_volume = 0.0
 	_settings.apply_volume()
@@ -105,9 +106,6 @@ func test_volumes_are_applied_to_their_bus() -> void:
 		linear_to_db(0.5), 0.01
 	)
 	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Effects"))).is_true()
-	# Remet les volumes du jeu.
-	Settings.music_volume = saved_music
-	Settings.apply_volume()
 
 
 func test_the_removed_exact_enemy_hit_points_option_is_ignored_then_dropped() -> void:

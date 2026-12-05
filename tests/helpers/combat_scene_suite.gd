@@ -29,12 +29,14 @@ var _saved_party: Array[PartyMember]
 var _saved_choices: Dictionary
 var _saved_offer: CombatState.InspirationOffer
 var _saved_speed: Settings.CombatSpeed
+var _saved_autoplay_seed: int
 
 
 func before_test() -> void:
 	# Sans étape d'histoire en cours, la scène se lance en mode autonome.
 	_saved_step = GameState.current_step_id
 	_saved_party = GameState.party
+	_saved_autoplay_seed = Autoplay.seed_value
 	GameState.current_step_id = &""
 	# Réglages connus, quels que soient ceux du joueur : le jeu demande, sauf
 	# pour Savage Attacker (meilleur jet gardé, pour ne pas brouiller les
@@ -54,6 +56,8 @@ func after_test() -> void:
 	get_tree().paused = false
 	Autoplay.enabled = false
 	Autoplay.replay = null
+	Autoplay.seed_value = _saved_autoplay_seed
+	AudioManager.last_effect = &""
 	if FileAccess.file_exists(TEST_RECORD_PATH):
 		DirAccess.remove_absolute(TEST_RECORD_PATH)
 	GameState.current_step_id = _saved_step

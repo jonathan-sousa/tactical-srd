@@ -3,18 +3,43 @@
 extends GdUnitTestSuite
 
 const DialogueScene := preload("res://scenes/dialogue/dialogue.tscn")
+## Le repos sauvegarde la partie : jamais dans la vraie sauvegarde.
+const TEST_SAVE := "user://test_dialogue_rest_save.json"
 
 var _runner: GdUnitSceneRunner
 var _scene: DialogueBox
 var _dialogue: DialogueDef
+var _saved_step: StringName
+var _saved_party: Array[PartyMember]
+var _saved_pending: bool
+var _real_save_path: String
 
 
 func before_test() -> void:
+	# Ce que les tests de l'histoire changent dans les autoloads, remis en
+	# place par after_test même si un test échoue en route.
+	_saved_step = GameState.current_step_id
+	_saved_party = GameState.party
+	_saved_pending = GameState.pending_rest
+	_real_save_path = SaveManager.path
+	SaveManager.path = TEST_SAVE
 	_dialogue = DataRegistry.load_from().dialogue(&"intro")
 	_scene = auto_free(DialogueScene.instantiate())
 	_scene.dialogue = _dialogue
 	_runner = scene_runner(_scene)
 	await _runner.simulate_frames(2)
+
+
+func after_test() -> void:
+	GameState.current_step_id = _saved_step
+	GameState.party = _saved_party
+	GameState.pending_rest = _saved_pending
+	GameState.rest_dice = null
+	GameState.rest_report.clear()
+	if FileAccess.file_exists(TEST_SAVE):
+		DirAccess.remove_absolute(TEST_SAVE)
+	SaveManager.path = _real_save_path
+	SaveManager.reload()
 
 
 func test_first_line_is_typed_letter_by_letter() -> void:
@@ -78,7 +103,6 @@ func test_history_lists_lines_already_read_and_pauses_the_dialogue() -> void:
 
 
 func test_after_a_short_rest_the_narrator_tells_what_each_one_recovered() -> void:
-	var saved_step := GameState.current_step_id
 	GameState.current_step_id = &"after_ambush"
 	var healed := ShortRestResult.new()
 	healed.hit_die_roll = 6
@@ -88,7 +112,6 @@ func test_after_a_short_rest_the_narrator_tells_what_each_one_recovered() -> voi
 	GameState.rest_report = report
 	var story_scene: DialogueBox = auto_free(DialogueScene.instantiate())
 	scene_runner(story_scene)
-	GameState.current_step_id = saved_step
 	var told: DialogueDef = story_scene.dialogue
 	var written := DataRegistry.load_from().dialogue(&"after_ambush")
 	assert_int(told.lines.size()).is_equal(written.lines.size() + 2)
@@ -102,12 +125,6 @@ func test_after_a_short_rest_the_narrator_tells_what_each_one_recovered() -> voi
 
 
 func test_a_pending_short_rest_asks_who_spends_a_hit_die() -> void:
-	var saved_step := GameState.current_step_id
-	var saved_party := GameState.party
-	var saved_pending := GameState.pending_rest
-	# Le repos sauvegarde la partie : jamais dans la vraie sauvegarde.
-	var real_save_path := SaveManager.path
-	SaveManager.path = "user://test_dialogue_rest_save.json"
 	GameState.current_step_id = &"after_ambush"
 	var definitions := GameState.party_definitions()
 	var wounded := PartyMember.fresh(definitions[0])
@@ -129,11 +146,3 @@ func test_a_pending_short_rest_asks_who_spends_a_hit_die() -> void:
 	assert_int(GameState.party[0].hit_dice).is_equal(1)
 	var told: DialogueDef = story_scene.dialogue
 	assert_str(told.lines[-2].text).contains("Guerrier")
-	GameState.current_step_id = saved_step
-	GameState.party = saved_party
-	GameState.pending_rest = saved_pending
-	GameState.rest_dice = null
-	if FileAccess.file_exists(SaveManager.path):
-		DirAccess.remove_absolute(SaveManager.path)
-	SaveManager.path = real_save_path
-	SaveManager.reload()
