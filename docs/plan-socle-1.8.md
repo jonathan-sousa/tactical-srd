@@ -164,11 +164,11 @@ Application des règles de « Nomenclature » au code que M2 à M7 n'ont pas ré
 
 Issue #41.
 
-- [ ] `scenes/combat/combat_setup.gd` : `CombatSetup` (RefCounted) résout le combat à jouer selon le mode (rejeu, escarmouche, histoire, scène seule) et rend rencontre, fiches, situation du groupe, graine, réglage d'Inspiration, enregistrement ou non. Testé sans scène. `_ready` ne garde que le câblage.
-- [ ] `CombatSession.mode` (`enum TargetingMode { NONE, HELP, STUDY, INFLUENCE, MAGIC, READY_CELL }`) remplace les 5 drapeaux.
-- [ ] Les calculs de règle listés au point 4 du constat passent dans `rules/`, chacun avec son test. `log_texts.gd:283` ne suppose plus qu'une action bonus est Nimble Escape : l'événement porte la capacité.
-- [ ] Tables par effet de `Texts` regroupées en une seule table d'entrées par effet (nom, journal, pastille, description, couleur).
-- [ ] Les fonctions `*_prompt` de `LogTexts` vont dans `PromptTexts`.
+- [x] `scenes/combat/combat_setup.gd` : `CombatSetup` (RefCounted) résout le combat à jouer selon le mode (rejeu, escarmouche, histoire, scène seule) et rend rencontre, fiches, situation du groupe, graine, réglage d'Inspiration, enregistrement ou non. Testé sans scène (`combat_setup_test`). Le contrôleur choisit le mode d'après les autoloads (`_choose_setup`) ; `_ready` ne garde que le câblage (`_start_state`, `_build_views`, `_connect_views`).
+- [x] `CombatSession.mode` (`enum TargetingMode { NONE, HELP, STUDY, INFLUENCE, MAGIC, READY_CELL }`) remplace les 5 drapeaux. Le choix d'une case préparée rend ensuite le mode d'avant. Nouveaux tests de scène des modes de visée (`combat_scene_targeting_test`).
+- [x] Les calculs de règle listés au point 4 du constat passent dans `rules/`, chacun avec son test : `Movement.movement_after_dash` (Foncer), `AttackAction.is_off_hand_open` et `has_off_hand_weapons` (main libre, aussi pour l'IA), `Movement.squares` (pieds en cases), `Targeting.reach_squares` (formule d'allonge, écrite deux fois), `HitPoints.fraction` (fraction de PV, écrite trois fois) ; la vitesse de la fiche lit `speed_in_squares` sans retester « à terre ». `log_texts.gd:283` ne suppose plus qu'une action bonus est Nimble Escape : `ActionTakenEvent` et `HideAttemptedEvent` portent la capacité (`bonus_action_feature`, trouvée par `Features.bonus_action_feature`), et le journal affiche son nom court (`Feature.short_name`, « Nimble Escape »), identique au caractère près. Restent dans la présentation, volontairement : l'invitation à finir le tour (`combat_hud.gd`, bouton qui pulse quand plus rien ne semble possible), une aide d'affichage et non une règle ; et la réponse refusée d'avance à un déplacement préparé sans vitesse (`decision_prompt.gd`), qui lit déjà la règle (`speed_in_squares`).
+- [x] Tables par effet de `Texts` regroupées en une seule table d'entrées par effet (`EffectTexts` : nom, pastille et sa couleur, journal au début et à la fin, description) ; les couleurs de `TokenView` y passent. Un test vérifie que chaque effet du moteur a son entrée complète.
+- [x] Les fonctions `*_prompt` de `LogTexts` vont dans `PromptTexts`.
 
 ### M10 — Tests
 

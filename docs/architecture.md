@@ -81,7 +81,11 @@ L'IA suit le même chemin : `EnemyAI.next_action(state, combattant)` choisit une
 
 ## La scène de combat
 
-`scenes/combat/combat.tscn` a pour racine le contrôleur (`combat_controller.gd`). Il prépare le combat, mène le déroulé (tours, IA, rejeu, décisions) et coordonne six nœuds enfants, chacun avec son script :
+`scenes/combat/combat.tscn` a pour racine le contrôleur (`combat_controller.gd`). Il prépare le combat, mène le déroulé (tours, IA, rejeu, décisions) et coordonne six nœuds enfants, chacun avec son script.
+
+Le combat à jouer se résout avant de monter la scène, dans `CombatSetup` (RefCounted, testé sans scène) : selon la façon de le lancer (rejeu d'un enregistrement, escarmouche de la ligne de commande, étape de l'histoire, scène seule), il rend la rencontre, les fiches, la situation du groupe, la graine, le réglage de l'Inspiration et l'enregistrement ou non. Le contrôleur lit les autoloads pour choisir la façon (`_choose_setup`), puis ne fait que câbler.
+
+
 
 | Composant | Rôle |
 |---|---|
@@ -92,7 +96,7 @@ L'IA suit le même chemin : `EnemyAI.next_action(state, combattant)` choisit une
 | `DecisionPrompt` | Questions au joueur : réactions, choix parmi plusieurs réponses, action préparée qui se déclenche. |
 | `CombatHud` | Affichage : panneaux et pions rafraîchis, ligne d'aide, bouton Fin de tour. |
 
-Les composants partagent un objet `CombatSession` que le contrôleur leur donne au lancement (`_wire_components`) : l'état du combat, le personnage commandé, l'arme et les modes choisis, la case survolée et les vues communes. La session ne contient que des données, et les fonctions qui construisent l'action de chaque bouton de la barre (`action_factories`) ; contrôleur et composants y lisent et écrivent directement (`session.player`, `session.busy`).
+Les composants partagent un objet `CombatSession` que le contrôleur leur donne au lancement (`_wire_components`) : l'état du combat, le personnage commandé, l'arme et les modes choisis, la case survolée et les vues communes. Ce qu'attend le prochain clic sur le plateau est un seul mode, `session.mode` (`TargetingMode` : rien, la créature à aider, à étudier, à influencer, les cibles de Projectile magique, ou la case d'une action préparée). La session ne contient que des données, et les fonctions qui construisent l'action de chaque bouton de la barre (`action_factories`) ; contrôleur et composants y lisent et écrivent directement (`session.player`, `session.busy`).
 
 Ce que le joueur peut faire maintenant se lit avec `PlayerOptions` : est-ce son tour, l'action d'un clic sur une case, les gestes et les cibles des boutons de la barre. Ce sont des fonctions statiques qui reçoivent la session (`PlayerOptions.interactions(session)`) et ne changent rien ; elles ne gardent aucune référence, ce qui évite un cycle entre la session et ses composants.
 
@@ -100,7 +104,7 @@ Quand un composant a besoin d'un autre, il le déclare comme référence typée 
 
 Les tests de la scène passent par les mêmes types : `CombatController`, sa `session` et ses composants, jamais une propriété privée lue par son nom.
 
-Les textes de l'interface sont dans `ui/` : `Texts` (mots, couleurs et aides communs), `LogTexts` (journal), `HudTexts` (bulles, barre, fiche, panneau) et `PromptTexts` (questions). Les règles ne renvoient que des codes (`Action.NO_AMMUNITION`, le coût `Action.Cost`) ; c'est la présentation qui choisit la phrase et la couleur.
+Les textes de l'interface sont dans `ui/` : `Texts` (mots, couleurs et aides communs), `LogTexts` (journal), `HudTexts` (bulles, barre, fiche, panneau), `PromptTexts` (questions) et `EffectTexts` (une entrée par effet : nom, pastille, journal, description). Les règles ne renvoient que des codes (`Action.NO_AMMUNITION`, le coût `Action.Cost`) ; c'est la présentation qui choisit la phrase et la couleur.
 
 ## Partie, sauvegarde et rejeu
 
