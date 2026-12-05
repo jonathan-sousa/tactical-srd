@@ -25,16 +25,6 @@ static func skill(state: CombatState, combatant: Combatant) -> StringName:
 	return CharacterDef.ATHLETICS
 
 
-## Chance de se libérer, de 0.0 à 1.0.
-static func success_chance(combatant: Combatant, dc: int) -> float:
-	var bonus := combatant.definition.skill_bonus(skill(null, combatant))
-	var faces := 0
-	for natural in range(1, 21):
-		if natural + bonus >= dc:
-			faces += 1
-	return faces / 20.0
-
-
 func _cost(_state: CombatState) -> Cost:
 	return Cost.ACTION
 
