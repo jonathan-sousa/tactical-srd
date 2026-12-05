@@ -209,14 +209,14 @@ func test_a_one_on_an_attack_asks_for_luck() -> void:
 
 func test_luck_opens_a_decision_on_a_one_only_once() -> void:
 	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
-	var test := D20Test.new(_rogue, D20Test.Kind.ABILITY_CHECK, D20Test.PERCEPTION, Dice.RollMode.NORMAL, 0, 15)
+	var test := D20Test.new(_rogue, D20Test.Kind.ABILITY_CHECK, CharacterDef.PERCEPTION, Dice.RollMode.NORMAL, 0, 15)
 	test.roll = D20Roll.new(Dice.RollMode.NORMAL, [1], 1)
 	assert_object(Features.d20_decision(_state, test)).is_instanceof(LuckWindow)
 	test.luck_used = true
 	assert_object(Features.d20_decision(_state, test)).is_null()
 	# Le Guerrier n'a pas cette chance.
 	var fighter_test := D20Test.new(
-		_fighter, D20Test.Kind.ABILITY_CHECK, D20Test.PERCEPTION, Dice.RollMode.NORMAL, 0, 15
+		_fighter, D20Test.Kind.ABILITY_CHECK, CharacterDef.PERCEPTION, Dice.RollMode.NORMAL, 0, 15
 	)
 	fighter_test.roll = D20Roll.new(Dice.RollMode.NORMAL, [1], 1)
 	assert_object(Features.d20_decision(_state, fighter_test)).is_null()

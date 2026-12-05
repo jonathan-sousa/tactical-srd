@@ -411,19 +411,19 @@ const SHOVE_PRONE := "À terre"
 ## Nom de ce qui est testé, dans les questions : « Attaque », « Discrétion »…
 const TEST_NAMES: Dictionary[StringName, String] = {
 	D20Test.ATTACK: "Attaque",
-	D20Test.STEALTH: "Discrétion",
-	D20Test.PERCEPTION: "Perception",
-	D20Test.MEDICINE: "Médecine",
-	D20Test.ARCANA: "Arcanes",
-	D20Test.INTIMIDATION: "Intimidation",
-	D20Test.PERSUASION: "Persuasion",
+	CharacterDef.STEALTH: "Discrétion",
+	CharacterDef.PERCEPTION: "Perception",
+	CharacterDef.MEDICINE: "Médecine",
+	CharacterDef.ARCANA: "Arcanes",
+	CharacterDef.INTIMIDATION: "Intimidation",
+	CharacterDef.PERSUASION: "Persuasion",
 	D20Test.CONSTITUTION_SAVE: "Sauvegarde de Constitution",
 	D20Test.DEATH_SAVE: "Jet contre la mort",
 	D20Test.INITIATIVE: "Initiative",
 	D20Test.STRENGTH_SAVE: "Sauvegarde de Force",
 	D20Test.DEXTERITY_SAVE: "Sauvegarde de Dextérité",
-	D20Test.ATHLETICS: "Athlétisme",
-	D20Test.ACROBATICS: "Acrobaties",
+	CharacterDef.ATHLETICS: "Athlétisme",
+	CharacterDef.ACROBATICS: "Acrobaties",
 }
 
 ## Caractéristiques des jets de sauvegarde, et compétences pour se libérer.

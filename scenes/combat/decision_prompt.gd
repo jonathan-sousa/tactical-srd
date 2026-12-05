@@ -11,7 +11,7 @@ signal decision_answered(accepted: bool)
 ## Émis quand le joueur choisit une réponse parmi plusieurs (arme, jet…).
 signal choice_made(index: int)
 ## Émis quand le joueur choisit la case d'un déplacement préparé
-## (BoardView.NO_CELL : il reste où il est).
+## (CombatState.NO_CELL : il reste où il est).
 signal ready_cell_picked(cell: Vector2i)
 
 ## Touches des réponses d'une question à choix, dans l'ordre des réponses.
@@ -163,7 +163,7 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 			var disengage := plan.response == StandardAction.DISENGAGE
 			while true:
 				var cell := await _pick_ready_cell(readier)
-				if cell == BoardView.NO_CELL:
+				if cell == CombatState.NO_CELL:
 					return decline
 				var move := TriggerReadiedAction.new(readier, MoveAction.readied_move(readier, cell, disengage))
 				if move.validate(session.state).is_empty():
@@ -287,7 +287,7 @@ func _pick_readied_darts(readier: Combatant, item: MagicItemDef, charges: int) -
 	while targets.size() < darts:
 		hud.set_hint(LogTexts.readied_magic_hint(targets, darts))
 		var cell: Vector2i = await ready_cell_picked
-		if cell == BoardView.NO_CELL:
+		if cell == CombatState.NO_CELL:
 			targets.clear()
 			break
 		var target := session.state.combatant_at(cell)

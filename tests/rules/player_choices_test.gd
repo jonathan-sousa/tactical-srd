@@ -171,7 +171,7 @@ func test_inspiration_on_a_failed_ability_check() -> void:
 	SearchAction.new(fighter).execute(state, _dice([3]))
 	var window := state.pending as InspirationWindow
 	assert_object(window).is_not_null()
-	assert_str(window.test.label).is_equal(D20Test.PERCEPTION)
+	assert_str(window.test.label).is_equal(CharacterDef.PERCEPTION)
 	var events := UseInspirationAction.new(fighter).execute(state, _dice([19]))
 	var searched := _first(events, SearchAttemptedEvent) as SearchAttemptedEvent
 	assert_int(searched.roll.natural).is_equal(19)

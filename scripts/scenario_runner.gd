@@ -27,8 +27,6 @@ extends SceneTree
 ## (SceneTree) ; _initialize est appelé avant la première image, avant même
 ## le _ready des autoloads.
 
-const NO_CELL := Vector2i(-1, -1)
-
 var scene: Node
 var registry: DataRegistry
 var encounter: EncounterDef

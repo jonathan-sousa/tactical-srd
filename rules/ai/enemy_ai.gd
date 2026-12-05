@@ -38,7 +38,6 @@ extends RefCounted
 
 ## Garde-fou du contrôleur : nombre maximal d'actions dans un tour.
 const MAX_ACTIONS_PER_TURN := 20
-const NO_CELL := Vector2i(-1, -1)
 
 
 ## Prochaine action de `actor`, dont c'est le tour.
@@ -129,7 +128,7 @@ static func _attack_step(state: CombatState, actor: Combatant, target: Combatant
 	var wants_melee := target.is_down() or _ranged_weapon(state, actor) == null
 	if wants_melee and state.movement_left > 0 and GridPathfinder.chebyshev(actor.cell, target.cell) > 1:
 		var melee_cell := _best_attack_cell(state, actor, target, Movement.reachable_cells(state))
-		if melee_cell != NO_CELL and GridPathfinder.chebyshev(melee_cell, target.cell) <= 1:
+		if melee_cell != CombatState.NO_CELL and GridPathfinder.chebyshev(melee_cell, target.cell) <= 1:
 			return MoveAction.new(actor, melee_cell)
 	var weapon := _weapon_here(state, actor, target)
 	if weapon != null:
@@ -137,9 +136,9 @@ static func _attack_step(state: CombatState, actor: Combatant, target: Combatant
 	if state.movement_left <= 0:
 		return null
 	var cell := _best_attack_cell(state, actor, target, Movement.reachable_cells(state))
-	if cell == NO_CELL:
+	if cell == CombatState.NO_CELL:
 		cell = _approach_cell(state, actor, target)
-	if cell == NO_CELL:
+	if cell == CombatState.NO_CELL:
 		return null
 	return MoveAction.new(actor, cell)
 
@@ -196,7 +195,7 @@ static func _can_wield(state: CombatState, actor: Combatant, weapon: WeaponDef, 
 
 
 ## Meilleure case parmi `reachable` (case → coût) pour attaquer `target`,
-## ou NO_CELL. Critères, dans l'ordre :
+## ou CombatState.NO_CELL. Critères, dans l'ordre :
 ## 1. le type d'attaque voulu : au contact contre une cible inconsciente ou
 ##    sans arme à distance, de loin sinon ;
 ## 2. pas d'attaque d'opportunité en chemin ;
@@ -211,7 +210,7 @@ static func _best_attack_cell(
 	var melee := _melee_weapon(state, actor)
 	var ranged := _ranged_weapon(state, actor)
 	var wants_melee := target.is_down() or ranged == null
-	var best := NO_CELL
+	var best := CombatState.NO_CELL
 	var best_score: Array[int] = []
 	for cell: Vector2i in reachable:
 		var can_melee := melee != null and GridPathfinder.chebyshev(cell, target.cell) <= 1
@@ -234,7 +233,7 @@ static func _best_attack_cell(
 		]
 		# Note GDScript : deux tableaux se comparent élément par élément,
 		# comme des tuples : le premier critère qui diffère décide.
-		if best == NO_CELL or score < best_score:
+		if best == CombatState.NO_CELL or score < best_score:
 			best = cell
 			best_score = score
 	return best
@@ -262,8 +261,8 @@ static func _approach_cell(state: CombatState, actor: Combatant, target: Combata
 	var grid := state.encounter.grid_size
 	var all_cells := Movement.reachable_from(state, actor, actor.cell, GridPathfinder.DIFFICULT_COST * grid.x * grid.y)
 	var goal := _best_attack_cell(state, actor, target, all_cells)
-	if goal == NO_CELL:
-		return NO_CELL
+	if goal == CombatState.NO_CELL:
+		return CombatState.NO_CELL
 	var path := Movement.find_path(state, actor, goal)
 	# Aussi loin que le déplacement le permet (le terrain difficile coûte
 	# double)...
@@ -279,7 +278,7 @@ static func _approach_cell(state: CombatState, actor: Combatant, target: Combata
 	var pass_through := Movement.pass_through_cells(state, actor)
 	while stop >= 0 and pass_through.has(path[stop]):
 		stop -= 1
-	return path[stop] if stop >= 0 else NO_CELL
+	return path[stop] if stop >= 0 else CombatState.NO_CELL
 
 
 # --- Premiers soins -----------------------------------------------------------------
@@ -302,14 +301,17 @@ static func _first_aid_step(state: CombatState, actor: Combatant) -> Action:
 		var help := HelpAction.new(actor, ally)
 		if help.validate(state).is_empty():
 			return help
-		var best := NO_CELL
+		var best := CombatState.NO_CELL
 		var best_cost := 0
 		var reachable := Movement.reachable_cells(state)
 		for cell: Vector2i in reachable:
-			if GridPathfinder.chebyshev(cell, ally.cell) <= 1 and (best == NO_CELL or reachable[cell] < best_cost):
+			if (
+				GridPathfinder.chebyshev(cell, ally.cell) <= 1
+				and (best == CombatState.NO_CELL or reachable[cell] < best_cost)
+			):
 				best = cell
 				best_cost = reachable[cell]
-		if best != NO_CELL:
+		if best != CombatState.NO_CELL:
 			return MoveAction.new(actor, best)
 	return null
 
@@ -377,7 +379,7 @@ static func _retreat_step(state: CombatState, actor: Combatant) -> Action:
 	if not _has_conscious_enemy(state, actor) or Stealth.is_out_of_sight_at(state, actor, actor.cell):
 		return null
 	var reachable := Movement.reachable_cells(state)
-	var best := NO_CELL
+	var best := CombatState.NO_CELL
 	var best_score: Array[int] = []
 	for cell: Vector2i in reachable:
 		if not Stealth.is_out_of_sight_at(state, actor, cell):
@@ -385,10 +387,10 @@ static func _retreat_step(state: CombatState, actor: Combatant) -> Action:
 		if _provokes(state, actor, Movement.find_path(state, actor, cell)):
 			continue
 		var score: Array[int] = [reachable[cell], cell.y, cell.x]
-		if best == NO_CELL or score < best_score:
+		if best == CombatState.NO_CELL or score < best_score:
 			best = cell
 			best_score = score
-	if best == NO_CELL:
+	if best == CombatState.NO_CELL:
 		return null
 	return MoveAction.new(actor, best)
 

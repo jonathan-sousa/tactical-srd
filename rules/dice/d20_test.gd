@@ -13,20 +13,13 @@ extends RefCounted
 
 enum Kind { ATTACK, ABILITY_CHECK, SAVING_THROW, INITIATIVE }
 
-## Ce qui est testé, pour les textes.
+## Ce qui est testé, pour les textes (une compétence : son id de
+## CharacterDef, ATHLETICS…).
 const ATTACK := &"attack"
-const STEALTH := &"stealth"
-const PERCEPTION := &"perception"
-const MEDICINE := &"medicine"
 const DEATH_SAVE := &"death_save"
 const INITIATIVE := &"initiative"
 const STRENGTH_SAVE := &"strength_save"
 const DEXTERITY_SAVE := &"dexterity_save"
-const ATHLETICS := &"athletics"
-const ACROBATICS := &"acrobatics"
-const ARCANA := &"arcana"
-const INTIMIDATION := &"intimidation"
-const PERSUASION := &"persuasion"
 const CONSTITUTION_SAVE := &"constitution_save"
 
 var combatant: Combatant
