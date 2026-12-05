@@ -33,6 +33,10 @@ func test_each_rule_id_has_its_file() -> void:
 	var feature_script: Script = Feature
 	var constants := feature_script.get_script_constant_map()
 	for key: String in constants:
+		# Seuls les identifiants : une énumération ou un preload est aussi une
+		# constante.
+		if not constants[key] is StringName:
+			continue
 		(
 			assert_bool(ids.has(constants[key]))
 			. override_failure_message("Capacité sans fichier : %s" % constants[key])

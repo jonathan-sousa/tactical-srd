@@ -7,6 +7,16 @@ const Fixtures := preload("res://tests/helpers/fixtures.gd")
 const NIMBLE_ESCAPE := preload("res://data/features/nimble_escape.tres")
 
 
+## Les codes déclarés par un script : ses constantes StringName, sans les
+## lister à la main (une énumération ou un preload est aussi une constante).
+func _codes(script: Script) -> Array[StringName]:
+	var codes: Array[StringName] = []
+	for value: Variant in script.get_script_constant_map().values():
+		if value is StringName:
+			codes.append(value)
+	return codes
+
+
 func _goblin_attacks(values: Array[int], mode: Dice.RollMode = Dice.RollMode.NORMAL) -> AttackResult:
 	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
@@ -44,14 +54,8 @@ func test_advantage_line_shows_both_dice() -> void:
 
 
 func test_every_action_reason_has_a_text() -> void:
-	# Toutes les constantes de raison déclarées par Action, sans les lister
-	# à la main : une nouvelle raison sans texte fait échouer ce test. Les
-	# énumérations (Action.Cost) sont aussi des constantes : on les saute.
-	var constants := (Action as Script).get_script_constant_map()
-	for constant: String in constants:
-		if typeof(constants[constant]) != TYPE_STRING_NAME:
-			continue
-		var code: StringName = constants[constant]
+	# Une nouvelle raison sans texte fait échouer ce test.
+	for code in _codes(Action):
 		assert_bool(Texts.REASONS.has(code)).override_failure_message("Raison sans texte : %s" % code).is_true()
 
 
@@ -65,15 +69,13 @@ func test_every_standard_action_and_effect_has_texts() -> void:
 		assert_bool(Texts.ACTION_NAMES.has(kind)).is_true()
 		assert_bool(Texts.ACTION_DESCRIPTIONS.has(kind)).is_true()
 		assert_bool(Texts.ACTION_LOG.has(kind)).is_true()
-	for constant: String in (AdvantageResolver as Script).get_script_constant_map():
-		var code: StringName = (AdvantageResolver as Script).get_script_constant_map()[constant]
+	for code in _codes(AdvantageResolver):
 		(
 			assert_bool(Texts.ADVANTAGE_REASONS.has(code))
 			. override_failure_message("Raison d'avantage sans texte : %s" % code)
 			. is_true()
 		)
-	for constant: String in (CombatantDiedEvent as Script).get_script_constant_map():
-		var reason: StringName = (CombatantDiedEvent as Script).get_script_constant_map()[constant]
+	for reason in _codes(CombatantDiedEvent):
 		(
 			assert_bool(Texts.DEATH_REASONS.has(reason))
 			. override_failure_message("Cause de mort sans texte : %s" % reason)
@@ -293,11 +295,7 @@ static func _plain(bbcode: String) -> String:
 ## Chaque effet du moteur (constantes de Effect) a son entrée complète :
 ## nom, pastille, lignes du journal, description.
 func test_every_effect_has_its_texts_and_badge() -> void:
-	var ids: Array[StringName] = []
-	for constant: String in (Effect as Script).get_script_constant_map():
-		var value: Variant = (Effect as Script).get_script_constant_map()[constant]
-		if value is StringName:
-			ids.append(value)
+	var ids := _codes(Effect)
 	assert_array(EffectTexts.ids()).contains_exactly_in_any_order(ids)
 	for id in ids:
 		var entry := EffectTexts.of(id)
@@ -311,8 +309,7 @@ func test_every_reveal_reason_has_its_own_line() -> void:
 	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
 	var lines: Array[String] = []
-	for constant: String in (CombatantRevealedEvent as Script).get_script_constant_map():
-		var reason: StringName = (CombatantRevealedEvent as Script).get_script_constant_map()[constant]
+	for reason in _codes(CombatantRevealedEvent):
 		var line := LogTexts.combatant_revealed_line(CombatantRevealedEvent.new(goblin, Vector2i.ZERO, reason, fighter))
 		assert_str(line).contains(goblin.definition.display_name)
 		assert_array(lines).override_failure_message("Même ligne pour %s" % reason).not_contains([line])
