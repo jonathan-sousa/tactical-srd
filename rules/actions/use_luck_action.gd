@@ -3,6 +3,8 @@
 class_name UseLuckAction
 extends Action
 
+const ID := &"use_luck"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "use_luck"
 

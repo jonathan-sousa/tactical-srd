@@ -6,6 +6,8 @@
 class_name TriggerReadiedAction
 extends Action
 
+const ID := &"trigger_readied"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "trigger_readied"
 

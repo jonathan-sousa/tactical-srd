@@ -2,6 +2,8 @@
 class_name DeclineSwapAction
 extends Action
 
+const ID := &"decline_swap"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "decline_swap"
 

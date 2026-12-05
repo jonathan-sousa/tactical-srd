@@ -31,6 +31,8 @@ const SHOVE_CAUSE := &"shove"
 const GRAPPLE_ID := &"grapple"
 const SHOVE_ID := &"shove"
 
+const ID := &"unarmed_strike"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "unarmed"
 ## Noms des modes dans un enregistrement de combat.

@@ -3,6 +3,8 @@
 class_name DeclineReadiedAction
 extends Action
 
+const ID := &"decline_readied"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "decline_readied"
 

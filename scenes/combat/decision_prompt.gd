@@ -157,7 +157,7 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 			var release := MagicAction.new(readier, plan.item, plan.charges, darts)
 			release.readied = true
 			return TriggerReadiedAction.new(readier, release)
-		ReadyAction.MOVE, StandardAction.DASH, StandardAction.DISENGAGE:
+		MoveAction.ID, StandardAction.DASH, StandardAction.DISENGAGE:
 			if Movement.speed_in_squares(session.state, readier) <= 0 or not await _ask(question):
 				return decline
 			var disengage := plan.response == StandardAction.DISENGAGE
@@ -193,7 +193,7 @@ func _readied_response(readier: Combatant, window: ReadyWindow) -> Action:
 	var plan := window.plan
 	var response: Action
 	match plan.response:
-		ReadyAction.ATTACK:
+		AttackAction.ID:
 			if plan.is_grapple_or_shove():
 				var mode := (
 					UnarmedStrikeAction.Mode.GRAPPLE

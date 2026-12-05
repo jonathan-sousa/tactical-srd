@@ -31,7 +31,7 @@ const INDEX: Dictionary[StringName, int] = {
 	UnarmedStrikeAction.GRAPPLE_ID: 14,
 	UnarmedStrikeAction.SHOVE_ID: 15,
 	SetLethalAction.ID: 23,
-	ReadyAction.MOVE: 24,
+	MoveAction.ID: 24,
 	StudyAction.ID: 25,
 	InfluenceAction.ID: 26,
 	MagicAction.ID: 28,

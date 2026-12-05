@@ -43,7 +43,7 @@ func test_actions_take_the_action() -> void:
 		InfluenceAction.new(_fighter, _goblin, &"intimidation"),
 		MagicAction.new(_fighter, Fixtures.wand(), 1, []),
 		EscapeGrappleAction.new(_fighter),
-		ReadyAction.new(_fighter, ReadyAction.ATTACK, ReadyAction.ADJACENT, greatsword),
+		ReadyAction.new(_fighter, AttackAction.ID, ReadyAction.ADJACENT, greatsword),
 		UnarmedStrikeAction.new(_fighter, _goblin, UnarmedStrikeAction.Mode.GRAPPLE),
 	]
 	for action in actions:

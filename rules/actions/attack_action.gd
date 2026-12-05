@@ -14,6 +14,8 @@
 class_name AttackAction
 extends Action
 
+const ID := &"attack"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "attack"
 

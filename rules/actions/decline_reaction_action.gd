@@ -3,6 +3,8 @@
 class_name DeclineReactionAction
 extends Action
 
+const ID := &"decline_reaction"
+
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "decline_reaction"
 
