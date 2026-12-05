@@ -112,10 +112,10 @@ func test_stabilizing_a_dying_ally() -> void:
 	var attempt := events[0] as StabilizeAttemptedEvent
 	assert_int(attempt.total).is_equal(10)
 	assert_bool(attempt.success).is_true()
-	assert_bool(_rogue.is_stable).is_true()
+	assert_bool(_rogue.stable).is_true()
 	assert_bool(_rogue.is_dying()).is_false()
 	assert_int(_rogue.death_save_failures).is_equal(0)
-	assert_bool(_state.is_over).is_false()
+	assert_bool(_state.over).is_false()
 
 
 func test_a_failed_medicine_check_leaves_the_ally_dying() -> void:
@@ -131,7 +131,7 @@ func test_only_a_dying_ally_can_be_stabilized() -> void:
 	_fight(Vector2i(4, 3), Vector2i(4, 4), [Vector2i(10, 7)])
 	assert_str(HelpAction.new(_fighter, _rogue).validate(_state)).is_equal(Action.NOT_DYING)
 	_rogue.hp = 0
-	_rogue.is_stable = true
+	_rogue.stable = true
 	assert_str(HelpAction.new(_fighter, _rogue).validate(_state)).is_equal(Action.NOT_DYING)
 
 
@@ -152,7 +152,7 @@ func test_halfling_luck_applies_to_the_medicine_check() -> void:
 	var attempt := events[0] as StabilizeAttemptedEvent
 	assert_int(attempt.d20).is_equal(12)
 	assert_bool(attempt.lucky).is_true()
-	assert_bool(_fighter.is_stable).is_true()
+	assert_bool(_fighter.stable).is_true()
 
 
 # --- IA --------------------------------------------------------------------------------------

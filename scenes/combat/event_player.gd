@@ -290,16 +290,16 @@ func _on_attack_rolled(event: AttackRolledEvent) -> void:
 	_last_roll.show_roll(
 		LogTexts.attack_summary(result),
 		LogTexts.attack_detail(result),
-		LastRollPanel.mood_of(by_player == result.is_hit, by_player and result.is_critical)
+		LastRollPanel.mood_of(by_player == result.hit, by_player and result.critical)
 	)
 	var target_token := _tokens[result.target]
-	AudioManager.play(AudioManager.THROW if result.is_ranged else AudioManager.SWING)
+	AudioManager.play(AudioManager.THROW if result.ranged else AudioManager.SWING)
 	await _tokens[result.attacker].lunge(target_token.position)
-	if not result.is_hit:
+	if not result.hit:
 		AudioManager.play(AudioManager.MISS)
 		_float(target_token.position, Texts.FLOAT_MISS, FLOAT_MISS_COLOR)
 		return
-	if result.is_critical:
+	if result.critical:
 		AudioManager.play(AudioManager.CRITICAL)
 		_float(target_token.position + Vector2(0, -26), Texts.FLOAT_CRITICAL, FLOAT_CRITICAL_COLOR, 28)
 		_shake()
@@ -309,7 +309,7 @@ func _on_attack_rolled(event: AttackRolledEvent) -> void:
 
 
 func _on_damage_dealt(event: DamageDealtEvent) -> void:
-	if event.is_graze:
+	if event.graze:
 		_log.add_line(LogTexts.graze_line(event))
 		AudioManager.play(AudioManager.GRAZE)
 		await _tokens[event.target].flash()
@@ -340,7 +340,7 @@ func _on_inspiration_used(event: InspirationUsedEvent) -> void:
 func _on_combatant_downed(event: CombatantDownedEvent) -> void:
 	_log.add_line(LogTexts.downed_line(event.combatant), LOG_DOWN_COLOR)
 	AudioManager.play(AudioManager.DOWN)
-	_tokens[event.combatant].is_ghost = false
+	_tokens[event.combatant].ghost = false
 	await _tokens[event.combatant].fall()
 	view_changed.emit()
 
@@ -348,7 +348,7 @@ func _on_combatant_downed(event: CombatantDownedEvent) -> void:
 func _on_combatant_died(event: CombatantDiedEvent) -> void:
 	_log.add_line(LogTexts.died_line(event), LOG_DOWN_COLOR)
 	AudioManager.play(AudioManager.DEATH)
-	_tokens[event.combatant].is_ghost = false
+	_tokens[event.combatant].ghost = false
 	await _tokens[event.combatant].die()
 	view_changed.emit()
 
@@ -400,7 +400,7 @@ func _on_hide_attempted(event: HideAttemptedEvent) -> void:
 	)
 	if event.success:
 		AudioManager.play(AudioManager.HIDE)
-		_tokens[event.combatant].is_ghost = true
+		_tokens[event.combatant].ghost = true
 	view_changed.emit()
 
 
@@ -411,7 +411,7 @@ func _on_revealed(event: RevealedEvent) -> void:
 	var token := _tokens[event.combatant]
 	token.cell = event.cell
 	token.position = _board.cell_center(event.cell)
-	token.is_ghost = false
+	token.ghost = false
 	view_changed.emit()
 
 

@@ -281,7 +281,7 @@ func _pick_readied_darts(readier: Combatant, item: MagicItemDef, charges: int) -
 	session.action_tip.hide_content()
 	var candidates: Array[Combatant] = []
 	for combatant in session.state.combatants:
-		if combatant != readier and MagicAction.can_target(session.state, readier, item, combatant).is_empty():
+		if combatant != readier and MagicAction.validate_target(session.state, readier, item, combatant).is_empty():
 			candidates.append(combatant)
 	session.board.ring_cells = PlayerOptions.token_cells(session, candidates)
 	while targets.size() < darts:

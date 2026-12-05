@@ -113,9 +113,7 @@ func set_tactical(enabled: bool) -> void:
 		threats.assign(OpportunityAttacks.threat_cells(session.state, session.player).keys())
 	session.board.tactical_threats = threats
 	for combatant: Combatant in session.tokens:
-		var visible_token := (
-			not combatant.is_dead and not Stealth.is_hidden_from(session.state, combatant, session.player)
-		)
+		var visible_token := not combatant.dead and not Stealth.is_hidden_from(session.state, combatant, session.player)
 		session.tokens[combatant].label_text = (
 			HudTexts.tactical_label(combatant, Knowledge.shows_exact_hp(session.state, combatant))
 			if session.tactical and visible_token

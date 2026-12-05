@@ -25,12 +25,12 @@ func before_test() -> void:
 	_goblin = _state.combatants[2]
 
 
-func _result(attacker: Combatant, weapon: WeaponDef, is_ranged: bool) -> AttackResult:
+func _result(attacker: Combatant, weapon: WeaponDef, ranged: bool) -> AttackResult:
 	var result := AttackResult.new()
 	result.attacker = attacker
 	result.target = _goblin
 	result.weapon = weapon
-	result.is_ranged = is_ranged
+	result.ranged = ranged
 	return result
 
 
@@ -44,11 +44,11 @@ func test_a_non_lethal_melee_attack_knocks_out() -> void:
 
 
 func test_a_hit_on_an_unconscious_target_within_5_feet_is_critical() -> void:
-	assert_bool(AttackSequence.critical_on_hit(_fighter, _goblin)).is_false()
+	assert_bool(AttackSequence.is_automatic_critical(_fighter, _goblin)).is_false()
 	_goblin.hp = 0
-	assert_bool(AttackSequence.critical_on_hit(_fighter, _goblin)).is_true()
+	assert_bool(AttackSequence.is_automatic_critical(_fighter, _goblin)).is_true()
 	_goblin.position = Vector2i(3, 0)
-	assert_bool(AttackSequence.critical_on_hit(_fighter, _goblin)).is_false()
+	assert_bool(AttackSequence.is_automatic_critical(_fighter, _goblin)).is_false()
 
 
 func test_great_weapon_fighting_needs_a_two_handed_melee_weapon() -> void:

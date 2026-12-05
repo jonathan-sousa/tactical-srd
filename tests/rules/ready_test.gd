@@ -312,7 +312,7 @@ func test_readied_help_stabilizes_a_dying_ally() -> void:
 	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
 	# Médecine + 3 (Skillful) : 7 + 3 = 10 contre DD 10.
 	_run(TriggerReadiedAction.new(_fighter, _readied(HelpAction.new(_fighter, _rogue))), [7])
-	assert_bool(_rogue.is_stable).is_true()
+	assert_bool(_rogue.stable).is_true()
 
 
 func test_readied_search_finds_a_hidden_enemy() -> void:

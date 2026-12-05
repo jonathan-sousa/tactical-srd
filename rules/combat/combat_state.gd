@@ -63,13 +63,13 @@ var suspended_moves: Array[ReactionWindow] = []
 ## Quand proposer l'Inspiration héroïque (voir InspirationOffer).
 var inspiration_offer := InspirationOffer.ON_FAILURE
 
-var is_over: bool = false
+var over: bool = false
 ## Plus d'ennemi debout, mais des personnages encore mourants : le combat
 ## continue le temps de les stabiliser (voir `check_end`).
 var aftermath: bool = false
 ## Dés de l'action en cours (voir Action.execute), pour la fin du combat.
 var current_dice: Dice
-## Camp vainqueur, valable seulement quand `is_over` est vrai.
+## Camp vainqueur, valable seulement quand `over` est vrai.
 var winner: Combatant.Side = Combatant.Side.PLAYER
 
 # Tests d'initiative du début du combat, un par combattant, dans l'ordre de
@@ -346,7 +346,7 @@ func active() -> Combatant:
 ## Un mort ne compte plus : sa case est libre.
 func combatant_at(cell: Vector2i) -> Combatant:
 	for combatant in combatants:
-		if not combatant.is_dead and combatant.position == cell:
+		if not combatant.dead and combatant.position == cell:
 			return combatant
 	return null
 
@@ -367,7 +367,7 @@ func hostiles_next_to(combatant: Combatant) -> Array[Combatant]:
 func living_enemies_of(combatant: Combatant) -> Array[Combatant]:
 	var enemies: Array[Combatant] = []
 	for other in combatants:
-		if other.side != combatant.side and not other.is_dead:
+		if other.side != combatant.side and not other.dead:
 			enemies.append(other)
 	return enemies
 
@@ -390,7 +390,7 @@ func advance_turn(dice: Dice = null) -> Array[CombatEvent]:
 		if _active_index >= initiative.size():
 			_active_index = 0
 			round += 1
-		if not active().is_dead:
+		if not active().dead:
 			break
 	turn_count += 1
 	_reset_turn_budget()
@@ -412,9 +412,9 @@ func advance_turn(dice: Dice = null) -> Array[CombatEvent]:
 ## attaquer, un autre repoussé à portée…).
 func after_action() -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
-	while pending == null and not is_over and not suspended_moves.is_empty():
+	while pending == null and not over and not suspended_moves.is_empty():
 		events.append_array(Movement.resume_movement(self, suspended_moves.pop_back()))
-	if pending != null or is_over:
+	if pending != null or over:
 		return events
 	var fired := Readying.next_ready_trigger(self)
 	if fired != null:
@@ -478,12 +478,12 @@ func release() -> void:
 ## Après une victoire, les personnages restés à terre se relèvent à 1 PV
 ## (voir CombatantRecoveredEvent).
 func check_end() -> Array[CombatEvent]:
-	if is_over:
+	if over:
 		return []
 	# Un compagnon mort : l'aventure s'arrête (décision de MJ, voir
 	# docs/rules-deviations.md).
 	for member in party():
-		if member.is_dead:
+		if member.dead:
 			return _end(Combatant.Side.ENEMY)
 	var enemy_standing := false
 	for combatant in combatants:
@@ -494,7 +494,7 @@ func check_end() -> Array[CombatEvent]:
 	for member in party():
 		if member.is_dying():
 			dying.append(member)
-		if not member.is_stable and not member.knocked_out:
+		if not member.stable and not member.knocked_out:
 			player_in_fight = true
 
 	if enemy_standing:
@@ -510,7 +510,7 @@ func check_end() -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
 	# Un personnage stabilisé regagne 1 PV au bout de 1d4 heures.
 	for member in party():
-		if member.is_stable and member.hp <= 0:
+		if member.stable and member.hp <= 0:
 			var hours := current_dice.roll_die(4) if current_dice != null else 1
 			member.heal(1)
 			events.append(CombatantRecoveredEvent.new(member, hours))
@@ -519,7 +519,7 @@ func check_end() -> Array[CombatEvent]:
 
 
 func _end(side: Combatant.Side) -> Array[CombatEvent]:
-	is_over = true
+	over = true
 	winner = side
 	return [CombatEndedEvent.new(winner)]
 

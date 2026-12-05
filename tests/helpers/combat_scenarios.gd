@@ -56,7 +56,7 @@ static func _inspiration(sim: CombatSimulator) -> bool:
 
 static func _graze(sim: CombatSimulator) -> bool:
 	for event in sim.events:
-		if event is DamageDealtEvent and (event as DamageDealtEvent).is_graze:
+		if event is DamageDealtEvent and (event as DamageDealtEvent).graze:
 			return true
 	return false
 
@@ -80,11 +80,11 @@ static func _stabilized(sim: CombatSimulator) -> bool:
 
 
 static func _fighter_dies(sim: CombatSimulator) -> bool:
-	return sim.state.combatants[0].is_dead
+	return sim.state.combatants[0].dead
 
 
 static func _victory(sim: CombatSimulator) -> bool:
-	return sim.state.is_over and sim.state.winner == Combatant.Side.PLAYER
+	return sim.state.over and sim.state.winner == Combatant.Side.PLAYER
 
 
 static func _has(sim: CombatSimulator, script: Script) -> bool:

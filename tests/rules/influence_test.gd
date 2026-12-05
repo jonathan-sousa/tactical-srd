@@ -77,7 +77,7 @@ func test_a_bloodied_goblin_hesitates() -> void:
 func test_the_last_goblin_standing_hesitates() -> void:
 	_fight([Vector2i(6, 2), Vector2i(8, 4)])
 	_goblin(1).hp = 0
-	_goblin(1).is_dead = true
+	_goblin(1).dead = true
 	assert_str(InfluenceAction.new(_rogue, _goblin(0), CharacterDef.INTIMIDATION).validate(_state)).is_empty()
 
 
@@ -95,7 +95,7 @@ func test_success_with_disadvantage_makes_it_leave_the_fight() -> void:
 	assert_bool(_state.action_used).is_true()
 	assert_bool(_state.combatants.has(goblin)).is_false()
 	assert_bool(_state.combatant_at(Vector2i(6, 2)) == null).is_true()
-	assert_bool(_state.is_over).is_false()
+	assert_bool(_state.over).is_false()
 
 
 func test_a_failure_forbids_the_same_way_but_not_the_other() -> void:
@@ -110,7 +110,7 @@ func test_a_failure_forbids_the_same_way_but_not_the_other() -> void:
 	)
 	assert_str(InfluenceAction.new(_rogue, _goblin(), CharacterDef.INTIMIDATION).validate(_state)).is_empty()
 	# Personne ne peut reprendre la même façon : c'est le gobelin qui retient.
-	assert_bool(InfluenceAction.tried(_state, _goblin(), CharacterDef.PERSUASION)).is_true()
+	assert_bool(InfluenceAction.has_tried(_state, _goblin(), CharacterDef.PERSUASION)).is_true()
 
 
 func test_the_last_one_leaving_ends_the_fight() -> void:
@@ -118,7 +118,7 @@ func test_the_last_one_leaving_ends_the_fight() -> void:
 	# Le dernier debout hésite : Persuasion 14 + 2 = 16 contre DD 15.
 	var events := _run(InfluenceAction.new(_rogue, _goblin(), CharacterDef.PERSUASION), [18, 14])
 	assert_bool(_influenced(events).success).is_true()
-	assert_bool(_state.is_over).is_true()
+	assert_bool(_state.over).is_true()
 	assert_int(_state.winner).is_equal(Combatant.Side.PLAYER)
 
 

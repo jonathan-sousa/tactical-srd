@@ -43,7 +43,7 @@ const MODE_NAMES: Dictionary[String, UnarmedStrikeAction.Mode] = {
 var target: Combatant
 var mode: Mode
 ## Attaque d'opportunité plutôt qu'une attaque de l'action Attaque.
-var is_reaction: bool = false
+var opportunity: bool = false
 
 
 func _init(p_actor: Combatant, p_target: Combatant, p_mode: Mode) -> void:
@@ -55,7 +55,7 @@ func _init(p_actor: Combatant, p_target: Combatant, p_mode: Mode) -> void:
 ## En attaque d'opportunité, contre celui qui quitte l'allonge.
 static func reaction(p_actor: Combatant, p_mode: Mode) -> UnarmedStrikeAction:
 	var action := UnarmedStrikeAction.new(p_actor, null, p_mode)
-	action.is_reaction = true
+	action.opportunity = true
 	return action
 
 
@@ -66,28 +66,28 @@ static func dc(attacker: Combatant) -> int:
 
 
 func answers() -> Script:
-	return ReactionWindow if is_reaction else null
+	return ReactionWindow if opportunity else null
 
 
 func _target(state: CombatState) -> Combatant:
-	if is_reaction and state.pending is ReactionWindow:
+	if opportunity and state.pending is ReactionWindow:
 		return (state.pending as ReactionWindow).mover
 	return target
 
 
 func _cost(_state: CombatState) -> Cost:
-	return Cost.REACTION if is_reaction else Cost.ACTION
+	return Cost.REACTION if opportunity else Cost.ACTION
 
 
 func _validate(state: CombatState) -> StringName:
-	if not is_reaction and _action_spent(state):
+	if not opportunity and _action_spent(state):
 		return ACTION_ALREADY_USED
 	var victim := _target(state)
 	if victim == null:
 		return NO_TARGET
 	if victim.side == actor.side:
 		return TARGET_NOT_ENEMY
-	if victim.is_dead:
+	if victim.dead:
 		return TARGET_DEAD
 	if Stealth.is_hidden_from(state, victim, actor):
 		return NO_TARGET
@@ -109,14 +109,14 @@ func _validate(state: CombatState) -> StringName:
 func hands_plan(state: CombatState) -> HandsPlan:
 	if mode == Mode.SHOVE:
 		return HandsPlan.new()
-	return Hands.for_grapple(state, actor, not is_reaction)
+	return Hands.for_grapple(state, actor, not opportunity)
 
 
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var victim := _target(state)
 	var plan := hands_plan(state)
 	var window: ReactionWindow = null
-	if is_reaction:
+	if opportunity:
 		window = state.pending as ReactionWindow
 		state.pending = null
 		actor.reaction_available = false
@@ -158,8 +158,8 @@ func _after_save(
 
 
 func to_record() -> Dictionary:
-	var entry := {"type": RECORD, "mode": MODE_NAMES.find_key(mode), "reaction": is_reaction}
-	if not is_reaction:
+	var entry := {"type": RECORD, "mode": MODE_NAMES.find_key(mode), "reaction": opportunity}
+	if not opportunity:
 		entry["cell"] = RecordFields.cell_to_array(target.position)
 	return entry
 

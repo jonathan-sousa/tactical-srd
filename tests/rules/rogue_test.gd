@@ -204,7 +204,7 @@ func test_a_one_on_an_attack_asks_for_luck() -> void:
 	var result := (_first(answered, AttackRolledEvent) as AttackRolledEvent).result
 	assert_int(result.d20.natural).is_equal(15)
 	assert_int(result.d20.luck_rerolls).is_equal(1)
-	assert_bool(result.is_hit).is_true()
+	assert_bool(result.hit).is_true()
 
 
 func test_luck_opens_a_decision_on_a_one_only_once() -> void:
@@ -228,7 +228,7 @@ func test_luck_must_keep_the_new_roll() -> void:
 	var answered := UseLuckAction.new(_rogue).execute(_state, _dice([1]))
 	var result := (_first(answered, AttackRolledEvent) as AttackRolledEvent).result
 	assert_int(result.d20.natural).is_equal(1)
-	assert_bool(result.is_hit).is_false()
+	assert_bool(result.hit).is_false()
 	# Un seul recours à la Chance par dé : pas de nouvelle question.
 	assert_object(_state.pending).is_null()
 
@@ -306,7 +306,7 @@ func test_a_creature_of_the_same_size_does_not_hide_the_rogue() -> void:
 	# suffit pas.
 	_fight(Vector2i(0, 7), Vector2i(1, 3), [Vector2i(6, 3), Vector2i(3, 3)])
 	_goblin(1).hp = 0
-	assert_bool(_goblin(1).is_dead).is_false()
+	assert_bool(_goblin(1).dead).is_false()
 	assert_bool(Stealth.can_hide(_state, _rogue)).is_false()
 
 

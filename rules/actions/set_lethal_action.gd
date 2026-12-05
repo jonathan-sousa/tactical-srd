@@ -19,7 +19,7 @@ func _init(p_actor: Combatant, p_lethal: bool) -> void:
 
 
 # Une intention, pas une action : possible même à terre.
-func usable_while_incapacitated() -> bool:
+func is_usable_while_incapacitated() -> bool:
 	return true
 
 

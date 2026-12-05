@@ -42,15 +42,15 @@ func test_initiative_bar_has_a_chip_per_combatant_in_turn_order() -> void:
 	var goblin_chip := bar.chip_of(_goblin())
 	assert_object(fighter_chip).is_not_null()
 	assert_int(fighter_chip.get_index()).is_less(goblin_chip.get_index())
-	assert_bool(fighter_chip.is_active).is_true()
-	assert_bool(goblin_chip.is_active).is_false()
+	assert_bool(fighter_chip.active).is_true()
+	assert_bool(goblin_chip.active).is_false()
 	assert_str(fighter_chip.status).is_equal("12 / 12")
 	# PV ennemis approximatifs (réglage par défaut).
 	assert_str(goblin_chip.status).is_equal("Indemne")
 	# Mourant, puis mort : l'état prime sur les PV.
 	_fighter().hp = 0
 	_fighter().death_save_failures = 1
-	_goblin().is_dead = true
+	_goblin().dead = true
 	_hud().refresh()
 	assert_str(fighter_chip.status).is_equal("Mourant")
 	assert_bool(fighter_chip.alarming).is_true()
@@ -129,7 +129,7 @@ func test_clicking_a_dying_ally_next_to_you_stabilizes_it() -> void:
 	party[1].hp = 0
 	_flows().on_cell_clicked(Vector2i(1, 0))
 	await _settle()
-	assert_bool(party[1].is_stable).is_true()
+	assert_bool(party[1].stable).is_true()
 	assert_bool(_state().action_used).is_true()
 
 

@@ -77,7 +77,7 @@ static func blocking_cells(state: CombatState, mover: Combatant) -> Array[Vector
 static func pass_through_cells(state: CombatState, mover: Combatant) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	for combatant in state.combatants:
-		if combatant == mover or combatant.is_dead:
+		if combatant == mover or combatant.dead:
 			continue
 		if combatant.side == mover.side or (_is_known_enemy(state, mover, combatant) and combatant.is_down()):
 			cells.append(combatant.position)
@@ -99,7 +99,7 @@ static func creature_difficult_cells(state: CombatState, mover: Combatant) -> Ar
 static func _is_known_enemy(state: CombatState, mover: Combatant, other: Combatant) -> bool:
 	return (
 		other != mover
-		and not other.is_dead
+		and not other.dead
 		and other.side != mover.side
 		and not Stealth.is_hidden_from(state, other, mover)
 	)
@@ -252,7 +252,7 @@ static func walk(
 ## agrippé par la réaction, il s'arrête là où il est : le trajet prévu ne
 ## tient plus (il garde le déplacement qui lui reste).
 static func resume_movement(state: CombatState, window: ReactionWindow) -> Array[CombatEvent]:
-	if window == null or window.mover.is_down() or state.is_over:
+	if window == null or window.mover.is_down() or state.over:
 		return []
 	var mover := window.mover
 	if (
@@ -269,7 +269,7 @@ static func resume_movement(state: CombatState, window: ReactionWindow) -> Array
 ## Ennemi caché de `mover` sur cette case, ou `null`.
 static func _hidden_enemy_at(state: CombatState, mover: Combatant, cell: Vector2i) -> Combatant:
 	for combatant in state.combatants:
-		if not combatant.is_dead and combatant.position == cell and Stealth.is_hidden_from(state, combatant, mover):
+		if not combatant.dead and combatant.position == cell and Stealth.is_hidden_from(state, combatant, mover):
 			return combatant
 	return null
 
@@ -278,7 +278,7 @@ static func _hidden_enemy_at(state: CombatState, mover: Combatant, cell: Vector2
 static func sharing_cell(state: CombatState, combatant: Combatant) -> Array[Combatant]:
 	var found: Array[Combatant] = []
 	for other in state.combatants:
-		if other != combatant and not other.is_dead and other.position == combatant.position:
+		if other != combatant and not other.dead and other.position == combatant.position:
 			found.append(other)
 	return found
 
@@ -287,7 +287,7 @@ static func sharing_cell(state: CombatState, combatant: Combatant) -> Array[Comb
 ## Creatures ») : « you have the Prone condition unless you are Tiny or are
 ## of a larger size than the other creature ».
 static func squeezed(state: CombatState, combatant: Combatant) -> Array[CombatEvent]:
-	if combatant == null or combatant.is_dead or Effects.has_effect(state, combatant, Effect.PRONE):
+	if combatant == null or combatant.dead or Effects.has_effect(state, combatant, Effect.PRONE):
 		return []
 	for other in sharing_cell(state, combatant):
 		if combatant.definition.size <= other.definition.size and combatant.definition.size != CharacterDef.Size.TINY:

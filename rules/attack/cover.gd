@@ -38,7 +38,7 @@ static func cover_cells_between(
 		if (
 			combatant == attacker
 			or combatant == target
-			or combatant.is_dead
+			or combatant.dead
 			or Stealth.is_hidden_from(state, combatant, attacker)
 		):
 			continue

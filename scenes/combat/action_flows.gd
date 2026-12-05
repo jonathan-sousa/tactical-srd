@@ -149,7 +149,7 @@ func _magic_candidates() -> Array[Combatant]:
 	for combatant in session.state.combatants:
 		if combatant == session.player:
 			continue
-		if MagicAction.can_target(session.state, session.player, item, combatant).is_empty():
+		if MagicAction.validate_target(session.state, session.player, item, combatant).is_empty():
 			found.append(combatant)
 	return found
 
@@ -162,7 +162,7 @@ func _aim_dart(cell: Vector2i) -> void:
 	if (
 		target == null
 		or target == session.player
-		or not MagicAction.can_target(session.state, session.player, item, target).is_empty()
+		or not MagicAction.validate_target(session.state, session.player, item, target).is_empty()
 	):
 		session.magic_charges = 0
 		session.magic_targets.clear()

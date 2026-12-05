@@ -63,7 +63,7 @@ func accepts(action: Action, trigger_creature: Combatant) -> bool:
 				)
 				return (
 					strike != null
-					and not strike.is_reaction
+					and not strike.opportunity
 					and strike.mode == mode
 					and strike.target == trigger_creature
 				)

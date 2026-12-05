@@ -63,18 +63,18 @@ func refresh() -> void:
 	session.board.ground_items = ground_map
 
 	# Armes : plus de javelots, on revient à l'arme de corps à corps.
-	if session.weapon == null or not AttackAction.weapon_available(session.state, session.player, session.weapon):
+	if session.weapon == null or not AttackAction.is_weapon_available(session.state, session.player, session.weapon):
 		session.weapon = session.player.melee_weapon()
 		if session.weapon == null:
 			for weapon in session.player.weapons():
-				if AttackAction.weapon_available(session.state, session.player, weapon):
+				if AttackAction.is_weapon_available(session.state, session.player, weapon):
 					session.weapon = weapon
 					break
 	for weapon: WeaponDef in session.weapon_buttons:
 		var button := session.weapon_buttons[weapon]
 		button.text = HudTexts.weapon_button(session.player, weapon)
 		button.set_pressed_no_signal(weapon == session.weapon)
-		button.disabled = not AttackAction.weapon_available(session.state, session.player, weapon)
+		button.disabled = not AttackAction.is_weapon_available(session.state, session.player, weapon)
 	for mode: StringName in session.unarmed_buttons:
 		session.unarmed_buttons[mode].set_pressed_no_signal(
 			session.weapon.is_unarmed() and session.unarmed_mode == mode
@@ -124,7 +124,7 @@ func refresh() -> void:
 func _spread_shared_tokens() -> void:
 	for combatant: Combatant in session.tokens:
 		var token := session.tokens[combatant]
-		if combatant.is_dead or token.cell != combatant.position:
+		if combatant.dead or token.cell != combatant.position:
 			continue
 		var center := session.board.cell_center(token.cell)
 		var sharing := Movement.sharing_cell(session.state, combatant)

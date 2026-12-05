@@ -74,7 +74,7 @@ func _validate(state: CombatState) -> StringName:
 	else:
 		if target.side == actor.side:
 			return TARGET_NOT_ENEMY
-		if target.is_dead:
+		if target.dead:
 			return TARGET_DEAD
 		if Stealth.is_hidden_from(state, target, actor):
 			return NO_TARGET
@@ -182,7 +182,7 @@ static func from_record(entry: Dictionary, actor: Combatant, state: CombatState)
 ## L'arme peut-elle servir à attaquer maintenant ? La frappe à mains nues,
 ## toujours ; une arme portée ou à portée de main (ramassée pendant
 ## l'attaque), avec des munitions si elle en demande.
-static func weapon_available(state: CombatState, actor: Combatant, weapon: WeaponDef) -> bool:
+static func is_weapon_available(state: CombatState, actor: Combatant, weapon: WeaponDef) -> bool:
 	if weapon.is_unarmed():
 		return true
 	if weapon.has_property(WeaponDef.AMMUNITION) and actor.quantity(weapon) <= 0:

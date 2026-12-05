@@ -27,7 +27,7 @@ static func save_dc(damage: int) -> int:
 static func after_damage(state: CombatState, target: Combatant, amount: int) -> Array[CombatEvent]:
 	if not Effects.has_effect(state, target, Effect.CONCENTRATING):
 		return []
-	if target.is_down() or target.is_dead:
+	if target.is_down() or target.dead:
 		return lose(state, target, ConcentrationLostEvent.DOWN)
 	if amount <= 0:
 		return []
