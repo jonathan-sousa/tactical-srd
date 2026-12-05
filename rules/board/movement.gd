@@ -205,7 +205,7 @@ static func walk(
 		var blocker := _hidden_enemy_at(state, mover, path[i])
 		if blocker != null:
 			events.append_array(trip.flush())
-			events.append_array(Stealth.reveal(state, blocker, RevealedEvent.BUMPED, mover))
+			events.append_array(Stealth.reveal(state, blocker, CombatantRevealedEvent.BUMPED, mover))
 			events.append_array(Stealth.reveal_exposed(state, mover))
 			return events
 		var skip: Array[Combatant] = []
@@ -229,7 +229,7 @@ static func walk(
 			var noticer := Stealth.noticer(state, mover, path[i])
 			if noticer != null:
 				events.append_array(trip.flush())
-				events.append_array(Stealth.reveal(state, mover, RevealedEvent.NOTICED, noticer))
+				events.append_array(Stealth.reveal(state, mover, CombatantRevealedEvent.NOTICED, noticer))
 				trip.unseen = false
 		# Action préparée : le pas fini, son déclencheur peut s'être produit.
 		var fired := Readying.next_ready_trigger(state)
@@ -335,14 +335,14 @@ class _Trip:
 	func flush() -> Array[CombatEvent]:
 		var events: Array[CombatEvent] = []
 		if not _walked.is_empty():
-			events.append(MovedEvent.new(mover, _from, _walked, unseen))
+			events.append(CombatantMovedEvent.new(mover, _from, _walked, unseen))
 			_from = mover.position
 			_walked = []
 		for k in dragged.size():
 			if not _dragged_paths[k].is_empty():
 				var path: Array[Vector2i] = []
 				path.assign(_dragged_paths[k])
-				events.append(MovedEvent.new(dragged[k], _dragged_from[k], path, false, true))
+				events.append(CombatantMovedEvent.new(dragged[k], _dragged_from[k], path, false, true))
 				_dragged_from[k] = dragged[k].position
 				_dragged_paths[k] = []
 		return events

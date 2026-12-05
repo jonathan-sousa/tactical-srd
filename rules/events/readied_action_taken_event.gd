@@ -1,5 +1,5 @@
 ## Un combattant joue son action préparée, par sa réaction.
-class_name ReadiedTakenEvent
+class_name ReadiedActionTakenEvent
 extends CombatEvent
 
 var combatant: Combatant

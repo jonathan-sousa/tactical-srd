@@ -63,7 +63,7 @@ func test_opportunity_attack_hits_then_the_move_resumes() -> void:
 	assert_bool(result.opportunity).is_true()
 	assert_bool(result.hit).is_true()
 	assert_int(_goblin.hp).is_equal(5)
-	assert_object(events.back()).is_instanceof(MovedEvent)
+	assert_object(events.back()).is_instanceof(CombatantMovedEvent)
 	assert_that(_goblin.position).is_equal(Vector2i(6, 3))
 	assert_int(_state.movement_left).is_equal(4)
 	assert_bool(_fighter.reaction_available).is_false()
@@ -91,14 +91,14 @@ func test_opportunity_attack_can_end_the_combat() -> void:
 func test_disengaged_mover_provokes_nothing() -> void:
 	_run(StandardAction.new(_goblin, StandardAction.DISENGAGE))
 	var events := _goblin_walks_away()
-	assert_object(events[0]).is_instanceof(MovedEvent)
+	assert_object(events[0]).is_instanceof(CombatantMovedEvent)
 	assert_object(_state.pending).is_null()
 	assert_that(_goblin.position).is_equal(Vector2i(6, 3))
 
 
 func test_moving_within_reach_provokes_nothing() -> void:
 	var events := _run(MoveAction.new(_goblin, Vector2i(4, 4)))
-	assert_object(events[0]).is_instanceof(MovedEvent)
+	assert_object(events[0]).is_instanceof(CombatantMovedEvent)
 	assert_object(_state.pending).is_null()
 
 
@@ -125,7 +125,7 @@ func test_entering_reach_is_free_but_leaving_it_triggers() -> void:
 	_fighter.position = Vector2i(1, 1)
 	_goblin.position = Vector2i(3, 1)
 	var events := _run(MoveAction.new(_goblin, Vector2i(0, 3)))
-	assert_object(events[0]).is_instanceof(MovedEvent)
+	assert_object(events[0]).is_instanceof(CombatantMovedEvent)
 	assert_object(events.back()).is_instanceof(ReactionTriggeredEvent)
 	assert_int(GridPathfinder.chebyshev(_goblin.position, _fighter.position)).is_equal(1)
 

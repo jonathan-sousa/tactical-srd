@@ -23,7 +23,7 @@ extends Action
 
 enum Mode { GRAPPLE, SHOVE }
 
-## Causes du jet de sauvegarde, pour le journal (SavingThrowEvent.cause).
+## Causes du jet de sauvegarde, pour le journal (SavingThrowRolledEvent.cause).
 const GRAPPLE_CAUSE := &"grapple"
 const SHOVE_CAUSE := &"shove"
 
@@ -125,7 +125,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	else:
 		_spend_action(state)
 	var events := Hands.apply(state, actor, plan)
-	events.append_array(Stealth.reveal(state, actor, RevealedEvent.ATTACKED))
+	events.append_array(Stealth.reveal(state, actor, CombatantRevealedEvent.ATTACKED))
 	var save_dc := dc(actor)
 	var ability := SavingThrows.choice(state, victim, save_dc)
 	var cause := GRAPPLE_CAUSE if mode == Mode.GRAPPLE else SHOVE_CAUSE

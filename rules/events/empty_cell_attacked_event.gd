@@ -1,6 +1,6 @@
 ## Attaque à l'aveugle sur une case où ne se trouve personne : elle rate
 ## (SRD « Unseen Attackers and Targets »).
-class_name AttackedEmptyCellEvent
+class_name EmptyCellAttackedEvent
 extends CombatEvent
 
 var attacker: Combatant

@@ -58,7 +58,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, skill, Dice.RollMode.NORMAL, bonus, DC)
 	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= DC
-		var event := StudiedEvent.new(actor, target, skill, roll, bonus, DC, success)
+		var event := StudyAttemptedEvent.new(actor, target, skill, roll, bonus, DC, success)
 		event.lucky = roll.luck_rerolls > 0
 		if success and not state.known_monsters.has(target.definition.id):
 			state.known_monsters.append(target.definition.id)

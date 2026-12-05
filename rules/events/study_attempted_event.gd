@@ -1,7 +1,6 @@
-## Un combattant a pris l'action Influencer : test de Charisme
-## (Intimidation ou Persuasion), avec le désavantage. Réussi, `target` quitte
-## le combat : il s'enfuit (Intimidation) ou se rend (Persuasion).
-class_name InfluencedEvent
+## Un combattant a pris l'action Étudier : test d'Intelligence (Arcanes…)
+## contre DD 10. Réussi, le type de monstre de `target` est connu.
+class_name StudyAttemptedEvent
 extends CombatEvent
 
 var combatant: Combatant

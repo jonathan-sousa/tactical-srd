@@ -1,5 +1,5 @@
 ## Un combattant a regagné des PV (Second Wind).
-class_name HealedEvent
+class_name CombatantHealedEvent
 extends CombatEvent
 
 var combatant: Combatant

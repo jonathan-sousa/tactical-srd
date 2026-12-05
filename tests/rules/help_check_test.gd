@@ -100,7 +100,7 @@ func test_the_assisted_check_rolls_two_dice_and_uses_the_help() -> void:
 	var assisted := _event(events, CheckAssistedEvent) as CheckAssistedEvent
 	assert_object(assisted).is_not_null()
 	assert_object(assisted.helper).is_same(_rogue)
-	var searched := _event(events, SearchedEvent) as SearchedEvent
+	var searched := _event(events, SearchAttemptedEvent) as SearchAttemptedEvent
 	assert_int(searched.total()).is_equal(16)
 	assert_array(searched.found).contains_exactly([_goblin()])
 	# L'aide ne sert qu'une fois.

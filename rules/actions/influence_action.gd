@@ -80,7 +80,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, skill, Dice.RollMode.DISADVANTAGE, bonus, dc)
 	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= dc
-		var event := InfluencedEvent.new(actor, target, skill, roll, bonus, dc, success)
+		var event := InfluenceAttemptedEvent.new(actor, target, skill, roll, bonus, dc, success)
 		event.lucky = roll.luck_rerolls > 0
 		var events: Array[CombatEvent] = [event]
 		if success:

@@ -58,11 +58,11 @@ func _run(state: CombatState, action: Action, dice: Dice = FixedDice.new([])) ->
 	return action.execute(state, dice)
 
 
-static func _moves(events: Array[CombatEvent]) -> Array[MovedEvent]:
-	var moves: Array[MovedEvent] = []
+static func _moves(events: Array[CombatEvent]) -> Array[CombatantMovedEvent]:
+	var moves: Array[CombatantMovedEvent] = []
 	for event: CombatEvent in events:
-		if event is MovedEvent:
-			moves.append(event as MovedEvent)
+		if event is CombatantMovedEvent:
+			moves.append(event as CombatantMovedEvent)
 	return moves
 
 
@@ -138,8 +138,8 @@ func test_bumping_a_hidden_enemy_from_an_ally_cell_stops_there() -> void:
 	var events := _run(state, MoveAction.new(fighter, Vector2i(3, 0)))
 	assert_that(fighter.position).is_equal(Vector2i(1, 0))
 	assert_int(state.movement_left).is_equal(5)
-	assert_object(events.back()).is_instanceof(RevealedEvent)
-	assert_str((events.back() as RevealedEvent).reason).is_equal(RevealedEvent.BUMPED)
+	assert_object(events.back()).is_instanceof(CombatantRevealedEvent)
+	assert_str((events.back() as CombatantRevealedEvent).reason).is_equal(CombatantRevealedEvent.BUMPED)
 	assert_array(Movement.sharing_cell(state, fighter)).contains_exactly([state.party()[1]])
 
 

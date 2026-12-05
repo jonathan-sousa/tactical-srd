@@ -31,7 +31,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var expression := DiceExpression.parse(feature.healing_dice).with_modifier(actor.definition.level)
 	var roll := dice.roll(expression)
 	var healed := actor.heal(roll.total)
-	return [HealedEvent.new(actor, healed, roll, actor.hp)]
+	return [CombatantHealedEvent.new(actor, healed, roll, actor.hp)]
 
 
 func to_dict() -> Dictionary:

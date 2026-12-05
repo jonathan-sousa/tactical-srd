@@ -15,7 +15,7 @@ static func ready(state: CombatState, plan: ReadiedPlan) -> Array[CombatEvent]:
 	)
 	plan.seen = _ready_targets(state, plan)
 	state.readied_plans[plan.combatant] = plan
-	return [ReadiedEvent.new(plan)]
+	return [ActionReadiedEvent.new(plan)]
 
 
 ## Action préparée de ce combattant, ou `null` (aucune, ou plus valable).
@@ -37,7 +37,7 @@ static func open_ready_window(
 ) -> Array[CombatEvent]:
 	var plan := state.readied_plans[readier]
 	state.pending = ReadyWindow.new(readier, trigger, plan, move)
-	return [ReadyTriggeredEvent.new(readier, trigger, plan)]
+	return [ReadyTriggerOccurredEvent.new(readier, trigger, plan)]
 
 
 ## Premier déclencheur d'action préparée qui vient de se produire, ou `null`

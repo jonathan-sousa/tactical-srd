@@ -306,7 +306,7 @@ func test_second_wind_heals_as_a_bonus_action() -> void:
 	_fighter.hp = 3
 	# 1d10 + 1 : 6 + 1 = 7.
 	var events := _run(SecondWindAction.new(_fighter), [6])
-	var healed := events[0] as HealedEvent
+	var healed := events[0] as CombatantHealedEvent
 	assert_int(healed.amount).is_equal(7)
 	assert_int(_fighter.hp).is_equal(10)
 	assert_int(_fighter.uses_left(Feature.SECOND_WIND)).is_equal(1)
@@ -318,7 +318,7 @@ func test_second_wind_heals_as_a_bonus_action() -> void:
 func test_second_wind_does_not_exceed_max_hp() -> void:
 	_start_next_to_goblin()
 	_fighter.hp = 10
-	var healed := _run(SecondWindAction.new(_fighter), [9])[0] as HealedEvent
+	var healed := _run(SecondWindAction.new(_fighter), [9])[0] as CombatantHealedEvent
 	assert_int(healed.amount).is_equal(2)
 	assert_int(_fighter.hp).is_equal(12)
 

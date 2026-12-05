@@ -356,9 +356,9 @@ func test_falling_unconscious_drops_what_is_held() -> void:
 	_fight([Vector2i(1, 0)])
 	var greatsword := _weapon(_fighter, &"greatsword")
 	var events := HitPoints.apply_damage(_state, _fighter, _fighter.hp, DamageType.Type.SLASHING)
-	var dropped: WeaponsDroppedEvent = null
+	var dropped: ItemsDroppedEvent = null
 	for event in events:
-		if event is WeaponsDroppedEvent:
+		if event is ItemsDroppedEvent:
 			dropped = event
 	assert_object(dropped).is_not_null()
 	assert_array(dropped.items).contains_exactly([greatsword])
@@ -380,7 +380,7 @@ func test_empty_hands_drop_nothing() -> void:
 	_fight([Vector2i(9, 7)])
 	_fighter.held.clear()
 	var events := HitPoints.apply_damage(_state, _fighter, _fighter.hp, DamageType.Type.SLASHING)
-	assert_bool(events.any(func(event: CombatEvent) -> bool: return event is WeaponsDroppedEvent)).is_false()
+	assert_bool(events.any(func(event: CombatEvent) -> bool: return event is ItemsDroppedEvent)).is_false()
 	assert_array(_state.ground).is_empty()
 
 

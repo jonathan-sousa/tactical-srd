@@ -109,7 +109,7 @@ func test_the_held_spell_is_released_by_the_reaction_without_new_charges() -> vo
 	var events := release.execute(_state, _dice([1, 2, 3]))
 	assert_int(_goblin().hp).is_equal(40 - (2 + 3 + 4))
 	assert_int(_rogue.quantity_of(_wand.id)).is_equal(6)
-	var missile := _event(events, MagicMissileEvent) as MagicMissileEvent
+	var missile := _event(events, MagicMissileCastEvent) as MagicMissileCastEvent
 	assert_int(missile.charges_left).is_equal(6)
 	# Plus d'autre fléchette qu'au moment de préparer.
 	var more := MagicAction.new(_rogue, _wand, 2, _darts(_goblin(), 4))
@@ -140,7 +140,7 @@ func test_damage_calls_for_a_constitution_save() -> void:
 	# Le jet prend les dés de l'action en cours (CombatState.current_dice).
 	_state.current_dice = _dice([7])
 	var events := HitPoints.apply_damage(_state, _rogue, 7, DamageType.Type.SLASHING)
-	var save := _event(events, ConcentrationSaveEvent) as ConcentrationSaveEvent
+	var save := _event(events, ConcentrationSaveRolledEvent) as ConcentrationSaveRolledEvent
 	assert_object(save).is_not_null()
 	assert_int(save.dc).is_equal(10)
 	assert_int(save.total()).is_equal(9)
@@ -155,7 +155,7 @@ func test_a_successful_save_keeps_the_spell() -> void:
 	_run(_ready_magic(1))
 	_state.current_dice = _dice([12])
 	var events := HitPoints.apply_damage(_state, _rogue, 3, DamageType.Type.SLASHING)
-	assert_bool((_event(events, ConcentrationSaveEvent) as ConcentrationSaveEvent).success).is_true()
+	assert_bool((_event(events, ConcentrationSaveRolledEvent) as ConcentrationSaveRolledEvent).success).is_true()
 	assert_bool(Effects.has_effect(_state, _rogue, Effect.CONCENTRATING)).is_true()
 	assert_object(Readying.readied_plan(_state, _rogue)).is_not_null()
 
@@ -173,7 +173,7 @@ func test_falling_unconscious_breaks_concentration() -> void:
 	assert_bool(Effects.has_effect(_state, _rogue, Effect.CONCENTRATING)).is_false()
 	assert_object(Readying.readied_plan(_state, _rogue)).is_null()
 	assert_object(_event(events, ConcentrationLostEvent)).is_not_null()
-	assert_object(_event(events, ConcentrationSaveEvent)).is_null()
+	assert_object(_event(events, ConcentrationSaveRolledEvent)).is_null()
 
 
 func test_the_spell_dissipates_at_the_start_of_the_next_turn() -> void:

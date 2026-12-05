@@ -173,7 +173,7 @@ func test_inspiration_on_a_failed_ability_check() -> void:
 	assert_object(window).is_not_null()
 	assert_str(window.test.label).is_equal(D20Test.PERCEPTION)
 	var events := UseInspirationAction.new(fighter).execute(state, _dice([19]))
-	var searched := _first(events, SearchedEvent) as SearchedEvent
+	var searched := _first(events, SearchAttemptedEvent) as SearchAttemptedEvent
 	assert_int(searched.roll.natural).is_equal(19)
 	assert_array(searched.found).contains([goblin])
 

@@ -250,7 +250,9 @@ func test_luck_on_hide_and_death_saves_but_not_for_the_fighter() -> void:
 	assert_int(hide.roll.natural).is_equal(10)
 	assert_bool(hide.lucky).is_true()
 	assert_array(HitPoints.roll_death_save(_state, _rogue, _dice([1]))).is_empty()
-	var save := _first(UseLuckAction.new(_rogue).execute(_state, _dice([12])), DeathSaveEvent) as DeathSaveEvent
+	var save := (
+		_first(UseLuckAction.new(_rogue).execute(_state, _dice([12])), DeathSaveRolledEvent) as DeathSaveRolledEvent
+	)
 	assert_int(save.natural).is_equal(12)
 	assert_bool(save.lucky).is_true()
 	# Le Guerrier n'est pas halfelin : pas de question sur un 1.
