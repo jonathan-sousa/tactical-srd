@@ -115,7 +115,10 @@ func test_savage_attacker_shows_the_discarded_roll() -> void:
 	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
 	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	var result := AttackResolver.roll_attack(fighter, goblin, Fixtures.greatsword(), FixedDice.new([15]))
-	AttackResolver.roll_damage(result, FixedDice.new([2, 2, 6, 5]), 1, true)
+	# Savage Attacker : deux jets, le second gardé (KeepDamageRollAction).
+	var dice := FixedDice.new([2, 2, 6, 5])
+	result.discarded_damage_roll = AttackResolver.roll_weapon_damage(result, dice, 1)
+	AttackResolver.set_weapon_damage(result, AttackResolver.roll_weapon_damage(result, dice, 1))
 	assert_str(LogTexts.attack_detail(result)).ends_with("2d6+3 : 6 + 5 + 3 ; meilleur de deux jets, l'autre faisait 7")
 
 
