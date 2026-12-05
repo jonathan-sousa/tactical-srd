@@ -36,7 +36,7 @@ func _play_turn(dice: Dice) -> Array[Action]:
 	var actor := _state.active()
 	var played: Array[Action] = []
 	for i in EnemyAI.MAX_ACTIONS_PER_TURN:
-		if _state.is_over or _state.active() != actor:
+		if _state.over or _state.active() != actor:
 			break
 		var action := EnemyAI.next_action(_state, actor)
 		(
@@ -49,7 +49,7 @@ func _play_turn(dice: Dice) -> Array[Action]:
 		while _state.pending != null:
 			EnemyAI.decide(_state).execute(_state, dice)
 	(
-		assert_bool(_state.is_over or _state.active() != actor)
+		assert_bool(_state.over or _state.active() != actor)
 		. override_failure_message("Le tour ne se termine pas.")
 		. is_true()
 	)

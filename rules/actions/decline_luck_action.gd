@@ -10,7 +10,7 @@ func answers() -> Script:
 	return LuckWindow
 
 
-func usable_while_incapacitated() -> bool:
+func is_usable_while_incapacitated() -> bool:
 	return true
 
 

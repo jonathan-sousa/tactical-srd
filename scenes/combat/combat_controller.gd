@@ -379,7 +379,7 @@ func _start_combat() -> void:
 ## Public : les tests le relancent après un changement fait à la main.
 func after_action() -> void:
 	_combat_hud.refresh()
-	if _session.state.is_over:
+	if _session.state.over:
 		_show_result()
 	elif _session.state.active().side == Combatant.Side.ENEMY:
 		await _play_enemy_turn()
@@ -405,7 +405,7 @@ func _play_ai_turn() -> void:
 	_combat_hud.refresh()
 	var actor := _session.state.active()
 	for i in EnemyAI.MAX_ACTIONS_PER_TURN:
-		if _session.state.is_over or _session.state.active() != actor:
+		if _session.state.over or _session.state.active() != actor:
 			break
 		await _enemy_pause()
 		var action := EnemyAI.next_action(_session.state, actor)
@@ -424,7 +424,7 @@ func _play_ai_turn() -> void:
 func _play_replay_turn() -> void:
 	_session.busy = true
 	var actor := _session.state.active()
-	while not _session.state.is_over and _session.state.active() == actor:
+	while not _session.state.over and _session.state.active() == actor:
 		await _wait(enemy_action_delay)
 		var action := _next_replay_action()
 		if action == null:
@@ -490,7 +490,7 @@ func _play_unconscious_turn() -> void:
 ## d'opportunité ratée, puis relance), d'où la boucle. Public : les tests
 ## et le banc de scénarios posent ainsi une question qu'ils ont provoquée.
 func answer_pending() -> void:
-	while _session.state.pending != null and not _session.state.is_over:
+	while _session.state.pending != null and not _session.state.over:
 		var decision := _session.state.pending
 		var answer: Action
 		var players_choice := decision.decider.side == Combatant.Side.PLAYER
@@ -575,7 +575,7 @@ func _on_turn_started(event: TurnStartedEvent) -> void:
 		_log.add_header(LogTexts.round_header(event.round))
 	_log.add_line(LogTexts.turn_line(event), EventPlayer.LOG_TURN_COLOR)
 	for combatant: Combatant in _session.tokens:
-		_session.tokens[combatant].is_active = combatant == event.combatant
+		_session.tokens[combatant].active = combatant == event.combatant
 	if event.combatant.side == Combatant.Side.PLAYER and event.combatant != _session.player:
 		take_command(event.combatant)
 	_combat_hud.refresh()

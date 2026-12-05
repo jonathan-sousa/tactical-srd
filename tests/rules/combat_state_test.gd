@@ -173,7 +173,7 @@ func test_combat_ends_when_last_enemy_falls() -> void:
 	assert_object(events[2]).is_instanceof(CombatantDiedEvent)
 	var ended := events[3] as CombatEndedEvent
 	assert_int(ended.winner).is_equal(Combatant.Side.PLAYER)
-	assert_bool(_state.is_over).is_true()
+	assert_bool(_state.over).is_true()
 	assert_str(EndTurnAction.new(_fighter).validate(_state)).is_equal(Action.COMBAT_OVER)
 
 
@@ -186,7 +186,7 @@ func test_player_at_zero_hit_points_is_dying_and_the_fight_goes_on() -> void:
 	assert_object(events[events.size() - 2]).is_instanceof(CombatantDownedEvent)
 	assert_object(events.back()).is_instanceof(WeaponsDroppedEvent)
 	assert_bool(_fighter.is_dying()).is_true()
-	assert_bool(_state.is_over).is_false()
+	assert_bool(_state.over).is_false()
 
 
 func test_player_can_start_with_remaining_hit_points() -> void:

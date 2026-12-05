@@ -91,7 +91,7 @@ func test_opportunity_attack_with_the_chosen_melee_weapon() -> void:
 	var events := OpportunityAttackAction.new(fighter, flail).execute(state, _dice([15, 4]))
 	var result := (_first(events, AttackRolledEvent) as AttackRolledEvent).result
 	assert_object(result.weapon).is_same(flail)
-	assert_bool(result.is_opportunity).is_true()
+	assert_bool(result.opportunity).is_true()
 
 
 func test_opportunity_attack_refuses_a_weapon_that_is_not_melee() -> void:

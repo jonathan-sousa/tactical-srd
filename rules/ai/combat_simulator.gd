@@ -45,7 +45,7 @@ func step() -> Array[CombatEvent]:
 	var produced: Array[CombatEvent] = []
 	var actor := state.active()
 	produced.append_array(_play(EnemyAI.next_action(state, actor), actor))
-	while state.pending != null and not state.is_over:
+	while state.pending != null and not state.over:
 		var decision := state.pending
 		produced.append_array(_play(EnemyAI.decide(state), decision.decider))
 	events.append_array(produced)
@@ -59,7 +59,7 @@ func run_to_end() -> void:
 
 
 func is_finished() -> bool:
-	return state.is_over or actions.size() >= MAX_ACTIONS or state.round > MAX_ROUNDS
+	return state.over or actions.size() >= MAX_ACTIONS or state.round > MAX_ROUNDS
 
 
 func _play(action: Action, actor: Combatant) -> Array[CombatEvent]:

@@ -92,7 +92,7 @@ func test_every_standard_action_and_effect_has_texts() -> void:
 
 func test_opportunity_attack_line_shows_disadvantage_reason() -> void:
 	var result := _goblin_attacks([18, 3], Dice.RollMode.DISADVANTAGE)
-	result.is_opportunity = true
+	result.opportunity = true
 	result.advantage = AdvantageResult.new()
 	result.advantage.mode = Dice.RollMode.DISADVANTAGE
 	result.advantage.disadvantages = [AdvantageResolver.TARGET_DODGING]
@@ -123,7 +123,7 @@ func test_thrown_javelin_line() -> void:
 	var fighter := Combatant.new(Fixtures.full_fighter(), Combatant.Side.PLAYER)
 	var goblin := Combatant.new(Fixtures.goblin(), Combatant.Side.ENEMY)
 	var result := AttackResolver.resolve(fighter, goblin, Fixtures.javelin(), FixedDice.new([5]))
-	result.is_ranged = true
+	result.ranged = true
 	assert_str(LogTexts.attack_summary(result)).starts_with("Guerrier lance (Javelot) : ")
 	assert_str(LogTexts.attack_detail(result)).starts_with("5 + 5 = 10")
 
@@ -224,11 +224,11 @@ func test_chip_status_puts_the_state_before_hit_points() -> void:
 	goblin.hp = 0
 	goblin.death_save_successes = 2
 	assert_str(HudTexts.chip_status(goblin, true, false)).is_equal("Mourant")
-	goblin.is_stable = true
+	goblin.stable = true
 	assert_str(HudTexts.chip_status(goblin, true, false)).is_equal("Stabilisé")
 	goblin.knocked_out = true
 	assert_str(HudTexts.chip_status(goblin, true, true)).is_equal("Assommé")
-	goblin.is_dead = true
+	goblin.dead = true
 	assert_str(HudTexts.chip_status(goblin, true, false)).is_equal("Mort")
 
 
@@ -245,7 +245,7 @@ func test_health_text_exact_or_approximate() -> void:
 	assert_str(Texts.health_text(goblin, false)).is_equal("Blessé")
 	goblin.hp = 5
 	assert_str(Texts.health_text(goblin, false)).is_equal("En sang")
-	goblin.is_dead = true
+	goblin.dead = true
 	assert_str(Texts.health_text(goblin, false)).is_equal("mort")
 
 

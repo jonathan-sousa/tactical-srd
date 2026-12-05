@@ -279,7 +279,7 @@ static func add_badge(button: Button, text: String) -> void:
 
 
 ## Le bouton est-il dans un volet (sa bulle se place alors à côté du volet) ?
-func in_flyout(button: Control) -> bool:
+func is_in_flyout(button: Control) -> bool:
 	return _attack_list.is_ancestor_of(button) or _more_list.is_ancestor_of(button)
 
 

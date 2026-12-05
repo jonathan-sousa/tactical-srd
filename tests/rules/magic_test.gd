@@ -116,7 +116,7 @@ func test_the_item_and_its_spell_decide_the_casting() -> void:
 	assert_array(missile.dart_damage).contains_exactly([6, 5])
 	assert_int(_goblin().hp).is_equal(40 - 11)
 	_goblin().position = Vector2i(7, 2)
-	assert_str(MagicAction.can_target(_state, _rogue, _wand, _goblin())).is_equal(Action.TARGET_OUT_OF_RANGE)
+	assert_str(MagicAction.validate_target(_state, _rogue, _wand, _goblin())).is_equal(Action.TARGET_OUT_OF_RANGE)
 
 
 func test_an_item_that_does_not_crumble_rolls_no_d20_on_its_last_charge() -> void:
@@ -165,9 +165,9 @@ func test_targets_must_be_seen_and_within_120_feet() -> void:
 func test_a_dead_creature_is_no_target() -> void:
 	_fight([Vector2i(6, 2), Vector2i(8, 4)])
 	_goblin(1).hp = 0
-	_goblin(1).is_dead = true
+	_goblin(1).dead = true
 	assert_str(_cast(1, [_goblin(0), _goblin(0), _goblin(1)]).validate(_state)).is_equal(Action.NO_TARGET)
-	assert_str(MagicAction.can_target(_state, _rogue, _wand, null)).is_equal(Action.NO_TARGET)
+	assert_str(MagicAction.validate_target(_state, _rogue, _wand, null)).is_equal(Action.NO_TARGET)
 
 
 func test_the_wand_must_be_in_hand_or_drawn_with_the_free_interaction() -> void:
@@ -230,8 +230,8 @@ func test_darts_can_finish_a_goblin() -> void:
 	_fight([Vector2i(6, 2)])
 	_goblin().hp = 5
 	_run(_cast(1, [_goblin(), _goblin(), _goblin()]), [4, 4, 4])
-	assert_bool(_goblin().is_dead).is_true()
-	assert_bool(_state.is_over).is_true()
+	assert_bool(_goblin().dead).is_true()
+	assert_bool(_state.over).is_true()
 
 
 func test_charges_are_kept_from_one_fight_to_the_next() -> void:

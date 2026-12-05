@@ -51,10 +51,10 @@ static func magic_item_of(combatant: Combatant) -> MagicItemDef:
 
 ## Créature que l'on peut viser avec le sort de `magic_item` : vivante, vue,
 ## à portée.
-static func can_target(
+static func validate_target(
 	state: CombatState, caster: Combatant, magic_item: MagicItemDef, target: Combatant
 ) -> StringName:
-	if target == null or target.is_dead:
+	if target == null or target.dead:
 		return NO_TARGET
 	if target != caster and not Targeting.can_see(state, caster, target):
 		return TARGET_NOT_VISIBLE
@@ -114,7 +114,7 @@ func _validate(state: CombatState) -> StringName:
 		if charges < 1 or charges > item.max_charges_per_use or targets.size() != darts_for(item, charges):
 			return INVALID_CHOICE
 		for target in targets:
-			var reason := can_target(state, actor, item, target)
+			var reason := validate_target(state, actor, item, target)
 			if not reason.is_empty():
 				return reason
 		return &""
@@ -127,7 +127,7 @@ func _validate(state: CombatState) -> StringName:
 	if targets.size() != darts_for(item, charges):
 		return INVALID_CHOICE
 	for target in targets:
-		var reason := can_target(state, actor, item, target)
+		var reason := validate_target(state, actor, item, target)
 		if not reason.is_empty():
 			return reason
 	return hands_reason_for(state, actor, item)

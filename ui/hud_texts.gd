@@ -222,13 +222,13 @@ static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
 ## la mort, dessinés en cases à la place de la barre), sinon ses PV exacts ou
 ## approximatifs.
 static func chip_status(combatant: Combatant, exact: bool, hidden: bool) -> String:
-	if combatant.is_dead:
+	if combatant.dead:
 		return "Mort"
 	if combatant.knocked_out:
 		return "Assommé"
 	if hidden:
 		return "Caché"
-	if combatant.is_stable:
+	if combatant.stable:
 		return "Stabilisé"
 	if combatant.is_dying():
 		return "Mourant"
@@ -421,12 +421,12 @@ static func combatant_sheet(combatant: Combatant, state: CombatState, is_enemy: 
 		)
 	)
 	var effects := Effects.effects_on(state, combatant)
-	if not effects.is_empty() or (combatant.is_down() and not combatant.is_dead):
+	if not effects.is_empty() or (combatant.is_down() and not combatant.dead):
 		lines.append("")
 		lines.append(Texts.colored("[b]%s[/b]" % Texts.SHEET_EFFECTS, Palette.GOLD))
 		if combatant.knocked_out:
 			lines.append("• " + Texts.SHEET_KNOCKED_OUT)
-		elif combatant.is_down() and not combatant.is_dead:
+		elif combatant.is_down() and not combatant.dead:
 			lines.append("• " + Texts.SHEET_DOWN)
 		for id in effects:
 			lines.append(

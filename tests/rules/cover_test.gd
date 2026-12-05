@@ -63,7 +63,7 @@ func test_another_creature_in_between_gives_half_cover() -> void:
 
 func test_a_dead_creature_gives_no_cover() -> void:
 	_fight(Vector2i(0, 3), [Vector2i(6, 3), Vector2i(3, 3)])
-	_state.combatants[2].is_dead = true
+	_state.combatants[2].dead = true
 	assert_int(Cover.cover_bonus(_state, _goblin, _fighter)).is_equal(0)
 
 
@@ -115,7 +115,7 @@ func test_cover_raises_the_armor_class_of_the_attack() -> void:
 	var result := _attack_of(events)
 	assert_int(result.cover_bonus).is_equal(2)
 	assert_int(result.target_armor_class).is_equal(18)
-	assert_bool(result.is_hit).is_false()
+	assert_bool(result.hit).is_false()
 	assert_int(_fighter.hp).is_equal(_fighter.definition.max_hp)
 
 

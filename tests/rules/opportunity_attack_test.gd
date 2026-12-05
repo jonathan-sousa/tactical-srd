@@ -60,8 +60,8 @@ func test_opportunity_attack_hits_then_the_move_resumes() -> void:
 	# 15 + 5 = 20 contre CA 15 : touché. 2d6+3 avec 1 et 1 : 5 dégâts.
 	var events := _run(OpportunityAttackAction.new(_fighter), FixedDice.new([15, 1, 1]))
 	var result := (events[0] as AttackRolledEvent).result
-	assert_bool(result.is_opportunity).is_true()
-	assert_bool(result.is_hit).is_true()
+	assert_bool(result.opportunity).is_true()
+	assert_bool(result.hit).is_true()
 	assert_int(_goblin.hp).is_equal(5)
 	assert_object(events.back()).is_instanceof(MovedEvent)
 	assert_that(_goblin.position).is_equal(Vector2i(6, 3))
@@ -83,7 +83,7 @@ func test_opportunity_attack_can_end_the_combat() -> void:
 	_goblin_walks_away()
 	# 20 naturel : 4d6+3 avec quatre 6 = 27 dégâts.
 	_run(OpportunityAttackAction.new(_fighter), FixedDice.new([20, 6, 6, 6, 6]))
-	assert_bool(_state.is_over).is_true()
+	assert_bool(_state.over).is_true()
 	assert_int(_state.winner).is_equal(Combatant.Side.PLAYER)
 	assert_that(_goblin.position).is_equal(Vector2i(4, 3))
 

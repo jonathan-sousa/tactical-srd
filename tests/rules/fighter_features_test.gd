@@ -179,7 +179,7 @@ func test_graze_deals_strength_modifier_on_a_miss() -> void:
 	_start_next_to_goblin()
 	var events := _run(AttackAction.new(_fighter, _goblin, _weapon(&"greatsword")), [5])
 	var graze := events[1] as DamageDealtEvent
-	assert_bool(graze.is_graze).is_true()
+	assert_bool(graze.graze).is_true()
 	assert_int(graze.amount).is_equal(3)
 	assert_int(_goblin.hp).is_equal(7)
 
@@ -224,7 +224,7 @@ func test_slow_reduces_speed_by_two_squares_until_the_fighter_next_turn() -> voi
 	_start([Vector2i(5, 1)])
 	# Javelot lancé à 25 ft : portée normale. 15 + 5, 1d6+3 = 7.
 	var result := _attack(&"javelin", [15, 4])
-	assert_bool(result.is_ranged).is_true()
+	assert_bool(result.ranged).is_true()
 	assert_bool(Effects.has_effect(_state, _goblin, Effect.SLOWED)).is_true()
 	_end_turns(1)
 	assert_object(_state.active()).is_same(_goblin)
@@ -361,7 +361,7 @@ func test_using_inspiration_rerolls_the_d20() -> void:
 	assert_int(used.old_value).is_equal(5)
 	assert_int(used.new_value).is_equal(17)
 	var result := (events[1] as AttackRolledEvent).result
-	assert_bool(result.is_hit).is_true()
+	assert_bool(result.hit).is_true()
 	assert_bool(_fighter.uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
 	assert_int(_goblin.hp).is_equal(0)
 	assert_object(_state.pending).is_null()
@@ -388,7 +388,7 @@ func test_inspiration_rerolls_the_lower_die_with_disadvantage() -> void:
 	var result := (events[1] as AttackRolledEvent).result
 	assert_array(result.d20.rolls).is_equal([12, 19])
 	assert_int(result.d20.natural).is_equal(12)
-	assert_bool(result.is_hit).is_true()
+	assert_bool(result.hit).is_true()
 
 
 func test_opportunity_attack_miss_then_inspiration_then_the_move_resumes() -> void:

@@ -667,7 +667,7 @@ static func colored(text: String, color: Color) -> String:
 ## PV montrés : les chiffres (« PV 7 / 10 ») si `exact`, sinon l'état
 ## (« Blessé »). Un mort est « mort », un personnage à 0 PV « inconscient ».
 static func health_text(combatant: Combatant, exact: bool) -> String:
-	if combatant.is_dead:
+	if combatant.dead:
 		return "mort"
 	if combatant.knocked_out:
 		return "assommé"

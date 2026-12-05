@@ -40,7 +40,7 @@ static func of(hp: int, max_hp: int) -> Status:
 
 
 static func of_combatant(combatant: Combatant) -> Status:
-	if combatant.is_dead or combatant.knocked_out:
+	if combatant.dead or combatant.knocked_out:
 		return Status.DOWN
 	return of(combatant.hp, combatant.definition.max_hp)
 

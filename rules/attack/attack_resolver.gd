@@ -17,13 +17,13 @@ static func resolve(
 	mode: Dice.RollMode = Dice.RollMode.NORMAL,
 ) -> AttackResult:
 	var result := roll_attack(attacker, target, weapon, dice, mode)
-	if result.is_hit:
+	if result.hit:
 		roll_damage(result, dice)
 	return result
 
 
 ## Jet d'attaque seul : d20, total, touché ou raté. Pas de dégâts.
-## `critical_on_hit` : toute touche est un coup critique. `cover_bonus` :
+## `automatic_critical` : toute touche est un coup critique. `cover_bonus` :
 ## abri de la cible, ajouté à sa CA. La Chance du Halfelin n'y est pas : elle
 ## se décide (voir D20Test).
 static func roll_attack(
@@ -32,10 +32,10 @@ static func roll_attack(
 	weapon: WeaponDef,
 	dice: Dice,
 	mode: Dice.RollMode = Dice.RollMode.NORMAL,
-	critical_on_hit: bool = false,
+	automatic_critical: bool = false,
 	cover_bonus: int = 0,
 ) -> AttackResult:
-	var result := prepare_attack(attacker, target, weapon, critical_on_hit, cover_bonus)
+	var result := prepare_attack(attacker, target, weapon, automatic_critical, cover_bonus)
 	_apply_d20(result, dice.roll_d20(mode))
 	return result
 
@@ -46,7 +46,7 @@ static func prepare_attack(
 	attacker: Combatant,
 	target: Combatant,
 	weapon: WeaponDef,
-	critical_on_hit: bool = false,
+	automatic_critical: bool = false,
 	cover_bonus: int = 0,
 ) -> AttackResult:
 	var result := AttackResult.new()
@@ -54,7 +54,7 @@ static func prepare_attack(
 	result.target = target
 	result.weapon = weapon
 	result.damage_type = weapon.damage_type
-	result.critical_on_hit = critical_on_hit
+	result.automatic_critical = automatic_critical
 	# Jet d'attaque : d20 + modificateur de caractéristique + maîtrise.
 	result.attack_bonus = attacker.attack_bonus(weapon)
 	result.cover_bonus = cover_bonus
@@ -73,11 +73,11 @@ static func with_d20(previous: AttackResult, d20: D20Roll) -> AttackResult:
 	result.target_armor_class = previous.target_armor_class
 	result.cover_bonus = previous.cover_bonus
 	result.advantage = previous.advantage
-	result.is_opportunity = previous.is_opportunity
-	result.is_ranged = previous.is_ranged
+	result.opportunity = previous.opportunity
+	result.ranged = previous.ranged
 	result.off_hand = previous.off_hand
 	result.readied = previous.readied
-	result.critical_on_hit = previous.critical_on_hit
+	result.automatic_critical = previous.automatic_critical
 	_apply_d20(result, d20)
 	return result
 
@@ -139,7 +139,7 @@ static func reroll_lowest_damage_die(result: AttackResult, dice: Dice) -> Array[
 ## de l'attaque.
 static func roll_extra_damage(result: AttackResult, feature: Feature, extra: DiceExpression, dice: Dice) -> void:
 	assert(extra != null, "Dés invalides pour %s" % feature.id)
-	if result.is_critical:
+	if result.critical:
 		extra = extra.with_doubled_dice()
 	var roll := dice.roll(extra)
 	result.extra_damage[feature] = roll
@@ -152,12 +152,12 @@ static func _apply_d20(result: AttackResult, d20: D20Roll) -> void:
 	# 20 naturel : touché automatique et critique. 1 naturel : raté
 	# automatique. Sinon, touché si le total atteint la CA.
 	if d20.is_natural_20():
-		result.is_hit = true
+		result.hit = true
 	elif d20.is_natural_1():
-		result.is_hit = false
+		result.hit = false
 	else:
-		result.is_hit = result.attack_total >= result.target_armor_class
-	result.is_critical = d20.is_natural_20() or (result.is_hit and result.critical_on_hit)
+		result.hit = result.attack_total >= result.target_armor_class
+	result.critical = d20.is_natural_20() or (result.hit and result.automatic_critical)
 
 
 static func _weapon_damage_expression(result: AttackResult) -> DiceExpression:
@@ -168,7 +168,7 @@ static func _weapon_damage_expression(result: AttackResult) -> DiceExpression:
 	if result.off_hand:
 		modifier = mini(modifier, 0)
 	var expression := weapon_dice.with_modifier(modifier)
-	if result.is_critical:
+	if result.critical:
 		expression = expression.with_doubled_dice()
 	return expression
 

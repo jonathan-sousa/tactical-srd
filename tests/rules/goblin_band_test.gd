@@ -47,7 +47,7 @@ func _play_turn(dice: Dice) -> Array[Action]:
 	var actor := _state.active()
 	var played: Array[Action] = []
 	for i in EnemyAI.MAX_ACTIONS_PER_TURN:
-		if _state.is_over or _state.active() != actor:
+		if _state.over or _state.active() != actor:
 			break
 		var action := EnemyAI.next_action(_state, actor)
 		(
@@ -201,7 +201,7 @@ func test_band_fights_to_the_end_with_legal_actions_only() -> void:
 		simulator.start()
 		simulator.run_to_end()
 		(
-			assert_bool(simulator.state.is_over)
+			assert_bool(simulator.state.over)
 			. override_failure_message("Graine %d : combat pas fini." % seed_value)
 			. is_true()
 		)

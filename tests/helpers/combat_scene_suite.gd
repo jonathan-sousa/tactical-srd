@@ -102,7 +102,7 @@ func _goblin() -> Combatant:
 func _settle() -> void:
 	for _frame: int in 300:
 		await _runner.simulate_frames(1, 50)
-		if not _scene.session.busy and (_state().is_over or PlayerOptions.is_player_turn(_scene.session)):
+		if not _scene.session.busy and (_state().over or PlayerOptions.is_player_turn(_scene.session)):
 			return
 		if _reaction_panel().visible:
 			return

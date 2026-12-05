@@ -116,7 +116,7 @@ static func passive_perception(combatant: Combatant) -> int:
 static func reveal_exposed(state: CombatState, skip: Combatant = null) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
 	for hidden in state.combatants:
-		if hidden == skip or hidden.is_dead or not is_hidden(state, hidden):
+		if hidden == skip or hidden.dead or not is_hidden(state, hidden):
 			continue
 		for enemy in state.living_enemies_of(hidden):
 			if not enemy.is_down() and sees_cell_of(state, enemy, hidden, hidden.position):

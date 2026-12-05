@@ -28,9 +28,9 @@ static func record(
 	while state.pending != null:
 		_play(state, dice, EnemyAI.decide(state), recorded)
 	var steps := 0
-	while not state.is_over and steps < CombatSimulator.MAX_ACTIONS:
+	while not state.over and steps < CombatSimulator.MAX_ACTIONS:
 		_play(state, dice, EnemyAI.next_action(state, state.active()), recorded)
-		while state.pending != null and not state.is_over:
+		while state.pending != null and not state.over:
 			_play(state, dice, EnemyAI.decide(state), recorded)
 		steps += 1
 	recorded.outcome = CombatRecord.outcome_of(state)
@@ -50,7 +50,7 @@ static func replay(recorded: CombatRecord) -> CombatState:
 	state.start(dice)
 	var index := 0
 	var steps := 0
-	while not state.is_over and steps < CombatSimulator.MAX_ACTIONS:
+	while not state.over and steps < CombatSimulator.MAX_ACTIONS:
 		var deciding := state.pending.decider if state.pending != null else state.active()
 		var action: Action
 		if deciding.side == Combatant.Side.PLAYER:

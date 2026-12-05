@@ -81,7 +81,7 @@ func _init(p_actor: Combatant) -> void:
 ## qui doit décider. Sinon, seules les autres, pour le combattant dont
 ## c'est le tour.
 func validate(state: CombatState) -> StringName:
-	if state.is_over:
+	if state.over:
 		return COMBAT_OVER
 	var decision := state.pending
 	var answered := answers()
@@ -95,7 +95,7 @@ func validate(state: CombatState) -> StringName:
 	elif state.active() != actor:
 		return NOT_YOUR_TURN
 	# Condition Incapacitated : ni action, ni action bonus, ni réaction.
-	if actor.is_down() and not usable_while_incapacitated():
+	if actor.is_down() and not is_usable_while_incapacitated():
 		return INCAPACITATED
 	return _validate(state)
 
@@ -108,7 +108,7 @@ func answers() -> Script:
 
 ## Possible même inconscient ? Seulement finir son tour (et répondre à une
 ## relance de jet contre la mort).
-func usable_while_incapacitated() -> bool:
+func is_usable_while_incapacitated() -> bool:
 	return false
 
 

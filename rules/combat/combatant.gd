@@ -51,9 +51,9 @@ var lost: Array[StringName] = []
 
 # À 0 PV (SRD « Dropping to 0 Hit Points ») : un monstre meurt aussitôt, un
 # personnage perd connaissance et fait des jets contre la mort.
-var is_dead: bool = false
+var dead: bool = false
 ## Stabilisé : à 0 PV, inconscient, mais sans jet contre la mort à faire.
-var is_stable: bool = false
+var stable: bool = false
 var death_save_successes: int = 0
 var death_save_failures: int = 0
 
@@ -85,12 +85,12 @@ func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_position: Vecto
 ## Hors de combat : mort, à 0 PV et inconscient, ou assommé (condition
 ## Unconscious : Incapacitated, à terre, vitesse 0).
 func is_down() -> bool:
-	return hp <= 0 or is_dead or knocked_out
+	return hp <= 0 or dead or knocked_out
 
 
 ## À 0 PV, vivant et pas stabilisé : jets contre la mort à chaque tour.
 func is_dying() -> bool:
-	return hp <= 0 and not is_dead and not is_stable
+	return hp <= 0 and not dead and not stable
 
 
 ## CA (SRD « Armor Class ») : celle de son armure ; sans armure, celle du
@@ -159,13 +159,13 @@ func short_name() -> String:
 ## mort repartent de zéro. Un mort ne regagne rien.
 func heal(amount: int) -> int:
 	assert(amount >= 0, "Des soins ne peuvent pas être négatifs.")
-	if is_dead:
+	if dead:
 		return 0
 	var gained := mini(amount, definition.max_hp - hp)
 	hp += gained
 	if gained > 0:
 		reset_death_saves()
-		is_stable = false
+		stable = false
 		knocked_out = false
 	return gained
 

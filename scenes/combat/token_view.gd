@@ -55,9 +55,9 @@ const GHOST_ALPHA := 0.35
 var combatant: Combatant
 ## Case où le pion est affiché : la vraie, ou la dernière connue s'il est caché.
 var cell: Vector2i
-var is_active := false:
+var active := false:
 	set(value):
-		is_active = value
+		active = value
 		queue_redraw()
 ## Mis en évidence (survol de sa pastille d'initiative) : anneau blanc.
 var highlighted := false:
@@ -67,9 +67,9 @@ var highlighted := false:
 ## Caché : affiché en transparence.
 # Note Godot : `self_modulate` ne teinte que ce nœud ; `modulate` sert aux
 # clignotements et à l'assombrissement, sans se mélanger à la transparence.
-var is_ghost := false:
+var ghost := false:
 	set(value):
-		is_ghost = value
+		ghost = value
 		self_modulate = Color(1, 1, 1, GHOST_ALPHA) if value else Color.WHITE
 
 ## PV exacts sur la barre. Faux pour un ennemi quand le réglage « PV
@@ -197,10 +197,10 @@ func die() -> void:
 func _draw_feet_ring(color: Color) -> void:
 	draw_set_transform(Vector2(0, RADIUS - 4.0), 0.0, Vector2(1.0, 0.45))
 	draw_circle(Vector2.ZERO, RADIUS - 2.0, Color(color, 0.35))
-	var ring := ACTIVE_RING_COLOR if is_active and not combatant.is_down() else color
+	var ring := ACTIVE_RING_COLOR if active and not combatant.is_down() else color
 	if highlighted:
 		ring = HIGHLIGHT_COLOR
-	draw_arc(Vector2.ZERO, RADIUS - 2.0, 0.0, TAU, 48, ring, 4.0 if is_active or highlighted else 3.0)
+	draw_arc(Vector2.ZERO, RADIUS - 2.0, 0.0, TAU, 48, ring, 4.0 if active or highlighted else 3.0)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -240,7 +240,7 @@ func _draw() -> void:
 		draw_texture_rect(sprite, rect, false)
 		draw_set_transform(Vector2.ZERO)
 	else:
-		if is_active and not combatant.is_down():
+		if active and not combatant.is_down():
 			draw_arc(Vector2.ZERO, RADIUS + 5.0, 0.0, TAU, 48, ACTIVE_RING_COLOR, 3.0)
 		draw_circle(Vector2.ZERO, RADIUS, color)
 		draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 48, color.darkened(0.4), 2.0)
@@ -261,7 +261,7 @@ func _draw() -> void:
 	if not exact_hp:
 		var status := (
 			HealthStatus.Status.DOWN
-			if combatant.is_dead
+			if combatant.dead
 			else HealthStatus.of(roundi(_shown_hp), combatant.definition.max_hp)
 		)
 		ratio = HealthStatus.bar_fraction(status)
@@ -310,7 +310,7 @@ func _draw() -> void:
 		draw_rect(Rect2(origin + Vector2(-4, -label_size.y + 4), label_size + Vector2(8, 2)), Color(0, 0, 0, 0.7))
 		draw_string(font, origin, label_text, HORIZONTAL_ALIGNMENT_CENTER, -1, LABEL_FONT_SIZE, Color.WHITE)
 
-	if combatant.is_dead:
+	if combatant.dead:
 		var arm := RADIUS * 0.7
 		draw_line(Vector2(-arm, -arm), Vector2(arm, arm), DEAD_MARK_COLOR, 4.0)
 		draw_line(Vector2(-arm, arm), Vector2(arm, -arm), DEAD_MARK_COLOR, 4.0)

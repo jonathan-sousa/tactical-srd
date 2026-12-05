@@ -20,7 +20,7 @@ func answers() -> Script:
 
 
 # C'est le joueur qui ordonne ses personnages, pas une action de l'un d'eux.
-func usable_while_incapacitated() -> bool:
+func is_usable_while_incapacitated() -> bool:
 	return true
 
 

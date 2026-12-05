@@ -47,7 +47,7 @@ func _validate(state: CombatState) -> StringName:
 		return ACTION_ALREADY_USED
 	if not skill.is_empty():
 		return _validate_assist(state)
-	if target == null or target == actor or target.is_dead:
+	if target == null or target == actor or target.dead:
 		return NO_TARGET
 	if GridPathfinder.chebyshev(actor.position, target.position) > 1:
 		return TARGET_OUT_OF_REACH
@@ -92,7 +92,7 @@ func _stabilize(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		event.lucky = roll.luck_rerolls > 0
 		var events: Array[CombatEvent] = [event]
 		if success:
-			target.is_stable = true
+			target.stable = true
 			target.reset_death_saves()
 			events.append_array(state.check_end())
 		return events

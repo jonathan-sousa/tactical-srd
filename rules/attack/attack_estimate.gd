@@ -39,13 +39,13 @@ static func of(
 	estimate.cover_bonus = Cover.HALF_COVER_BONUS if not estimate.cover_cells.is_empty() else 0
 	var single := _single_hit_chance(attacker.attack_bonus(weapon), target.armor_class() + estimate.cover_bonus)
 	estimate.hit_chance = _with_mode(single, mode)
-	var always_critical := AttackSequence.critical_on_hit(attacker, target)
+	var always_critical := AttackSequence.is_automatic_critical(attacker, target)
 	estimate.critical_chance = estimate.hit_chance if always_critical else _with_mode(1.0 / 20.0, mode)
 
-	var is_ranged := Targeting.attack_kind(attacker, target, weapon) == Targeting.AttackKind.RANGED
+	var ranged := Targeting.attack_kind(attacker, target, weapon) == Targeting.AttackKind.RANGED
 	var dice := weapon.base_damage()
 	var count := dice.count * (2 if always_critical else 1)
-	var lowest_die := mini(Features.weapon_die_floor(attacker, weapon, is_ranged), dice.sides)
+	var lowest_die := mini(Features.weapon_die_floor(attacker, weapon, ranged), dice.sides)
 	var modifier := attacker.damage_modifier(weapon)
 	if off_hand:
 		modifier = mini(modifier, 0)

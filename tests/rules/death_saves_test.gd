@@ -59,11 +59,11 @@ func _events_of(events: Array[CombatEvent], script: Script) -> Array[CombatEvent
 func test_monster_dies_at_zero_hp() -> void:
 	_start()
 	var events := HitPoints.apply_damage(_state, _goblin, 12, DamageType.Type.SLASHING)
-	assert_bool(_goblin.is_dead).is_true()
+	assert_bool(_goblin.dead).is_true()
 	var died := _events_of(events, CombatantDiedEvent)
 	assert_int(died.size()).is_equal(1)
 	assert_str((died[0] as CombatantDiedEvent).cause).is_equal(CombatantDiedEvent.MONSTER_AT_ZERO)
-	assert_bool(_state.is_over).is_true()
+	assert_bool(_state.over).is_true()
 	assert_int(_state.winner).is_equal(Combatant.Side.PLAYER)
 	# Un mort ne tient plus sa case.
 	assert_object(_state.combatant_at(Vector2i(1, 1))).is_null()
@@ -72,13 +72,13 @@ func test_monster_dies_at_zero_hp() -> void:
 func test_character_at_zero_hp_falls_unconscious_and_prone() -> void:
 	_start()
 	var events := HitPoints.apply_damage(_state, _fighter, 12, DamageType.Type.SLASHING)
-	assert_bool(_fighter.is_dead).is_false()
+	assert_bool(_fighter.dead).is_false()
 	assert_bool(_fighter.is_down()).is_true()
 	assert_bool(_fighter.is_dying()).is_true()
 	assert_bool(Effects.has_effect(_state, _fighter, Effect.PRONE)).is_true()
 	assert_int(_events_of(events, CombatantDownedEvent).size()).is_equal(1)
 	# Mourant, il reste en lice et occupe sa case.
-	assert_bool(_state.is_over).is_false()
+	assert_bool(_state.over).is_false()
 	assert_object(_state.combatant_at(Vector2i(0, 1))).is_same(_fighter)
 	assert_int(Movement.speed_in_squares(_state, _fighter)).is_equal(0)
 
@@ -88,11 +88,11 @@ func test_massive_damage_kills_outright() -> void:
 	_fighter.hp = 6
 	# 18 dégâts : 6 pour tomber à 0, il en reste 12, ses PV maximum.
 	var events := HitPoints.apply_damage(_state, _fighter, 18, DamageType.Type.SLASHING)
-	assert_bool(_fighter.is_dead).is_true()
+	assert_bool(_fighter.dead).is_true()
 	assert_str((_events_of(events, CombatantDiedEvent)[0] as CombatantDiedEvent).cause).is_equal(
 		CombatantDiedEvent.MASSIVE_DAMAGE
 	)
-	assert_bool(_state.is_over).is_true()
+	assert_bool(_state.over).is_true()
 	assert_int(_state.winner).is_equal(Combatant.Side.ENEMY)
 
 
@@ -100,7 +100,7 @@ func test_just_below_massive_damage_only_knocks_out() -> void:
 	_start()
 	_fighter.hp = 6
 	HitPoints.apply_damage(_state, _fighter, 17, DamageType.Type.SLASHING)
-	assert_bool(_fighter.is_dead).is_false()
+	assert_bool(_fighter.dead).is_false()
 	assert_bool(_fighter.is_dying()).is_true()
 
 
@@ -169,10 +169,10 @@ func test_three_successes_stabilize_and_end_the_fight_in_defeat() -> void:
 	_drop_fighter()
 	_fighter.death_save_successes = 2
 	var events := _goblin_ends_turn([15])
-	assert_bool(_fighter.is_stable).is_true()
-	assert_bool(_fighter.is_dead).is_false()
+	assert_bool(_fighter.stable).is_true()
+	assert_bool(_fighter.dead).is_false()
 	assert_int(_events_of(events, CombatantStabilizedEvent).size()).is_equal(1)
-	assert_bool(_state.is_over).is_true()
+	assert_bool(_state.over).is_true()
 	assert_int(_state.winner).is_equal(Combatant.Side.ENEMY)
 
 
@@ -181,11 +181,11 @@ func test_three_failures_kill() -> void:
 	_drop_fighter()
 	_fighter.death_save_failures = 2
 	var events := _goblin_ends_turn([5])
-	assert_bool(_fighter.is_dead).is_true()
+	assert_bool(_fighter.dead).is_true()
 	assert_str((_events_of(events, CombatantDiedEvent)[0] as CombatantDiedEvent).cause).is_equal(
 		CombatantDiedEvent.DEATH_SAVES
 	)
-	assert_bool(_state.is_over).is_true()
+	assert_bool(_state.over).is_true()
 
 
 func test_damage_at_zero_hp_is_a_failure_and_two_on_a_critical() -> void:
@@ -195,14 +195,14 @@ func test_damage_at_zero_hp_is_a_failure_and_two_on_a_critical() -> void:
 	assert_int(_fighter.death_save_failures).is_equal(1)
 	assert_int((_events_of(events, DeathSaveEvent)[0] as DeathSaveEvent).natural).is_equal(0)
 	HitPoints.apply_damage(_state, _fighter, 3, DamageType.Type.SLASHING, false, true)
-	assert_bool(_fighter.is_dead).is_true()
+	assert_bool(_fighter.dead).is_true()
 
 
 func test_damage_at_zero_hp_reaching_max_hp_kills() -> void:
 	_start()
 	_drop_fighter()
 	HitPoints.apply_damage(_state, _fighter, 12, DamageType.Type.SLASHING)
-	assert_bool(_fighter.is_dead).is_true()
+	assert_bool(_fighter.dead).is_true()
 
 
 func test_healing_wakes_up_and_resets_death_saves() -> void:
@@ -262,7 +262,7 @@ func test_melee_attack_on_unconscious_target_has_advantage_and_crits() -> void:
 	assert_array(result.advantage.advantages).contains(
 		[AdvantageResolver.TARGET_UNCONSCIOUS, AdvantageResolver.TARGET_PRONE]
 	)
-	assert_bool(result.is_critical).is_true()
+	assert_bool(result.critical).is_true()
 	assert_int(_fighter.death_save_failures).is_equal(2)
 
 
@@ -276,7 +276,7 @@ func test_ranged_attack_on_unconscious_target_from_afar_is_plain() -> void:
 	var result := _attack_of(events)
 	assert_int(result.d20.mode).is_equal(Dice.RollMode.NORMAL)
 	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.TARGET_PRONE_FAR])
-	assert_bool(result.is_critical).is_false()
+	assert_bool(result.critical).is_false()
 	assert_int(_fighter.death_save_failures).is_equal(1)
 
 

@@ -23,11 +23,11 @@ static func apply_damage(
 	target: Combatant,
 	amount: int,
 	type: DamageType.Type,
-	is_graze: bool = false,
-	is_critical: bool = false,
+	graze: bool = false,
+	critical: bool = false,
 	knock_out: bool = false,
 ) -> Array[CombatEvent]:
-	var events := _apply_damage(state, target, amount, type, is_graze, is_critical, knock_out)
+	var events := _apply_damage(state, target, amount, type, graze, critical, knock_out)
 	# Un sort préparé : les dégâts mettent la Concentration à l'épreuve.
 	events.append_array(Concentration.after_damage(state, target, amount))
 	return events
@@ -38,22 +38,22 @@ static func _apply_damage(
 	target: Combatant,
 	amount: int,
 	type: DamageType.Type,
-	is_graze: bool,
-	is_critical: bool,
+	graze: bool,
+	critical: bool,
 	knock_out: bool,
 ) -> Array[CombatEvent]:
 	var max_hp := target.definition.max_hp
-	if target.is_dead or target.hp <= 0:
-		var at_zero: Array[CombatEvent] = [DamageDealtEvent.new(target, amount, type, 0, is_graze)]
-		if target.is_dead:
+	if target.dead or target.hp <= 0:
+		var at_zero: Array[CombatEvent] = [DamageDealtEvent.new(target, amount, type, 0, graze)]
+		if target.dead:
 			return at_zero
 		if amount >= max_hp:
 			at_zero.append_array(_die(state, target, CombatantDiedEvent.MASSIVE_DAMAGE))
 			return at_zero
 		# Un combattant stabilisé qui subit des dégâts recommence ses jets.
-		target.is_stable = false
-		target.death_save_failures += 2 if is_critical else 1
-		at_zero.append(DeathSaveEvent.new(target, 0, is_critical))
+		target.stable = false
+		target.death_save_failures += 2 if critical else 1
+		at_zero.append(DeathSaveEvent.new(target, 0, critical))
 		at_zero.append_array(_check_death_saves(state, target))
 		return at_zero
 
@@ -62,7 +62,7 @@ static func _apply_damage(
 	# corps qui ferait tomber la cible à 0 PV la laisse à 1 PV, inconsciente.
 	if knock_out and amount >= hp_before:
 		target.take_damage(hp_before - 1)
-		var knocked: Array[CombatEvent] = [DamageDealtEvent.new(target, amount, type, target.hp, is_graze)]
+		var knocked: Array[CombatEvent] = [DamageDealtEvent.new(target, amount, type, target.hp, graze)]
 		target.knocked_out = true
 		Effects.add_effect(state, Effect.new(Effect.PRONE, target, target, Effect.Expiry.UNTIL_REMOVED))
 		Effects.remove_effect(state, target, Effect.HIDDEN)
@@ -73,7 +73,7 @@ static func _apply_damage(
 		return knocked
 	target.take_damage(amount)
 	target.knocked_out = false
-	var events: Array[CombatEvent] = [DamageDealtEvent.new(target, amount, type, target.hp, is_graze)]
+	var events: Array[CombatEvent] = [DamageDealtEvent.new(target, amount, type, target.hp, graze)]
 	if target.hp > 0:
 		return events
 
@@ -83,7 +83,7 @@ static func _apply_damage(
 		events.append_array(_die(state, target, CombatantDiedEvent.MASSIVE_DAMAGE))
 	else:
 		target.reset_death_saves()
-		target.is_stable = false
+		target.stable = false
 		# Inconscient : à terre, et plus caché (il ne se cache plus de rien).
 		Effects.add_effect(state, Effect.new(Effect.PRONE, target, target, Effect.Expiry.UNTIL_REMOVED))
 		Effects.remove_effect(state, target, Effect.HIDDEN)
@@ -140,7 +140,7 @@ static func _check_death_saves(state: CombatState, combatant: Combatant) -> Arra
 	if combatant.death_save_failures >= DEATH_SAVES_NEEDED:
 		return _die(state, combatant, CombatantDiedEvent.DEATH_SAVES)
 	if combatant.death_save_successes >= DEATH_SAVES_NEEDED:
-		combatant.is_stable = true
+		combatant.stable = true
 		combatant.reset_death_saves()
 		var events: Array[CombatEvent] = [CombatantStabilizedEvent.new(combatant)]
 		events.append_array(state.check_end())
@@ -150,8 +150,8 @@ static func _check_death_saves(state: CombatState, combatant: Combatant) -> Arra
 
 static func _die(state: CombatState, combatant: Combatant, cause: StringName) -> Array[CombatEvent]:
 	combatant.hp = 0
-	combatant.is_dead = true
-	combatant.is_stable = false
+	combatant.dead = true
+	combatant.stable = false
 	# Ceux qu'il agrippait sont libres ; on l'annonce avant sa mort.
 	var released := Grappling.release_grapples_of(state, combatant, GrappleEndedEvent.GRAPPLER_DOWN)
 	# Les effets sur un mort, ou qui devaient finir à son tour, n'ont plus

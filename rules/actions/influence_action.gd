@@ -56,7 +56,7 @@ func _cost(_state: CombatState) -> Cost:
 func _validate(state: CombatState) -> StringName:
 	if _action_spent(state):
 		return ACTION_ALREADY_USED
-	if target == null or target.is_dead:
+	if target == null or target.dead:
 		return NO_TARGET
 	if target.side == actor.side:
 		return TARGET_NOT_ENEMY
@@ -66,7 +66,7 @@ func _validate(state: CombatState) -> StringName:
 		return INVALID_CHOICE
 	if not Targeting.can_see(state, actor, target):
 		return TARGET_NOT_VISIBLE
-	if tried(state, target, skill):
+	if has_tried(state, target, skill):
 		return ALREADY_TRIED
 	if not hesitates(state, target):
 		return UNWILLING
@@ -107,7 +107,7 @@ static func from_record(entry: Dictionary, actor: Combatant, state: CombatState)
 
 
 ## Cette façon d'influencer `target` a-t-elle déjà échoué ?
-static func tried(state: CombatState, target: Combatant, skill: StringName) -> bool:
+static func has_tried(state: CombatState, target: Combatant, skill: StringName) -> bool:
 	return state.influence_attempts.has(target) and (state.influence_attempts[target] as Array).has(skill)
 
 

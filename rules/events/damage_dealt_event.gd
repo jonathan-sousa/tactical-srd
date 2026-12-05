@@ -7,7 +7,7 @@ var amount: int
 var damage_type: DamageType.Type
 var hp_after: int
 ## Dégâts de la maîtrise Graze, infligés malgré un échec.
-var is_graze: bool
+var graze: bool
 
 
 func _init(
@@ -17,4 +17,4 @@ func _init(
 	amount = p_amount
 	damage_type = p_damage_type
 	hp_after = p_hp_after
-	is_graze = p_is_graze
+	graze = p_is_graze

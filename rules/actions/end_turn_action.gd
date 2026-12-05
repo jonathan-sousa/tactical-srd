@@ -6,7 +6,7 @@ extends Action
 const RECORD := "end_turn"
 
 
-func usable_while_incapacitated() -> bool:
+func is_usable_while_incapacitated() -> bool:
 	return true
 
 
