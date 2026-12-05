@@ -3,6 +3,12 @@ extends GdUnitTestSuite
 
 const SettingsScript := preload("res://autoload/settings.gd")
 const TEST_PATH := "user://test_settings.cfg"
+## Réglages de référence (voir tests/fixtures/settings/README.md).
+const SETTINGS_1_8_0 := "res://tests/fixtures/settings/settings-1.8.0.cfg"
+const TRAPPED := "res://tests/fixtures/settings/trapped.cfg"
+## Script que demande le fichier piégé : il ne doit jamais s'exécuter.
+const TRAP_SCRIPT_PATH := "user://test_settings_trap.gd"
+const TRAP_SCRIPT := "extends RefCounted\n\n\nfunc _init() -> void:\n\tEngine.set_meta(&\"settings_trap_ran\", true)\n"
 
 var _settings: SettingsScript
 
@@ -20,8 +26,16 @@ func after_test() -> void:
 
 
 func _cleanup() -> void:
-	if FileAccess.file_exists(TEST_PATH):
-		DirAccess.remove_absolute(TEST_PATH)
+	for file_path: String in [TEST_PATH, TEST_PATH + ".tmp", TRAP_SCRIPT_PATH]:
+		if FileAccess.file_exists(file_path):
+			DirAccess.remove_absolute(file_path)
+	Engine.remove_meta(&"settings_trap_ran")
+
+
+func _write(text: String) -> void:
+	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
 
 
 func test_defaults_without_file() -> void:
@@ -52,6 +66,55 @@ func test_invalid_values_fall_back_to_defaults() -> void:
 	_settings.load_settings()
 	assert_float(_settings.master_volume).is_equal(1.0)
 	assert_bool(_settings.fullscreen).is_false()
+
+
+## Réglages écrits par la 1.8.0 : chaque option relue telle quelle.
+func test_settings_written_by_1_8_0_are_read() -> void:
+	_write(FileAccess.get_file_as_string(SETTINGS_1_8_0))
+	_settings.load_settings()
+	assert_float(_settings.master_volume).is_equal_approx(0.4, 0.001)
+	assert_float(_settings.music_volume).is_equal_approx(0.05, 0.001)
+	assert_float(_settings.effects_volume).is_equal(0.0)
+	assert_bool(_settings.fullscreen).is_true()
+	assert_bool(_settings.large_text).is_true()
+	assert_int(_settings.combat_speed).is_equal(SettingsScript.CombatSpeed.STEP)
+	assert_int(_settings.choice(SettingsScript.HALFLING_LUCK)).is_equal(SettingsScript.Choice.ALWAYS)
+	assert_int(_settings.choice(SettingsScript.SAVAGE_ATTACKER)).is_equal(SettingsScript.Choice.NEVER)
+	assert_int(_settings.choice(SettingsScript.OPPORTUNITY_ATTACK)).is_equal(SettingsScript.Choice.ASK)
+	assert_int(_settings.inspiration_offer).is_equal(CombatState.InspirationOffer.NEVER)
+
+
+## Un fichier qui demande un objet (ici, porteur d'un script de user://)
+## n'est pas lu du tout : le script ne s'exécute pas, et chaque option garde
+## sa valeur par défaut, même celles qui étaient bien écrites.
+func test_a_trapped_file_runs_nothing_and_is_ignored() -> void:
+	var script := FileAccess.open(TRAP_SCRIPT_PATH, FileAccess.WRITE)
+	script.store_string(TRAP_SCRIPT)
+	script.close()
+	_write(FileAccess.get_file_as_string(TRAPPED))
+	_settings.load_settings()
+	assert_bool(Engine.has_meta(&"settings_trap_ran")).is_false()
+	assert_float(_settings.master_volume).is_equal(1.0)
+	assert_bool(_settings.fullscreen).is_false()
+
+
+## Seuls les nombres, booléens et chaînes simples sont acceptés.
+func test_a_file_with_anything_but_plain_values_is_ignored() -> void:
+	for value: String in ["Vector2(1, 2)", "[0.5]", "{}", "null", "nan", '"a\\"b"', "0.5 0.5"]:
+		_write("[audio]\nmaster_volume=0.5\nmusic_volume=%s\n" % value)
+		_settings.load_settings()
+		assert_float(_settings.master_volume).override_failure_message("Accepté : %s" % value).is_equal(1.0)
+
+
+func test_settings_are_written_through_a_temporary_file() -> void:
+	_settings.master_volume = 0.4
+	assert_int(_settings.save_settings()).is_equal(OK)
+	_settings.master_volume = 0.6
+	assert_int(_settings.save_settings()).is_equal(OK)
+	assert_bool(FileAccess.file_exists(TEST_PATH + ".tmp")).is_false()
+	var config := ConfigFile.new()
+	assert_int(config.parse(FileAccess.get_file_as_string(TEST_PATH))).is_equal(OK)
+	assert_float(config.get_value("audio", "master_volume")).is_equal_approx(0.6, 0.001)
 
 
 func test_volume_is_clamped() -> void:

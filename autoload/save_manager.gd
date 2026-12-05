@@ -280,8 +280,9 @@ func write(save: Dictionary) -> Error:
 
 
 ## Écriture atomique d'un texte : .tmp complet d'abord, puis renommage. Le
-## dossier est créé au besoin. Sert à la sauvegarde et à l'enregistrement de
-## combat.
+## dossier est créé au besoin. Sert à la sauvegarde, à l'enregistrement de
+## combat et aux réglages. Un .tmp incomplet (disque plein) est effacé et
+## l'ancien fichier reste en place : l'écriture rend alors une erreur.
 func write_text(file_path: String, text: String) -> Error:
 	var dir_error := DirAccess.make_dir_recursive_absolute(file_path.get_base_dir())
 	if dir_error != OK:
@@ -290,9 +291,21 @@ func write_text(file_path: String, text: String) -> Error:
 	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(text)
+	var bytes := text.to_utf8_buffer()
+	var stored := _store(file, bytes)
+	# Note Godot : flush() pousse sur le disque ce que FileAccess garde en
+	# mémoire ; la taille relue est alors celle du fichier réel.
+	file.flush()
+	var complete := stored and file.get_error() == OK and file.get_length() == bytes.size()
 	file.close()
-	if file.get_error() != OK:
-		return file.get_error()
+	if not complete:
+		DirAccess.remove_absolute(tmp_path)
+		return ERR_FILE_CANT_WRITE
 	# Le renommage remplace l'ancien fichier en une seule opération.
 	return DirAccess.rename_absolute(tmp_path, file_path)
+
+
+## Écrit les octets dans le fichier ouvert ; faux si l'écriture échoue. À
+## part pour qu'un test simule un disque plein.
+func _store(file: FileAccess, bytes: PackedByteArray) -> bool:
+	return file.store_buffer(bytes)

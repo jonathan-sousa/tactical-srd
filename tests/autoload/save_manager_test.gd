@@ -78,6 +78,15 @@ const INVALID_SAVES: Array[Dictionary] = [
 var _saves: SaveManagerScript
 
 
+## Disque plein simulé : seule la moitié du texte est écrite, sans erreur
+## signalée par l'écriture elle-même.
+class TruncatingSaveManager:
+	extends SaveManagerScript
+
+	func _store(file: FileAccess, bytes: PackedByteArray) -> bool:
+		return file.store_buffer(bytes.slice(0, bytes.size() >> 1))
+
+
 func before_test() -> void:
 	_cleanup()
 	_saves = auto_free(SaveManagerScript.new())
@@ -205,6 +214,16 @@ func test_written_file_is_plain_json_with_version() -> void:
 func test_a_text_is_written_atomically_in_a_new_folder() -> void:
 	assert_int(_saves.write_text(TEXT_PATH, "{}")).is_equal(OK)
 	assert_int(_saves.write_text(TEXT_PATH, "[1]")).is_equal(OK)
+	assert_str(FileAccess.get_file_as_string(TEXT_PATH)).is_equal("[1]")
+	assert_bool(FileAccess.file_exists(TEXT_PATH + ".tmp")).is_false()
+
+
+## Une écriture incomplète (disque plein) ne remplace pas l'ancien fichier :
+## elle est signalée comme une erreur, et le fichier temporaire disparaît.
+func test_an_incomplete_write_keeps_the_previous_file() -> void:
+	assert_int(_saves.write_text(TEXT_PATH, "[1]")).is_equal(OK)
+	var truncating: SaveManagerScript = auto_free(TruncatingSaveManager.new())
+	assert_int(truncating.write_text(TEXT_PATH, "[1, 2, 3, 4]")).is_not_equal(OK)
 	assert_str(FileAccess.get_file_as_string(TEXT_PATH)).is_equal("[1]")
 	assert_bool(FileAccess.file_exists(TEXT_PATH + ".tmp")).is_false()
 
