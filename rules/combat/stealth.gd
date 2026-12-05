@@ -79,7 +79,7 @@ static func roll_hide(state: CombatState, combatant: Combatant, dice: Dice, bonu
 	var armor := combatant.definition.armor
 	var hindered := armor != null and armor.stealth_disadvantage
 	var mode := Dice.RollMode.DISADVANTAGE if hindered else Dice.RollMode.NORMAL
-	var test := D20Test.new(combatant, D20Test.Kind.ABILITY_CHECK, D20Test.STEALTH, mode, bonus, HIDE_DC)
+	var test := D20Test.new(combatant, D20Test.Kind.ABILITY_CHECK, CharacterDef.STEALTH, mode, bonus, HIDE_DC)
 	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= HIDE_DC
 		var event := HideAttemptedEvent.new(combatant, roll, bonus, success, bonus_action)

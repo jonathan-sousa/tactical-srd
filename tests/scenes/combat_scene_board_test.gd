@@ -95,7 +95,7 @@ func test_tooltip_hides_when_leaving_the_board() -> void:
 	await _start(FIGHTER_FIRST)
 	_put_goblin_next_to_fighter()
 	_hover().on_cell_hovered(_goblin().cell)
-	_hover().on_cell_hovered(BoardView.NO_CELL)
+	_hover().on_cell_hovered(CombatState.NO_CELL)
 	assert_bool(_tooltip().visible).is_false()
 
 

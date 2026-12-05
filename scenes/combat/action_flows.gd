@@ -7,7 +7,7 @@ class_name ActionFlows
 extends Node
 
 ## Émis quand le joueur choisit la case d'un déplacement préparé
-## (BoardView.NO_CELL : il reste où il est).
+## (CombatState.NO_CELL : il reste où il est).
 signal ready_cell_picked(cell: Vector2i)
 
 ## Préparer : la réponse « Se déplacer… » regroupe ces trois-là.

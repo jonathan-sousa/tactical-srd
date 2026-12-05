@@ -33,7 +33,7 @@ func _windows() -> Array[PendingDecision]:
 	var no_path: Array[Vector2i] = []
 	var no_one: Array[Combatant] = []
 	var tied: Array[Combatant] = [_fighter, _goblin]
-	var test := D20Test.new(_fighter, D20Test.Kind.ABILITY_CHECK, D20Test.PERCEPTION, Dice.RollMode.NORMAL, 0, 15)
+	var test := D20Test.new(_fighter, D20Test.Kind.ABILITY_CHECK, CharacterDef.PERCEPTION, Dice.RollMode.NORMAL, 0, 15)
 	test.roll = D20Roll.new(Dice.RollMode.NORMAL, [1], 1)
 	var greatsword := _fighter.definition.weapons[0]
 	var plan := ReadiedPlan.new(_fighter, AttackAction.ID, ReadyAction.ADJACENT, greatsword)

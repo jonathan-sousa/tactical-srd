@@ -54,7 +54,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var dc := grapple.value
 	var used := skill(state, actor)
 	var bonus := actor.definition.skill_bonus(used)
-	var label := D20Test.ACROBATICS if used == CharacterDef.ACROBATICS else D20Test.ATHLETICS
+	var label := CharacterDef.ACROBATICS if used == CharacterDef.ACROBATICS else CharacterDef.ATHLETICS
 	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, label, Dice.RollMode.NORMAL, bonus, dc)
 	test.finish = func(roll: D20Roll, _next_dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= dc

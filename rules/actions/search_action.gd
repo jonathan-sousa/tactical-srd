@@ -31,7 +31,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		var enemy_dc := Stealth.hide_dc(state, enemy)
 		lowest_dc = enemy_dc if lowest_dc == 0 else mini(lowest_dc, enemy_dc)
 	var test := D20Test.new(
-		actor, D20Test.Kind.ABILITY_CHECK, D20Test.PERCEPTION, Dice.RollMode.NORMAL, bonus, lowest_dc
+		actor, D20Test.Kind.ABILITY_CHECK, CharacterDef.PERCEPTION, Dice.RollMode.NORMAL, bonus, lowest_dc
 	)
 	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
 		var event := SearchAttemptedEvent.new(actor, roll, bonus)
