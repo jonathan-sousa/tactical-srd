@@ -224,85 +224,85 @@ static func add_feature(definition: CharacterDef, id: StringName) -> void:
 
 ## Guerrier réduit : l'espadon seul, sans capacité.
 static func bare_fighter() -> CharacterDef:
-	var def := CharacterDef.new()
-	def.id = &"fighter_lvl1"
-	def.display_name = "Guerrier"
-	def.hit_die = 10
-	def.strength = 17
-	def.dexterity = 13
-	def.constitution = 15
-	def.intelligence = 8
-	def.wisdom = 12
-	def.charisma = 10
-	def.max_hp = 12
-	def.armor = chain_mail()
-	def.speed_feet = 30
-	def.proficiency_bonus = 2
-	def.initiative_bonus = 1
-	def.weapons = [greatsword()]
-	def.weapon_training = [CharacterDef.SIMPLE_WEAPONS, CharacterDef.MARTIAL_WEAPONS]
-	def.saving_throws = [Abilities.Ability.STRENGTH, Abilities.Ability.CONSTITUTION]
-	return def
+	var definition := CharacterDef.new()
+	definition.id = &"fighter_lvl1"
+	definition.display_name = "Guerrier"
+	definition.hit_die = 10
+	definition.strength = 17
+	definition.dexterity = 13
+	definition.constitution = 15
+	definition.intelligence = 8
+	definition.wisdom = 12
+	definition.charisma = 10
+	definition.max_hp = 12
+	definition.armor = chain_mail()
+	definition.speed_feet = 30
+	definition.proficiency_bonus = 2
+	definition.initiative_bonus = 1
+	definition.weapons = [greatsword()]
+	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS, CharacterDef.MARTIAL_WEAPONS]
+	definition.saving_throws = [Abilities.Ability.STRENGTH, Abilities.Ability.CONSTITUTION]
+	return definition
 
 
 ## Gobelin guerrier réduit : le cimeterre seul, sans capacité.
 static func bare_goblin() -> CharacterDef:
-	var def := CharacterDef.new()
-	def.id = &"goblin_warrior"
-	def.display_name = "Gobelin guerrier"
-	def.strength = 8
-	def.dexterity = 15
-	def.constitution = 10
-	def.intelligence = 10
-	def.wisdom = 8
-	def.charisma = 8
-	def.max_hp = 10
-	def.armor_class = 15
-	def.speed_feet = 30
-	def.proficiency_bonus = 2
-	def.initiative_bonus = 2
-	def.weapons = [scimitar()]
-	def.monster = true
-	def.creature_type = CharacterDef.FEY
-	def.size = CharacterDef.Size.SMALL
-	return def
+	var definition := CharacterDef.new()
+	definition.id = &"goblin_warrior"
+	definition.display_name = "Gobelin guerrier"
+	definition.strength = 8
+	definition.dexterity = 15
+	definition.constitution = 10
+	definition.intelligence = 10
+	definition.wisdom = 8
+	definition.charisma = 8
+	definition.max_hp = 10
+	definition.armor_class = 15
+	definition.speed_feet = 30
+	definition.proficiency_bonus = 2
+	definition.initiative_bonus = 2
+	definition.weapons = [scimitar()]
+	definition.monster = true
+	definition.creature_type = CharacterDef.FEY
+	definition.size = CharacterDef.Size.SMALL
+	return definition
 
 
 ## Gobelin guerrier, conforme à data/characters/goblin_warrior.tres :
 ## arc court, Discrétion +6, Nimble Escape, +1d4 dégâts avec l'avantage.
 static func goblin_warrior() -> CharacterDef:
-	var def := bare_goblin()
-	def.weapons = [scimitar(), shortbow()]
-	def.skill_bonuses = {CharacterDef.STEALTH: 6}
-	def.features = features([Feature.NIMBLE_ESCAPE, Feature.ADVANTAGE_DAMAGE])
-	return def
+	var definition := bare_goblin()
+	definition.weapons = [scimitar(), shortbow()]
+	definition.skill_bonuses = {CharacterDef.STEALTH: 6}
+	definition.features = features([Feature.NIMBLE_ESCAPE, Feature.ADVANTAGE_DAMAGE])
+	return definition
 
 
 ## Sbire gobelin, conforme à data/characters/goblin_minion.tres : 3 dagues
 ## (corps à corps ou lancer), CA 12, 7 PV, Discrétion +6, Nimble Escape.
 static func goblin_minion() -> CharacterDef:
-	var def := bare_goblin()
-	def.id = &"goblin_minion"
-	def.display_name = "Sbire gobelin"
-	def.max_hp = 7
-	def.armor_class = 12
-	def.weapons = [dagger()]
-	def.weapon_quantities = {&"dagger": 3}
-	def.skill_bonuses = {CharacterDef.STEALTH: 6}
-	def.features = features([Feature.NIMBLE_ESCAPE])
-	return def
+	var definition := bare_goblin()
+	definition.id = &"goblin_minion"
+	definition.display_name = "Sbire gobelin"
+	definition.max_hp = 7
+	definition.armor_class = 12
+	definition.weapons = [dagger()]
+	definition.weapon_quantities = {&"dagger": 3}
+	definition.skill_bonuses = {CharacterDef.STEALTH: 6}
+	definition.features = features([Feature.NIMBLE_ESCAPE])
+	return definition
 
 
 ## Guerrier, conforme à data/characters/fighter_lvl1.tres :
 ## trois armes, Great Weapon Fighting, Savage Attacker, maîtrises, Second
 ## Wind et Inspiration héroïque. Les tests retirent ce qu'ils n'utilisent pas.
 static func fighter_lvl1() -> CharacterDef:
-	var def := bare_fighter()
-	def.weapons = [greatsword(), flail(), javelin()]
-	def.weapon_quantities = {&"javelin": 8}
-	def.species = "Humain"
-	def.background = "Soldat"
-	def.features = features(
+	var definition := bare_fighter()
+	definition.weapons = [greatsword(), flail(), javelin()]
+	definition.weapon_quantities = {&"javelin": 8}
+	definition.species = "Humain"
+	definition.background = "Soldat"
+	definition.features = features(
 		[
 			Feature.GREAT_WEAPON_FIGHTING,
 			Feature.SAVAGE_ATTACKER,
@@ -311,10 +311,10 @@ static func fighter_lvl1() -> CharacterDef:
 			Feature.HEROIC_INSPIRATION,
 		]
 	)
-	def.weapon_masteries = [&"greatsword", &"flail", &"javelin"]
+	definition.weapon_masteries = [&"greatsword", &"flail", &"javelin"]
 	# Soldat : Athlétisme, Intimidation ; classe : Perception, Persuasion ;
 	# Humain : Médecine (Skillful) ; Discrétion, Acrobaties, Intuition (Skilled).
-	def.skill_bonuses = {
+	definition.skill_bonuses = {
 		CharacterDef.PERCEPTION: 3,
 		CharacterDef.ATHLETICS: 5,
 		CharacterDef.MEDICINE: 3,
@@ -324,7 +324,7 @@ static func fighter_lvl1() -> CharacterDef:
 		CharacterDef.INTIMIDATION: 2,
 		CharacterDef.PERSUASION: 2,
 	}
-	def.skill_proficiencies = [
+	definition.skill_proficiencies = [
 		CharacterDef.ATHLETICS,
 		CharacterDef.INTIMIDATION,
 		CharacterDef.PERCEPTION,
@@ -334,38 +334,40 @@ static func fighter_lvl1() -> CharacterDef:
 		CharacterDef.ACROBATICS,
 		CharacterDef.INSIGHT,
 	]
-	return def
+	return definition
 
 
 ## Roublard halfelin, conforme à data/characters/rogue_lvl1.tres : épée
 ## courte, arc court (20 flèches), 2 dagues, Attaque sournoise 1d6, Vex,
 ## Chance, Discrétion naturelle et Alert.
 static func rogue_lvl1() -> CharacterDef:
-	var def := CharacterDef.new()
-	def.id = &"rogue_lvl1"
-	def.display_name = "Roublard"
-	def.strength = 8
-	def.dexterity = 17
-	def.constitution = 15
-	def.intelligence = 12
-	def.wisdom = 13
-	def.charisma = 10
-	def.size = CharacterDef.Size.SMALL
-	def.max_hp = 10
-	def.armor = leather_armor()
-	def.speed_feet = 30
-	def.proficiency_bonus = 2
-	def.initiative_bonus = 5
-	def.weapons = [shortsword(), shortbow(), dagger()]
-	def.weapon_training = [CharacterDef.SIMPLE_WEAPONS, CharacterDef.MARTIAL_FINESSE_OR_LIGHT]
-	def.weapon_quantities = {&"dagger": 2, &"shortbow": 20}
-	def.species = "Halfelin"
-	def.background = "Criminel"
-	def.features = features([Feature.ALERT, Feature.HALFLING_LUCK, Feature.NATURALLY_STEALTHY, Feature.SNEAK_ATTACK])
-	def.weapon_masteries = [&"shortsword", &"shortbow"]
+	var definition := CharacterDef.new()
+	definition.id = &"rogue_lvl1"
+	definition.display_name = "Roublard"
+	definition.strength = 8
+	definition.dexterity = 17
+	definition.constitution = 15
+	definition.intelligence = 12
+	definition.wisdom = 13
+	definition.charisma = 10
+	definition.size = CharacterDef.Size.SMALL
+	definition.max_hp = 10
+	definition.armor = leather_armor()
+	definition.speed_feet = 30
+	definition.proficiency_bonus = 2
+	definition.initiative_bonus = 5
+	definition.weapons = [shortsword(), shortbow(), dagger()]
+	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS, CharacterDef.MARTIAL_FINESSE_OR_LIGHT]
+	definition.weapon_quantities = {&"dagger": 2, &"shortbow": 20}
+	definition.species = "Halfelin"
+	definition.background = "Criminel"
+	definition.features = features(
+		[Feature.ALERT, Feature.HALFLING_LUCK, Feature.NATURALLY_STEALTHY, Feature.SNEAK_ATTACK]
+	)
+	definition.weapon_masteries = [&"shortsword", &"shortbow"]
 	# Criminel : Escamotage, Discrétion ; classe : Perception, Acrobaties,
 	# Persuasion, Tromperie ; Expertise : Discrétion, Perception.
-	def.skill_bonuses = {
+	definition.skill_bonuses = {
 		CharacterDef.STEALTH: 7,
 		CharacterDef.PERCEPTION: 5,
 		CharacterDef.ACROBATICS: 5,
@@ -373,7 +375,7 @@ static func rogue_lvl1() -> CharacterDef:
 		CharacterDef.PERSUASION: 2,
 		CharacterDef.DECEPTION: 2,
 	}
-	def.skill_proficiencies = [
+	definition.skill_proficiencies = [
 		CharacterDef.SLEIGHT_OF_HAND,
 		CharacterDef.STEALTH,
 		CharacterDef.PERCEPTION,
@@ -381,8 +383,8 @@ static func rogue_lvl1() -> CharacterDef:
 		CharacterDef.PERSUASION,
 		CharacterDef.DECEPTION,
 	]
-	def.saving_throws = [Abilities.Ability.DEXTERITY, Abilities.Ability.INTELLIGENCE]
-	return def
+	definition.saving_throws = [Abilities.Ability.DEXTERITY, Abilities.Ability.INTELLIGENCE]
+	return definition
 
 
 ## Rencontre construite dans le code : grille, obstacles, départs.
@@ -393,17 +395,17 @@ static func encounter(
 	blocked: Array[Vector2i] = [],
 	enemy: CharacterDef = null,
 ) -> EncounterDef:
-	var def := EncounterDef.new()
-	def.id = &"test_encounter"
-	def.grid_size = grid_size
-	def.player_starts = [player_start]
-	def.blocked_cells = blocked
+	var definition := EncounterDef.new()
+	definition.id = &"test_encounter"
+	definition.grid_size = grid_size
+	definition.player_starts = [player_start]
+	definition.blocked_cells = blocked
 	for cell in enemy_cells:
 		var placement := EnemyPlacement.new()
 		placement.character = enemy if enemy != null else bare_goblin()
 		placement.cell = cell
-		def.enemies.append(placement)
-	return def
+		definition.enemies.append(placement)
+	return definition
 
 
 ## Rencontre d'un groupe : une case de départ par personnage joueur, et des
@@ -415,6 +417,6 @@ static func party_encounter(
 	blocked: Array[Vector2i] = [],
 	enemy: CharacterDef = null,
 ) -> EncounterDef:
-	var def := encounter(grid_size, player_starts[0], enemy_cells, blocked, enemy)
-	def.player_starts = player_starts
-	return def
+	var definition := encounter(grid_size, player_starts[0], enemy_cells, blocked, enemy)
+	definition.player_starts = player_starts
+	return definition

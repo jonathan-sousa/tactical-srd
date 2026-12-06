@@ -88,8 +88,8 @@ var _active_index: int = -1
 ## Combat d'un seul personnage joueur. `player_hp` : ses PV au début du
 ## combat (ceux qui lui restent dans l'histoire). Par défaut, ses PV maximum.
 static func create(p_encounter: EncounterDef, player: CharacterDef, player_hp: int = -1) -> CombatState:
-	var party_defs: Array[CharacterDef] = [player]
-	var state := create_party(p_encounter, party_defs)
+	var definitions: Array[CharacterDef] = [player]
+	var state := create_party(p_encounter, definitions)
 	if player_hp >= 0:
 		state.combatants[0].hp = mini(player_hp, player.max_hp)
 	return state
@@ -102,12 +102,12 @@ static func create(p_encounter: EncounterDef, player: CharacterDef, player_hp: i
 ## `known` : types de monstres déjà étudiés plus tôt dans l'histoire.
 static func create_party(
 	p_encounter: EncounterDef,
-	party_defs: Array[CharacterDef],
+	definitions: Array[CharacterDef],
 	members: Array[PartyMember] = [],
 	known: Array[StringName] = []
 ) -> CombatState:
 	assert(
-		party_defs.size() <= p_encounter.player_starts.size(),
+		definitions.size() <= p_encounter.player_starts.size(),
 		"Rencontre « %s » : pas assez de cases de départ pour le groupe." % p_encounter.id
 	)
 	var state := CombatState.new()
@@ -118,8 +118,8 @@ static func create_party(
 		p_encounter.grid_size, p_encounter.blocked_cells + p_encounter.low_walls, p_encounter.difficult_cells
 	)
 	state.line_of_sight = LineOfSight.new(p_encounter.blocked_cells)
-	for i in party_defs.size():
-		var member := Combatant.new(party_defs[i], Combatant.Side.PLAYER, p_encounter.player_starts[i])
+	for i in definitions.size():
+		var member := Combatant.new(definitions[i], Combatant.Side.PLAYER, p_encounter.player_starts[i])
 		if i < members.size():
 			members[i].apply_to(member)
 		state.combatants.append(member)
