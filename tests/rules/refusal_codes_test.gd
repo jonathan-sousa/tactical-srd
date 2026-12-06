@@ -117,6 +117,10 @@ func test_magic_needs_the_action() -> void:
 
 func test_magic_needs_a_carried_magic_item() -> void:
 	_assert_refused(MagicAction.new(_rogue, null, 1, _darts_at(_goblin())), Action.NO_WEAPON)
+	# Une baguette qu'il n'a pas (relue d'un enregistrement trafiqué, avant
+	# la 1.8.2 elle passait).
+	var elsewhere := Fixtures.wand_of_magic_missiles()
+	_assert_refused(MagicAction.new(_rogue, elsewhere, 1, _darts_at(_goblin())), Action.NO_WEAPON)
 	# Baguette lâchée : il ne la porte plus.
 	var wand := _wand()
 	Inventory.release(_rogue, wand)
