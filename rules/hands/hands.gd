@@ -144,9 +144,7 @@ static func perform(state: CombatState, actor: Combatant, step: HandStep) -> voi
 			var own := Inventory.receive(actor, ground_item.item)
 			if ground_item.charges >= 0:
 				actor.quantities[own.id] = ground_item.charges
-			# Trouvé (pas lâché par lui ni par un allié) : il est à lui.
-			if ground_item.owner == null or ground_item.owner.side != actor.side:
-				actor.found[own.id] = actor.found.get(own.id, 0) + 1
+			Inventory.note_picked_up(state, actor, own, ground_item.owner)
 			actor.held.append(own)
 
 
@@ -157,7 +155,7 @@ static func throw(state: CombatState, actor: Combatant, weapon: WeaponDef, cell:
 	if from_hand:
 		actor.held.erase(weapon)
 	actor.quantities[weapon.id] = actor.quantity(weapon) - 1
-	state.ground.append(GroundItem.new(weapon, cell, actor))
+	state.ground.append(GroundItem.new(weapon, cell, Inventory.owner_on_release(state, actor, weapon)))
 
 
 ## Arme à ranger pour libérer une main : la dernière prise, sauf l'arme

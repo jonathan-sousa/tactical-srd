@@ -249,23 +249,70 @@ func test_a_dropped_wand_keeps_its_charges() -> void:
 	assert_int(_fighter.quantity_of(_wand.id)).is_equal(4)
 
 
-func test_a_wand_picked_up_by_an_ally_comes_back_with_its_starting_charges() -> void:
-	_fight([Vector2i(6, 2)])
-	var before := PartyMember.of(_rogue)
-	assert_dict(before.item_charges).is_equal({_wand.id: 7})
-	# Le Roublard tombe, baguette en main (4 charges) ; le Guerrier la ramasse.
+## Le combat est gagné : les gobelins tombent.
+func _win() -> void:
+	for goblin: Combatant in _state.combatants.slice(2):
+		HitPoints.apply_damage(_state, goblin, goblin.hp, DamageType.Type.FORCE)
+	_state.check_end()
+	assert_bool(_state.over).is_true()
+	assert_int(_state.winner).is_equal(Combatant.Side.PLAYER)
+
+
+## Le Roublard lâche la baguette (4 charges) ; le Guerrier la ramasse.
+func _wand_picked_up_by_the_fighter() -> MagicItemDef:
 	_rogue.held.assign([_wand])
 	_rogue.quantities[_wand.id] = 4
-	HitPoints.apply_damage(_state, _rogue, _rogue.hp, DamageType.Type.SLASHING)
+	GroundItems.drop_held(_state, _rogue)
 	_fighter.cell = Vector2i(0, 1)
 	_fighter.held.clear()
 	Hands.perform(_state, _fighter, HandStep.new(HandStep.Kind.PICK_UP, _wand, _rogue.cell))
-	# Après le combat, elle revient au Roublard, avec les charges du début :
-	# celles dépensées entre-temps ne sont pas connues.
+	return _fighter.item_by_id(_wand.id) as MagicItemDef
+
+
+## Tout se récupère après le combat : la baguette restée au sol revient au
+## Roublard avec les charges qu'elle avait (avant la 1.8.2 : celles du début).
+func test_a_wand_left_on_the_ground_comes_back_with_its_charges() -> void:
+	_fight([Vector2i(6, 2)])
+	var before := PartyMember.of(_rogue)
+	assert_dict(before.item_charges).is_equal({_wand.id: 7})
+	_rogue.held.assign([_wand])
+	_rogue.quantities[_wand.id] = 4
+	GroundItems.drop_held(_state, _rogue)
+	_win()
+	assert_array(_state.ground).is_empty()
 	var after := PartyMember.after_combat(before, _rogue)
 	assert_dict(after.extra_items).is_equal({_wand.id: 1})
-	assert_dict(after.item_charges).is_equal({_wand.id: 7})
+	assert_dict(after.item_charges).is_equal({_wand.id: 4})
+
+
+## Ramassée par un allié, elle revient au Roublard avec les charges qui lui
+## restent.
+func test_a_wand_picked_up_by_an_ally_comes_back_with_its_charges() -> void:
+	_fight([Vector2i(6, 2)])
+	var before := PartyMember.of(_rogue)
+	var wand := _wand_picked_up_by_the_fighter()
+	assert_int(_fighter.quantity_of(wand.id)).is_equal(4)
+	# Le Guerrier en dépense une.
+	_fighter.quantities[wand.id] = 3
+	_win()
+	var after := PartyMember.after_combat(before, _rogue)
+	assert_dict(after.extra_items).is_equal({_wand.id: 1})
+	assert_dict(after.item_charges).is_equal({_wand.id: 3})
 	assert_dict(PartyMember.of(_fighter).extra_items).is_empty()
+	assert_array(_fighter.held).not_contains([wand])
+
+
+## Détruite entre les mains d'un allié, elle ne revient pas.
+func test_a_wand_destroyed_by_an_ally_is_gone() -> void:
+	_fight([Vector2i(6, 2)])
+	var before := PartyMember.of(_rogue)
+	var wand := _wand_picked_up_by_the_fighter()
+	_fighter.quantities[wand.id] = 1
+	assert_bool(MagicAction.spend_charges(_state, _fighter, wand, 1, _dice([1])).destroyed).is_true()
+	_win()
+	var after := PartyMember.after_combat(before, _rogue)
+	assert_dict(after.extra_items).is_empty()
+	assert_dict(after.item_charges).is_empty()
 
 
 func test_casting_is_recorded_and_read_back() -> void:

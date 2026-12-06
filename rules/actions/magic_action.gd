@@ -86,8 +86,11 @@ static func draw_if_needed(state: CombatState, caster: Combatant, wand: MagicIte
 
 
 ## Dépense des charges ; la dernière dépensée, 1d20 : sur un 1, la baguette
-## tombe en poussière (elle quitte les mains et l'inventaire).
-static func spend_charges(caster: Combatant, wand: MagicItemDef, spent: int, dice: Dice) -> ChargesSpentEvent:
+## tombe en poussière (elle quitte les mains et l'inventaire, et celui de
+## son propriétaire si le lanceur l'avait ramassée).
+static func spend_charges(
+	state: CombatState, caster: Combatant, wand: MagicItemDef, spent: int, dice: Dice
+) -> ChargesSpentEvent:
 	var left := caster.quantity_of(wand.id) - spent
 	caster.quantities[wand.id] = left
 	var event := ChargesSpentEvent.new(caster, wand, spent, left)
@@ -95,10 +98,7 @@ static func spend_charges(caster: Combatant, wand: MagicItemDef, spent: int, dic
 		event.last_charge_roll = dice.roll_die(20)
 		if event.last_charge_roll == 1:
 			event.destroyed = true
-			caster.held.erase(wand)
-			caster.items.erase(wand)
-			caster.found.erase(wand.id)
-			caster.quantities.erase(wand.id)
+			Inventory.destroy(state, caster, wand)
 	return event
 
 
@@ -142,7 +142,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		Effects.remove_effect(state, actor, Effect.CONCENTRATING)
 	else:
 		events.append_array(draw_if_needed(state, actor, item))
-		spent = spend_charges(actor, item, charges, dice)
+		spent = spend_charges(state, actor, item, charges, dice)
 	var left := actor.quantity_of(item.id) if spent == null else spent.charges_left
 	var damage: Array[int] = []
 	var totals: Dictionary[Combatant, int] = {}

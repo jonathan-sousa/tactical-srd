@@ -76,11 +76,6 @@ static func of(combatant: Combatant) -> PartyMember:
 ## début du combat.
 static func after_combat(before: PartyMember, combatant: Combatant) -> PartyMember:
 	var member := of(combatant)
-	# Un objet magique lâché (inconscient) et repris par un allié revient à
-	# son porteur : ses charges, inconnues ici, restent celles du début.
-	for id in before.item_charges:
-		if member.extra_items.has(id) and not member.item_charges.has(id):
-			member.item_charges[id] = before.item_charges[id]
 	for id in member.ammunition:
 		var spent := maxi(before.ammunition.get(id, member.ammunition[id]) - member.ammunition[id], 0)
 		member.ammunition[id] += spent / 2
