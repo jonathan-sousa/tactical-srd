@@ -27,8 +27,10 @@ SOURCES=(autoload data rules scenes scripts ui)
 if [ "${1:-}" = "--fix" ]; then
 	gdformat "${SOURCES[@]}" tests
 	# Sous Windows, gdformat réécrit en CRLF : retour aux fins de ligne LF
-	# du projet (.gitattributes, .editorconfig).
-	git ls-files -m -- '*.gd' | xargs -r sed -i 's/\r$//'
+	# du projet (.gitattributes, .editorconfig). perl plutôt que `sed -i`,
+	# dont la syntaxe diffère sous macOS (sans fichier, xargs lance perl sur
+	# une entrée vide, qui ne fait rien).
+	git ls-files -z -m -- '*.gd' | xargs -0 perl -pi -e 's/\r$//'
 fi
 
 status=0
