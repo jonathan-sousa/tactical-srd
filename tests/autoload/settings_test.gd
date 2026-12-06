@@ -8,7 +8,7 @@ const SETTINGS_1_8_0 := "res://tests/fixtures/settings/settings-1.8.0.cfg"
 const TRAPPED := "res://tests/fixtures/settings/trapped.cfg"
 ## Script que demande le fichier piégé : il ne doit jamais s'exécuter.
 const TRAP_SCRIPT_PATH := "user://test_settings_trap.gd"
-const TRAP_SCRIPT := "extends RefCounted\n\n\nfunc _init() -> void:\n\tEngine.set_meta(&\"settings_trap_ran\", true)\n"
+const TRAP_SCRIPT := 'extends RefCounted\n\n\nfunc _init() -> void:\n\tEngine.set_meta(&"settings_trap_ran", true)\n'
 
 var _settings: SettingsScript
 
