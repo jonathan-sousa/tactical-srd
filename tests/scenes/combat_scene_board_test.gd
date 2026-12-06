@@ -118,6 +118,20 @@ func test_right_click_opens_the_enemy_sheet_and_escape_closes_it() -> void:
 	assert_bool(get_tree().paused).is_false()
 
 
+## Espace (ou toute action) avec la fiche ouverte : elle se ferme, au lieu
+## de rester au milieu du plateau, périmée, pendant le tour adverse (avant
+## la 1.8.3).
+func test_ending_the_turn_closes_the_sheet() -> void:
+	await _start(FIGHTER_FIRST, 100.0)
+	await _runner.simulate_frames(2)
+	_hover().on_cell_right_clicked(_goblin().cell)
+	assert_bool(_sheet().visible).is_true()
+	_runner.simulate_key_pressed(KEY_SPACE)
+	await _runner.simulate_frames(2)
+	assert_object(_state().active()).is_same(_goblin())
+	assert_bool(_sheet().visible).is_false()
+
+
 func test_sheet_explains_effects() -> void:
 	await _start(FIGHTER_FIRST)
 	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED))

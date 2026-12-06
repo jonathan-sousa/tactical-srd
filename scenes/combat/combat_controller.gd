@@ -559,6 +559,8 @@ func try_action(action: Action) -> void:
 		return
 	_session.busy = true
 	_hover_preview.clear_hover()
+	# La fiche ouverte deviendrait périmée : on la ferme.
+	_session.sheet.close()
 	_combat_hud.refresh()
 	if action.actor.side == Combatant.Side.PLAYER:
 		_remember(action)
@@ -578,6 +580,7 @@ func _play(events: Array[CombatEvent]) -> void:
 
 func _on_turn_started(event: TurnStartedEvent) -> void:
 	_action_flows.stop_aiming()
+	_session.sheet.close()
 	if event.round != _logged_round:
 		_logged_round = event.round
 		_combat_log.add_header(LogTexts.round_header(event.round))
