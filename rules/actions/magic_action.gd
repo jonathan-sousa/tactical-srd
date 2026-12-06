@@ -118,7 +118,9 @@ func _validate(state: CombatState) -> StringName:
 			if not reason.is_empty():
 				return reason
 		return &""
-	if item == null or Inventory.carried(actor, item) <= 0:
+	# Un objet qu'il n'a pas n'est pas dans `items` : Inventory.carried ne le
+	# saurait pas (il ne compte que ce qui manque, `lost`).
+	if item == null or actor.item_by_id(item.id) == null or Inventory.carried(actor, item) <= 0:
 		return NO_WEAPON
 	if charges < 1 or charges > item.max_charges_per_use:
 		return INVALID_CHOICE
