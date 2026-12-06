@@ -14,6 +14,9 @@ extends RefCounted
 ## question, interaction gratuite avec un objet).
 enum Cost { ACTION, BONUS_ACTION, REACTION, MOVEMENT, FREE }
 
+# Note GDScript : `&"combat_over"` est un StringName, une chaîne unique en
+# mémoire, comme un symbole Ruby (`:combat_over`) : deux StringName égaux se
+# comparent d'un coup, sans lire leurs lettres. Codes et identifiants en sont.
 const COMBAT_OVER := &"combat_over"
 const NOT_YOUR_TURN := &"not_your_turn"
 const SAME_CELL := &"same_cell"

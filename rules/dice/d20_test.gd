@@ -58,6 +58,8 @@ func total() -> int:
 ## caractéristique, jet de sauvegarde) : `bonus` contre `dc`, de 0.0 à 1.0.
 static func success_chance(bonus: int, dc: int, mode: Dice.RollMode) -> float:
 	var single := clampi(21 - (dc - bonus), 0, 20) / 20.0
+	# Note GDScript : `match` est le `case … when` de Ruby ; sans branche qui
+	# convient, l'exécution continue après le bloc.
 	match mode:
 		Dice.RollMode.ADVANTAGE:
 			return 1.0 - (1.0 - single) * (1.0 - single)
