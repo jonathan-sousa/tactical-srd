@@ -130,7 +130,8 @@ func test_archer_prefers_a_firing_cell_behind_a_low_wall() -> void:
 	# cases (8, 3) et (8, 5) se valent, mais un muret couvre (8, 5).
 	var rock: Array[Vector2i] = [Vector2i(7, 4)]
 	_fight(Vector2i(1, 4), [Vector2i(8, 4)], [Vector2i(6, 5)], rock)
-	var dice := _dice([10, 1, 1, 1, 1])
+	# S'il se cache d'abord : Discrétion 10.
+	var dice := _dice([10])
 	var action := EnemyAI.next_action(_state, _goblin)
 	if action is HideAction:
 		action.execute(_state, dice)

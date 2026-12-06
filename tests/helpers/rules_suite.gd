@@ -20,7 +20,7 @@ func _dice(values: Array) -> FixedDice:
 
 
 ## Joue une action dans `_state` ; elle doit être valide. `rolls` : les dés
-## qu'elle lance.
+## qu'elle lance, tous : un dé donné et jamais lancé fait échouer le test.
 func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
 	return _run_on(_state, action, rolls)
 
@@ -28,13 +28,27 @@ func _run(action: Action, rolls: Array = []) -> Array[CombatEvent]:
 ## Comme `_run`, dans un autre combat que celui de la suite.
 func _run_on(state: CombatState, action: Action, rolls: Array = []) -> Array[CombatEvent]:
 	assert_str(action.validate(state)).is_empty()
-	return action.execute(state, _dice(rolls))
+	var dice := _dice(rolls)
+	var events := action.execute(state, dice)
+	(
+		assert_int(dice.remaining())
+		. override_failure_message("%d dé(s) donné(s) mais jamais lancé(s) : %s" % [dice.remaining(), rolls])
+		. is_equal(0)
+	)
+	return events
 
 
 ## Finit les tours jusqu'à celui de `who` (rien si c'est déjà le sien).
 func _end_turns_until(who: Combatant) -> void:
 	while _state.active() != who:
 		_run(EndTurnAction.new(_state.active()))
+
+
+## Finit le tour en cours, puis les suivants jusqu'au prochain tour de `who`
+## (un tour complet si c'est déjà le sien).
+func _end_turns_until_next(who: Combatant) -> void:
+	_run(EndTurnAction.new(_state.active()))
+	_end_turns_until(who)
 
 
 func _has_event(events: Array[CombatEvent], script: Script) -> bool:

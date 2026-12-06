@@ -44,12 +44,6 @@ func _goblin() -> Combatant:
 	return _state.combatants[2]
 
 
-func _end_turns_until(who: Combatant) -> void:
-	_run(EndTurnAction.new(_state.active()), [10, 10, 10])
-	while _state.active() != who:
-		_run(EndTurnAction.new(_state.active()), [10, 10, 10])
-
-
 func _event(events: Array[CombatEvent], type: Script) -> CombatEvent:
 	for event in events:
 		if is_instance_of(event, type):
@@ -77,7 +71,7 @@ func test_assisting_gives_the_ally_advantage_on_its_next_check_with_that_skill()
 func test_the_assisted_check_rolls_two_dice_and_uses_the_help() -> void:
 	_fight(Vector2i(0, 0), Vector2i(0, 2), [Vector2i(9, 7)])
 	_run(HelpAction.assist(_rogue, _fighter, CharacterDef.PERCEPTION))
-	_end_turns_until(_fighter)
+	_end_turns_until_next(_fighter)
 	# Un gobelin caché (DD 15) : 4 et 13, avec l'avantage on garde 13 ;
 	# 13 + 3 = 16, trouvé.
 	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED, 15))
@@ -95,7 +89,7 @@ func test_the_assisted_check_rolls_two_dice_and_uses_the_help() -> void:
 func test_a_check_with_another_skill_keeps_the_help() -> void:
 	_fight(Vector2i(0, 0), Vector2i(0, 2), [Vector2i(9, 7)], COVER)
 	_run(HelpAction.assist(_rogue, _fighter, CharacterDef.PERCEPTION))
-	_end_turns_until(_fighter)
+	_end_turns_until_next(_fighter)
 	# Se cacher (Discrétion) : pas l'aide en Perception. Cotte de mailles :
 	# désavantage, deux d20.
 	var events := _run(HideAction.new(_fighter), [10, 10])
@@ -106,7 +100,7 @@ func test_a_check_with_another_skill_keeps_the_help() -> void:
 func test_help_cancels_the_armor_disadvantage_on_stealth() -> void:
 	_fight(Vector2i(0, 0), Vector2i(0, 2), [Vector2i(9, 7)], COVER)
 	_run(HelpAction.assist(_rogue, _fighter, CharacterDef.STEALTH))
-	_end_turns_until(_fighter)
+	_end_turns_until_next(_fighter)
 	# Avantage (l'aide) et désavantage (cotte de mailles) s'annulent : un d20.
 	var events := _run(HideAction.new(_fighter), [12])
 	var hide := _event(events, HideAttemptedEvent) as HideAttemptedEvent
@@ -118,7 +112,7 @@ func test_help_cancels_the_armor_disadvantage_on_stealth() -> void:
 func test_the_help_ends_at_the_start_of_the_helpers_next_turn() -> void:
 	_fight(Vector2i(0, 0), Vector2i(0, 2), [Vector2i(9, 7)])
 	_run(HelpAction.assist(_rogue, _fighter, CharacterDef.PERCEPTION))
-	_end_turns_until(_rogue)
+	_end_turns_until_next(_rogue)
 	assert_object(Effects.effect_on(_state, _fighter, Effect.ASSISTED)).is_null()
 
 

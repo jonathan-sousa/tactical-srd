@@ -176,7 +176,7 @@ func test_helping_a_standing_ally_asks_the_skill_in_the_bar() -> void:
 func test_step_by_step_waits_for_space_before_each_enemy_action() -> void:
 	Settings.combat_speed = Settings.CombatSpeed.STEP
 	# Le gobelin commence ; une petite pause, puis l'attente du joueur.
-	await _start(GOBLIN_FIRST + [10, 10, 10, 10, 10, 10], 0.01)
+	await _start(GOBLIN_FIRST + [10, 10, 10], 0.01)
 	for _frame: int in 60:
 		await _runner.simulate_frames(1, 20)
 		if _scene.awaiting_step:

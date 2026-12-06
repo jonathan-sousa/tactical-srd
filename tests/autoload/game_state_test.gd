@@ -12,8 +12,8 @@ func before_test() -> void:
 	# Note gdUnit4 : auto_free() libère le Node à la fin du test.
 	_game = auto_free(GameStateScript.new())
 	_game.setup(DataRegistry.load_from())
-	# Dé de vie du repos court : 6.
-	_game.rest_dice = FixedDice.new([6, 6] as Array[int])
+	# Aucun dé : seul le test du repos court en lance un.
+	_game.rest_dice = FixedDice.new([] as Array[int])
 
 
 ## Le Guerrier à la fin d'un combat gagné.
@@ -109,6 +109,8 @@ func test_victory_keeps_remaining_hp_then_a_short_rest() -> void:
 	assert_bool(_game.pending_rest).is_true()
 	assert_array(_game.rest_candidates()).contains_exactly([0])
 	assert_int(_game.party[0].hp).is_equal(3)
+	# Dé de vie du Guerrier : 6.
+	_game.rest_dice = FixedDice.new([6] as Array[int])
 	_game.take_short_rest([true, false] as Array[bool])
 	assert_bool(_game.pending_rest).is_false()
 	# Dé de vie 6 + CON 2, et un Second souffle revient. L'Inspiration

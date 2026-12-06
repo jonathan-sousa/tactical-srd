@@ -68,7 +68,7 @@ func test_the_scene_wires_every_component_and_shared_view() -> void:
 
 func test_player_moves_then_ends_turn_and_goblin_plays() -> void:
 	# Des 1 naturels pour le Gobelin : il rate sa cachette et son tir.
-	await _start(FIGHTER_FIRST + [1, 1, 1])
+	await _start(FIGHTER_FIRST + [1, 1])
 	var reachable := Movement.reachable_cells(_state())
 	var destination := _fighter().cell + Vector2i(1, 0)
 	assert_bool(reachable.has(destination)).is_true()
@@ -155,7 +155,7 @@ func test_story_victory_reports_remaining_hp_without_result_panel() -> void:
 
 
 func test_pause_freezes_the_enemy_turn() -> void:
-	await _start(GOBLIN_FIRST + [1, 1, 1], 0.5)
+	await _start(GOBLIN_FIRST + [1, 1], 0.5)
 	await _runner.simulate_frames(2)
 	var goblin_start := _goblin().cell
 	assert_object(_state().active()).is_same(_goblin())

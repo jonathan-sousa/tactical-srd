@@ -31,14 +31,6 @@ func _start(goblin_first: bool = true, ambush: bool = false, initiative: Array =
 	return events
 
 
-func _run(action: Action, values: Array = []) -> Array[CombatEvent]:
-	assert_str(action.validate(_state)).is_empty()
-	var dice := _dice(values)
-	var events := action.execute(_state, dice)
-	assert_int(dice.remaining()).override_failure_message("Dés non consommés").is_equal(0)
-	return events
-
-
 ## Le Gobelin se cache par Nimble Escape avec ce d20 (Discrétion +6).
 func _goblin_hides(d20: int) -> void:
 	_run(HideAction.new(_goblin, true), [d20])
