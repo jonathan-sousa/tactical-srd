@@ -30,7 +30,7 @@ Le code est en anglais, avec les mots du SRD ; les règles de nommage sont dans 
 | `position` | Des pixels à l'écran, seulement dans la présentation. |
 | `target` | La créature visée par une action. |
 | `enemy`, `ally` | Un combattant de l'autre camp, du même camp. |
-| `reason` | Le code de refus d'une action (`validate`). |
+| `reason` | Un code qui dit pourquoi : le refus d'une action (`validate`), ou l'origine d'un événement (`CombatantDiedEvent.MASSIVE_DAMAGE`, `GrappleEndedEvent.GRAPPLER_DOWN`). |
 | `cost` | Ce qu'une action prend dans le tour (`Action.Cost`). |
 | `item`, `weapon` | Tout objet ; une arme quand il en faut une. |
 | `feature`, `*Feature` | Une capacité d'une fiche (`Feature`) : style de combat, don, trait, capacité de classe ; ses sous-types ont des paramètres (`SneakAttackFeature`). |
