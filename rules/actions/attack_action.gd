@@ -108,7 +108,7 @@ func hands_plan(state: CombatState) -> HandsPlan:
 ## encore une en main, autre que celle qui a frappé (sauf si elle a été
 ## lancée).
 func _validate_off_hand(state: CombatState) -> StringName:
-	if actor.definition.is_monster or not is_off_hand_open(state):
+	if actor.definition.monster or not is_off_hand_open(state):
 		return NO_OFF_HAND_ATTACK
 	if state.bonus_action_used:
 		return BONUS_ACTION_ALREADY_USED
@@ -193,7 +193,7 @@ static func is_off_hand_open(state: CombatState) -> bool:
 ## A-t-il de quoi se battre à deux armes : deux armes Légères au moins (un
 ## personnage : les monstres n'ont pas cette règle) ?
 static func has_off_hand_weapons(actor: Combatant) -> bool:
-	if actor.definition.is_monster:
+	if actor.definition.monster:
 		return false
 	var light := 0
 	for weapon in actor.weapons():

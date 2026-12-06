@@ -30,7 +30,7 @@ func _init(p_actor: Combatant, p_weapon: WeaponDef = null) -> void:
 			if p_actor.held.has(candidate):
 				weapon = candidate
 				break
-	if weapon == null and not p_actor.definition.is_monster:
+	if weapon == null and not p_actor.definition.monster:
 		weapon = WeaponDef.unarmed_strike()
 
 

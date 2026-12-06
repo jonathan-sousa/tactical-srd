@@ -15,7 +15,7 @@ extends RefCounted
 ## réaction ouverte pour rien, pas de zone de menace.
 static func opportunity_weapon(state: CombatState, combatant: Combatant) -> WeaponDef:
 	for weapon in opportunity_weapons(state, combatant):
-		if not weapon.is_unarmed() or not combatant.definition.is_monster:
+		if not weapon.is_unarmed() or not combatant.definition.monster:
 			return weapon
 	return null
 

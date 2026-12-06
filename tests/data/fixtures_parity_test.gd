@@ -95,7 +95,7 @@ func _sheet_values(definition: CharacterDef) -> Dictionary:
 		"max_hp": definition.max_hp,
 		"hit_die": definition.hit_die,
 		"armor": definition.armor.id if definition.armor != null else &"",
-		"armor_class": definition.armor_class if definition.is_monster else 0,
+		"armor_class": definition.armor_class if definition.monster else 0,
 		"speed_feet": definition.speed_feet,
 		"proficiency_bonus": definition.proficiency_bonus,
 		"initiative_bonus": definition.initiative_bonus,
@@ -109,7 +109,7 @@ func _sheet_values(definition: CharacterDef) -> Dictionary:
 		"skill_bonuses": definition.skill_bonuses,
 		"skill_proficiencies": definition.skill_proficiencies,
 		"saving_throws": definition.saving_throws,
-		"is_monster": definition.is_monster,
+		"monster": definition.monster,
 	}
 
 

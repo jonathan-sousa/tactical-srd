@@ -148,7 +148,7 @@ const KNOWLEDGE_SKILLS: Dictionary[StringName, StringName] = {
 @export var saving_throws: Array[Abilities.Ability] = []
 ## Monstre : meurt dès qu'il tombe à 0 PV (SRD « Monster Death »). Un
 ## personnage, lui, perd connaissance et fait des jets contre la mort.
-@export var is_monster: bool = false
+@export var monster: bool = false
 
 
 func ability_score(ability: Abilities.Ability) -> int:

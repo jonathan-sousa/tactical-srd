@@ -8,7 +8,7 @@ extends RefCounted
 ## Le groupe connaît-il ce type de créature ? Les personnages, toujours ;
 ## un monstre, une fois étudié (action Étudier).
 static func knows(state: CombatState, definition: CharacterDef) -> bool:
-	return not definition.is_monster or state.known_monsters.has(definition.id)
+	return not definition.monster or state.known_monsters.has(definition.id)
 
 
 ## Ses PV exacts sont-ils connus ? Ceux du groupe, et ceux d'un monstre
