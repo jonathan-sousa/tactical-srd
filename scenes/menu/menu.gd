@@ -49,7 +49,7 @@ func _ready() -> void:
 ## Mode démo : lance une nouvelle partie, ou quitte au retour de la partie.
 func _autoplay() -> void:
 	if Autoplay.game_started:
-		Autoplay.report("fin de la démo.")
+		Autoplay.report(DemoTexts.DEMO_ENDED)
 		SceneRouter.quit_game()
 		return
 	Autoplay.game_started = true

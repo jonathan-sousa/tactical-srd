@@ -236,7 +236,7 @@ func _start_state(setup: CombatSetup) -> void:
 	_event_player.setup(_session.state, _session.tokens)
 	_session.player = _session.state.party()[0]
 	if _replay != null:
-		Autoplay.report("rejeu : graine %d, %d choix du joueur." % [_replay.seed_value, _replay.entries.size()])
+		Autoplay.report(DemoTexts.replay_started(_replay))
 	if setup.recorded:
 		_record = CombatRecord.new()
 		_record.seed_value = seed_value
@@ -423,22 +423,22 @@ func _play_replay_turn() -> void:
 ## est fini ou ne correspond plus au combat (règles ou IA modifiées).
 func _next_replay_action() -> Action:
 	if _replay_index >= _replay.entries.size():
-		Autoplay.report("rejeu : fin de l'enregistrement avant la fin du combat.")
+		Autoplay.report(DemoTexts.REPLAY_TOO_SHORT)
 		return null
 	var entry := _replay.entries[_replay_index]
 	_replay_index += 1
 	var deciding := _session.state.pending.decider if _session.state.pending != null else _session.state.active()
 	var action := CombatRecord.action_from_dict(_session.state, deciding, entry)
-	var reason := "choix illisible" if action == null else Texts.reason(action.validate(_session.state))
+	var reason := DemoTexts.UNREADABLE_CHOICE if action == null else Texts.reason(action.validate(_session.state))
 	if action == null or not action.validate(_session.state).is_empty():
-		Autoplay.report("rejeu : le choix %d (%s) ne correspond plus au combat : %s." % [_replay_index, entry, reason])
+		Autoplay.report(DemoTexts.replay_diverged(_replay_index, entry, reason))
 		return null
 	return action
 
 
 ## Arrête un rejeu qui ne peut pas continuer, puis quitte.
 func _stop_replay() -> void:
-	Autoplay.report("rejeu : arrêté.")
+	Autoplay.report(DemoTexts.REPLAY_STOPPED)
 	Autoplay.later(self, SceneRouter.quit_game, end_delay)
 
 
@@ -568,24 +568,9 @@ func take_command(member: Combatant) -> void:
 
 ## Le combat est fini (EventPlayer l'annonce ensuite dans le journal) :
 ## résumé du mode démo, enregistrement clos, rejeu comparé.
-func _on_combat_ended(event: CombatEndedEvent) -> void:
+func _on_combat_ended(_event: CombatEndedEvent) -> void:
 	if Autoplay.enabled:
-		var standings: Array[String] = []
-		for combatant in _session.state.combatants:
-			standings.append("%s %d / %d PV" % [combatant.display_name, combatant.hp, combatant.definition.max_hp])
-		(
-			Autoplay
-			. report(
-				(
-					"Résumé : %s au round %d, %s."
-					% [
-						(Texts.VICTORY if event.winner == Combatant.Side.PLAYER else Texts.DEFEAT).to_lower(),
-						_session.state.round,
-						", ".join(standings),
-					]
-				)
-			)
-		)
+		Autoplay.report(DemoTexts.summary(_session.state))
 	if _record != null:
 		_record.outcome = CombatRecord.outcome_of(_session.state)
 		_save_record()
@@ -618,11 +603,11 @@ func _place_board() -> void:
 func _check_replay_outcome() -> void:
 	var outcome := CombatRecord.outcome_of(_session.state)
 	if _replay.outcome.is_empty():
-		Autoplay.report("rejeu : combat terminé (l'enregistrement n'avait pas de résultat).")
+		Autoplay.report(DemoTexts.REPLAY_WITHOUT_OUTCOME)
 	elif outcome == _replay.outcome:
-		Autoplay.report("rejeu : conforme, même résultat que l'enregistrement.")
+		Autoplay.report(DemoTexts.REPLAY_MATCHED)
 	else:
-		Autoplay.report("rejeu : DIFFÉRENT de l'enregistrement (%s attendu, %s obtenu)." % [_replay.outcome, outcome])
+		Autoplay.report(DemoTexts.replay_differed(_replay.outcome, outcome))
 	Autoplay.later(self, SceneRouter.quit_game, end_delay + 1.0)
 
 
