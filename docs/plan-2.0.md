@@ -1,0 +1,124 @@
+# Feuille de route 2.0 : « Mort à Freeport »
+
+Le prototype (1.8.6) a un moteur de combat SRD 5.2.1 solide et testé, mais un contenu de démonstration : deux personnages de niveau 1, deux monstres, deux cartes, une histoire en ligne droite. La 2.0 en fait un jeu : une campagne solo tirée d'une aventure déjà écrite, des passages hors combat façon livre-jeu (texte, choix, jets de dés), un rendu à l'encre de Chine et une interface de combat lisible.
+
+Ce document est une feuille de route, pas un plan d'exécution : chaque jalon reçoit son plan court avant d'être lancé, et sa validation avant le suivant, comme le veut `AGENTS.md`. On coche chaque case au fil de l'eau, dans la PR du jalon concerné.
+
+## Décisions (7 décembre 2026)
+
+- Aventure : *Mort à Freeport* (*Death in Freeport*, Chris Pramas, Green Ronin Publishing), ses trois parties, pour la 2.0. *Terreur à Freeport* puis *Démence à Freeport* ensuite.
+- Diffusion : jeu gratuit et open source, pour le commanditaire et quelques amis. Le dépôt peut passer en privé si la suite de la trilogie l'exige.
+- Groupe : les quatre personnages prétirés de l'aventure, convertis aux règles du SRD 5.2.1.
+- Hors combat : livre-jeu ; la ville sert de point d'attache entre les scènes.
+- Rendu : encre de Chine en noir et blanc, dans l'esprit de John Blanche et de Russ Nicholson, et le 1-bit de World of Horror. Partout : récit, plateau, pions, interface.
+- Illustrations : domaine public par défaut ; images générées par le commanditaire pour les scènes clés où rien ne convient.
+- Interface : à refaire. Elle est fouillis, on suit mal les tours (qui joue, qui fait quoi), les dés manquent de présence.
+- Livraison : plusieurs versions jouables successives, pour juger le ressenti à chaque étape.
+- Noms : la ville s'appelle Freeport et les personnages gardent leur nom ; le jeu garde son propre titre.
+
+## Droits
+
+- L'édition True20 de *Death in Freeport*, offerte par l'éditeur sur son index officiel de fichiers gratuits, déclare dans ses crédits : « The following is Open Gaming Content: all text after the Death in Freeport header on page 9. » Le texte de l'aventure se reprend donc sous licence OGL 1.0a.
+- Ce que l'OGL demande : joindre son texte et ses mentions de copyright (section 15), désigner notre adaptation comme contenu ouvert, ne pas se servir des marques « Death in Freeport » et « Freeport: The City of Adventure » comme titre ou comme argument. Le dessin du Signe jaune (© 1986 Kevin A. Ross) n'est pas repris.
+- Les règles restent celles du SRD 5.2.1 (CC-BY-4.0) : on convertit les rencontres, on ne reprend pas les règles True20.
+- À vérifier en M0 : la page imprimée où commence le contenu ouvert, et les prétirés fournis.
+- À vérifier avant la suite : les déclarations de *Terreur* et de *Démence à Freeport*, que l'éditeur n'offre pas et que nous n'avons pas lues. Le contenu de la campagne vit dans un dossier à part (`data/campaigns/freeport/`), pour pouvoir passer dans un dépôt privé sans toucher au moteur.
+- Écarté : toute aventure de Wizards of the Coast (*La Forge de la Fureur*, *Lost Mine of Phandelver*). Leur politique de contenu de fans dit : « Don't use Wizards' IP in other games. »
+- Pistes de repli, vérifiées : les modules de Basic Fantasy RPG (*Morgansfort*, *The Chaotic Caves*), texte et cartes sous CC BY-SA 4.0, illustrations exclues.
+
+## Quatre versions
+
+L'ordre suit trois raisons. L'interface d'abord, pour que la magie et le récit naissent dans la nouvelle mise en page au lieu d'alourdir l'ancienne. Le moteur de récit avant la magie, parce qu'il n'en dépend pas et que l'écriture du contenu peut alors commencer tôt. Freeport en dernier, parce que ses prétirés demandent la magie.
+
+| Version | Thème | Ce que le joueur voit |
+| ------- | ----- | --------------------- |
+| 1.9.0 | Encre et lisibilité | Le jeu actuel dans le nouveau style, avec la carte de jet et des tours lisibles |
+| 1.10.0 | Livre-jeu | L'histoire des gobelins rejouée avec des choix, des tests et un repos long |
+| 1.11.0 | Magie et groupe de quatre | Les quatre prétirés de niveau 1, sorts compris, en escarmouche |
+| 2.0.0 | Mort à Freeport | L'aventure en trois parties, niveaux 1 à 3 |
+
+Vérification commune à chaque jalon : `GODOT_BIN=/usr/local/bin/godot bash scripts/test.sh` et `bash scripts/lint.sh` sortent en 0, `godot --headless --path . --quit-after 30` n'affiche ni erreur ni avertissement, les enregistrements et les sauvegardes de référence se relisent et se rejouent, et les scénarios se jouent dans la vraie scène (`bash scripts/scenario.sh`), avec des captures en 1280×720, 1440p et 4K quand l'écran change. Le ressenti (rythme, clarté, plaisir) est jugé par le commanditaire à chaque version.
+
+### M0 — Lecture de l'aventure (avant tout code)
+
+- [ ] Lire l'édition True20 en entier ; vérifier la page où commence le contenu ouvert.
+- [ ] Écrire le découpage : scènes, choix, tests, combats, lieux, monstres, objets, prétirés, et où tombent les niveaux 2 et 3.
+- [ ] Lister ce que l'aventure exige des règles (lumière et vision dans le noir, cartes plus grandes que l'écran, or et achats) et décider pour chacun : fait, simplifié et consigné dans `docs/rules-deviations.md`, ou remis.
+- [ ] Vérifier dans le SRD 5.2.1 les blocs de monstres utilisables (Bandit, Tough, Pirate, Cultist, Skeleton…) ; les créatures propres à l'aventure (hommes-serpents) sont converties de son texte ouvert.
+- [ ] Validation du découpage par le commanditaire.
+
+### 1.9.0 — Encre et lisibilité
+
+Présentation seule, règles intactes : les journaux de démo des graines 42, 7 et 1234 restent identiques ligne à ligne.
+
+- [ ] **E1 Repères et planche d'essai.** Captures et journaux de référence, escarmouches comprises. Deux ou trois maquettes à l'encre d'un écran de combat et d'une page de récit ; le commanditaire choisit, et rien d'autre ne démarre avant.
+- [ ] **E2 Plateau à l'échelle.** `BoardView.CELL_SIZE` devient une mesure calculée ; les tailles du plateau et des pions s'en déduisent (`scenes/combat/board_view.gd`, `token_view.gd`). La base logique reste 1280×720 : 1440p et 4K en sont les multiples exacts, ×2 et ×3, et les polices se redessinent seules ; la netteté vient d'images sources trois fois plus fines.
+- [ ] **E3 Mise en page.** Le panneau de droite disparaît : la fiche du personnage actif rejoint la barre de commandes, le journal devient un tiroir, une ligne de narration remplace la ligne d'aide, le plateau prend la largeur (`scenes/combat/combat.tscn`, `combat_hud.gd`, `combat_session.gd`).
+- [ ] **E4 Carte de jet.** Un composant partagé dans `ui/`, joué par `EventPlayer` à la place des appels à `LastRollPanel.show_roll` : la difficulté en grand, le d20 tombe, chaque bonus s'ajoute en étiquette, le total, un tampon Réussi ou Raté ; deux dés pour l'avantage. Le détail des bonus vient d'une question pure posée aux règles (tests d'abord), jamais recalculé par l'écran. Rythme réglé par `Settings.pace()`, passable d'un clic.
+- [ ] **E5 Tours lisibles.** Bandeau de tour (`EventPlayer._on_turn_started`), pion actif mis en valeur, action ennemie annoncée avant d'être jouée (intention et cible entourée). Jamais par le journal, pour ne pas changer les journaux de démo.
+- [ ] **E6 Habillage à l'encre.** Plateau dessiné par le code à partir des cases de la rencontre (murs hachurés, sols pointillés), pions ronds découpés dans des portraits, police IM Fell (OFL), thème, pictogrammes. Encre plus une couleur d'accent : l'interface parle aujourd'hui par la couleur (coûts, PV, humeur des jets), chaque usage reçoit une forme.
+- [ ] **E7 Palettes.** Filtre plein écran à 2 ou 4 couleurs, palettes au choix dans les options.
+
+### 1.10.0 — Livre-jeu
+
+Sauvegarde v7, par migration, avec un fichier de référence écrit par la 1.9.0.
+
+- [ ] **L1 Test de compétence hors combat.** `SkillCheck` dans `rules/story/`, sur `PartyMember` et `CharacterDef`, sur le modèle de `ShortRest.take`. Il réutilise `D20Test` (chance, réussite, relances), `CharacterDef.skill_bonus` et `AdvantageResolver.combine`. Chance du Halfelin, Inspiration héroïque et Aider restent fidèles au SRD ; un test de parité joue les mêmes dés par le chemin du combat et par celui du récit.
+- [ ] **L2 Passages et choix.** `PassageDef` (texte, illustration, effets, choix), `ChoiceDef` (conditions, test, cible en cas de réussite et d'échec), `StoryEffect` (variable, objet, dégâts ou soins, combat, repos). Un passage par fichier `.tres`. État pur `StoryRun` dans `rules/story/`. Pas de langage d'expressions. Un parcours automatique prouve que l'histoire se termine.
+- [ ] **L3 Scène de récit.** `scenes/story/` remplace `scenes/dialogue/` (frappe du texte, historique et saut repris), dans le style encre, avec la carte de jet. L'histoire des gobelins est convertie telle quelle, puis enrichie de quelques choix et tests. `StoryStep` est remplacé ; les rencontres et les fiches des gobelins restent dans `data/`, les enregistrements de référence en dépendent.
+- [ ] **L4 Dés, repos long, point d'attache.** Les dés du récit se déduisent d'une graine et d'un compteur sauvegardés (aujourd'hui `GameState.rest_dice` n'est pas sauvegardé) ; repos long ; écran des lieux.
+- [ ] **Outils.** `scripts/scenario_runner.gd` pilote aussi la scène de récit ; `Autoplay` reçoit une règle pour les choix (premier choix libre, meilleur personnage).
+
+### 1.11.0 — Magie et groupe de quatre
+
+Sauvegarde v8 et enregistrement v8, par migration. La liste des sorts suit les prétirés et l'aventure (M0) ; visée : une dizaine au niveau 1.
+
+- [ ] **G1 Cœur des sorts.** L'effet du sort sort de `rules/actions/magic_action.gd` vers `rules/magic/` ; la baguette garde ses règles d'objet, `CastSpellAction` dépense des emplacements. Les traces de dés de la baguette restent identiques.
+- [ ] **G2 Sorts mineurs et sauvegardes.** Jet d'attaque de sort ; jets de sauvegarde des six caractéristiques (`rules/combat/saving_throws.gd` n'accepte que Force et Dextérité).
+- [ ] **G3 Zones d'effet.** Cône et sphère sur la grille (`rules/board/`), conventions consignées dans `docs/rules-deviations.md` ; les sauvegardes d'une zone se jouent dans un ordre fixe et peuvent s'interrompre (Chance du Halfelin).
+- [ ] **G4 Soins et action bonus.** Sorts de soin ; règle d'un seul emplacement par tour.
+- [ ] **G5 Sort de réaction.** Bouclier, par une fenêtre de décision comme les autres ; la CA devient une question posée à l'état du combat.
+- [ ] **G6 Les quatre prétirés et les monstres.** Quatre fiches de niveau 1, espèces et historiques du SRD ; monstres de la partie I ; l'IA apprend à lancer un sort (le mode démo joue les personnages).
+
+### 2.0.0 — Mort à Freeport
+
+- [ ] **F1 Partie I** (niveau 1). Passages, rencontres, cartes, illustrations ; licences (`LICENSES/`, écran Crédits, README).
+- [ ] **F2 Niveau 2 et partie II.** Montée de niveau par changement de fiche (une fiche par niveau et par prétiré, pas de constructeur de personnage) ; capacités de niveau 2 des quatre classes ; contenu de la partie II.
+- [ ] **F3 Niveau 3 et partie III.** Sous-classes du SRD (une par classe, donc aucun choix à proposer) ; sorts de niveau 2 ; contenu de la partie III.
+- [ ] **F4 Équilibrage et clôture.** Rencontres réglées avec `CombatSimulator` ; partie complète jouée par le commanditaire ; version.
+
+## Hors de la 2.0
+
+Création libre de personnages, inventaire complet et marchands (au-delà de ce que l'aventure exige), niveaux de difficulté, anglais, nouveaux sorts à Concentration (la Concentration actuelle est liée à l'action Préparer), lanceurs de sorts ennemis sauf si l'aventure en impose un.
+
+## Ce qu'on coupe d'abord
+
+Si une version s'allonge, dans cet ordre : les palettes (E7), une image de carte par rencontre, un écran des lieux séparé (un passage en liste suffit), le nombre de sorts, le nombre de passages.
+
+## Risques
+
+- Volume de la 2.0 : trois parties, douze fiches, des dizaines de passages. Chaque partie est un jalon jouable ; on peut publier après la partie I.
+- Sens des couleurs perdu en noir et blanc : un audit, couleur par couleur, en E6.
+- Journaux de démo : la comparaison ligne à ligne cesse d'être possible quand l'histoire bifurque (1.10.0) ; les escarmouches de référence et le parcours automatique prennent le relais.
+- Ordre des dés dans les zones d'effet et les sorts de réaction : traces de dés vérifiées à chaque jalon de la 1.11.0.
+- Sources des images : chaque image entre avec sa licence dans `assets/CREDITS.md`, vérifiée par le test existant.
+- Écriture : l'aventure donne la trame et le texte, mais les choix et les tests d'un livre-jeu sont à construire ; le ressenti reste au commanditaire, passage par passage.
+
+## Fichiers critiques
+
+- Récit : `autoload/game_state.gd`, `autoload/save_manager.gd`, `data/defs/story_step.gd`, `scenes/dialogue/dialogue.gd`, `rules/party/party_member.gd`.
+- Tests d20 : `rules/combat/d20_test.gd`, `rules/combat/d20_tests.gd`.
+- Magie : `rules/actions/magic_action.gd`, `data/defs/spell_def.gd`, `rules/combat/saving_throws.gd`, `rules/ai/enemy_ai.gd`.
+- Écran de combat : `scenes/combat/combat.tscn`, `event_player.gd`, `board_view.gd`, `combat_hud.gd`, `ui/theme.tres`.
+- Outils : `scripts/scenario_runner.gd`, `autoload/autoplay.gd`, `tests/data/story_test.gd`, `tests/architecture_test.gd`.
+
+## Sources
+
+- Death in Freeport, édition True20, sur l'index officiel de Green Ronin : https://freeronin.com/gr_files/DeathInFreeportTrue20.pdf
+- Politique de contenu de fans de Wizards of the Coast : https://company.wizards.com/en/legal/fancontentpolicy
+- SRD 5.2.1 : https://www.dndbeyond.com/srd
+- Résolutions multiples, documentation de Godot : https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html
+- Cartes de Dyson Logos sous licence d'usage libre : https://dysonlogos.blog/maps/commercial-maps/
+- Police IM Fell (OFL) : https://fontsource.org/fonts/im-fell-english/about
+- Pictogrammes game-icons.net (CC BY 3.0) : https://game-icons.net/about.html
+- Jet de dé de Baldur's Gate 3 : https://bg3.wiki/wiki/Dice_roll
