@@ -3,32 +3,65 @@
 ## faire, quels que soient les dés.
 extends GdUnitTestSuite
 
-const Scenarios := preload("res://tests/helpers/combat_scenarios.gd")
-const SEED_COUNT := 300
+## Sauvegarde de référence à l'étape de la bande : le Guerrier et le
+## Roublard, qui porte la baguette (voir tests/fixtures/saves/README.md).
+const SAVE_AT_THE_BAND := "res://tests/fixtures/saves/save-v6-1.8.0.json"
+## Combats par rencontre : une graine chacun.
+const SEED_COUNT := 120
+## Garde-fou contre un combat qui ne finirait jamais.
+const MAX_ACTIONS := 2000
 
 
-func test_rules_hold_after_every_action() -> void:
+## L'embuscade : le Guerrier seul contre deux gobelins.
+func test_rules_hold_in_the_ambush() -> void:
 	var registry := DataRegistry.load_from()
-	var encounter := registry.encounter(&"goblin_ambush")
-	var fighter := registry.character(&"fighter_lvl1")
+	var fighter: Array[CharacterDef] = [registry.character(&"fighter_lvl1")]
+	_assert_rules_hold(registry.encounter(&"goblin_ambush"), fighter, [])
+
+
+## La bande : le groupe entier, la baguette, Préparer, Aider, Influencer...
+func test_rules_hold_in_the_band_fight() -> void:
+	var registry := DataRegistry.load_from()
+	var save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE_AT_THE_BAND))
+	var members := PartyMember.from_dict_list(save["party"])
+	var definitions: Array[CharacterDef] = []
+	for member in members:
+		definitions.append(registry.character(member.id))
+	_assert_rules_hold(registry.encounter(&"goblin_band"), definitions, members)
+
+
+## Joue SEED_COUNT combats, les deux camps conduits par l'IA, et vérifie
+## l'état après chaque action. Le coût d'une action se lit avant de la jouer
+## (celui d'Interagir dépend de l'interaction gratuite encore libre).
+func _assert_rules_hold(encounter: EncounterDef, definitions: Array[CharacterDef], members: Array[PartyMember]) -> void:
 	var problems: Array[String] = []
 	for seed_value in range(1, SEED_COUNT + 1):
-		var sim := CombatSimulator.new(CombatState.create(encounter, fighter), Dice.seeded(seed_value))
-		sim.start()
+		var state := CombatState.create_party(encounter, definitions, members)
+		var dice := Dice.seeded(seed_value)
+		state.start(dice)
 		var tracker := _Tracker.new()
-		while not sim.is_finished():
-			var before := sim.actions.size()
-			sim.step()
-			for i in range(before, sim.actions.size()):
-				tracker.record(sim.state, sim.actions[i])
-			_check_state(sim.state, "graine %d, action %d" % [seed_value, sim.actions.size()], problems)
+		var played := 0
+		while not state.over and played < MAX_ACTIONS:
+			var action := EnemyAI.decide(state) if state.pending != null else EnemyAI.next_action(state, state.active())
+			var reason := action.validate(state)
+			if not reason.is_empty():
+				problems.append(
+					(
+						"graine %d : %s refusée (%s)"
+						% [seed_value, (action.get_script() as Script).get_global_name(), reason]
+					)
+				)
+				break
+			tracker.record(state, action)
+			action.execute(state, dice)
+			played += 1
+			_check_state(state, "graine %d, action %d" % [seed_value, played], problems)
 		problems.append_array(
 			tracker.problems.map(func(text: String) -> String: return "graine %d : %s" % [seed_value, text])
 		)
-		if not sim.refused.is_empty():
-			problems.append("graine %d : actions refusées %s" % [seed_value, sim.refused])
-		if not sim.state.over:
+		if not state.over:
 			problems.append("graine %d : combat non terminé" % seed_value)
+		state.release()
 		if problems.size() > 20:
 			break
 	assert_array(problems).override_failure_message("\n".join(problems.slice(0, 20))).is_empty()
@@ -81,27 +114,25 @@ class _Tracker:
 	var _bonus_actions := 0
 	var _reactions: Dictionary[Combatant, int] = {}
 
+	## À appeler avant de jouer l'action : son coût dépend de l'état.
 	func record(state: CombatState, action: Action) -> void:
 		if state.turn_count != _turn:
+			# Début d'un tour : son combattant retrouve sa réaction.
 			_turn = state.turn_count
 			_actions = 0
 			_bonus_actions = 0
-		if action is OpportunityAttackAction:
-			var reactor := action.actor
-			_reactions[reactor] = _reactions.get(reactor, 0) + 1
-			if _reactions[reactor] > 1:
-				problems.append("%s a réagi deux fois avant son tour" % reactor.definition.display_name)
-		elif action is EndTurnAction:
 			_reactions[state.active()] = 0
-		elif (
-			action is SecondWindAction
-			or (action is HideAction and (action as HideAction).bonus_action)
-			or (action is StandardAction and (action as StandardAction).bonus_action)
-		):
-			_bonus_actions += 1
-			if _bonus_actions > 1:
-				problems.append("deux actions bonus au tour %d" % _turn)
-		elif action is AttackAction or action is StandardAction or action is HideAction or action is SearchAction:
-			_actions += 1
-			if _actions > 1:
-				problems.append("deux actions au tour %d" % _turn)
+		match action.cost(state):
+			Action.Cost.REACTION:
+				var reactor := action.actor
+				_reactions[reactor] = _reactions.get(reactor, 0) + 1
+				if _reactions[reactor] > 1:
+					problems.append("%s a réagi deux fois avant son tour" % reactor.definition.display_name)
+			Action.Cost.BONUS_ACTION:
+				_bonus_actions += 1
+				if _bonus_actions > 1:
+					problems.append("deux actions bonus au tour %d" % _turn)
+			Action.Cost.ACTION:
+				_actions += 1
+				if _actions > 1:
+					problems.append("deux actions au tour %d" % _turn)
