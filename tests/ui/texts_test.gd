@@ -113,11 +113,12 @@ func test_savage_attacker_shows_the_discarded_roll() -> void:
 	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
 	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	var result := AttackResolver.roll_attack(fighter, goblin, Fixtures.greatsword(), FixedDice.new([15]))
-	# Savage Attacker : deux jets, le second gardé (KeepDamageRollAction).
-	var dice := FixedDice.new([2, 2, 6, 5])
+	# Savage Attacker : deux jets, le plus bas gardé (KeepDamageRollAction).
+	var dice := FixedDice.new([6, 5, 1, 3])
 	result.discarded_damage_roll = AttackResolver.roll_weapon_damage(result, dice, 1)
 	AttackResolver.set_weapon_damage(result, AttackResolver.roll_weapon_damage(result, dice, 1))
-	assert_str(LogTexts.attack_detail(result)).ends_with("2d6+3 : 6 + 5 + 3 ; meilleur de deux jets, l'autre faisait 7")
+	# « use either roll » : le jet gardé est un choix, pas forcément le meilleur.
+	assert_str(LogTexts.attack_detail(result)).ends_with("2d6+3 : 1 + 3 + 3 ; gardé sur deux jets, l'autre faisait 14")
 
 
 func test_thrown_javelin_line() -> void:

@@ -6,5 +6,5 @@
 script = ExtResource("1_feature")
 id = &"savage_attacker"
 display_name = "Savage Attacker"
-description = "une fois par tour, lance deux fois les dés de dégâts de l'arme et garde le meilleur résultat."
+description = "une fois par tour, lance deux fois les dés de dégâts de l'arme et garde le jet de son choix."
 once_per_turn = true
