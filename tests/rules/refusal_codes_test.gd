@@ -167,7 +167,7 @@ func test_only_one_of_two_damage_rolls_can_be_kept() -> void:
 	var low := DiceRoll.new(expression, [2] as Array[int])
 	var high := DiceRoll.new(expression, [5] as Array[int])
 	var resume := func(_kept: DiceRoll, _dice: Dice) -> Array[CombatEvent]: return []
-	_state.pending = SavageAttackerWindow.new(result, low, high, resume)
+	_state.pending = SavageAttackerWindow.new(result, low, high, resume, null)
 	_assert_refused(KeepDamageRollAction.new(_rogue, 2), Action.NO_TARGET)
 	_assert_refused(KeepDamageRollAction.new(_rogue, -1), Action.NO_TARGET)
 	assert_str(KeepDamageRollAction.new(_rogue, 1).validate(_state)).is_empty()

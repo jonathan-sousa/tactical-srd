@@ -9,4 +9,4 @@ extends Feature
 func d20_decision(_state: CombatState, test: D20Test) -> PendingDecision:
 	if test.luck_used or not test.has_a_one_to_reroll():
 		return null
-	return LuckWindow.new(test)
+	return LuckWindow.new(test, self)

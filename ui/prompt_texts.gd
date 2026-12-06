@@ -88,10 +88,10 @@ static func shove_prompt(window: ShoveWindow) -> String:
 
 
 ## Chance du Halfelin : un d20 montre un 1.
-static func luck_prompt(test: D20Test) -> String:
+static func luck_prompt(window: LuckWindow) -> String:
 	return (
 		"%s.\n%s : relancer le 1 ? (le nouveau jet s'impose)"
-		% [LogTexts.test_summary(test), test.combatant.definition.feature(Feature.HALFLING_LUCK).display_name]
+		% [LogTexts.test_summary(window.test), window.feature.display_name]
 	)
 
 
@@ -118,10 +118,7 @@ static func damage_inspiration_prompt(result: AttackResult) -> String:
 static func savage_attacker_prompt(window: SavageAttackerWindow) -> String:
 	return (
 		"%s (%s) : deux jets de dégâts. Lequel garder ?"
-		% [
-			window.result.attacker.definition.feature(Feature.SAVAGE_ATTACKER).display_name,
-			window.result.weapon.display_name
-		]
+		% [window.feature.display_name, window.result.weapon.display_name]
 	)
 
 

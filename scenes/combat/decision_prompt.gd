@@ -88,7 +88,7 @@ func _ask_tie(tie: InitiativeTieWindow, _prefix: String) -> Action:
 
 
 func _ask_luck(window: LuckWindow, prefix: String) -> Action:
-	if await _ask(prefix + PromptTexts.luck_prompt(window.test)):
+	if await _ask(prefix + PromptTexts.luck_prompt(window)):
 		return UseLuckAction.new(window.decider)
 	return window.decline()
 
@@ -131,7 +131,7 @@ func _ask_reaction(window: ReactionWindow, prefix: String) -> Action:
 		var strike := UnarmedStrikeAction.reaction(decider, mode)
 		if strike.validate(session.state).is_empty():
 			answers.append(strike)
-			labels.append(Texts.UNARMED_MODE_NAMES[ActionBar.UNARMED_MODES[mode + 1]])
+			labels.append(Texts.UNARMED_MODE_NAMES[UnarmedStrikeAction.MODE_IDS[mode]])
 	var picked := await ask_choice(prefix + PromptTexts.reaction_weapon_prompt(window.mover), labels, true)
 	if picked < 0:
 		return window.decline()

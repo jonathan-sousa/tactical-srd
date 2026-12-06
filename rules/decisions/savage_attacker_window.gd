@@ -14,10 +14,14 @@ var rolls: Array[DiceRoll] = []
 ## Suite de l'attaque avec le jet gardé :
 ## Callable(kept: DiceRoll, dice: Dice) -> Array[CombatEvent].
 var resume: Callable
+## La capacité qui pose la question (Savage Attacker) : l'invite affiche
+## son nom.
+var feature: Feature
 
 
-func _init(p_result: AttackResult, first: DiceRoll, second: DiceRoll, p_resume: Callable) -> void:
+func _init(p_result: AttackResult, first: DiceRoll, second: DiceRoll, p_resume: Callable, p_feature: Feature) -> void:
 	result = p_result
+	feature = p_feature
 	decider = p_result.attacker
 	rolls = [first, second]
 	resume = p_resume
