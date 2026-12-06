@@ -111,7 +111,7 @@ func test_death_save_at_start_of_turn_counts_success_and_failure() -> void:
 	_drop_fighter()
 	var events := _goblin_ends_turn([10])
 	var save := _events_of(events, DeathSaveRolledEvent)[0] as DeathSaveRolledEvent
-	assert_int(save.natural).is_equal(10)
+	assert_int(save.roll.natural).is_equal(10)
 	assert_bool(save.success).is_true()
 	assert_int(_fighter.death_save_successes).is_equal(1)
 	assert_object(_state.active()).is_same(_fighter)
@@ -175,7 +175,7 @@ func test_damage_at_zero_hp_is_a_failure_and_two_on_a_critical() -> void:
 	_drop_fighter()
 	var events := HitPoints.apply_damage(_state, _fighter, 3, DamageType.Type.SLASHING)
 	assert_int(_fighter.death_save_failures).is_equal(1)
-	assert_int((_events_of(events, DeathSaveRolledEvent)[0] as DeathSaveRolledEvent).natural).is_equal(0)
+	assert_object((_events_of(events, DeathSaveRolledEvent)[0] as DeathSaveRolledEvent).roll).is_null()
 	HitPoints.apply_damage(_state, _fighter, 3, DamageType.Type.SLASHING, false, true)
 	assert_bool(_fighter.dead).is_true()
 
@@ -265,7 +265,7 @@ func test_melee_attack_on_unconscious_target_has_advantage_and_crits() -> void:
 	# donc critique. 2d6 + 2 et 2d4 (avantage) : 2 + 2 + 2, 1 + 1.
 	var events := AttackAction.new(_goblin, _fighter).execute(_state, _dice([12, 3, 2, 2, 1, 1]))
 	var result := (events[0] as AttackRolledEvent).result
-	assert_int(result.d20.mode).is_equal(Dice.RollMode.ADVANTAGE)
+	assert_int(result.roll.mode).is_equal(Dice.RollMode.ADVANTAGE)
 	assert_array(result.advantage.advantages).contains(
 		[AdvantageResolver.TARGET_UNCONSCIOUS, AdvantageResolver.TARGET_PRONE]
 	)
@@ -281,7 +281,7 @@ func test_ranged_attack_on_unconscious_target_from_afar_is_plain() -> void:
 	# s'annulent. 16 + 4 = 20, touché sans critique : 1d6 + 2.
 	var events := AttackAction.new(_goblin, _fighter, bow).execute(_state, _dice([16, 3]))
 	var result := _attack_of(events)
-	assert_int(result.d20.mode).is_equal(Dice.RollMode.NORMAL)
+	assert_int(result.roll.mode).is_equal(Dice.RollMode.NORMAL)
 	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.TARGET_PRONE_FAR])
 	assert_bool(result.critical).is_false()
 	assert_int(_fighter.death_save_failures).is_equal(1)

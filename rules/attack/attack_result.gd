@@ -7,9 +7,9 @@ var attacker: Combatant
 var target: Combatant
 var weapon: WeaponDef
 
-var d20: D20Roll
-var attack_bonus: int
-var attack_total: int
+## Jet d'attaque : le d20, et le bonus qui s'y ajoute (total()).
+var roll: D20Roll
+var bonus: int
 ## CA de la cible, abri compris.
 var target_armor_class: int
 ## Bonus d'abri ajouté à la CA de la cible (0 ou +2).
@@ -49,3 +49,8 @@ var extra_damage: Dictionary[Feature, DiceRoll] = {}
 var damage_die_floor: int = 1
 ## Maîtrise Graze : dégâts infligés malgré l'échec (0 sinon).
 var graze_damage: int = 0
+
+
+## Total du jet d'attaque, comparé à la CA.
+func total() -> int:
+	return roll.natural + bonus

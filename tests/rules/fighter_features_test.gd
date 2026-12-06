@@ -206,7 +206,7 @@ func test_sap_gives_disadvantage_on_the_next_attack_only() -> void:
 	# Désavantage : 18 et 2, on garde 2. 2 + 4 = 6, raté.
 	var events := _run(AttackAction.new(_goblin, _fighter), [18, 2])
 	var result := _rolled(events).result
-	assert_int(result.d20.mode).is_equal(Dice.RollMode.DISADVANTAGE)
+	assert_int(result.roll.mode).is_equal(Dice.RollMode.DISADVANTAGE)
 	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.ATTACKER_SAPPED])
 	assert_bool(Effects.has_effect(_state, _goblin, Effect.SAPPED)).is_false()
 
@@ -286,7 +286,7 @@ func test_long_range_gives_disadvantage_and_beyond_is_out_of_range() -> void:
 	# 50 ft : au-delà des 30 ft de portée normale.
 	_start([Vector2i(10, 1)])
 	var result := _attack(&"javelin", [15, 18, 4])
-	assert_int(result.d20.mode).is_equal(Dice.RollMode.DISADVANTAGE)
+	assert_int(result.roll.mode).is_equal(Dice.RollMode.DISADVANTAGE)
 	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.LONG_RANGE])
 
 	# 125 ft : au-delà des 120 ft de portée longue.
@@ -413,8 +413,8 @@ func test_inspiration_rerolls_the_lower_die_with_disadvantage() -> void:
 	# Le 3 est relancé en 19 : on garde min(12, 19) = 12, 12 + 5 = 17, touché.
 	var events := _run(UseInspirationAction.new(_fighter), [19, 1, 1])
 	var result := (events[1] as AttackRolledEvent).result
-	assert_array(result.d20.rolls).is_equal([12, 19])
-	assert_int(result.d20.natural).is_equal(12)
+	assert_array(result.roll.rolls).is_equal([12, 19])
+	assert_int(result.roll.natural).is_equal(12)
 	assert_bool(result.hit).is_true()
 
 

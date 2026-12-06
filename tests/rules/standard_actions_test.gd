@@ -57,8 +57,8 @@ func test_dodge_gives_disadvantage_until_the_dodger_next_turn() -> void:
 	# Désavantage : 18 et 3, on garde 3. 3 + 4 = 7 contre CA 16, raté.
 	var events := _run(AttackAction.new(_goblin, _fighter), [18, 3])
 	var result := (events[0] as AttackRolledEvent).result
-	assert_int(result.d20.mode).is_equal(Dice.RollMode.DISADVANTAGE)
-	assert_int(result.d20.natural).is_equal(3)
+	assert_int(result.roll.mode).is_equal(Dice.RollMode.DISADVANTAGE)
+	assert_int(result.roll.natural).is_equal(3)
 	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.TARGET_DODGING])
 
 	# L'esquive prend fin au début du tour suivant du Guerrier.

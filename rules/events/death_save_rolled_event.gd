@@ -4,8 +4,9 @@ class_name DeathSaveRolledEvent
 extends CombatEvent
 
 var combatant: Combatant
-## d20 lancé, ou 0 si l'échec vient de dégâts subis à 0 PV.
-var natural: int
+## Jet contre la mort, sans bonus ; `null` si l'échec vient de dégâts subis
+## à 0 PV.
+var roll: D20Roll
 ## Échecs dus à des dégâts : deux sur un coup critique.
 var critical: bool
 var successes: int
@@ -14,14 +15,13 @@ var failures: int
 var revived: bool
 ## Jet réussi (10 ou plus) ; faux pour un échec dû à des dégâts.
 var success: bool = false
-## Un 1 a été relancé grâce à la Chance du Halfelin (`natural` est le
-## nouveau jet).
+## Un 1 a été relancé grâce à la Chance du Halfelin (`roll` est le nouveau jet).
 var lucky: bool = false
 
 
-func _init(p_combatant: Combatant, p_natural: int, p_critical: bool = false, p_revived: bool = false) -> void:
+func _init(p_combatant: Combatant, p_roll: D20Roll, p_critical: bool = false, p_revived: bool = false) -> void:
 	combatant = p_combatant
-	natural = p_natural
+	roll = p_roll
 	critical = p_critical
 	revived = p_revived
 	successes = p_combatant.death_save_successes

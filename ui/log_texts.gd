@@ -92,23 +92,23 @@ static func round_header(round: int) -> String:
 static func initiative_line(entries: Array[InitiativeEntry]) -> String:
 	var parts: PackedStringArray = []
 	for entry in entries:
-		var roll := str(entry.d20)
+		var roll := str(entry.roll.natural)
 		if entry.roll.rolls.size() > 1:
 			var why := "caché, avantage" if entry.roll.mode == Dice.RollMode.ADVANTAGE else "surpris, désavantage"
-			roll = "%d [%s ; %s]" % [entry.d20, ", ".join(entry.roll.rolls.map(str)), why]
+			roll = "%d [%s ; %s]" % [entry.roll.natural, ", ".join(entry.roll.rolls.map(str)), why]
 		if entry.roll.luck_rerolls > 0:
 			roll += Texts.LUCK_NOTE
 		if entry.swapped:
-			parts.append("%s %d (échange Alert)" % [entry.combatant.display_name, entry.total])
+			parts.append("%s %d (échange Alert)" % [entry.combatant.display_name, entry.total()])
 		else:
-			parts.append("%s %d (%s %s)" % [entry.combatant.display_name, entry.total, roll, signed(entry.bonus)])
+			parts.append("%s %d (%s %s)" % [entry.combatant.display_name, entry.total(), roll, signed(entry.bonus)])
 	return "Initiative : %s." % ", ".join(parts)
 
 
 static func initiative_of(state: CombatState, combatant: Combatant) -> int:
 	for entry in state.initiative:
 		if entry.combatant == combatant:
-			return entry.total
+			return entry.total()
 	return 0
 
 
@@ -205,14 +205,14 @@ static func attack_summary(result: AttackResult) -> String:
 	elif result.ranged:
 		verb = "lance" if result.weapon.has_property(WeaponDef.THROWN) else "tire"
 	var outcome := "raté"
-	if result.d20.is_natural_1():
+	if result.roll.is_natural_1():
 		outcome = "1 naturel, raté"
 	elif result.hit:
 		var hit := "touché"
 		if result.critical:
 			hit = (
 				"20 naturel, coup critique"
-				if result.d20.is_natural_20()
+				if result.roll.is_natural_20()
 				else "coup critique (cible inconsciente au contact)"
 			)
 		outcome = "%s, %d dégâts %s" % [hit, result.damage, Texts.damage_type(result.damage_type)]
@@ -221,14 +221,14 @@ static func attack_summary(result: AttackResult) -> String:
 
 ## Détail des jets d'une attaque : « 14 + 4 = 18 contre CA 16 ; 1d6+2 : 3 + 2 ».
 static func attack_detail(result: AttackResult) -> String:
-	var roll := str(result.d20.natural)
-	if result.d20.rolls.size() > 1:
-		roll = "%d [%s]" % [result.d20.natural, ", ".join(result.d20.rolls.map(str))]
-	if result.d20.luck_rerolls > 0:
+	var roll := str(result.roll.natural)
+	if result.roll.rolls.size() > 1:
+		roll = "%d [%s]" % [result.roll.natural, ", ".join(result.roll.rolls.map(str))]
+	if result.roll.luck_rerolls > 0:
 		roll += Texts.LUCK_NOTE
 	var line := (
 		"%s %s = %d contre %s %d"
-		% [roll, signed(result.attack_bonus), result.attack_total, Texts.ARMOR_CLASS, result.target_armor_class]
+		% [roll, signed(result.bonus), result.total(), Texts.ARMOR_CLASS, result.target_armor_class]
 	)
 	if result.cover_bonus > 0:
 		line += " (%s)" % HudTexts.cover_text(result.cover_bonus)
@@ -452,19 +452,20 @@ static func empty_cell_attacked_line(event: EmptyCellAttackedEvent) -> String:
 static func death_save_rolled_line(event: DeathSaveRolledEvent) -> String:
 	var name := event.combatant.display_name
 	var tally := "%s, %s" % [HudTexts.count(event.successes, "réussite"), HudTexts.count(event.failures, "échec")]
-	if event.natural == 0:
+	if event.roll == null:
 		var hit := "deux échecs (coup critique)" if event.critical else "un échec"
 		return "%s est frappé à 0 PV : %s aux jets contre la mort (%s)." % [name, hit, tally]
 	if event.revived:
 		return "Jet contre la mort de %s : 20 naturel ! Il reprend connaissance avec 1 PV, toujours à terre." % name
 	var outcome := "réussite"
-	if event.natural == 1:
+	var natural := event.roll.natural
+	if natural == 1:
 		outcome = "1 naturel, deux échecs"
-	elif event.natural < HitPoints.DEATH_SAVE_DC:
+	elif natural < HitPoints.DEATH_SAVE_DC:
 		outcome = "échec"
 	return (
 		"Jet contre la mort de %s : %d%s, %s (%s)."
-		% [name, event.natural, Texts.LUCK_NOTE if event.lucky else "", outcome, tally]
+		% [name, natural, Texts.LUCK_NOTE if event.lucky else "", outcome, tally]
 	)
 
 
