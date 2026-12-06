@@ -114,3 +114,12 @@ func test_d20_natural_flags() -> void:
 	var middle := FixedDice.new([10]).roll_d20()
 	assert_bool(middle.is_natural_20()).is_false()
 	assert_bool(middle.is_natural_1()).is_false()
+
+
+## Chance de réussir un test : +0 contre DD 11 réussit sur 10 faces sur 20 ;
+## avec l'avantage, il suffit d'un des deux dés, avec le désavantage il les
+## faut tous les deux.
+func test_success_chance_by_roll_mode() -> void:
+	assert_float(D20Test.success_chance(0, 11, Dice.RollMode.NORMAL)).is_equal_approx(0.5, 0.0001)
+	assert_float(D20Test.success_chance(0, 11, Dice.RollMode.ADVANTAGE)).is_equal_approx(0.75, 0.0001)
+	assert_float(D20Test.success_chance(0, 11, Dice.RollMode.DISADVANTAGE)).is_equal_approx(0.25, 0.0001)

@@ -194,6 +194,24 @@ func test_inspiration_after_every_die_is_offered_on_a_hit_and_on_damage() -> voi
 	assert_bool(fighter.uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
 
 
+## Refuser la relance d'un dé de dégâts garde les dégâts tels quels.
+func test_declining_inspiration_on_damage_keeps_the_damage() -> void:
+	var state := _inspired_fighter_state(CombatState.InspirationOffer.ON_EVERY_DIE)
+	var fighter := state.combatants[0]
+	var goblin := state.combatants[1]
+	goblin.hp = 50
+	AttackAction.new(fighter, goblin, fighter.definition.weapons[0]).execute(state, _dice([15]))
+	DeclineInspirationAction.new(fighter).execute(state, _dice([4, 5]))
+	assert_object((state.pending as InspirationWindow).damage).is_not_null()
+	# Dégâts 4 + 5 + 3, gardés : 12.
+	var events := DeclineInspirationAction.new(fighter).execute(state, _dice([]))
+	assert_object(state.pending).is_null()
+	assert_object(_first(events, InspirationUsedEvent)).is_null()
+	assert_int((_first(events, AttackRolledEvent) as AttackRolledEvent).result.damage).is_equal(12)
+	assert_int(goblin.hp).is_equal(38)
+	assert_bool(fighter.uses_left(Feature.HEROIC_INSPIRATION) > 0).is_true()
+
+
 func test_inspiration_never_offered() -> void:
 	var state := _inspired_fighter_state(CombatState.InspirationOffer.NEVER)
 	var fighter := state.combatants[0]

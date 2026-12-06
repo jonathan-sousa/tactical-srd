@@ -69,6 +69,19 @@ func test_attack_refuses_a_dead_target() -> void:
 	_assert_refused(AttackAction.new(_rogue, _goblin(), _weapon(_rogue, &"shortsword")), Action.TARGET_DEAD)
 
 
+## Une arme qu'il ne porte pas (celle du Guerrier) : pas d'attaque.
+func test_attack_refuses_a_weapon_the_attacker_does_not_carry() -> void:
+	_assert_refused(AttackAction.new(_rogue, _goblin(), _weapon(_fighter, &"greatsword")), Action.NO_WEAPON)
+
+
+## Viser à l'aveugle la case d'un ennemi qu'on voit : il faut l'attaquer
+## lui. L'autre gobelin, caché, permet de viser une case.
+func test_a_blind_attack_refuses_the_cell_of_a_visible_enemy() -> void:
+	Effects.add_effect(_state, Effect.new(Effect.HIDDEN, _goblin(1), _goblin(1), Effect.Expiry.UNTIL_REMOVED, 20))
+	var blind := AttackAction.at_cell(_rogue, _goblin().cell, _weapon(_rogue, &"shortsword"))
+	_assert_refused(blind, Action.NO_TARGET)
+
+
 func test_off_hand_attack_needs_the_bonus_action() -> void:
 	# Une attaque à l'épée courte (Légère) a ouvert la main libre ; l'action
 	# bonus est déjà prise.
