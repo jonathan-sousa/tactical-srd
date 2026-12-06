@@ -30,6 +30,11 @@ const SHOVE_REASON := &"shove"
 ## Identifiants des boutons et du journal.
 const GRAPPLE_ID := &"grapple"
 const SHOVE_ID := &"shove"
+## Identifiant de chaque mode.
+const MODE_IDS: Dictionary[UnarmedStrikeAction.Mode, StringName] = {
+	UnarmedStrikeAction.Mode.GRAPPLE: GRAPPLE_ID,
+	UnarmedStrikeAction.Mode.SHOVE: SHOVE_ID,
+}
 
 const ID := &"unarmed_strike"
 

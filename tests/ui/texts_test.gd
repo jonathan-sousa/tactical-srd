@@ -386,7 +386,8 @@ func test_feature_names_in_the_tooltip_and_the_prompts() -> void:
 	assert_str(Texts.attack_tooltip(shortsword, estimate, false)).contains("★ Attaque sournoise comprise")
 	var test := D20Test.new(rogue, D20Test.Kind.ABILITY_CHECK, CharacterDef.PERCEPTION, Dice.RollMode.NORMAL, 5, 15)
 	test.roll = D20Roll.new(Dice.RollMode.NORMAL, [1], 1)
-	assert_str(PromptTexts.luck_prompt(test)).ends_with(
+	var luck := rogue.definition.feature(Feature.HALFLING_LUCK)
+	assert_str(PromptTexts.luck_prompt(LuckWindow.new(test, luck))).ends_with(
 		"Chance du Halfelin : relancer le 1 ? (le nouveau jet s'impose)"
 	)
 	var result := AttackResult.new()
@@ -396,7 +397,8 @@ func test_feature_names_in_the_tooltip_and_the_prompts() -> void:
 	var low := DiceRoll.new(expression, [1, 2] as Array[int])
 	var high := DiceRoll.new(expression, [5, 6] as Array[int])
 	var resume := func(_kept: DiceRoll, _dice: Dice) -> Array[CombatEvent]: return []
-	var window := SavageAttackerWindow.new(result, low, high, resume)
+	var savage := fighter.definition.feature(Feature.SAVAGE_ATTACKER)
+	var window := SavageAttackerWindow.new(result, low, high, resume, savage)
 	assert_str(PromptTexts.savage_attacker_prompt(window)).is_equal(
 		"Savage Attacker (Épée à deux mains) : deux jets de dégâts. Lequel garder ?"
 	)
@@ -411,3 +413,16 @@ func test_short_phrases_of_the_scenes() -> void:
 	assert_str(PromptTexts.influence_option(CharacterDef.INTIMIDATION, 2)).is_equal("Intimider : fuir (+ 2)")
 	assert_str(HudTexts.hit_points_line(7, 12, 16)).is_equal("PV : 7 / 12 · CA : 16")
 	assert_str(Texts.license_line("MIT")).is_equal("Licence : MIT")
+
+
+## Une question nomme la capacité qui l'a ouverte, quel que soit son id :
+## une autre capacité qui reprend le script de la Chance s'affiche sous son
+## nom (avant la 1.8.3, l'invite cherchait la Chance par son id et plantait).
+func test_a_question_names_the_feature_that_opened_it() -> void:
+	var rogue := Combatant.new(Fixtures.rogue_lvl1(), Combatant.Side.PLAYER)
+	var test := D20Test.new(rogue, D20Test.Kind.ABILITY_CHECK, CharacterDef.PERCEPTION, Dice.RollMode.NORMAL, 5, 15)
+	test.roll = D20Roll.new(Dice.RollMode.NORMAL, [1], 1)
+	var other := HalflingLuckFeature.new()
+	other.id = &"lucky_charm"
+	other.display_name = "Porte-bonheur"
+	assert_str(PromptTexts.luck_prompt(LuckWindow.new(test, other))).contains("Porte-bonheur : relancer le 1 ?")

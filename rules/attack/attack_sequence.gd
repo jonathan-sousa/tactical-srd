@@ -108,7 +108,7 @@ static func finish(state: CombatState, result: AttackResult, dice: Dice) -> Arra
 		var second := AttackResolver.roll_weapon_damage(result, dice, die_floor)
 		var resume := func(kept: DiceRoll, next_dice: Dice) -> Array[CombatEvent]:
 			return _after_weapon_damage(state, result, kept, next_dice)
-		state.pending = SavageAttackerWindow.new(result, first, second, resume)
+		state.pending = SavageAttackerWindow.new(result, first, second, resume, twice)
 		return []
 	return _after_weapon_damage(state, result, first, dice)
 

@@ -576,3 +576,11 @@ func test_unarmed_choices_are_recorded() -> void:
 		as OpportunityAttackAction
 	)
 	assert_object(unarmed_reaction.weapon).is_same(WeaponDef.unarmed_strike())
+
+
+## Chaque mode a son identifiant (boutons, journal), sans dépendre de
+## l'ordre de l'enum.
+func test_each_mode_has_its_id() -> void:
+	assert_int(UnarmedStrikeAction.MODE_IDS.size()).is_equal(UnarmedStrikeAction.Mode.size())
+	assert_str(UnarmedStrikeAction.MODE_IDS[UnarmedStrikeAction.Mode.GRAPPLE]).is_equal(UnarmedStrikeAction.GRAPPLE_ID)
+	assert_str(UnarmedStrikeAction.MODE_IDS[UnarmedStrikeAction.Mode.SHOVE]).is_equal(UnarmedStrikeAction.SHOVE_ID)

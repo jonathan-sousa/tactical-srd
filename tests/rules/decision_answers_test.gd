@@ -53,9 +53,9 @@ func _windows() -> Array[PendingDecision]:
 		reaction,
 		ReadyWindow.new(_fighter, _goblin, plan, null),
 		ShoveWindow.new(_fighter, _goblin, Vector2i(5, 3), null),
-		LuckWindow.new(test),
+		LuckWindow.new(test, Fixtures.rogue_lvl1().feature(Feature.HALFLING_LUCK)),
 		inspiration,
-		SavageAttackerWindow.new(result, low, high, resume),
+		SavageAttackerWindow.new(result, low, high, resume, Fixtures.fighter_lvl1().feature(Feature.SAVAGE_ATTACKER)),
 		InitiativeTieWindow.new(tied),
 		InitiativeSwapWindow.new(_fighter),
 	]

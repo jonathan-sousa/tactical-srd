@@ -9,10 +9,14 @@ extends PendingDecision
 const CHOICE_KEY := "halfling_luck"
 
 var test: D20Test
+## La capacité qui pose la question (la Chance du Halfelin) : l'invite
+## affiche son nom.
+var feature: Feature
 
 
-func _init(p_test: D20Test) -> void:
+func _init(p_test: D20Test, p_feature: Feature) -> void:
 	test = p_test
+	feature = p_feature
 	decider = p_test.combatant
 
 
