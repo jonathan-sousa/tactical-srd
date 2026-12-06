@@ -156,11 +156,12 @@ func test_fighter_has_no_nimble_escape() -> void:
 	)
 
 
-func test_skill_bonuses() -> void:
-	assert_int(Fixtures.goblin_warrior().skill_bonus(CharacterDef.STEALTH)).is_equal(6)
-	# Sans maîtrise : le modificateur de la caractéristique (SAG 8, DEX 13).
+## Une compétence que la fiche ne cite pas vaut le modificateur de sa
+## caractéristique ; celles qu'elle cite (maîtrise, Expertise) sont des
+## données du bloc, vérifiées par character_values_test.
+func test_an_unlisted_skill_uses_its_ability_modifier() -> void:
+	# Gobelin : SAG 8 pour la Perception ; Guerrier nu : DEX 13 pour la Discrétion.
 	assert_int(Fixtures.goblin_warrior().skill_bonus(CharacterDef.PERCEPTION)).is_equal(-1)
-	assert_int(Fixtures.fighter_lvl1().skill_bonus(CharacterDef.PERCEPTION)).is_equal(3)
 	assert_int(Fixtures.bare_fighter().skill_bonus(CharacterDef.STEALTH)).is_equal(1)
 
 

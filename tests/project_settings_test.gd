@@ -25,9 +25,16 @@ func test_compatibility_renderer() -> void:
 	assert_str(ProjectSettings.get_setting("rendering/renderer/rendering_method")).is_equal("gl_compatibility")
 
 
-func test_untyped_declaration_is_an_error() -> void:
-	# 2 = Error dans l'énumération des niveaux d'avertissement GDScript.
-	assert_int(ProjectSettings.get_setting("debug/gdscript/warnings/untyped_declaration")).is_equal(2)
+## Les avertissements de typage que AGENTS.md met en erreur : déclaration
+## non typée, propriété ou méthode que le type connu ne garantit pas.
+func test_typing_warnings_are_errors() -> void:
+	for warning: String in ["untyped_declaration", "unsafe_property_access", "unsafe_method_access"]:
+		# 2 = Error dans l'énumération des niveaux d'avertissement GDScript.
+		(
+			assert_int(ProjectSettings.get_setting("debug/gdscript/warnings/" + warning))
+			. override_failure_message(warning)
+			. is_equal(2)
+		)
 
 
 func test_windows_metadata_follow_the_game_version() -> void:
