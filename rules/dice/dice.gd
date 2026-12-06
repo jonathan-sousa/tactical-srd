@@ -57,13 +57,6 @@ func roll(expression: DiceExpression) -> DiceRoll:
 	return DiceRoll.new(expression, rolls)
 
 
-## Raccourci : lit l'expression texte puis la lance.
-func roll_text(text: String) -> DiceRoll:
-	var expression := DiceExpression.parse(text)
-	assert(expression != null, "Expression de dés invalide : %s" % text)
-	return roll(expression)
-
-
 # Seul point de contact avec le hasard. Les tests le redéfinissent dans une
 # sous-classe pour imposer les valeurs (voir tests/helpers/fixed_dice.gd).
 func _roll_die(sides: int) -> int:

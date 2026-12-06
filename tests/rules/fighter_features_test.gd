@@ -21,7 +21,9 @@ func before_test() -> void:
 ## données. Initiative : Guerrier 10 + 1, Gobelins 5 + 2 : le Guerrier
 ## commence.
 func _start(goblin_cells: Array[Vector2i], blocked: Array[Vector2i] = []) -> void:
-	_state = CombatState.create(Fixtures.encounter(Vector2i(30, 3), Vector2i(0, 1), goblin_cells, blocked), _definition)
+	_state = Fixtures.solo_combat(
+		Fixtures.encounter(Vector2i(30, 3), Vector2i(0, 1), goblin_cells, blocked), _definition
+	)
 	var initiative: Array[int] = [10]
 	for cell in goblin_cells:
 		initiative.append(5)

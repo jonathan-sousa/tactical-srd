@@ -300,8 +300,9 @@ func test_luck_on_hide_and_death_saves_but_not_for_the_fighter() -> void:
 	assert_int(save.roll.natural).is_equal(12)
 	assert_bool(save.lucky).is_true()
 	# Le Guerrier n'est pas halfelin : pas de question sur un 1.
-	var fighter_roll := AttackResolver.roll_attack(_fighter, _goblin(), _fighter.definition.weapons[0], _dice([1]))
-	assert_int(fighter_roll.roll.natural).is_equal(1)
+	var fighter_test := D20Test.new(_fighter, D20Test.Kind.ATTACK, D20Test.ATTACK, Dice.RollMode.NORMAL, 5, 15)
+	fighter_test.roll = D20Roll.new(Dice.RollMode.NORMAL, [1], 1)
+	assert_object(Features.d20_decision(_state, fighter_test)).is_null()
 
 
 func test_luck_on_initiative_before_the_order_is_set() -> void:
@@ -541,7 +542,7 @@ func test_two_daggers_make_two_different_weapons() -> void:
 func test_monsters_use_their_stat_block_not_two_weapon_fighting() -> void:
 	var minion_cells: Array[Vector2i] = [Vector2i(1, 0)]
 	var encounter := Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), minion_cells, [], Fixtures.goblin_minion())
-	_state = CombatState.create(encounter, Fixtures.bare_fighter())
+	_state = Fixtures.solo_combat(encounter, Fixtures.bare_fighter())
 	_state.start(_dice([1, 20]))
 	var minion := _state.combatants[1]
 	AttackAction.new(minion, _state.combatants[0], minion.definition.weapons[0]).execute(_state, _dice([5]))

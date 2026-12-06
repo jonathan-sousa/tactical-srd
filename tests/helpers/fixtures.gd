@@ -420,3 +420,10 @@ static func party_encounter(
 	var definition := encounter(grid_size, player_starts[0], enemy_cells, blocked, enemy)
 	definition.player_starts = player_starts
 	return definition
+
+
+## Combat d'un seul personnage, à ses PV maximum, par le chemin du jeu
+## (CombatState.create_party).
+static func solo_combat(encounter: EncounterDef, definition: CharacterDef) -> CombatState:
+	var definitions: Array[CharacterDef] = [definition]
+	return CombatState.create_party(encounter, definitions)

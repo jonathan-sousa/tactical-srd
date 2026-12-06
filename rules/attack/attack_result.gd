@@ -16,7 +16,7 @@ var target_armor_class: int
 var cover_bonus: int = 0
 
 ## Avantage ou désavantage appliqué, avec ses raisons. `null` si l'attaque
-## a été résolue directement par AttackResolver (tests).
+## n'est pas passée par AttackSequence.
 var advantage: AdvantageResult
 ## Attaque d'opportunité (réaction) plutôt qu'action Attaque.
 var opportunity: bool = false

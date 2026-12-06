@@ -52,12 +52,6 @@ func step() -> Array[CombatEvent]:
 	return produced
 
 
-## Joue jusqu'à la fin du combat (ou jusqu'aux garde-fous).
-func run_to_end() -> void:
-	while not is_finished():
-		step()
-
-
 func is_finished() -> bool:
 	return state.over or actions.size() >= MAX_ACTIONS or state.round > MAX_ROUNDS
 

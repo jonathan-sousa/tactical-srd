@@ -11,7 +11,7 @@ var _goblin: Combatant
 ## commence (1 + 1 contre 20 + 2).
 func _goblin_turn(player_cell: Vector2i, goblin_cell: Vector2i, blocked: Array[Vector2i] = []) -> void:
 	var cells: Array[Vector2i] = [goblin_cell]
-	_state = CombatState.create(
+	_state = Fixtures.solo_combat(
 		Fixtures.encounter(Vector2i(12, 8), player_cell, cells, blocked, Fixtures.goblin_warrior()),
 		Fixtures.bare_fighter()
 	)

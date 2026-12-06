@@ -112,7 +112,7 @@ func _goblin_leaves_fighter() -> CombatState:
 	var definition := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(definition, Feature.SAVAGE_ATTACKER)
 	Fixtures.remove_feature(definition, Feature.HEROIC_INSPIRATION)
-	var state := CombatState.create(
+	var state := Fixtures.solo_combat(
 		Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), [Vector2i(4, 3)] as Array[Vector2i]), definition
 	)
 	state.start(_dice([1, 20]))
@@ -148,7 +148,7 @@ func test_opportunity_attack_refuses_a_weapon_that_is_not_melee() -> void:
 func _inspired_fighter_state(offer: CombatState.InspirationOffer) -> CombatState:
 	var definition := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(definition, Feature.SAVAGE_ATTACKER)
-	var state := CombatState.create(
+	var state := Fixtures.solo_combat(
 		Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 1), [Vector2i(1, 1)] as Array[Vector2i]), definition
 	)
 	state.inspiration_offer = offer

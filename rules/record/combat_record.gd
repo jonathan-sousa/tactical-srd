@@ -73,13 +73,6 @@ static func action_from_dict(state: CombatState, actor: Combatant, entry: Dictio
 	return decoder.call(state, actor, entry)
 
 
-## Types de choix que `action_from_dict` sait lire (le `RECORD` de chaque action).
-static func known_types() -> Array[String]:
-	var types: Array[String] = []
-	types.assign(_decoders().keys())
-	return types
-
-
 ## Lecteur de chaque type de choix (from_dict de l'action), construit
 ## au premier usage.
 static func _decoders() -> Dictionary[String, Callable]:

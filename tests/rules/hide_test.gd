@@ -21,7 +21,7 @@ func _start(goblin_first: bool = true, ambush: bool = false, initiative: Array =
 	var cells: Array[Vector2i] = [Vector2i(8, 2)]
 	var encounter := Fixtures.encounter(Vector2i(12, 5), Vector2i(1, 2), cells, WALL, Fixtures.goblin_warrior())
 	encounter.ambush = ambush
-	_state = CombatState.create(encounter, Fixtures.fighter_lvl1())
+	_state = Fixtures.solo_combat(encounter, Fixtures.fighter_lvl1())
 	var values: Array = initiative
 	if values.is_empty():
 		values = [5, 10] if goblin_first else [10, 5]
@@ -428,7 +428,7 @@ func test_no_ambush_from_a_goblin_in_plain_sight() -> void:
 	var cells: Array[Vector2i] = [Vector2i(8, 2)]
 	var encounter := Fixtures.encounter(Vector2i(12, 5), Vector2i(1, 2), cells, [], Fixtures.goblin_warrior())
 	encounter.ambush = true
-	_state = CombatState.create(encounter, Fixtures.fighter_lvl1())
+	_state = Fixtures.solo_combat(encounter, Fixtures.fighter_lvl1())
 	var dice := _dice([10, 5])
 	var events := _state.start(dice)
 	assert_object(events[0]).is_instanceof(InitiativeRolledEvent)
@@ -437,7 +437,7 @@ func test_no_ambush_from_a_goblin_in_plain_sight() -> void:
 
 func test_chain_mail_gives_disadvantage_on_stealth() -> void:
 	var fighter := Combatant.new(DataRegistry.load_from().character(&"fighter_lvl1"), Combatant.Side.PLAYER)
-	var state := CombatState.create(
+	var state := Fixtures.solo_combat(
 		Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), [Vector2i(11, 7)] as Array[Vector2i]), fighter.definition
 	)
 	# Désavantage : 18 et 3, on garde 3.

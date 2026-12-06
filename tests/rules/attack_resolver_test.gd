@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 
 const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
+const TestAttacks := preload("res://tests/helpers/test_attacks.gd")
 
 var _fighter: Combatant
 var _goblin: Combatant
@@ -15,7 +16,7 @@ func before_test() -> void:
 
 
 func _fighter_attacks(dice: Dice, mode: Dice.RollMode = Dice.RollMode.NORMAL) -> AttackResult:
-	return AttackResolver.resolve(_fighter, _goblin, Fixtures.greatsword(), dice, mode)
+	return TestAttacks.resolve(_fighter, _goblin, Fixtures.greatsword(), dice, mode)
 
 
 # --- Touché ou raté -----------------------------------------------------------
@@ -87,7 +88,7 @@ func test_damage_is_never_negative() -> void:
 
 
 func test_goblin_scimitar_uses_dexterity() -> void:
-	var result := AttackResolver.resolve(_goblin, _fighter, Fixtures.scimitar(), FixedDice.new([12, 3]))
+	var result := TestAttacks.resolve(_goblin, _fighter, Fixtures.scimitar(), FixedDice.new([12, 3]))
 	# 12 + 4 = 16 contre CA 16 : touché, 1d6+2 = 5.
 	assert_int(result.bonus).is_equal(4)
 	assert_bool(result.hit).is_true()
@@ -106,9 +107,9 @@ func test_inspiration_rerolls_the_lowest_damage_die_even_the_last_one() -> void:
 ## Great Weapon Fighting vaut aussi pour le dé relancé : « you can treat any
 ## 1 or 2 on a damage die as a 3 ».
 func test_inspiration_reroll_keeps_the_great_weapon_fighting_floor() -> void:
-	var result := AttackResolver.roll_attack(_fighter, _goblin, Fixtures.greatsword(), FixedDice.new([12]))
+	var result := TestAttacks.roll(_fighter, _goblin, Fixtures.greatsword(), FixedDice.new([12]))
 	# 2d6 + 3 : 5 et 1, compté 3.
-	AttackResolver.roll_damage(result, FixedDice.new([5, 1]), 3)
+	TestAttacks.roll_damage(result, FixedDice.new([5, 1]), 3)
 	assert_array(result.damage_roll.rolls).contains_exactly(5, 3)
 	# Le 3 relancé donne 2 : compté 3 lui aussi.
 	var change := AttackResolver.reroll_lowest_damage_die(result, FixedDice.new([2]))

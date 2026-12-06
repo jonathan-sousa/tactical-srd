@@ -58,7 +58,7 @@ func test_an_encounter_can_put_another_weapon_in_hand() -> void:
 	placement.held = [Fixtures.shortbow()]
 	var encounter := Fixtures.encounter(Vector2i(8, 8), Vector2i(0, 0), [])
 	encounter.enemies = [placement]
-	var state := CombatState.create(encounter, Fixtures.bare_fighter())
+	var state := Fixtures.solo_combat(encounter, Fixtures.bare_fighter())
 	var goblin := state.combatants[1]
 	assert_int(goblin.held.size()).is_equal(1)
 	assert_str(goblin.held[0].id).is_equal("shortbow")

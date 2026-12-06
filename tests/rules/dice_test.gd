@@ -80,11 +80,6 @@ func test_roll_expression_sums_dice_and_modifier() -> void:
 	assert_int(dice.remaining()).is_equal(0)
 
 
-func test_roll_text_parses_then_rolls() -> void:
-	var dice := FixedDice.new([2, 6])
-	assert_int(dice.roll_text("2d6-1").total).is_equal(7)
-
-
 # --- d20, avantage et désavantage ---------------------------------------------
 
 

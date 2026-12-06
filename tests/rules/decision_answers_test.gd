@@ -17,7 +17,7 @@ var _goblin: Combatant
 ## Guerrier en (3,3), Gobelin au contact en (4,3) ; le Guerrier commence.
 func before_test() -> void:
 	var cells: Array[Vector2i] = [Vector2i(4, 3)]
-	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.bare_fighter())
+	_state = Fixtures.solo_combat(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.bare_fighter())
 	_state.start(FixedDice.new([10, 5]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
