@@ -106,13 +106,14 @@ static func roll_death_save(state: CombatState, combatant: Combatant, dice: Dice
 	var test := D20Test.new(
 		combatant, D20Test.Kind.SAVING_THROW, D20Test.DEATH_SAVE, Dice.RollMode.NORMAL, 0, DEATH_SAVE_DC
 	)
-	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
-		return resolve_death_save(state, combatant, roll)
-	return state.roll_test(test, dice)
+	test.finish = func(rolled: D20Test, _dice: Dice) -> Array[CombatEvent]:
+		return resolve_death_save(state, combatant, rolled)
+	return D20Tests.roll(state, test, dice)
 
 
 ## Applique le résultat définitif d'un jet contre la mort.
-static func resolve_death_save(state: CombatState, combatant: Combatant, roll: D20Roll) -> Array[CombatEvent]:
+static func resolve_death_save(state: CombatState, combatant: Combatant, test: D20Test) -> Array[CombatEvent]:
+	var roll := test.roll
 	var natural := roll.natural
 	if natural == 20:
 		combatant.heal(1)
@@ -121,7 +122,7 @@ static func resolve_death_save(state: CombatState, combatant: Combatant, roll: D
 			Movement.reset_movement(state, combatant)
 		var revived_event := DeathSaveRolledEvent.new(combatant, roll, false, true)
 		revived_event.success = true
-		revived_event.lucky = roll.luck_rerolls > 0
+		revived_event.lucky = test.is_lucky()
 		var revived: Array[CombatEvent] = [revived_event]
 		# Après le combat, le dernier mourant relevé : c'est fini.
 		revived.append_array(state.check_end())
@@ -134,7 +135,7 @@ static func resolve_death_save(state: CombatState, combatant: Combatant, roll: D
 		combatant.death_save_failures += 2 if natural == 1 else 1
 	var save := DeathSaveRolledEvent.new(combatant, roll)
 	save.success = success
-	save.lucky = roll.luck_rerolls > 0
+	save.lucky = test.is_lucky()
 	var events: Array[CombatEvent] = [save]
 	events.append_array(_check_death_saves(state, combatant))
 	return events

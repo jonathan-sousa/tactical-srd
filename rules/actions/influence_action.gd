@@ -78,10 +78,10 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var bonus := actor.definition.skill_bonus(skill)
 	var dc := dc_for(target)
 	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, skill, Dice.RollMode.DISADVANTAGE, bonus, dc)
-	test.finish = func(roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
-		var success := roll.natural + bonus >= dc
-		var event := InfluenceAttemptedEvent.new(actor, target, skill, roll, bonus, dc, success)
-		event.lucky = roll.luck_rerolls > 0
+	test.finish = func(rolled: D20Test, next_dice: Dice) -> Array[CombatEvent]:
+		var success := rolled.is_success()
+		var event := InfluenceAttemptedEvent.new(actor, target, skill, rolled.roll, bonus, dc, success)
+		event.lucky = rolled.is_lucky()
 		var events: Array[CombatEvent] = [event]
 		if success:
 			# Influencer préparé contre la créature dont c'est le tour : son
@@ -94,7 +94,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		else:
 			_note_attempt(state, target, skill)
 		return events
-	return state.roll_test(test, dice)
+	return D20Tests.roll(state, test, dice)
 
 
 func to_dict() -> Dictionary:

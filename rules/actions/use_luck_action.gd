@@ -23,7 +23,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	state.pending = null
 	test.luck_used = true
 	test.reroll_one(dice)
-	return state.continue_test(test, dice)
+	return D20Tests.resume(state, test, dice)
 
 
 func to_dict() -> Dictionary:

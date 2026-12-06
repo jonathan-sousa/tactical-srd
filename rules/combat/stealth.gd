@@ -84,16 +84,16 @@ static func roll_hide(
 	var hindered := armor != null and armor.stealth_disadvantage
 	var mode := Dice.RollMode.DISADVANTAGE if hindered else Dice.RollMode.NORMAL
 	var test := D20Test.new(combatant, D20Test.Kind.ABILITY_CHECK, CharacterDef.STEALTH, mode, bonus, HIDE_DC)
-	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
-		var success := roll.natural + bonus >= HIDE_DC
-		var event := HideAttemptedEvent.new(combatant, roll, bonus, success, bonus_action_feature)
-		event.lucky = roll.luck_rerolls > 0
+	test.finish = func(rolled: D20Test, _dice: Dice) -> Array[CombatEvent]:
+		var success := rolled.is_success()
+		var event := HideAttemptedEvent.new(combatant, rolled.roll, bonus, success, bonus_action_feature)
+		event.lucky = rolled.is_lucky()
 		if success:
 			Effects.add_effect(
 				state, Effect.new(Effect.HIDDEN, combatant, combatant, Effect.Expiry.UNTIL_REMOVED, event.total())
 			)
 		return [event]
-	return state.roll_test(test, dice)
+	return D20Tests.roll(state, test, dice)
 
 
 ## Le combattant n'est plus caché. Renvoie l'événement, ou rien s'il ne

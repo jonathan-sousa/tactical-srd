@@ -37,15 +37,15 @@ static func after_damage(state: CombatState, target: Combatant, amount: int) -> 
 	var test := D20Test.new(
 		target, D20Test.Kind.SAVING_THROW, D20Test.CONSTITUTION_SAVE, Dice.RollMode.NORMAL, bonus, dc
 	)
-	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
-		var success := roll.natural + bonus >= dc
-		var event := ConcentrationSaveRolledEvent.new(target, roll, bonus, dc, success)
-		event.lucky = roll.luck_rerolls > 0
+	test.finish = func(rolled: D20Test, _dice: Dice) -> Array[CombatEvent]:
+		var success := rolled.is_success()
+		var event := ConcentrationSaveRolledEvent.new(target, rolled.roll, bonus, dc, success)
+		event.lucky = rolled.is_lucky()
 		var events: Array[CombatEvent] = [event]
 		if not success:
 			events.append_array(lose(state, target, ConcentrationLostEvent.DAMAGE))
 		return events
-	return state.roll_test(test, state.current_dice)
+	return D20Tests.roll(state, test, state.current_dice)
 
 
 ## La Concentration cesse : le sort préparé se dissipe.

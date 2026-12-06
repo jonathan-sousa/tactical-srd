@@ -36,11 +36,11 @@ func _validate(state: CombatState) -> StringName:
 func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	var window := state.pending as InitiativeTieWindow
 	state.pending = null
-	state.put_first_among(first, window.tied)
+	Initiative.put_first_among(state, first, window.tied)
 	state.pending = window.next(state, first)
 	if state.pending != null:
 		return []
-	return state.after_initiative_ties()
+	return Initiative.after_ties(state)
 
 
 func to_dict() -> Dictionary:

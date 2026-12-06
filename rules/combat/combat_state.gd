@@ -75,12 +75,13 @@ var current_dice: Dice
 ## Camp vainqueur, valable seulement quand `over` est vrai.
 var winner: Combatant.Side = Combatant.Side.PLAYER
 
-# Tests d'initiative du début du combat, un par combattant, dans l'ordre de
-# la liste : ils peuvent attendre une décision (Chance du Halfelin).
-var _initiative_tests: Array[D20Test] = []
+## Tests d'initiative du début du combat, un par combattant, dans l'ordre de
+## la liste : ils peuvent attendre une décision (Chance du Halfelin). Voir
+## Initiative.roll.
+var initiative_tests: Array[D20Test] = []
 ## Combattants déjà interrogés par une capacité d'initiative (Alert) avant le
-## premier tour : chacun ne l'est qu'une fois.
-var _initiative_asked: Array[Combatant] = []
+## premier tour : chacun ne l'est qu'une fois (Initiative.next_decision).
+var initiative_asked: Array[Combatant] = []
 
 var _active_index: int = -1
 
@@ -153,11 +154,10 @@ func party() -> Array[Combatant]:
 	return members
 
 
-## Tire l'initiative et commence le premier tour.
+## Tire l'initiative et commence le premier tour (voir Initiative.roll).
 ##
 ## Embuscade : avant l'initiative, chaque ennemi hors de vue tente de se
-## cacher. Un combattant caché a l'avantage à l'initiative (condition
-## Invisible) ; un adversaire dont il est caché est surpris et a le
+## cacher. Caché, il aura l'avantage à l'initiative, et ses adversaires le
 ## désavantage (SRD « Surprise »).
 func start(dice: Dice) -> Array[CombatEvent]:
 	current_dice = dice
@@ -167,115 +167,7 @@ func start(dice: Dice) -> Array[CombatEvent]:
 			if combatant.side == Combatant.Side.ENEMY and Stealth.can_hide(self, combatant):
 				events.append_array(Stealth.roll_hide(self, combatant, dice, null))
 
-	_initiative_tests.clear()
-	for combatant in combatants:
-		var mode := Dice.RollMode.NORMAL
-		if Stealth.is_hidden(self, combatant):
-			mode = Dice.RollMode.ADVANTAGE
-		elif not Stealth.hidden_enemies_of(self, combatant).is_empty():
-			mode = Dice.RollMode.DISADVANTAGE
-		var test := D20Test.new(
-			combatant, D20Test.Kind.INITIATIVE, D20Test.INITIATIVE, mode, combatant.definition.initiative_bonus, 0
-		)
-		test.roll = dice.roll_d20(mode)
-		_initiative_tests.append(test)
-	events.append_array(_next_initiative_test(0, dice))
-	return events
-
-
-# Chaque jet d'initiative peut attendre une décision (Chance du Halfelin,
-# Inspiration héroïque) : on les reprend un par un, puis on classe.
-func _next_initiative_test(index: int, dice: Dice) -> Array[CombatEvent]:
-	if index >= _initiative_tests.size():
-		return _sort_initiative()
-	var test := _initiative_tests[index]
-	test.finish = func(_roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
-		return _next_initiative_test(index + 1, next_dice)
-	return continue_test(test, dice)
-
-
-func _sort_initiative() -> Array[CombatEvent]:
-	var entries: Array[InitiativeEntry] = []
-	for test in _initiative_tests:
-		entries.append(InitiativeEntry.new(test.combatant, test.roll, test.bonus))
-	# Chaque test garde une fonction de suite qui pointe vers cet état : on
-	# les lâche, sinon l'état et ses tests se retiendraient l'un l'autre (un
-	# cycle de références que RefCounted ne libère jamais).
-	_initiative_tests.clear()
-	initiative = Initiative.sort(entries)
-	round = 1
-	_active_index = 0
-	turn_count = 1
-	_reset_turn_budget()
-	# Égalité entre personnages : le joueur choisit l'ordre.
-	var tie := InitiativeTieWindow.open(self)
-	if tie != null:
-		pending = tie
-		return []
-	return after_initiative_ties()
-
-
-## L'ordre d'initiative est fixé : on l'annonce. Juste après, les capacités
-## peuvent ouvrir une décision (Alert : échange avec un allié).
-func after_initiative_ties() -> Array[CombatEvent]:
-	var events: Array[CombatEvent] = [InitiativeRolledEvent.new(initiative)]
-	events.append_array(next_initiative_decision())
-	return events
-
-
-## Décision suivante d'une capacité d'initiative (Alert), dans l'ordre
-## d'initiative : chaque combattant n'est interrogé qu'une fois, et le
-## premier tour attend toutes les réponses. Plus rien à demander : le
-## premier tour commence.
-func next_initiative_decision() -> Array[CombatEvent]:
-	for entry in initiative:
-		var owner := entry.combatant
-		if _initiative_asked.has(owner):
-			continue
-		_initiative_asked.append(owner)
-		var decision := Features.initiative_decision(self, owner)
-		if decision != null:
-			pending = decision
-			return []
-	_initiative_asked.clear()
-	return _begin_first_turn()
-
-
-## Égalité d'initiative tranchée par le joueur : `first` passe devant les
-## autres personnages de `tied`, qui gardent leur ordre.
-func put_first_among(first: Combatant, tied: Array[Combatant]) -> void:
-	var slots: Array[int] = []
-	var tied_entries: Array[InitiativeEntry] = []
-	for i in initiative.size():
-		if tied.has(initiative[i].combatant):
-			slots.append(i)
-			tied_entries.append(initiative[i])
-	var ordered: Array[InitiativeEntry] = []
-	for entry in tied_entries:
-		if entry.combatant == first:
-			ordered.append(entry)
-	for entry in tied_entries:
-		if entry.combatant != first:
-			ordered.append(entry)
-	for k in slots.size():
-		initiative[slots[k]] = ordered[k]
-
-
-## Lance un test d20 et le joue jusqu'au bout, sauf si son lanceur peut
-## encore changer le dé : la décision attend alors (voir D20Test).
-func roll_test(test: D20Test, dice: Dice) -> Array[CombatEvent]:
-	var events: Array[CombatEvent] = []
-	var assist := (
-		Effects.assist_for(self, test.combatant, test.label) if test.kind == D20Test.Kind.ABILITY_CHECK else null
-	)
-	if assist != null:
-		# Action Aider : avantage, qui annule un désavantage (armure lourde).
-		effects.erase(assist)
-		var disadvantage := 1 if test.mode == Dice.RollMode.DISADVANTAGE else 0
-		test.mode = AdvantageResolver.combine(1, disadvantage)
-		events.append(CheckAssistedEvent.new(test.combatant, assist.source, assist.skill))
-	test.roll = dice.roll_d20(test.mode)
-	events.append_array(continue_test(test, dice))
+	events.append_array(Initiative.roll(self, dice))
 	return events
 
 
@@ -300,42 +192,19 @@ func remove_combatant(combatant: Combatant) -> void:
 	influence_attempts.erase(combatant)
 
 
-## Reprend un test d20 : décision d'une capacité (Chance du Halfelin sur
-## un 1, voir Features.d20_decision), puis Inspiration
-## héroïque selon le réglage (InspirationOffer), puis la suite du test.
-func continue_test(test: D20Test, dice: Dice) -> Array[CombatEvent]:
-	var decision := Features.d20_decision(self, test)
-	if decision != null:
-		pending = decision
-		return []
-	if (
-		not test.inspiration_used
-		and test.combatant.uses_left(Feature.HEROIC_INSPIRATION) > 0
-		and _offers_inspiration(not test.is_success())
-	):
-		pending = InspirationWindow.for_test(test)
-		return []
-	return test.finish.call(test.roll, dice)
-
-
-## Propose-t-on l'Inspiration héroïque après ce jet ?
-func _offers_inspiration(failed: bool) -> bool:
-	match inspiration_offer:
-		InspirationOffer.ON_FAILURE:
-			return failed
-		InspirationOffer.ON_EVERY_DIE:
-			return true
-	return false
-
-
-## Propose-t-on de relancer un dé de dégâts (Inspiration héroïque, réglage
-## « après chaque dé ») ?
-func offers_damage_inspiration(attacker: Combatant) -> bool:
-	return attacker.uses_left(Feature.HEROIC_INSPIRATION) > 0 and inspiration_offer == InspirationOffer.ON_EVERY_DIE
+## L'ordre d'initiative est tiré : premier round, au tour du premier. Les
+## égalités et les capacités d'initiative (Alert) peuvent encore changer
+## l'ordre avant le premier tour (`begin_first_turn`).
+func set_initiative(order: Array[InitiativeEntry]) -> void:
+	initiative = order
+	round = 1
+	_active_index = 0
+	turn_count = 1
+	_reset_turn_budget()
 
 
 ## Premier tour du combat, une fois l'ordre d'initiative fixé.
-func _begin_first_turn() -> Array[CombatEvent]:
+func begin_first_turn() -> Array[CombatEvent]:
 	_reset_turn_budget()
 	return [TurnStartedEvent.new(active(), round)]
 
@@ -447,46 +316,6 @@ func after_action() -> Array[CombatEvent]:
 	return events
 
 
-## Jet de sauvegarde de `combatant` en Force ou en Dextérité contre `dc`,
-## demandé par `source` (`reason` : Agripper, Pousser). `then` est la suite,
-## selon la réussite : Callable(success: bool, dice: Dice) ->
-## Array[CombatEvent]. C'est un test d20 : la Chance du Halfelin et
-## l'Inspiration héroïque peuvent le suspendre. Inconscient, l'échec est
-## automatique, sans jet.
-func roll_saving_throw(
-	combatant: Combatant,
-	ability: Abilities.Ability,
-	dc: int,
-	reason: StringName,
-	source: Combatant,
-	then: Callable,
-	dice: Dice,
-) -> Array[CombatEvent]:
-	assert(
-		ability == Abilities.Ability.STRENGTH or ability == Abilities.Ability.DEXTERITY,
-		"Jet de sauvegarde non prévu : %d" % ability
-	)
-	if SavingThrows.auto_fails(combatant, ability):
-		var failed: Array[CombatEvent] = [
-			SavingThrowRolledEvent.new(combatant, ability, null, 0, dc, false, reason, source)
-		]
-		failed.append_array(then.call(false, dice))
-		return failed
-	var bonus := SavingThrows.bonus(combatant, ability)
-	var label := D20Test.STRENGTH_SAVE if ability == Abilities.Ability.STRENGTH else D20Test.DEXTERITY_SAVE
-	var test := D20Test.new(
-		combatant, D20Test.Kind.SAVING_THROW, label, SavingThrows.mode(self, combatant, ability), bonus, dc
-	)
-	test.finish = func(roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
-		var success := roll.natural + bonus >= dc
-		var event := SavingThrowRolledEvent.new(combatant, ability, roll, bonus, dc, success, reason, source)
-		event.lucky = roll.luck_rerolls > 0
-		var events: Array[CombatEvent] = [event]
-		events.append_array(then.call(success, next_dice))
-		return events
-	return roll_test(test, dice)
-
-
 ## Lâche les décisions en suspens et les déplacements interrompus, quand le
 ## combat est abandonné (scène quittée en pleine question). Leurs fonctions
 ## de suite pointent vers cet état : sans cela, l'état et elles se
@@ -494,8 +323,8 @@ func roll_saving_throw(
 func release() -> void:
 	pending = null
 	suspended_moves.clear()
-	_initiative_tests.clear()
-	_initiative_asked.clear()
+	initiative_tests.clear()
+	initiative_asked.clear()
 	borrowed.clear()
 
 

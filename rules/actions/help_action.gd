@@ -82,7 +82,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 
 
 ## Chance que `helper` stabilise un allié (Médecine DD 10), de 0.0 à 1.0,
-## avec l'avantage si un allié l'aide pour ce test (CombatState.roll_test).
+## avec l'avantage si un allié l'aide pour ce test (D20Tests.roll).
 static func stabilize_chance(state: CombatState, helper: Combatant) -> float:
 	var bonus := helper.definition.skill_bonus(CharacterDef.MEDICINE)
 	var assisted := Effects.assist_for(state, helper, CharacterDef.MEDICINE) != null
@@ -94,17 +94,17 @@ func _stabilize(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var test := D20Test.new(
 		actor, D20Test.Kind.ABILITY_CHECK, CharacterDef.MEDICINE, Dice.RollMode.NORMAL, bonus, STABILIZE_DC
 	)
-	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
-		var success := roll.natural + bonus >= STABILIZE_DC
-		var event := StabilizeAttemptedEvent.new(actor, target, roll, bonus, success)
-		event.lucky = roll.luck_rerolls > 0
+	test.finish = func(rolled: D20Test, _dice: Dice) -> Array[CombatEvent]:
+		var success := rolled.is_success()
+		var event := StabilizeAttemptedEvent.new(actor, target, rolled.roll, bonus, success)
+		event.lucky = rolled.is_lucky()
 		var events: Array[CombatEvent] = [event]
 		if success:
 			target.stable = true
 			target.reset_death_saves()
 			events.append_array(state.check_end())
 		return events
-	return state.roll_test(test, dice)
+	return D20Tests.roll(state, test, dice)
 
 
 func to_dict() -> Dictionary:

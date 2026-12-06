@@ -50,7 +50,7 @@ func _abandoned_combat(release: bool) -> WeakRef:
 	var test := D20Test.new(
 		state.combatants[0], D20Test.Kind.ABILITY_CHECK, CharacterDef.STEALTH, Dice.RollMode.NORMAL, 0, 10
 	)
-	test.finish = func(_roll: D20Roll, _dice: Dice) -> Array[CombatEvent]: return state.check_end()
+	test.finish = func(_rolled: D20Test, _dice: Dice) -> Array[CombatEvent]: return state.check_end()
 	state.pending = InspirationWindow.for_test(test)
 	if release:
 		state.release()

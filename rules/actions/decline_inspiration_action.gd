@@ -24,7 +24,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	if window.test == null:
 		return window.resume_damage.call(dice)
 	window.test.inspiration_used = true
-	return state.continue_test(window.test, dice)
+	return D20Tests.resume(state, window.test, dice)
 
 
 func to_dict() -> Dictionary:

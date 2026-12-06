@@ -35,7 +35,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	test.inspiration_used = true
 	var swap := test.reroll_lowest(dice)
 	var events: Array[CombatEvent] = [InspirationUsedEvent.new(actor, swap[0], swap[1])]
-	events.append_array(state.continue_test(test, dice))
+	events.append_array(D20Tests.resume(state, test, dice))
 	return events
 
 

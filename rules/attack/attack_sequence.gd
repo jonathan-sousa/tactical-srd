@@ -59,8 +59,8 @@ static func begin(
 	var test := D20Test.new(
 		attacker, D20Test.Kind.ATTACK, D20Test.ATTACK, advantage.mode, prepared.bonus, prepared.target_armor_class
 	)
-	test.finish = func(roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
-		var result := AttackResolver.with_roll(prepared, roll)
+	test.finish = func(rolled: D20Test, next_dice: Dice) -> Array[CombatEvent]:
+		var result := AttackResolver.with_roll(prepared, rolled.roll)
 		var rest := finish(state, result, next_dice)
 		# Une question encore ouverte (jet gardé de Savage Attacker,
 		# Inspiration sur les dégâts) : les dégâts attendent la réponse, et le
@@ -71,7 +71,7 @@ static func begin(
 		else:
 			rest.append_array(Movement.resume_movement(state, resume))
 		return rest
-	events.append_array(state.roll_test(test, dice))
+	events.append_array(D20Tests.roll(state, test, dice))
 	return events
 
 
@@ -114,7 +114,7 @@ static func _after_weapon_damage(
 	state: CombatState, result: AttackResult, roll: DiceRoll, dice: Dice
 ) -> Array[CombatEvent]:
 	AttackResolver.set_weapon_damage(result, roll)
-	if not roll.rolls.is_empty() and state.offers_damage_inspiration(result.attacker):
+	if not roll.rolls.is_empty() and D20Tests.offers_damage_inspiration(state, result.attacker):
 		var resume := func(next_dice: Dice) -> Array[CombatEvent]: return _apply_hit(state, result, next_dice)
 		state.pending = InspirationWindow.for_damage(result, resume)
 		return []

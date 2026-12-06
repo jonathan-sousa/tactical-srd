@@ -139,7 +139,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var reason := MODE_IDS[mode]
 	var after := func(success: bool, next_dice: Dice) -> Array[CombatEvent]:
 		return _after_save(state, actual_target, success, save_dc, window, next_dice)
-	events.append_array(state.roll_saving_throw(actual_target, ability, save_dc, reason, actor, after, dice))
+	events.append_array(SavingThrows.roll(state, actual_target, ability, save_dc, reason, actor, after, dice))
 	return events
 
 

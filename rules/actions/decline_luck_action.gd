@@ -20,7 +20,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var test := (state.pending as LuckWindow).test
 	state.pending = null
 	test.luck_used = true
-	return state.continue_test(test, dice)
+	return D20Tests.resume(state, test, dice)
 
 
 func to_dict() -> Dictionary:
