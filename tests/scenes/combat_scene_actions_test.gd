@@ -319,7 +319,8 @@ func test_hit_shows_floating_damage() -> void:
 	_put_goblin_next_to_fighter()
 	_flows().on_cell_clicked(_goblin().cell)
 	# Élan puis clignotement (environ 0,45 s), puis le « −9 » apparaît.
-	await _runner.simulate_frames(12, 50)
+	_runner.set_time_factor(9)
+	await get_tree().create_timer(0.6).timeout
 	var floating := 0
 	for child in (_scene.get_node("%Tokens") as Node).get_children():
 		if child is FloatingText:
