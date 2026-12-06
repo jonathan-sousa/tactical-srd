@@ -224,6 +224,42 @@ func test_luck_opens_a_decision_on_a_one_only_once() -> void:
 	assert_object(Features.d20_decision(_state, fighter_test)).is_null()
 
 
+## Test du Roublard avec ce jet de deux d20.
+func _two_dice_test(mode: Dice.RollMode, rolls: Array[int]) -> D20Test:
+	var test := D20Test.new(_rogue, D20Test.Kind.ABILITY_CHECK, CharacterDef.PERCEPTION, mode, 0, 15)
+	var kept := maxi(rolls[0], rolls[1]) if mode == Dice.RollMode.ADVANTAGE else mini(rolls[0], rolls[1])
+	test.roll = D20Roll.new(mode, rolls, kept)
+	return test
+
+
+## « you can reroll the die » : la Chance n'est proposée que si relancer un
+## 1 peut changer le résultat (avant la 1.8.2 : dès qu'un dé montrait 1).
+func test_luck_is_offered_only_when_rerolling_a_one_can_change_the_result() -> void:
+	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
+	var cases: Array = [
+		[Dice.RollMode.ADVANTAGE, [1, 18], false],
+		[Dice.RollMode.ADVANTAGE, [1, 1], true],
+		[Dice.RollMode.DISADVANTAGE, [1, 15], true],
+		[Dice.RollMode.DISADVANTAGE, [1, 1], false],
+	]
+	for case: Array in cases:
+		var rolls: Array[int] = []
+		rolls.assign(case[1])
+		var offered := Features.d20_decision(_state, _two_dice_test(case[0], rolls)) != null
+		assert_bool(offered).override_failure_message("Chance sur %s" % [case[1]]).is_equal(case[2])
+
+
+## Un seul dé relancé, même quand les deux montrent 1 (avant la 1.8.2 : les
+## deux).
+func test_luck_rerolls_a_single_die() -> void:
+	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
+	var test := _two_dice_test(Dice.RollMode.ADVANTAGE, [1, 1] as Array[int])
+	test.reroll_one(_dice([15]))
+	assert_array(test.roll.rolls).contains_exactly([15, 1])
+	assert_int(test.roll.natural).is_equal(15)
+	assert_int(test.roll.luck_rerolls).is_equal(1)
+
+
 func test_luck_must_keep_the_new_roll() -> void:
 	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
 	AttackAction.new(_rogue, _goblin(), _weapon(&"shortsword")).execute(_state, _dice([1]))

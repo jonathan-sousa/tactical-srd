@@ -8,7 +8,8 @@ extends RefCounted
 var mode: Dice.RollMode
 var rolls: Array[int] = []
 var natural: int
-## Dés relancés par la Chance du Halfelin (un 1 relancé, nouveau jet imposé).
+## Dé relancé par la Chance du Halfelin (un 1 relancé, nouveau jet imposé) :
+## 0 ou 1.
 var luck_rerolls: int = 0
 
 

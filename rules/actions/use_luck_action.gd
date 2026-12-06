@@ -22,7 +22,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var test := (state.pending as LuckWindow).test
 	state.pending = null
 	test.luck_used = true
-	test.reroll_ones(dice)
+	test.reroll_one(dice)
 	return state.continue_test(test, dice)
 
 
