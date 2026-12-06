@@ -2,21 +2,24 @@
 extends GdUnitTestSuite
 
 const SettingsScript := preload("res://autoload/settings.gd")
-const TEST_PATH := "user://test_settings.cfg"
+const TestFiles := preload("res://tests/helpers/test_files.gd")
 ## Réglages de référence (voir tests/fixtures/settings/README.md).
 const SETTINGS_1_8_0 := "res://tests/fixtures/settings/settings-1.8.0.cfg"
 const TRAPPED := "res://tests/fixtures/settings/trapped.cfg"
 ## Script que demande le fichier piégé : il ne doit jamais s'exécuter.
-const TRAP_SCRIPT_PATH := "user://test_settings_trap.gd"
+## Chemin du script piégé, tel que l'écrit le fichier TRAPPED.
+const TRAPPED_SCRIPT_PATH := "user://test_settings_trap.gd"
 const TRAP_SCRIPT := 'extends RefCounted\n\n\nfunc _init() -> void:\n\tEngine.set_meta(&"settings_trap_ran", true)\n'
 
 var _settings: SettingsScript
+var _path := TestFiles.user_path("settings.cfg")
+var _trap_script_path := TestFiles.user_path("settings_trap.gd")
 
 
 func before_test() -> void:
 	_cleanup()
 	_settings = auto_free(SettingsScript.new())
-	_settings.path = TEST_PATH
+	_settings.path = _path
 
 
 func after_test() -> void:
@@ -26,14 +29,14 @@ func after_test() -> void:
 
 
 func _cleanup() -> void:
-	for file_path: String in [TEST_PATH, TEST_PATH + ".tmp", TRAP_SCRIPT_PATH]:
+	for file_path: String in [_path, _path + ".tmp", _trap_script_path]:
 		if FileAccess.file_exists(file_path):
 			DirAccess.remove_absolute(file_path)
 	Engine.remove_meta(&"settings_trap_ran")
 
 
 func _write(text: String) -> void:
-	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(_path, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
 
@@ -52,7 +55,7 @@ func test_round_trip() -> void:
 	assert_int(_settings.save_settings()).is_equal(OK)
 
 	var other: SettingsScript = auto_free(SettingsScript.new())
-	other.path = TEST_PATH
+	other.path = _path
 	other.load_settings()
 	assert_float(other.master_volume).is_equal_approx(0.4, 0.001)
 	assert_bool(other.fullscreen).is_true()
@@ -60,7 +63,7 @@ func test_round_trip() -> void:
 
 
 func test_invalid_values_fall_back_to_defaults() -> void:
-	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(_path, FileAccess.WRITE)
 	file.store_string('[audio]\nmaster_volume="fort"\n[display]\nfullscreen=12\n')
 	file.close()
 	_settings.load_settings()
@@ -88,10 +91,10 @@ func test_settings_written_by_1_8_0_are_read() -> void:
 ## n'est pas lu du tout : le script ne s'exécute pas, et chaque option garde
 ## sa valeur par défaut, même celles qui étaient bien écrites.
 func test_a_trapped_file_runs_nothing_and_is_ignored() -> void:
-	var script := FileAccess.open(TRAP_SCRIPT_PATH, FileAccess.WRITE)
+	var script := FileAccess.open(_trap_script_path, FileAccess.WRITE)
 	script.store_string(TRAP_SCRIPT)
 	script.close()
-	_write(FileAccess.get_file_as_string(TRAPPED))
+	_write(FileAccess.get_file_as_string(TRAPPED).replace(TRAPPED_SCRIPT_PATH, _trap_script_path))
 	_settings.load_settings()
 	assert_bool(Engine.has_meta(&"settings_trap_ran")).is_false()
 	assert_float(_settings.master_volume).is_equal(1.0)
@@ -111,14 +114,14 @@ func test_settings_are_written_through_a_temporary_file() -> void:
 	assert_int(_settings.save_settings()).is_equal(OK)
 	_settings.master_volume = 0.6
 	assert_int(_settings.save_settings()).is_equal(OK)
-	assert_bool(FileAccess.file_exists(TEST_PATH + ".tmp")).is_false()
+	assert_bool(FileAccess.file_exists(_path + ".tmp")).is_false()
 	var config := ConfigFile.new()
-	assert_int(config.parse(FileAccess.get_file_as_string(TEST_PATH))).is_equal(OK)
+	assert_int(config.parse(FileAccess.get_file_as_string(_path))).is_equal(OK)
 	assert_float(config.get_value("audio", "master_volume")).is_equal_approx(0.6, 0.001)
 
 
 func test_volume_is_clamped() -> void:
-	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(_path, FileAccess.WRITE)
 	file.store_string("[audio]\nmaster_volume=7.5\n")
 	file.close()
 	_settings.load_settings()
@@ -144,7 +147,7 @@ func test_music_and_effects_volumes_round_trip() -> void:
 	_settings.effects_volume = 0.7
 	assert_int(_settings.save_settings()).is_equal(OK)
 	var other: SettingsScript = auto_free(SettingsScript.new())
-	other.path = TEST_PATH
+	other.path = _path
 	other.load_settings()
 	assert_float(other.music_volume).is_equal_approx(0.3, 0.001)
 	assert_float(other.effects_volume).is_equal_approx(0.7, 0.001)
@@ -152,7 +155,7 @@ func test_music_and_effects_volumes_round_trip() -> void:
 
 func test_file_from_before_the_music_volume_keeps_its_master_volume() -> void:
 	# Fichier de la v1 : seulement le volume général.
-	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(_path, FileAccess.WRITE)
 	file.store_string("[audio]\nmaster_volume=0.5\n[display]\nfullscreen=false\n")
 	file.close()
 	_settings.load_settings()
@@ -174,14 +177,14 @@ func test_volumes_are_applied_to_their_bus() -> void:
 func test_the_removed_exact_enemy_hit_points_option_is_ignored_then_dropped() -> void:
 	# Fichier d'avant Étudier : l'option « PV ennemis exacts » est ignorée,
 	# le reste est lu, et elle disparaît à la prochaine écriture.
-	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(_path, FileAccess.WRITE)
 	file.store_string("[display]\nlarge_text=true\n\n[gameplay]\nexact_enemy_hp=true\n")
 	file.close()
 	_settings.load_settings()
 	assert_bool(_settings.large_text).is_true()
 	_settings.save_settings()
 	var config := ConfigFile.new()
-	config.load(TEST_PATH)
+	config.load(_path)
 	assert_bool(config.has_section("gameplay")).is_false()
 
 
@@ -197,7 +200,7 @@ func test_combat_choices_round_trip() -> void:
 	_settings.set_choice(SettingsScript.OPPORTUNITY_ATTACK, SettingsScript.Choice.NEVER)
 	_settings.set_inspiration_offer(CombatState.InspirationOffer.ON_EVERY_DIE)
 	var other: SettingsScript = auto_free(SettingsScript.new())
-	other.path = TEST_PATH
+	other.path = _path
 	other.load_settings()
 	assert_int(other.choice(SettingsScript.HALFLING_LUCK)).is_equal(SettingsScript.Choice.ALWAYS)
 	assert_int(other.choice(SettingsScript.OPPORTUNITY_ATTACK)).is_equal(SettingsScript.Choice.NEVER)
@@ -206,7 +209,7 @@ func test_combat_choices_round_trip() -> void:
 
 
 func test_invalid_combat_choice_falls_back_to_ask() -> void:
-	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(_path, FileAccess.WRITE)
 	file.store_string('[choices]\nhalfling_luck=9\nheroic_inspiration="souvent"\n')
 	file.close()
 	_settings.load_settings()
@@ -224,7 +227,7 @@ func test_combat_speed_defaults_to_normal_twice_as_slow_as_fast() -> void:
 func test_combat_speed_round_trip() -> void:
 	_settings.set_combat_speed(SettingsScript.CombatSpeed.STEP)
 	var other: SettingsScript = auto_free(SettingsScript.new())
-	other.path = TEST_PATH
+	other.path = _path
 	other.load_settings()
 	assert_int(other.combat_speed).is_equal(SettingsScript.CombatSpeed.STEP)
 	assert_bool(other.is_step_by_step()).is_true()
@@ -240,7 +243,7 @@ func test_each_speed_has_its_pace() -> void:
 
 
 func test_invalid_combat_speed_falls_back_to_normal() -> void:
-	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(_path, FileAccess.WRITE)
 	file.store_string("[display]\ncombat_speed=9\n")
 	file.close()
 	_settings.load_settings()

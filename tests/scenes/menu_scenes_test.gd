@@ -3,12 +3,13 @@ extends GdUnitTestSuite
 
 const DialogueScene := preload("res://scenes/dialogue/dialogue.tscn")
 
-const TEST_SAVE := "user://test_menu_save.json"
-const TEST_SETTINGS := "user://test_menu_settings.cfg"
+const TestFiles := preload("res://tests/helpers/test_files.gd")
 ## Sauvegarde de référence de la 1.8.0 (voir tests/fixtures/saves/README.md) :
 ## à l'étape de la bande, un combat.
 const SAVE_1_8_0 := "res://tests/fixtures/saves/save-v6-1.8.0.json"
 
+var _save_path := TestFiles.user_path("menu_save.json")
+var _settings_path := TestFiles.user_path("menu_settings.cfg")
 var _real_save_path: String
 var _real_settings_path: String
 ## Partie en mémoire avant le test : « Continuer » et « Nouvelle partie » la
@@ -35,8 +36,8 @@ func test_title_shows_game_name_and_prompt() -> void:
 func before_test() -> void:
 	_real_save_path = SaveManager.path
 	_real_settings_path = Settings.path
-	SaveManager.path = TEST_SAVE
-	Settings.path = TEST_SETTINGS
+	SaveManager.path = _save_path
+	Settings.path = _settings_path
 	_remove_test_files()
 	SaveManager.reload()
 	_saved_step = GameState.current_step_id
@@ -65,13 +66,13 @@ func after_test() -> void:
 
 
 func _remove_test_files() -> void:
-	for file: String in [TEST_SAVE, TEST_SETTINGS]:
+	for file: String in [_save_path, _settings_path]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(file)
 
 
 func _write_save(text: String) -> void:
-	var file := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	var file := FileAccess.open(_save_path, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
 	SaveManager.reload()
@@ -161,7 +162,7 @@ func test_options_screen_changes_and_saves_volume() -> void:
 	assert_bool(slider.has_focus()).is_true()
 	slider.value = 40
 	assert_float(Settings.master_volume).is_equal_approx(0.4, 0.001)
-	assert_bool(FileAccess.file_exists(TEST_SETTINGS)).is_true()
+	assert_bool(FileAccess.file_exists(_settings_path)).is_true()
 
 
 func test_pause_menu_opens_options_and_escape_comes_back() -> void:

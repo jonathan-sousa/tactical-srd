@@ -3,9 +3,10 @@
 extends GdUnitTestSuite
 
 const DialogueScene := preload("res://scenes/dialogue/dialogue.tscn")
-## Le repos sauvegarde la partie : jamais dans la vraie sauvegarde.
-const TEST_SAVE := "user://test_dialogue_rest_save.json"
+const TestFiles := preload("res://tests/helpers/test_files.gd")
 
+## Le repos sauvegarde la partie : jamais dans la vraie sauvegarde.
+var _save_path := TestFiles.user_path("dialogue_rest_save.json")
 var _runner: GdUnitSceneRunner
 var _scene: DialogueBox
 var _dialogue: DialogueDef
@@ -22,7 +23,7 @@ func before_test() -> void:
 	_saved_party = GameState.party
 	_saved_pending = GameState.pending_rest
 	_real_save_path = SaveManager.path
-	SaveManager.path = TEST_SAVE
+	SaveManager.path = _save_path
 	_dialogue = DataRegistry.load_from().dialogue(&"intro")
 	_scene = auto_free(DialogueScene.instantiate())
 	_scene.dialogue = _dialogue
@@ -36,8 +37,8 @@ func after_test() -> void:
 	GameState.pending_rest = _saved_pending
 	GameState.rest_dice = null
 	GameState.rest_report.clear()
-	if FileAccess.file_exists(TEST_SAVE):
-		DirAccess.remove_absolute(TEST_SAVE)
+	if FileAccess.file_exists(_save_path):
+		DirAccess.remove_absolute(_save_path)
 	SaveManager.path = _real_save_path
 	SaveManager.reload()
 
