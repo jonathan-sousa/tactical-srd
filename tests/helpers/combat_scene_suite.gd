@@ -21,8 +21,11 @@ const GOBLIN_FIRST: Array[int] = [1, 1, 20]
 ## Embuscade réussie (12 + 6 = 18) : Guerrier surpris (20 et 20), Gobelin
 ## caché (1 et 1). Le Guerrier commence quand même.
 const AMBUSHED_FIGHTER_FIRST: Array[int] = [12, 20, 20, 1, 1]
-const TEST_RECORD_PATH := "user://test_last_combat.json"
+const TestFiles := preload("res://tests/helpers/test_files.gd")
+
 var _runner: GdUnitSceneRunner
+## Enregistrement du combat, quand un test le demande.
+var _record_path := TestFiles.user_path("last_combat.json")
 var _scene: CombatController
 var _saved_step: StringName
 var _saved_party: Array[PartyMember]
@@ -58,8 +61,8 @@ func after_test() -> void:
 	Autoplay.replay = null
 	Autoplay.seed_value = _saved_autoplay_seed
 	AudioManager.last_effect = &""
-	if FileAccess.file_exists(TEST_RECORD_PATH):
-		DirAccess.remove_absolute(TEST_RECORD_PATH)
+	if FileAccess.file_exists(_record_path):
+		DirAccess.remove_absolute(_record_path)
 	GameState.current_step_id = _saved_step
 	GameState.party = _saved_party
 	Settings.choices.assign(_saved_choices)

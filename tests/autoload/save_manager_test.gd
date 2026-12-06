@@ -5,12 +5,10 @@ extends GdUnitTestSuite
 
 const SaveManagerScript := preload("res://autoload/save_manager.gd")
 const GameStateScript := preload("res://autoload/game_state.gd")
-const TEST_PATH := "user://test_save_manager.json"
+const TestFiles := preload("res://tests/helpers/test_files.gd")
 ## Sauvegardes de référence (voir tests/fixtures/saves/README.md).
 const SAVE_1_7_3 := "res://tests/fixtures/saves/save-v5-1.7.3.json"
 const SAVE_1_8_0 := "res://tests/fixtures/saves/save-v6-1.8.0.json"
-## Fichier de l'écriture atomique d'un texte, dans un dossier à créer.
-const TEXT_PATH := "user://test_save_manager_dir/nested/text.json"
 ## Sauvegardes invalides, un champ mal formé chacune : toutes doivent être
 ## refusées. Pas un test paramétré de gdUnit4 : il relit lui-même le texte
 ## des paramètres et ne comprend pas la mise en forme de gdformat.
@@ -76,6 +74,9 @@ const INVALID_SAVES: Array[Dictionary] = [
 ]
 
 var _saves: SaveManagerScript
+var _path := TestFiles.user_path("save_manager.json")
+## Fichier de l'écriture atomique d'un texte, dans un dossier à créer.
+var _text_path := TestFiles.user_path("save_manager_dir/nested/text.json")
 
 
 ## Disque plein simulé : seule la moitié du texte est écrite, sans erreur
@@ -90,7 +91,7 @@ class TruncatingSaveManager:
 func before_test() -> void:
 	_cleanup()
 	_saves = auto_free(SaveManagerScript.new())
-	_saves.path = TEST_PATH
+	_saves.path = _path
 
 
 func after_test() -> void:
@@ -98,16 +99,16 @@ func after_test() -> void:
 
 
 func _cleanup() -> void:
-	for file: String in [TEST_PATH, TEST_PATH + ".tmp", TEXT_PATH, TEXT_PATH + ".tmp"]:
+	for file: String in [_path, _path + ".tmp", _text_path, _text_path + ".tmp"]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(file)
-	for dir: String in [TEXT_PATH.get_base_dir(), TEXT_PATH.get_base_dir().get_base_dir()]:
+	for dir: String in [_text_path.get_base_dir(), _text_path.get_base_dir().get_base_dir()]:
 		if DirAccess.dir_exists_absolute(dir):
 			DirAccess.remove_absolute(dir)
 
 
 func _write_raw(text: String) -> void:
-	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(_path, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
 
@@ -184,7 +185,7 @@ func test_completed_story_cannot_be_continued() -> void:
 func test_write_is_atomic_and_leaves_no_temp_file() -> void:
 	_saves.write(_valid_save())
 	_saves.write(_valid_save({"story_step": "victory"}))
-	assert_bool(FileAccess.file_exists(TEST_PATH + ".tmp")).is_false()
+	assert_bool(FileAccess.file_exists(_path + ".tmp")).is_false()
 	_saves.reload()
 	assert_str(_saves.data["story_step"]).is_equal("victory")
 
@@ -192,7 +193,7 @@ func test_write_is_atomic_and_leaves_no_temp_file() -> void:
 func test_stale_temp_file_does_not_break_loading() -> void:
 	# Simule un plantage pendant une écriture : un .tmp à moitié écrit traîne.
 	_saves.write(_valid_save())
-	var tmp := FileAccess.open(TEST_PATH + ".tmp", FileAccess.WRITE)
+	var tmp := FileAccess.open(_path + ".tmp", FileAccess.WRITE)
 	tmp.store_string('{ "version": 1, "story')
 	tmp.close()
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
@@ -204,7 +205,7 @@ func test_written_file_is_plain_json_with_version() -> void:
 	game.setup(DataRegistry.load_from())
 	game.new_game()
 	_saves.write(SaveManagerScript.snapshot(game))
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_PATH))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(_path))
 	assert_int(int(parsed["version"])).is_equal(SaveManagerScript.CURRENT_VERSION)
 	assert_dict(parsed["party"][0]["resources"]).is_equal({"second_wind": 2.0, "heroic_inspiration": 1.0})
 
@@ -212,20 +213,20 @@ func test_written_file_is_plain_json_with_version() -> void:
 ## L'écriture atomique sert aussi à l'enregistrement de combat : son dossier
 ## est créé au besoin, et aucun fichier temporaire ne reste.
 func test_a_text_is_written_atomically_in_a_new_folder() -> void:
-	assert_int(_saves.write_text(TEXT_PATH, "{}")).is_equal(OK)
-	assert_int(_saves.write_text(TEXT_PATH, "[1]")).is_equal(OK)
-	assert_str(FileAccess.get_file_as_string(TEXT_PATH)).is_equal("[1]")
-	assert_bool(FileAccess.file_exists(TEXT_PATH + ".tmp")).is_false()
+	assert_int(_saves.write_text(_text_path, "{}")).is_equal(OK)
+	assert_int(_saves.write_text(_text_path, "[1]")).is_equal(OK)
+	assert_str(FileAccess.get_file_as_string(_text_path)).is_equal("[1]")
+	assert_bool(FileAccess.file_exists(_text_path + ".tmp")).is_false()
 
 
 ## Une écriture incomplète (disque plein) ne remplace pas l'ancien fichier :
 ## elle est signalée comme une erreur, et le fichier temporaire disparaît.
 func test_an_incomplete_write_keeps_the_previous_file() -> void:
-	assert_int(_saves.write_text(TEXT_PATH, "[1]")).is_equal(OK)
+	assert_int(_saves.write_text(_text_path, "[1]")).is_equal(OK)
 	var truncating: SaveManagerScript = auto_free(TruncatingSaveManager.new())
-	assert_int(truncating.write_text(TEXT_PATH, "[1, 2, 3, 4]")).is_not_equal(OK)
-	assert_str(FileAccess.get_file_as_string(TEXT_PATH)).is_equal("[1]")
-	assert_bool(FileAccess.file_exists(TEXT_PATH + ".tmp")).is_false()
+	assert_int(truncating.write_text(_text_path, "[1, 2, 3, 4]")).is_not_equal(OK)
+	assert_str(FileAccess.get_file_as_string(_text_path)).is_equal("[1]")
+	assert_bool(FileAccess.file_exists(_text_path + ".tmp")).is_false()
 
 
 # --- Lien avec GameState -------------------------------------------------------

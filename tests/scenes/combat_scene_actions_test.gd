@@ -376,7 +376,7 @@ func test_demo_mode_plays_the_same_fight_as_the_simulator() -> void:
 func test_player_choices_are_recorded_with_the_seed() -> void:
 	_scene = auto_free(CombatScene.instantiate())
 	_scene.seed_value = 5
-	_scene.record_path = TEST_RECORD_PATH
+	_scene.record_path = _record_path
 	_scene.enemy_action_delay = 0.0
 	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
@@ -384,7 +384,7 @@ func test_player_choices_are_recorded_with_the_seed() -> void:
 	if _state().active() == _fighter() and not _state().over:
 		_flows().on_end_turn_pressed()
 		await _settle()
-	var recorded := CombatRecord.from_json(FileAccess.get_file_as_string(TEST_RECORD_PATH))
+	var recorded := CombatRecord.from_json(FileAccess.get_file_as_string(_record_path))
 	assert_object(recorded).is_not_null()
 	assert_int(recorded.seed_value).is_equal(5)
 	assert_str(recorded.encounter_id).is_equal(&"goblin_ambush")
