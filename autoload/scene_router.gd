@@ -59,7 +59,11 @@ func _notification(what: int) -> void:
 ## fenêtre et au mode démo.
 func quit_game(exit_code: int = 0) -> void:
 	AudioManager.release_players()
-	await get_tree().create_timer(QUIT_DELAY).timeout
+	# Note Godot : un minuteur suit Engine.time_scale, sauf avec le dernier
+	# argument (`ignore_time_scale`). Le mélangeur audio, lui, tourne en temps
+	# réel : en démo accélérée (×16), la pause ne durait que 9 ms et des sons
+	# restaient tenus à la sortie.
+	await get_tree().create_timer(QUIT_DELAY, true, false, true).timeout
 	get_tree().quit(exit_code)
 
 
