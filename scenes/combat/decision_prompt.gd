@@ -14,9 +14,6 @@ signal choice_made(index: int)
 ## (CombatState.NO_CELL : il reste où il est).
 signal ready_cell_picked(cell: Vector2i)
 
-## Touches des réponses d'une question à choix, dans l'ordre des réponses.
-const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
-
 ## Le contrôleur, qui change de personnage commandé.
 @export var controller: CombatController
 ## Voir CombatHud (ligne d'aide, rafraîchissement).
@@ -323,8 +320,8 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 		# Sans focus : Espace (fin de tour, Pas à pas) ne doit jamais valider
 		# une réponse. On répond par un clic ou par sa touche.
 		button.focus_mode = Control.FOCUS_NONE
-		if i < CHOICE_KEYS.size():
-			button.shortcut = ActionBar.key_shortcut(CHOICE_KEYS[i])
+		if i < CommandBar.CHOICE_KEYS.size():
+			button.shortcut = ActionBar.key_shortcut(CommandBar.CHOICE_KEYS[i])
 		else:
 			button.text = options[i]
 		button.pressed.connect(func() -> void: choice_made.emit(i))

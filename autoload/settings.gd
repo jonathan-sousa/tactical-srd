@@ -52,6 +52,8 @@ const HALFLING_LUCK := LuckWindow.CHOICE_KEY
 const SAVAGE_ATTACKER := SavageAttackerWindow.CHOICE_KEY
 const OPPORTUNITY_ATTACK := ReactionWindow.CHOICE_KEY
 const CHOICE_KEYS: Array[String] = [HALFLING_LUCK, SAVAGE_ATTACKER, OPPORTUNITY_ATTACK]
+## Clé de l'offre d'Inspiration héroïque, réglée à part (trois valeurs).
+const HEROIC_INSPIRATION := "heroic_inspiration"
 
 var path := DEFAULT_PATH
 ## Volumes de 0.0 (muet) à 1.0 : général, puis musique et effets, qui
@@ -112,7 +114,7 @@ func load_settings() -> void:
 		var choice: Variant = config.get_value("choices", key, Choice.ASK)
 		if typeof(choice) == TYPE_INT and choice >= Choice.ASK and choice <= Choice.NEVER:
 			choices[key] = choice
-	var offer: Variant = config.get_value("choices", "heroic_inspiration", CombatState.InspirationOffer.ON_FAILURE)
+	var offer: Variant = config.get_value("choices", HEROIC_INSPIRATION, CombatState.InspirationOffer.ON_FAILURE)
 	if (
 		typeof(offer) == TYPE_INT
 		and offer >= CombatState.InspirationOffer.ON_FAILURE
@@ -167,7 +169,7 @@ func save_settings() -> Error:
 	config.set_value("display", "combat_speed", int(combat_speed))
 	for key in CHOICE_KEYS:
 		config.set_value("choices", key, int(choice(key)))
-	config.set_value("choices", "heroic_inspiration", int(inspiration_offer))
+	config.set_value("choices", HEROIC_INSPIRATION, int(inspiration_offer))
 	return SaveManager.write_text(path, config.encode_to_text())
 
 

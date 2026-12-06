@@ -138,7 +138,7 @@ func _number_namesakes() -> void:
 		if counts[id] > 1:
 			seen[id] = seen.get(id, 0) + 1
 			combatant.number = seen[id]
-			combatant.display_name = "%s %d" % [combatant.definition.display_name, combatant.number]
+			combatant.display_name = Combatant.numbered(combatant.definition.display_name, combatant.number)
 
 
 ## Personnages joueurs, morts compris, dans l'ordre du groupe.

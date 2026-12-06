@@ -151,7 +151,12 @@ func has_used_on_turn(feature_id: StringName, turn: int) -> bool:
 ## Nom court (CharacterDef.short_name), numéroté comme `display_name`.
 func short_name() -> String:
 	var base := definition.short_name if not definition.short_name.is_empty() else definition.display_name
-	return "%s %d" % [base, number] if number > 0 else base
+	return numbered(base, number)
+
+
+## Nom suivi de son numéro (« Gobelin guerrier 2 ») ; sans numéro à 0.
+static func numbered(base: String, p_number: int) -> String:
+	return "%s %d" % [base, p_number] if p_number > 0 else base
 
 
 ## Rend des PV sans dépasser le maximum. Renvoie les PV réellement rendus.
