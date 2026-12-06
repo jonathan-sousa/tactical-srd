@@ -4,6 +4,21 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+Tests et dette : la suite de tests se fie moins au hasard et passe par le chemin du jeu, le code suit partout la nomenclature, et la dette relevée par la revue de la 1.8.0 est réglée. Le jeu ne change pas : les parties de démo des graines 42, 7 et 1234 sont identiques à celles de la 1.8.3, et les formats de sauvegarde et d'enregistrement restent les mêmes.
+
+### Technique
+
+- Tests plus fiables : un dé truqué donné mais jamais lancé fait échouer le test ; les fichiers écrits dans `user://` portent le numéro du processus, pour que deux suites lancées en même temps ne se gênent plus ; les attentes de plusieurs secondes des tests de scène passent en temps accéléré.
+- Tests ajoutés pour les règles que la couverture montrait jamais jouées ; les fiches d'objets des tests sont comparées champ par champ à celles du jeu ; les invariants jouent aussi la bande avec le groupe entier et vérifient le coût de chaque action ; les réglages de typage strict sont vérifiés.
+- Sauvegardes de référence des formats 1, 2 et 4, écrites par la 1.0.0, la 1.2.0 et la 1.4.0 : chaque format connu se relit.
+- Nomenclature appliquée au reste du code : `CharacterDef.monster`, prédicats en `is_` / `has_`, jets d'attaque, d'initiative et contre la mort rangés en `roll`, `bonus`, `total()`, variables `definition`, gestionnaires `_on_*`, nœuds et variables suffixés `Label` et `Button`. Le glossaire précise que `reason` dit aussi l'origine d'un événement.
+- Le code du jeu qui ne servait qu'aux tests est retiré (`AttackResolver.resolve`, `Initiative.roll_order`, `Dice.roll_text`, `CombatState.create`…) : les tests passent par les fonctions du jeu.
+- Constantes en double regroupées, code mort retiré, commentaires périmés corrigés, notions Godot expliquées (`StringName`, `match`).
+- La frappe à mains nues est une fiche de contenu (`data/unarmed_strike.tres`) : son nom n'est plus écrit dans le code.
+- `scripts/scenario.sh` est exécutable ; `scripts/lint.sh` retire les fins de ligne CRLF avec perl, comme sous macOS ; le test des outils lit chaque mention d'une version, et celle de Godot.
+- CI : les sorties d'une étape passent par l'environnement, le jeton n'est plus gardé dans le dépôt cloné, et une nouvelle poussée sur une PR annule la vérification en cours.
+- Documentation : historique du README, armure dans les règles implémentées, arborescence, `docs/architecture.md`, et deux lignes inexactes de la section 1.8.0 ci-dessous.
+
 ## [1.8.3] - 2026-12-06
 
 Interface du combat : les défauts relevés par la revue de la 1.8.0 sont corrigés, et chaque question posée au joueur a son test de scène. Les règles ne changent pas : les parties de démo des graines 42, 7 et 1234 sont identiques à celles de la 1.8.2.
