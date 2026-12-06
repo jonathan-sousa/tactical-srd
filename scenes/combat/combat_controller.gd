@@ -12,8 +12,6 @@
 class_name CombatController
 extends Node
 
-## Émis quand le joueur choisit une réponse parmi plusieurs (arme, jet…).
-signal choice_made(index: int)
 ## Émis quand le joueur choisit la case d'un déplacement préparé
 ## (CombatState.NO_CELL : il reste où il est).
 signal ready_cell_picked(cell: Vector2i)
@@ -148,10 +146,9 @@ func _wire_components() -> bool:
 	_action_bar.session = _session
 	_hover_preview.session = _session
 	# Note Godot : un signal se connecte à n'importe quel Callable, y compris
-	# `emit` d'un autre signal : il est alors relayé. Les cases choisies et
-	# les choix remontent des composants vers le contrôleur, qui redonne les
-	# cases à DecisionPrompt.
-	_decision_prompt.choice_made.connect(choice_made.emit)
+	# `emit` d'un autre signal : il est alors relayé. Les cases choisies
+	# remontent des composants vers le contrôleur, qui les redonne à
+	# DecisionPrompt.
 	ready_cell_picked.connect(_decision_prompt.ready_cell_picked.emit)
 	_action_flows.ready_cell_picked.connect(ready_cell_picked.emit)
 	_hover_preview.ready_cell_picked.connect(ready_cell_picked.emit)

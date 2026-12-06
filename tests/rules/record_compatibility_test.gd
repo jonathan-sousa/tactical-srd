@@ -7,6 +7,7 @@
 extends GdUnitTestSuite
 
 const RecordedGames := preload("res://tests/helpers/recorded_games.gd")
+const ProjectFiles := preload("res://tests/helpers/project_files.gd")
 const RECORDS_DIR := "res://tests/fixtures/records"
 const RULES_DIR := "res://rules"
 
@@ -105,7 +106,7 @@ func test_every_recordable_action_has_a_reader() -> void:
 	# La table des lecteurs est privée : le jeu ne s'en sert qu'à travers
 	# action_from_dict, le test la lit directement.
 	var readable := CombatRecord._decoders().keys()
-	for path in _scripts(RULES_DIR):
+	for path in ProjectFiles.scripts_under(RULES_DIR):
 		var constants := (load(path) as Script).get_script_constant_map()
 		if not constants.has("RECORD"):
 			continue
@@ -123,13 +124,3 @@ func test_every_recordable_action_has_a_reader() -> void:
 		if not declared.has(type):
 			fail("CombatRecord lit « %s », qu'aucune action ne déclare." % type)
 	assert_int(declared.size()).is_equal(31)
-
-
-func _scripts(dir_path: String) -> Array[String]:
-	var found: Array[String] = []
-	for file in DirAccess.get_files_at(dir_path):
-		if file.ends_with(".gd"):
-			found.append(dir_path.path_join(file))
-	for sub_dir in DirAccess.get_directories_at(dir_path):
-		found.append_array(_scripts(dir_path.path_join(sub_dir)))
-	return found

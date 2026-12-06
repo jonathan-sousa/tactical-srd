@@ -12,7 +12,7 @@ Projet Phénix est un jeu Godot 4.7 en GDScript typé. Le code est rangé en tro
 | `autoload/` | Services globaux de Godot (singletons) : enchaînement des écrans, partie en cours, sauvegarde, options, son, mode démo. Ils rendent des états, jamais des phrases. | le domaine |
 | `scenes/`, `ui/` | Écrans, scène de combat et ses composants, textes, thème. | toutes les couches |
 
-`rules/` et `data/defs/` forment le domaine et se connaissent : une fiche lit les mots du moteur, le moteur lit les fiches. Un test (`tests/rules/architecture_test.gd`) vérifie qu'aucun script du domaine n'hérite de `Node` ni ne cite un autoload ou une classe de `scenes/`, `ui/` ou `autoload/`, et qu'aucun script de `autoload/` ne cite une classe de `scenes/` ou de `ui/` (les chemins des écrans restent permis à `SceneRouter`).
+`rules/` et `data/defs/` forment le domaine et se connaissent : une fiche lit les mots du moteur, le moteur lit les fiches. Un test (`tests/architecture_test.gd`) vérifie qu'aucun script du domaine n'hérite de `Node` ni ne cite un autoload ou une classe de `scenes/`, `ui/` ou `autoload/`, qu'aucun script de `autoload/` ne cite une classe de `scenes/` ou de `ui/` (les chemins des écrans restent permis à `SceneRouter`), que `rules/dice/` ne cite rien hors de son dossier, et que le jeu ne quitte qu'à un seul endroit (`SceneRouter.quit_game`).
 
 Les textes : les règles ne composent jamais de phrase, elles rendent des codes (`Action.NO_AMMUNITION`, `Action.Cost.BONUS_ACTION`) et des données. Le nom et la description d'une entité de contenu sont des données de son `.tres` ; la présentation les affiche et compose le reste.
 
@@ -119,7 +119,7 @@ Les textes de l'interface sont dans `ui/` : `Texts` (mots, couleurs et aides com
 - `scripts/test.sh` : la suite gdUnit4 (règles, données, autoloads, scènes, outils).
 - `scripts/lint.sh` : formatage (gdformat) et lint (gdlint).
 - `scripts/coverage.sh` : couverture des lignes par la suite gdUnit4 (hqf-godot-coverage, outil externe lancé par uv), sans seuil ; la CI la publie en artefact (`coverage.yml`).
-- Tests de règles : les suites de `tests/rules/` qui se servent de ses aides héritent de `tests/helpers/rules_suite.gd` (état du combat, dés truqués, `_run`, `_end_turns_until`) ; les autres, plus courtes, construisent leur combat elles-mêmes (`Fixtures.solo_combat`, `CombatState.create_party`) ; celles de la scène de combat, de `tests/helpers/combat_scene_suite.gd`. Un test qui change un autoload le remet en place dans `after_test`.
+- Tests de règles : les suites de `tests/rules/` qui se servent de ses aides héritent de `tests/helpers/rules_suite.gd` (état du combat, dés truqués, `_run`, `_end_turns_until`) ; les autres, plus courtes, construisent leur combat elles-mêmes (`Fixtures.solo_combat`, `CombatState.create_party`) ; celles de la scène de combat, de `tests/helpers/combat_scene_suite.gd`. Un test qui change un autoload le remet en place dans `after_test`. Les suites qui parcourent les fichiers du projet (garde-fous, matrice du SRD, crédits des images et des sons) passent par `tests/helpers/project_files.gd`.
 - CI (`.github/workflows/tests.yml`) : tests, fuites, démarrage et lint sur chaque PR et sur `main` ; `release.yml` les relance avant d'exporter et ne publie que sur un tag. Godot est installé par `.github/actions/setup-godot`, vérifié par sa somme SHA-512.
 - `scripts/scenario.sh` : scénarios joués dans la vraie scène de combat, avec captures (voir `scripts/scenarios/`).
 - `docs/srd-tests.md` : chaque règle implémentée et les tests qui la vérifient.

@@ -19,6 +19,8 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 - Le message de l'écran de défaite est dans `data/story.tres` : il nomme les personnages et le lieu, c'est du contenu.
 - Un objet trouvé dans l'histoire est reçu par le personnage (`PartyMember.receive`) ; `SaveManager.is_story_completed` remplace la lecture directe de la sauvegarde par le menu.
 - Règles ramenées à leur classe : stabiliser un mourant (`HitPoints.stabilize`), retirer les effets d'un combattant parti ou mort (`Effects.remove_all_of`), les charges qu'on peut dépenser avec la baguette (`MagicAction.charges_reason_for`, pour Magie et la Magie préparée), l'action du tour prise par `_spend_action` dans l'attaque, l'interaction et Préparer.
+- Tests rangés : `party_test.gd` ne garde que le groupe en combat, le personnage enregistré a sa suite (`party_member_test.gd`) ; une seule aide parcourt les fichiers du projet (`tests/helpers/project_files.gd`) au lieu de cinq copies ; le garde-fou d'architecture passe à la racine de `tests/`, et vérifie aussi que `rules/dice/` ne cite rien hors de son dossier et que le jeu ne quitte qu'à un seul endroit.
+- Le contrôleur de combat ne relaie plus un signal que personne n'écoutait (`choice_made`).
 
 ## [1.8.4] - 2026-12-06
 
