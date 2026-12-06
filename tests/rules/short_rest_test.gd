@@ -50,6 +50,20 @@ func test_rogue_uses_a_d8() -> void:
 	assert_int(member.hp).is_equal(10)
 
 
+## Dé de vie : dé + modificateur de Constitution, « You regain Hit Points
+## equal to the total (minimum of 1 Hit Point) ». Aucune fiche du jeu n'a
+## de Constitution négative : celle-ci est faite pour le test.
+func test_a_hit_die_heals_at_least_one_hit_point() -> void:
+	var rogue := Fixtures.rogue_lvl1()
+	rogue.constitution = 6
+	var member := PartyMember.fresh(rogue)
+	member.hp = 2
+	# d8 : 1, + CON -2 = -1 : 1 PV quand même.
+	var result := ShortRest.take(member, rogue, _dice([1]))
+	assert_int(result.healed).is_equal(1)
+	assert_int(member.hp).is_equal(3)
+
+
 func test_second_wind_regains_one_use() -> void:
 	var fighter := Fixtures.fighter_lvl1()
 	var member := PartyMember.fresh(fighter)

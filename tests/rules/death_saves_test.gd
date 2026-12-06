@@ -188,6 +188,19 @@ func test_damage_at_zero_hp_is_a_failure_and_two_on_a_critical() -> void:
 	assert_bool(_fighter.dead).is_true()
 
 
+## Stabilisé : « If the creature takes damage, it stops being Stable and
+## starts making Death Saving Throws again. » Les dégâts comptent pour un
+## échec.
+func test_damage_on_a_stable_character_restarts_death_saves() -> void:
+	_start()
+	_drop_fighter()
+	_fighter.stable = true
+	HitPoints.apply_damage(_state, _fighter, 1, DamageType.Type.SLASHING)
+	assert_bool(_fighter.stable).is_false()
+	assert_bool(_fighter.is_dying()).is_true()
+	assert_int(_fighter.death_save_failures).is_equal(1)
+
+
 func test_damage_at_zero_hp_reaching_max_hp_kills() -> void:
 	_start()
 	_drop_fighter()

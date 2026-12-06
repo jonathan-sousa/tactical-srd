@@ -67,6 +67,19 @@ func test_sneak_attack_when_an_ally_is_next_to_the_target() -> void:
 	assert_int(result.damage).is_equal(12)
 
 
+## « the attack uses a Finesse or a Ranged weapon » : l'arc court, qui n'est
+## pas Finesse, y donne droit aussi.
+func test_sneak_attack_with_a_ranged_weapon() -> void:
+	_fight(Vector2i(4, 2), Vector2i(8, 3), [Vector2i(4, 3)])
+	_rogue.held.assign([_weapon(&"shortbow")])
+	# 20 ft, personne au contact du Roublard : 15 + 5 = 20, touché. Arc court
+	# 4 + 3, Attaque sournoise 5 (le Guerrier est au contact du gobelin).
+	var result := _attack(_goblin(), &"shortbow", [15, 4, 5])
+	assert_bool(result.ranged).is_true()
+	assert_object(_sneak_roll(result)).is_not_null()
+	assert_int(result.damage).is_equal(12)
+
+
 func test_no_sneak_attack_alone_without_advantage() -> void:
 	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
 	var result := _attack(_goblin(), &"shortsword", [15, 4])
