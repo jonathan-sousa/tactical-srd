@@ -4,6 +4,8 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.8.3] - 2026-12-06
+
 Interface du combat : les défauts relevés par la revue de la 1.8.0 sont corrigés, et chaque question posée au joueur a son test de scène. Les règles ne changent pas : les parties de démo des graines 42, 7 et 1234 sont identiques à celles de la 1.8.2.
 
 ### Corrigé
@@ -235,7 +237,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.2...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.3...HEAD
+[1.8.3]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.3...v1.8.0
