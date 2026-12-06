@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.8.5] - 2026-12-06
+
+Rangement des responsabilités : après un audit du découpage du code, chaque règle et chaque composant de l'écran font leur travail à leur place. Le jeu ne change pas, hors du texte de trois bulles d'action : les parties de démo des graines 42, 7 et 1234 sont identiques à celles de la 1.8.4, les traces de dés et les enregistrements de référence passent sans être régénérés, et les formats de sauvegarde et d'enregistrement restent les mêmes.
+
 ### Corrigé
 
 - Les bulles des actions lisent leurs valeurs dans les fiches : Second souffle (soins selon le niveau, utilisations, et celle que rend un repos court, au lieu de « deux utilisations par partie »), Se relever (la moitié de la vitesse du personnage) et Magie (charges, fléchettes, dégâts et portée de l'objet porté).
@@ -272,7 +276,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.4...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.5...HEAD
+[1.8.5]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.4...v1.8.5
 [1.8.4]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.3...v1.8.4
 [1.8.3]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.1...v1.8.2
