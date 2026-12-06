@@ -48,13 +48,6 @@ func _attack(target: Combatant, weapon_id: StringName, rolls: Array, off_hand: b
 	return null
 
 
-## Passe les tours (fin de tour de chacun) jusqu'au prochain tour de `who`.
-func _end_turns_until(who: Combatant) -> void:
-	EndTurnAction.new(_state.active()).execute(_state, _dice([]))
-	while _state.active() != who:
-		EndTurnAction.new(_state.active()).execute(_state, _dice([]))
-
-
 # --- Attaque sournoise -----------------------------------------------------------------
 
 
@@ -161,7 +154,7 @@ func test_vex_is_spent_by_the_next_attack() -> void:
 	_goblin().definition.max_hp = 40
 	_goblin().hp = 40
 	_attack(_goblin(), &"shortsword", [15, 4])
-	_end_turns_until(_rogue)
+	_end_turns_until_next(_rogue)
 	# Avantage : 2 et 3, raté ; l'avantage est dépensé, touché ou non.
 	var result := _attack(_goblin(), &"shortsword", [2, 3])
 	assert_int(result.d20.mode).is_equal(Dice.RollMode.ADVANTAGE)
@@ -173,7 +166,7 @@ func test_vex_lasts_until_the_end_of_the_rogues_next_turn() -> void:
 	_goblin().definition.max_hp = 40
 	_goblin().hp = 40
 	_attack(_goblin(), &"shortsword", [15, 4])
-	_end_turns_until(_rogue)
+	_end_turns_until_next(_rogue)
 	assert_bool(Effects.has_effect(_state, _goblin(), Effect.VEXED)).is_true()
 	EndTurnAction.new(_rogue).execute(_state, _dice([]))
 	assert_bool(Effects.has_effect(_state, _goblin(), Effect.VEXED)).is_false()
@@ -455,7 +448,8 @@ func test_no_swap_with_an_incapacitated_ally() -> void:
 	var party: Array[CharacterDef] = [Fixtures.bare_fighter(), Fixtures.rogue_lvl1()]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblins), party)
 	_state.combatants[0].hp = 0
-	_state.start(_dice([18, 2, 10, 10]))
+	# Initiative : Guerrier 18, Roublard 2, gobelin 10.
+	_state.start(_dice([18, 2, 10]))
 	assert_object(_state.pending).is_null()
 
 

@@ -41,16 +41,6 @@ func _weapon(id: StringName) -> WeaponDef:
 	return null
 
 
-func _run(action: Action, values: Array = []) -> Array[CombatEvent]:
-	assert_str(action.validate(_state)).is_empty()
-	var typed: Array[int] = []
-	typed.assign(values)
-	var dice := FixedDice.new(typed)
-	var events := action.execute(_state, dice)
-	assert_int(dice.remaining()).override_failure_message("Dés non consommés").is_equal(0)
-	return events
-
-
 ## Attaque du Guerrier ; avec Savage Attacker, il garde le meilleur jet
 ## (`kept` : l'indice choisi, -1 pour le meilleur).
 func _attack(weapon_id: StringName, values: Array, kept: int = -1) -> AttackResult:

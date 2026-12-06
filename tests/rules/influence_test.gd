@@ -130,11 +130,11 @@ func test_turn_order_skips_a_goblin_that_left() -> void:
 	_run(InfluenceAction.new(_rogue, leaving, CharacterDef.PERSUASION), [18, 14])
 	# Initiative : Roublard 25, gobelins 4 et 4, Guerrier 3. Le premier
 	# gobelin est parti : après le Roublard, le second, puis le Guerrier.
-	_run(EndTurnAction.new(_rogue), [10])
+	_run(EndTurnAction.new(_rogue))
 	assert_object(_state.active()).is_same(staying)
-	_run(EndTurnAction.new(staying), [10])
+	_run(EndTurnAction.new(staying))
 	assert_object(_state.active()).is_same(_fighter)
-	_run(EndTurnAction.new(_fighter), [10])
+	_run(EndTurnAction.new(_fighter))
 	assert_object(_state.active()).is_same(_rogue)
 
 

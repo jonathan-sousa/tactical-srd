@@ -28,12 +28,6 @@ func _goblin(index: int = 0) -> Combatant:
 	return _state.combatants[2 + index]
 
 
-func _end_turns_until(who: Combatant) -> void:
-	EndTurnAction.new(_state.active()).execute(_state, _dice([10, 10, 10]))
-	while _state.active() != who:
-		EndTurnAction.new(_state.active()).execute(_state, _dice([10, 10, 10]))
-
-
 # --- Distraire un ennemi -------------------------------------------------------------------
 
 
@@ -57,7 +51,7 @@ func test_distracting_an_enemy_gives_an_ally_advantage() -> void:
 func test_the_distraction_is_spent_by_the_next_ally_attack() -> void:
 	_fight(Vector2i(4, 3), Vector2i(0, 3), [Vector2i(5, 3)])
 	HelpAction.new(_fighter, _goblin()).execute(_state, _dice([]))
-	_end_turns_until(_rogue)
+	_end_turns_until_next(_rogue)
 	# Arc court, avantage : 3 et 4, raté. Le Guerrier est au contact de la
 	# cible : pas de désavantage, et la distraction est dépensée.
 	AttackAction.new(_rogue, _goblin(), _rogue.definition.weapons[1]).execute(_state, _dice([3, 4]))
@@ -67,9 +61,9 @@ func test_the_distraction_is_spent_by_the_next_ally_attack() -> void:
 func test_the_distraction_ends_at_the_start_of_the_helpers_next_turn() -> void:
 	_fight(Vector2i(4, 3), Vector2i(0, 7), [Vector2i(5, 3)])
 	HelpAction.new(_fighter, _goblin()).execute(_state, _dice([]))
-	_end_turns_until(_rogue)
+	_end_turns_until_next(_rogue)
 	assert_bool(Effects.has_effect(_state, _goblin(), Effect.HELPED)).is_true()
-	_end_turns_until(_fighter)
+	_end_turns_until_next(_fighter)
 	assert_bool(Effects.has_effect(_state, _goblin(), Effect.HELPED)).is_false()
 
 
@@ -146,7 +140,7 @@ func test_stabilizing_needs_to_be_within_5_feet() -> void:
 
 func test_halfling_luck_applies_to_the_medicine_check() -> void:
 	_fight(Vector2i(4, 3), Vector2i(4, 4), [Vector2i(10, 7)])
-	_end_turns_until(_rogue)
+	_end_turns_until_next(_rogue)
 	_fighter.hp = 0
 	# Un 1 : la Chance du Halfelin se décide d'abord.
 	assert_array(HelpAction.new(_rogue, _fighter).execute(_state, _dice([1]))).is_empty()

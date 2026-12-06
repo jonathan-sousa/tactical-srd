@@ -164,9 +164,7 @@ func test_falling_unconscious_breaks_concentration() -> void:
 func test_the_spell_dissipates_at_the_start_of_the_next_turn() -> void:
 	_fight()
 	_run(_ready_magic(1))
-	_run(EndTurnAction.new(_rogue), [10])
-	while _state.active() != _rogue:
-		_run(EndTurnAction.new(_state.active()), [10])
+	_end_turns_until_next(_rogue)
 	assert_bool(Effects.has_effect(_state, _rogue, Effect.CONCENTRATING)).is_false()
 	assert_object(Ready.readied_plan(_state, _rogue)).is_null()
 	assert_int(_rogue.quantity_of(_wand.id)).is_equal(6)
