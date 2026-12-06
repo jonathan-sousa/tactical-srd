@@ -161,14 +161,15 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 			if Movement.speed_in_squares(session.state, readier) <= 0 or not await _ask(question):
 				return decline
 			var disengage := plan.response == StandardAction.DISENGAGE
+			var refused := false
 			while true:
-				var cell := await _pick_ready_cell(readier)
+				var cell := await _pick_ready_cell(readier, refused)
 				if cell == CombatState.NO_CELL:
 					return decline
 				var move := TriggerReadiedAction.new(readier, MoveAction.readied_move(readier, cell, disengage))
 				if move.validate(session.state).is_empty():
 					return move
-				hud.set_hint(Texts.READY_CELL_REFUSED, true)
+				refused = true
 		HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID:
 			var answers: Array[Action] = []
 			var labels: PackedStringArray = []
@@ -258,14 +259,16 @@ func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Acti
 
 ## Attend la case d'un déplacement préparé : les cases à portée de sa
 ## vitesse s'allument ; clic gauche pour choisir, clic droit pour rester.
-func _pick_ready_cell(readier: Combatant) -> Vector2i:
+## Après une case refusée, la ligne d'aide dit pourquoi au lieu de répéter
+## la consigne.
+func _pick_ready_cell(readier: Combatant, refused: bool = false) -> Vector2i:
 	var previous := session.mode
 	session.mode = CombatSession.TargetingMode.READY_CELL
 	session.action_tip.hide_content()
 	session.board.reachable = Movement.reachable_from(
 		session.state, readier, readier.cell, Movement.speed_in_squares(session.state, readier)
 	)
-	hud.set_hint(Texts.READY_CELL_HINT)
+	hud.set_hint(Texts.READY_CELL_REFUSED if refused else Texts.READY_CELL_HINT, refused)
 	var cell: Vector2i = await ready_cell_picked
 	session.mode = previous
 	session.board.reachable = {}
