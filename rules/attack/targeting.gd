@@ -38,7 +38,12 @@ static func has_line_of_sight_to(state: CombatState, observer: Combatant, cell: 
 ## Distance en pieds entre deux combattants (5 ft par case, diagonales
 ## comprises).
 static func distance_feet(a: Combatant, b: Combatant) -> int:
-	return GridPathfinder.chebyshev(a.cell, b.cell) * Movement.FEET_PER_SQUARE
+	return cell_distance_feet(a.cell, b.cell)
+
+
+## Distance en pieds entre deux cases.
+static func cell_distance_feet(from: Vector2i, to: Vector2i) -> int:
+	return GridPathfinder.chebyshev(from, to) * Movement.FEET_PER_SQUARE
 
 
 ## Attaque au corps à corps si la cible est dans l'allonge d'une arme de
@@ -52,7 +57,7 @@ static func attack_kind(attacker: Combatant, target: Combatant, weapon: WeaponDe
 static func attack_kind_at(attacker: Combatant, cell: Vector2i, weapon: WeaponDef) -> AttackKind:
 	if weapon.kind == WeaponDef.Kind.MELEE and is_cell_within_reach(attacker, cell, weapon):
 		return AttackKind.MELEE
-	var distance := GridPathfinder.chebyshev(attacker.cell, cell) * Movement.FEET_PER_SQUARE
+	var distance := cell_distance_feet(attacker.cell, cell)
 	if weapon.has_range() and distance <= weapon.range_long_feet:
 		return AttackKind.RANGED
 	return AttackKind.NONE

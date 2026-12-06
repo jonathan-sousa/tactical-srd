@@ -23,11 +23,8 @@ extends Action
 
 enum Mode { GRAPPLE, SHOVE }
 
-## Raisons du jet de sauvegarde, pour le journal (SavingThrowRolledEvent.reason).
-const GRAPPLE_REASON := &"grapple"
-const SHOVE_REASON := &"shove"
-
-## Identifiants des boutons et du journal.
+## Identifiants des boutons et du journal ; aussi la raison du jet de
+## sauvegarde de la cible (SavingThrowRolledEvent.reason).
 const GRAPPLE_ID := &"grapple"
 const SHOVE_ID := &"shove"
 ## Identifiant de chaque mode.
@@ -133,7 +130,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	events.append_array(Stealth.reveal(state, actor, CombatantRevealedEvent.ATTACKED))
 	var save_dc := dc(actor)
 	var ability := SavingThrows.choice(state, actual_target, save_dc)
-	var reason := GRAPPLE_REASON if mode == Mode.GRAPPLE else SHOVE_REASON
+	var reason := MODE_IDS[mode]
 	var after := func(success: bool, next_dice: Dice) -> Array[CombatEvent]:
 		return _after_save(state, actual_target, success, save_dc, window, next_dice)
 	events.append_array(state.roll_saving_throw(actual_target, ability, save_dc, reason, actor, after, dice))

@@ -12,7 +12,7 @@ var dc: int
 var success: bool
 ## Échec automatique, sans jet (condition Unconscious).
 var auto_failed: bool
-## Ce qui a demandé le jet (UnarmedStrikeAction.GRAPPLE_REASON…).
+## Ce qui a demandé le jet (UnarmedStrikeAction.GRAPPLE_ID…).
 var reason: StringName
 var source: Combatant
 ## Un 1 a été relancé grâce à la Chance du Halfelin.

@@ -219,7 +219,7 @@ static func _best_attack_cell(
 			continue
 		var cost: int = reachable[cell]
 		var preferred := can_melee if wants_melee else can_shoot
-		var distance := GridPathfinder.chebyshev(cell, target.cell) * Movement.FEET_PER_SQUARE
+		var distance := Targeting.cell_distance_feet(cell, target.cell)
 		var long_range := not preferred or (not wants_melee and distance > ranged.range_normal_feet)
 		var score: Array[int] = [
 			0 if preferred else 1,
@@ -246,7 +246,7 @@ static func _can_shoot_from(
 ) -> bool:
 	if not state.line_of_sight.is_clear(cell, target.cell):
 		return false
-	if GridPathfinder.chebyshev(cell, target.cell) * Movement.FEET_PER_SQUARE > weapon.range_long_feet:
+	if Targeting.cell_distance_feet(cell, target.cell) > weapon.range_long_feet:
 		return false
 	for enemy in state.living_enemies_of(actor):
 		if not enemy.is_down() and GridPathfinder.chebyshev(cell, enemy.cell) <= 1:

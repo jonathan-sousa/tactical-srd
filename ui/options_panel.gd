@@ -6,8 +6,6 @@ extends PanelContainer
 ## Émis quand le joueur quitte le panneau (bouton Retour ou Échap).
 signal closed
 
-## Clé du réglage de l'Inspiration héroïque (une proposition, pas un Choice).
-const INSPIRATION_KEY := "heroic_inspiration"
 ## Listes de la section « Choix en combat », par clé.
 var _choice_pickers: Dictionary[String, OptionButton] = {}
 ## Liste de la vitesse des combats.
@@ -143,7 +141,7 @@ func _build_choices() -> void:
 			]
 		],
 		[
-			INSPIRATION_KEY,
+			Settings.HEROIC_INSPIRATION,
 			[
 				[Texts.INSPIRATION_ON_FAILURE, CombatState.InspirationOffer.ON_FAILURE],
 				[Texts.INSPIRATION_ON_EVERY_DIE, CombatState.InspirationOffer.ON_EVERY_DIE],
@@ -175,7 +173,7 @@ func _build_choices() -> void:
 
 func _on_choice_selected(index: int, key: String, picker: OptionButton) -> void:
 	var value := picker.get_item_id(index)
-	if key == INSPIRATION_KEY:
+	if key == Settings.HEROIC_INSPIRATION:
 		Settings.set_inspiration_offer(value as CombatState.InspirationOffer)
 	else:
 		Settings.set_choice(key, value as Settings.Choice)
@@ -185,5 +183,7 @@ func _sync_choices() -> void:
 	_speed_option_button.select(_speed_option_button.get_item_index(int(Settings.combat_speed)))
 	for key: String in _choice_pickers:
 		var picker := _choice_pickers[key]
-		var value := int(Settings.inspiration_offer) if key == INSPIRATION_KEY else int(Settings.choice(key))
+		var value := (
+			int(Settings.inspiration_offer) if key == Settings.HEROIC_INSPIRATION else int(Settings.choice(key))
+		)
 		picker.select(picker.get_item_index(value))
