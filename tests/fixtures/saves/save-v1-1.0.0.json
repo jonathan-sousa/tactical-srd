@@ -1,0 +1,10 @@
+{
+  "player": {
+    "def_id": "fighter_lvl1",
+    "hp_current": 12
+  },
+  "saved_at": "2026-12-06T15:41:04Z",
+  "story_completed": false,
+  "story_step": "goblin_ambush",
+  "version": 1
+}

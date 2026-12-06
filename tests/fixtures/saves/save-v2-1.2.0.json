@@ -1,0 +1,12 @@
+{
+  "player": {
+    "def_id": "fighter_lvl1",
+    "heroic_inspiration": true,
+    "hp_current": 12,
+    "second_wind_uses": 2
+  },
+  "saved_at": "2026-12-06T15:41:07Z",
+  "story_completed": false,
+  "story_step": "goblin_ambush",
+  "version": 2
+}
