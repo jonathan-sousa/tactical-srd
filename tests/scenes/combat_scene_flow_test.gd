@@ -110,6 +110,48 @@ func test_standalone_victory_shows_result_panel() -> void:
 	assert_str((_scene.get_node("%ResultLabel") as Label).text).is_equal(Texts.VICTORY)
 
 
+func test_the_log_announces_the_round_the_turn_and_the_end() -> void:
+	# Même coup critique que ci-dessus : le Gobelin tombe.
+	await _start(FIGHTER_FIRST + [20, 6, 6, 6, 6, 6, 6, 6, 6])
+	var journal := _scene.get_node("%CombatLog") as RichTextLabel
+	assert_str(journal.get_parsed_text()).contains(LogTexts.round_header(1))
+	assert_str(journal.get_parsed_text()).contains(LogTexts.turn_line(TurnStartedEvent.new(_fighter(), 1)))
+	# Le pion de celui qui joue est mis en avant.
+	assert_bool((_scene.session.tokens[_fighter()] as TokenView).active).is_true()
+	assert_bool((_scene.session.tokens[_goblin()] as TokenView).active).is_false()
+	_put_goblin_next_to_fighter()
+	_flows().on_cell_clicked(_goblin().cell)
+	await _settle()
+	assert_str(journal.get_parsed_text()).contains(LogTexts.end_line(Combatant.Side.PLAYER))
+
+
+func test_a_studied_monster_is_not_kept_outside_the_story() -> void:
+	var known: Array[StringName] = GameState.known_monsters.duplicate()
+	await _start(FIGHTER_FIRST)
+	_events().monster_studied.emit(&"goblin_warrior")
+	assert_array(GameState.known_monsters).is_equal(known)
+
+
+func test_a_studied_monster_stays_known_for_the_whole_story() -> void:
+	var known: Array[StringName] = GameState.known_monsters.duplicate()
+	var party: Array[PartyMember] = []
+	GameState.current_step_id = &"goblin_ambush"
+	for definition in GameState.party_definitions():
+		party.append(PartyMember.fresh(definition))
+	GameState.party = party
+	GameState.known_monsters.clear()
+	_scene = auto_free(CombatScene.instantiate())
+	_scene.dice = _fixed_dice([20, 2, 1])
+	_scene.end_delay = 0.0
+	_scene.on_story_end = func(_outcome: int, _survivors: Array[Combatant]) -> void: pass
+	_runner = scene_runner(_scene)
+	await _settle()
+	_events().monster_studied.emit(&"goblin_warrior")
+	var learned: Array[StringName] = GameState.known_monsters.duplicate()
+	GameState.known_monsters = known
+	assert_array(learned).contains_exactly([&"goblin_warrior"])
+
+
 func test_story_victory_reports_remaining_hp_without_result_panel() -> void:
 	GameState.current_step_id = &"goblin_ambush"
 	var definitions := GameState.party_definitions()

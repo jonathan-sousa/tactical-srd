@@ -81,7 +81,7 @@ L'IA suit le même chemin : `EnemyAI.next_action(state, combattant)` choisit une
 
 ## La scène de combat
 
-`scenes/combat/combat.tscn` a pour racine le contrôleur (`combat_controller.gd`). Il prépare le combat, mène le déroulé (tours, IA, rejeu, décisions) et coordonne six nœuds enfants, chacun avec son script.
+`scenes/combat/combat.tscn` a pour racine le contrôleur (`combat_controller.gd`). Il prépare le combat, mène le déroulé (tours, IA, rejeu, décisions) et coordonne six nœuds enfants, chacun avec son script. Il n'affiche rien lui-même.
 
 Le combat à jouer se résout avant de monter la scène, dans `CombatSetup` (RefCounted, testé sans scène) : selon la façon de le lancer (rejeu d'un enregistrement, escarmouche de la ligne de commande, étape de l'histoire, scène seule), il rend la rencontre, les fiches, la situation du groupe, la graine, le réglage de l'Inspiration et l'enregistrement ou non. Le contrôleur lit les autoloads pour choisir la façon (`_choose_setup`), puis ne fait que câbler.
 
@@ -89,18 +89,18 @@ Le combat à jouer se résout avant de monter la scène, dans `CombatSetup` (Ref
 
 | Composant | Rôle |
 |---|---|
-| `EventPlayer` | Rejoue les événements du moteur à l'écran. |
-| `ActionBar` | Construit la barre de commandes (armes, actions par coût, volet Plus, raccourcis, bulles des boutons). |
+| `EventPlayer` | Rejoue tous les événements du moteur à l'écran (journal, pions animés, textes flottants, sons) ; signale au contrôleur ce qui change le déroulé : un tour commence, le combat finit, un monstre est étudié. |
+| `ActionBar` | Construit la barre de commandes (armes, actions par coût, volet Plus, raccourcis, bulles des boutons) et tient l'état de ses boutons (`refresh` : grisé, visible, arme choisie). |
 | `ActionFlows` | Mène les actions du joueur : bouton pressé, clic sur le plateau, actions en plusieurs temps (Magie, Aider, Étudier, Influencer, Interagir, Préparer). |
 | `HoverPreview` | Survols et prévisions : bulles, chemin, menaces, chances de toucher, fiche au clic droit, vue tactique. |
 | `DecisionPrompt` | Questions au joueur : réactions, choix parmi plusieurs réponses, action préparée qui se déclenche. |
-| `CombatHud` | Affichage : panneaux et pions rafraîchis, ligne d'aide, bouton Fin de tour. |
+| `CombatHud` | Affichage : panneaux, pions et plateau rafraîchis (`refresh`, qui appelle celui de la barre), ligne d'aide, bouton Fin de tour. |
 
-Les composants partagent un objet `CombatSession` que le contrôleur leur donne au lancement (`_wire_components`) : l'état du combat, le personnage commandé, l'arme et les modes choisis, la case survolée et les vues communes. Ce qu'attend le prochain clic sur le plateau est un seul mode, `session.mode` (`TargetingMode` : rien, la créature à aider, à étudier, à influencer, les cibles de Projectile magique, ou la case d'une action préparée). La session ne contient que des données, et les fonctions qui construisent l'action de chaque bouton de la barre (`action_factories`) ; contrôleur et composants y lisent et écrivent directement (`session.player`, `session.busy`).
+Les composants partagent un objet `CombatSession` que le contrôleur leur donne au lancement (`_wire_components`) : l'état du combat, le personnage commandé, l'arme et les modes choisis (et l'arme que chaque personnage du groupe retrouve quand il reprend la main), la case survolée et les vues communes. Ce qu'attend le prochain clic sur le plateau est un seul mode, `session.mode` (`TargetingMode` : rien, la créature à aider, à étudier, à influencer, les cibles de Projectile magique, ou la case d'une action préparée). La session ne contient que des données, et les fonctions qui construisent l'action de chaque bouton de la barre (`action_factories`) ; contrôleur et composants y lisent et écrivent directement (`session.player`, `session.busy`).
 
-Ce que le joueur peut faire maintenant se lit avec `PlayerOptions` : est-ce son tour, l'action d'un clic sur une case, les gestes et les cibles des boutons de la barre. Ce sont des fonctions statiques qui reçoivent la session (`PlayerOptions.interactions(session)`) et ne changent rien ; elles ne gardent aucune référence, ce qui évite un cycle entre la session et ses composants.
+Ce que le joueur peut faire maintenant se lit avec `PlayerOptions` : est-ce son tour, l'action d'un clic sur une case, les gestes et les cibles des boutons de la barre, l'arme qui peut encore servir, les cases attaquables, le tour épuisé. Ce sont des fonctions statiques qui reçoivent la session (`PlayerOptions.interactions(session)`) et ne changent rien ; elles ne gardent aucune référence, ce qui évite un cycle entre la session et ses composants.
 
-Quand un composant a besoin d'un autre, il le déclare comme référence typée (`@export var hud: CombatHud`, `@export var controller: CombatController`), réglée dans `combat.tscn`, et l'appelle directement : `controller.try_action(action)` pour jouer une action, `hud.set_hint(...)`, `hover_preview.clear_hover()`… Un test vérifie qu'une scène chargée a toutes ces références et toutes les vues de la session. Les réponses du joueur descendent par les signaux du contrôleur, relayés vers `DecisionPrompt` ; les choix remontent des composants vers le contrôleur.
+Quand un composant a besoin d'un autre, il le déclare comme référence typée (`@export var hud: CombatHud`, `@export var controller: CombatController`), réglée dans `combat.tscn`, et l'appelle directement : `controller.try_action(action)` pour jouer une action, `hud.set_hint(...)`, `hover_preview.clear_hover()`… Un test vérifie qu'une scène chargée a toutes ces références et toutes les vues de la session. Chaque composant règle ses propres boutons (`ActionBar.connect_views`, `DecisionPrompt.connect_views`) ; la case d'un déplacement préparé remonte des composants au contrôleur, qui la relaie à `DecisionPrompt`.
 
 Les tests de la scène passent par les mêmes types : `CombatController`, sa `session` et ses composants, jamais une propriété privée lue par son nom.
 

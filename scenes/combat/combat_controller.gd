@@ -1,8 +1,10 @@
 ## Chef d'orchestre de la scène de combat.
 ##
-## Il traduit les clics en actions, les fait valider et exécuter par le
-## moteur (rules/), puis rejoue les événements renvoyés : journal, animations,
-## rafraîchissement des vues. Il ne calcule jamais une règle lui-même.
+## Il prépare le combat, fait valider et exécuter chaque action par le moteur
+## (rules/), donne les événements renvoyés à EventPlayer, et mène le déroulé :
+## à qui de jouer (joueur, IA, rejeu), qui répond à une question. Il ne
+## calcule jamais une règle lui-même, et n'affiche rien : ses composants s'en
+## chargent.
 ##
 ## Dans l'histoire, la rencontre vient de l'étape courante (GameState). La
 ## scène se lance aussi seule (F6 dans l'éditeur) avec la rencontre et le
@@ -10,8 +12,6 @@
 class_name CombatController
 extends Node
 
-## Émis quand le joueur répond à une question (réaction, relance).
-signal decision_answered(accepted: bool)
 ## Émis quand le joueur choisit une réponse parmi plusieurs (arme, jet…).
 signal choice_made(index: int)
 ## Émis quand le joueur choisit la case d'un déplacement préparé
@@ -76,12 +76,6 @@ var _record: CombatRecord
 ## Rejeu : l'enregistrement à rejouer et le prochain choix à lire.
 var _replay: CombatRecord
 var _replay_index := 0
-## Arme et option à mains nues choisies par chaque personnage : il les
-## retrouve quand il reprend la main (voir take_command).
-var _chosen_weapons: Dictionary[Combatant, WeaponDef] = {}
-var _chosen_unarmed: Dictionary[Combatant, StringName] = {}
-## Dernier round annoncé dans le journal.
-var _logged_round := 0
 
 # Note Godot : `%Nom` retrouve un nœud marqué « nom unique » dans la scène,
 # sans dépendre de son chemin exact. @onready attend que la scène soit prête.
@@ -154,10 +148,9 @@ func _wire_components() -> bool:
 	_action_bar.session = _session
 	_hover_preview.session = _session
 	# Note Godot : un signal se connecte à n'importe quel Callable, y compris
-	# `emit` d'un autre signal : il est alors relayé. Les réponses du joueur
-	# descendent du contrôleur vers DecisionPrompt ; les cases choisies et les
-	# choix remontent des composants vers le contrôleur.
-	decision_answered.connect(_decision_prompt.decision_answered.emit)
+	# `emit` d'un autre signal : il est alors relayé. Les cases choisies et
+	# les choix remontent des composants vers le contrôleur, qui redonne les
+	# cases à DecisionPrompt.
 	_decision_prompt.choice_made.connect(choice_made.emit)
 	ready_cell_picked.connect(_decision_prompt.ready_cell_picked.emit)
 	_action_flows.ready_cell_picked.connect(ready_cell_picked.emit)
@@ -231,21 +224,19 @@ func _quit_after_invalid_setup(setup: CombatSetup) -> void:
 
 
 ## Crée l'état du combat et, si le combat s'enregistre, son enregistrement.
-## Branche d'abord l'EventPlayer : les vues qu'il anime, et les événements
-## que le contrôleur rejoue lui-même (ils changent le déroulé du combat).
+## Branche d'abord l'EventPlayer : les vues qu'il anime, et ce qu'il signale
+## au contrôleur (un tour commence, le combat finit, un monstre est étudié).
 func _start_state(setup: CombatSetup) -> void:
 	_event_player.bind_views(_combat_log, _last_roll_panel, _session.initiative_bar, _session.board, _tokens)
-	_event_player.handle(TurnStartedEvent, _on_turn_started)
-	_event_player.handle(CombatEndedEvent, _on_combat_ended)
-	_event_player.handle(ActionReadiedEvent, _on_action_readied)
-	_event_player.handle(ReadyTriggerOccurredEvent, _on_ready_trigger_occurred)
-	_event_player.handle(ReadiedActionTakenEvent, _on_readied_action_taken)
 	_event_player.view_changed.connect(_combat_hud.refresh)
-	_event_player.knowledge_changed.connect(_on_knowledge_changed)
+	_event_player.turn_started.connect(_on_turn_started)
+	_event_player.combat_ended.connect(_on_combat_ended)
+	_event_player.monster_studied.connect(_on_monster_studied)
 
-	_session.state = CombatState.create_party(setup.encounter, setup.definitions, setup.members, setup.known_monsters)
-	_event_player.setup(_session.state, _session.tokens, _story_mode)
-	_session.state.inspiration_offer = setup.inspiration_offer
+	_session.state = CombatState.create_party(
+		setup.encounter, setup.definitions, setup.members, setup.known_monsters, setup.inspiration_offer
+	)
+	_event_player.setup(_session.state, _session.tokens)
 	_session.player = _session.state.party()[0]
 	if _replay != null:
 		Autoplay.report("rejeu : graine %d, %d choix du joueur." % [_replay.seed_value, _replay.entries.size()])
@@ -258,8 +249,8 @@ func _start_state(setup: CombatSetup) -> void:
 		_record.inspiration_offer = _session.state.inspiration_offer
 		_save_record()
 	for member in _session.state.party():
-		_chosen_weapons[member] = member.melee_weapon()
-	_session.weapon = _chosen_weapons[_session.player]
+		_session.chosen_weapons[member] = member.melee_weapon()
+	_session.weapon = _session.chosen_weapons[_session.player]
 
 
 ## Plateau, bulles, fiche et pions.
@@ -291,7 +282,8 @@ func _build_views(encounter: EncounterDef) -> void:
 		token.stepped.connect(AudioManager.play.bind(AudioManager.STEP))
 
 
-## Branche le plateau, la barre d'initiative et les boutons sur les composants.
+## Branche le plateau, la barre d'initiative et les boutons sur les
+## composants ; chacun règle ensuite ses propres boutons.
 func _connect_views() -> void:
 	# Note Godot : connecter un signal = s'abonner à un événement (callback).
 	_session.board.cell_clicked.connect(_action_flows.on_cell_clicked)
@@ -301,21 +293,12 @@ func _connect_views() -> void:
 	_session.initiative_bar.chip_unhovered.connect(_hover_preview.on_chip_unhovered)
 	_session.initiative_bar.chip_right_clicked.connect(_hover_preview.open_sheet)
 	_session.end_turn_button.pressed.connect(_action_flows.on_end_turn_pressed)
-	_session.command_bar.attack_button.mouse_entered.connect(_action_bar.on_attack_hovered)
-	_session.command_bar.attack_button.mouse_exited.connect(func() -> void: _session.action_tip.hide_content())
-	_session.command_bar.attack_button.pressed.connect(func() -> void: _session.action_tip.hide_content())
-	_session.command_bar.flyout_closed.connect(_action_bar.clear_action_preview)
 	_replay_button.text = Texts.REPLAY
 	_replay_button.pressed.connect(_on_replay_pressed)
 	_result_panel.hide()
+	_action_bar.connect_views()
 	_action_bar.build_command_bar()
-	_session.decision_yes_button.text = PromptTexts.answer_label(true)
-	_session.decision_no_button.text = PromptTexts.answer_label(false)
-	_session.decision_yes_button.shortcut = ActionBar.key_shortcut(KEY_O)
-	_session.decision_no_button.shortcut = ActionBar.key_shortcut(KEY_N)
-	_session.decision_yes_button.pressed.connect(func() -> void: decision_answered.emit(true))
-	_session.decision_no_button.pressed.connect(func() -> void: decision_answered.emit(false))
-	_session.decision_panel.hide()
+	_decision_prompt.connect_views()
 
 
 func _input(event: InputEvent) -> void:
@@ -537,19 +520,6 @@ func _automatic_answer(decision: PendingDecision) -> Action:
 	return null
 
 
-func _on_action_readied(event: ActionReadiedEvent) -> void:
-	_combat_log.add_line(LogTexts.action_readied_line(event))
-	_combat_hud.refresh()
-
-
-func _on_ready_trigger_occurred(event: ReadyTriggerOccurredEvent) -> void:
-	_combat_log.add_line(LogTexts.ready_trigger_occurred_line(event), EventPlayer.LOG_MUTED_COLOR)
-
-
-func _on_readied_action_taken(event: ReadiedActionTakenEvent) -> void:
-	_combat_log.add_line(LogTexts.readied_action_taken_line(event))
-
-
 ## Le joueur tente une action : refusée avec sa raison, ou jouée.
 func try_action(action: Action) -> void:
 	var reason := action.validate(_session.state)
@@ -575,18 +545,14 @@ func _play(events: Array[CombatEvent]) -> void:
 	await _event_player.play(events)
 
 
-# --- Rejeu des événements ----------------------------------------------------
+# --- Ce que signale EventPlayer ------------------------------------------------
 
 
+## Un tour commence (EventPlayer l'a annoncé) : la visée en cours s'arrête,
+## et la main passe au personnage joueur dont c'est le tour.
 func _on_turn_started(event: TurnStartedEvent) -> void:
 	_action_flows.stop_aiming()
 	_session.sheet.close()
-	if event.round != _logged_round:
-		_logged_round = event.round
-		_combat_log.add_header(LogTexts.round_header(event.round))
-	_combat_log.add_line(LogTexts.turn_line(event), EventPlayer.LOG_TURN_COLOR)
-	for combatant: Combatant in _session.tokens:
-		_session.tokens[combatant].active = combatant == event.combatant
 	if event.combatant.side == Combatant.Side.PLAYER and event.combatant != _session.player:
 		take_command(event.combatant)
 	_combat_hud.refresh()
@@ -595,14 +561,16 @@ func _on_turn_started(event: TurnStartedEvent) -> void:
 ## Passe la main à un autre personnage joueur : ses armes et ses actions
 ## remplacent celles du précédent, qui garde l'arme qu'il avait choisie.
 func take_command(member: Combatant) -> void:
-	_chosen_weapons[_session.player] = _session.weapon
-	_chosen_unarmed[_session.player] = _session.unarmed_mode
+	_session.chosen_weapons[_session.player] = _session.weapon
+	_session.chosen_unarmed[_session.player] = _session.unarmed_mode
 	_session.player = member
-	_session.weapon = _chosen_weapons[member]
-	_session.unarmed_mode = _chosen_unarmed.get(member, WeaponDef.UNARMED_STRIKE)
+	_session.weapon = _session.chosen_weapons[member]
+	_session.unarmed_mode = _session.chosen_unarmed.get(member, WeaponDef.UNARMED_STRIKE)
 	_action_bar.build_command_bar()
 
 
+## Le combat est fini (EventPlayer l'annonce ensuite dans le journal) :
+## résumé du mode démo, enregistrement clos, rejeu comparé.
 func _on_combat_ended(event: CombatEndedEvent) -> void:
 	if Autoplay.enabled:
 		var standings: Array[String] = []
@@ -626,25 +594,13 @@ func _on_combat_ended(event: CombatEndedEvent) -> void:
 		_save_record()
 	if _replay != null:
 		_check_replay_outcome()
-	_combat_log.add_line(LogTexts.end_line(event.winner), EventPlayer.LOG_TURN_COLOR)
-	AudioManager.play_jingle(
-		AudioManager.VICTORY_JINGLE if event.winner == Combatant.Side.PLAYER else AudioManager.DEFEAT_JINGLE
-	)
 
 
-# --- Saisie du joueur ----------------------------------------------------------
-
-
-## Un type de monstre vient d'être étudié : ses PV s'affichent en chiffres
-## partout.
-func _on_knowledge_changed() -> void:
-	for combatant: Combatant in _session.tokens:
-		_session.tokens[combatant].exact_hp = Knowledge.shows_exact_hp(_session.state, combatant)
-	if _session.state != null:
-		_session.initiative_bar.refresh(_session.state, _session.player)
-		_hover_preview.on_cell_hovered(_session.hovered_cell)
-		if _session.tactical:
-			_hover_preview.set_tactical(true)
+## Un type de monstre vient d'être étudié : dans l'histoire, il reste connu
+## pour toute la partie (l'affichage suit par CombatHud.refresh).
+func _on_monster_studied(id: StringName) -> void:
+	if _story_mode:
+		GameState.learn_monster(id)
 
 
 # --- Affichage -----------------------------------------------------------------
@@ -655,6 +611,9 @@ func _place_board() -> void:
 	_event_player.board_origin = _session.board.position
 	if _session.tooltip != null:
 		_session.tooltip.bounds = _session.board_area.get_global_rect()
+
+
+# --- Fin du combat --------------------------------------------------------------
 
 
 ## Fin d'un rejeu : le résultat est-il celui de l'enregistrement ? Puis on
@@ -699,6 +658,9 @@ func _leave_combat() -> void:
 
 func _on_replay_pressed() -> void:
 	SceneRouter.go_to(SceneRouter.COMBAT)
+
+
+# --- Rythme -------------------------------------------------------------------
 
 
 ## Pause avant une action de l'IA, au rythme de la vitesse des combats

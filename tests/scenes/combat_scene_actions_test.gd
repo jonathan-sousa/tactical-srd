@@ -423,3 +423,37 @@ func test_replay_mode_reproduces_the_recorded_combat() -> void:
 			break
 	assert_bool(_state().over).is_true()
 	assert_dict(CombatRecord.outcome_of(_state())).is_equal(recorded.outcome)
+
+
+func test_the_end_turn_button_pulses_when_nothing_is_left() -> void:
+	await _start(FIGHTER_FIRST)
+	assert_object(_scene.session.pulse).is_null()
+	# Action utilisée, plus de déplacement, personne à attaquer.
+	_state().action_used = true
+	Movement.stop_movement(_state())
+	_hud().refresh()
+	assert_object(_scene.session.pulse).is_not_null()
+	assert_str(_hint()).is_equal(Texts.NOTHING_LEFT)
+
+
+func test_the_end_turn_button_does_not_pulse_while_an_enemy_can_be_attacked() -> void:
+	await _start(FIGHTER_FIRST)
+	_put_goblin_next_to_fighter()
+	Movement.stop_movement(_state())
+	_hud().refresh()
+	assert_array(_board().attackable).contains_exactly([_goblin().cell])
+	assert_object(_scene.session.pulse).is_null()
+
+
+func test_a_chosen_weapon_with_none_left_gives_way_to_the_melee_weapon() -> void:
+	await _start(FIGHTER_FIRST)
+	var javelin: WeaponDef = _fighter().definition.weapons[2]
+	_action_bar()._on_weapon_pressed(javelin)
+	assert_object(_scene.session.weapon).is_same(javelin)
+	# Plus de javelots : l'arme de corps à corps revient, son bouton aussi.
+	_fighter().quantities[javelin.id] = 0
+	_hud().refresh()
+	var melee := _fighter().melee_weapon()
+	assert_object(_scene.session.weapon).is_same(melee)
+	assert_bool(_scene.session.weapon_buttons[melee].button_pressed).is_true()
+	assert_bool(_scene.session.weapon_buttons[javelin].disabled).is_true()

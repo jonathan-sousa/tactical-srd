@@ -5,8 +5,8 @@
 ## actions de situation (visibles seulement quand elles servent), le bouton
 ## « Plus… » (volet des actions rares) et « Fin de tour ».
 ##
-## La barre ne fait que ranger et afficher : le contrôleur crée les boutons,
-## les branche, et décide de leur état (grisé, visible). Elle gère aussi les
+## La barre ne fait que ranger et afficher : ActionBar crée les boutons, les
+## branche, et décide de leur état (grisé, visible). Elle gère aussi les
 ## touches : chacune déclenche son bouton même quand il est dans un volet
 ## fermé (mais pas une action de situation masquée).
 ##
@@ -17,7 +17,7 @@
 ## La barre sait aussi proposer les réponses d'une question à étapes sans
 ## couvrir le plateau (Préparer : la réponse, puis le déclencheur) : voir
 ## choose(). L'intitulé de la question est dans la ligne d'aide, juste
-## au-dessus (le contrôleur l'y écrit).
+## au-dessus (ActionFlows l'y écrit).
 class_name CommandBar
 extends PanelContainer
 
@@ -172,7 +172,7 @@ func add_action(button: Button, tier: Tier, shortcut: Shortcut, key_label: Strin
 		button.add_theme_font_size_override(&"font_size", SLOT_FONT_SIZE)
 		_icon_above_text(button)
 		_labels[button] = button.text
-	# Une action de situation reste masquée jusqu'à ce que le contrôleur la
+	# Une action de situation reste masquée jusqu'à ce qu'ActionBar la
 	# montre : toutes visibles, la barre déborderait de l'écran.
 	if tier == Tier.SITUATIONAL:
 		button.visible = false

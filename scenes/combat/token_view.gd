@@ -5,8 +5,8 @@
 ## Un ennemi caché est montré en transparence à sa dernière position connue
 ## (`cell`), qui n'est pas forcément sa vraie case.
 ##
-## Les animations sont des fonctions qu'on attend avec `await` : le
-## contrôleur joue ainsi les événements les uns après les autres.
+## Les animations sont des fonctions qu'on attend avec `await` :
+## EventPlayer joue ainsi les événements les uns après les autres.
 class_name TokenView
 extends Node2D
 

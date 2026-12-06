@@ -38,6 +38,10 @@ var weapon: WeaponDef
 ## Option de la frappe à mains nues choisie, quand `weapon` est la frappe à
 ## mains nues (Frapper, Agripper ou Pousser).
 var unarmed_mode: StringName = WeaponDef.UNARMED_STRIKE
+## Arme et option à mains nues choisies par chaque personnage du groupe : il
+## les retrouve quand il reprend la main (voir CombatController.take_command).
+var chosen_weapons: Dictionary[Combatant, WeaponDef] = {}
+var chosen_unarmed: Dictionary[Combatant, StringName] = {}
 ## Ce qu'attend le prochain clic sur le plateau.
 var mode := TargetingMode.NONE
 ## Projectile magique (mode MAGIC) : charges choisies, et les cibles des

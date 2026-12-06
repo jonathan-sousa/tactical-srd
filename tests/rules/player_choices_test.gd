@@ -145,6 +145,18 @@ func test_opportunity_attack_refuses_a_weapon_that_is_not_melee() -> void:
 # --- Inspiration héroïque selon le réglage ------------------------------------------
 
 
+func test_a_combat_is_created_with_the_inspiration_setting() -> void:
+	var party: Array[CharacterDef] = [Fixtures.fighter_lvl1()]
+	var starts: Array[Vector2i] = [Vector2i(0, 1)]
+	var enemies: Array[Vector2i] = [Vector2i(6, 1)]
+	var encounter := Fixtures.party_encounter(Vector2i(12, 8), starts, enemies)
+	var never := CombatState.create_party(encounter, party, [], [], CombatState.InspirationOffer.NEVER)
+	assert_int(never.inspiration_offer).is_equal(CombatState.InspirationOffer.NEVER)
+	# Sans réglage : après un échec.
+	var default_offer := CombatState.create_party(encounter, party).inspiration_offer
+	assert_int(default_offer).is_equal(CombatState.InspirationOffer.ON_FAILURE)
+
+
 func _inspired_fighter_state(offer: CombatState.InspirationOffer) -> CombatState:
 	var definition := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(definition, Feature.SAVAGE_ATTACKER)

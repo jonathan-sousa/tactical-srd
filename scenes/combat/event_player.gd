@@ -2,16 +2,20 @@
 ## rejoué à l'écran (journal, dernier jet, pions animés, textes flottants,
 ## sons). Nœud enfant de la scène de combat : le contrôleur lui donne les
 ## vues et l'état (« appeler vers le bas »), et il remonte par signaux ce
-## qui change (« signaler vers le haut »). Les événements qui changent le
-## déroulé du combat (début de tour, fin, actions préparées) sont rejoués
-## par le contrôleur, qui les enregistre avec `handle`.
+## qui change (« signaler vers le haut »). Deux événements changent aussi le
+## déroulé du combat (début de tour, fin) : il les rejoue, puis les signale
+## au contrôleur.
 class_name EventPlayer
 extends Node
 
 ## Les vues ont changé : panneaux et pions à rafraîchir.
 signal view_changed
-## Un type de monstre vient d'être étudié : ce qu'on en montre change.
-signal knowledge_changed
+## Un tour commence : il est annoncé, le contrôleur donne la main.
+signal turn_started(event: TurnStartedEvent)
+## Le combat est fini : le contrôleur le clôt, puis le journal l'annonce.
+signal combat_ended(event: CombatEndedEvent)
+## Un type de monstre vient d'être étudié (son id de fiche).
+signal monster_studied(id: StringName)
 
 const LOG_TURN_COLOR := Palette.GOLD
 const LOG_MUTED_COLOR := Palette.MUTED
@@ -34,7 +38,8 @@ var board_origin: Vector2
 var state: CombatState
 ## Pions par combattant, partagés avec le contrôleur (même dictionnaire).
 var _tokens: Dictionary[Combatant, TokenView] = {}
-var _story_mode := false
+## Dernier round annoncé dans le journal.
+var _logged_round := 0
 var _log: CombatLog
 var _last_roll: LastRollPanel
 var _initiative_bar: InitiativeBar
@@ -58,15 +63,9 @@ func bind_views(
 
 
 ## L'état du combat qui commence, et les pions (dictionnaire partagé).
-func setup(p_state: CombatState, tokens: Dictionary[Combatant, TokenView], story_mode: bool) -> void:
+func setup(p_state: CombatState, tokens: Dictionary[Combatant, TokenView]) -> void:
 	state = p_state
 	_tokens = tokens
-	_story_mode = story_mode
-
-
-## Un autre rejoue lui-même ce type d'événement.
-func handle(event_type: Script, handler: Callable) -> void:
-	handlers[event_type] = handler
 
 
 func play(events: Array[CombatEvent]) -> void:
@@ -91,6 +90,11 @@ func _register_handlers() -> void:
 		handlers
 		. merge(
 			{
+				TurnStartedEvent: _on_turn_started,
+				CombatEndedEvent: _on_combat_ended,
+				ActionReadiedEvent: _on_action_readied,
+				ReadyTriggerOccurredEvent: _on_ready_trigger_occurred,
+				ReadiedActionTakenEvent: _on_readied_action_taken,
 				InitiativeRolledEvent: _on_initiative_rolled,
 				CombatantMovedEvent: _on_combatant_moved,
 				AttackRolledEvent: _on_attack_rolled,
@@ -131,6 +135,41 @@ func _register_handlers() -> void:
 			}
 		)
 	)
+
+
+## Début d'un tour : l'en-tête du round s'il change, l'annonce du tour, et le
+## pion de celui qui joue est mis en avant.
+func _on_turn_started(event: TurnStartedEvent) -> void:
+	if event.round != _logged_round:
+		_logged_round = event.round
+		_log.add_header(LogTexts.round_header(event.round))
+	_log.add_line(LogTexts.turn_line(event), LOG_TURN_COLOR)
+	for combatant: Combatant in _tokens:
+		_tokens[combatant].active = combatant == event.combatant
+	turn_started.emit(event)
+
+
+## Fin du combat : le contrôleur le clôt d'abord (résumé du mode démo,
+## enregistrement), puis le journal l'annonce.
+func _on_combat_ended(event: CombatEndedEvent) -> void:
+	combat_ended.emit(event)
+	_log.add_line(LogTexts.end_line(event.winner), LOG_TURN_COLOR)
+	AudioManager.play_jingle(
+		AudioManager.VICTORY_JINGLE if event.winner == Combatant.Side.PLAYER else AudioManager.DEFEAT_JINGLE
+	)
+
+
+func _on_action_readied(event: ActionReadiedEvent) -> void:
+	_log.add_line(LogTexts.action_readied_line(event))
+	view_changed.emit()
+
+
+func _on_ready_trigger_occurred(event: ReadyTriggerOccurredEvent) -> void:
+	_log.add_line(LogTexts.ready_trigger_occurred_line(event), LOG_MUTED_COLOR)
+
+
+func _on_readied_action_taken(event: ReadiedActionTakenEvent) -> void:
+	_log.add_line(LogTexts.readied_action_taken_line(event))
 
 
 ## Magie préparée : les charges partent, le sort est gardé.
@@ -195,9 +234,7 @@ func _on_study_attempted(event: StudyAttemptedEvent) -> void:
 	)
 	AudioManager.play(AudioManager.SEARCH)
 	if event.success:
-		if _story_mode:
-			GameState.learn_monster(event.target.definition.id)
-		knowledge_changed.emit()
+		monster_studied.emit(event.target.definition.id)
 	view_changed.emit()
 
 

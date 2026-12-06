@@ -34,6 +34,47 @@ static func is_player_turn(session: CombatSession) -> bool:
 	return not session.busy and not session.state.over and session.state.active() == session.player
 
 
+## L'arme avec laquelle attaquer : celle qui est choisie tant qu'elle peut
+## servir ; sinon (plus de javelots) l'arme de corps à corps, ou à défaut la
+## première arme utilisable.
+static func usable_weapon(session: CombatSession) -> WeaponDef:
+	var player := session.player
+	if session.weapon != null and AttackAction.is_weapon_available(session.state, player, session.weapon):
+		return session.weapon
+	var melee := player.melee_weapon()
+	if melee != null:
+		return melee
+	for weapon in player.weapons():
+		if AttackAction.is_weapon_available(session.state, player, weapon):
+			return weapon
+	return null
+
+
+## Cases des ennemis que le personnage commandé peut attaquer maintenant,
+## avec l'arme ou l'option à mains nues choisie. Aucune hors de son tour.
+static func attackable_cells(session: CombatSession) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if not is_player_turn(session):
+		return cells
+	for enemy in session.state.living_enemies_of(session.player):
+		var cell := session.tokens[enemy].cell
+		var action := action_for_cell(session, cell)
+		if (action is AttackAction or action is UnarmedStrikeAction) and action.validate(session.state).is_empty():
+			cells.append(cell)
+	return cells
+
+
+## Le tour est-il épuisé : action utilisée, plus de déplacement, et personne
+## à attaquer (`attackable`, voir attackable_cells) ?
+static func has_nothing_left(session: CombatSession, attackable: Array[Vector2i]) -> bool:
+	return (
+		is_player_turn(session)
+		and session.state.action_used
+		and session.state.movement_left == 0
+		and attackable.is_empty()
+	)
+
+
 ## L'action que propose le bouton `id` (voir CombatSession.action_factories).
 static func action_from_factory(session: CombatSession, id: StringName) -> Action:
 	return session.action_factories[id].call()

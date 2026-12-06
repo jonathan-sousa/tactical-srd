@@ -2,8 +2,9 @@
 ## facultative et quelques lignes. Elle suit la souris sans sortir de la zone
 ## du plateau, et ne capte jamais les clics.
 ##
-## Elle n'affiche que ce qu'on lui donne : le contrôleur compose le texte
-## (ui/texts.gd) à partir de ce que dit le moteur.
+## Elle n'affiche que ce qu'on lui donne : HoverPreview (survol du plateau)
+## et ActionBar (survol d'un bouton) composent le texte avec les classes de
+## textes de ui/, à partir de ce que dit le moteur.
 ##
 ## Note Godot : un RichTextLabel comprend le BBCode ([color=…], [b]…), une
 ## petite syntaxe de balises proche du HTML, pour colorer une partie du texte.
