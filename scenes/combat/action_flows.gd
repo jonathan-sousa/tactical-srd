@@ -142,7 +142,7 @@ func _choose_magic() -> void:
 	session.magic_charges = picked + 1
 	session.magic_targets.clear()
 	hud.set_hint(LogTexts.magic_aim_hint(session.magic_targets, MagicAction.darts_for(item, session.magic_charges)))
-	session.board.ring_cells = PlayerOptions.token_cells(session, _magic_candidates())
+	session.board.aim_cells = PlayerOptions.token_cells(session, _magic_candidates())
 
 
 ## Créatures que les fléchettes peuvent viser maintenant.
@@ -273,7 +273,7 @@ func stop_aiming() -> void:
 	session.mode = CombatSession.TargetingMode.NONE
 	session.magic_charges = 0
 	session.magic_targets.clear()
-	session.board.ring_cells = []
+	session.board.aim_cells = []
 	hud.set_hint("")
 
 
