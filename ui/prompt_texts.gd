@@ -185,3 +185,34 @@ static func influence_prompt(target: Combatant) -> String:
 ## Question de l'action Aider sur un allié debout : la compétence.
 static func assist_prompt(ally: Combatant) -> String:
 	return "Aider %s : avec quelle compétence ?" % ally.display_name
+
+
+## Magie : le nombre de charges, dans la barre.
+static func magic_charges_option(charges: int, darts: int) -> String:
+	return "%s : %s" % [HudTexts.count(charges, "charge"), HudTexts.count(darts, "fléchette")]
+
+
+## Réponse d'une question et sa touche : « Frapper (1) ».
+static func choice_option(text: String, key: int) -> String:
+	return "%s (%d)" % [text, key]
+
+
+## Bouton Oui ou Non d'une question, avec sa touche : « Oui (O) ».
+static func answer_label(answer: bool) -> String:
+	return "%s (O)" % Texts.YES if answer else "%s (N)" % Texts.NO
+
+
+## Début d'une question quand le groupe compte plusieurs personnages : le
+## nom de celui qui décide (« Roublard : »).
+static func decider_prefix(decider: Combatant) -> String:
+	return "%s : " % decider.display_name
+
+
+## Influencer, une façon et son bonus : « Intimider (+2) ».
+static func influence_option(skill: StringName, bonus: int) -> String:
+	return "%s (%s)" % [Texts.INFLUENCE_OPTIONS[skill], LogTexts.signed(bonus)]
+
+
+## Influencer préparé, une façon et sa cible : « Intimider : Gobelin 1 ».
+static func readied_influence_option(skill: StringName, target: Combatant) -> String:
+	return "%s : %s" % [Texts.INFLUENCE_OPTIONS[skill], target.display_name]

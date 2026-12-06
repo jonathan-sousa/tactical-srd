@@ -309,8 +309,8 @@ func _connect_views() -> void:
 	_replay_button.pressed.connect(_on_replay_pressed)
 	_result_panel.hide()
 	_action_bar.build_command_bar()
-	_session.decision_yes.text = "%s (O)" % Texts.YES
-	_session.decision_no.text = "%s (N)" % Texts.NO
+	_session.decision_yes.text = PromptTexts.answer_label(true)
+	_session.decision_no.text = PromptTexts.answer_label(false)
 	_session.decision_yes.shortcut = ActionBar.key_shortcut(KEY_O)
 	_session.decision_no.shortcut = ActionBar.key_shortcut(KEY_N)
 	_session.decision_yes.pressed.connect(func() -> void: decision_answered.emit(true))

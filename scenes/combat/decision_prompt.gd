@@ -39,7 +39,7 @@ func _init() -> void:
 ## l'action qui traduit sa réponse. La question nomme le personnage qui
 ## décide quand le groupe en compte plusieurs.
 func ask_player(decision: PendingDecision) -> Action:
-	var prefix := "%s : " % decision.decider.display_name if session.state.party().size() > 1 else ""
+	var prefix := PromptTexts.decider_prefix(decision.decider) if session.state.party().size() > 1 else ""
 	var asker: Callable = _askers.get(decision.get_script(), Callable())
 	if not asker.is_valid():
 		push_error(
@@ -224,7 +224,7 @@ static func _readied_choice_label(response: Action) -> String:
 		return (response as StudyAction).target.display_name
 	if response is InfluenceAction:
 		var influence := response as InfluenceAction
-		return "%s : %s" % [Texts.INFLUENCE_OPTIONS[influence.skill], influence.target.display_name]
+		return PromptTexts.readied_influence_option(influence.skill, influence.target)
 	return PromptTexts.hand_step_option((response as InteractAction).step)
 
 
@@ -287,7 +287,7 @@ func _pick_readied_darts(readier: Combatant, item: MagicItemDef, charges: int) -
 			candidates.append(combatant)
 	session.board.aim_cells = PlayerOptions.token_cells(session, candidates)
 	while targets.size() < darts:
-		hud.set_hint(LogTexts.readied_magic_hint(targets, darts))
+		hud.set_hint(HudTexts.readied_magic_hint(targets, darts))
 		var cell: Vector2i = await ready_cell_picked
 		if cell == CombatState.NO_CELL:
 			targets.clear()
@@ -315,7 +315,7 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 	var buttons: Array[Button] = []
 	for i in options.size():
 		var button := Button.new()
-		button.text = "%s (%d)" % [options[i], i + 1]
+		button.text = PromptTexts.choice_option(options[i], i + 1)
 		button.custom_minimum_size = Vector2(120, 44)
 		# Sans focus : Espace (fin de tour, Pas à pas) ne doit jamais valider
 		# une réponse. On répond par un clic ou par sa touche.

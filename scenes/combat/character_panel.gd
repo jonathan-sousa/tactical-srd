@@ -46,10 +46,7 @@ func refresh(state: CombatState, combatant: Combatant) -> void:
 	var speed := Movement.speed_in_squares(state, combatant)
 	var is_turn := state.active() == combatant and not state.over
 	_name_label.text = combatant.display_name
-	_hp_label.text = (
-		"%s : %d / %d · %s : %d"
-		% [Texts.HIT_POINTS, combatant.hp, definition.max_hp, Texts.ARMOR_CLASS, combatant.armor_class()]
-	)
+	_hp_label.text = HudTexts.hit_points_line(combatant.hp, definition.max_hp, combatant.armor_class())
 	var movement := state.movement_left if is_turn else speed
 	budget.set_budget(
 		not (is_turn and state.action_used),

@@ -400,3 +400,14 @@ func test_feature_names_in_the_tooltip_and_the_prompts() -> void:
 	assert_str(PromptTexts.savage_attacker_prompt(window)).is_equal(
 		"Savage Attacker (Épée à deux mains) : deux jets de dégâts. Lequel garder ?"
 	)
+
+
+## Petites phrases des scènes, passées dans les classes de textes en 1.8.3 :
+## mêmes textes qu'avant.
+func test_short_phrases_of_the_scenes() -> void:
+	assert_str(PromptTexts.answer_label(true)).is_equal("Oui (O)")
+	assert_str(PromptTexts.answer_label(false)).is_equal("Non (N)")
+	assert_str(PromptTexts.choice_option("Frapper", 1)).is_equal("Frapper (1)")
+	assert_str(PromptTexts.influence_option(CharacterDef.INTIMIDATION, 2)).is_equal("Intimider : fuir (+ 2)")
+	assert_str(HudTexts.hit_points_line(7, 12, 16)).is_equal("PV : 7 / 12 · CA : 16")
+	assert_str(Texts.license_line("MIT")).is_equal("Licence : MIT")

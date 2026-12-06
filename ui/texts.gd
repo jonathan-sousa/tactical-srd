@@ -577,6 +577,11 @@ static func speed(count: int) -> String:
 
 
 ## « 55 % ».
+## Crédits : la licence d'un composant tiers.
+static func license_line(license: String) -> String:
+	return "Licence : %s" % license
+
+
 static func percent(chance: float) -> String:
 	return "%d %%" % roundi(chance * 100.0)
 

@@ -58,7 +58,7 @@ func _fill() -> void:
 		for part: Dictionary in component["parts"]:
 			for copyright: String in part["copyright"]:
 				lines.append("© " + copyright)
-			lines.append("Licence : " + str(part["license"]))
+			lines.append(Texts.license_line(str(part["license"])))
 		_paragraph("\n".join(lines), MUTED_COLOR)
 
 	_heading(Texts.CREDITS_LICENSES)
