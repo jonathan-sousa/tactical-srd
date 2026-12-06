@@ -245,6 +245,39 @@ func test_a_readied_move_then_the_enemy_moves_on() -> void:
 	assert_int(_state.movement_left).is_equal(1)
 
 
+## Le Guerrier se place sur le chemin du gobelin : le gobelin ne le
+## traverse pas (SRD « Moving Around Other Creatures »), il recalcule un
+## chemin vers la même case avec ce qu'il lui reste de déplacement.
+func test_a_move_blocked_by_a_readied_move_takes_another_way() -> void:
+	_fighter_readies(MoveAction.ID, ReadyAction.ADJACENT)
+	var goblin := _goblin()
+	_run(MoveAction.new(goblin, Vector2i(0, 0)))
+	assert_that(goblin.cell).is_equal(Vector2i(3, 0))
+	var events := _run(TriggerReadiedAction.new(_fighter, MoveAction.readied_move(_fighter, Vector2i(2, 0))))
+	assert_that(_fighter.cell).is_equal(Vector2i(2, 0))
+	assert_that(goblin.cell).is_equal(Vector2i(0, 0))
+	for event in _events_of(events, CombatantMovedEvent):
+		var moved := event as CombatantMovedEvent
+		if moved.combatant == goblin:
+			assert_bool(moved.path.has(Vector2i(2, 0))).override_failure_message(str(moved.path)).is_false()
+	# Deux cases pour arriver en (3, 0), trois pour le détour.
+	assert_int(_state.movement_left).is_equal(1)
+
+
+## Sa case d'arrivée est prise : il s'arrête à la dernière case de son
+## chemin où il peut finir, avant l'obstacle.
+func test_a_move_whose_destination_was_taken_stops_before_it() -> void:
+	_fighter_readies(MoveAction.ID, ReadyAction.ADJACENT)
+	var goblin := _goblin()
+	_run(MoveAction.new(goblin, Vector2i(0, 0)))
+	_run(TriggerReadiedAction.new(_fighter, MoveAction.readied_move(_fighter, Vector2i(0, 0))))
+	# Le Guerrier quitte l'allonge du gobelin, qui le laisse partir.
+	_run(DeclineReactionAction.new(goblin))
+	assert_that(_fighter.cell).is_equal(Vector2i(0, 0))
+	assert_that(goblin.cell).is_equal(Vector2i(1, 0))
+	assert_object(_state.pending).is_null()
+
+
 func test_a_readied_move_is_limited_to_its_speed() -> void:
 	_fighter_readies(MoveAction.ID, ReadyAction.ADJACENT)
 	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))

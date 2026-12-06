@@ -262,7 +262,8 @@ static func walk(
 ## Reprend le déplacement suspendu par `window` une fois la réaction jouée,
 ## si celui qui se déplaçait tient encore debout. Mis à terre, repoussé ou
 ## agrippé par la réaction, il s'arrête là où il est : le trajet prévu ne
-## tient plus (il garde le déplacement qui lui reste).
+## tient plus (il garde le déplacement qui lui reste). Si la réaction a mis
+## quelqu'un sur le trajet, voir `_detour`.
 static func resume_movement(state: CombatState, window: ReactionWindow) -> Array[CombatEvent]:
 	if window == null or window.mover.is_down() or state.over:
 		return []
@@ -275,7 +276,48 @@ static func resume_movement(state: CombatState, window: ReactionWindow) -> Array
 		return []
 	if window.remaining_path.is_empty():
 		return []
-	return walk(state, mover, window.remaining_path, window.asked, window.spend_movement)
+	var path := window.remaining_path
+	if not _is_still_open(state, mover, path):
+		path = _detour(state, mover, path, window.spend_movement)
+	return walk(state, mover, path, window.asked, window.spend_movement)
+
+
+## Le trajet prévu est-il toujours praticable : aucune case bloquée (ennemi
+## debout qu'il sait là), et une arrivée libre ?
+static func _is_still_open(state: CombatState, mover: Combatant, path: Array[Vector2i]) -> bool:
+	var blocking := blocking_cells(state, mover)
+	for cell in path:
+		if blocking.has(cell):
+			return false
+	return not pass_through_cells(state, mover).has(path.back())
+
+
+## Trajet bloqué pendant la réaction (une créature s'est mise en travers, ou
+## sur la case d'arrivée). Décision de MJ : il cherche un autre chemin vers
+## la même case, dans la limite de ce qui lui reste de déplacement (pour un
+## déplacement préparé, le coût du trajet prévu). Sans chemin, ou trop long,
+## il va aussi loin qu'il peut sur l'un ou l'autre et s'arrête sur la
+## dernière case où il a le droit de finir.
+static func _detour(state: CombatState, mover: Combatant, planned: Array[Vector2i], spend: bool) -> Array[Vector2i]:
+	var budget := state.movement_left if spend else path_cost(state, mover, planned)
+	var path := find_path(state, mover, planned.back())
+	if path.is_empty():
+		path = planned
+	var blocking := blocking_cells(state, mover)
+	var no_stop := pass_through_cells(state, mover)
+	var difficult := creature_difficult_cells(state, mover)
+	var surcharge := step_surcharge(state, mover)
+	var kept: Array[Vector2i] = []
+	var walked: Array[Vector2i] = []
+	var cost := 0
+	for cell in path:
+		cost += state.pathfinder.step_cost(cell, difficult, surcharge)
+		if blocking.has(cell) or cost > budget:
+			break
+		walked.append(cell)
+		if not no_stop.has(cell):
+			kept.assign(walked)
+	return kept
 
 
 ## Ennemi caché de `mover` sur cette case, ou `null`.
