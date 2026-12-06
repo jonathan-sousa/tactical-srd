@@ -60,7 +60,7 @@ func _validate(state: CombatState) -> StringName:
 		var reason := _validate_off_hand(state)
 		if not reason.is_empty():
 			return reason
-	elif _action_spent(state):
+	elif _is_action_spent(state):
 		return ACTION_ALREADY_USED
 	if weapon == null or (not weapon.is_unarmed() and not actor.items.has(weapon)):
 		return NO_WEAPON

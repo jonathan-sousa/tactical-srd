@@ -225,7 +225,7 @@ static func _best_attack_cell(
 			0 if preferred else 1,
 			1 if _provokes(state, actor, Movement.find_path(state, actor, cell)) else 0,
 			1 if long_range else 0,
-			0 if _cover_within(state, actor, cell, state.movement_left - cost) else 1,
+			0 if _has_cover_within(state, actor, cell, state.movement_left - cost) else 1,
 			0 if Cover.cover_between(state, target, target.cell, actor, cell) > 0 else 1,
 			cost,
 			cell.y,
@@ -361,8 +361,8 @@ static func _bonus_step(state: CombatState, actor: Combatant) -> Action:
 	if (
 		state.action_used
 		and state.movement_left > 0
-		and _threatened(state, actor)
-		and _cover_within(state, actor, actor.cell, state.movement_left)
+		and _is_threatened(state, actor)
+		and _has_cover_within(state, actor, actor.cell, state.movement_left)
 	):
 		var disengage := StandardAction.new(actor, StandardAction.DISENGAGE, true)
 		if disengage.validate(state).is_empty():
@@ -465,7 +465,7 @@ static func _has_conscious_enemy(state: CombatState, actor: Combatant) -> bool:
 
 
 ## Un ennemi peut-il faire une attaque d'opportunité si `actor` s'éloigne ?
-static func _threatened(state: CombatState, actor: Combatant) -> bool:
+static func _is_threatened(state: CombatState, actor: Combatant) -> bool:
 	for enemy in state.living_enemies_of(actor):
 		var weapon := OpportunityAttacks.opportunity_weapon(state, enemy)
 		if (
@@ -486,7 +486,7 @@ static func _provokes(state: CombatState, actor: Combatant, path: Array[Vector2i
 
 ## Un abri (case hors de vue de tout ennemi conscient) est-il atteignable
 ## depuis `from` avec `budget` cases de déplacement ?
-static func _cover_within(state: CombatState, actor: Combatant, from: Vector2i, budget: int) -> bool:
+static func _has_cover_within(state: CombatState, actor: Combatant, from: Vector2i, budget: int) -> bool:
 	if Stealth.is_out_of_sight_at(state, actor, from):
 		return true
 	if budget <= 0:

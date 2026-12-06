@@ -275,7 +275,7 @@ func _on_combatant_moved(event: CombatantMovedEvent) -> void:
 	# dernière position connue.
 	if event.unseen and event.combatant.side != Combatant.Side.PLAYER:
 		return
-	_log.add_line(LogTexts.move_line(event))
+	_log.add_line(LogTexts.combatant_moved_line(event))
 	var points: Array[Vector2] = []
 	for cell in event.path:
 		points.append(_board.cell_center(cell))
@@ -429,7 +429,7 @@ func _on_search_attempted(event: SearchAttemptedEvent) -> void:
 
 
 func _on_empty_cell_attacked(event: EmptyCellAttackedEvent) -> void:
-	_log.add_line(LogTexts.empty_cell_attack_line(event))
+	_log.add_line(LogTexts.empty_cell_attacked_line(event))
 	AudioManager.play(AudioManager.SWING)
 	await _tokens[event.attacker].lunge(_board.cell_center(event.cell))
 	_float(_board.cell_center(event.cell), Texts.FLOAT_MISS, FLOAT_MISS_COLOR)

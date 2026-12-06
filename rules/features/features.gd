@@ -23,7 +23,7 @@ static func weapon_die_floor(attacker: Combatant, weapon: WeaponDef, ranged: boo
 ## et ouvre la décision.
 static func rolling_weapon_damage_twice(state: CombatState, attacker: Combatant, weapon: WeaponDef) -> Feature:
 	for feature in attacker.definition.features:
-		if not _spent(state, attacker, feature) and feature.rolls_weapon_damage_twice(state, attacker, weapon):
+		if not _is_spent(state, attacker, feature) and feature.rolls_weapon_damage_twice(state, attacker, weapon):
 			return feature
 	return null
 
@@ -37,7 +37,7 @@ static func extra_damage_dice(
 ) -> Dictionary[Feature, DiceExpression]:
 	var found: Dictionary[Feature, DiceExpression] = {}
 	for feature in attacker.definition.features:
-		if _spent(state, attacker, feature):
+		if _is_spent(state, attacker, feature):
 			continue
 		var extra := feature.extra_damage_dice(state, attacker, target, weapon, mode)
 		if extra != null:
@@ -91,5 +91,5 @@ static func initiative_decision(state: CombatState, owner: Combatant) -> Pending
 
 
 # Déjà servie ce tour-ci, pour une capacité d'une fois par tour.
-static func _spent(state: CombatState, combatant: Combatant, feature: Feature) -> bool:
+static func _is_spent(state: CombatState, combatant: Combatant, feature: Feature) -> bool:
 	return feature.once_per_turn and combatant.has_used_on_turn(feature.id, state.turn_count)

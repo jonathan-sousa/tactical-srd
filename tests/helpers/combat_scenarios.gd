@@ -14,21 +14,21 @@ extends RefCounted
 
 static func all() -> Dictionary[StringName, Callable]:
 	return {
-		&"embuscade_tir_cache": _ambush_shot,
-		&"desengagement_nimble_escape": _nimble_disengage,
-		&"second_souffle": _second_wind,
-		&"inspiration_heroique": _inspiration,
-		&"graze": _graze,
+		&"embuscade_tir_cache": _has_ambush_shot,
+		&"desengagement_nimble_escape": _has_nimble_disengage,
+		&"second_souffle": _has_second_wind,
+		&"inspiration_heroique": _has_inspiration,
+		&"graze": _has_graze,
 		&"chercher_trouve": _search_finds,
-		&"releve_sur_20": _revived,
-		&"stabilise": _stabilized,
+		&"releve_sur_20": _has_revival,
+		&"stabilise": _has_stabilization,
 		&"guerrier_meurt": _fighter_dies,
-		&"victoire": _victory,
+		&"victoire": _is_victory,
 	}
 
 
 ## Le Gobelin caché tire avec l'avantage et se révèle.
-static func _ambush_shot(sim: CombatSimulator) -> bool:
+static func _has_ambush_shot(sim: CombatSimulator) -> bool:
 	for event in sim.events:
 		if event is AttackRolledEvent:
 			var advantage := (event as AttackRolledEvent).result.advantage
@@ -37,7 +37,7 @@ static func _ambush_shot(sim: CombatSimulator) -> bool:
 	return false
 
 
-static func _nimble_disengage(sim: CombatSimulator) -> bool:
+static func _has_nimble_disengage(sim: CombatSimulator) -> bool:
 	for event in sim.events:
 		if event is ActionTakenEvent:
 			var taken := event as ActionTakenEvent
@@ -46,15 +46,15 @@ static func _nimble_disengage(sim: CombatSimulator) -> bool:
 	return false
 
 
-static func _second_wind(sim: CombatSimulator) -> bool:
+static func _has_second_wind(sim: CombatSimulator) -> bool:
 	return _has(sim, CombatantHealedEvent)
 
 
-static func _inspiration(sim: CombatSimulator) -> bool:
+static func _has_inspiration(sim: CombatSimulator) -> bool:
 	return _has(sim, InspirationUsedEvent)
 
 
-static func _graze(sim: CombatSimulator) -> bool:
+static func _has_graze(sim: CombatSimulator) -> bool:
 	for event in sim.events:
 		if event is DamageDealtEvent and (event as DamageDealtEvent).graze:
 			return true
@@ -68,14 +68,14 @@ static func _search_finds(sim: CombatSimulator) -> bool:
 	return false
 
 
-static func _revived(sim: CombatSimulator) -> bool:
+static func _has_revival(sim: CombatSimulator) -> bool:
 	for event in sim.events:
 		if event is DeathSaveRolledEvent and (event as DeathSaveRolledEvent).revived:
 			return true
 	return false
 
 
-static func _stabilized(sim: CombatSimulator) -> bool:
+static func _has_stabilization(sim: CombatSimulator) -> bool:
 	return _has(sim, CombatantStabilizedEvent)
 
 
@@ -83,7 +83,7 @@ static func _fighter_dies(sim: CombatSimulator) -> bool:
 	return sim.state.combatants[0].dead
 
 
-static func _victory(sim: CombatSimulator) -> bool:
+static func _is_victory(sim: CombatSimulator) -> bool:
 	return sim.state.over and sim.state.winner == Combatant.Side.PLAYER
 
 

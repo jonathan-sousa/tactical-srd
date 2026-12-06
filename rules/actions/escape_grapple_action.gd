@@ -30,7 +30,7 @@ func _cost(_state: CombatState) -> Cost:
 
 
 func _validate(state: CombatState) -> StringName:
-	if _action_spent(state):
+	if _is_action_spent(state):
 		return ACTION_ALREADY_USED
 	if not Grappling.is_grappled(state, actor):
 		return NOT_GRAPPLED

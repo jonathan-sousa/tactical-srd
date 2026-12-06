@@ -120,7 +120,7 @@ static func turn_line(event: TurnStartedEvent) -> String:
 	return "Tour de %s" % event.combatant.display_name
 
 
-static func move_line(event: CombatantMovedEvent) -> String:
+static func combatant_moved_line(event: CombatantMovedEvent) -> String:
 	if event.pushed:
 		return "%s est repoussé d'une case." % event.combatant.display_name
 	if event.forced:
@@ -442,7 +442,7 @@ static func search_attempted_line(event: SearchAttemptedEvent) -> String:
 	return "%s cherche (%s) et trouve %s." % [name, roll, ", ".join(found)]
 
 
-static func empty_cell_attack_line(event: EmptyCellAttackedEvent) -> String:
+static func empty_cell_attacked_line(event: EmptyCellAttackedEvent) -> String:
 	return (
 		"%s attaque à l'aveugle (%s) : il n'y a personne, raté."
 		% [event.attacker.display_name, event.weapon.display_name]

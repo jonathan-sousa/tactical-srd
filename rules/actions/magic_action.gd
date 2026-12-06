@@ -107,7 +107,7 @@ func _cost(_state: CombatState) -> Cost:
 
 
 func _validate(state: CombatState) -> StringName:
-	if _action_spent(state):
+	if _is_action_spent(state):
 		return ACTION_ALREADY_USED
 	if readied:
 		# Sort préparé : déjà lancé (charges dépensées), on libère son énergie.

@@ -226,7 +226,7 @@ func frames(count: int = 1) -> void:
 func until_player_turn(limit: int = 1500) -> bool:
 	for i in limit:
 		await process_frame
-		if decision_open():
+		if is_decision_open():
 			return true
 		if state() != null and (state().over or _is_player_turn()):
 			await frames(3)
@@ -246,7 +246,7 @@ func _is_player_turn() -> bool:
 ## (Alert) s'il est proposé.
 func begin() -> void:
 	await until_player_turn()
-	while decision_open() and question().contains("initiative"):
+	while is_decision_open() and question().contains("initiative"):
 		await answer(false)
 
 
@@ -258,7 +258,7 @@ func settle() -> void:
 
 ## Une question est-elle posée (panneau sur le plateau, ou dans la barre de
 ## commandes, comme Préparer) ?
-func decision_open() -> bool:
+func is_decision_open() -> bool:
 	return (scene.get_node("%DecisionPanel") as Control).visible or command_bar().is_choosing()
 
 
@@ -368,7 +368,7 @@ func end_turn() -> void:
 
 ## Répond à la question ouverte (oui / non).
 func answer(yes: bool) -> void:
-	if not decision_open():
+	if not is_decision_open():
 		fail("aucune question ouverte à laquelle répondre")
 		return
 	await key(KEY_O if yes else KEY_N)
@@ -438,7 +438,7 @@ func play(events: Array[CombatEvent]) -> void:
 
 ## Répond à une question à choix (1, 2…) par sa touche.
 func choose(index: int) -> void:
-	if not decision_open():
+	if not is_decision_open():
 		fail("aucune question à choix ouverte")
 		return
 	await key([KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9][index])

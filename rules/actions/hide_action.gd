@@ -33,7 +33,7 @@ func _validate(state: CombatState) -> StringName:
 			return FEATURE_UNAVAILABLE
 		if state.bonus_action_used:
 			return BONUS_ACTION_ALREADY_USED
-	elif _action_spent(state):
+	elif _is_action_spent(state):
 		return ACTION_ALREADY_USED
 	if Stealth.is_hidden(state, actor):
 		return ALREADY_HIDDEN
