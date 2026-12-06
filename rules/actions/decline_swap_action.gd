@@ -1,4 +1,5 @@
-## Alert : garder son initiative. Le combat commence.
+## Alert : garder son initiative. Le combat commence, sauf si un autre
+## porteur d'Alert doit encore répondre.
 class_name DeclineSwapAction
 extends Action
 
@@ -14,7 +15,7 @@ func answers() -> Script:
 
 func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	state.pending = null
-	return state.begin_first_turn()
+	return state.next_initiative_decision()
 
 
 func to_dict() -> Dictionary:

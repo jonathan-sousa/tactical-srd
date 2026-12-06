@@ -166,6 +166,18 @@ func test_vex_lasts_until_the_end_of_the_rogues_next_turn() -> void:
 	assert_bool(Effects.has_effect(_state, _goblin(), Effect.VEXED)).is_false()
 
 
+## Vex vaut pour celui qui a frappé : deux attaquants qui gênent la même
+## cible gardent chacun leur avantage (avant la 1.8.2, le second effaçait
+## le premier).
+func test_vex_from_two_attackers_is_kept_for_each() -> void:
+	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
+	var expiry := Effect.Expiry.END_OF_SOURCE_NEXT_TURN
+	Effects.add_effect(_state, Effect.new(Effect.VEXED, _goblin(), _rogue, expiry))
+	Effects.add_effect(_state, Effect.new(Effect.VEXED, _goblin(), _fighter, expiry))
+	assert_bool(Effects.has_effect_from(_state, _goblin(), Effect.VEXED, _rogue)).is_true()
+	assert_bool(Effects.has_effect_from(_state, _goblin(), Effect.VEXED, _fighter)).is_true()
+
+
 func test_no_vex_without_damage() -> void:
 	_fight(Vector2i(0, 0), Vector2i(4, 4), [Vector2i(4, 3)])
 	_attack(_goblin(), &"shortsword", [5])
@@ -355,6 +367,30 @@ func test_swapping_exchanges_the_two_initiatives() -> void:
 	assert_int(swapped.size()).is_equal(1)
 	assert_object((swapped[0] as InitiativeSwappedEvent).combatant).is_same(_rogue)
 	assert_object((swapped[0] as InitiativeSwappedEvent).ally).is_same(_fighter)
+
+
+## Deux porteurs d'Alert : chacun reçoit sa question, dans l'ordre
+## d'initiative, avant le premier tour (avant la 1.8.2, seul le premier).
+func test_every_alert_holder_is_asked_in_turn() -> void:
+	var second := Fixtures.rogue_lvl1()
+	second.id = &"rogue_b"
+	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)]
+	var goblins: Array[Vector2i] = [Vector2i(8, 4)]
+	var party: Array[CharacterDef] = [Fixtures.bare_fighter(), Fixtures.rogue_lvl1(), second]
+	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblins), party)
+	# Guerrier 2 + 1, Roublards 18 + 5 et 17 + 5, gobelin 10 + 2.
+	_state.start(_dice([2, 18, 17, 10]))
+	var first_rogue := _state.combatants[1]
+	var second_rogue := _state.combatants[2]
+	assert_object(_state.pending.decider).is_same(first_rogue)
+	var events := DeclineSwapAction.new(first_rogue).execute(_state, _dice([]))
+	assert_object(_state.pending).is_instanceof(InitiativeSwapWindow)
+	assert_object(_state.pending.decider).is_same(second_rogue)
+	assert_bool(events.any(func(event: CombatEvent) -> bool: return event is TurnStartedEvent)).is_false()
+	events = DeclineSwapAction.new(second_rogue).execute(_state, _dice([]))
+	assert_object(_state.pending).is_null()
+	assert_object(events.back()).is_instanceof(TurnStartedEvent)
+	assert_object(_state.active()).is_same(first_rogue)
 
 
 func test_declining_keeps_the_order() -> void:

@@ -1,6 +1,8 @@
 ## Égalité d'initiative entre personnages : le joueur désigne celui qui
 ## joue en premier parmi eux (`first`). Les autres gardent leur ordre. La
-## suite du début de combat reprend (Alert, premier tour).
+## question suivante porte sur l'ordre des autres s'ils sont encore plusieurs,
+## puis sur l'égalité suivante ; ensuite le début de combat reprend (Alert,
+## premier tour).
 class_name OrderInitiativeAction
 extends Action
 
@@ -35,6 +37,9 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	var window := state.pending as InitiativeTieWindow
 	state.pending = null
 	state.put_first_among(first, window.tied)
+	state.pending = window.next(state, first)
+	if state.pending != null:
+		return []
 	return state.after_initiative_ties()
 
 
