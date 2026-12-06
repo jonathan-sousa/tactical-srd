@@ -4,6 +4,12 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Technique
+
+- Scène de combat, chacun son travail : `EventPlayer` rejoue tous les événements, journal compris (début de tour, fin du combat, actions préparées), et signale au contrôleur ce qui change le déroulé ; `ActionBar.refresh` tient l'état des boutons de la barre, que `CombatHud` réglait ; l'arme de repli, les cases attaquables et « plus rien à faire » se lisent dans `PlayerOptions` ; l'arme choisie par chaque personnage est dans `CombatSession` ; le contrôleur est seul à écrire dans la partie (monstre étudié) ; `ActionBar` et `DecisionPrompt` règlent leurs propres boutons.
+- Le réglage de l'Inspiration héroïque est un paramètre de `CombatState.create_party` : la scène n'écrit plus dans l'état du combat.
+- Une seule fabrique de raccourci clavier, `KeyMap.shortcut`, pour le combat et le dialogue.
+
 ## [1.8.4] - 2026-12-06
 
 Tests et dette : la suite de tests se fie moins au hasard et passe par le chemin du jeu, le code suit partout la nomenclature, et la dette relevée par la revue de la 1.8.0 est réglée. Le jeu ne change pas : les parties de démo des graines 42, 7 et 1234 sont identiques à celles de la 1.8.3, et les formats de sauvegarde et d'enregistrement restent les mêmes.

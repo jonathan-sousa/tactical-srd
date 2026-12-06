@@ -1,5 +1,6 @@
 ## Touches du combat, au même endroit : la barre de commandes les attache à
-## ses boutons, la page « Commandes » du menu Pause les liste.
+## ses boutons, la page « Commandes » du menu Pause les liste. Et la fabrique
+## du raccourci d'un bouton, pour tous les écrans (`shortcut`).
 class_name KeyMap
 extends RefCounted
 
@@ -45,3 +46,20 @@ static func physical_label(key: Key) -> String:
 		return OS.get_keycode_string(key)
 	var label := DisplayServer.keyboard_get_label_from_physical(key)
 	return OS.get_keycode_string(label if label != KEY_NONE else key)
+
+
+## Le raccourci clavier d'un bouton.
+##
+## Note Godot : un Shortcut associé à un bouton le déclenche quand la touche
+## est pressée, même sans focus, tant que le bouton est actif et visible.
+## `physical` : la touche est repérée par sa position sur le clavier, quelle
+## que soit la disposition (AZERTY, QWERTY…).
+static func shortcut(key: Key, physical: bool = false) -> Shortcut:
+	var event := InputEventKey.new()
+	if physical:
+		event.physical_keycode = key
+	else:
+		event.keycode = key
+	var found := Shortcut.new()
+	found.events = [event]
+	return found

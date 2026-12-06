@@ -1,8 +1,9 @@
 ## Questions posées au joueur pendant le combat : réaction (oui ou non),
 ## choix parmi plusieurs réponses dans la barre, action préparée qui se
 ## déclenche (case d'un déplacement, cibles des fléchettes). Nœud enfant de
-## la scène : il lit l'état partagé (CombatSession) ; les réponses
-## arrivent par les signaux du contrôleur, qu'il relaie.
+## la scène : il lit l'état partagé (CombatSession) et règle lui-même ses
+## boutons Oui et Non ; la case d'un déplacement préparé lui arrive par le
+## contrôleur, qui la relaie.
 class_name DecisionPrompt
 extends Node
 
@@ -30,6 +31,18 @@ var _askers: Dictionary[Script, Callable] = {}
 
 func _init() -> void:
 	_register_askers()
+
+
+## Règle les boutons Oui et Non du panneau de question (touches O et N), et
+## cache le panneau jusqu'à la première question.
+func connect_views() -> void:
+	session.decision_yes_button.text = PromptTexts.answer_label(true)
+	session.decision_no_button.text = PromptTexts.answer_label(false)
+	session.decision_yes_button.shortcut = KeyMap.shortcut(KEY_O)
+	session.decision_no_button.shortcut = KeyMap.shortcut(KEY_N)
+	session.decision_yes_button.pressed.connect(func() -> void: decision_answered.emit(true))
+	session.decision_no_button.pressed.connect(func() -> void: decision_answered.emit(false))
+	session.decision_panel.hide()
 
 
 ## Pose au joueur la question qui correspond à la décision, et renvoie
@@ -321,7 +334,7 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 		# une réponse. On répond par un clic ou par sa touche.
 		button.focus_mode = Control.FOCUS_NONE
 		if i < CommandBar.CHOICE_KEYS.size():
-			button.shortcut = ActionBar.key_shortcut(CommandBar.CHOICE_KEYS[i])
+			button.shortcut = KeyMap.shortcut(CommandBar.CHOICE_KEYS[i])
 		else:
 			button.text = options[i]
 		button.pressed.connect(func() -> void: choice_made.emit(i))

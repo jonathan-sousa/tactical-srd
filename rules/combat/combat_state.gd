@@ -90,11 +90,13 @@ var _active_index: int = -1
 ## `members` (même ordre) quand il les a dépensés plus tôt dans l'histoire.
 ##
 ## `known` : types de monstres déjà étudiés plus tôt dans l'histoire.
+## `offer` : quand proposer l'Inspiration héroïque (réglage du joueur).
 static func create_party(
 	p_encounter: EncounterDef,
 	definitions: Array[CharacterDef],
 	members: Array[PartyMember] = [],
-	known: Array[StringName] = []
+	known: Array[StringName] = [],
+	offer := InspirationOffer.ON_FAILURE
 ) -> CombatState:
 	assert(
 		definitions.size() <= p_encounter.player_starts.size(),
@@ -103,6 +105,7 @@ static func create_party(
 	var state := CombatState.new()
 	state.encounter = p_encounter
 	state.known_monsters.assign(known)
+	state.inspiration_offer = offer
 	# Un muret bloque le passage comme un obstacle, mais pas la vue.
 	state.pathfinder = GridPathfinder.new(
 		p_encounter.grid_size, p_encounter.blocked_cells + p_encounter.low_walls, p_encounter.difficult_cells

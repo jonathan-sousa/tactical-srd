@@ -25,7 +25,7 @@ func test_enemy_hit_points_are_approximate_until_the_monster_is_studied() -> voi
 	assert_str(_tooltip().text()).not_contains("7 / 10")
 	# Étudié : ses PV s'affichent en chiffres.
 	_state().known_monsters.append(_goblin().definition.id)
-	_events().knowledge_changed.emit()
+	_hud().refresh()
 	assert_bool(token.exact_hp).is_true()
 	assert_str(_tooltip().text()).contains("PV 7 / 10")
 

@@ -1,7 +1,8 @@
 ## Barre de commandes de la scène de combat : boutons des armes et des
-## actions (rangés par coût, volet Plus), raccourcis, bulles et aperçus au
-## survol d'un bouton. Nœud enfant de la scène : il lit l'état partagé
-## (CombatSession) ; un bouton pressé passe à ActionFlows.
+## actions (rangés par coût, volet Plus), leur état (grisé, visible, arme
+## choisie), raccourcis, bulles et aperçus au survol d'un bouton. Nœud enfant
+## de la scène : il lit l'état partagé (CombatSession) ; un bouton pressé
+## passe à ActionFlows.
 class_name ActionBar
 extends Node
 
@@ -37,6 +38,16 @@ var session: CombatSession
 @onready var _side_panel: Control = %SidePanel
 
 
+## Branche ce qui ne change pas d'un personnage à l'autre : le bouton
+## Attaque (sa bulle au survol) et la fermeture d'un volet.
+func connect_views() -> void:
+	var attack_button := session.command_bar.attack_button
+	attack_button.mouse_entered.connect(on_attack_hovered)
+	attack_button.mouse_exited.connect(func() -> void: session.action_tip.hide_content())
+	attack_button.pressed.connect(func() -> void: session.action_tip.hide_content())
+	session.command_bar.flyout_closed.connect(clear_action_preview)
+
+
 ## Barre de commandes du personnage commandé (voir CommandBar) : le volet
 ## Attaque (ses armes, puis la frappe à mains nues et ses options), puis les
 ## actions à leur rang, chacune avec sa touche fixe. L'arme choisie sert à
@@ -62,7 +73,7 @@ func build_command_bar() -> void:
 			session.command_bar.add_action(
 				button,
 				CommandBar.Tier.ATTACK,
-				key_shortcut(KeyMap.WEAPON_KEYS[i], true),
+				KeyMap.shortcut(KeyMap.WEAPON_KEYS[i], true),
 				KeyMap.physical_label(KeyMap.WEAPON_KEYS[i])
 			)
 		else:
@@ -79,7 +90,7 @@ func build_command_bar() -> void:
 		session.command_bar.add_action(
 			button,
 			CommandBar.Tier.ATTACK,
-			key_shortcut(KeyMap.UNARMED_KEYS[i], true),
+			KeyMap.shortcut(KeyMap.UNARMED_KEYS[i], true),
 			KeyMap.physical_label(KeyMap.UNARMED_KEYS[i])
 		)
 		session.unarmed_buttons[mode] = button
@@ -103,7 +114,7 @@ func build_command_bar() -> void:
 	session.command_bar.add_action(
 		session.knock_out_button,
 		CommandBar.Tier.ATTACK,
-		key_shortcut(KeyMap.KNOCK_OUT_KEY, true),
+		KeyMap.shortcut(KeyMap.KNOCK_OUT_KEY, true),
 		KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY)
 	)
 
@@ -136,6 +147,50 @@ func build_command_bar() -> void:
 		_add_action_button(id, CommandBar.Tier.SITUATIONAL)
 	for id in MORE_ACTIONS:
 		_add_action_button(id, CommandBar.Tier.MORE)
+
+
+## La barre suit l'état du combat : reconstruite si les armes ont changé,
+## chaque bouton grisé quand son action est impossible, l'arme choisie
+## remplacée si elle ne peut plus servir, les actions de situation montrées
+## seulement quand elles servent.
+func refresh() -> void:
+	# Une arme ramassée rejoint le volet Attaque : on reconstruit la barre.
+	if session.weapon_buttons.size() != PlayerOptions.attack_weapons(session).size():
+		build_command_bar()
+	var player_turn := PlayerOptions.is_player_turn(session)
+	for id: StringName in session.action_buttons:
+		var action := PlayerOptions.action_from_factory(session, id)
+		session.action_buttons[id].disabled = not player_turn or not action.validate(session.state).is_empty()
+
+	# Armes : plus de javelots, on revient à l'arme de corps à corps.
+	session.weapon = PlayerOptions.usable_weapon(session)
+	for weapon: WeaponDef in session.weapon_buttons:
+		var button := session.weapon_buttons[weapon]
+		button.text = HudTexts.weapon_button(session.player, weapon)
+		button.set_pressed_no_signal(weapon == session.weapon)
+		button.disabled = not AttackAction.is_weapon_available(session.state, session.player, weapon)
+	for mode: StringName in session.unarmed_buttons:
+		session.unarmed_buttons[mode].set_pressed_no_signal(
+			session.weapon.is_unarmed() and session.unarmed_mode == mode
+		)
+	var attack_name: String = (
+		Texts.UNARMED_MODE_NAMES[session.unarmed_mode]
+		if session.weapon.is_unarmed()
+		else HudTexts.weapon_button(session.player, session.weapon)
+	)
+	session.command_bar.attack_button.text = HudTexts.attack_button(attack_name)
+	session.command_bar.attack_button.icon = Icons.of_attack(session.weapon, session.unarmed_mode)
+	# Assommer : la case suit l'intention ; le bouton Attaque la rappelle.
+	session.knock_out_button.set_pressed_no_signal(not session.player.lethal)
+	session.knock_out_button.disabled = (
+		not player_turn
+		or not SetLethalAction.new(session.player, not session.player.lethal).validate(session.state).is_empty()
+	)
+	session.command_bar.set_attack_note(Texts.KNOCK_OUT if not session.player.lethal else "")
+	# Actions de situation : seulement quand elles servent.
+	for id in SITUATIONAL_ACTIONS:
+		session.action_buttons[id].visible = SituationalActions.applies(session.state, session.player, id)
+	session.command_bar.fit()
 
 
 ## Bouton d'arme ou d'option à mains nues, dans le volet Attaque.
@@ -227,13 +282,13 @@ func _add_action_button(id: StringName, tier: CommandBar.Tier) -> Button:
 	button.mouse_exited.connect(_on_action_unhovered.bind(button))
 	if KeyMap.ACTION_KEYS.has(id):
 		session.command_bar.add_action(
-			button, tier, key_shortcut(KeyMap.ACTION_KEYS[id]), OS.get_keycode_string(KeyMap.ACTION_KEYS[id])
+			button, tier, KeyMap.shortcut(KeyMap.ACTION_KEYS[id]), OS.get_keycode_string(KeyMap.ACTION_KEYS[id])
 		)
 	elif KeyMap.PHYSICAL_ACTION_KEYS.has(id):
 		session.command_bar.add_action(
 			button,
 			tier,
-			key_shortcut(KeyMap.PHYSICAL_ACTION_KEYS[id], true),
+			KeyMap.shortcut(KeyMap.PHYSICAL_ACTION_KEYS[id], true),
 			KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[id])
 		)
 	else:
@@ -396,21 +451,6 @@ func _make_bar_button() -> Button:
 	button.clip_text = true
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return button
-
-
-# Note Godot : un Shortcut associé à un bouton le déclenche quand la touche
-# est pressée, même sans focus, tant que le bouton est actif et visible.
-# `physical` : la touche est repérée par sa position sur le clavier, quelle
-# que soit la disposition (AZERTY, QWERTY…).
-static func key_shortcut(key: Key, physical: bool = false) -> Shortcut:
-	var event := InputEventKey.new()
-	if physical:
-		event.physical_keycode = key
-	else:
-		event.keycode = key
-	var shortcut := Shortcut.new()
-	shortcut.events = [event]
-	return shortcut
 
 
 func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:

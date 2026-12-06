@@ -43,10 +43,10 @@ func _ready() -> void:
 	_hint_label.text = Texts.DIALOGUE_HINT
 	AudioManager.play_music(AudioManager.MENU_MUSIC)
 	_skip_button.text = Texts.DIALOGUE_SKIP
-	_skip_button.shortcut = _key_shortcut(KEY_TAB)
+	_skip_button.shortcut = KeyMap.shortcut(KEY_TAB)
 	_skip_button.pressed.connect(skip)
 	_history_button.text = Texts.DIALOGUE_HISTORY
-	_history_button.shortcut = _key_shortcut(KEY_H)
+	_history_button.shortcut = KeyMap.shortcut(KEY_H)
 	_history_button.pressed.connect(toggle_history)
 	_apply_text_size()
 	Settings.large_text_changed.connect(func(_enabled: bool) -> void: _apply_text_size())
@@ -103,7 +103,7 @@ func _ask_rest_question(question: String) -> bool:
 		button.name = "YesButton" if answer else "NoButton"
 		button.text = PromptTexts.answer_label(answer)
 		button.custom_minimum_size = Vector2(120, 44)
-		button.shortcut = _key_shortcut(KEY_O if answer else KEY_N)
+		button.shortcut = KeyMap.shortcut(KEY_O if answer else KEY_N)
 		button.pressed.connect(func() -> void: rest_answered.emit(answer))
 		buttons.add_child(button)
 	add_child(panel)
@@ -213,14 +213,6 @@ func is_history_open() -> bool:
 func _apply_text_size() -> void:
 	_text_label.add_theme_font_size_override(&"font_size", Settings.font_size(22, 26))
 	_history_text_label.add_theme_font_size_override(&"normal_font_size", Settings.font_size(18, 22))
-
-
-static func _key_shortcut(key: Key) -> Shortcut:
-	var event := InputEventKey.new()
-	event.keycode = key
-	var shortcut := Shortcut.new()
-	shortcut.events = [event]
-	return shortcut
 
 
 func _show_line(index: int) -> void:
