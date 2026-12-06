@@ -39,9 +39,7 @@ for scenario in "$@"; do
 	SCENARIO="$(native "$file")" OUT="$(native "$out")" \
 		"$GODOT_BIN" --path "$project" --resolution 1280x720 -s res://scripts/scenario_runner.gd > "$out/run.log" 2>&1
 	code=$?
-	# Les fuites signalées à la sortie (textures, instances) sont du bruit du
-	# lancement par -s : on les tait, pas les autres erreurs.
-	grep -E "^(ok|ÉCHEC|capture|===|SCRIPT ERROR|ERROR|WARNING)" "$out/run.log" 		| grep -vE "leaked|still in use" || true
+	grep -E "^(ok|ÉCHEC|capture|===|SCRIPT ERROR|ERROR|WARNING)" "$out/run.log" || true
 	if [ $code -ne 0 ]; then
 		status=1
 	fi
