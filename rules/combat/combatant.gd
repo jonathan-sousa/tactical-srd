@@ -1,7 +1,7 @@
 ## Un combattant pendant un combat : sa fiche (immuable) et son état courant.
 ##
 ## La fiche (`CharacterDef`) est partagée et jamais modifiée ; tout ce qui
-## change en combat (PV, position, réaction) vit ici. Les effets temporaires
+## change en combat (PV, case, réaction) vit ici. Les effets temporaires
 ## sont rangés dans CombatState (voir Effect).
 class_name Combatant
 extends RefCounted

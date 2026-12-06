@@ -45,10 +45,10 @@ func is_grapple_or_shove() -> bool:
 	return unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID or unarmed_mode == UnarmedStrikeAction.SHOVE_ID
 
 
-## `action` est-elle la réponse préparée, jouée en réaction contre
-## `enemy` (pour une attaque) ? Foncer préparé est un
-## déplacement jusqu'à sa vitesse ; Se désengager préparé, un déplacement
-## qui ne provoque pas d'attaque d'opportunité (décisions de MJ).
+## `action` est-elle la réponse préparée, jouée en réaction contre `enemy`,
+## la créature qui a rempli le déclencheur (pour une attaque) ? Foncer
+## préparé est un déplacement jusqu'à sa vitesse ; Se désengager préparé, un
+## déplacement qui ne provoque pas d'attaque d'opportunité (décisions de MJ).
 func accepts(action: Action, enemy: Combatant) -> bool:
 	if action == null or not action.readied or action.actor != combatant:
 		return false

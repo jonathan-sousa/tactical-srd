@@ -295,14 +295,14 @@ func _button(at: Vector2, index: MouseButton) -> void:
 		await frames(1)
 
 
-## Le plateau lit la souris avec get_local_mouse_position, que le curseur
-## déplacé par warp_mouse ne met pas à jour à temps : on place le curseur
-## (pour l'image) et on émet le signal du plateau, comme le ferait son
-## _unhandled_input. La conversion pixel -> case n'est pas testée ici.
 func _board() -> BoardView:
 	return scene.get_node("%Board")
 
 
+## Le plateau lit la souris avec get_local_mouse_position, que le curseur
+## déplacé par warp_mouse ne met pas à jour à temps : on place le curseur
+## (pour l'image) et on émet le signal du plateau, comme le ferait son
+## _unhandled_input. La conversion pixel -> case n'est pas testée ici.
 func hover(cell: Vector2i) -> void:
 	_mouse(cell_position(cell))
 	_board().set("_hovered", cell)

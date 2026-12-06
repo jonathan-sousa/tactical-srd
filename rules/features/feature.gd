@@ -49,7 +49,8 @@ const NIMBLE_ESCAPE := &"nimble_escape"
 ## (AdvantageDamageFeature).
 const ADVANTAGE_DAMAGE := &"advantage_damage"
 
-## Identifiant stable : les règles le lisent (constantes ci-dessus).
+## Identifiant stable, écrit dans la sauvegarde (utilisations restantes) ; une
+## règle qui cherche une capacité précise le nomme par les constantes ci-dessus.
 @export var id: StringName
 @export var display_name: String
 ## Nom court, pour le journal (« Nimble Escape ») ; vide : `display_name`.

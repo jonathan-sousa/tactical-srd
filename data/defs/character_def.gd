@@ -1,6 +1,6 @@
 ## Fiche d'un personnage ou d'un monstre, sauvegardée en .tres.
 ##
-## Immuable pendant le combat : l'état qui change (PV, position) vit dans
+## Immuable pendant le combat : l'état qui change (PV, case) vit dans
 ## `Combatant`. Voir weapon_def.gd pour la notion de Resource.
 class_name CharacterDef
 extends Resource
