@@ -1,9 +1,12 @@
 ## Les fiches construites dans le code (tests/helpers/fixtures.gd) valent
-## celles du jeu (data/characters/*.tres) : ce que les tests vérifient avec
-## elles vaut pour le jeu.
+## celles du jeu (data/**/*.tres) : personnages, capacités, armes, armures,
+## objets magiques et sorts. Ce que les tests vérifient avec elles vaut pour
+## le jeu.
 extends GdUnitTestSuite
 
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
+## Champs que les règles ne lisent pas : noms et images.
+const PRESENTATION: Array[StringName] = [&"display_name", &"short_name", &"description", &"icon", &"ground_icon"]
 
 var _registry: DataRegistry
 
@@ -31,11 +34,40 @@ func test_goblin_minion_matches_the_game_sheet() -> void:
 ## Chaque capacité construite dans le code a les valeurs que lisent les
 ## règles : identifiant, script, utilisations, dés.
 func test_fixture_features_match_the_game_features() -> void:
-	for file in DirAccess.get_files_at("res://data/features"):
-		if file.get_extension() != "tres":
-			continue
-		var written := load("res://data/features".path_join(file)) as Feature
+	var paths := _tres_in("res://data/features")
+	assert_array(paths).is_not_empty()
+	for path in paths:
+		var written := load(path) as Feature
 		assert_dict(_feature_values(Fixtures.feature(written.id))).is_equal(_feature_values(written))
+
+
+## Chaque arme, armure, objet magique et sort du jeu a sa fiche construite
+## dans le code, avec les mêmes valeurs (le sort d'un objet compris).
+func test_fixture_items_match_the_game_items() -> void:
+	var built: Dictionary[StringName, Resource] = {}
+	for item: Resource in [
+		Fixtures.greatsword(),
+		Fixtures.flail(),
+		Fixtures.javelin(),
+		Fixtures.shortbow(),
+		Fixtures.scimitar(),
+		Fixtures.shortsword(),
+		Fixtures.dagger(),
+		Fixtures.chain_mail(),
+		Fixtures.leather_armor(),
+		Fixtures.wand_of_magic_missiles(),
+		Fixtures.magic_missile(),
+	]:
+		built[item.get(&"id")] = item
+	var written: Dictionary[StringName, Resource] = {}
+	for folder: String in ["res://data/weapons", "res://data/armor", "res://data/magic_items", "res://data/spells"]:
+		for path in _tres_in(folder):
+			var resource := load(path)
+			written[resource.get(&"id")] = resource
+	assert_array(written.keys()).contains_exactly_in_any_order(built.keys())
+	for id: StringName in written:
+		if built.has(id):
+			assert_dict(_resource_values(built[id])).is_equal(_resource_values(written[id]))
 
 
 func _assert_same(built: CharacterDef, written: CharacterDef) -> void:
@@ -107,3 +139,29 @@ func _ids(weapons: Array[WeaponDef]) -> Array[StringName]:
 	for weapon in weapons:
 		ids.append(weapon.id)
 	return ids
+
+
+## Les fichiers .tres d'un dossier de data/.
+func _tres_in(folder: String) -> PackedStringArray:
+	var paths: PackedStringArray = []
+	for file in DirAccess.get_files_at(folder):
+		if file.get_extension() == "tres":
+			paths.append(folder.path_join(file))
+	return paths
+
+
+## Les champs d'une ressource de contenu que les règles lisent : ses
+## variables de script enregistrées, hors PRESENTATION ; une ressource
+## imbriquée (le sort d'un objet) est comparée champ par champ.
+func _resource_values(resource: Resource) -> Dictionary:
+	var values := {"script": resource.get_script()}
+	for property in resource.get_property_list():
+		var usage: int = property["usage"]
+		var name: StringName = property["name"]
+		if usage & PROPERTY_USAGE_SCRIPT_VARIABLE == 0 or usage & PROPERTY_USAGE_STORAGE == 0:
+			continue
+		if PRESENTATION.has(name):
+			continue
+		var value: Variant = resource.get(name)
+		values[name] = _resource_values(value) if value is Resource else value
+	return values
