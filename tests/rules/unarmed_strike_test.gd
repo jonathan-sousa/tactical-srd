@@ -576,3 +576,8 @@ func test_each_mode_has_its_id() -> void:
 	assert_int(UnarmedStrikeAction.MODE_IDS.size()).is_equal(UnarmedStrikeAction.Mode.size())
 	assert_str(UnarmedStrikeAction.MODE_IDS[UnarmedStrikeAction.Mode.GRAPPLE]).is_equal(UnarmedStrikeAction.GRAPPLE_ID)
 	assert_str(UnarmedStrikeAction.MODE_IDS[UnarmedStrikeAction.Mode.SHOVE]).is_equal(UnarmedStrikeAction.SHOVE_ID)
+
+
+func test_each_option_id_names_its_mode() -> void:
+	assert_int(UnarmedStrikeAction.mode_of(UnarmedStrikeAction.GRAPPLE_ID)).is_equal(UnarmedStrikeAction.Mode.GRAPPLE)
+	assert_int(UnarmedStrikeAction.mode_of(UnarmedStrikeAction.SHOVE_ID)).is_equal(UnarmedStrikeAction.Mode.SHOVE)

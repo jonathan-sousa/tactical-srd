@@ -273,12 +273,7 @@ static func action_for_cell(session: CombatSession, cell: Vector2i) -> Action:
 	var shown := enemy_token_at(session, cell)
 	# Agripper ou Pousser : seulement un ennemi qu'on voit.
 	if weapon.is_unarmed() and session.unarmed_mode != WeaponDef.UNARMED_STRIKE and shown != null:
-		var mode := (
-			UnarmedStrikeAction.Mode.GRAPPLE
-			if session.unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID
-			else UnarmedStrikeAction.Mode.SHOVE
-		)
-		return UnarmedStrikeAction.new(player, shown, mode)
+		return UnarmedStrikeAction.new(player, shown, UnarmedStrikeAction.mode_of(session.unarmed_mode))
 	if shown != null and not Stealth.is_hidden_from(state, shown, player):
 		return _off_hand_or(session, AttackAction.new(player, shown, weapon))
 	var hidden_enemy := not Stealth.hidden_enemies_of(state, player).is_empty()

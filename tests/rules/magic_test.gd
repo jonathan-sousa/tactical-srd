@@ -323,3 +323,23 @@ func test_casting_is_recorded_and_read_back() -> void:
 	assert_int(decoded.charges).is_equal(2)
 	assert_array(decoded.targets).contains_exactly([_goblin(0), _goblin(1), _goblin(1), _goblin(0)])
 	assert_object(decoded.item).is_same(_wand)
+
+
+func test_charges_per_use_are_capped_by_the_charges_left() -> void:
+	_fight([Vector2i(6, 2)])
+	assert_int(MagicAction.max_charges(_rogue, _wand)).is_equal(_wand.max_charges_per_use)
+	_rogue.quantities[_wand.id] = 1
+	assert_int(MagicAction.max_charges(_rogue, _wand)).is_equal(1)
+	_rogue.quantities[_wand.id] = 0
+	assert_int(MagicAction.max_charges(_rogue, _wand)).is_equal(0)
+
+
+func test_a_readied_spell_is_released_on_its_targets() -> void:
+	_fight([Vector2i(6, 2)])
+	var plan := ReadiedPlan.new(_rogue, MagicAction.ID, ReadyAction.APPEARS, WeaponDef.unarmed_strike())
+	plan.item = _wand
+	plan.charges = 1
+	var release := plan.release_magic(_targets([_goblin(), _goblin(), _goblin()]))
+	assert_bool(release.readied).is_true()
+	assert_int(release.charges).is_equal(1)
+	assert_bool(plan.accepts(release, null)).is_true()

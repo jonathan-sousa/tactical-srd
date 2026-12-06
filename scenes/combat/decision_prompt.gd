@@ -157,73 +157,37 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 	var plan := window.plan
 	var decline := window.decline()
 	var question := prefix + PromptTexts.ready_prompt(window)
-	match plan.response:
-		MagicAction.ID:
-			if not await _ask(question):
+	if plan.response == MagicAction.ID:
+		if not await _ask(question):
+			return decline
+		var darts := await _pick_readied_darts(readier, plan.item, plan.charges)
+		if darts.is_empty():
+			return decline
+		return TriggerReadiedAction.new(readier, plan.release_magic(darts))
+	if plan.is_move():
+		if Movement.speed_in_squares(session.state, readier) <= 0 or not await _ask(question):
+			return decline
+		var refused := false
+		while true:
+			var cell := await _pick_ready_cell(readier, refused)
+			if cell == CombatState.NO_CELL:
 				return decline
-			var darts := await _pick_readied_darts(readier, plan.item, plan.charges)
-			if darts.is_empty():
-				return decline
-			var release := MagicAction.new(readier, plan.item, plan.charges, darts)
-			release.readied = true
-			return TriggerReadiedAction.new(readier, release)
-		MoveAction.ID, StandardAction.DASH, StandardAction.DISENGAGE:
-			if Movement.speed_in_squares(session.state, readier) <= 0 or not await _ask(question):
-				return decline
-			var disengage := plan.response == StandardAction.DISENGAGE
-			var refused := false
-			while true:
-				var cell := await _pick_ready_cell(readier, refused)
-				if cell == CombatState.NO_CELL:
-					return decline
-				var move := TriggerReadiedAction.new(readier, MoveAction.readied_move(readier, cell, disengage))
-				if move.validate(session.state).is_empty():
-					return move
-				refused = true
-		HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID:
-			var answers: Array[Action] = []
-			var labels: PackedStringArray = []
-			for response in _readied_choices(readier, plan.response):
-				var answer := TriggerReadiedAction.new(readier, response)
-				if answer.validate(session.state).is_empty():
-					answers.append(answer)
-					labels.append(_readied_choice_label(response))
-			if answers.is_empty():
-				return decline
-			var picked := await ask_choice(question, labels, true)
-			return answers[picked] if picked >= 0 else decline
-	var single := TriggerReadiedAction.new(readier, _readied_response(readier, window))
-	if not single.validate(session.state).is_empty() or not await _ask(question):
+			var move := TriggerReadiedAction.new(readier, plan.move_to(cell))
+			if move.validate(session.state).is_empty():
+				return move
+			refused = true
+	var answers := window.answers(session.state)
+	if answers.is_empty():
 		return decline
-	return single
-
-
-## La réponse préparée, en action concrète (sauf celles qui demandent un
-## choix : déplacement, Aider, Interagir).
-func _readied_response(readier: Combatant, window: ReadyWindow) -> Action:
-	var plan := window.plan
-	var response: Action
-	match plan.response:
-		AttackAction.ID:
-			if plan.is_grapple_or_shove():
-				var mode := (
-					UnarmedStrikeAction.Mode.GRAPPLE
-					if plan.unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID
-					else UnarmedStrikeAction.Mode.SHOVE
-				)
-				response = UnarmedStrikeAction.new(readier, window.enemy, mode)
-			else:
-				response = AttackAction.new(readier, window.enemy, plan.weapon)
-		StandardAction.DODGE:
-			response = StandardAction.new(readier, StandardAction.DODGE)
-		SearchAction.ID:
-			response = SearchAction.new(readier)
-		HideAction.ID:
-			response = HideAction.new(readier)
-		_:
-			response = EscapeGrappleAction.new(readier)
-	response.readied = true
-	return response
+	if plan.has_choices():
+		var labels: PackedStringArray = []
+		for answer in answers:
+			labels.append(_readied_choice_label(answer.response))
+		var picked := await ask_choice(question, labels, true)
+		return answers[picked] if picked >= 0 else decline
+	if not await _ask(question):
+		return decline
+	return answers[0]
 
 
 ## Nom d'une réponse préparée à choisir : la créature aidée ou étudiée, ou
@@ -237,34 +201,6 @@ static func _readied_choice_label(response: Action) -> String:
 		var influence := response as InfluenceAction
 		return PromptTexts.readied_influence_option(influence.skill, influence.target)
 	return PromptTexts.hand_step_option((response as InteractAction).step)
-
-
-## Réponses possibles d'Aider ou d'Étudier (une par créature) ou
-## d'Interagir (un geste par arme), marquées `readied`.
-func _readied_choices(readier: Combatant, response_id: StringName) -> Array[Action]:
-	var found: Array[Action] = []
-	if response_id == HelpAction.ID:
-		for combatant in session.state.combatants:
-			if combatant != readier:
-				found.append(HelpAction.new(readier, combatant))
-	elif response_id == StudyAction.ID:
-		for combatant in session.state.combatants:
-			if combatant != readier:
-				found.append(StudyAction.new(readier, combatant))
-	elif response_id == InfluenceAction.ID:
-		for combatant in session.state.combatants:
-			for skill in InfluenceAction.SKILLS:
-				if combatant != readier:
-					found.append(InfluenceAction.new(readier, combatant, skill))
-	else:
-		for item in readier.items:
-			found.append(InteractAction.draw(readier, item))
-			found.append(InteractAction.stow(readier, item))
-		for ground_item in GroundItems.items_in_reach(session.state, readier):
-			found.append(InteractAction.pick_up(readier, ground_item.item.id, ground_item.cell))
-	for action in found:
-		action.readied = true
-	return found
 
 
 ## Attend la case d'un déplacement préparé : les cases à portée de sa

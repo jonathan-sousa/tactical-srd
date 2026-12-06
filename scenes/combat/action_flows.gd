@@ -12,7 +12,6 @@ signal ready_cell_picked(cell: Vector2i)
 
 ## Préparer : la réponse « Se déplacer… » regroupe ces trois-là.
 const READY_MOVE_GROUP := &"ready_move_group"
-const READY_MOVES: Array[StringName] = [MoveAction.ID, StandardAction.DASH, StandardAction.DISENGAGE]
 ## Ligne d'aide de chaque mode qui attend une créature désignée d'un clic.
 const TARGETING_HINTS: Dictionary[CombatSession.TargetingMode, String] = {
 	CombatSession.TargetingMode.HELP: Texts.HELP_ARMED_HINT,
@@ -124,7 +123,7 @@ func _choose_magic() -> void:
 		return
 	var labels: PackedStringArray = []
 	var no_icons: Array[Texture2D] = []
-	for charges in range(1, mini(item.max_charges_per_use, session.player.quantity_of(item.id)) + 1):
+	for charges in range(1, MagicAction.max_charges(session.player, item) + 1):
 		labels.append(PromptTexts.magic_charges_option(charges, MagicAction.darts_for(item, charges)))
 	var was_busy := session.busy
 	session.busy = true
@@ -322,12 +321,8 @@ func _choose_ready() -> void:
 	labels.append(Texts.READY_MOVE_GROUP)
 	icons.append(Icons.of(MoveAction.ID))
 	var wand := MagicAction.magic_item_of(session.player)
-	for id: StringName in Texts.READY_RESPONSE_NAMES:
-		if id == EscapeGrappleAction.ID and not Grappling.is_grappled(session.state, session.player):
-			continue
-		if id in READY_MOVES:
-			continue
-		if id == MagicAction.ID and (wand == null or session.player.quantity_of(wand.id) <= 0):
+	for id in ReadyAction.available_responses(session.state, session.player):
+		if id == AttackAction.ID or id in ReadyAction.MOVES:
 			continue
 		responses.append(id)
 		labels.append(Texts.READY_RESPONSE_NAMES[id])
@@ -358,19 +353,19 @@ func _choose_ready() -> void:
 			# Se déplacer, Foncer ou Se désengager.
 			var move_labels: PackedStringArray = []
 			var move_icons: Array[Texture2D] = []
-			for id in READY_MOVES:
+			for id in ReadyAction.MOVES:
 				move_labels.append(Texts.READY_RESPONSE_NAMES[id])
 				move_icons.append(Icons.of(id) if Icons.has_icon(id) else null)
 			hud.set_hint(Texts.READY_MOVE_PROMPT)
 			var move := await session.command_bar.choose(move_labels, move_icons, Texts.CHOICE_BACK)
 			if move < 0:
 				continue
-			response = READY_MOVES[move]
+			response = ReadyAction.MOVES[move]
 			chosen_label = move_labels[move]
 		elif response == MagicAction.ID:
 			# Le sort se lance maintenant : combien de charges ?
 			var charge_labels: PackedStringArray = []
-			for count in range(1, mini(wand.max_charges_per_use, session.player.quantity_of(wand.id)) + 1):
+			for count in range(1, MagicAction.max_charges(session.player, wand) + 1):
 				charge_labels.append(PromptTexts.magic_charges_option(count, MagicAction.darts_for(wand, count)))
 			hud.set_hint(Texts.READY_MAGIC_PROMPT)
 			var count_picked := await session.command_bar.choose(charge_labels, no_icons, Texts.CHOICE_BACK)

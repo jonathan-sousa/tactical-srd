@@ -41,6 +41,12 @@ static func darts_for(magic_item: MagicItemDef, p_charges: int) -> int:
 	return magic_item.spell.darts_at(magic_item.spell.level + p_charges - 1)
 
 
+## Charges que `combatant` peut dépenser d'un coup avec `magic_item` : la
+## limite de l'objet, et pas plus qu'il n'en reste.
+static func max_charges(combatant: Combatant, magic_item: MagicItemDef) -> int:
+	return mini(magic_item.max_charges_per_use, combatant.quantity_of(magic_item.id))
+
+
 ## Objet magique que `combatant` porte (la baguette), ou `null`.
 static func magic_item_of(combatant: Combatant) -> MagicItemDef:
 	for owned in combatant.items:

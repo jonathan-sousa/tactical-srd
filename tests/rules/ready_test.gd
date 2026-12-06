@@ -387,6 +387,94 @@ func test_a_readied_grapple() -> void:
 	assert_int(_state.movement_left).is_equal(0)
 
 
+# --- Ce qu'on peut préparer, et ce qui répond au déclencheur ------------------
+
+
+func test_the_responses_offered_follow_the_situation() -> void:
+	_fight(Vector2i(2, 1), Vector2i(0, 6), [Vector2i(5, 0)])
+	# Ni agrippé ni baguette : ni Se libérer ni Magie.
+	var expected: Array[StringName] = ReadyAction.RESPONSES.duplicate()
+	expected.erase(MagicAction.ID)
+	expected.erase(EscapeGrappleAction.ID)
+	assert_array(ReadyAction.available_responses(_state, _fighter)).is_equal(expected)
+	# Agrippé : Se libérer, en dernier comme dans RESPONSES.
+	Effects.add_effect(_state, Effect.new(Effect.GRAPPLED, _fighter, _goblin(), Effect.Expiry.UNTIL_REMOVED, 13))
+	assert_str(ReadyAction.available_responses(_state, _fighter).back()).is_equal(EscapeGrappleAction.ID)
+
+
+func test_magic_is_offered_only_with_a_charged_wand() -> void:
+	_fight(Vector2i(2, 1), Vector2i(0, 6), [Vector2i(5, 0)])
+	var wand := Fixtures.wand_of_magic_missiles()
+	Inventory.keep_found(_rogue, wand, 1)
+	_rogue.quantities[wand.id] = 2
+	assert_array(ReadyAction.available_responses(_state, _rogue)).contains([MagicAction.ID])
+	_rogue.quantities[wand.id] = 0
+	assert_array(ReadyAction.available_responses(_state, _rogue)).not_contains([MagicAction.ID])
+
+
+func test_moves_are_the_three_responses_that_ask_for_a_cell() -> void:
+	_fight(Vector2i(2, 1), Vector2i(0, 6), [Vector2i(5, 0)])
+	var greatsword := _weapon(_fighter, &"greatsword")
+	for id in ReadyAction.RESPONSES:
+		var plan := ReadiedPlan.new(_fighter, id, ReadyAction.ADJACENT, greatsword)
+		assert_bool(plan.is_move()).is_equal(ReadyAction.MOVES.has(id))
+	# Se désengager préparé : un déplacement sans attaque d'opportunité.
+	var careful := ReadiedPlan.new(_fighter, StandardAction.DISENGAGE, ReadyAction.ADJACENT, greatsword)
+	var move := careful.move_to(Vector2i(2, 4))
+	assert_bool(move.readied and move.disengage).is_true()
+	assert_bool(careful.accepts(move, _goblin())).is_true()
+	var dash := ReadiedPlan.new(_fighter, StandardAction.DASH, ReadyAction.ADJACENT, greatsword)
+	assert_bool(dash.move_to(Vector2i(2, 4)).disengage).is_false()
+
+
+func test_a_readied_attack_answers_with_one_attack_on_the_enemy() -> void:
+	_fighter_readies(AttackAction.ID, ReadyAction.IN_RANGE)
+	_run(MoveAction.new(_goblin(), Vector2i(0, 0)))
+	var window := _state.pending as ReadyWindow
+	var answers := window.answers(_state)
+	assert_int(answers.size()).is_equal(1)
+	var attack := (answers[0] as TriggerReadiedAction).response as AttackAction
+	assert_object(attack.target).is_same(_goblin())
+	assert_object(attack.weapon).is_same(_weapon(_fighter, &"greatsword"))
+	assert_bool(attack.readied).is_true()
+
+
+func test_a_readied_grapple_answers_with_a_grapple() -> void:
+	_fighter_readies(AttackAction.ID, ReadyAction.ADJACENT)
+	Ready.readied_plan(_state, _fighter).unarmed_mode = UnarmedStrikeAction.GRAPPLE_ID
+	_run(MoveAction.new(_goblin(), Vector2i(0, 0)))
+	var answers := (_state.pending as ReadyWindow).answers(_state)
+	var grapple := (answers[0] as TriggerReadiedAction).response as UnarmedStrikeAction
+	assert_int(grapple.mode).is_equal(UnarmedStrikeAction.Mode.GRAPPLE)
+	assert_object(grapple.target).is_same(_goblin())
+
+
+func test_readied_help_answers_with_each_creature_it_can_help() -> void:
+	# Le Roublard mourant à côté du Guerrier : seul lui peut être aidé (le
+	# gobelin au contact se distrait aussi, l'autre est trop loin).
+	_fight(Vector2i(2, 1), Vector2i(1, 1), [Vector2i(5, 0)])
+	HitPoints.apply_damage(_state, _rogue, _rogue.hp, DamageType.Type.SLASHING)
+	_run(ReadyAction.new(_fighter, HelpAction.ID, ReadyAction.ADJACENT, _weapon(_fighter, &"greatsword")))
+	_run(EndTurnAction.new(_fighter), [12])
+	_run(EndTurnAction.new(_rogue))
+	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
+	var plan := Ready.readied_plan(_state, _fighter)
+	assert_bool(plan.has_choices()).is_true()
+	# Une réponse par autre créature, toutes jouées en réaction.
+	assert_int(plan.responses(_state, _goblin()).size()).is_equal(_state.combatants.size() - 1)
+	var helped: Array[Combatant] = []
+	for answer in (_state.pending as ReadyWindow).answers(_state):
+		helped.append(((answer as TriggerReadiedAction).response as HelpAction).target)
+	assert_array(helped).contains_exactly_in_any_order([_rogue, _goblin()])
+
+
+func test_a_readied_escape_that_cannot_be_played_has_no_answer() -> void:
+	_fighter_readies(EscapeGrappleAction.ID, ReadyAction.ADJACENT)
+	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
+	# Personne ne l'agrippe : rien à jouer, la question n'a pas lieu d'être.
+	assert_array((_state.pending as ReadyWindow).answers(_state)).is_empty()
+
+
 func test_ai_never_readies_and_declines() -> void:
 	_fighter_readies(AttackAction.ID, ReadyAction.IN_RANGE)
 	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
