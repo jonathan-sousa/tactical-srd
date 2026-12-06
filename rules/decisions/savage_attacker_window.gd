@@ -33,7 +33,7 @@ func decline() -> Action:
 	return KeepDamageRollAction.new(decider, 0)
 
 
-## L'IA garde le meilleur jet.
+## L'IA garde le meilleur jet (le joueur, celui de son choix).
 func ai_answer(_state: CombatState) -> Action:
 	return KeepDamageRollAction.new(decider, best_index())
 

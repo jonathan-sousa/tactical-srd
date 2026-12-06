@@ -235,7 +235,7 @@ static func attack_detail(result: AttackResult) -> String:
 	if result.hit:
 		line += " ; %s" % damage_detail(result.damage_roll)
 		if result.discarded_damage_roll != null:
-			line += " ; meilleur de deux jets, l'autre faisait %d" % result.discarded_damage_roll.total
+			line += " ; gardé sur deux jets, l'autre faisait %d" % result.discarded_damage_roll.total
 		for feature in result.extra_damage:
 			line += " ; %s, %s" % [extra_damage_label(feature), damage_detail(result.extra_damage[feature])]
 	return line + _advantage_detail(result.advantage)
