@@ -111,6 +111,9 @@ func test_defeat_screen_offers_retry_and_menu() -> void:
 	var scene := runner.scene()
 	assert_str((scene.get_node("%RetryButton") as Button).text).is_equal(Texts.RETRY_COMBAT)
 	assert_str((scene.get_node("%MainMenuButton") as Button).text).is_equal(Texts.MAIN_MENU)
+	# Le message nomme les personnages et le lieu : il vient de l'histoire.
+	assert_str(GameState.story.defeat_message).is_not_empty()
+	assert_str((scene.get_node("%DefeatMessageLabel") as Label).text).is_equal(GameState.story.defeat_message)
 
 
 func test_escape_opens_and_closes_pause() -> void:

@@ -1,4 +1,5 @@
-## Seul point d'entrée pour changer de scène, avec un fondu au noir.
+## Seul point d'entrée pour changer de scène, avec un fondu au noir, et
+## seule porte pour quitter le jeu (`quit_game`).
 ##
 ## Note Godot : ce Node est un CanvasLayer haut placé (layer 100), donc son
 ## voile noir passe au-dessus de toutes les scènes. `process_mode = ALWAYS`
@@ -14,6 +15,8 @@ const OPTIONS := "res://scenes/options/options.tscn"
 const CREDITS := "res://scenes/credits/credits.tscn"
 
 const FADE_DURATION := 0.25
+## Attente avant de quitter, le temps que le mélangeur audio lâche les sons.
+const QUIT_DELAY := 0.15
 
 ## Durée de chaque fondu ; un test la raccourcit.
 var fade_duration := FADE_DURATION
@@ -39,6 +42,25 @@ func _ready() -> void:
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_veil)
+	get_tree().auto_accept_quit = false
+
+
+# Note Godot : avec `auto_accept_quit` désactivé, fermer la fenêtre envoie
+# seulement cette notification ; c'est à nous de quitter.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_game()
+
+
+## Quitte le jeu proprement, avec ce code de sortie (1 : rejeu ou
+## escarmouche impossible à monter). Le son est coupé, puis on laisse au
+## mélangeur audio le temps de libérer les sons en cours, sans quoi Godot
+## signale une fuite à la sortie. Sert au bouton Quitter, à la croix de la
+## fenêtre et au mode démo.
+func quit_game(exit_code: int = 0) -> void:
+	AudioManager.release_players()
+	await get_tree().create_timer(QUIT_DELAY).timeout
+	get_tree().quit(exit_code)
 
 
 func is_changing() -> bool:

@@ -25,7 +25,7 @@ func _ready() -> void:
 	_continue_button.pressed.connect(_on_continue_pressed)
 	_options_button.pressed.connect(func() -> void: SceneRouter.go_to(SceneRouter.OPTIONS))
 	_credits_button.pressed.connect(func() -> void: SceneRouter.go_to(SceneRouter.CREDITS))
-	_quit_button.pressed.connect(AudioManager.quit_game)
+	_quit_button.pressed.connect(SceneRouter.quit_game)
 
 	_confirm_dialog.title = Texts.NEW_GAME_CONFIRM_TITLE
 	_confirm_dialog.dialog_text = Texts.NEW_GAME_CONFIRM
@@ -50,7 +50,7 @@ func _ready() -> void:
 func _autoplay() -> void:
 	if Autoplay.game_started:
 		Autoplay.report("fin de la démo.")
-		AudioManager.quit_game()
+		SceneRouter.quit_game()
 		return
 	Autoplay.game_started = true
 	_start_new_game()
@@ -80,7 +80,7 @@ func _save_message() -> String:
 		SaveManager.Status.UNKNOWN_VERSION:
 			return Texts.SAVE_UNKNOWN_VERSION
 		SaveManager.Status.OK:
-			if SaveManager.data["story_completed"]:
+			if SaveManager.is_story_completed():
 				return Texts.STORY_COMPLETED
 	return ""
 

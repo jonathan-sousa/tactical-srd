@@ -60,7 +60,12 @@ func has_save_file() -> bool:
 
 ## Vrai s'il existe une partie sauvegardée à reprendre.
 func can_continue() -> bool:
-	return status == Status.OK and not data["story_completed"] and not str(data["story_step"]).is_empty()
+	return status == Status.OK and not is_story_completed() and not str(data["story_step"]).is_empty()
+
+
+## La sauvegarde lue est-elle celle d'une histoire terminée ?
+func is_story_completed() -> bool:
+	return status == Status.OK and data["story_completed"]
 
 
 # --- Lecture -------------------------------------------------------------------

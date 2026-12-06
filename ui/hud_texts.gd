@@ -7,6 +7,40 @@ class_name HudTexts
 extends RefCounted
 
 
+## Phrase de la bulle d'une action, avec les valeurs de la fiche de
+## `combatant` : soins et utilisations de Second Wind, coût pour se relever,
+## charges et fléchettes de son objet magique. Vide si la fiche n'a pas ce
+## qu'il faut (Second Wind sans la capacité, Magie sans objet magique).
+static func action_description(state: CombatState, combatant: Combatant, id: StringName) -> String:
+	var text: String = Texts.ACTION_DESCRIPTIONS[id]
+	match id:
+		SecondWindAction.ID:
+			var feature := combatant.definition.feature(Feature.SECOND_WIND) as SecondWindFeature
+			if feature == null:
+				return ""
+			var healing := DiceExpression.parse(feature.healing_dice).with_modifier(combatant.definition.level)
+			return text % [_spaced(healing), feature.uses, feature.short_rest_regain]
+		StandUpAction.ID:
+			return text % Texts.squares(StandUpAction.squares_needed(state, combatant))
+		MagicAction.ID:
+			var item := MagicAction.magic_item_of(combatant)
+			if item == null:
+				return ""
+			return (
+				text
+				% [
+					item.button_name(),
+					item.spell.display_name,
+					item.max_charges_per_use,
+					MagicAction.darts_for(item, 1),
+					MagicAction.darts_for(item, item.max_charges_per_use),
+					_spaced(DiceExpression.parse(item.spell.dart_damage)),
+					Texts.squares(Movement.squares(item.spell.range_feet)),
+				]
+			)
+	return text
+
+
 ## Liste des effets d'un combattant : « Effets : Esquive, Désengagé ».
 static func effects_line(ids: Array[StringName]) -> String:
 	var names: PackedStringArray = []
@@ -518,3 +552,8 @@ static func stabilize_hint(state: CombatState, helper: Combatant, patient: Comba
 ## Points de vie et CA du panneau du personnage : « PV : 7 / 12 · CA : 16 ».
 static func hit_points_line(hp: int, max_hp: int, armor_class: int) -> String:
 	return "%s : %d / %d · %s : %d" % [Texts.HIT_POINTS, hp, max_hp, Texts.ARMOR_CLASS, armor_class]
+
+
+# Une expression de dés lisible : « 1d10 + 1 » plutôt que « 1d10+1 ».
+static func _spaced(expression: DiceExpression) -> String:
+	return str(expression).replace("+", " + ").replace("-", " - ")

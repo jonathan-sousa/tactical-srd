@@ -127,6 +127,17 @@ func clamp_to(definition: CharacterDef) -> void:
 	item_charges = charges_kept
 
 
+## Objet trouvé dans l'histoire : il rejoint les objets gardés
+## (`extra_items`), avec toutes ses charges pour un objet magique. Une seule
+## fois : un objet déjà gardé ne change pas.
+func receive(item: ItemDef) -> void:
+	if extra_items.has(item.id):
+		return
+	extra_items[item.id] = 1
+	if item is MagicItemDef:
+		item_charges[item.id] = (item as MagicItemDef).charges
+
+
 ## Utilisations restantes de cette capacité (0 s'il ne l'a pas).
 func uses_left(feature_id: StringName) -> int:
 	return resources.get(feature_id, 0)

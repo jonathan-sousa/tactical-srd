@@ -100,9 +100,7 @@ func _stabilize(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		event.lucky = rolled.is_lucky()
 		var events: Array[CombatEvent] = [event]
 		if success:
-			target.stable = true
-			target.reset_death_saves()
-			events.append_array(state.check_end())
+			events.append_array(HitPoints.stabilize(state, target))
 		return events
 	return D20Tests.roll(state, test, dice)
 

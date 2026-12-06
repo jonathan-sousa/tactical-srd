@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Corrigé
+
+- Les bulles des actions lisent leurs valeurs dans les fiches : Second souffle (soins selon le niveau, utilisations, et celle que rend un repos court, au lieu de « deux utilisations par partie »), Se relever (la moitié de la vitesse du personnage) et Magie (charges, fléchettes, dégâts et portée de l'objet porté).
+
 ### Technique
 
 - Scène de combat, chacun son travail : `EventPlayer` rejoue tous les événements, journal compris (début de tour, fin du combat, actions préparées), et signale au contrôleur ce qui change le déroulé ; `ActionBar.refresh` tient l'état des boutons de la barre, que `CombatHud` réglait ; l'arme de repli, les cases attaquables et « plus rien à faire » se lisent dans `PlayerOptions` ; l'arme choisie par chaque personnage est dans `CombatSession` ; le contrôleur est seul à écrire dans la partie (monstre étudié) ; `ActionBar` et `DecisionPrompt` règlent leurs propres boutons.
@@ -11,6 +15,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 - Une seule fabrique de raccourci clavier, `KeyMap.shortcut`, pour le combat et le dialogue.
 - Préparer : les règles disent ce qu'on peut préparer (`ReadyAction.available_responses`) et construisent les actions qui répondent au déclencheur (`ReadiedPlan.responses`, `move_to`, `release_magic`, `ReadyWindow.answers`) ; la scène ne fait plus que poser les questions. Agripper ou Pousser se lit d'un seul endroit (`UnarmedStrikeAction.mode_of`), les charges qu'on peut dépenser aussi (`MagicAction.max_charges`).
 - Tests d20 et initiative hors de `CombatState`, en classes statiques comme le reste des règles : `D20Tests.roll` et `resume` (le jet, la Chance du Halfelin, l'Inspiration héroïque), `SavingThrows.roll`, `Initiative.roll` (tirage, égalités, Alert). `D20Test` et `SavingThrows` rejoignent `rules/combat/` : `rules/dice/` ne dépend plus de l'état d'un combat. La suite d'un test reçoit le test lui-même et lit sa réussite par `is_success()` au lieu de refaire le calcul à sept endroits.
+- Une seule porte pour quitter le jeu, `SceneRouter.quit_game` : le bouton Quitter, la croix de la fenêtre, la fin de la démo et un rejeu impossible y passent, et le son est toujours libéré avant de quitter.
+- Le message de l'écran de défaite est dans `data/story.tres` : il nomme les personnages et le lieu, c'est du contenu.
+- Un objet trouvé dans l'histoire est reçu par le personnage (`PartyMember.receive`) ; `SaveManager.is_story_completed` remplace la lecture directe de la sauvegarde par le menu.
+- Règles ramenées à leur classe : stabiliser un mourant (`HitPoints.stabilize`), retirer les effets d'un combattant parti ou mort (`Effects.remove_all_of`), les charges qu'on peut dépenser avec la baguette (`MagicAction.charges_reason_for`, pour Magie et la Magie préparée), l'action du tour prise par `_spend_action` dans l'attaque, l'interaction et Préparer.
 
 ## [1.8.4] - 2026-12-06
 

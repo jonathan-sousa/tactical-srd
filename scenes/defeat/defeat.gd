@@ -10,7 +10,7 @@ extends Control
 
 func _ready() -> void:
 	_defeat_title_label.text = Texts.DEFEAT
-	_defeat_message_label.text = Texts.DEFEAT_MESSAGE
+	_defeat_message_label.text = GameState.story.defeat_message
 	_retry_button.text = Texts.RETRY_COMBAT
 	_main_menu_button.text = Texts.MAIN_MENU
 	# L'étape courante est toujours le combat perdu : y retourner le relance

@@ -17,8 +17,6 @@ const FADE_DURATION := 1.0
 ## Volume d'un lecteur muet, en décibels.
 const SILENT_DB := -60.0
 const EFFECT_PLAYERS := 8
-## Attente avant de quitter, le temps que le mélangeur lâche les sons.
-const QUIT_DELAY := 0.15
 
 const MENU_MUSIC: AudioStream = preload("res://assets/audio/music/old_tower_inn.mp3")
 const COMBAT_MUSIC: AudioStream = preload("res://assets/audio/music/battle.mp3")
@@ -111,30 +109,15 @@ func _ready() -> void:
 	# Note Godot : `node_added` est émis pour chaque nœud qui entre dans
 	# l'arbre de scène.
 	get_tree().node_added.connect(_on_node_added)
-	get_tree().auto_accept_quit = false
-
-
-## Quitte le jeu proprement : le son est coupé, puis on laisse au mélangeur
-## audio le temps de libérer les sons en cours, sans quoi Godot signale une
-## fuite à la sortie. Sert au bouton Quitter et à la croix de la fenêtre.
-func quit_game() -> void:
-	_release_players()
-	await get_tree().create_timer(QUIT_DELAY).timeout
-	get_tree().quit()
-
-
-# Note Godot : avec `auto_accept_quit` désactivé, fermer la fenêtre envoie
-# seulement cette notification ; c'est à nous de quitter.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		quit_game()
 
 
 func _exit_tree() -> void:
-	_release_players()
+	release_players()
 
 
-func _release_players() -> void:
+## Coupe tous les sons et lâche leurs flux : avant de quitter le jeu (voir
+## SceneRouter.quit_game), sans quoi Godot signale une fuite à la sortie.
+func release_players() -> void:
 	for player: AudioStreamPlayer in _music_players + _effect_players:
 		player.stop()
 		player.stream = null

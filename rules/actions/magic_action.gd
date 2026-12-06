@@ -47,6 +47,17 @@ static func max_charges(combatant: Combatant, magic_item: MagicItemDef) -> int:
 	return mini(magic_item.max_charges_per_use, combatant.quantity_of(magic_item.id))
 
 
+## Refus pour ce nombre de charges, ou vide : de 1 à la limite de l'objet,
+## et pas plus qu'il n'en reste. Vaut pour l'action Magie et pour la Magie
+## préparée.
+static func charges_reason_for(caster: Combatant, magic_item: MagicItemDef, p_charges: int) -> StringName:
+	if p_charges < 1 or p_charges > magic_item.max_charges_per_use:
+		return INVALID_CHOICE
+	if caster.quantity_of(magic_item.id) < p_charges:
+		return NO_USES_LEFT
+	return &""
+
+
 ## Objet magique que `combatant` porte (la baguette), ou `null`.
 static func magic_item_of(combatant: Combatant) -> MagicItemDef:
 	for owned in combatant.items:
@@ -128,10 +139,9 @@ func _validate(state: CombatState) -> StringName:
 	# saurait pas (il ne compte que ce qui manque, `lost`).
 	if item == null or actor.item_by_id(item.id) == null or Inventory.carried(actor, item) <= 0:
 		return NO_WEAPON
-	if charges < 1 or charges > item.max_charges_per_use:
-		return INVALID_CHOICE
-	if actor.quantity_of(item.id) < charges:
-		return NO_USES_LEFT
+	var charges_reason := charges_reason_for(actor, item, charges)
+	if not charges_reason.is_empty():
+		return charges_reason
 	if targets.size() != darts_for(item, charges):
 		return INVALID_CHOICE
 	for target in targets:

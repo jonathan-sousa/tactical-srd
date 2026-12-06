@@ -47,4 +47,5 @@ dialogue = ExtResource("7_victory")
 script = ExtResource("1_etlnp")
 party = Array[StringName]([&"fighter_lvl1", &"rogue_lvl1"])
 first_step = &"intro"
+defeat_message = "Le Guerrier et Tobin tombent sous les lames gobelines. La route de Pierrefeu s'arrête ici… pour cette fois."
 steps = Array[ExtResource("2_1fs8j")]([SubResource("Resource_intro"), SubResource("Resource_ambush"), SubResource("Resource_after_ambush"), SubResource("Resource_band"), SubResource("Resource_victory")])

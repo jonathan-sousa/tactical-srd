@@ -55,7 +55,6 @@ const CONTROLS_TITLE := "Commandes du combat"
 const RESUME := "Reprendre"
 const BACK_TO_MENU := "Retour au menu"
 const BACK := "Retour"
-const DEFEAT_MESSAGE := "Le Guerrier et Tobin tombent sous les lames gobelines. La route de Pierrefeu s'arrête ici… pour cette fois."
 const NARRATOR := "Narrateur"
 const RETRY_COMBAT := "Réessayer le combat"
 const MAIN_MENU := "Menu principal"
@@ -211,21 +210,22 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	ReadyAction.ID: "Préparer",
 }
 
-## Une phrase par action, pour sa bulle : elle doit rester courte.
+## Une phrase par action, pour sa bulle : elle doit rester courte. Les
+## valeurs (`%s`, `%d`) viennent des fiches : voir HudTexts.action_description.
 const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	StandardAction.DASH: "Déplacement en plus, égal à votre vitesse, pour ce tour.",
 	StandardAction.DISENGAGE: "Vos déplacements ne provoquent pas d'attaque d'opportunité ce tour-ci.",
 	StandardAction.DODGE: "Jusqu'à votre prochain tour, les attaques des ennemis que vous voyez ont le désavantage.",
-	SecondWindAction.ID: "Regagnez 1d10 + 1 PV. Deux utilisations par partie.",
+	SecondWindAction.ID: "Regagnez %s PV. %d utilisations ; un repos court en rend %d.",
 	SearchAction.ID: "Perception contre la Discrétion de chaque ennemi caché : atteinte, il est trouvé.",
-	StandUpAction.ID: "Coûte la moitié de votre vitesse (3 cases).",
+	StandUpAction.ID: "Coûte la moitié de votre vitesse (%s).",
 	HideAction.ID: "Discrétion contre DD 15, hors de vue de tout ennemi.",
 	HelpAction.ID:
 	"Au contact : distraire un ennemi (avantage à un allié) ou stabiliser un mourant (Médecine DD 10). Ou aider un allié en vue : avantage à son prochain test d'une compétence que vous maîtrisez.",
 	StudyAction.ID:
 	"Intelligence (Arcanes) DD 10 sur un ennemi en vue : réussi, ses PV, ses attaques et ses capacités sont connus pour toute la partie.",
 	MagicAction.ID:
-	"Baguette : Projectile magique, 1 à 3 charges, 3 à 5 fléchettes de 1d4 + 1 qui touchent toujours, à répartir entre les créatures en vue (24 cases).",
+	"%s : %s, 1 à %d charges, %d à %d fléchettes de %s qui touchent toujours, à répartir entre les créatures en vue (%s).",
 	InfluenceAction.ID:
 	"Pousser un ennemi en sang, ou le dernier debout, à fuir (Intimidation) ou à se rendre (Persuasion) : DD 15, avec le désavantage.",
 	InteractAction.ID: "Sortir, ranger ou ramasser une arme. Gratuit une fois par tour, puis une action.",
