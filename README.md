@@ -205,6 +205,7 @@ data/
   encounters/
   dialogues/
   story.tres   l'histoire : ses étapes et le groupe qui la joue
+  unarmed_strike.tres  la frappe à mains nues, commune à tous
 scenes/        title, menu, dialogue, combat, options, credits
 ui/            composants réutilisables, Theme commun, textes et palette
 assets/        tuiles, sprites, interface, police et sons (voir assets/CREDITS.md)
