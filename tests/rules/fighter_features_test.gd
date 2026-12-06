@@ -96,6 +96,19 @@ func test_great_weapon_fighting_needs_a_two_handed_weapon() -> void:
 	assert_int(result.damage).is_equal(4)
 
 
+## « a Melee weapon that you are holding with two hands » : une arme
+## Polyvalente n'y a droit que si l'autre main est libre (avant la 1.8.2,
+## toujours). Aucune arme Polyvalente dans le jeu : on en fabrique une.
+func test_great_weapon_fighting_needs_both_hands_on_a_versatile_weapon() -> void:
+	_start_next_to_goblin()
+	var versatile := Fixtures.flail()
+	versatile.properties.append(WeaponDef.VERSATILE)
+	_fighter.held.assign([versatile])
+	assert_int(Features.weapon_die_floor(_fighter, versatile, false)).is_equal(3)
+	_fighter.held.append(Fixtures.dagger())
+	assert_int(Features.weapon_die_floor(_fighter, versatile, false)).is_equal(1)
+
+
 func test_great_weapon_fighting_needs_the_style() -> void:
 	Fixtures.remove_feature(_definition, Feature.GREAT_WEAPON_FIGHTING)
 	_start_next_to_goblin()
