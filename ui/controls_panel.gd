@@ -12,7 +12,7 @@ signal closed
 const WIDTH := 640.0
 const LIST_HEIGHT := 420.0
 
-var _list: RichTextLabel
+var _list_label: RichTextLabel
 var _back_button: Button
 
 
@@ -26,12 +26,12 @@ func _ready() -> void:
 	title.theme_type_variation = &"HeadingLabel"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
-	_list = RichTextLabel.new()
-	_list.bbcode_enabled = true
-	_list.fit_content = false
-	_list.custom_minimum_size = Vector2(0, LIST_HEIGHT)
-	_list.text = Texts.controls_text()
-	box.add_child(_list)
+	_list_label = RichTextLabel.new()
+	_list_label.bbcode_enabled = true
+	_list_label.fit_content = false
+	_list_label.custom_minimum_size = Vector2(0, LIST_HEIGHT)
+	_list_label.text = Texts.controls_text()
+	box.add_child(_list_label)
 	_back_button = Button.new()
 	_back_button.text = Texts.CHOICE_BACK
 	_back_button.custom_minimum_size = Vector2(0, 44)
@@ -41,12 +41,12 @@ func _ready() -> void:
 
 ## Le texte suit la disposition du clavier : à recalculer à chaque ouverture.
 func refresh() -> void:
-	_list.text = Texts.controls_text()
+	_list_label.text = Texts.controls_text()
 	_back_button.grab_focus()
 
 
 func text() -> String:
-	return _list.get_parsed_text()
+	return _list_label.get_parsed_text()
 
 
 func _unhandled_input(event: InputEvent) -> void:

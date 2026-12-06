@@ -187,7 +187,7 @@ func setup(encounter: EncounterDef) -> void:
 		_items_layer = Node2D.new()
 		_items_layer.name = "GroundItems"
 		add_child(_items_layer)
-		_items_layer.draw.connect(_draw_ground_items)
+		_items_layer.draw.connect(_on_items_layer_draw)
 	queue_redraw()
 
 
@@ -345,7 +345,7 @@ func _draw() -> void:
 
 ## Objets au sol, dans le coin bas gauche de leur case, au-dessus du pion
 ## (ils n'en cachent que le coin), décalés s'ils sont plusieurs.
-func _draw_ground_items() -> void:
+func _on_items_layer_draw() -> void:
 	var layer := _items_layer
 	for cell: Vector2i in ground_items:
 		var items: Array = ground_items[cell]

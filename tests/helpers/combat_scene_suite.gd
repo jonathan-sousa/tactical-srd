@@ -205,7 +205,7 @@ func _command_bar() -> CommandBar:
 
 ## Touche affichée dans le badge d'un bouton de la barre.
 func _badge(button: Button) -> String:
-	return (button.get_node("KeyBadge") as Label).text
+	return (button.get_node("KeyBadgeLabel") as Label).text
 
 
 func _hint() -> String:

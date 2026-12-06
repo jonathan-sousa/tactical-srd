@@ -11,7 +11,7 @@ const INSPIRATION_KEY := "heroic_inspiration"
 ## Listes de la section « Choix en combat », par clé.
 var _choice_pickers: Dictionary[String, OptionButton] = {}
 ## Liste de la vitesse des combats.
-var _speed_picker: OptionButton
+var _speed_option_button: OptionButton
 
 @onready var _options_title_label: Label = %OptionsTitleLabel
 @onready var _volume_label: Label = %VolumeLabel
@@ -104,15 +104,16 @@ func _build_choices() -> void:
 	speed_label.tooltip_text = Texts.COMBAT_SPEED_TOOLTIP
 	speed_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	speed_line.add_child(speed_label)
-	_speed_picker = OptionButton.new()
-	_speed_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_speed_picker.tooltip_text = Texts.COMBAT_SPEED_TOOLTIP
+	_speed_option_button = OptionButton.new()
+	_speed_option_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_speed_option_button.tooltip_text = Texts.COMBAT_SPEED_TOOLTIP
 	for speed: int in Texts.COMBAT_SPEED_NAMES:
-		_speed_picker.add_item(Texts.COMBAT_SPEED_NAMES[speed], speed)
-	_speed_picker.item_selected.connect(
-		func(index: int) -> void: Settings.set_combat_speed(_speed_picker.get_item_id(index) as Settings.CombatSpeed)
+		_speed_option_button.add_item(Texts.COMBAT_SPEED_NAMES[speed], speed)
+	_speed_option_button.item_selected.connect(
+		func(index: int) -> void:
+			Settings.set_combat_speed(_speed_option_button.get_item_id(index) as Settings.CombatSpeed)
 	)
-	speed_line.add_child(_speed_picker)
+	speed_line.add_child(_speed_option_button)
 	content.add_child(speed_line)
 	content.move_child(speed_line, _options_back_button.get_index())
 	var header := Label.new()
@@ -181,7 +182,7 @@ func _on_choice_selected(index: int, key: String, picker: OptionButton) -> void:
 
 
 func _sync_choices() -> void:
-	_speed_picker.select(_speed_picker.get_item_index(int(Settings.combat_speed)))
+	_speed_option_button.select(_speed_option_button.get_item_index(int(Settings.combat_speed)))
 	for key: String in _choice_pickers:
 		var picker := _choice_pickers[key]
 		var value := int(Settings.inspiration_offer) if key == INSPIRATION_KEY else int(Settings.choice(key))

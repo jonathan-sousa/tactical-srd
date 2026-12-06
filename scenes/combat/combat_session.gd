@@ -68,8 +68,8 @@ var panel: CharacterPanel
 var initiative_bar: InitiativeBar
 var end_turn_button: Button
 var decision_panel: PanelContainer
-var decision_yes: Button
-var decision_no: Button
+var decision_yes_button: Button
+var decision_no_button: Button
 ## Bulle d'information au survol du plateau (voir BoardTooltip).
 var tooltip: BoardTooltip
 ## Bulle d'un bouton de la barre, en bas du panneau de droite.

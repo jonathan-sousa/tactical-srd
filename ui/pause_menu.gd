@@ -38,7 +38,7 @@ func _ready() -> void:
 	_resume_button.pressed.connect(close)
 	_pause_options_button.pressed.connect(_on_options_pressed)
 	_back_to_menu_button.pressed.connect(_on_menu_pressed)
-	_pause_options_panel.closed.connect(_close_options)
+	_pause_options_panel.closed.connect(_on_options_closed)
 	# Page « Commandes » : un bouton après Options, et sa page, centrée.
 	_controls_button = Button.new()
 	_controls_button.text = Texts.CONTROLS
@@ -51,7 +51,7 @@ func _ready() -> void:
 	add_child(_controls_center)
 	_controls_panel = ControlsPanel.new()
 	_controls_center.add_child(_controls_panel)
-	_controls_panel.closed.connect(_close_controls)
+	_controls_panel.closed.connect(_on_controls_closed)
 
 
 func is_open() -> bool:
@@ -89,7 +89,7 @@ func _on_options_pressed() -> void:
 
 ## Retour des options vers les boutons de la pause (Échap y compris : le
 ## panneau d'options, plus profond dans l'arbre, reçoit la touche en premier).
-func _close_options() -> void:
+func _on_options_closed() -> void:
 	_options_center.visible = false
 	_panel.visible = true
 	_pause_options_button.grab_focus()
@@ -101,7 +101,7 @@ func _on_controls_pressed() -> void:
 	_controls_panel.refresh()
 
 
-func _close_controls() -> void:
+func _on_controls_closed() -> void:
 	_controls_center.visible = false
 	_panel.visible = true
 	_controls_button.grab_focus()
