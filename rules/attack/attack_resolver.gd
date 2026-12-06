@@ -7,39 +7,6 @@ class_name AttackResolver
 extends RefCounted
 
 
-## Attaque complète sans capacité particulière : jet d'attaque, puis dégâts
-## si elle touche.
-static func resolve(
-	attacker: Combatant,
-	target: Combatant,
-	weapon: WeaponDef,
-	dice: Dice,
-	mode: Dice.RollMode = Dice.RollMode.NORMAL,
-) -> AttackResult:
-	var result := roll_attack(attacker, target, weapon, dice, mode)
-	if result.hit:
-		roll_damage(result, dice)
-	return result
-
-
-## Jet d'attaque seul : d20, total, touché ou raté. Pas de dégâts.
-## `automatic_critical` : toute touche est un coup critique. `cover_bonus` :
-## abri de la cible, ajouté à sa CA. La Chance du Halfelin n'y est pas : elle
-## se décide (voir D20Test).
-static func roll_attack(
-	attacker: Combatant,
-	target: Combatant,
-	weapon: WeaponDef,
-	dice: Dice,
-	mode: Dice.RollMode = Dice.RollMode.NORMAL,
-	automatic_critical: bool = false,
-	cover_bonus: int = 0,
-) -> AttackResult:
-	var result := prepare_attack(attacker, target, weapon, automatic_critical, cover_bonus)
-	_apply_roll(result, dice.roll_d20(mode))
-	return result
-
-
 ## Attaque prête à recevoir son d20 (voir `with_roll`) : bonus d'attaque, CA
 ## de la cible, abri.
 static func prepare_attack(
@@ -62,7 +29,8 @@ static func prepare_attack(
 	return result
 
 
-## Même attaque avec un autre d20 (relance de l'Inspiration héroïque).
+## L'attaque préparée avec son d20 : touché ou raté, critique. Une copie, pour
+## relancer le d20 (Inspiration héroïque) sans toucher au premier résultat.
 static func with_roll(previous: AttackResult, roll: D20Roll) -> AttackResult:
 	var result := AttackResult.new()
 	result.attacker = previous.attacker
@@ -80,15 +48,6 @@ static func with_roll(previous: AttackResult, roll: D20Roll) -> AttackResult:
 	result.automatic_critical = previous.automatic_critical
 	_apply_roll(result, roll)
 	return result
-
-
-## Dégâts d'une attaque qui touche : dés de l'arme + modificateur. Au
-## critique, seuls les dés sont doublés. `die_floor` : plus petite valeur
-## d'un dé de l'arme (Features.weapon_die_floor). Savage Attacker (deux jets,
-## le joueur garde l'un) passe par AttackSequence. Les dés en plus des
-## capacités (`roll_extra_damage`) sont lancés à part.
-static func roll_damage(result: AttackResult, dice: Dice, die_floor: int = 1) -> void:
-	set_weapon_damage(result, roll_weapon_damage(result, dice, die_floor))
 
 
 ## Lance les dés de l'arme d'une touche, modificateur compris (doublés au

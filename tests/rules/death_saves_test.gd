@@ -12,7 +12,7 @@ var _goblin: Combatant
 func _start(goblin_cell: Vector2i = Vector2i(1, 1), fighter: CharacterDef = null) -> void:
 	var cells: Array[Vector2i] = [goblin_cell]
 	var definition := fighter if fighter != null else Fixtures.bare_fighter()
-	_state = CombatState.create(
+	_state = Fixtures.solo_combat(
 		Fixtures.encounter(Vector2i(12, 3), Vector2i(0, 1), cells, [], Fixtures.goblin_warrior()), definition
 	)
 	_state.start(FixedDice.new([10, 5]))

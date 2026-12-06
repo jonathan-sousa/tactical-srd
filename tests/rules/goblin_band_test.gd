@@ -192,7 +192,8 @@ func test_band_fights_to_the_end_with_legal_actions_only() -> void:
 			CombatState.create_party(registry.encounter(&"goblin_band"), party), Dice.seeded(seed_value)
 		)
 		simulator.start()
-		simulator.run_to_end()
+		while not simulator.is_finished():
+			simulator.step()
 		(
 			assert_bool(simulator.state.over)
 			. override_failure_message("Graine %d : combat pas fini." % seed_value)

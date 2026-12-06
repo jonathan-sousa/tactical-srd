@@ -9,7 +9,7 @@ var _goblin: Combatant
 ## Initiative : Guerrier 10 + 1, Gobelin 5 + 2 : le Guerrier commence.
 func before_test() -> void:
 	var cells: Array[Vector2i] = [Vector2i(4, 3)]
-	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.bare_fighter())
+	_state = Fixtures.solo_combat(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.bare_fighter())
 	_state.start(FixedDice.new([10, 5]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
@@ -70,7 +70,7 @@ func test_dodge_gives_disadvantage_until_the_dodger_next_turn() -> void:
 func test_dodge_does_not_help_against_an_unseen_attacker() -> void:
 	var cells: Array[Vector2i] = [Vector2i(2, 0)]
 	var blocked: Array[Vector2i] = [Vector2i(1, 0)]
-	var state := CombatState.create(
+	var state := Fixtures.solo_combat(
 		Fixtures.encounter(Vector2i(12, 8), Vector2i(0, 0), cells, blocked), Fixtures.bare_fighter()
 	)
 	var fighter := state.combatants[0]

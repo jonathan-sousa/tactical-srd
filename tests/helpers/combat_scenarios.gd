@@ -97,8 +97,10 @@ static func _has(sim: CombatSimulator, script: Script) -> bool:
 ## Combat de l'histoire (vraies données), joué jusqu'au bout avec cette graine.
 static func play(seed_value: int) -> CombatSimulator:
 	var registry := DataRegistry.load_from()
-	var state := CombatState.create(registry.encounter(&"goblin_ambush"), registry.character(&"fighter_lvl1"))
+	var fighter: Array[CharacterDef] = [registry.character(&"fighter_lvl1")]
+	var state := CombatState.create_party(registry.encounter(&"goblin_ambush"), fighter)
 	var sim := CombatSimulator.new(state, Dice.seeded(seed_value))
 	sim.start()
-	sim.run_to_end()
+	while not sim.is_finished():
+		sim.step()
 	return sim

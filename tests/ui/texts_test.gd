@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
+const TestAttacks := preload("res://tests/helpers/test_attacks.gd")
 ## Capacité du jeu, pour son nom court dans le journal.
 const NIMBLE_ESCAPE := preload("res://data/features/nimble_escape.tres")
 
@@ -20,7 +21,7 @@ func _codes(script: Script) -> Array[StringName]:
 func _goblin_attacks(values: Array[int], mode: Dice.RollMode = Dice.RollMode.NORMAL) -> AttackResult:
 	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
-	return AttackResolver.resolve(goblin, fighter, Fixtures.scimitar(), FixedDice.new(values), mode)
+	return TestAttacks.resolve(goblin, fighter, Fixtures.scimitar(), FixedDice.new(values), mode)
 
 
 func test_hit_lines_split_outcome_and_roll_detail() -> void:
@@ -103,8 +104,8 @@ func test_opportunity_attack_line_shows_disadvantage_reason() -> void:
 func test_great_weapon_fighting_shows_raised_dice() -> void:
 	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
 	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
-	var result := AttackResolver.roll_attack(fighter, goblin, Fixtures.greatsword(), FixedDice.new([15]))
-	AttackResolver.roll_damage(result, FixedDice.new([1, 5]), 3)
+	var result := TestAttacks.roll(fighter, goblin, Fixtures.greatsword(), FixedDice.new([15]))
+	TestAttacks.roll_damage(result, FixedDice.new([1, 5]), 3)
 	assert_str(LogTexts.attack_summary(result)).ends_with("touché, 11 dégâts tranchants")
 	assert_str(LogTexts.attack_detail(result)).ends_with("2d6+3 : 1→3 + 5 + 3")
 
@@ -112,7 +113,7 @@ func test_great_weapon_fighting_shows_raised_dice() -> void:
 func test_savage_attacker_shows_the_discarded_roll() -> void:
 	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
 	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
-	var result := AttackResolver.roll_attack(fighter, goblin, Fixtures.greatsword(), FixedDice.new([15]))
+	var result := TestAttacks.roll(fighter, goblin, Fixtures.greatsword(), FixedDice.new([15]))
 	# Savage Attacker : deux jets, le plus bas gardé (KeepDamageRollAction).
 	var dice := FixedDice.new([6, 5, 1, 3])
 	result.discarded_damage_roll = AttackResolver.roll_weapon_damage(result, dice, 1)
@@ -124,7 +125,7 @@ func test_savage_attacker_shows_the_discarded_roll() -> void:
 func test_thrown_javelin_line() -> void:
 	var fighter := Combatant.new(Fixtures.fighter_lvl1(), Combatant.Side.PLAYER)
 	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
-	var result := AttackResolver.resolve(fighter, goblin, Fixtures.javelin(), FixedDice.new([5]))
+	var result := TestAttacks.resolve(fighter, goblin, Fixtures.javelin(), FixedDice.new([5]))
 	result.ranged = true
 	assert_str(LogTexts.attack_summary(result)).starts_with("Guerrier lance (Javelot) : ")
 	assert_str(LogTexts.attack_detail(result)).starts_with("5 + 5 = 10")
@@ -138,7 +139,7 @@ func test_every_damage_type_has_a_label() -> void:
 func test_goblin_advantage_die_is_shown() -> void:
 	var goblin := Combatant.new(Fixtures.goblin_warrior(), Combatant.Side.ENEMY)
 	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
-	var result := AttackResolver.resolve(
+	var result := TestAttacks.resolve(
 		goblin, fighter, Fixtures.scimitar(), FixedDice.new([7, 15, 3]), Dice.RollMode.ADVANTAGE
 	)
 	var advantage_damage := goblin.definition.feature(Feature.ADVANTAGE_DAMAGE)
@@ -150,10 +151,10 @@ func test_goblin_advantage_die_is_shown() -> void:
 func test_automatic_critical_on_an_unconscious_target_is_explained() -> void:
 	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
-	var result := AttackResolver.roll_attack(
+	var result := TestAttacks.roll(
 		goblin, fighter, Fixtures.scimitar(), FixedDice.new([12]), Dice.RollMode.NORMAL, true
 	)
-	AttackResolver.roll_damage(result, FixedDice.new([1, 1]))
+	TestAttacks.roll_damage(result, FixedDice.new([1, 1]))
 	assert_str(LogTexts.attack_summary(result)).contains("coup critique (cible inconsciente au contact)")
 
 
@@ -330,7 +331,7 @@ func test_every_reveal_reason_has_its_own_line() -> void:
 func test_cover_is_shown_next_to_the_armor_class() -> void:
 	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
-	var result := AttackResolver.roll_attack(
+	var result := TestAttacks.roll(
 		goblin, fighter, Fixtures.scimitar(), FixedDice.new([13]), Dice.RollMode.NORMAL, false, Cover.HALF_COVER_BONUS
 	)
 	assert_str(LogTexts.attack_detail(result)).is_equal("13 + 4 = 17 contre CA 18 (abri partiel, +2 CA)")

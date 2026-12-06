@@ -85,16 +85,6 @@ var _initiative_asked: Array[Combatant] = []
 var _active_index: int = -1
 
 
-## Combat d'un seul personnage joueur. `player_hp` : ses PV au début du
-## combat (ceux qui lui restent dans l'histoire). Par défaut, ses PV maximum.
-static func create(p_encounter: EncounterDef, player: CharacterDef, player_hp: int = -1) -> CombatState:
-	var definitions: Array[CharacterDef] = [player]
-	var state := create_party(p_encounter, definitions)
-	if player_hp >= 0:
-		state.combatants[0].hp = mini(player_hp, player.max_hp)
-	return state
-
-
 ## Combat d'un groupe : chaque personnage part de la case de départ de même
 ## rang dans la rencontre, avec les PV et ressources de sa fiche, ou ceux de
 ## `members` (même ordre) quand il les a dépensés plus tôt dans l'histoire.

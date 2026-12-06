@@ -20,7 +20,7 @@ func _fight(
 		Vector2i(12, 8), fighter_cell, goblin_cells, blocked, goblin if goblin != null else Fixtures.goblin_warrior()
 	)
 	encounter.low_walls = low_walls
-	_state = CombatState.create(encounter, Fixtures.fighter_lvl1())
+	_state = Fixtures.solo_combat(encounter, Fixtures.fighter_lvl1())
 	var rolls: Array = [1, 20]
 	for i in goblin_cells.size() - 1:
 		rolls.append(1)

@@ -10,7 +10,7 @@ var _goblin: Combatant
 ## Initiative : Guerrier 1 + 1, Gobelin 20 + 2 : le Gobelin commence.
 func before_test() -> void:
 	var cells: Array[Vector2i] = [Vector2i(4, 3)]
-	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.bare_fighter())
+	_state = Fixtures.solo_combat(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.bare_fighter())
 	_state.start(FixedDice.new([1, 20]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
@@ -66,7 +66,7 @@ func test_opportunity_attack_hits_then_the_move_resumes() -> void:
 ## ne reparte (avant la 1.8.2, il repartait aussitôt).
 func test_the_move_waits_for_the_damage_choice_of_an_opportunity_attack() -> void:
 	var cells: Array[Vector2i] = [Vector2i(4, 3)]
-	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.fighter_lvl1())
+	_state = Fixtures.solo_combat(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.fighter_lvl1())
 	_state.start(FixedDice.new([1, 20]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]
@@ -88,7 +88,7 @@ func test_the_move_waits_for_the_damage_choice_of_an_opportunity_attack() -> voi
 ## qui a ouvert la fenêtre (avant la 1.8.2, l'épée, refusée).
 func test_the_automatic_opportunity_attack_takes_a_usable_weapon() -> void:
 	var cells: Array[Vector2i] = [Vector2i(4, 3)]
-	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.fighter_lvl1())
+	_state = Fixtures.solo_combat(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.fighter_lvl1())
 	_state.start(FixedDice.new([1, 20]))
 	_fighter = _state.combatants[0]
 	_goblin = _state.combatants[1]

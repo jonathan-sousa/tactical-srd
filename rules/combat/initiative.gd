@@ -1,6 +1,6 @@
 ## Ordre d'initiative : d20 + bonus d'initiative de la fiche, du plus haut au
-## plus bas. `modes` donne l'avantage (caché, donc Invisible) ou le
-## désavantage (surpris) de certains combattants.
+## plus bas. Les jets sont lancés par CombatState, avec l'avantage (caché,
+## donc Invisible) ou le désavantage (surpris) de certains combattants.
 ##
 ## Égalité (SRD « Ties ») : entre un monstre et un personnage, le MJ décide,
 ## et le jeu fait passer le personnage d'abord (docs/rules-deviations.md,
@@ -8,18 +8,6 @@
 ## InitiativeTieWindow) ; sinon, l'ordre de la liste fournie.
 class_name Initiative
 extends RefCounted
-
-
-static func roll_order(
-	combatants: Array[Combatant],
-	dice: Dice,
-	modes: Dictionary[Combatant, Dice.RollMode] = {},
-) -> Array[InitiativeEntry]:
-	var entries: Array[InitiativeEntry] = []
-	for combatant in combatants:
-		var roll := dice.roll_d20(modes.get(combatant, Dice.RollMode.NORMAL))
-		entries.append(InitiativeEntry.new(combatant, roll, combatant.definition.initiative_bonus))
-	return sort(entries)
 
 
 ## Classe des jets d'initiative : du plus haut total au plus bas.

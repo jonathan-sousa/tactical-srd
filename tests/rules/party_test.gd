@@ -74,14 +74,6 @@ func test_party_members_start_on_their_cells_in_order() -> void:
 	assert_int(state.combatants[2].side).is_equal(Combatant.Side.ENEMY)
 
 
-func test_single_player_creation_still_works() -> void:
-	var state := CombatState.create(
-		Fixtures.encounter(Vector2i(7, 1), Vector2i(0, 0), [Vector2i(6, 0)]), Fixtures.bare_fighter(), 5
-	)
-	assert_int(state.party().size()).is_equal(1)
-	assert_int(state.party()[0].hp).is_equal(5)
-
-
 # --- Se déplacer à travers un allié ------------------------------------------
 
 

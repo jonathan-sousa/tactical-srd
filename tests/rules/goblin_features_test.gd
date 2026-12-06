@@ -10,7 +10,7 @@ var _goblin: Combatant
 ## donnée. Le Gobelin commence (5 + 1 contre 10 + 2).
 func _start(goblin_cell: Vector2i) -> void:
 	var cells: Array[Vector2i] = [goblin_cell]
-	_state = CombatState.create(
+	_state = Fixtures.solo_combat(
 		Fixtures.encounter(Vector2i(30, 3), Vector2i(0, 1), cells, [], Fixtures.goblin_warrior()),
 		Fixtures.bare_fighter()
 	)

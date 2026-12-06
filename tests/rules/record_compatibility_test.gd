@@ -102,6 +102,9 @@ func _assert_replays_to_the_same_outcome(recorded: CombatRecord) -> void:
 func test_every_recordable_action_has_a_reader() -> void:
 	# Le RECORD déclaré par chaque script de rules/, sous-dossiers compris.
 	var declared: Dictionary[String, String] = {}
+	# La table des lecteurs est privée : le jeu ne s'en sert qu'à travers
+	# action_from_dict, le test la lit directement.
+	var readable := CombatRecord._decoders().keys()
 	for path in _scripts(RULES_DIR):
 		var constants := (load(path) as Script).get_script_constant_map()
 		if not constants.has("RECORD"):
@@ -110,13 +113,13 @@ func test_every_recordable_action_has_a_reader() -> void:
 		if declared.has(type):
 			fail("RECORD « %s » déclaré deux fois : %s et %s" % [type, declared[type], path])
 		declared[type] = path
-		if not CombatRecord.known_types().has(type):
+		if not readable.has(type):
 			fail("%s déclare RECORD « %s » mais CombatRecord ne sait pas le lire." % [path, type])
 		# Nomenclature : une action proposée au joueur a aussi son ID.
 		if typeof(constants.get("ID")) != TYPE_STRING_NAME:
 			fail("%s déclare RECORD mais pas d'ID (StringName)." % path)
 	# Et la table ne lit rien que personne ne déclare.
-	for type in CombatRecord.known_types():
+	for type: String in readable:
 		if not declared.has(type):
 			fail("CombatRecord lit « %s », qu'aucune action ne déclare." % type)
 	assert_int(declared.size()).is_equal(31)
