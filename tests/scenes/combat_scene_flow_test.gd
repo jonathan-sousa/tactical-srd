@@ -161,7 +161,9 @@ func test_pause_freezes_the_enemy_turn() -> void:
 	assert_object(_state().active()).is_same(_goblin())
 
 	get_tree().paused = true
-	await _runner.simulate_frames(40, 100)
+	# 4 s de jeu en pause, en accéléré (la suite du tour aussi).
+	_runner.set_time_factor(9)
+	await get_tree().create_timer(4.0).timeout
 	assert_that(_goblin().cell).is_equal(goblin_start)
 	assert_object(_state().active()).is_same(_goblin())
 

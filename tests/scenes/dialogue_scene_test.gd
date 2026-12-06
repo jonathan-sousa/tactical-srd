@@ -64,8 +64,11 @@ func test_enter_shows_whole_line_then_next_line() -> void:
 
 
 func test_line_finishes_typing_by_itself() -> void:
-	# 3 s de jeu simulées : assez pour écrire la première réplique.
-	await _runner.simulate_frames(30, 100)
+	# 3 s de jeu, en accéléré : assez pour écrire la première réplique.
+	# Note Godot : Engine.time_scale (que règle set_time_factor) accélère le
+	# temps du jeu, minuteries comprises.
+	_runner.set_time_factor(9)
+	await get_tree().create_timer(3.0).timeout
 	assert_bool(_scene.is_typing()).is_false()
 
 
