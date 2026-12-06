@@ -5,6 +5,10 @@
 class_name ReadiedPlan
 extends RefCounted
 
+## Réponses qui demandent, au déclencheur, une créature ou un geste parmi
+## plusieurs (voir `responses`).
+const CHOICE_RESPONSES: Array[StringName] = [HelpAction.ID, StudyAction.ID, InfluenceAction.ID, InteractAction.ID]
+
 var combatant: Combatant
 ## Réponse : AttackAction.ID, MoveAction.ID, ou l'identifiant d'une
 ## action (StandardAction.DODGE, SearchAction.ID…).
@@ -45,6 +49,80 @@ func is_grapple_or_shove() -> bool:
 	return unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID or unarmed_mode == UnarmedStrikeAction.SHOVE_ID
 
 
+## Se déplacer, Foncer ou Se désengager : la case se choisit au déclencheur.
+func is_move() -> bool:
+	return ReadyAction.MOVES.has(response)
+
+
+## Aider, Étudier, Influencer ou Interagir : une créature ou un geste à
+## choisir au déclencheur.
+func has_choices() -> bool:
+	return CHOICE_RESPONSES.has(response)
+
+
+## Le déplacement préparé jusqu'à `cell`, joué par la réaction : Se
+## désengager ne provoque pas d'attaque d'opportunité (décision de MJ).
+func move_to(cell: Vector2i) -> MoveAction:
+	return MoveAction.readied_move(combatant, cell, response == StandardAction.DISENGAGE)
+
+
+## Le sort préparé libéré sur `targets`, une créature par fléchette : ses
+## charges sont déjà dépensées.
+func release_magic(targets: Array[Combatant]) -> MagicAction:
+	var release := MagicAction.new(combatant, item, charges, targets)
+	release.readied = true
+	return release
+
+
+## Les actions qui jouent la réponse contre `enemy`, celui qui a déclenché,
+## marquées `readied` et encore à valider : l'attaque (ou Agripper,
+## Pousser), Esquiver, Chercher, Se cacher, Se libérer ; pour Aider et
+## Étudier, une par autre créature ; pour Influencer, une par créature et
+## par façon ; pour Interagir, un geste par objet. Vide pour un déplacement
+## ou un sort, qui attendent une case ou des cibles (`move_to`,
+## `release_magic`).
+func responses(state: CombatState, enemy: Combatant) -> Array[Action]:
+	var found: Array[Action] = []
+	if is_move() or response == MagicAction.ID:
+		return found
+	match response:
+		AttackAction.ID:
+			if is_grapple_or_shove():
+				found.append(UnarmedStrikeAction.new(combatant, enemy, UnarmedStrikeAction.mode_of(unarmed_mode)))
+			else:
+				found.append(AttackAction.new(combatant, enemy, weapon))
+		StandardAction.DODGE:
+			found.append(StandardAction.new(combatant, StandardAction.DODGE))
+		SearchAction.ID:
+			found.append(SearchAction.new(combatant))
+		HideAction.ID:
+			found.append(HideAction.new(combatant))
+		HelpAction.ID:
+			for other in state.combatants:
+				if other != combatant:
+					found.append(HelpAction.new(combatant, other))
+		StudyAction.ID:
+			for other in state.combatants:
+				if other != combatant:
+					found.append(StudyAction.new(combatant, other))
+		InfluenceAction.ID:
+			for other in state.combatants:
+				for skill in InfluenceAction.SKILLS:
+					if other != combatant:
+						found.append(InfluenceAction.new(combatant, other, skill))
+		InteractAction.ID:
+			for owned in combatant.items:
+				found.append(InteractAction.draw(combatant, owned))
+				found.append(InteractAction.stow(combatant, owned))
+			for ground_item in GroundItems.items_in_reach(state, combatant):
+				found.append(InteractAction.pick_up(combatant, ground_item.item.id, ground_item.cell))
+		_:
+			found.append(EscapeGrappleAction.new(combatant))
+	for action in found:
+		action.readied = true
+	return found
+
+
 ## `action` est-elle la réponse préparée, jouée en réaction contre `enemy`,
 ## la créature qui a rempli le déclencheur (pour une attaque) ? Foncer
 ## préparé est un déplacement jusqu'à sa vitesse ; Se désengager préparé, un
@@ -56,11 +134,7 @@ func accepts(action: Action, enemy: Combatant) -> bool:
 		AttackAction.ID:
 			if is_grapple_or_shove():
 				var strike := action as UnarmedStrikeAction
-				var mode := (
-					UnarmedStrikeAction.Mode.GRAPPLE
-					if unarmed_mode == UnarmedStrikeAction.GRAPPLE_ID
-					else UnarmedStrikeAction.Mode.SHOVE
-				)
+				var mode := UnarmedStrikeAction.mode_of(unarmed_mode)
 				return strike != null and not strike.opportunity and strike.mode == mode and strike.target == enemy
 			var attack := action as AttackAction
 			return attack != null and not attack.off_hand and attack.weapon == weapon and attack.target == enemy

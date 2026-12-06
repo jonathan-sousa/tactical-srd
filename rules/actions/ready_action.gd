@@ -41,6 +41,10 @@ const RESPONSES: Array[StringName] = [
 	EscapeGrappleAction.ID,
 ]
 
+## Réponses qui se jouent en se déplaçant : la case se choisit au
+## déclencheur (voir ReadiedPlan.move_to).
+const MOVES: Array[StringName] = [MoveAction.ID, StandardAction.DASH, StandardAction.DISENGAGE]
+
 ## Déclencheurs.
 const ADJACENT := &"adjacent"
 const IN_RANGE := &"in_range"
@@ -80,6 +84,21 @@ func _init(
 	if weapon == null:
 		weapon = p_actor.melee_weapon() if p_actor.melee_weapon() != null else WeaponDef.unarmed_strike()
 	unarmed_mode = p_unarmed_mode if weapon.is_unarmed() else &""
+
+
+## Réponses que `actor` peut préparer maintenant, dans l'ordre de RESPONSES :
+## Se libérer seulement s'il est agrippé, Magie seulement avec une baguette
+## qui a encore des charges.
+static func available_responses(state: CombatState, actor: Combatant) -> Array[StringName]:
+	var found: Array[StringName] = []
+	var wand := MagicAction.magic_item_of(actor)
+	for id in RESPONSES:
+		if id == EscapeGrappleAction.ID and not Grappling.is_grappled(state, actor):
+			continue
+		if id == MagicAction.ID and (wand == null or actor.quantity_of(wand.id) <= 0):
+			continue
+		found.append(id)
+	return found
 
 
 func _cost(_state: CombatState) -> Cost:

@@ -9,6 +9,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 - Scène de combat, chacun son travail : `EventPlayer` rejoue tous les événements, journal compris (début de tour, fin du combat, actions préparées), et signale au contrôleur ce qui change le déroulé ; `ActionBar.refresh` tient l'état des boutons de la barre, que `CombatHud` réglait ; l'arme de repli, les cases attaquables et « plus rien à faire » se lisent dans `PlayerOptions` ; l'arme choisie par chaque personnage est dans `CombatSession` ; le contrôleur est seul à écrire dans la partie (monstre étudié) ; `ActionBar` et `DecisionPrompt` règlent leurs propres boutons.
 - Le réglage de l'Inspiration héroïque est un paramètre de `CombatState.create_party` : la scène n'écrit plus dans l'état du combat.
 - Une seule fabrique de raccourci clavier, `KeyMap.shortcut`, pour le combat et le dialogue.
+- Préparer : les règles disent ce qu'on peut préparer (`ReadyAction.available_responses`) et construisent les actions qui répondent au déclencheur (`ReadiedPlan.responses`, `move_to`, `release_magic`, `ReadyWindow.answers`) ; la scène ne fait plus que poser les questions. Agripper ou Pousser se lit d'un seul endroit (`UnarmedStrikeAction.mode_of`), les charges qu'on peut dépenser aussi (`MagicAction.max_charges`).
 
 ## [1.8.4] - 2026-12-06
 

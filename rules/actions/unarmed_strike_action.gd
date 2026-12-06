@@ -56,6 +56,12 @@ func _init(p_actor: Combatant, p_target: Combatant, p_mode: Mode) -> void:
 	mode = p_mode
 
 
+## Le mode d'une option à mains nues, d'après son identifiant (GRAPPLE_ID
+## ou SHOVE_ID).
+static func mode_of(id: StringName) -> Mode:
+	return Mode.GRAPPLE if id == GRAPPLE_ID else Mode.SHOVE
+
+
 ## En attaque d'opportunité, contre celui qui quitte l'allonge.
 static func reaction(p_actor: Combatant, p_mode: Mode) -> UnarmedStrikeAction:
 	var action := UnarmedStrikeAction.new(p_actor, null, p_mode)

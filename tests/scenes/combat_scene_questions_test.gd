@@ -118,6 +118,34 @@ func test_a_readied_attack_answered_no_lets_the_enemy_walk_on() -> void:
 	assert_that(_goblin().cell).is_equal(GOBLIN_DESTINATION)
 
 
+func test_a_readied_dodge_is_asked_then_played() -> void:
+	await _start(FIGHTER_FIRST)
+	var greatsword := _fighter().definition.weapon_by_id(&"greatsword")
+	await _fighter_readies(ReadyAction.new(_fighter(), StandardAction.DODGE, ReadyAction.ADJACENT, greatsword))
+	await _goblin_triggers(GOBLIN_DESTINATION)
+	# Une seule réponse possible : Oui ou Non, sans liste de choix.
+	assert_array(_choice_buttons()).is_empty()
+	_runner.simulate_key_pressed(KEY_O)
+	await _until_answered()
+	assert_bool(Effects.has_effect(_state(), _fighter(), Effect.DODGING)).is_true()
+	assert_bool(_fighter().reaction_available).is_false()
+
+
+func test_a_readied_escape_with_nothing_to_escape_is_not_asked() -> void:
+	await _start(FIGHTER_FIRST)
+	var greatsword := _fighter().definition.weapon_by_id(&"greatsword")
+	await _fighter_readies(ReadyAction.new(_fighter(), EscapeGrappleAction.ID, ReadyAction.ADJACENT, greatsword))
+	_place_goblin(GOBLIN_FAR)
+	MoveAction.new(_goblin(), GOBLIN_DESTINATION).execute(_state(), _scene.dice)
+	assert_object(_state().pending).is_instanceof(ReadyWindow)
+	# Personne ne l'agrippe : la question n'est pas posée, il laisse passer.
+	_scene.answer_pending()
+	await _until_answered()
+	assert_bool(_reaction_panel().visible).is_false()
+	assert_bool(_fighter().reaction_available).is_true()
+	assert_bool(Effects.has_effect(_state(), _fighter(), Effect.READIED)).is_true()
+
+
 # --- Déplacement préparé (_pick_ready_cell) ----------------------------------------
 
 

@@ -20,6 +20,18 @@ func _init(p_readier: Combatant, p_enemy: Combatant, p_plan: ReadiedPlan, p_move
 	move = p_move
 
 
+## Les réponses jouables à ce déclencheur (voir ReadiedPlan.responses),
+## celles que les règles acceptent maintenant, dans le même ordre. Vide pour
+## un déplacement ou un sort, qui attendent une case ou des cibles.
+func answers(state: CombatState) -> Array[TriggerReadiedAction]:
+	var found: Array[TriggerReadiedAction] = []
+	for response in plan.responses(state, enemy):
+		var answer := TriggerReadiedAction.new(decider, response)
+		if answer.validate(state).is_empty():
+			found.append(answer)
+	return found
+
+
 ## L'IA ne prépare jamais d'action ; par sécurité, elle laisserait passer.
 func decline() -> Action:
 	return DeclineReadiedAction.new(decider)
