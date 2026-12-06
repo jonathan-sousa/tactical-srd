@@ -4,6 +4,9 @@
 class_name Effects
 extends RefCounted
 
+## Effets tenus par source : un par source et par cible.
+const PER_SOURCE: Array[StringName] = [Effect.GRAPPLED, Effect.VEXED]
+
 
 ## Applique un effet et prévient la présentation. Le Ralentissement réduit
 ## aussitôt le déplacement restant si la cible joue en ce moment ; une prise
@@ -26,10 +29,11 @@ static func has_effect(state: CombatState, combatant: Combatant, id: StringName)
 
 
 ## Ajoute un effet. Un effet du même nom sur la même cible est remplacé :
-## rejouer Esquiver repousse simplement sa fin. Seules les prises de deux
-## agrippeurs différents se cumulent.
+## rejouer Esquiver repousse simplement sa fin. Seuls les effets qui valent
+## pour leur source se cumulent entre sources différentes : les prises de
+## deux agrippeurs, et Vex (l'avantage revient à celui qui a frappé).
 static func add_effect(state: CombatState, effect: Effect) -> void:
-	if effect.id == Effect.GRAPPLED:
+	if effect.id in PER_SOURCE:
 		remove_effect_from(state, effect.target, effect.id, effect.source)
 	else:
 		remove_effect(state, effect.target, effect.id)

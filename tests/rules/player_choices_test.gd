@@ -41,6 +41,56 @@ func test_tied_characters_let_the_player_choose_the_order() -> void:
 	assert_object(state.active()).is_same(second)
 
 
+## `count` Guerriers et un gobelin ; `rolls` : initiative dans l'ordre.
+func _fighters_state(count: int, rolls: Array) -> CombatState:
+	var starts: Array[Vector2i] = []
+	var party: Array[CharacterDef] = []
+	for i in count:
+		starts.append(Vector2i(0, i * 2))
+		var fighter := Fixtures.bare_fighter()
+		fighter.id = StringName("fighter_%d" % i)
+		party.append(fighter)
+	var encounter := Fixtures.party_encounter(Vector2i(12, 8), starts, [Vector2i(11, 7)] as Array[Vector2i])
+	var state := CombatState.create_party(encounter, party)
+	state.start(_dice(rolls))
+	return state
+
+
+## Trois personnages à égalité : le joueur choisit le premier, puis l'ordre
+## des deux autres (« the players decide the order among tied characters »).
+func test_three_tied_characters_are_ordered_one_by_one() -> void:
+	var state := _fighters_state(3, [10, 10, 10, 1])
+	var a := state.combatants[0]
+	var b := state.combatants[1]
+	var c := state.combatants[2]
+	OrderInitiativeAction.new(a, c).execute(state, _dice([]))
+	var window := state.pending as InitiativeTieWindow
+	assert_object(window).is_not_null()
+	assert_array(window.tied).contains_exactly([a, b])
+	OrderInitiativeAction.new(window.decider, b).execute(state, _dice([]))
+	assert_object(state.pending).is_null()
+	var order: Array[Combatant] = []
+	for entry in state.initiative:
+		order.append(entry.combatant)
+	assert_array(order.slice(0, 3)).contains_exactly([c, b, a])
+	assert_object(state.active()).is_same(c)
+
+
+## Deux égalités : la seconde est posée après la première.
+func test_each_tie_is_asked_in_turn() -> void:
+	# Deux Guerriers à 10 + 1, deux à 5 + 1, gobelin 1 + 2.
+	var state := _fighters_state(4, [10, 10, 5, 5, 1])
+	var first := state.pending as InitiativeTieWindow
+	assert_array(first.tied).contains_exactly([state.combatants[0], state.combatants[1]])
+	OrderInitiativeAction.new(first.decider, state.combatants[1]).execute(state, _dice([]))
+	var second := state.pending as InitiativeTieWindow
+	assert_object(second).is_not_null()
+	assert_array(second.tied).contains_exactly([state.combatants[2], state.combatants[3]])
+	OrderInitiativeAction.new(second.decider, state.combatants[3]).execute(state, _dice([]))
+	assert_object(state.pending).is_null()
+	assert_object(state.initiative[2].combatant).is_same(state.combatants[3])
+
+
 func test_no_tie_question_between_a_monster_and_a_character() -> void:
 	# Guerrier 10 + 1 = 11, Guerrière 5 + 1 = 6, gobelin 9 + 2 = 11 : le MJ
 	# fait passer le personnage d'abord, sans question.

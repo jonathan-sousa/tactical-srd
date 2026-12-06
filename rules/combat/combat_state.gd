@@ -75,6 +75,9 @@ var winner: Combatant.Side = Combatant.Side.PLAYER
 # Tests d'initiative du début du combat, un par combattant, dans l'ordre de
 # la liste : ils peuvent attendre une décision (Chance du Halfelin).
 var _initiative_tests: Array[D20Test] = []
+## Combattants déjà interrogés par une capacité d'initiative (Alert) avant le
+## premier tour : chacun ne l'est qu'une fois.
+var _initiative_asked: Array[Combatant] = []
 
 var _active_index: int = -1
 
@@ -216,18 +219,30 @@ func _sort_initiative() -> Array[CombatEvent]:
 	return after_initiative_ties()
 
 
-## L'ordre d'initiative est fixé : on l'annonce. Juste après, une capacité
-## peut ouvrir une décision (Alert : échange avec un allié), dans l'ordre
-## d'initiative ; le premier tour attend la réponse.
+## L'ordre d'initiative est fixé : on l'annonce. Juste après, les capacités
+## peuvent ouvrir une décision (Alert : échange avec un allié).
 func after_initiative_ties() -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = [InitiativeRolledEvent.new(initiative)]
+	events.append_array(next_initiative_decision())
+	return events
+
+
+## Décision suivante d'une capacité d'initiative (Alert), dans l'ordre
+## d'initiative : chaque combattant n'est interrogé qu'une fois, et le
+## premier tour attend toutes les réponses. Plus rien à demander : le
+## premier tour commence.
+func next_initiative_decision() -> Array[CombatEvent]:
 	for entry in initiative:
-		var decision := Features.initiative_decision(self, entry.combatant)
+		var owner := entry.combatant
+		if _initiative_asked.has(owner):
+			continue
+		_initiative_asked.append(owner)
+		var decision := Features.initiative_decision(self, owner)
 		if decision != null:
 			pending = decision
-			return events
-	events.append(TurnStartedEvent.new(active(), round))
-	return events
+			return []
+	_initiative_asked.clear()
+	return _begin_first_turn()
 
 
 ## Égalité d'initiative tranchée par le joueur : `first` passe devant les
@@ -323,8 +338,8 @@ func offers_damage_inspiration(attacker: Combatant) -> bool:
 	return attacker.uses_left(Feature.HEROIC_INSPIRATION) > 0 and inspiration_offer == InspirationOffer.ON_EVERY_DIE
 
 
-## Premier tour du combat, après la réponse à l'échange d'Alert.
-func begin_first_turn() -> Array[CombatEvent]:
+## Premier tour du combat, une fois l'ordre d'initiative fixé.
+func _begin_first_turn() -> Array[CombatEvent]:
 	_reset_turn_budget()
 	return [TurnStartedEvent.new(active(), round)]
 
@@ -484,6 +499,7 @@ func release() -> void:
 	pending = null
 	suspended_moves.clear()
 	_initiative_tests.clear()
+	_initiative_asked.clear()
 
 
 ## Termine le combat si un camp n'a plus personne en lice. Un combattant
