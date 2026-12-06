@@ -54,6 +54,18 @@ func total() -> int:
 	return roll.natural + bonus
 
 
+## Chance de réussir un test sans réussite ni échec automatique (test de
+## caractéristique, jet de sauvegarde) : `bonus` contre `dc`, de 0.0 à 1.0.
+static func success_chance(bonus: int, dc: int, mode: Dice.RollMode) -> float:
+	var single := clampi(21 - (dc - bonus), 0, 20) / 20.0
+	match mode:
+		Dice.RollMode.ADVANTAGE:
+			return 1.0 - (1.0 - single) * (1.0 - single)
+		Dice.RollMode.DISADVANTAGE:
+			return single * single
+	return single
+
+
 ## Le test est-il réussi avec le dé actuel ? Une attaque touche toujours sur
 ## un 20 naturel et rate toujours sur un 1. Sans nombre à atteindre
 ## (initiative), il n'y a pas d'échec.

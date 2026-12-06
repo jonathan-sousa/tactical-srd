@@ -81,6 +81,14 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	return [ActionTakenEvent.new(actor, ID), EffectAppliedEvent.new(target, Effect.HELPED)]
 
 
+## Chance que `helper` stabilise un allié (Médecine DD 10), de 0.0 à 1.0,
+## avec l'avantage si un allié l'aide pour ce test (CombatState.roll_test).
+static func stabilize_chance(state: CombatState, helper: Combatant) -> float:
+	var bonus := helper.definition.skill_bonus(CharacterDef.MEDICINE)
+	var assisted := Effects.assist_for(state, helper, CharacterDef.MEDICINE) != null
+	return D20Test.success_chance(bonus, STABILIZE_DC, Dice.RollMode.ADVANTAGE if assisted else Dice.RollMode.NORMAL)
+
+
 func _stabilize(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var bonus := actor.definition.skill_bonus(CharacterDef.MEDICINE)
 	var test := D20Test.new(

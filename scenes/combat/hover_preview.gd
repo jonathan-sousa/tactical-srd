@@ -213,7 +213,11 @@ func _hover_ally(ally: Combatant) -> void:
 			var reason := action.validate(session.state)
 			body += (
 				"\n"
-				+ (LogTexts.stabilize_hint(session.player, ally) if reason.is_empty() else HudTexts.refusal(reason))
+				+ (
+					LogTexts.stabilize_hint(session.state, session.player, ally)
+					if reason.is_empty()
+					else HudTexts.refusal(reason)
+				)
 			)
 			_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
 	_show_unit_tooltip(ally, body)

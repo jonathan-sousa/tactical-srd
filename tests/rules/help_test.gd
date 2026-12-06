@@ -117,6 +117,19 @@ func test_a_failed_medicine_check_leaves_the_ally_dying() -> void:
 	assert_bool(_state.action_used).is_true()
 
 
+## Chance de stabiliser, calculée par les règles (l'aide au survol
+## l'affiche) : Médecine + 1 contre DD 10, il faut 9 ou plus (12 faces sur
+## 20). Aidé pour ce test, il a l'avantage (avant la 1.8.2, l'aide au survol
+## l'ignorait).
+func test_the_chance_to_stabilize_counts_an_assist() -> void:
+	_fight(Vector2i(4, 3), Vector2i(4, 4), [Vector2i(10, 7)])
+	assert_float(HelpAction.stabilize_chance(_state, _fighter)).is_equal_approx(0.6, 0.0001)
+	var assist := Effect.new(Effect.ASSISTED, _fighter, _rogue, Effect.Expiry.START_OF_SOURCE_TURN)
+	assist.skill = CharacterDef.MEDICINE
+	Effects.add_effect(_state, assist)
+	assert_float(HelpAction.stabilize_chance(_state, _fighter)).is_equal_approx(0.84, 0.0001)
+
+
 func test_only_a_dying_ally_can_be_stabilized() -> void:
 	_fight(Vector2i(4, 3), Vector2i(4, 4), [Vector2i(10, 7)])
 	assert_str(HelpAction.new(_fighter, _rogue).validate(_state)).is_equal(Action.NOT_DYING)
