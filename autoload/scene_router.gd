@@ -5,7 +5,7 @@
 ## lui permet de fonctionner même quand le jeu est en pause.
 extends CanvasLayer
 
-const TITLE := "res://scenes/title/title.tscn"
+# L'écran titre est la scène principale (project.godot) : on n'y revient pas.
 const MENU := "res://scenes/menu/menu.tscn"
 const DIALOGUE := "res://scenes/dialogue/dialogue.tscn"
 const COMBAT := "res://scenes/combat/combat.tscn"
