@@ -7,6 +7,9 @@ const SaveManagerScript := preload("res://autoload/save_manager.gd")
 const GameStateScript := preload("res://autoload/game_state.gd")
 const TestFiles := preload("res://tests/helpers/test_files.gd")
 ## Sauvegardes de référence (voir tests/fixtures/saves/README.md).
+const SAVE_1_0_0 := "res://tests/fixtures/saves/save-v1-1.0.0.json"
+const SAVE_1_2_0 := "res://tests/fixtures/saves/save-v2-1.2.0.json"
+const SAVE_1_4_0 := "res://tests/fixtures/saves/save-v4-1.4.0.json"
 const SAVE_1_7_3 := "res://tests/fixtures/saves/save-v5-1.7.3.json"
 const SAVE_1_8_0 := "res://tests/fixtures/saves/save-v6-1.8.0.json"
 ## Sauvegardes invalides, un champ mal formé chacune : toutes doivent être
@@ -313,6 +316,28 @@ func test_snapshot_and_restore_a_game() -> void:
 	assert_int(restored.party[0].hp).is_equal(8)
 	assert_int(restored.party[0].uses_left(Feature.SECOND_WIND)).is_equal(1)
 	assert_bool(restored.party[0].uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
+
+
+## Les sauvegardes écrites par la 1.0.0 (format 1), la 1.2.0 (format 2) et
+## la 1.4.0 (format 4), au début de l'embuscade : elles se reprennent, avec
+## le groupe d'aujourd'hui, frais.
+func test_saves_written_by_1_0_0_1_2_0_and_1_4_0_are_restored() -> void:
+	for path: String in [SAVE_1_0_0, SAVE_1_2_0, SAVE_1_4_0]:
+		_write_raw(FileAccess.get_file_as_string(path))
+		assert_int(_saves.reload()).override_failure_message(path).is_equal(SaveManagerScript.Status.OK)
+		assert_int(_saves.data["version"]).is_equal(6)
+		var game: GameStateScript = auto_free(GameStateScript.new())
+		game.setup(DataRegistry.load_from())
+		assert_bool(_saves.restore_into(game)).override_failure_message(path).is_true()
+		assert_str(game.current_step_id).is_equal("goblin_ambush")
+		(
+			assert_array(game.party.map(func(member: PartyMember) -> StringName: return member.id))
+			. contains_exactly([&"fighter_lvl1", &"rogue_lvl1"])
+		)
+		var fighter := game.party[0]
+		assert_int(fighter.hp).is_equal(12)
+		assert_dict(fighter.resources).is_equal({&"second_wind": 2, &"heroic_inspiration": 1})
+		assert_int(game.party[1].ammunition[&"shortbow"]).is_equal(20)
 
 
 func test_version_1_save_is_migrated_with_full_resources() -> void:

@@ -2,6 +2,18 @@
 
 Fichiers écrits par une version publiée du jeu, pour vérifier que les versions suivantes les reprennent encore (`tests/autoload/save_manager_test.gd`). Comme les enregistrements de `tests/fixtures/records`, ils ne se régénèrent pas : un format qui change garde ses anciens fichiers, et on en ajoute de nouveaux à côté.
 
+## Fichiers des versions 1.0.0 à 1.4.0
+
+Écrits le 6 décembre 2026 par le code de chaque version, rejoué dans une copie jetable du dépôt sous Godot 4.7.2 : une nouvelle partie, puis l'intro finie, ce qui sauvegarde au début de l'embuscade. Le script jetable passait par les autoloads de la version : `SaveManager.path` vers le fichier de sortie, `GameState.new_game()`, puis `GameState.complete_step(0)` (`Outcome.DONE`).
+
+- `save-v1-1.0.0.json` : format 1 (le Guerrier seul, sans capacités comptées), écrit par la 1.0.0 (commit 44c2e2f, « J6 : finition et export » ; la 1.0.0 n'a pas de tag).
+- `save-v2-1.2.0.json` : format 2 (Second souffle et Inspiration héroïque du Guerrier), écrit par la 1.2.0 (tag v1.2.0).
+- `save-v4-1.4.0.json` : format 4 (le groupe, munitions et dés de vie), écrit par la 1.4.0 (tag v1.4.0).
+
+Le format 3 n'a été écrit par aucune version publiée (il a vécu entre deux commits du 28 novembre 2026, avant la 1.3.0) : sa migration se teste sur un dictionnaire écrit dans le test.
+
+## Fichiers des versions 1.7.3 et suivantes
+
 - `save-v5-1.7.3.json` : sauvegarde au format 5, écrite par la 1.7.3 en mode démo (`--autoplay --seed=42`), à l'étape de la bande : après l'embuscade, le Roublard porte la baguette (7 charges) et a tiré une flèche. Copiée telle quelle depuis `user://autoplay_save.json`, le 3 décembre 2026.
 
 ## Fichier de la 1.8.0

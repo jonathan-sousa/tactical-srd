@@ -1,0 +1,26 @@
+{
+  "party": [
+    {
+      "ammunition": {},
+      "def_id": "fighter_lvl1",
+      "heroic_inspiration": true,
+      "hit_dice": 1,
+      "hp_current": 12,
+      "second_wind_uses": 2
+    },
+    {
+      "ammunition": {
+        "shortbow": 20
+      },
+      "def_id": "rogue_lvl1",
+      "heroic_inspiration": false,
+      "hit_dice": 1,
+      "hp_current": 10,
+      "second_wind_uses": 0
+    }
+  ],
+  "saved_at": "2026-12-06T15:41:11Z",
+  "story_completed": false,
+  "story_step": "goblin_ambush",
+  "version": 4
+}
