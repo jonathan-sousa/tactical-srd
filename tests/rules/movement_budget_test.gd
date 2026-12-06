@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
 const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
+const ProjectFiles := preload("res://tests/helpers/project_files.gd")
 
 var _state: CombatState
 var _fighter: Combatant
@@ -88,22 +89,12 @@ func test_only_movement_writes_the_movement_left() -> void:
 	var elsewhere := RegEx.create_from_string('state(\\(\\))?\\.movement_left\\s*(=[^=]|[-+*/]=)|"movement_left"')
 	for dir: String in ["res://rules", "res://scenes", "res://ui", "res://autoload"]:
 		var write := in_rules if dir == "res://rules" else elsewhere
-		for path in _scripts(dir):
+		for path in ProjectFiles.scripts_under(dir):
 			if path.ends_with("/board/movement.gd"):
 				continue
 			for line in FileAccess.get_file_as_string(path).split("\n"):
 				if write.search(line) != null and not line.strip_edges().begins_with("#"):
 					fail("%s écrit movement_left : %s" % [path, line.strip_edges()])
-
-
-func _scripts(dir_path: String) -> Array[String]:
-	var found: Array[String] = []
-	for file in DirAccess.get_files_at(dir_path):
-		if file.ends_with(".gd"):
-			found.append(dir_path.path_join(file))
-	for sub_dir in DirAccess.get_directories_at(dir_path):
-		found.append_array(_scripts(dir_path.path_join(sub_dir)))
-	return found
 
 
 func test_feet_count_in_whole_squares() -> void:

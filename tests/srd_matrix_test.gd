@@ -6,6 +6,7 @@
 ## de tests sans leur préfixe `test_`.
 extends GdUnitTestSuite
 
+const ProjectFiles := preload("res://tests/helpers/project_files.gd")
 const MATRIX_PATH := "res://docs/srd-tests.md"
 const TESTS_DIR := "res://tests"
 
@@ -62,13 +63,9 @@ func _resolve(cited: String, files: Dictionary[String, String]) -> String:
 ## même nom rendraient la matrice ambiguë : c'est un échec.
 func _test_files(dir_path: String) -> Dictionary[String, String]:
 	var found: Dictionary[String, String] = {}
-	for file in DirAccess.get_files_at(dir_path):
-		if file.ends_with("_test.gd"):
-			found[file.trim_suffix(".gd")] = dir_path.path_join(file)
-	for sub_dir in DirAccess.get_directories_at(dir_path):
-		var deeper := _test_files(dir_path.path_join(sub_dir))
-		for name: String in deeper:
-			if found.has(name):
-				fail("Deux fichiers de test s'appellent %s : %s et %s" % [name, found[name], deeper[name]])
-			found[name] = deeper[name]
+	for path in ProjectFiles.under(dir_path, ["_test.gd"]):
+		var name := path.get_file().trim_suffix(".gd")
+		if found.has(name):
+			fail("Deux fichiers de test s'appellent %s : %s et %s" % [name, found[name], path])
+		found[name] = path
 	return found
