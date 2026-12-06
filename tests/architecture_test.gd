@@ -56,7 +56,8 @@ func test_no_autoload_uses_the_presentation() -> void:
 
 
 ## Les dés ne citent aucune autre classe du jeu, ni un autoload, ni un
-## chemin hors de leur dossier.
+## chemin du jeu hors de leur dossier (l'outil de couverture, lui, ajoute
+## son propre `preload` à chaque script).
 func test_dice_cite_nothing_outside_their_folder() -> void:
 	var forbidden := _autoload_names()
 	for name in _class_names_in(["res://rules/", "res://data/", "res://autoload/", "res://scenes/", "res://ui/"]):
@@ -64,7 +65,8 @@ func test_dice_cite_nothing_outside_their_folder() -> void:
 			forbidden.append(name)
 	assert_array(forbidden).contains(["CombatState", "Combatant", "D20Test", "CharacterDef"])
 	assert_array(forbidden).not_contains(["Dice", "D20Roll", "Abilities"])
-	var word := RegEx.create_from_string("\\b(%s)\\b|res://(?!rules/dice/)" % "|".join(forbidden))
+	var paths := "res://(autoload|data|scenes|ui|rules/(?!dice/))"
+	var word := RegEx.create_from_string("\\b(%s)\\b|%s" % ["|".join(forbidden), paths])
 	_assert_never_cites(DICE_DIR, word)
 
 
