@@ -34,10 +34,10 @@ const BAD_MEMBER_FIELDS: Array[Dictionary] = [
 
 ## Un deuxième Guerrier, pour former un groupe sans nouvelle classe.
 static func _second_fighter() -> CharacterDef:
-	var def := Fixtures.bare_fighter()
-	def.id = &"fighter_b"
-	def.display_name = "Guerrière"
-	return def
+	var definition := Fixtures.bare_fighter()
+	definition.id = &"fighter_b"
+	definition.display_name = "Guerrière"
+	return definition
 
 
 func _party_state(

@@ -15,8 +15,8 @@ const RULES_DIR := "res://rules"
 ## groupe (Guerrier et Roublard), graine 42.
 func _reference_state() -> CombatState:
 	var registry := DataRegistry.load_from()
-	var defs: Array[CharacterDef] = [registry.character(&"fighter_lvl1"), registry.character(&"rogue_lvl1")]
-	var state := CombatState.create_party(registry.encounter(&"goblin_band"), defs)
+	var definitions: Array[CharacterDef] = [registry.character(&"fighter_lvl1"), registry.character(&"rogue_lvl1")]
+	var state := CombatState.create_party(registry.encounter(&"goblin_band"), definitions)
 	state.start(Dice.seeded(42))
 	return state
 

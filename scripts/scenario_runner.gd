@@ -146,19 +146,19 @@ func make_encounter(
 	blocked: Array[Vector2i] = [],
 	difficult: Array[Vector2i] = []
 ) -> EncounterDef:
-	var def := EncounterDef.new()
-	def.id = &"scenario"
-	def.grid_size = size
-	def.player_starts = starts
-	def.blocked_cells = blocked
-	def.difficult_cells = difficult
+	var definition := EncounterDef.new()
+	definition.id = &"scenario"
+	definition.grid_size = size
+	definition.player_starts = starts
+	definition.blocked_cells = blocked
+	definition.difficult_cells = difficult
 	for entry: Array in enemies:
 		var placement := EnemyPlacement.new()
 		placement.character = character(entry[0])
 		placement.cell = entry[1]
-		def.enemies.append(placement)
-	encounter = def
-	return def
+		definition.enemies.append(placement)
+	encounter = definition
+	return definition
 
 
 func set_party(ids: Array) -> void:
