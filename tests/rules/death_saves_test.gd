@@ -200,6 +200,18 @@ func test_damage_at_zero_hp_reaching_max_hp_kills() -> void:
 	assert_bool(_fighter.dead).is_true()
 
 
+## Un mort qui subit encore des dégâts reste mort : rien ne se compte.
+func test_damage_on_a_dead_combatant_changes_nothing() -> void:
+	_start()
+	_drop_fighter()
+	HitPoints.apply_damage(_state, _fighter, 12, DamageType.Type.SLASHING)
+	var events := HitPoints.apply_damage(_state, _fighter, 3, DamageType.Type.SLASHING)
+	assert_int(events.size()).is_equal(1)
+	assert_object(events[0]).is_instanceof(DamageDealtEvent)
+	assert_bool(_fighter.dead).is_true()
+	assert_int(_fighter.death_save_failures).is_equal(0)
+
+
 func test_healing_wakes_up_and_resets_death_saves() -> void:
 	_start()
 	_drop_fighter()
