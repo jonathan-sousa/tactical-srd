@@ -61,6 +61,28 @@ func test_opportunity_attack_hits_then_the_move_resumes() -> void:
 	assert_object(_state.pending).is_null()
 
 
+## Savage Attacker : l'attaque d'opportunité pose la question du jet gardé.
+## Le gobelin attend la réponse sur place ; ses dégâts tombent avant qu'il
+## ne reparte (avant la 1.8.2, il repartait aussitôt).
+func test_the_move_waits_for_the_damage_choice_of_an_opportunity_attack() -> void:
+	var cells: Array[Vector2i] = [Vector2i(4, 3)]
+	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.fighter_lvl1())
+	_state.start(FixedDice.new([1, 20]))
+	_fighter = _state.combatants[0]
+	_goblin = _state.combatants[1]
+	_goblin_walks_away()
+	# 15 touche ; épée à deux mains, deux jets de 2d6 (plancher de 3) : 1 et 1,
+	# puis 1 et 2, soit 9 dégâts chacun.
+	_run(OpportunityAttackAction.new(_fighter), [15, 1, 1, 1, 2])
+	assert_object(_state.pending).is_instanceof(SavageAttackerWindow)
+	assert_that(_goblin.cell).is_equal(Vector2i(4, 3))
+	assert_int(_goblin.hp).is_equal(_goblin.definition.max_hp)
+	_run(KeepDamageRollAction.new(_fighter, 1))
+	assert_int(_goblin.hp).is_equal(_goblin.definition.max_hp - 9)
+	assert_that(_goblin.cell).is_equal(Vector2i(6, 3))
+	assert_object(_state.pending).is_null()
+
+
 func test_declining_keeps_the_reaction_and_resumes_the_move() -> void:
 	_goblin_walks_away()
 	var events := _run(DeclineReactionAction.new(_fighter))

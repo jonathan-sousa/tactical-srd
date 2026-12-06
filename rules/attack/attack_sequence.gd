@@ -67,7 +67,14 @@ static func begin(
 	test.finish = func(roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
 		var result := AttackResolver.with_d20(prepared, roll)
 		var rest := finish(state, result, next_dice)
-		rest.append_array(Movement.resume_movement(state, resume))
+		# Une question encore ouverte (jet gardé de Savage Attacker,
+		# Inspiration sur les dégâts) : les dégâts attendent la réponse, et le
+		# déplacement avec eux. Il est mis de côté ; CombatState.after_action
+		# le reprend une fois la question répondue.
+		if state.pending != null and resume != null:
+			state.suspended_moves.append(resume)
+		else:
+			rest.append_array(Movement.resume_movement(state, resume))
 		return rest
 	events.append_array(state.roll_test(test, dice))
 	return events
