@@ -17,12 +17,20 @@ on:
 permissions:
   contents: read
 
+# Une nouvelle poussée sur la même PR annule la mesure en cours.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   coverage:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Le jeton du job n'est pas gardé dans .git/config après le checkout.
+          persist-credentials: false
 
       - name: Godot
         id: godot
@@ -38,7 +46,9 @@ jobs:
         run: pip install "uv==0.13.12"
 
       - name: Couverture
-        run: GODOT_BIN="${{ steps.godot.outputs.godot }}" scripts/coverage.sh "$RUNNER_TEMP/coverage"
+        env:
+          GODOT_BIN: ${{ steps.godot.outputs.godot }}
+        run: scripts/coverage.sh "$RUNNER_TEMP/coverage"
 
       - name: Rapport de couverture
         if: always()
