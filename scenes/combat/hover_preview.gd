@@ -32,7 +32,7 @@ func on_cell_hovered(cell: Vector2i) -> void:
 		return
 	if session.mode == CombatSession.TargetingMode.MAGIC:
 		var item := MagicAction.magic_item_of(session.player)
-		hud.set_hint(LogTexts.magic_aim_hint(session.magic_targets, MagicAction.darts_for(item, session.magic_charges)))
+		hud.set_hint(HudTexts.magic_aim_hint(session.magic_targets, MagicAction.darts_for(item, session.magic_charges)))
 		return
 	var shown := PlayerOptions.enemy_token_at(session, cell)
 	if shown != null:
@@ -214,7 +214,7 @@ func _hover_ally(ally: Combatant) -> void:
 			body += (
 				"\n"
 				+ (
-					LogTexts.stabilize_hint(session.state, session.player, ally)
+					HudTexts.stabilize_hint(session.state, session.player, ally)
 					if reason.is_empty()
 					else HudTexts.refusal(reason)
 				)

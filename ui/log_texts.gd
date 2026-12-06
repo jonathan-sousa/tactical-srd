@@ -428,37 +428,6 @@ static func concentration_lost_line(event: ConcentrationLostEvent) -> String:
 	return "Le sort préparé de %s se dissipe." % event.combatant.display_name
 
 
-## Magie : le nombre de charges, dans la barre.
-static func magic_charges_option(charges: int, darts: int) -> String:
-	return "%s : %s" % [HudTexts.count(charges, "charge"), HudTexts.count(darts, "fléchette")]
-
-
-## Visée des fléchettes : « Projectile magique : fléchette 2 / 4, cliquez
-## une cible (Gobelin 1) ; clic ailleurs pour annuler. »
-## Sort préparé, au déclencheur : « fléchette 1 / 3, cliquez une cible ;
-## clic droit pour garder le sort ».
-static func readied_magic_hint(targets: Array[Combatant], darts: int) -> String:
-	var chosen: PackedStringArray = []
-	for target in targets:
-		chosen.append(target.short_name())
-	var so_far := " (%s)" % ", ".join(chosen) if not chosen.is_empty() else ""
-	return (
-		"Projectile magique préparé : fléchette %d / %d, cliquez une cible%s ; clic droit pour garder le sort."
-		% [targets.size() + 1, darts, so_far]
-	)
-
-
-static func magic_aim_hint(targets: Array[Combatant], darts: int) -> String:
-	var chosen: PackedStringArray = []
-	for target in targets:
-		chosen.append(target.short_name())
-	var so_far := " (%s)" % ", ".join(chosen) if not chosen.is_empty() else ""
-	return (
-		"Projectile magique : fléchette %d / %d, cliquez une cible%s ; clic ailleurs pour annuler."
-		% [targets.size() + 1, darts, so_far]
-	)
-
-
 static func search_attempted_line(event: SearchAttemptedEvent) -> String:
 	var name := event.combatant.display_name
 	var roll := (
@@ -516,21 +485,6 @@ static func stabilize_line(event: StabilizeAttemptedEvent) -> String:
 			event.total(),
 			HelpAction.STABILIZE_DC,
 			"stabilisé, il ne fait plus de jets contre la mort." if event.success else "raté, il est toujours mourant.",
-		]
-	)
-
-
-## Aide au survol d'un allié mourant au contact.
-static func stabilize_hint(state: CombatState, helper: Combatant, patient: Combatant) -> String:
-	var bonus := helper.definition.skill_bonus(CharacterDef.MEDICINE)
-	var chance := HelpAction.stabilize_chance(state, helper)
-	return (
-		"Stabiliser %s (action Aider) : Médecine %s contre DD %d, %s de réussite."
-		% [
-			patient.display_name,
-			signed(bonus),
-			HelpAction.STABILIZE_DC,
-			Texts.percent(chance),
 		]
 	)
 

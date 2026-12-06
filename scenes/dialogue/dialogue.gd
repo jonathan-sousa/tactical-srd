@@ -101,7 +101,7 @@ func _ask_rest_question(question: String) -> bool:
 	for answer: bool in [true, false]:
 		var button := Button.new()
 		button.name = "Yes" if answer else "No"
-		button.text = "%s (%s)" % [Texts.YES if answer else Texts.NO, "O" if answer else "N"]
+		button.text = PromptTexts.answer_label(answer)
 		button.custom_minimum_size = Vector2(120, 44)
 		button.shortcut = _key_shortcut(KEY_O if answer else KEY_N)
 		button.pressed.connect(func() -> void: rest_answered.emit(answer))

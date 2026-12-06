@@ -472,3 +472,49 @@ static func tactical_label(combatant: Combatant, exact: bool) -> String:
 		name += " %d" % combatant.number
 	var health := Texts.health_text(combatant, exact).replace(Texts.HIT_POINTS + " ", "")
 	return "%s · %s" % [name, health]
+
+
+## Visée des fléchettes : « Projectile magique : fléchette 2 / 4, cliquez
+## une cible (Gobelin 1) ; clic ailleurs pour annuler. »
+## Sort préparé, au déclencheur : « fléchette 1 / 3, cliquez une cible ;
+## clic droit pour garder le sort ».
+static func readied_magic_hint(targets: Array[Combatant], darts: int) -> String:
+	var chosen: PackedStringArray = []
+	for target in targets:
+		chosen.append(target.short_name())
+	var so_far := " (%s)" % ", ".join(chosen) if not chosen.is_empty() else ""
+	return (
+		"Projectile magique préparé : fléchette %d / %d, cliquez une cible%s ; clic droit pour garder le sort."
+		% [targets.size() + 1, darts, so_far]
+	)
+
+
+static func magic_aim_hint(targets: Array[Combatant], darts: int) -> String:
+	var chosen: PackedStringArray = []
+	for target in targets:
+		chosen.append(target.short_name())
+	var so_far := " (%s)" % ", ".join(chosen) if not chosen.is_empty() else ""
+	return (
+		"Projectile magique : fléchette %d / %d, cliquez une cible%s ; clic ailleurs pour annuler."
+		% [targets.size() + 1, darts, so_far]
+	)
+
+
+## Aide au survol d'un allié mourant au contact.
+static func stabilize_hint(state: CombatState, helper: Combatant, patient: Combatant) -> String:
+	var bonus := helper.definition.skill_bonus(CharacterDef.MEDICINE)
+	var chance := HelpAction.stabilize_chance(state, helper)
+	return (
+		"Stabiliser %s (action Aider) : Médecine %s contre DD %d, %s de réussite."
+		% [
+			patient.display_name,
+			LogTexts.signed(bonus),
+			HelpAction.STABILIZE_DC,
+			Texts.percent(chance),
+		]
+	)
+
+
+## Points de vie et CA du panneau du personnage : « PV : 7 / 12 · CA : 16 ».
+static func hit_points_line(hp: int, max_hp: int, armor_class: int) -> String:
+	return "%s : %d / %d · %s : %d" % [Texts.HIT_POINTS, hp, max_hp, Texts.ARMOR_CLASS, armor_class]
