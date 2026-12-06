@@ -5,9 +5,10 @@ extends RefCounted
 
 var item: ItemDef
 var cell: Vector2i
-## Qui l'a lancé ou lâché, ou `null` (posé là avant le combat). Un objet
-## lâché par un allié lui revient après le combat ; les autres sont à qui
-## les ramasse (Combatant.found).
+## À qui il appartient : celui qui l'a lancé ou lâché, ou le personnage du
+## groupe à qui il l'avait pris (BorrowedItem) ; `null` s'il était là avant
+## le combat. Un objet d'un personnage du groupe lui revient ; les autres
+## sont à qui les ramasse (Combatant.found).
 var owner: Combatant
 ## Charges d'un objet magique (la baguette) : elles le suivent au sol. -1
 ## pour une arme.

@@ -226,6 +226,21 @@ func test_one_more_dagger_for_the_rogue_is_kept_too() -> void:
 	assert_dict(PartyMember.of(_rogue).extra_items).is_equal({&"dagger": 1})
 
 
+## Une dague du Roublard ramassée puis relancée par un gobelin reste la
+## sienne : il la reprend sans la compter comme trouvée (avant la 1.8.2, il
+## gagnait une dague à chaque aller-retour).
+func test_the_rogues_dagger_thrown_back_by_a_goblin_is_still_his() -> void:
+	_fight(Vector2i(2, 2))
+	var dagger := _rogue.weapon_by_id(&"dagger")
+	Hands.throw(_state, _rogue, dagger, Vector2i(2, 3), false)
+	Hands.perform(_state, _goblin(), HandStep.new(HandStep.Kind.PICK_UP, dagger, Vector2i(2, 3)))
+	var goblin_dagger := _goblin().weapon_by_id(&"dagger")
+	Hands.throw(_state, _goblin(), goblin_dagger, Vector2i(0, 3), true)
+	Hands.perform(_state, _rogue, HandStep.new(HandStep.Kind.PICK_UP, dagger, Vector2i(0, 3)))
+	assert_dict(_rogue.found).is_empty()
+	assert_dict(PartyMember.of(_rogue).extra_items).is_empty()
+
+
 func test_a_kept_weapon_is_carried_into_the_next_fight() -> void:
 	var member := PartyMember.fresh(Fixtures.fighter_lvl1())
 	member.extra_items = {&"dagger": 2}

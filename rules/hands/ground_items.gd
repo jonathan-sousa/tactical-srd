@@ -51,7 +51,7 @@ static func drop_held(state: CombatState, combatant: Combatant) -> Array[CombatE
 	var dropped: Array[ItemDef] = combatant.held.duplicate()
 	for item in dropped:
 		Inventory.release(combatant, item)
-		var ground_item := GroundItem.new(item, combatant.cell, combatant)
+		var ground_item := GroundItem.new(item, combatant.cell, Inventory.owner_on_release(state, combatant, item))
 		if item is MagicItemDef:
 			# Les charges de la baguette restent dans la baguette.
 			ground_item.charges = combatant.quantity_of(item.id)

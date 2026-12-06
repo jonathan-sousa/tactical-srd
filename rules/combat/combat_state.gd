@@ -50,6 +50,9 @@ var light_attack_thrown: bool = false
 var object_interaction_used: bool = false
 ## Armes au sol : lancées, ou lâchées par un combattant inconscient.
 var ground: Array[GroundItem] = []
+## Objets d'un personnage du groupe tenus par un autre combattant, dans
+## l'ordre où ils ont été ramassés.
+var borrowed: Array[BorrowedItem] = []
 
 ## Décision en attente (réaction, relance…), ou `null`. Tant qu'elle est
 ## ouverte, seule une réponse est possible (voir PendingDecision).
@@ -500,6 +503,7 @@ func release() -> void:
 	suspended_moves.clear()
 	_initiative_tests.clear()
 	_initiative_asked.clear()
+	borrowed.clear()
 
 
 ## Termine le combat si un camp n'a plus personne en lice. Un combattant
@@ -540,6 +544,7 @@ func check_end() -> Array[CombatEvent]:
 		aftermath = true
 		return [AftermathStartedEvent.new(dying)]
 	var events: Array[CombatEvent] = []
+	Inventory.return_to_owners(self)
 	# Un personnage stabilisé regagne 1 PV au bout de 1d4 heures.
 	for member in party():
 		if member.stable and member.hp <= 0:
