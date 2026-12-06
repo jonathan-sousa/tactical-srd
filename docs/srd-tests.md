@@ -12,7 +12,7 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Modificateur de caractéristique, arrondi à l'inférieur | `abilities_test` |
 | Test d20 : avantage (meilleur des deux), désavantage (moins bon) | `dice_test` › `d20_advantage_keeps_highest`, `d20_disadvantage_keeps_lowest` |
 | Avantage et désavantage s'annulent, sans se cumuler | `standard_actions_test` › `advantage_and_disadvantage_cancel_out` ; `goblin_features_test` › `no_bonus_die_when_advantage_is_cancelled` |
-| Bonus de maîtrise aux tests de compétence, Expertise | `goblin_features_test` › `skill_bonuses` ; `help_check_test` › `sheets_list_their_skill_proficiencies` |
+| Bonus de maîtrise aux tests de compétence, Expertise | `character_values_test` › `fighter_has_every_level_1_feature`, `goblin_has_its_full_stat_block` ; `goblin_features_test` › `an_unlisted_skill_uses_its_ability_modifier` ; `help_check_test` › `sheets_list_their_skill_proficiencies` |
 | Jets de sauvegarde : maîtrises de classe, meilleure sauvegarde choisie par la cible | `unarmed_strike_test` › `saving_throw_bonus_adds_proficiency`, `the_target_picks_its_best_save` |
 | Perception passive (10 + bonus) | `hide_test` › `passive_perception_is_10_plus_the_perception_bonus` |
 | Inspiration héroïque : relancer un dé | `fighter_features_test` ; `player_choices_test` ; `death_saves_test` › `failed_death_save_offers_heroic_inspiration` |

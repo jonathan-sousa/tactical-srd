@@ -51,7 +51,7 @@ func test_actions_take_the_action() -> void:
 		assert_int(_cost(action)).override_failure_message(message).is_equal(Action.Cost.ACTION)
 
 
-func test_bonus_actions() -> void:
+func test_bonus_actions_cost_the_bonus_action() -> void:
 	var off_hand := AttackAction.new(_fighter, _goblin, Fixtures.dagger())
 	off_hand.off_hand = true
 	assert_int(_cost(off_hand)).is_equal(Action.Cost.BONUS_ACTION)
@@ -61,7 +61,7 @@ func test_bonus_actions() -> void:
 	assert_int(_cost(HideAction.new(_goblin, true))).is_equal(Action.Cost.BONUS_ACTION)
 
 
-func test_reactions() -> void:
+func test_reactions_and_triggered_actions_cost_the_reaction() -> void:
 	assert_int(_cost(OpportunityAttackAction.new(_fighter))).is_equal(Action.Cost.REACTION)
 	assert_int(_cost(UnarmedStrikeAction.reaction(_fighter, UnarmedStrikeAction.Mode.SHOVE))).is_equal(
 		Action.Cost.REACTION
@@ -74,7 +74,7 @@ func test_reactions() -> void:
 	assert_int(_cost(MoveAction.readied_move(_fighter, Vector2i(2, 3)))).is_equal(Action.Cost.REACTION)
 
 
-func test_movement() -> void:
+func test_moving_and_standing_up_cost_movement() -> void:
 	assert_int(_cost(MoveAction.new(_fighter, Vector2i(2, 3)))).is_equal(Action.Cost.MOVEMENT)
 	assert_int(_cost(StandUpAction.new(_fighter))).is_equal(Action.Cost.MOVEMENT)
 

@@ -335,7 +335,7 @@ func test_readied_dash_is_a_move_up_to_its_speed() -> void:
 	assert_str(TriggerReadiedAction.new(_fighter, disengage).validate(_state)).is_equal(Action.NOT_READIED)
 
 
-func test_readied_dodge() -> void:
+func test_readied_dodge_takes_the_reaction_not_the_action() -> void:
 	_fighter_readies(StandardAction.DODGE, ReadyAction.ADJACENT)
 	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
 	_run(TriggerReadiedAction.new(_fighter, _readied(StandardAction.new(_fighter, StandardAction.DODGE))))
