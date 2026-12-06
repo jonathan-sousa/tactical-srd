@@ -4,6 +4,19 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.8.6] - 2026-12-06
+
+Sortie propre : les deux restes signalés à la fin de la 1.8.5. Le jeu ne change pas : les parties de démo des graines 42, 7 et 1234 sont identiques à celles de la 1.8.4, et les rejeux des enregistrements de référence disent les mêmes lignes qu'en 1.8.5.
+
+### Corrigé
+
+- Plus d'objets non libérés à la fermeture du jeu : c'étaient des sons encore tenus par le mélangeur audio. La pause qui précède la fermeture suivait l'accélération du mode démo (9 ms au lieu de 0,15 s à ×16) : elle dure maintenant en temps réel. Une fois la sortie demandée, plus aucun son n'est lancé : un rejeu illisible quittait pendant que le menu lançait sa musique. Le joueur n'était pas concerné : à vitesse normale, la pause suffisait déjà.
+
+### Technique
+
+- Les lignes `[démo]` de la console composées dans le contrôleur de combat et le menu (résumé du combat, verdict du rejeu, fin de la démo) passent, mot pour mot, dans une classe de textes, `DemoTexts`. Les deux lignes écrites par l'autoload `Autoplay` restent dans son script : un autoload ne cite pas `ui/` ; l'exception est écrite dans `AGENTS.md`.
+- Le banc de scénarios quitte par `SceneRouter.quit_game`, comme le jeu, et `scripts/scenario.sh` ne tait plus les fuites signalées à la sortie.
+
 ## [1.8.5] - 2026-12-06
 
 Rangement des responsabilités : après un audit du découpage du code, chaque règle et chaque composant de l'écran font leur travail à leur place. Le jeu ne change pas, hors du texte de trois bulles d'action : les parties de démo des graines 42, 7 et 1234 sont identiques à celles de la 1.8.4, les traces de dés et les enregistrements de référence passent sans être régénérés, et les formats de sauvegarde et d'enregistrement restent les mêmes.
@@ -276,7 +289,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.5...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.6...HEAD
+[1.8.6]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.5...v1.8.6
 [1.8.5]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.4...v1.8.5
 [1.8.4]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.3...v1.8.4
 [1.8.3]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.2...v1.8.3
