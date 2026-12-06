@@ -37,6 +37,21 @@ func test_weapons_and_magic_items_share_one_table() -> void:
 	assert_object(_registry.weapon(&"wand_of_magic_missiles")).is_null()
 
 
+## SRD « Unarmed Strike » : Force, 1 + Force dégâts contondants, sans dé.
+## Une fiche de contenu à part : le registre ne la connaît pas, on ne la
+## ramasse ni ne la range.
+func test_unarmed_strike_is_content_outside_the_registry() -> void:
+	var unarmed := WeaponDef.unarmed_strike()
+	assert_object(unarmed).is_same(WeaponDef.unarmed_strike())
+	assert_str(unarmed.id).is_equal(WeaponDef.UNARMED_STRIKE)
+	assert_str(unarmed.display_name).is_equal("Mains nues")
+	assert_str(unarmed.damage_dice).is_empty()
+	assert_int(unarmed.damage_type).is_equal(DamageType.Type.BLUDGEONING)
+	assert_int(unarmed.ability).is_equal(Abilities.Ability.STRENGTH)
+	assert_int(unarmed.kind).is_equal(WeaponDef.Kind.MELEE)
+	assert_object(_registry.item(WeaponDef.UNARMED_STRIKE)).is_null()
+
+
 func test_default_registry_is_loaded_once() -> void:
 	assert_object(DataRegistry.default()).is_same(DataRegistry.default())
 	assert_object(DataRegistry.default().item(&"dagger")).is_not_null()

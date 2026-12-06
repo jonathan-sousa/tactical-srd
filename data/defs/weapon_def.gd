@@ -40,10 +40,13 @@ const VEX := &"vex"
 ## une attaque au corps à corps : Force + maîtrise au jet, 1 + Force en
 ## dégâts contondants, allonge 5 ft. Toute créature peut la faire.
 const UNARMED_STRIKE := &"unarmed_strike"
+## Sa fiche (nom affiché, type de dégâts) : du contenu comme les autres, hors
+## de data/weapons/ pour ne jamais être ramassée ni rangée.
+const UNARMED_STRIKE_FILE := "res://data/unarmed_strike.tres"
 
 # Note GDScript : une variable `static` est partagée par toute la classe
 # (comme une variable de classe Ruby `@@x`). La frappe à mains nues n'existe
-# qu'en un exemplaire, créé au premier appel.
+# qu'en un exemplaire, chargé au premier appel.
 static var _unarmed: WeaponDef
 
 @export var kind: Kind = Kind.MELEE
@@ -80,14 +83,10 @@ func has_range() -> bool:
 
 ## La frappe à mains nues, la même pour tous.
 static func unarmed_strike() -> WeaponDef:
+	# Note Godot : `load` et non `preload`, que le script ne peut pas faire
+	# d'un fichier qui l'utilise lui-même.
 	if _unarmed == null:
-		_unarmed = WeaponDef.new()
-		_unarmed.id = UNARMED_STRIKE
-		_unarmed.display_name = "Mains nues"
-		_unarmed.short_name = "Mains nues"
-		_unarmed.damage_dice = ""
-		_unarmed.damage_type = DamageType.Type.BLUDGEONING
-		_unarmed.ability = Abilities.Ability.STRENGTH
+		_unarmed = load(UNARMED_STRIKE_FILE) as WeaponDef
 	return _unarmed
 
 
