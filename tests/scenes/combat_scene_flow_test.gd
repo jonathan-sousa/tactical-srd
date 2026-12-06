@@ -241,6 +241,20 @@ func test_player_can_decline_the_opportunity_attack() -> void:
 	assert_object(_state().pending).is_null()
 
 
+## Espace finit le tour et fait avancer le Pas à pas : sur une question, il
+## ne répond rien (avant la 1.8.3, le premier bouton avait le focus et
+## Espace le validait). On répond par un clic, 1, 2… ou O / N.
+func test_space_does_not_answer_a_question() -> void:
+	await _goblin_walks_away_from_fighter([])
+	_runner.simulate_key_pressed(KEY_SPACE)
+	await _runner.simulate_frames(10, 50)
+	assert_bool(_reaction_panel().visible).is_true()
+	assert_bool(_fighter().reaction_available).is_true()
+	assert_object(_state().pending).is_not_null()
+	for button: Button in _reaction_panel().find_children("*", "Button", true, false):
+		assert_int(button.focus_mode).override_failure_message(button.text).is_equal(Control.FOCUS_NONE)
+
+
 func test_opportunity_attack_set_to_never_is_declined_without_asking() -> void:
 	Settings.choices[Settings.OPPORTUNITY_ATTACK] = Settings.Choice.NEVER
 	await _goblin_walks_away_from_fighter([])

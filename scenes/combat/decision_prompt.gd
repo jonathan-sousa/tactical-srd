@@ -317,6 +317,9 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 		var button := Button.new()
 		button.text = "%s (%d)" % [options[i], i + 1]
 		button.custom_minimum_size = Vector2(120, 44)
+		# Sans focus : Espace (fin de tour, Pas à pas) ne doit jamais valider
+		# une réponse. On répond par un clic ou par sa touche.
+		button.focus_mode = Control.FOCUS_NONE
 		if i < CHOICE_KEYS.size():
 			button.shortcut = ActionBar.key_shortcut(CHOICE_KEYS[i])
 		else:
@@ -329,7 +332,6 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 	if can_decline:
 		decision_answered.connect(on_no)
 	session.decision_panel.show()
-	buttons[0].grab_focus()
 	var picked: int = await choice_made
 	if can_decline:
 		decision_answered.disconnect(on_no)
@@ -347,7 +349,6 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 func _ask(question: String) -> bool:
 	_decision_question_label.text = question
 	session.decision_panel.show()
-	session.decision_yes.grab_focus()
 	# Note GDScript : `await` sur un signal attend son émission et renvoie
 	# ses arguments (ici le booléen de la réponse).
 	var accepted: bool = await decision_answered

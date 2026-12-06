@@ -238,11 +238,13 @@ theme_override_constants/v_separation = 10
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 44)
 layout_mode = 2
+focus_mode = 0
 
 [node name="DecisionNoButton" type="Button" parent="Hud/Root/Layout/Columns/Left/BoardArea/DecisionPanel/Content/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 44)
 layout_mode = 2
+focus_mode = 0
 
 [node name="CommandBar" type="PanelContainer" parent="Hud/Root/Layout"]
 unique_name_in_owner = true
