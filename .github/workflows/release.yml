@@ -45,6 +45,9 @@ jobs:
         with:
           # Tout l'historique : il faut voir si le commit du tag est dans main.
           fetch-depth: 0
+          # Dépôt public : le fetch de main se passe du jeton, qui n'est pas
+          # gardé dans .git/config.
+          persist-credentials: false
 
       # Un tag ne publie que du code passé par main (relu, CI verte) : pas
       # un commit d'une branche de travail, même tagué par erreur.
