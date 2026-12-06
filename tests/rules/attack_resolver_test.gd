@@ -24,7 +24,7 @@ func _fighter_attacks(dice: Dice, mode: Dice.RollMode = Dice.RollMode.NORMAL) ->
 func test_total_equal_to_armor_class_hits() -> void:
 	# 10 + 5 = 15 contre CA 15 : touché.
 	var result := _fighter_attacks(FixedDice.new([10, 1, 1]))
-	assert_int(result.attack_total).is_equal(15)
+	assert_int(result.total()).is_equal(15)
 	assert_int(result.target_armor_class).is_equal(15)
 	assert_bool(result.hit).is_true()
 	assert_bool(result.critical).is_false()
@@ -89,7 +89,7 @@ func test_damage_is_never_negative() -> void:
 func test_goblin_scimitar_uses_dexterity() -> void:
 	var result := AttackResolver.resolve(_goblin, _fighter, Fixtures.scimitar(), FixedDice.new([12, 3]))
 	# 12 + 4 = 16 contre CA 16 : touché, 1d6+2 = 5.
-	assert_int(result.attack_bonus).is_equal(4)
+	assert_int(result.bonus).is_equal(4)
 	assert_bool(result.hit).is_true()
 	assert_int(result.damage).is_equal(5)
 
@@ -122,13 +122,13 @@ func test_inspiration_reroll_keeps_the_great_weapon_fighting_floor() -> void:
 
 func test_advantage_uses_higher_d20() -> void:
 	var result := _fighter_attacks(FixedDice.new([3, 18, 1, 1]), Dice.RollMode.ADVANTAGE)
-	assert_int(result.d20.natural).is_equal(18)
+	assert_int(result.roll.natural).is_equal(18)
 	assert_bool(result.hit).is_true()
 
 
 func test_disadvantage_uses_lower_d20() -> void:
 	var result := _fighter_attacks(FixedDice.new([18, 3]), Dice.RollMode.DISADVANTAGE)
-	assert_int(result.d20.natural).is_equal(3)
+	assert_int(result.roll.natural).is_equal(3)
 	assert_bool(result.hit).is_false()
 
 
@@ -149,6 +149,6 @@ func test_same_seed_gives_same_attack() -> void:
 	for seed_value: int in [1, 7, 99, 2024]:
 		var first := _fighter_attacks(Dice.seeded(seed_value))
 		var second := _fighter_attacks(Dice.seeded(seed_value))
-		assert_array(first.d20.rolls).is_equal(second.d20.rolls)
+		assert_array(first.roll.rolls).is_equal(second.roll.rolls)
 		assert_bool(first.hit).is_equal(second.hit)
 		assert_int(first.damage).is_equal(second.damage)

@@ -362,7 +362,7 @@ func test_blind_attack_on_the_right_cell_has_disadvantage() -> void:
 	var events := _run(KeepDamageRollAction.new(_fighter, savage.best_index()))
 	var result := (events[0] as AttackRolledEvent).result
 	assert_object(result.target).is_same(_goblin)
-	assert_int(result.d20.mode).is_equal(Dice.RollMode.DISADVANTAGE)
+	assert_int(result.roll.mode).is_equal(Dice.RollMode.DISADVANTAGE)
 	assert_array(result.advantage.disadvantages).contains([AdvantageResolver.TARGET_UNSEEN])
 	assert_bool(result.hit).is_true()
 	# Touché, mais pas trouvé : il reste caché.
@@ -412,9 +412,9 @@ func test_ambush_hidden_goblin_surprises_the_fighter() -> void:
 	var order := _state.initiative
 	assert_object(order[0].combatant).is_same(_goblin)
 	assert_int(order[0].roll.mode).is_equal(Dice.RollMode.ADVANTAGE)
-	assert_int(order[0].total).is_equal(14)
+	assert_int(order[0].total()).is_equal(14)
 	assert_int(order[1].roll.mode).is_equal(Dice.RollMode.DISADVANTAGE)
-	assert_int(order[1].total).is_equal(5)
+	assert_int(order[1].total()).is_equal(5)
 
 
 func test_failed_ambush_means_no_surprise() -> void:

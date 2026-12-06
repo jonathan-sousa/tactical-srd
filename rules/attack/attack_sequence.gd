@@ -57,15 +57,10 @@ static func begin(
 		events.append(EffectEndedEvent.new(target, Effect.HELPED))
 
 	var test := D20Test.new(
-		attacker,
-		D20Test.Kind.ATTACK,
-		D20Test.ATTACK,
-		advantage.mode,
-		prepared.attack_bonus,
-		prepared.target_armor_class
+		attacker, D20Test.Kind.ATTACK, D20Test.ATTACK, advantage.mode, prepared.bonus, prepared.target_armor_class
 	)
 	test.finish = func(roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
-		var result := AttackResolver.with_d20(prepared, roll)
+		var result := AttackResolver.with_roll(prepared, roll)
 		var rest := finish(state, result, next_dice)
 		# Une question encore ouverte (jet gardé de Savage Attacker,
 		# Inspiration sur les dégâts) : les dégâts attendent la réponse, et le
@@ -132,7 +127,7 @@ static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> 
 	var target := result.target
 	var weapon := result.weapon
 	var mastery := weapon.mastery if attacker.definition.masters(weapon) else &""
-	var extra_damage := Features.extra_damage_dice(state, attacker, target, weapon, result.d20.mode)
+	var extra_damage := Features.extra_damage_dice(state, attacker, target, weapon, result.roll.mode)
 	for feature in extra_damage:
 		if feature.once_per_turn:
 			attacker.turn_uses[feature.id] = state.turn_count

@@ -161,10 +161,15 @@ func test_death_save_lines() -> void:
 	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
 	fighter.death_save_successes = 1
 	fighter.death_save_failures = 2
-	assert_str(LogTexts.death_save_rolled_line(DeathSaveRolledEvent.new(fighter, 1))).is_equal(
-		"Jet contre la mort de Guerrier : 1, 1 naturel, deux échecs (1 réussite, 2 échecs)."
+	(
+		assert_str(
+			LogTexts.death_save_rolled_line(
+				DeathSaveRolledEvent.new(fighter, D20Roll.new(Dice.RollMode.NORMAL, [1], 1))
+			)
+		)
+		. is_equal("Jet contre la mort de Guerrier : 1, 1 naturel, deux échecs (1 réussite, 2 échecs).")
 	)
-	assert_str(LogTexts.death_save_rolled_line(DeathSaveRolledEvent.new(fighter, 0, true))).is_equal(
+	assert_str(LogTexts.death_save_rolled_line(DeathSaveRolledEvent.new(fighter, null, true))).is_equal(
 		"Guerrier est frappé à 0 PV : deux échecs (coup critique) aux jets contre la mort (1 réussite, 2 échecs)."
 	)
 	assert_str(HudTexts.death_saves_line(fighter)).is_equal("Jets contre la mort : 1 réussite, 2 échecs")

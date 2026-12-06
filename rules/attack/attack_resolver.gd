@@ -36,11 +36,11 @@ static func roll_attack(
 	cover_bonus: int = 0,
 ) -> AttackResult:
 	var result := prepare_attack(attacker, target, weapon, automatic_critical, cover_bonus)
-	_apply_d20(result, dice.roll_d20(mode))
+	_apply_roll(result, dice.roll_d20(mode))
 	return result
 
 
-## Attaque prête à recevoir son d20 (voir `with_d20`) : bonus d'attaque, CA
+## Attaque prête à recevoir son d20 (voir `with_roll`) : bonus d'attaque, CA
 ## de la cible, abri.
 static func prepare_attack(
 	attacker: Combatant,
@@ -56,20 +56,20 @@ static func prepare_attack(
 	result.damage_type = weapon.damage_type
 	result.automatic_critical = automatic_critical
 	# Jet d'attaque : d20 + modificateur de caractéristique + maîtrise.
-	result.attack_bonus = attacker.attack_bonus(weapon)
+	result.bonus = attacker.attack_bonus(weapon)
 	result.cover_bonus = cover_bonus
 	result.target_armor_class = target.armor_class() + cover_bonus
 	return result
 
 
 ## Même attaque avec un autre d20 (relance de l'Inspiration héroïque).
-static func with_d20(previous: AttackResult, d20: D20Roll) -> AttackResult:
+static func with_roll(previous: AttackResult, roll: D20Roll) -> AttackResult:
 	var result := AttackResult.new()
 	result.attacker = previous.attacker
 	result.target = previous.target
 	result.weapon = previous.weapon
 	result.damage_type = previous.damage_type
-	result.attack_bonus = previous.attack_bonus
+	result.bonus = previous.bonus
 	result.target_armor_class = previous.target_armor_class
 	result.cover_bonus = previous.cover_bonus
 	result.advantage = previous.advantage
@@ -78,7 +78,7 @@ static func with_d20(previous: AttackResult, d20: D20Roll) -> AttackResult:
 	result.off_hand = previous.off_hand
 	result.readied = previous.readied
 	result.automatic_critical = previous.automatic_critical
-	_apply_d20(result, d20)
+	_apply_roll(result, roll)
 	return result
 
 
@@ -138,18 +138,17 @@ static func roll_extra_damage(result: AttackResult, feature: Feature, extra: Dic
 	result.damage += roll.total
 
 
-static func _apply_d20(result: AttackResult, d20: D20Roll) -> void:
-	result.d20 = d20
-	result.attack_total = d20.natural + result.attack_bonus
+static func _apply_roll(result: AttackResult, roll: D20Roll) -> void:
+	result.roll = roll
 	# 20 naturel : touché automatique et critique. 1 naturel : raté
 	# automatique. Sinon, touché si le total atteint la CA.
-	if d20.is_natural_20():
+	if roll.is_natural_20():
 		result.hit = true
-	elif d20.is_natural_1():
+	elif roll.is_natural_1():
 		result.hit = false
 	else:
-		result.hit = result.attack_total >= result.target_armor_class
-	result.critical = d20.is_natural_20() or (result.hit and result.automatic_critical)
+		result.hit = result.total() >= result.target_armor_class
+	result.critical = roll.is_natural_20() or (result.hit and result.automatic_critical)
 
 
 static func _weapon_damage_expression(result: AttackResult) -> DiceExpression:

@@ -382,7 +382,7 @@ func _on_death_save_rolled(event: DeathSaveRolledEvent) -> void:
 	var revived := event.revived
 	_log.add_line(LogTexts.death_save_rolled_line(event), LOG_HEAL_COLOR if revived else LOG_DOWN_COLOR)
 	# Un jet lancé, pas un échec dû à des dégâts reçus à 0 PV.
-	if event.natural > 0:
+	if event.roll != null:
 		_last_roll.show_roll(
 			LogTexts.death_save_rolled_line(event),
 			"",

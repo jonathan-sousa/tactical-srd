@@ -27,7 +27,7 @@ static func open(state: CombatState, from: int = 0) -> InitiativeTieWindow:
 	while i < entries.size():
 		var group: Array[Combatant] = []
 		var j := i
-		while j < entries.size() and entries[j].total == entries[i].total:
+		while j < entries.size() and entries[j].total() == entries[i].total():
 			if entries[j].combatant.side == Combatant.Side.PLAYER:
 				group.append(entries[j].combatant)
 			j += 1

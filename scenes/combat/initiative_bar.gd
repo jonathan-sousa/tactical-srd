@@ -37,7 +37,7 @@ func set_order(entries: Array[InitiativeEntry]) -> void:
 	for entry in entries:
 		var chip := Chip.new()
 		chip.combatant = entry.combatant
-		chip.initiative = entry.total
+		chip.initiative = entry.total()
 		chip.mouse_entered.connect(func() -> void: chip_hovered.emit(chip.combatant, chip.get_global_rect()))
 		chip.mouse_exited.connect(func() -> void: chip_unhovered.emit())
 		chip.right_clicked.connect(func() -> void: chip_right_clicked.emit(chip.combatant))

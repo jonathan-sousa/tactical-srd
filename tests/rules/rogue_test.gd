@@ -157,7 +157,7 @@ func test_vex_is_spent_by_the_next_attack() -> void:
 	_end_turns_until_next(_rogue)
 	# Avantage : 2 et 3, raté ; l'avantage est dépensé, touché ou non.
 	var result := _attack(_goblin(), &"shortsword", [2, 3])
-	assert_int(result.d20.mode).is_equal(Dice.RollMode.ADVANTAGE)
+	assert_int(result.roll.mode).is_equal(Dice.RollMode.ADVANTAGE)
 	assert_bool(Effects.has_effect(_state, _goblin(), Effect.VEXED)).is_false()
 
 
@@ -210,8 +210,8 @@ func test_a_one_on_an_attack_asks_for_luck() -> void:
 	assert_object(_state.pending.decider).is_same(_rogue)
 	var answered := UseLuckAction.new(_rogue).execute(_state, _dice([15, 4]))
 	var result := (_first(answered, AttackRolledEvent) as AttackRolledEvent).result
-	assert_int(result.d20.natural).is_equal(15)
-	assert_int(result.d20.luck_rerolls).is_equal(1)
+	assert_int(result.roll.natural).is_equal(15)
+	assert_int(result.roll.luck_rerolls).is_equal(1)
 	assert_bool(result.hit).is_true()
 
 
@@ -271,7 +271,7 @@ func test_luck_must_keep_the_new_roll() -> void:
 	AttackAction.new(_rogue, _goblin(), _weapon(&"shortsword")).execute(_state, _dice([1]))
 	var answered := UseLuckAction.new(_rogue).execute(_state, _dice([1]))
 	var result := (_first(answered, AttackRolledEvent) as AttackRolledEvent).result
-	assert_int(result.d20.natural).is_equal(1)
+	assert_int(result.roll.natural).is_equal(1)
 	assert_bool(result.hit).is_false()
 	# Un seul recours à la Chance par dé : pas de nouvelle question.
 	assert_object(_state.pending).is_null()
@@ -282,8 +282,8 @@ func test_declining_luck_keeps_the_one() -> void:
 	AttackAction.new(_rogue, _goblin(), _weapon(&"shortsword")).execute(_state, _dice([1]))
 	var answered := DeclineLuckAction.new(_rogue).execute(_state, _dice([]))
 	var result := (_first(answered, AttackRolledEvent) as AttackRolledEvent).result
-	assert_int(result.d20.natural).is_equal(1)
-	assert_int(result.d20.luck_rerolls).is_equal(0)
+	assert_int(result.roll.natural).is_equal(1)
+	assert_int(result.roll.luck_rerolls).is_equal(0)
 
 
 func test_luck_on_hide_and_death_saves_but_not_for_the_fighter() -> void:
@@ -297,11 +297,11 @@ func test_luck_on_hide_and_death_saves_but_not_for_the_fighter() -> void:
 	var save := (
 		_first(UseLuckAction.new(_rogue).execute(_state, _dice([12])), DeathSaveRolledEvent) as DeathSaveRolledEvent
 	)
-	assert_int(save.natural).is_equal(12)
+	assert_int(save.roll.natural).is_equal(12)
 	assert_bool(save.lucky).is_true()
 	# Le Guerrier n'est pas halfelin : pas de question sur un 1.
 	var fighter_roll := AttackResolver.roll_attack(_fighter, _goblin(), _fighter.definition.weapons[0], _dice([1]))
-	assert_int(fighter_roll.d20.natural).is_equal(1)
+	assert_int(fighter_roll.roll.natural).is_equal(1)
 
 
 func test_luck_on_initiative_before_the_order_is_set() -> void:
@@ -401,7 +401,7 @@ func test_swapping_exchanges_the_two_initiatives() -> void:
 	var events := SwapInitiativeAction.new(_rogue, _fighter).execute(_state, _dice([]))
 	assert_object(_state.pending).is_null()
 	assert_object(_state.initiative[0].combatant).is_same(_rogue)
-	assert_int(_state.initiative[0].total).is_equal(19)
+	assert_int(_state.initiative[0].total()).is_equal(19)
 	assert_object(_state.initiative[2].combatant).is_same(_fighter)
 	assert_object(_state.active()).is_same(_rogue)
 	assert_object(events.back()).is_instanceof(TurnStartedEvent)

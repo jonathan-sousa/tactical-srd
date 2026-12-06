@@ -59,7 +59,7 @@ func test_no_bonus_die_when_advantage_is_cancelled() -> void:
 	Effects.add_effect(_state, Effect.new(Effect.PRONE, _fighter, _fighter, Effect.Expiry.UNTIL_REMOVED))
 	Effects.add_effect(_state, Effect.new(Effect.PRONE, _goblin, _goblin, Effect.Expiry.UNTIL_REMOVED))
 	var result := _attack(_goblin.melee_weapon(), [14, 5])
-	assert_int(result.d20.mode).is_equal(Dice.RollMode.NORMAL)
+	assert_int(result.roll.mode).is_equal(Dice.RollMode.NORMAL)
 	assert_object(_advantage_roll(result)).is_null()
 
 
@@ -76,12 +76,12 @@ func test_shortbow_shoots_80_ft_normally_and_up_to_320_ft_with_disadvantage() ->
 	_start(Vector2i(16, 1))
 	var close := _attack(_bow(), [14, 3])
 	assert_bool(close.ranged).is_true()
-	assert_int(close.d20.mode).is_equal(Dice.RollMode.NORMAL)
+	assert_int(close.roll.mode).is_equal(Dice.RollMode.NORMAL)
 
 	_start(Vector2i(17, 1))
 	var far := _attack(_bow(), [14, 3])
 	assert_array(far.advantage.disadvantages).contains([AdvantageResolver.LONG_RANGE])
-	assert_int(far.d20.mode).is_equal(Dice.RollMode.DISADVANTAGE)
+	assert_int(far.roll.mode).is_equal(Dice.RollMode.DISADVANTAGE)
 
 
 func test_goblin_arrows_are_not_counted() -> void:

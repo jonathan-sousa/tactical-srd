@@ -181,7 +181,7 @@ func test_rogue_can_wield_the_greatsword_of_a_fallen_fighter() -> void:
 		if event is AttackRolledEvent:
 			attack = event
 	assert_object(attack).is_not_null()
-	assert_int(attack.result.attack_bonus).is_equal(-1)
+	assert_int(attack.result.bonus).is_equal(-1)
 	assert_bool(attack.result.hit).is_false()
 
 
