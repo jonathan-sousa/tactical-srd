@@ -4,7 +4,9 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
-Moteur et règles : les écarts au SRD 5.2.1 trouvés par la revue de la 1.8.0 sont corrigés. Les parties de démo des graines 42 et 7 sont identiques ligne à ligne, hormis le texte de Savage Attacker ; celle de la graine 1234 change à partir du round 5, à cause de la Chance du Halfelin (voir plus bas).
+## [1.8.2] - 2026-12-06
+
+Moteur et règles : les écarts au SRD 5.2.1 trouvés par la revue de la 1.8.0 sont corrigés. Les parties de démo des graines 42 et 7 sont identiques à celles de la 1.8.1 ligne à ligne, hormis le texte de Savage Attacker ; celle de la graine 1234 change à partir du round 5, à cause de la Chance du Halfelin (voir plus bas).
 
 ### Corrigé
 
@@ -214,7 +216,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.1...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.2...HEAD
+[1.8.2]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.3...v1.8.0
 [1.7.3]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.7.2...v1.7.3
