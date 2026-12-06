@@ -49,6 +49,18 @@ func test_study_waits_for_a_click_on_one_of_two_enemies() -> void:
 	assert_bool(_state().action_used).is_true()
 
 
+## L'aperçu d'Étudier entoure les ennemis que l'action accepte : pas une
+## créature d'un type qu'aucune compétence ne couvre (avant la 1.8.3,
+## l'aperçu refaisait la règle et l'oubliait).
+func test_the_study_preview_rings_only_what_study_accepts() -> void:
+	await _start_against_two([])
+	var minion := _state().combatant_at(Vector2i(6, 5))
+	minion.definition = minion.definition.duplicate()
+	minion.definition.creature_type = &"unknown_kind"
+	_action_button(StudyAction.ID).mouse_entered.emit()
+	assert_array(_scene.session.board.ring_cells).contains_exactly([Vector2i(6, 2)])
+
+
 func test_ending_the_turn_leaves_the_targeting_mode() -> void:
 	await _start_against_two([])
 	_flows().on_action_pressed(StudyAction.ID)

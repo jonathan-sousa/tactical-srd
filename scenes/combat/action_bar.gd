@@ -353,12 +353,10 @@ func _action_preview_text(id: StringName) -> String:
 			session.board.ring_cells = PlayerOptions.token_cells(session, urged)
 			return Texts.PREVIEW_INFLUENCE if not urged.is_empty() else ""
 		StudyAction.ID:
+			# Les ennemis que l'action accepte : c'est la règle qui le dit.
 			var unknown: Array[Combatant] = []
 			for enemy in session.state.living_enemies_of(session.player):
-				if (
-					Targeting.can_see(session.state, session.player, enemy)
-					and not Knowledge.knows(session.state, enemy.definition)
-				):
+				if StudyAction.new(session.player, enemy).validate(session.state).is_empty():
 					unknown.append(enemy)
 			session.board.ring_cells = PlayerOptions.token_cells(session, unknown)
 			return Texts.PREVIEW_STUDY if not unknown.is_empty() else ""
