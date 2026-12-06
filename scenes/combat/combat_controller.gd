@@ -577,8 +577,7 @@ func _play(events: Array[CombatEvent]) -> void:
 
 
 func _on_turn_started(event: TurnStartedEvent) -> void:
-	_session.mode = CombatSession.TargetingMode.NONE
-	_session.magic_charges = 0
+	_action_flows.stop_aiming()
 	if event.round != _logged_round:
 		_logged_round = event.round
 		_combat_log.add_header(LogTexts.round_header(event.round))
