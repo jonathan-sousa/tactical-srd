@@ -54,7 +54,7 @@ func _cost(_state: CombatState) -> Cost:
 
 
 func _validate(state: CombatState) -> StringName:
-	if _action_spent(state):
+	if _is_action_spent(state):
 		return ACTION_ALREADY_USED
 	if target == null or target.dead:
 		return NO_TARGET

@@ -403,11 +403,11 @@ func test_ready_choices_are_recorded() -> void:
 	assert_str(str(decoded.trigger)).is_equal("appears")
 	assert_object(decoded.weapon).is_same(WeaponDef.unarmed_strike())
 	assert_str(str(decoded.unarmed_mode)).is_equal("shove")
-	var trigger := TriggerReadiedAction.new(_fighter, MoveAction.readied_move(_fighter, Vector2i(2, 6), true))
-	var decoded_trigger := (
-		CombatRecord.action_from_dict(_state, _fighter, _json(trigger.to_dict())) as TriggerReadiedAction
+	var reaction := TriggerReadiedAction.new(_fighter, MoveAction.readied_move(_fighter, Vector2i(2, 6), true))
+	var decoded_reaction := (
+		CombatRecord.action_from_dict(_state, _fighter, _json(reaction.to_dict())) as TriggerReadiedAction
 	)
-	var move := decoded_trigger.response as MoveAction
+	var move := decoded_reaction.response as MoveAction
 	assert_bool(move.readied).is_true()
 	assert_bool(move.disengage).is_true()
 	assert_that(move.destination).is_equal(Vector2i(2, 6))

@@ -50,7 +50,7 @@ func _validate(state: CombatState) -> StringName:
 	# seul Esquiver se joue tel quel.
 	if readied and kind != DODGE:
 		return INVALID_CHOICE
-	if _action_spent(state):
+	if _is_action_spent(state):
 		return ACTION_ALREADY_USED
 	return &""
 

@@ -133,7 +133,7 @@ func execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 
 ## L'action du tour est-elle déjà prise ? Jamais pour une action préparée :
 ## elle a été payée au tour où on l'a préparée.
-func _action_spent(state: CombatState) -> bool:
+func _is_action_spent(state: CombatState) -> bool:
 	return not readied and state.action_used
 
 

@@ -32,7 +32,7 @@ static func crosses_any(from: Vector2i, to: Vector2i, cells: Array[Vector2i]) ->
 	for cell in cells:
 		if cell == from or cell == to:
 			continue
-		if _segment_crosses_square(start, end, cell):
+		if _segment_crosses_cell(start, end, cell):
 			return true
 	return false
 
@@ -40,7 +40,7 @@ static func crosses_any(from: Vector2i, to: Vector2i, cells: Array[Vector2i]) ->
 ## Le segment traverse-t-il l'intérieur de la case `cell` ? Méthode des
 ## « dalles » : on intersecte les intervalles où le segment est entre les
 ## deux bords verticaux, puis entre les deux bords horizontaux.
-static func _segment_crosses_square(start: Vector2, end: Vector2, cell: Vector2i) -> bool:
+static func _segment_crosses_cell(start: Vector2, end: Vector2, cell: Vector2i) -> bool:
 	var low := Vector2(cell) + Vector2(EPSILON, EPSILON)
 	var high := Vector2(cell) + Vector2(1.0 - EPSILON, 1.0 - EPSILON)
 	var direction := end - start
