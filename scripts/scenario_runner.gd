@@ -128,7 +128,9 @@ func _finish(text: String) -> void:
 	for failure in failures:
 		print("ÉCHEC : " + failure)
 	scripted = null
-	quit.call_deferred(0 if failures.is_empty() else 1)
+	# Comme le jeu : par SceneRouter.quit_game, qui coupe le son et laisse au
+	# mélangeur audio le temps de le lâcher (sinon, fuite signalée à la sortie).
+	root.get_node("SceneRouter").call("quit_game", 0 if failures.is_empty() else 1)
 
 
 # --- Mise en place -------------------------------------------------------------
