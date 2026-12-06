@@ -4,6 +4,23 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+Moteur et règles : les écarts au SRD 5.2.1 trouvés par la revue de la 1.8.0 sont corrigés. Les parties de démo des graines 42 et 7 sont identiques ligne à ligne, hormis le texte de Savage Attacker ; celle de la graine 1234 change à partir du round 5, à cause de la Chance du Halfelin (voir plus bas).
+
+### Corrigé
+
+- Attaque d'opportunité : quand elle laissait une question ouverte (jet gardé de Savage Attacker, Inspiration sur les dégâts), le déplacement de la cible reprenait aussitôt ; il attend maintenant la réponse.
+- Attaque d'opportunité automatique (IA, réglage « toujours ») : elle prend l'arme que la règle permet, au lieu de la première arme de corps à corps en main ; une réponse que les règles refusent est déclinée au lieu d'être jouée.
+- Influencer préparé contre la créature dont c'est le tour : son tour s'arrête avec son départ, et le suivant commence normalement (il perdait son tour).
+- Un déplacement interrompu par une réaction qui met une créature en travers cherche un autre chemin vers la même case, au lieu de traverser la créature ; sans chemin, il s'arrête sur la dernière case où il peut finir.
+- Alert : chaque porteur reçoit sa question avant le premier tour (seul le premier l'était). Égalités d'initiative entre personnages : le joueur ordonne tout le groupe, puis chaque égalité suivante (seule la première était posée).
+- Vex : l'avantage vaut pour chaque attaquant ; un second attaquant n'efface plus celui du premier.
+- Objets : un objet d'un personnage reste le sien, même ramassé et relancé par un gobelin (le Roublard gagnait une dague à chaque aller-retour). Après une victoire, la baguette revient au Roublard avec les charges qui lui restent, au sol ou dans les mains d'un allié (elle revenait avec ses charges du début) ; détruite, elle ne revient pas.
+- Magie : refusée avec un objet magique qu'on n'a pas (un enregistrement trafiqué pouvait la jouer).
+- Chance du Halfelin : un seul dé est relancé (« you can reroll the die »), et la question n'est posée que si la relance peut changer le résultat. Dans la partie de démo de la graine 1234, un tir avec avantage [19, 1] ne relance plus le 1 : les dés suivants se décalent et la victoire vient au round 7.
+- Great Weapon Fighting : l'arme doit être tenue à deux mains, l'autre main libre ; seuls ses dés profitent du style.
+- Savage Attacker : le joueur garde le jet de son choix ; le journal et la description ne parlent plus du « meilleur » jet.
+- Stabiliser : la chance affichée au survol compte l'avantage d'un allié qui aide le test de Médecine.
+
 ## [1.8.1] - 2026-12-06
 
 Correctifs de sécurité et de robustesse trouvés par la revue complète de la 1.8.0. Le jeu se comporte comme en 1.8.0 : les parties de démo des graines 42, 7 et 1234 sont identiques ligne à ligne, et les rejeux de référence restent conformes.
