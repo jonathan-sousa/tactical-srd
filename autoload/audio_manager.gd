@@ -88,6 +88,7 @@ var _music: AudioStream
 ## Sans écran (tests, intégration continue), le pilote audio factice ne
 ## libère jamais un son lancé : Godot signalerait une fuite à la sortie. On
 ## garde alors l'état (musique en cours, dernier bruitage) sans rien jouer.
+## De même une fois la sortie du jeu demandée (`release_players`).
 var _silent := DisplayServer.get_name() == "headless"
 
 
@@ -115,9 +116,13 @@ func _exit_tree() -> void:
 	release_players()
 
 
-## Coupe tous les sons et lâche leurs flux : avant de quitter le jeu (voir
-## SceneRouter.quit_game), sans quoi Godot signale une fuite à la sortie.
+## Coupe tous les sons, lâche leurs flux et n'en joue plus aucun : avant de
+## quitter le jeu (voir SceneRouter.quit_game), sans quoi Godot signale une
+## fuite à la sortie. Un son lancé pendant la pause qui précède la fermeture
+## (la musique du menu, quand un rejeu illisible quitte dès le lancement)
+## serait encore tenu au moment de quitter.
 func release_players() -> void:
+	_silent = true
 	for player: AudioStreamPlayer in _music_players + _effect_players:
 		player.stop()
 		player.stream = null
