@@ -46,6 +46,7 @@ func _windows() -> Array[PendingDecision]:
 	var high := DiceRoll.new(expression, [5, 6] as Array[int])
 	var resume := func(_kept: DiceRoll, _dice: Dice) -> Array[CombatEvent]: return []
 	var reaction := ReactionWindow.new(_fighter, _goblin, no_path, no_one)
+	reaction.weapon = OpportunityAttacks.opportunity_weapon(_state, _fighter)
 	var inspiration := InspirationWindow.new(_fighter)
 	inspiration.test = test
 	return [
