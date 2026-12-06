@@ -36,7 +36,8 @@ const DEFAULT_VOLUME := 1.0
 ## Ligne admise dans le fichier : vide, commentaire, section, ou clé = nombre,
 ## booléen ou chaîne sans guillemet ni barre oblique inverse à l'intérieur.
 const PLAIN_LINE := (
-	'^(|[;#].*|\\[[A-Za-z0-9_]+\\]|[A-Za-z0-9_]+ *= *(true|false|-?[0-9]+(\\.[0-9]+)?(e[+-]?[0-9]+)?|"[^"\\\\]*"))$'
+	"^(|[;#].*|\\[[A-Za-z0-9_]+\\]|[A-Za-z0-9_]+ *= *"
+	+ '(true|false|-?[0-9]+(\\.[0-9]+)?(e[+-]?[0-9]+)?|"[^"\\\\]*"))$'
 )
 
 const SPEED_PACES: Dictionary[CombatSpeed, float] = {

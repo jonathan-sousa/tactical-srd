@@ -1,6 +1,8 @@
 ## Scène de combat : barre de commandes et actions du joueur.
 extends "res://tests/helpers/combat_scene_suite.gd"
 
+const RecordedGames := preload("res://tests/helpers/recorded_games.gd")
+
 
 func test_situational_actions_show_only_when_they_apply() -> void:
 	await _start(FIGHTER_FIRST)
@@ -395,7 +397,6 @@ func test_player_choices_are_recorded_with_the_seed() -> void:
 ## le signale (par défaut, le jeu quitte avec le code 1 au lieu de tourner
 ## sans fin).
 func test_a_replay_that_cannot_be_set_up_is_refused() -> void:
-	const RecordedGames := preload("res://tests/helpers/recorded_games.gd")
 	var recorded := RecordedGames.record(4)
 	recorded.encounter_id = &"nowhere"
 	Autoplay.replay = recorded
@@ -409,7 +410,6 @@ func test_a_replay_that_cannot_be_set_up_is_refused() -> void:
 
 
 func test_replay_mode_reproduces_the_recorded_combat() -> void:
-	const RecordedGames := preload("res://tests/helpers/recorded_games.gd")
 	var recorded := RecordedGames.record(4)
 	Autoplay.replay = recorded
 	_scene = auto_free(CombatScene.instantiate())

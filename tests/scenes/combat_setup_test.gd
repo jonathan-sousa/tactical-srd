@@ -54,6 +54,7 @@ func test_a_replayed_party_is_kept_within_its_sheets() -> void:
 	)
 	assert_int(setup.members[0].hp).is_equal(_registry.character(&"fighter_lvl1").max_hp)
 
+
 func test_a_skirmish_takes_the_default_party_unless_one_is_asked() -> void:
 	var asked := CombatSetup.for_skirmish(_registry, &"goblin_band", DUO, FIGHTER)
 	assert_array(asked.party_ids).contains_exactly(DUO)

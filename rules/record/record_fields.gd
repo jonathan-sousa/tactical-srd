@@ -8,6 +8,7 @@ extends RefCounted
 ## conversion en int dépend de la machine (1e300 devient négatif sur x86).
 const MAX_EXACT_NUMBER := 9007199254740992.0
 
+
 ## Piège Godot : JSON ne distingue pas entiers et décimaux, tout nombre lu
 ## devient un float. On accepte 12 et 12.0, mais ni 2.5, ni l'infini, ni
 ## "12", ni un nombre au-delà de 2^53. Seul test « nombre entier » du jeu :
