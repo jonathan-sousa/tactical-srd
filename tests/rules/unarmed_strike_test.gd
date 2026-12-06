@@ -57,14 +57,6 @@ func _weapon(who: Combatant, id: StringName) -> WeaponDef:
 	return who.definition.weapon_by_id(id)
 
 
-func _events_of(events: Array[CombatEvent], script: Script) -> Array[CombatEvent]:
-	var found: Array[CombatEvent] = []
-	for event in events:
-		if event.get_script() == script:
-			found.append(event)
-	return found
-
-
 ## Le Guerrier agrippe le gobelin, qui rate sa sauvegarde (Dextérité :
 ## 3 + 2 = 5 contre DD 13).
 func _grapple_goblin() -> void:

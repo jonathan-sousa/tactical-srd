@@ -104,7 +104,8 @@ func test_last_roll_reads_from_the_players_side() -> void:
 
 
 func test_alert_asks_before_the_first_turn_and_swaps_on_yes() -> void:
-	await _start_fighter_and_rogue()
+	# Initiative : Guerrier 2 (+1), Roublard 15 (+5), gobelin 1 (+2).
+	await _start_party([&"fighter_lvl1", &"rogue_lvl1"], [2, 15, 1])
 	assert_bool(_reaction_panel().visible).is_true()
 	var question: Label = _scene.get_node("%DecisionQuestionLabel")
 	assert_str(question.text).contains("Alert")
@@ -117,7 +118,8 @@ func test_alert_asks_before_the_first_turn_and_swaps_on_yes() -> void:
 
 
 func test_alert_declined_keeps_the_rogue_first() -> void:
-	await _start_fighter_and_rogue()
+	# Initiative : Guerrier 2 (+1), Roublard 15 (+5), gobelin 1 (+2).
+	await _start_party([&"fighter_lvl1", &"rogue_lvl1"], [2, 15, 1])
 	(_scene.get_node("%DecisionNoButton") as Button).pressed.emit()
 	await _settle()
 	assert_object(_state().active()).is_same(_state().party()[1])
@@ -126,7 +128,7 @@ func test_alert_declined_keeps_the_rogue_first() -> void:
 
 func test_clicking_a_dying_ally_next_to_you_stabilizes_it() -> void:
 	# Médecine : 15 + 1 contre DD 10.
-	await _start_two_fighters([15])
+	await _start_party([&"fighter_lvl1", &"fighter_lvl1"], [20, 15, 1, 15])
 	var party := _state().party()
 	party[1].hp = 0
 	_flows().on_cell_clicked(Vector2i(1, 0))
@@ -136,7 +138,7 @@ func test_clicking_a_dying_ally_next_to_you_stabilizes_it() -> void:
 
 
 func test_help_button_then_a_click_distracts_an_enemy_in_reach() -> void:
-	await _start_two_fighters([])
+	await _start_party()
 	var goblin := _state().combatants[2]
 	goblin.cell = Vector2i(0, 1)
 	var token: TokenView = _scene.session.tokens[goblin]
@@ -152,7 +154,7 @@ func test_help_button_then_a_click_distracts_an_enemy_in_reach() -> void:
 
 
 func test_helping_a_standing_ally_asks_the_skill_in_the_bar() -> void:
-	await _start_two_fighters([])
+	await _start_party()
 	var party := _state().party()
 	var bar := _command_bar()
 	# Seule cible : l'autre Guerrier, en vue. La barre demande la compétence.

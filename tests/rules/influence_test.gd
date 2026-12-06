@@ -164,7 +164,7 @@ func test_a_goblin_influenced_during_its_own_turn_ends_it() -> void:
 	assert_object(_state.active()).is_same(staying)
 	assert_int(_state.round).is_equal(1)
 	assert_int(_state.movement_left).is_equal(Movement.speed_in_squares(_state, staying))
-	var started := events.filter(func(event: CombatEvent) -> bool: return event is TurnStartedEvent)
+	var started := _events_of(events, TurnStartedEvent)
 	assert_int(started.size()).is_equal(1)
 	assert_object((started[0] as TurnStartedEvent).combatant).is_same(staying)
 	_run(EndTurnAction.new(staying))

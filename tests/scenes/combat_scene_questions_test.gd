@@ -306,7 +306,8 @@ func test_a_readied_choice_can_be_declined() -> void:
 ## Guerrier (pas d'Attaque sournoise par l'allié voisin) ; le Roublard
 ## l'attaque d'un clic et fait 1.
 func _rogue_rolls_a_one(extra: Array) -> LuckWindow:
-	await _start_fighter_and_rogue()
+	# Initiative : Guerrier 2 (+1), Roublard 15 (+5), gobelin 1 (+2).
+	await _start_party([&"fighter_lvl1", &"rogue_lvl1"], [2, 15, 1])
 	# Les dés de l'initiative sont lus : la suite du combat lit ceux-ci. 1 :
 	# l'attaque du Roublard.
 	_scene.dice = _fixed_dice([1] + extra)
@@ -392,23 +393,9 @@ func test_a_shove_knocks_the_target_prone_on_2() -> void:
 # --- Égalité d'initiative (_ask_tie) ---------------------------------------------------
 
 
-## Deux Guerriers à égalité (12 + 1 chacun), puis le gobelin (1).
-func _start_tied_fighters() -> void:
-	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0)]
-	var enemies: Array[Vector2i] = [Vector2i(11, 7)]
-	var ids: Array[StringName] = [&"fighter_lvl1", &"fighter_lvl1"]
-	_scene = auto_free(CombatScene.instantiate())
-	_scene.encounter_override = Fixtures.party_encounter(Vector2i(12, 8), starts, enemies)
-	_scene.party_ids = ids
-	_scene.dice = _fixed_dice([12, 12, 1])
-	_scene.enemy_action_delay = 0.0
-	_scene.end_delay = 0.0
-	_runner = scene_runner(_scene)
-	await _settle()
-
-
 func test_an_initiative_tie_lets_the_player_pick_who_goes_first() -> void:
-	await _start_tied_fighters()
+	# Deux Guerriers à égalité (12 + 1 chacun), puis le gobelin (1).
+	await _start_party([&"fighter_lvl1", &"fighter_lvl1"], [12, 12, 1])
 	assert_bool(_reaction_panel().visible).is_true()
 	var window := _state().pending as InitiativeTieWindow
 	assert_object(window).is_not_null()
