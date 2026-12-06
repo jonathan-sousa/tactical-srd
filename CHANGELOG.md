@@ -4,6 +4,25 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+Interface du combat : les défauts relevés par la revue de la 1.8.0 sont corrigés, et chaque question posée au joueur a son test de scène. Les règles ne changent pas : les parties de démo des graines 42, 7 et 1234 sont identiques à celles de la 1.8.2.
+
+### Corrigé
+
+- Espace ne répond plus à une question à la place du joueur (il choisissait l'option 1 ou « Oui », par exemple une attaque d'opportunité en mode Pas à pas). Aucun bouton de réponse ne prend le focus : on répond par un clic, 1, 2… ou O / N.
+- Une autre action, la fin ou le début du tour quittent la visée en cours (Aider, Étudier, Influencer, Magie) : le clic suivant sur une case ne l'annule plus au lieu de déplacer, et les fléchettes visées ne restent plus au tour suivant.
+- En visée de Projectile magique, les anneaux des cibles possibles ne s'effacent plus au survol de la barre d'actions.
+- La fiche d'un combattant se ferme quand on joue une action et au début de chaque tour, au lieu de rester au milieu du plateau pendant le tour adverse.
+- L'aperçu d'Étudier entoure les ennemis que l'action accepte.
+- Les questions de la Chance du Halfelin et de Savage Attacker nomment la capacité qui les pose, sans la chercher par son identifiant.
+- Un déplacement préparé vers une case hors de portée dit pourquoi il est refusé : la consigne reposée effaçait le message dans la même image.
+
+### Technique
+
+- Les aides de visée et de Stabiliser, et les petites phrases composées dans les scènes, rejoignent les classes de textes (`HudTexts`, `PromptTexts`, `Texts`).
+- Les modes à mains nues ont une table d'identifiants explicite (`UnarmedStrikeAction.MODE_IDS`).
+- Tests de scène pour chaque question : déclencheur d'une action préparée, case d'un déplacement préparé, fléchettes et choix préparés, Chance, Bousculer, égalité d'initiative, Influencer, et « Continuer » / « Nouvelle partie » du menu.
+- `SceneRouter.on_open` remplace le vrai changement de scène dans les tests, au lieu d'une sous-classe qui redéfinissait une méthode privée.
+
 ## [1.8.2] - 2026-12-06
 
 Moteur et règles : les écarts au SRD 5.2.1 trouvés par la revue de la 1.8.0 sont corrigés. Les parties de démo des graines 42 et 7 sont identiques à celles de la 1.8.1 ligne à ligne, hormis le texte de Savage Attacker ; celle de la graine 1234 change à partir du round 5, à cause de la Chance du Halfelin (voir plus bas).
