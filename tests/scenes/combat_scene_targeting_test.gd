@@ -92,7 +92,28 @@ func test_ending_the_turn_while_aiming_darts_clears_them() -> void:
 	_flows().on_end_turn_pressed()
 	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.NONE)
 	assert_array(_scene.session.magic_targets).is_empty()
-	assert_array(_scene.session.board.ring_cells).is_empty()
+	assert_array(_scene.session.board.aim_cells).is_empty()
+
+
+## Les anneaux des cibles possibles des fléchettes restent quand la souris
+## survole la barre (avant la 1.8.3, l'aperçu d'un bouton les effaçait).
+func test_hovering_the_bar_keeps_the_dart_targets() -> void:
+	await _start_against_two([])
+	var wand := GameState.registry.item(&"wand_of_magic_missiles")
+	_fighter().held.clear()
+	Inventory.keep_found(_fighter(), wand, 1)
+	_fighter().quantities[wand.id] = 7
+	_flows().on_action_pressed(MagicAction.ID)
+	await _runner.simulate_frames(2)
+	_runner.simulate_key_pressed(KEY_1)
+	await _runner.simulate_frames(2)
+	var targets: Array[Vector2i] = [Vector2i(6, 2), Vector2i(6, 5)]
+	assert_array(_scene.session.board.aim_cells).contains_exactly_in_any_order(targets)
+	var button := _action_button(StandardAction.DISENGAGE)
+	button.mouse_entered.emit()
+	button.mouse_exited.emit()
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.MAGIC)
+	assert_array(_scene.session.board.aim_cells).contains_exactly_in_any_order(targets)
 
 
 ## Pendant le tour adverse, une action préparée attend sa case. Espace ne

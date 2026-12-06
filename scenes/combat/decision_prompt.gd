@@ -285,7 +285,7 @@ func _pick_readied_darts(readier: Combatant, item: MagicItemDef, charges: int) -
 	for combatant in session.state.combatants:
 		if combatant != readier and MagicAction.validate_target(session.state, readier, item, combatant).is_empty():
 			candidates.append(combatant)
-	session.board.ring_cells = PlayerOptions.token_cells(session, candidates)
+	session.board.aim_cells = PlayerOptions.token_cells(session, candidates)
 	while targets.size() < darts:
 		hud.set_hint(LogTexts.readied_magic_hint(targets, darts))
 		var cell: Vector2i = await ready_cell_picked
@@ -296,7 +296,7 @@ func _pick_readied_darts(readier: Combatant, item: MagicItemDef, charges: int) -
 		if target != null and candidates.has(target):
 			targets.append(target)
 	session.mode = previous
-	session.board.ring_cells = []
+	session.board.aim_cells = []
 	hud.set_hint("")
 	return targets
 

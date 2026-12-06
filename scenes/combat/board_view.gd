@@ -135,6 +135,13 @@ var ring_cells: Array[Vector2i] = []:
 	set(value):
 		ring_cells = value
 		queue_redraw()
+## Cibles possibles de la visée en cours (fléchettes de Projectile magique) :
+## le même anneau, mais à part des aperçus, que le survol de la barre
+## efface.
+var aim_cells: Array[Vector2i] = []:
+	set(value):
+		aim_cells = value
+		queue_redraw()
 ## Zones de menace montrées éteintes (aperçu de Se désengager).
 var threats_faded := false:
 	set(value):
@@ -312,7 +319,7 @@ func _draw() -> void:
 			continue
 		draw_rect(threat_rect, THREAT_FILL_COLOR)
 		draw_rect(threat_rect.grow(-3), THREAT_COLOR, false, 3.0)
-	for cell in ring_cells:
+	for cell in ring_cells + aim_cells:
 		draw_arc(cell_center(cell), CELL_SIZE * 0.45, 0.0, TAU, 48, RING_COLOR, 3.0)
 
 	for cell in path_preview:
