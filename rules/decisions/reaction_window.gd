@@ -27,6 +27,10 @@ var crawling: bool = false
 ## Le déplacement dépense-t-il celui du tour ? Pas pour un déplacement
 ## préparé, joué pendant le tour d'un autre.
 var spend_movement: bool = true
+## Arme de l'attaque d'opportunité que la règle permet au réacteur, celle
+## qui a ouvert la fenêtre (OpportunityAttacks.opportunity_weapon) ; `null`
+## pour un déplacement suspendu par une action préparée.
+var weapon: WeaponDef
 
 
 func _init(
@@ -44,13 +48,12 @@ func decline() -> Action:
 	return DeclineReactionAction.new(decider)
 
 
-## L'IA saisit toujours l'occasion avec sa première arme de corps à corps en
-## main, jamais à mains nues.
+## L'IA saisit toujours l'occasion avec l'arme qui a ouvert la fenêtre,
+## jamais à mains nues.
 func ai_answer(_state: CombatState) -> Action:
-	var reaction := OpportunityAttackAction.new(decider)
-	if reaction.weapon == null or reaction.weapon.is_unarmed():
+	if weapon == null or weapon.is_unarmed():
 		return decline()
-	return reaction
+	return OpportunityAttackAction.new(decider, weapon)
 
 
 func choice_key() -> String:
@@ -58,4 +61,4 @@ func choice_key() -> String:
 
 
 func automatic_answer(always: bool) -> Action:
-	return OpportunityAttackAction.new(decider) if always else decline()
+	return OpportunityAttackAction.new(decider, weapon) if always and weapon != null else decline()

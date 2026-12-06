@@ -83,6 +83,25 @@ func test_the_move_waits_for_the_damage_choice_of_an_opportunity_attack() -> voi
 	assert_object(_state.pending).is_null()
 
 
+## L'épée à deux mains tenue avec le fléau ne peut pas frapper (il faut
+## deux mains) : l'IA et le réglage « toujours » prennent le fléau, l'arme
+## qui a ouvert la fenêtre (avant la 1.8.2, l'épée, refusée).
+func test_the_automatic_opportunity_attack_takes_a_usable_weapon() -> void:
+	var cells: Array[Vector2i] = [Vector2i(4, 3)]
+	_state = CombatState.create(Fixtures.encounter(Vector2i(12, 8), Vector2i(3, 3), cells), Fixtures.fighter_lvl1())
+	_state.start(FixedDice.new([1, 20]))
+	_fighter = _state.combatants[0]
+	_goblin = _state.combatants[1]
+	var flail := _fighter.definition.weapon_by_id(&"flail")
+	_fighter.held.append(flail)
+	_goblin_walks_away()
+	var window := _state.pending as ReactionWindow
+	for answer: Action in [window.ai_answer(_state), window.automatic_answer(true)]:
+		assert_object(answer).is_instanceof(OpportunityAttackAction)
+		assert_object((answer as OpportunityAttackAction).weapon).is_same(flail)
+		assert_str(answer.validate(_state)).is_empty()
+
+
 func test_declining_keeps_the_reaction_and_resumes_the_move() -> void:
 	_goblin_walks_away()
 	var events := _run(DeclineReactionAction.new(_fighter))

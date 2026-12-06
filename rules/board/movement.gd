@@ -229,6 +229,7 @@ static func walk(
 			var asked := skip.duplicate()
 			asked.append(reactor)
 			var window := ReactionWindow.new(reactor, mover, path.slice(i), asked)
+			window.weapon = OpportunityAttacks.opportunity_weapon(state, reactor)
 			window.crawling = is_crawling(state, mover)
 			window.spend_movement = spend
 			state.pending = window

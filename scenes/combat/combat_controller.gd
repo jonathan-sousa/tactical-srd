@@ -507,11 +507,20 @@ func answer_pending() -> void:
 			answer = _automatic_answer(decision)
 			if answer == null:
 				answer = await _decision_prompt.ask_player(decision)
+			answer = _allowed_or_declined(decision, answer)
 			_remember(answer)
 		else:
 			await _wait(enemy_action_delay)
-			answer = EnemyAI.decide(_session.state)
+			answer = _allowed_or_declined(decision, EnemyAI.decide(_session.state))
 		await _play(answer.execute(_session.state, dice))
+
+
+## Garde-fou : une réponse que les règles refusent n'est jamais jouée (elle
+## passerait outre la règle dans un jeu exporté) ; la décision est déclinée.
+func _allowed_or_declined(decision: PendingDecision, answer: Action) -> Action:
+	if answer.validate(_session.state).is_empty():
+		return answer
+	return decision.decline()
 
 
 ## Réponse donnée sans question, selon les réglages « Choix en combat »
