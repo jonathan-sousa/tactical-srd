@@ -17,7 +17,7 @@ Règles de travail du projet : un jeu tactique au tour par tour sous Godot, fid�
 - Style : le guide de style GDScript officiel, lignes de 120 caractères au plus. Déclarations dans l'ordre officiel : signaux, enums, constantes, variables exportées, variables publiques puis privées, `@onready`, puis méthodes. gdformat met en forme, gdlint vérifie (`scripts/lint.sh`, `--fix` pour reformater). Une exemption de lint se commente dans le fichier, avec sa raison.
 - Tests paramétrés de gdUnit4 : des paramètres courts (gdUnit4 relit leur texte, et la mise en forme de gdformat sur plusieurs lignes le casse). Pour des cas longs, une constante parcourue en boucle.
 - `rules/` ne contient que des classes `RefCounted`, jamais de Node. La présentation ne calcule jamais une règle.
-- Les règles ne composent jamais de phrase : elles rendent des codes et des données. Le nom et la description d'une entité de contenu sont des données de son `.tres` ; la présentation les affiche et compose le reste. Aucune phrase hors des classes de textes de `ui/` et des `.tres` de contenu.
+- Les règles ne composent jamais de phrase : elles rendent des codes et des données. Le nom et la description d'une entité de contenu sont des données de son `.tres` ; la présentation les affiche et compose le reste. Aucune phrase hors des classes de textes de `ui/` et des `.tres` de contenu (seule exception : les deux lignes de console d'`Autoplay`, voir `docs/architecture.md`).
 - Commenter les concepts Godot la première fois qu'ils apparaissent : le commanditaire vient de Ruby on Rails.
 - Aucun addon autre que gdUnit4 sans proposition et justification préalables.
 - Ne jamais charger une Resource (`.tres`, `.res`) depuis `user://`.

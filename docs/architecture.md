@@ -105,7 +105,7 @@ Quand un composant a besoin d'un autre, il le déclare comme référence typée 
 
 Les tests de la scène passent par les mêmes types : `CombatController`, sa `session` et ses composants, jamais une propriété privée lue par son nom.
 
-Les textes de l'interface sont dans `ui/` : `Texts` (mots, couleurs et aides communs), `LogTexts` (journal), `HudTexts` (bulles, barre, fiche, panneau ; la bulle d'une action lit ses valeurs dans les fiches, `action_description`), `PromptTexts` (questions) et `EffectTexts` (une entrée par effet : nom, pastille, journal, description). Les règles ne renvoient que des codes (`Action.NO_AMMUNITION`, le coût `Action.Cost`) ; c'est la présentation qui choisit la phrase et la couleur.
+Les textes de l'interface sont dans `ui/` : `Texts` (mots, couleurs et aides communs), `LogTexts` (journal), `HudTexts` (bulles, barre, fiche, panneau ; la bulle d'une action lit ses valeurs dans les fiches, `action_description`), `PromptTexts` (questions), `EffectTexts` (une entrée par effet : nom, pastille, journal, description) et `DemoTexts` (lignes `[démo]` de la console : résumé du combat, verdict du rejeu). Les règles ne renvoient que des codes (`Action.NO_AMMUNITION`, le coût `Action.Cost`) ; c'est la présentation qui choisit la phrase et la couleur. Seule exception : les deux lignes de console qu'écrit `Autoplay` lui-même (graine et vitesse, rejeu illisible), puisqu'un autoload ne cite pas `ui/`.
 
 ## Partie, sauvegarde et rejeu
 

@@ -465,3 +465,23 @@ func test_action_descriptions_read_the_values_of_the_sheets() -> void:
 	fighter.definition.speed_feet = 20
 	assert_str(HudTexts.action_description(state, fighter, SecondWindAction.ID)).starts_with("Regagnez 1d10 + 3 PV.")
 	assert_str(HudTexts.action_description(state, fighter, StandUpAction.ID)).contains("(2 cases)")
+
+
+func test_demo_console_lines() -> void:
+	var encounter := Fixtures.encounter(Vector2i(8, 8), Vector2i(0, 0), [Vector2i(5, 5)])
+	var state := Fixtures.solo_combat(encounter, Fixtures.bare_fighter())
+	state.round = 3
+	state.combatants[1].hp = 0
+	state.winner = Combatant.Side.PLAYER
+	assert_str(DemoTexts.summary(state)).is_equal(
+		"Résumé : victoire au round 3, Guerrier 12 / 12 PV, Gobelin guerrier 0 / 10 PV."
+	)
+	state.winner = Combatant.Side.ENEMY
+	assert_str(DemoTexts.summary(state)).starts_with("Résumé : défaite au round 3,")
+	var record := CombatRecord.new()
+	record.seed_value = 42
+	record.entries = [{"action": &"end_turn"}]
+	assert_str(DemoTexts.replay_started(record)).is_equal("rejeu : graine 42, 1 choix du joueur.")
+	assert_str(DemoTexts.replay_diverged(2, {}, DemoTexts.UNREADABLE_CHOICE)).is_equal(
+		"rejeu : le choix 2 ({  }) ne correspond plus au combat : choix illisible."
+	)
