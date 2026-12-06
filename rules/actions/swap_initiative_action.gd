@@ -44,7 +44,7 @@ func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 		InitiativeSwappedEvent.new(actor, ally),
 		InitiativeRolledEvent.new(state.initiative),
 	]
-	events.append_array(state.next_initiative_decision())
+	events.append_array(Initiative.next_decision(state))
 	return events
 
 

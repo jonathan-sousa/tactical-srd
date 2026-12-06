@@ -417,6 +417,6 @@ func test_leaving_the_scene_on_an_open_question_frees_the_combat() -> void:
 func _open_question_pointing_to_the_state() -> WeakRef:
 	var state := _state()
 	var test := D20Test.new(_fighter(), D20Test.Kind.ABILITY_CHECK, CharacterDef.STEALTH, Dice.RollMode.NORMAL, 0, 10)
-	test.finish = func(_roll: D20Roll, _dice: Dice) -> Array[CombatEvent]: return state.check_end()
+	test.finish = func(_rolled: D20Test, _dice: Dice) -> Array[CombatEvent]: return state.check_end()
 	state.pending = InspirationWindow.for_test(test)
 	return weakref(state)

@@ -1,6 +1,6 @@
 ## Chance du Halfelin (Luck) : un d20 de `test` montre un 1. Son lanceur peut
 ## le relancer, et le nouveau jet s'impose. Le test reprend ensuite (voir
-## D20Test, CombatState.continue_test).
+## D20Test, D20Tests.resume).
 class_name LuckWindow
 extends PendingDecision
 

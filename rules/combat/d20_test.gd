@@ -6,8 +6,8 @@
 ## - Inspiration héroïque (« reroll any die immediately after rolling it »).
 ##
 ## Chaque possibilité ouvre une décision (LuckWindow, InspirationWindow) ;
-## une fois tranchée, CombatState.continue_test reprend le test, puis
-## `finish` joue la suite avec le dé définitif.
+## une fois tranchée, D20Tests.resume reprend le test, puis `finish` joue
+## la suite avec le dé définitif.
 class_name D20Test
 extends RefCounted
 
@@ -34,8 +34,11 @@ var roll: D20Roll
 var luck_used := false
 ## L'Inspiration héroïque a été proposée (et prise ou non).
 var inspiration_used := false
-## La suite du test, une fois le dé définitif :
-## Callable(roll: D20Roll, dice: Dice) -> Array[CombatEvent].
+## La suite du test, une fois le dé définitif, qui reçoit le test lui-même
+## (`is_success`, `is_lucky`) : Callable(test: D20Test, dice: Dice) ->
+## Array[CombatEvent]. Elle ne doit pas garder le test dans sa fermeture :
+## le test et elle se retiendraient l'un l'autre (cycle de références que
+## RefCounted ne libère jamais).
 var finish: Callable
 
 
@@ -80,6 +83,11 @@ func is_success() -> bool:
 		if roll.is_natural_1():
 			return false
 	return total() >= target_number
+
+
+## La Chance du Halfelin a-t-elle relancé un dé de ce test ?
+func is_lucky() -> bool:
+	return roll.luck_rerolls > 0
 
 
 ## Relancer un d20 qui montre 1 peut-il changer le résultat (Chance du

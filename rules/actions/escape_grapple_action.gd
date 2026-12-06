@@ -46,15 +46,15 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var bonus := actor.definition.skill_bonus(used)
 	var label := CharacterDef.ACROBATICS if used == CharacterDef.ACROBATICS else CharacterDef.ATHLETICS
 	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, label, Dice.RollMode.NORMAL, bonus, dc)
-	test.finish = func(roll: D20Roll, _next_dice: Dice) -> Array[CombatEvent]:
-		var success := roll.natural + bonus >= dc
-		var event := EscapeAttemptedEvent.new(actor, grappler, used, roll, bonus, dc, success)
-		event.lucky = roll.luck_rerolls > 0
+	test.finish = func(rolled: D20Test, _next_dice: Dice) -> Array[CombatEvent]:
+		var success := rolled.is_success()
+		var event := EscapeAttemptedEvent.new(actor, grappler, used, rolled.roll, bonus, dc, success)
+		event.lucky = rolled.is_lucky()
 		var events: Array[CombatEvent] = [event]
 		if success:
 			events.append_array(Grappling.end_grapple(state, actor, grappler, GrappleEndedEvent.ESCAPED))
 		return events
-	return state.roll_test(test, dice)
+	return D20Tests.roll(state, test, dice)
 
 
 func to_dict() -> Dictionary:

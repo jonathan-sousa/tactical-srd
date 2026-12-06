@@ -15,7 +15,7 @@ func answers() -> Script:
 
 func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	state.pending = null
-	return state.next_initiative_decision()
+	return Initiative.next_decision(state)
 
 
 func to_dict() -> Dictionary:

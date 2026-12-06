@@ -10,8 +10,8 @@
 ## (« it chooses which ») : on prend pour elle le jet qui a le plus de
 ## chances de réussir.
 ##
-## Fonctions pures : rien n'est lancé ni modifié. Le jet lui-même est dans
-## CombatState.roll_saving_throw.
+## Le jet lui-même est `roll` ; les autres fonctions ne lancent ni ne
+## modifient rien (chances affichées, choix de la cible).
 class_name SavingThrows
 extends RefCounted
 
@@ -58,3 +58,45 @@ static func choice(state: CombatState, combatant: Combatant, dc: int) -> Abiliti
 ## le jet qu'elle choisira.
 static func fail_chance(state: CombatState, combatant: Combatant, dc: int) -> float:
 	return 1.0 - success_chance(state, combatant, choice(state, combatant, dc), dc)
+
+
+## Jet de sauvegarde de `combatant` en Force ou en Dextérité contre `dc`,
+## demandé par `source` (`reason` : Agripper, Pousser). `then` est la suite,
+## selon la réussite : Callable(success: bool, dice: Dice) ->
+## Array[CombatEvent]. C'est un test d20 : la Chance du Halfelin et
+## l'Inspiration héroïque peuvent le suspendre. Inconscient, l'échec est
+## automatique, sans jet.
+static func roll(
+	state: CombatState,
+	combatant: Combatant,
+	ability: Abilities.Ability,
+	dc: int,
+	reason: StringName,
+	source: Combatant,
+	then: Callable,
+	dice: Dice,
+) -> Array[CombatEvent]:
+	assert(
+		ability == Abilities.Ability.STRENGTH or ability == Abilities.Ability.DEXTERITY,
+		"Jet de sauvegarde non prévu : %d" % ability
+	)
+	if auto_fails(combatant, ability):
+		var failed: Array[CombatEvent] = [
+			SavingThrowRolledEvent.new(combatant, ability, null, 0, dc, false, reason, source)
+		]
+		failed.append_array(then.call(false, dice))
+		return failed
+	var label := D20Test.STRENGTH_SAVE if ability == Abilities.Ability.STRENGTH else D20Test.DEXTERITY_SAVE
+	var test := D20Test.new(
+		combatant, D20Test.Kind.SAVING_THROW, label, mode(state, combatant, ability), bonus(combatant, ability), dc
+	)
+	test.finish = func(rolled: D20Test, next_dice: Dice) -> Array[CombatEvent]:
+		var success := rolled.is_success()
+		var event := SavingThrowRolledEvent.new(
+			combatant, ability, rolled.roll, rolled.bonus, dc, success, reason, source
+		)
+		event.lucky = rolled.is_lucky()
+		var events: Array[CombatEvent] = [event]
+		events.append_array(then.call(success, next_dice))
+		return events
+	return D20Tests.roll(state, test, dice)

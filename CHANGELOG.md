@@ -10,6 +10,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 - Le réglage de l'Inspiration héroïque est un paramètre de `CombatState.create_party` : la scène n'écrit plus dans l'état du combat.
 - Une seule fabrique de raccourci clavier, `KeyMap.shortcut`, pour le combat et le dialogue.
 - Préparer : les règles disent ce qu'on peut préparer (`ReadyAction.available_responses`) et construisent les actions qui répondent au déclencheur (`ReadiedPlan.responses`, `move_to`, `release_magic`, `ReadyWindow.answers`) ; la scène ne fait plus que poser les questions. Agripper ou Pousser se lit d'un seul endroit (`UnarmedStrikeAction.mode_of`), les charges qu'on peut dépenser aussi (`MagicAction.max_charges`).
+- Tests d20 et initiative hors de `CombatState`, en classes statiques comme le reste des règles : `D20Tests.roll` et `resume` (le jet, la Chance du Halfelin, l'Inspiration héroïque), `SavingThrows.roll`, `Initiative.roll` (tirage, égalités, Alert). `D20Test` et `SavingThrows` rejoignent `rules/combat/` : `rules/dice/` ne dépend plus de l'état d'un combat. La suite d'un test reçoit le test lui-même et lit sa réussite par `is_success()` au lieu de refaire le calcul à sept endroits.
 
 ## [1.8.4] - 2026-12-06
 

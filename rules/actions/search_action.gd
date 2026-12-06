@@ -33,9 +33,9 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var test := D20Test.new(
 		actor, D20Test.Kind.ABILITY_CHECK, CharacterDef.PERCEPTION, Dice.RollMode.NORMAL, bonus, lowest_dc
 	)
-	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
-		var event := SearchAttemptedEvent.new(actor, roll, bonus)
-		event.lucky = roll.luck_rerolls > 0
+	test.finish = func(rolled: D20Test, _dice: Dice) -> Array[CombatEvent]:
+		var event := SearchAttemptedEvent.new(actor, rolled.roll, bonus)
+		event.lucky = rolled.is_lucky()
 		var events: Array[CombatEvent] = [event]
 		for enemy in Stealth.hidden_enemies_of(state, actor):
 			var dc := Stealth.hide_dc(state, enemy)
@@ -44,7 +44,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 				event.found_dcs.append(dc)
 				events.append_array(Stealth.reveal(state, enemy, CombatantRevealedEvent.FOUND))
 		return events
-	return state.roll_test(test, dice)
+	return D20Tests.roll(state, test, dice)
 
 
 func to_dict() -> Dictionary:
