@@ -212,16 +212,17 @@ func _hint() -> String:
 	return (_scene.get_node("%HintLabel") as Label).text
 
 
-## Deux Guerriers en (0, 0) et (1, 0), un gobelin sans arc ni cachette au
-## loin. Initiative : 20 et 15 pour les Guerriers, 1 pour le gobelin.
-func _start_party(party_ids: Array[StringName] = [&"fighter_lvl1", &"fighter_lvl1"]) -> void:
+## Le groupe en (0, 0) et (1, 0), un gobelin sans arc ni cachette au loin.
+## `dice` : l'initiative, dans l'ordre du groupe puis du gobelin, et les dés
+## qui suivent. Par défaut, deux Guerriers à 20 et 15, le gobelin à 1.
+func _start_party(party_ids: Array[StringName] = [&"fighter_lvl1", &"fighter_lvl1"], dice: Array = [20, 15, 1]) -> void:
 	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0)]
 	var enemies: Array[Vector2i] = [Vector2i(11, 7)]
 	var ids: Array[StringName] = party_ids
 	_scene = auto_free(CombatScene.instantiate())
 	_scene.encounter_override = Fixtures.party_encounter(Vector2i(12, 8), starts, enemies)
 	_scene.party_ids = ids
-	_scene.dice = _fixed_dice([20, 15, 1])
+	_scene.dice = _fixed_dice(dice)
 	_scene.enemy_action_delay = 0.0
 	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
@@ -234,34 +235,3 @@ func _initiative_bar() -> InitiativeBar:
 
 func _last_roll() -> LastRollPanel:
 	return _scene.get_node("%LastRollPanel")
-
-
-## Guerrier et Roublard, puis le gobelin de base au loin. Dés : Guerrier 2
-## (+1), Roublard 15 (+5), gobelin 1 (+2).
-func _start_fighter_and_rogue() -> void:
-	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0)]
-	var enemies: Array[Vector2i] = [Vector2i(11, 7)]
-	var ids: Array[StringName] = [&"fighter_lvl1", &"rogue_lvl1"]
-	_scene = auto_free(CombatScene.instantiate())
-	_scene.encounter_override = Fixtures.party_encounter(Vector2i(12, 8), starts, enemies)
-	_scene.party_ids = ids
-	_scene.dice = _fixed_dice([2, 15, 1])
-	_scene.enemy_action_delay = 0.0
-	_scene.end_delay = 0.0
-	_runner = scene_runner(_scene)
-	await _settle()
-
-
-## Deux Guerriers, le premier joue ; `extra` : dés après l'initiative.
-func _start_two_fighters(extra: Array) -> void:
-	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0)]
-	var enemies: Array[Vector2i] = [Vector2i(11, 7)]
-	var ids: Array[StringName] = [&"fighter_lvl1", &"fighter_lvl1"]
-	_scene = auto_free(CombatScene.instantiate())
-	_scene.encounter_override = Fixtures.party_encounter(Vector2i(12, 8), starts, enemies)
-	_scene.party_ids = ids
-	_scene.dice = _fixed_dice([20, 15, 1] + extra)
-	_scene.enemy_action_delay = 0.0
-	_scene.end_delay = 0.0
-	_runner = scene_runner(_scene)
-	await _settle()

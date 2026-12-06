@@ -51,5 +51,10 @@ func _end_turns_until_next(who: Combatant) -> void:
 	_end_turns_until(who)
 
 
+## Les événements de ce type, dans l'ordre.
+func _events_of(events: Array[CombatEvent], script: Script) -> Array[CombatEvent]:
+	return events.filter(func(event: CombatEvent) -> bool: return event.get_script() == script)
+
+
 func _has_event(events: Array[CombatEvent], script: Script) -> bool:
 	return events.any(func(event: CombatEvent) -> bool: return event.get_script() == script)

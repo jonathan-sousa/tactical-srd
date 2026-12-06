@@ -35,14 +35,6 @@ func _goblin_ends_turn(death_save: Array) -> Array[CombatEvent]:
 	return events
 
 
-func _events_of(events: Array[CombatEvent], script: Script) -> Array[CombatEvent]:
-	var found: Array[CombatEvent] = []
-	for event in events:
-		if event.get_script() == script:
-			found.append(event)
-	return found
-
-
 # --- Tomber à 0 PV ----------------------------------------------------------------
 
 

@@ -360,7 +360,7 @@ func test_empty_hands_drop_nothing() -> void:
 	_fight([Vector2i(9, 7)])
 	_fighter.held.clear()
 	var events := HitPoints.apply_damage(_state, _fighter, _fighter.hp, DamageType.Type.SLASHING)
-	assert_bool(events.any(func(event: CombatEvent) -> bool: return event is ItemsDroppedEvent)).is_false()
+	assert_bool(_has_event(events, ItemsDroppedEvent)).is_false()
 	assert_array(_state.ground).is_empty()
 
 
