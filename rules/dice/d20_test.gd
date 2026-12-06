@@ -68,24 +68,23 @@ func is_success() -> bool:
 	return total() >= target_number
 
 
-## Un des d20 lancés montre-t-il un 1 (Chance du Halfelin) ?
-func has_a_one() -> bool:
-	return roll.rolls.has(1)
+## Relancer un d20 qui montre 1 peut-il changer le résultat (Chance du
+## Halfelin) ? Il faut que le dé retenu soit un 1, et, avec le désavantage,
+## que l'autre dé ne soit pas un 1 lui aussi.
+func has_a_one_to_reroll() -> bool:
+	if roll.natural != 1:
+		return false
+	return mode != Dice.RollMode.DISADVANTAGE or roll.rolls.count(1) == 1
 
 
-## Relance chaque d20 qui montre un 1 (Chance du Halfelin) ; le nouveau jet
-## s'impose. Renvoie le nombre de dés relancés.
-func reroll_ones(dice: Dice) -> int:
+## Relance un d20 qui montre 1 (Chance du Halfelin : « you can reroll the
+## die, and you must use the new roll »).
+func reroll_one(dice: Dice) -> void:
 	var rolls: Array[int] = []
 	rolls.assign(roll.rolls)
-	var count := 0
-	for i in rolls.size():
-		if rolls[i] == 1:
-			rolls[i] = dice.roll_die(20)
-			count += 1
+	rolls[rolls.find(1)] = dice.roll_die(20)
 	_set_rolls(rolls)
-	roll.luck_rerolls += count
-	return count
+	roll.luck_rerolls += 1
 
 
 ## Relance un d20 (Inspiration héroïque) : avec avantage ou désavantage, le
