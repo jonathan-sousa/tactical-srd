@@ -100,7 +100,7 @@ func _ask_rest_question(question: String) -> bool:
 	box.add_child(buttons)
 	for answer: bool in [true, false]:
 		var button := Button.new()
-		button.name = "Yes" if answer else "No"
+		button.name = "YesButton" if answer else "NoButton"
 		button.text = PromptTexts.answer_label(answer)
 		button.custom_minimum_size = Vector2(120, 44)
 		button.shortcut = _key_shortcut(KEY_O if answer else KEY_N)

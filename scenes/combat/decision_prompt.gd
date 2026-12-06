@@ -313,8 +313,8 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 	session.busy = true
 	hud.refresh()
 	_decision_question_label.text = question
-	session.decision_yes.hide()
-	session.decision_no.visible = can_decline
+	session.decision_yes_button.hide()
+	session.decision_no_button.visible = can_decline
 	var buttons: Array[Button] = []
 	for i in options.size():
 		var button := Button.new()
@@ -328,8 +328,8 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 		else:
 			button.text = options[i]
 		button.pressed.connect(func() -> void: choice_made.emit(i))
-		session.decision_yes.get_parent().add_child(button)
-		session.decision_yes.get_parent().move_child(button, i)
+		session.decision_yes_button.get_parent().add_child(button)
+		session.decision_yes_button.get_parent().move_child(button, i)
 		buttons.append(button)
 	var on_no := func(_accepted: bool) -> void: choice_made.emit(-1)
 	if can_decline:
@@ -340,8 +340,8 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 		decision_answered.disconnect(on_no)
 	for button in buttons:
 		button.queue_free()
-	session.decision_yes.show()
-	session.decision_no.show()
+	session.decision_yes_button.show()
+	session.decision_no_button.show()
 	session.decision_panel.hide()
 	session.busy = was_busy
 	hud.refresh()

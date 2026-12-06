@@ -35,9 +35,9 @@ var _beside := false
 ## Placée en bas de la zone `_anchor` (panneau droit), au lieu d'à côté.
 var _inside := false
 
-var _title: RichTextLabel
+var _title_label: RichTextLabel
 var _bar: Control
-var _body: RichTextLabel
+var _body_label: RichTextLabel
 var _bar_fraction := -1.0
 var _bar_color := Color.WHITE
 
@@ -55,15 +55,15 @@ func _init() -> void:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 2)
 	add_child(box)
-	_title = _make_label()
-	box.add_child(_title)
+	_title_label = _make_label()
+	box.add_child(_title_label)
 	_bar = Control.new()
 	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar.custom_minimum_size = Vector2(0, BAR_HEIGHT)
-	_bar.draw.connect(_draw_bar)
+	_bar.draw.connect(_on_bar_draw)
 	box.add_child(_bar)
-	_body = _make_label()
-	box.add_child(_body)
+	_body_label = _make_label()
+	box.add_child(_body_label)
 
 
 static func _make_label() -> RichTextLabel:
@@ -86,10 +86,10 @@ static func _make_label() -> RichTextLabel:
 ## Affiche la bulle. `bar_fraction` : remplissage de la barre de PV (0 à 1),
 ## ou négatif pour ne pas en montrer. Un titre ou un corps vide est masqué.
 func show_content(title: String, body: String, bar_fraction: float = -1.0, bar_color: Color = Color.WHITE) -> void:
-	_title.text = title
-	_title.visible = not title.is_empty()
-	_body.text = body
-	_body.visible = not body.is_empty()
+	_title_label.text = title
+	_title_label.visible = not title.is_empty()
+	_body_label.text = body
+	_body_label.visible = not body.is_empty()
 	_bar_fraction = bar_fraction
 	_bar_color = bar_color
 	_bar.visible = bar_fraction >= 0.0
@@ -120,10 +120,10 @@ func _resize() -> void:
 ## coordonnées globales) : au-dessus, ou à sa droite si `beside`. Elle ne
 ## sort pas de l'écran.
 func show_near(title: String, body: String, rect: Rect2, beside: bool = false) -> void:
-	_title.text = title
-	_title.visible = not title.is_empty()
-	_body.text = body
-	_body.visible = not body.is_empty()
+	_title_label.text = title
+	_title_label.visible = not title.is_empty()
+	_body_label.text = body
+	_body_label.visible = not body.is_empty()
 	_bar.visible = false
 	follows_mouse = false
 	_anchor = rect
@@ -163,7 +163,7 @@ func hide_content() -> void:
 
 ## Texte complet affiché (titre et corps, sans balises) : sert aux tests.
 func text() -> String:
-	return "%s\n%s" % [_title.get_parsed_text(), _body.get_parsed_text()]
+	return "%s\n%s" % [_title_label.get_parsed_text(), _body_label.get_parsed_text()]
 
 
 func _process(_delta: float) -> void:
@@ -213,7 +213,7 @@ func _best_place(candidates: Array[Vector2]) -> Vector2:
 	)
 
 
-func _draw_bar() -> void:
+func _on_bar_draw() -> void:
 	var rect := Rect2(Vector2.ZERO, _bar.size)
 	_bar.draw_rect(rect, BAR_BACK_COLOR)
 	_bar.draw_rect(

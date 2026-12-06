@@ -145,8 +145,8 @@ func _wire_components() -> bool:
 	_session.command_bar = %CommandBar
 	_session.hint_label = %HintLabel
 	_session.decision_panel = %DecisionPanel
-	_session.decision_yes = %DecisionYesButton
-	_session.decision_no = %DecisionNoButton
+	_session.decision_yes_button = %DecisionYesButton
+	_session.decision_no_button = %DecisionNoButton
 	_session.board_area = %BoardArea
 	_combat_hud.session = _session
 	_decision_prompt.session = _session
@@ -309,12 +309,12 @@ func _connect_views() -> void:
 	_replay_button.pressed.connect(_on_replay_pressed)
 	_result_panel.hide()
 	_action_bar.build_command_bar()
-	_session.decision_yes.text = PromptTexts.answer_label(true)
-	_session.decision_no.text = PromptTexts.answer_label(false)
-	_session.decision_yes.shortcut = ActionBar.key_shortcut(KEY_O)
-	_session.decision_no.shortcut = ActionBar.key_shortcut(KEY_N)
-	_session.decision_yes.pressed.connect(func() -> void: decision_answered.emit(true))
-	_session.decision_no.pressed.connect(func() -> void: decision_answered.emit(false))
+	_session.decision_yes_button.text = PromptTexts.answer_label(true)
+	_session.decision_no_button.text = PromptTexts.answer_label(false)
+	_session.decision_yes_button.shortcut = ActionBar.key_shortcut(KEY_O)
+	_session.decision_no_button.shortcut = ActionBar.key_shortcut(KEY_N)
+	_session.decision_yes_button.pressed.connect(func() -> void: decision_answered.emit(true))
+	_session.decision_no_button.pressed.connect(func() -> void: decision_answered.emit(false))
 	_session.decision_panel.hide()
 
 

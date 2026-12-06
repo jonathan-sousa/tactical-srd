@@ -63,7 +63,7 @@ const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7
 
 var attack_button: Button
 ## Rappel sur le bouton Attaque (« Assommer »), dans son coin haut-droit.
-var attack_note: Label
+var attack_note_label: Label
 var more_button: Button
 ## Le bouton « Fin de tour » de la scène (%EndTurnButton), placé à droite.
 var end_turn_button: Button
@@ -85,7 +85,7 @@ var _compact := false
 ## Question en cours (choose()) : la rangée qui remplace la barre.
 var _choice_row: HBoxContainer
 var _choice_options: HBoxContainer
-var _choice_back: Button
+var _choice_back_button: Button
 var _choice_labels: PackedStringArray = []
 var _choosing := false
 
@@ -106,9 +106,9 @@ func _ready() -> void:
 	attack_button.custom_minimum_size = Vector2(ATTACK_WIDTH, BUTTON_HEIGHT)
 	_icon_above_text(attack_button)
 	add_badge(attack_button, " ")
-	attack_note = attack_button.get_node("KeyBadge")
-	attack_note.add_theme_color_override(&"font_color", Palette.GOLD)
-	attack_note.hide()
+	attack_note_label = attack_button.get_node("KeyBadgeLabel")
+	attack_note_label.add_theme_color_override(&"font_color", Palette.GOLD)
+	attack_note_label.hide()
 	_row.add_child(attack_button)
 	_row.add_child(_separator())
 	_common = _make_group()
@@ -193,7 +193,7 @@ func add_action(button: Button, tier: Tier, shortcut: Shortcut, key_label: Strin
 ## l'appelant l'attend avec `await bar.choose(...)`.
 func choose(labels: PackedStringArray, icons: Array[Texture2D], back_text: String) -> int:
 	close_flyouts()
-	_choice_back.text = back_text
+	_choice_back_button.text = back_text
 	_choice_labels = labels
 	for child in _choice_options.get_children():
 		_choice_options.remove_child(child)
@@ -245,8 +245,8 @@ func choice_buttons() -> Array[Button]:
 
 ## Rappel sur le bouton Attaque ; vide : aucun.
 func set_attack_note(text: String) -> void:
-	attack_note.text = text
-	attack_note.visible = not text.is_empty()
+	attack_note_label.text = text
+	attack_note_label.visible = not text.is_empty()
 
 
 ## Titre de section dans le volet Attaque (« Armes », « Mains nues »).
@@ -274,7 +274,7 @@ static func add_badge(button: Button, text: String) -> void:
 	badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	badge.offset_right = -6.0
 	badge.offset_top = 1.0
-	badge.name = &"KeyBadge"
+	badge.name = &"KeyBadgeLabel"
 	button.add_child(badge)
 
 
@@ -393,13 +393,13 @@ func _build_choice_row() -> void:
 	_choice_options = _make_group()
 	_choice_options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_choice_row.add_child(_choice_options)
-	_choice_back = Button.new()
-	_choice_back.focus_mode = Control.FOCUS_NONE
-	_choice_back.custom_minimum_size = Vector2(BACK_WIDTH, BUTTON_HEIGHT)
-	_choice_back.add_theme_font_size_override(&"font_size", SLOT_FONT_SIZE)
-	_choice_back.pressed.connect(choice_picked.emit.bind(-1))
-	add_badge(_choice_back, Texts.ESCAPE_KEY)
-	_choice_row.add_child(_choice_back)
+	_choice_back_button = Button.new()
+	_choice_back_button.focus_mode = Control.FOCUS_NONE
+	_choice_back_button.custom_minimum_size = Vector2(BACK_WIDTH, BUTTON_HEIGHT)
+	_choice_back_button.add_theme_font_size_override(&"font_size", SLOT_FONT_SIZE)
+	_choice_back_button.pressed.connect(choice_picked.emit.bind(-1))
+	add_badge(_choice_back_button, Texts.ESCAPE_KEY)
+	_choice_row.add_child(_choice_back_button)
 
 
 func _label_fits(slot: Button, width: float) -> bool:

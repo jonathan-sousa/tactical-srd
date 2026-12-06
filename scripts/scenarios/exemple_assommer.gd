@@ -28,7 +28,7 @@ func run(r: Variant) -> void:
 	await r.open_attack_menu()
 	await r.click_control(r.knock_out_button())
 	r.check(not r.player().lethal, "« Assommer » choisi : le Guerrier n'attaque plus pour tuer")
-	r.check(r.command_bar().attack_note.visible, "le bouton Attaque le rappelle")
+	r.check(r.command_bar().attack_note_label.visible, "le bouton Attaque le rappelle")
 	await r.shot("1_assommer")
 	await r.click(goblin.cell)
 	r.check(not goblin.dead, "le gobelin n'est pas mort")

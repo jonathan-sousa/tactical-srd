@@ -214,18 +214,18 @@ func test_knock_out_is_an_attack_option() -> void:
 	await _start(FIGHTER_FIRST)
 	var bar := _command_bar()
 	assert_bool(_fighter().lethal).is_true()
-	assert_bool(bar.attack_note.visible).is_false()
+	assert_bool(bar.attack_note_label.visible).is_false()
 	# Touche X, volet fermé ou non : assommer plutôt que tuer.
 	_runner.simulate_key_pressed(KEY_X)
 	await _settle()
 	assert_bool(_fighter().lethal).is_false()
-	assert_bool(bar.attack_note.visible).is_true()
-	assert_str(bar.attack_note.text).is_equal(Texts.KNOCK_OUT)
+	assert_bool(bar.attack_note_label.visible).is_true()
+	assert_str(bar.attack_note_label.text).is_equal(Texts.KNOCK_OUT)
 	assert_bool(_scene.session.knock_out_button.button_pressed).is_true()
 	_runner.simulate_key_pressed(KEY_X)
 	await _settle()
 	assert_bool(_fighter().lethal).is_true()
-	assert_bool(bar.attack_note.visible).is_false()
+	assert_bool(bar.attack_note_label.visible).is_false()
 	# Plus de case dans la fiche.
 	assert_bool("lethal_check" in (_scene.get_node("%CharacterPanel") as Object)).is_false()
 

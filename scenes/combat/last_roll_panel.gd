@@ -21,9 +21,9 @@ const FLASH_TINT := Color(1.5, 1.5, 1.5)
 const FLASH_DURATION := 0.5
 
 var mood := Mood.GOOD
-var _title: Label
-var _headline: Label
-var _detail: Label
+var _title_label: Label
+var _headline_label: Label
+var _detail_label: Label
 var _frame: StyleBoxFlat
 var _flash: Tween
 
@@ -41,17 +41,17 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 2)
 	add_child(box)
-	_title = Label.new()
-	_title.text = Texts.LAST_ROLL_TITLE
-	box.add_child(_title)
-	_headline = Label.new()
-	_headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_headline.add_theme_color_override(&"font_color", Palette.TEXT)
-	box.add_child(_headline)
-	_detail = Label.new()
-	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail.add_theme_color_override(&"font_color", Palette.MUTED)
-	box.add_child(_detail)
+	_title_label = Label.new()
+	_title_label.text = Texts.LAST_ROLL_TITLE
+	box.add_child(_title_label)
+	_headline_label = Label.new()
+	_headline_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_headline_label.add_theme_color_override(&"font_color", Palette.TEXT)
+	box.add_child(_headline_label)
+	_detail_label = Label.new()
+	_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_label.add_theme_color_override(&"font_color", Palette.MUTED)
+	box.add_child(_detail_label)
 	# Aucun jet encore : le bandeau attend le premier.
 	hide()
 	_apply_text_size()
@@ -62,12 +62,12 @@ func _ready() -> void:
 ## la phrase.
 func show_roll(headline: String, detail: String, roll_mood: Mood) -> void:
 	mood = roll_mood
-	_headline.text = headline
-	_detail.text = detail
-	_detail.visible = not detail.is_empty()
+	_headline_label.text = headline
+	_detail_label.text = detail
+	_detail_label.visible = not detail.is_empty()
 	var color := MOOD_COLORS[roll_mood]
 	_frame.border_color = color
-	_title.add_theme_color_override(&"font_color", color)
+	_title_label.add_theme_color_override(&"font_color", color)
 	show()
 	if _flash != null:
 		_flash.kill()
@@ -84,14 +84,14 @@ static func mood_of(good_for_player: bool, critical: bool = false) -> Mood:
 
 
 func headline() -> String:
-	return _headline.text
+	return _headline_label.text
 
 
 func detail() -> String:
-	return _detail.text
+	return _detail_label.text
 
 
 func _apply_text_size() -> void:
-	_title.add_theme_font_size_override(&"font_size", Settings.font_size(13, 16))
-	_headline.add_theme_font_size_override(&"font_size", Settings.font_size(17, 21))
-	_detail.add_theme_font_size_override(&"font_size", Settings.font_size(14, 17))
+	_title_label.add_theme_font_size_override(&"font_size", Settings.font_size(13, 16))
+	_headline_label.add_theme_font_size_override(&"font_size", Settings.font_size(17, 21))
+	_detail_label.add_theme_font_size_override(&"font_size", Settings.font_size(14, 17))

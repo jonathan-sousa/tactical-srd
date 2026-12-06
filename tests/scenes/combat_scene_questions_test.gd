@@ -24,7 +24,7 @@ func _question() -> String:
 func _choice_buttons() -> Array[Button]:
 	var found: Array[Button] = []
 	for button: Button in _reaction_panel().find_children("*", "Button", true, false):
-		if button != _scene.session.decision_yes and button != _scene.session.decision_no:
+		if button != _scene.session.decision_yes_button and button != _scene.session.decision_no_button:
 			found.append(button)
 	return found
 
@@ -279,7 +279,7 @@ func test_a_readied_influence_offers_each_way() -> void:
 		expected.append(PromptTexts.choice_option(option, i + 1))
 	assert_array(_choice_texts()).is_equal(expected)
 	# Non reste possible.
-	assert_bool(_scene.session.decision_no.visible).is_true()
+	assert_bool(_scene.session.decision_no_button.visible).is_true()
 	_runner.simulate_key_pressed(KEY_2)
 	await _until_answered()
 	assert_bool(_state().over).is_true()
@@ -368,7 +368,7 @@ func _fighter_shoves_the_goblin() -> ShoveWindow:
 	]
 	assert_array(_choice_texts()).is_equal(expected)
 	# Pas de « Non » : il faut choisir.
-	assert_bool(_scene.session.decision_no.visible).is_false()
+	assert_bool(_scene.session.decision_no_button.visible).is_false()
 	return window
 
 
