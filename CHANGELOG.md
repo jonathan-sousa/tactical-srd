@@ -78,7 +78,7 @@ Version socle : le contenu devient des entités qu'on ajoute en `.tres`, le code
 - `CombatSetup` : le combat à jouer (rejeu, escarmouche, histoire, scène seule) se résout et se teste sans scène.
 - Tests : traces des dés de combats complets, fichiers de référence 1.7.3, chaque code de refus de chaque action, `SceneRouter`, modes de visée de la scène de combat ; une suite de base pour les tests de règles ; 995 tests au total.
 - Couverture des tests : `scripts/coverage.sh` (hqf-godot-coverage, outil externe lancé par uv, rien dans `addons/`) ; 88,4 % des lignes, 98,5 % pour `rules/`.
-- `mise.toml` : versions d'uv et de gdtoolkit pour le poste de travail, vérifiées par un test.
+- `mise.toml` : versions d'uv et de gdtoolkit pour le poste de travail ; celle de gdtoolkit est vérifiée par un test (celle d'uv l'est depuis la 1.8.1).
 
 ### Modifié
 
@@ -93,7 +93,7 @@ Version socle : le contenu devient des entités qu'on ajoute en `.tres`, le code
 
 ### Retiré
 
-- Code mort : le signal `combat_finished`, jamais écouté, et des fonctions jamais appelées (dont `EscapeGrappleAction.success_chance`) ; le contrôle de ligne de vue d'Agripper et Pousser, qui ne pouvait jamais refuser.
+- Code mort : le signal `combat_finished`, jamais écouté, et des fonctions jamais appelées (dont `EscapeGrappleAction.success_chance`) ; le contrôle de ligne de vue de la frappe à mains nues (Frapper, Agripper, Pousser), qui ne pouvait jamais refuser.
 
 ## [1.7.3] - 2026-12-03
 
