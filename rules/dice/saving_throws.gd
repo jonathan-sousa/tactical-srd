@@ -43,17 +43,7 @@ static func auto_fails(combatant: Combatant, ability: Abilities.Ability) -> bool
 static func success_chance(state: CombatState, combatant: Combatant, ability: Abilities.Ability, dc: int) -> float:
 	if auto_fails(combatant, ability):
 		return 0.0
-	var faces := 0
-	for natural in range(1, 21):
-		if natural + bonus(combatant, ability) >= dc:
-			faces += 1
-	var single := faces / 20.0
-	match mode(state, combatant, ability):
-		Dice.RollMode.ADVANTAGE:
-			return 1.0 - (1.0 - single) * (1.0 - single)
-		Dice.RollMode.DISADVANTAGE:
-			return single * single
-	return single
+	return D20Test.success_chance(bonus(combatant, ability), dc, mode(state, combatant, ability))
 
 
 ## Force ou Dextérité : celui des deux qui réussit le plus souvent (Force à

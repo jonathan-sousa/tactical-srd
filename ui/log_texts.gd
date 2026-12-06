@@ -521,9 +521,9 @@ static func stabilize_line(event: StabilizeAttemptedEvent) -> String:
 
 
 ## Aide au survol d'un allié mourant au contact.
-static func stabilize_hint(helper: Combatant, patient: Combatant) -> String:
+static func stabilize_hint(state: CombatState, helper: Combatant, patient: Combatant) -> String:
 	var bonus := helper.definition.skill_bonus(CharacterDef.MEDICINE)
-	var chance := clampf((21.0 - (HelpAction.STABILIZE_DC - bonus)) / 20.0, 0.05, 1.0)
+	var chance := HelpAction.stabilize_chance(state, helper)
 	return (
 		"Stabiliser %s (action Aider) : Médecine %s contre DD %d, %s de réussite."
 		% [
