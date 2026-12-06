@@ -57,6 +57,44 @@ func test_ending_the_turn_leaves_the_targeting_mode() -> void:
 	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.NONE)
 
 
+## Une autre action quitte la visée : le clic suivant sur une case libre
+## déplace (avant la 1.8.3, Étudier restait armé après Foncer et ce clic
+## annulait seulement la visée).
+func test_another_action_leaves_the_targeting_mode() -> void:
+	await _start_against_two([])
+	_flows().on_action_pressed(StudyAction.ID)
+	await _settle()
+	_flows().on_action_pressed(StandardAction.DASH)
+	await _settle()
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.NONE)
+	assert_str(_hint()).is_not_equal(Texts.STUDY_ARMED_HINT)
+	_flows().on_cell_clicked(Vector2i(2, 2))
+	await _settle()
+	assert_that(_fighter().cell).is_equal(Vector2i(2, 2))
+
+
+## Finir son tour en pleine visée de Magie efface les fléchettes visées et
+## leurs anneaux (avant la 1.8.3, ils restaient au tour suivant).
+func test_ending_the_turn_while_aiming_darts_clears_them() -> void:
+	await _start_against_two([])
+	var wand := GameState.registry.item(&"wand_of_magic_missiles")
+	_fighter().held.clear()
+	Inventory.keep_found(_fighter(), wand, 1)
+	_fighter().quantities[wand.id] = 7
+	_flows().on_action_pressed(MagicAction.ID)
+	await _runner.simulate_frames(2)
+	_runner.simulate_key_pressed(KEY_1)
+	await _runner.simulate_frames(2)
+	_flows().on_cell_clicked(Vector2i(6, 2))
+	await _runner.simulate_frames(1)
+	assert_int(_scene.session.magic_targets.size()).is_equal(1)
+	_scene.enemy_action_delay = 100.0
+	_flows().on_end_turn_pressed()
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.NONE)
+	assert_array(_scene.session.magic_targets).is_empty()
+	assert_array(_scene.session.board.ring_cells).is_empty()
+
+
 ## Pendant le tour adverse, une action préparée attend sa case. Espace ne
 ## touche pas à ce choix : le clic suivant désigne toujours la case (avant la
 ## 1.8.1, Espace effaçait le mode et la question restait ouverte à jamais).

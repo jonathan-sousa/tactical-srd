@@ -41,6 +41,9 @@ var session: CombatSession
 func on_action_pressed(id: StringName) -> void:
 	if not PlayerOptions.is_player_turn(session):
 		return
+	# Une autre action quitte la visée en cours : son clic ne doit pas
+	# avaler le suivant.
+	stop_aiming()
 	if id == InteractAction.ID or id == InteractAction.PICK_UP_ID:
 		var possible := (
 			PlayerOptions.interactions(session) if id == InteractAction.ID else PlayerOptions.pick_ups(session)
@@ -164,11 +167,7 @@ func _aim_dart(cell: Vector2i) -> void:
 		or target == session.player
 		or not MagicAction.validate_target(session.state, session.player, item, target).is_empty()
 	):
-		session.mode = CombatSession.TargetingMode.NONE
-		session.magic_charges = 0
-		session.magic_targets.clear()
-		session.board.ring_cells = []
-		hud.set_hint("")
+		stop_aiming()
 		return
 	session.magic_targets.append(target)
 	var darts := MagicAction.darts_for(item, session.magic_charges)
@@ -176,11 +175,7 @@ func _aim_dart(cell: Vector2i) -> void:
 		hud.set_hint(LogTexts.magic_aim_hint(session.magic_targets, darts))
 		return
 	var cast := MagicAction.new(session.player, item, session.magic_charges, session.magic_targets.duplicate())
-	session.mode = CombatSession.TargetingMode.NONE
-	session.magic_charges = 0
-	session.magic_targets.clear()
-	session.board.ring_cells = []
-	hud.set_hint("")
+	stop_aiming()
 	controller.try_action(cast)
 
 
@@ -264,9 +259,22 @@ func on_knock_out_pressed() -> void:
 func on_end_turn_pressed() -> void:
 	if not PlayerOptions.is_player_turn(session):
 		return
+	stop_aiming()
+	controller.try_action(EndTurnAction.new(session.player))
+
+
+## Quitte la visée en cours (Aider, Étudier, Influencer, Magie) : le mode,
+## les charges et les fléchettes choisies, leurs anneaux et la ligne d'aide.
+## Jamais la case d'une action préparée : elle appartient à une question en
+## cours, qui attend son clic.
+func stop_aiming() -> void:
+	if session.mode == CombatSession.TargetingMode.NONE or session.mode == CombatSession.TargetingMode.READY_CELL:
+		return
 	session.mode = CombatSession.TargetingMode.NONE
 	session.magic_charges = 0
-	controller.try_action(EndTurnAction.new(session.player))
+	session.magic_targets.clear()
+	session.board.ring_cells = []
+	hud.set_hint("")
 
 
 func on_cell_clicked(cell: Vector2i) -> void:
