@@ -89,7 +89,7 @@ func test_goblin_has_its_full_stat_block() -> void:
 	assert_int(10 + goblin.skill_bonus(CharacterDef.PERCEPTION)).is_equal(9)
 	assert_array(_feature_ids(goblin)).contains_exactly([Feature.NIMBLE_ESCAPE, Feature.ADVANTAGE_DAMAGE])
 	assert_str((goblin.feature(Feature.ADVANTAGE_DAMAGE) as AdvantageDamageFeature).dice).is_equal("1d4")
-	assert_bool(goblin.is_monster).is_true()
+	assert_bool(goblin.monster).is_true()
 	# Les monstres n'ont pas de maîtrise d'arme.
 	assert_array(goblin.weapon_masteries).is_empty()
 
@@ -111,7 +111,7 @@ func test_goblin_minion_matches_srd() -> void:
 	assert_int(10 + minion.skill_bonus(CharacterDef.PERCEPTION)).is_equal(9)
 	# Pas de dé de dégâts en plus avec l'avantage, contrairement au guerrier.
 	assert_array(_feature_ids(minion)).contains_exactly([Feature.NIMBLE_ESCAPE])
-	assert_bool(minion.is_monster).is_true()
+	assert_bool(minion.monster).is_true()
 	assert_array(minion.weapon_masteries).is_empty()
 
 
@@ -154,7 +154,7 @@ func test_rogue_matches_srd() -> void:
 	assert_int(rogue.weapon_quantities[&"shortbow"]).is_equal(20)
 	assert_int(rogue.weapon_quantities[&"dagger"]).is_equal(2)
 	assert_array(rogue.weapon_masteries).contains_exactly_in_any_order([&"shortsword", &"shortbow"])
-	assert_bool(rogue.is_monster).is_false()
+	assert_bool(rogue.monster).is_false()
 	assert_bool(rogue.has_feature(Feature.SECOND_WIND)).is_false()
 	assert_bool(rogue.has_feature(Feature.HEROIC_INSPIRATION)).is_false()
 	var shortsword := _registry.weapon(&"shortsword")
@@ -186,7 +186,7 @@ func test_every_character_can_wear_its_armor() -> void:
 	for file in ResourceLoader.list_directory("res://data/characters"):
 		var definition := load("res://data/characters".path_join(file)) as CharacterDef
 		if definition.armor == null:
-			assert_bool(definition.is_monster).override_failure_message("%s sans armure" % file).is_true()
+			assert_bool(definition.monster).override_failure_message("%s sans armure" % file).is_true()
 			continue
 		var message := "%s : Force sous celle de son armure" % file
 		assert_int(definition.strength).override_failure_message(message).is_greater_equal(
@@ -204,7 +204,7 @@ func test_fighter_is_proficient_in_perception() -> void:
 	var fighter := _registry.character(&"fighter_lvl1")
 	# SAG + 1, maîtrise + 2 (compétence choisie au niveau 1 de Guerrier).
 	assert_int(fighter.skill_bonus(CharacterDef.PERCEPTION)).is_equal(3)
-	assert_bool(fighter.is_monster).is_false()
+	assert_bool(fighter.monster).is_false()
 
 
 func test_weapons_match_srd() -> void:

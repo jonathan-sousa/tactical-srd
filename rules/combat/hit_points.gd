@@ -83,7 +83,7 @@ static func _apply_damage(
 	if target.hp > 0:
 		return events
 
-	if target.definition.is_monster:
+	if target.definition.monster:
 		events.append_array(_die(state, target, CombatantDiedEvent.MONSTER_AT_ZERO))
 	elif amount - hp_before >= max_hp:
 		events.append_array(_die(state, target, CombatantDiedEvent.MASSIVE_DAMAGE))

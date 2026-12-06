@@ -99,7 +99,7 @@ func armor_class() -> int:
 	var dexterity_modifier := Abilities.modifier(definition.dexterity)
 	if definition.armor != null:
 		return definition.armor.armor_class_for(dexterity_modifier)
-	if definition.is_monster:
+	if definition.monster:
 		return definition.armor_class
 	return UNARMORED_ARMOR_CLASS + dexterity_modifier
 

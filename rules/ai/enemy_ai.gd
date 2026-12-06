@@ -290,7 +290,7 @@ static func _approach_cell(state: CombatState, actor: Combatant, target: Combata
 ## vaut se battre : une victoire relève de toute façon les personnages à
 ## terre (voir CombatState.check_end).
 static func _first_aid_step(state: CombatState, actor: Combatant) -> Action:
-	if actor.definition.is_monster or state.action_used:
+	if actor.definition.monster or state.action_used:
 		return null
 	for ally in state.combatants:
 		if ally.side != actor.side or ally == actor or not ally.is_dying():
