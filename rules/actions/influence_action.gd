@@ -78,14 +78,19 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var bonus := actor.definition.skill_bonus(skill)
 	var dc := dc_for(target)
 	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, skill, Dice.RollMode.DISADVANTAGE, bonus, dc)
-	test.finish = func(roll: D20Roll, _dice: Dice) -> Array[CombatEvent]:
+	test.finish = func(roll: D20Roll, next_dice: Dice) -> Array[CombatEvent]:
 		var success := roll.natural + bonus >= dc
 		var event := InfluenceAttemptedEvent.new(actor, target, skill, roll, bonus, dc, success)
 		event.lucky = roll.luck_rerolls > 0
 		var events: Array[CombatEvent] = [event]
 		if success:
+			# Influencer préparé contre la créature dont c'est le tour : son
+			# tour s'arrête avec son départ.
+			var during_its_turn := state.active() == target
 			state.remove_combatant(target)
 			events.append_array(state.check_end())
+			if during_its_turn and not state.over:
+				events.append_array(state.pass_turn(next_dice))
 		else:
 			_note_attempt(state, target, skill)
 		return events

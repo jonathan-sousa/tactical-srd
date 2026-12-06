@@ -123,6 +123,74 @@ func test_turn_order_skips_a_goblin_that_left() -> void:
 	assert_object(_state.active()).is_same(_rogue)
 
 
+## Influencer préparé, contre le gobelin dont c'est le tour : il quitte le
+## combat en plein déplacement, son tour s'arrête là et le suivant commence
+## (avant la 1.8.2, l'initiative se décalait et le gobelin suivant perdait
+## son tour).
+func test_a_goblin_influenced_during_its_own_turn_ends_it() -> void:
+	_fight([Vector2i(6, 1), Vector2i(8, 4)])
+	var leaving := _goblin(0)
+	var staying := _goblin(1)
+	leaving.hp = 4
+	_run(ReadyAction.new(_rogue, InfluenceAction.ID, ReadyAction.ADJACENT))
+	_run(EndTurnAction.new(_rogue))
+	assert_object(_state.active()).is_same(leaving)
+	_run(MoveAction.new(leaving, Vector2i(0, 1)))
+	assert_object(_state.pending).is_instanceof(ReadyWindow)
+	var influence := InfluenceAction.new(_rogue, leaving, CharacterDef.PERSUASION)
+	influence.readied = true
+	# Désavantage : 18 et 14, on garde 14 ; Persuasion + 2 = 16 contre DD 15.
+	var events := _run(TriggerReadiedAction.new(_rogue, influence), [18, 14])
+	assert_bool(_influenced(events).success).is_true()
+	assert_bool(_state.combatants.has(leaving)).is_false()
+	assert_object(_state.pending).is_null()
+	assert_array(_state.suspended_moves).is_empty()
+	# Le tour passe au gobelin suivant, avec tout son déplacement.
+	assert_object(_state.active()).is_same(staying)
+	assert_int(_state.round).is_equal(1)
+	assert_int(_state.movement_left).is_equal(Movement.speed_in_squares(_state, staying))
+	var started := events.filter(func(event: CombatEvent) -> bool: return event is TurnStartedEvent)
+	assert_int(started.size()).is_equal(1)
+	assert_object((started[0] as TurnStartedEvent).combatant).is_same(staying)
+	_run(EndTurnAction.new(staying))
+	assert_object(_state.active()).is_same(_fighter)
+	_run(EndTurnAction.new(_fighter))
+	assert_object(_state.active()).is_same(_rogue)
+	assert_int(_state.round).is_equal(2)
+
+
+## Même chose quand le gobelin est le premier de l'initiative : le tour
+## passe au deuxième, dans le même round.
+func test_the_first_in_initiative_influenced_during_its_turn_passes_it_on() -> void:
+	var starts: Array[Vector2i] = [Vector2i(0, 2), Vector2i(0, 0)]
+	var goblin_cells: Array[Vector2i] = [Vector2i(6, 1), Vector2i(8, 4)]
+	var encounter := Fixtures.party_encounter(Vector2i(12, 8), starts, goblin_cells)
+	var party: Array[CharacterDef] = [Fixtures.fighter_lvl1(), Fixtures.rogue_lvl1()]
+	_state = CombatState.create_party(encounter, party)
+	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
+	# Initiative : premier gobelin 20 + 2, Roublard 3 + 5, second gobelin
+	# 2 + 2, Guerrier 2 + 1.
+	_state.start(_dice([2, 3, 20, 2]))
+	if _state.pending is InitiativeSwapWindow:
+		DeclineSwapAction.new(_state.pending.decider).execute(_state, _dice([]))
+	_fighter = _state.combatants[0]
+	_rogue = _state.combatants[1]
+	var leaving := _goblin(0)
+	leaving.hp = 4
+	assert_object(_state.active()).is_same(leaving)
+	_run(EndTurnAction.new(leaving))
+	_run(ReadyAction.new(_rogue, InfluenceAction.ID, ReadyAction.ADJACENT))
+	_end_turns_until(leaving)
+	assert_int(_state.round).is_equal(2)
+	_run(MoveAction.new(leaving, Vector2i(0, 1)))
+	var influence := InfluenceAction.new(_rogue, leaving, CharacterDef.PERSUASION)
+	influence.readied = true
+	_run(TriggerReadiedAction.new(_rogue, influence), [18, 14])
+	assert_bool(_state.combatants.has(leaving)).is_false()
+	assert_object(_state.active()).is_same(_rogue)
+	assert_int(_state.round).is_equal(2)
+
+
 func test_a_goblin_leaving_earlier_in_the_order_takes_its_effects_along() -> void:
 	# Le premier gobelin agrippe le Guerrier et il est à terre.
 	_fight([Vector2i(1, 2), Vector2i(8, 4)])

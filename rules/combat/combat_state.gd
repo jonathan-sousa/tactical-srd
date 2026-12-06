@@ -270,14 +270,17 @@ func roll_test(test: D20Test, dice: Dice) -> Array[CombatEvent]:
 
 ## Un combattant quitte le combat (il s'enfuit ou se rend, action
 ## Influencer) : il disparaît du plateau et de l'initiative, avec ses effets
-## et ceux qu'il a donnés (une prise cesse).
+## et ceux qu'il a donnés (une prise cesse), et son déplacement interrompu.
+## Si c'était son tour, l'initiative pointe sur celui d'avant (-1 pour le
+## premier) : `pass_turn` donne alors le tour au suivant, dans le même round.
 func remove_combatant(combatant: Combatant) -> void:
 	for i in initiative.size():
 		if initiative[i].combatant == combatant:
-			if i < _active_index:
+			if i <= _active_index:
 				_active_index -= 1
 			initiative.remove_at(i)
 			break
+	suspended_moves = suspended_moves.filter(func(move: ReactionWindow) -> bool: return move.mover != combatant)
 	combatants.erase(combatant)
 	for effect: Effect in effects.duplicate():
 		if effect.target == combatant or effect.source == combatant:
@@ -369,6 +372,13 @@ func living_enemies_of(combatant: Combatant) -> Array[Combatant]:
 	return enemies
 
 
+## Le combattant dont c'était le tour a quitté le combat
+## (`remove_combatant`) : sa fin de tour n'a plus d'objet, le tour passe
+## directement au suivant.
+func pass_turn(dice: Dice) -> Array[CombatEvent]:
+	return _start_next_turn(dice)
+
+
 ## Passe au prochain combattant vivant ; nouveau round quand on revient au
 ## début de l'initiative. Un combattant mourant fait son jet contre la mort
 ## au début de son tour : il faut alors des dés.
@@ -382,6 +392,13 @@ func advance_turn(dice: Dice = null) -> Array[CombatEvent]:
 			effect.expiry = Effect.Expiry.END_OF_SOURCE_TURN
 	# Fin du tour : un caché resté en vue est trouvé.
 	events.append_array(Stealth.reveal_exposed(self))
+	events.append_array(_start_next_turn(dice))
+	return events
+
+
+## Début du tour du prochain combattant vivant de l'initiative.
+func _start_next_turn(dice: Dice) -> Array[CombatEvent]:
+	var events: Array[CombatEvent] = []
 	for i in initiative.size():
 		_active_index += 1
 		if _active_index >= initiative.size():
