@@ -83,6 +83,21 @@ func test_success_with_disadvantage_makes_it_leave_the_fight() -> void:
 	assert_bool(_state.over).is_false()
 
 
+## Test de caractéristique : « If the total equals or exceeds the DC, the
+## ability check succeeds. »
+func test_a_total_equal_to_the_dc_succeeds() -> void:
+	_fight([Vector2i(6, 2), Vector2i(8, 4)])
+	var goblin := _goblin()
+	goblin.hp = 4
+	# Désavantage : 18 et 13, on garde 13 ; Persuasion + 2 = 15 contre DD 15.
+	var events := _run(InfluenceAction.new(_rogue, goblin, CharacterDef.PERSUASION), [18, 13])
+	var influenced := _influenced(events)
+	assert_int(influenced.total()).is_equal(15)
+	assert_int(influenced.dc).is_equal(15)
+	assert_bool(influenced.success).is_true()
+	assert_bool(_state.combatants.has(goblin)).is_false()
+
+
 func test_a_failure_forbids_the_same_way_but_not_the_other() -> void:
 	_fight([Vector2i(6, 2), Vector2i(8, 4)])
 	_goblin().hp = 4

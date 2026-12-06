@@ -204,6 +204,22 @@ func test_high_passive_perception_notices_the_hidden_mover_on_the_first_cell_in_
 	assert_that(rest.path.back()).is_equal(Vector2i(4, 4))
 
 
+## Le total de Discrétion est « the DC for a creature to find you with a
+## Wisdom (Perception) check », et un test réussit quand son total « equals
+## or exceeds the DC » : une Perception passive égale suffit.
+func test_passive_perception_equal_to_the_stealth_total_notices_the_mover() -> void:
+	_start()
+	# Perception passive 10 + 5 = 15 contre Discrétion 9 + 6 = 15.
+	_fighter.definition.skill_bonuses[CharacterDef.PERCEPTION] = 5
+	_goblin_hides(9)
+	var reasons: Array[StringName] = []
+	for event in _run(MoveAction.new(_goblin, Vector2i(4, 4))):
+		if event is CombatantRevealedEvent:
+			reasons.append((event as CombatantRevealedEvent).reason)
+	assert_array(reasons).contains_exactly([CombatantRevealedEvent.NOTICED])
+	assert_bool(Stealth.is_hidden(_state, _goblin)).is_false()
+
+
 func test_passive_perception_below_the_stealth_total_notices_nothing() -> void:
 	_start()
 	# Perception passive 13 contre Discrétion 15.

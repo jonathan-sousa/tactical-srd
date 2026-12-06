@@ -242,6 +242,24 @@ func test_slow_reduces_speed_by_two_squares_until_the_fighter_next_turn() -> voi
 	assert_bool(Effects.has_effect(_state, _goblin, Effect.SLOWED)).is_false()
 
 
+## Slow pendant le tour de la cible (« you can reduce its Speed by 10 feet
+## until the start of your next turn ») : une attaque d'opportunité au
+## javelot ôte aussitôt 2 cases au déplacement qui lui reste.
+func test_slow_during_the_target_turn_cuts_its_movement_left() -> void:
+	_start_next_to_goblin()
+	_goblin.hp = 50
+	_fighter.held.assign([_weapon(&"javelin")])
+	_end_turns(1)
+	_run(MoveAction.new(_goblin, Vector2i(4, 1)))
+	assert_int(_state.movement_left).is_equal(6)
+	# 15 + 5 = 20 : touché ; 1d6 + 3 : 4 + 3 = 7 dégâts.
+	_run(OpportunityAttackAction.new(_fighter, _weapon(&"javelin")), [15, 4])
+	assert_bool(Effects.has_effect(_state, _goblin, Effect.SLOWED)).is_true()
+	# 6 - 2 = 4 cases, dont 3 pour arriver en (4, 1).
+	assert_that(_goblin.cell).is_equal(Vector2i(4, 1))
+	assert_int(_state.movement_left).is_equal(1)
+
+
 func test_slow_does_not_stack() -> void:
 	_start([Vector2i(5, 1)])
 	_goblin.hp = 50
@@ -292,6 +310,16 @@ func test_ranged_attack_with_an_enemy_next_to_you_has_disadvantage() -> void:
 	_start([Vector2i(5, 1), Vector2i(1, 1)])
 	var advantage := AdvantageResolver.for_attack(_state, _fighter, _goblin, _weapon(&"javelin"))
 	assert_array(advantage.disadvantages).contains([AdvantageResolver.ENEMY_NEARBY])
+
+
+## Le désavantage ne vient que d'un ennemi au contact « who can see you and
+## who doesn't have the Incapacitated condition » : un ennemi à 0 PV,
+## inconscient, ne gêne pas le tir.
+func test_an_unconscious_enemy_next_to_you_gives_no_disadvantage() -> void:
+	_start([Vector2i(5, 1), Vector2i(1, 1)])
+	_state.combatants[2].hp = 0
+	var advantage := AdvantageResolver.for_attack(_state, _fighter, _goblin, _weapon(&"javelin"))
+	assert_array(advantage.disadvantages).not_contains([AdvantageResolver.ENEMY_NEARBY])
 
 
 func test_cannot_attack_through_an_obstacle() -> void:

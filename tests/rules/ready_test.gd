@@ -143,6 +143,45 @@ func test_ignoring_the_trigger_keeps_the_readied_action() -> void:
 	assert_object(_state.pending).is_instanceof(ReadyWindow)
 
 
+## « or ignore the trigger » : le déplacement de l'ennemi, arrêté par le
+## déclencheur, reprend jusqu'à sa case d'arrivée.
+func test_ignoring_the_trigger_resumes_the_enemy_move() -> void:
+	_fighter_readies(AttackAction.ID, ReadyAction.IN_RANGE)
+	var goblin := _goblin()
+	# Il va de (5, 0) à (1, 0) : en (3, 0), il entre dans l'allonge.
+	_run(MoveAction.new(goblin, Vector2i(1, 0)))
+	assert_object(_state.pending).is_instanceof(ReadyWindow)
+	assert_that(goblin.cell).is_equal(Vector2i(3, 0))
+	_run(DeclineReadiedAction.new(_fighter))
+	assert_object(_state.pending).is_null()
+	assert_that(goblin.cell).is_equal(Vector2i(1, 0))
+	assert_int(_state.movement_left).is_equal(2)
+
+
+## Le déclencheur est « a perceivable circumstance » qui se produit : un
+## ennemi déjà au contact quand le Guerrier prépare ne le déclenche pas en
+## restant là, ni en bougeant sans quitter le contact. Ready.ready le note
+## elle-même : le test l'appelle sans passer par l'action, dont la suite
+## (CombatState.after_action) relit aussi qui remplit le déclencheur.
+func test_an_enemy_already_meeting_the_trigger_does_not_set_it_off() -> void:
+	_fight(Vector2i(2, 1), Vector2i(0, 6), [Vector2i(3, 1)])
+	Ready.ready(
+		_state, ReadiedPlan.new(_fighter, AttackAction.ID, ReadyAction.ADJACENT, _weapon(_fighter, &"greatsword"))
+	)
+	# Tour du Roublard : le gobelin reste au contact, rien.
+	_run(EndTurnAction.new(_fighter))
+	assert_object(_state.pending).is_null()
+	# Une fenêtre ouverte bloquerait la fin du tour suivant : on s'arrête là.
+	if _state.pending != null:
+		return
+	_run(EndTurnAction.new(_rogue))
+	assert_object(_state.active()).is_same(_goblin())
+	# Il tourne autour du Guerrier, toujours au contact.
+	_run(MoveAction.new(_goblin(), Vector2i(3, 2)))
+	assert_object(_state.pending).is_null()
+	assert_that(_goblin().cell).is_equal(Vector2i(3, 2))
+
+
 func test_only_enemies_trigger_and_not_on_its_own_turn() -> void:
 	_fight(Vector2i(2, 1), Vector2i(6, 6), [Vector2i(9, 0)])
 	_run(ReadyAction.new(_fighter, AttackAction.ID, ReadyAction.ADJACENT, _weapon(_fighter, &"greatsword")))

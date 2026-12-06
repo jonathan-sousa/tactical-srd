@@ -103,6 +103,20 @@ func test_inspiration_rerolls_the_lowest_damage_die_even_the_last_one() -> void:
 	assert_int(result.damage).is_equal(14)
 
 
+## Great Weapon Fighting vaut aussi pour le dé relancé : « you can treat any
+## 1 or 2 on a damage die as a 3 ».
+func test_inspiration_reroll_keeps_the_great_weapon_fighting_floor() -> void:
+	var result := AttackResolver.roll_attack(_fighter, _goblin, Fixtures.greatsword(), FixedDice.new([12]))
+	# 2d6 + 3 : 5 et 1, compté 3.
+	AttackResolver.roll_damage(result, FixedDice.new([5, 1]), 3)
+	assert_array(result.damage_roll.rolls).contains_exactly(5, 3)
+	# Le 3 relancé donne 2 : compté 3 lui aussi.
+	var change := AttackResolver.reroll_lowest_damage_die(result, FixedDice.new([2]))
+	assert_array(change).contains_exactly(1, 2)
+	assert_array(result.damage_roll.rolls).contains_exactly(5, 3)
+	assert_int(result.damage).is_equal(11)
+
+
 # --- Avantage et désavantage --------------------------------------------------
 
 

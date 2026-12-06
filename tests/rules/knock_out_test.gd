@@ -47,6 +47,18 @@ func test_non_lethal_melee_attack_knocks_out() -> void:
 	assert_bool(knocked).is_true()
 
 
+## « When you would reduce a creature to 0 Hit Points with a melee attack » : des dégâts
+## pile égaux aux PV restants assomment aussi.
+func test_damage_exactly_equal_to_hit_points_knocks_out() -> void:
+	SetLethalAction.new(_fighter, false).execute(_state, _dice([]))
+	_goblin().hp = 5
+	# 15 + 5 touche ; 2d6 + 3 = 5 : pile ses PV.
+	AttackAction.new(_fighter, _goblin(), _fighter.definition.weapons[0]).execute(_state, _dice([15, 1, 1]))
+	assert_bool(_goblin().dead).is_false()
+	assert_int(_goblin().hp).is_equal(1)
+	assert_bool(_goblin().knocked_out).is_true()
+
+
 func test_a_ranged_attack_still_kills() -> void:
 	SetLethalAction.new(_fighter, false).execute(_state, _dice([]))
 	var far := _state.combatants[2]
