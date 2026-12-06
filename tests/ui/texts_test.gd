@@ -432,3 +432,36 @@ func test_a_question_names_the_feature_that_opened_it() -> void:
 	other.id = &"lucky_charm"
 	other.display_name = "Porte-bonheur"
 	assert_str(PromptTexts.luck_prompt(LuckWindow.new(test, other))).contains("Porte-bonheur : relancer le 1 ?")
+
+
+## Les bulles des actions lisent leurs valeurs dans les fiches : une autre
+## vitesse, un autre niveau, et la bulle suit.
+func test_action_descriptions_read_the_values_of_the_sheets() -> void:
+	var starts: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
+	var party: Array[CharacterDef] = [Fixtures.fighter_lvl1(), Fixtures.rogue_lvl1()]
+	var encounter := Fixtures.party_encounter(Vector2i(8, 8), starts, [Vector2i(5, 5)])
+	var state := CombatState.create_party(encounter, party)
+	var fighter := state.combatants[0]
+	var rogue := state.combatants[1]
+	var wand := Fixtures.wand_of_magic_missiles()
+	Inventory.keep_found(rogue, wand, 1)
+	rogue.quantities[wand.id] = wand.charges
+	assert_str(HudTexts.action_description(state, fighter, SecondWindAction.ID)).is_equal(
+		"Regagnez 1d10 + 1 PV. 2 utilisations ; un repos court en rend 1."
+	)
+	assert_str(HudTexts.action_description(state, fighter, StandUpAction.ID)).is_equal(
+		"Coûte la moitié de votre vitesse (3 cases)."
+	)
+	assert_str(HudTexts.action_description(state, rogue, MagicAction.ID)).is_equal(
+		(
+			"Baguette : Projectile magique, 1 à 3 charges, 3 à 5 fléchettes de 1d4 + 1 qui touchent toujours,"
+			+ " à répartir entre les créatures en vue (24 cases)."
+		)
+	)
+	assert_str(HudTexts.action_description(state, fighter, StandardAction.DODGE)).is_equal(
+		Texts.ACTION_DESCRIPTIONS[StandardAction.DODGE]
+	)
+	fighter.definition.level = 3
+	fighter.definition.speed_feet = 20
+	assert_str(HudTexts.action_description(state, fighter, SecondWindAction.ID)).starts_with("Regagnez 1d10 + 3 PV.")
+	assert_str(HudTexts.action_description(state, fighter, StandUpAction.ID)).contains("(2 cases)")

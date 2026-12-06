@@ -103,3 +103,11 @@ static func assist_for(state: CombatState, combatant: Combatant, skill: StringNa
 		if effect.id == Effect.ASSISTED and effect.target == combatant and effect.skill == skill:
 			return effect
 	return null
+
+
+## Retire les effets sur `combatant` et ceux qu'il a donnés : il est mort ou
+## a quitté le combat, ils n'ont plus d'objet.
+static func remove_all_of(state: CombatState, combatant: Combatant) -> void:
+	for effect: Effect in state.effects.duplicate():
+		if effect.target == combatant or effect.source == combatant:
+			state.effects.erase(effect)

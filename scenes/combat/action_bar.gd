@@ -348,7 +348,10 @@ func show_action_preview() -> void:
 	session.board.threat_preview = []
 	var action: Action = session.action_factories[id].call()
 	var reason := action.validate(session.state)
-	var lines: PackedStringArray = [Texts.ACTION_DESCRIPTIONS[id]]
+	var lines: PackedStringArray = []
+	var description := HudTexts.action_description(session.state, session.player, id)
+	if not description.is_empty():
+		lines.append(description)
 	if PlayerOptions.is_player_turn(session):
 		var preview := _action_preview_text(id)
 		if not preview.is_empty():

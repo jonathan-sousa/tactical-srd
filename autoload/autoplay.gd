@@ -94,7 +94,7 @@ func _start_replay(path: String, replay_speed: float) -> void:
 	var record := CombatRecord.from_json(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 	if record == null:
 		report("rejeu impossible : « %s » n'est pas un enregistrement de combat lisible." % path)
-		get_tree().quit.call_deferred(1)
+		SceneRouter.quit_game(1)
 		return
 	replay = record
 	speed = replay_speed

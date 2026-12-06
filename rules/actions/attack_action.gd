@@ -130,11 +130,11 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 			actor.quantities[weapon.id] = actor.quantity(weapon) - 1
 	if off_hand:
 		state.bonus_action_used = true
-	elif readied:
-		pass
 	else:
-		state.action_used = true
-		if weapon.has_property(WeaponDef.LIGHT):
+		_spend_action(state)
+		# Une attaque préparée se joue hors du tour : elle n'ouvre pas
+		# l'attaque de la main libre.
+		if not readied and weapon.has_property(WeaponDef.LIGHT):
 			state.light_attack_weapon = weapon
 			state.light_attack_thrown = (Targeting.attack_kind_at(actor, cell, weapon) == Targeting.AttackKind.RANGED)
 	var actual_target := target if target != null else state.combatant_at(cell)

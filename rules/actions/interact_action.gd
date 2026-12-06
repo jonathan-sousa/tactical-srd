@@ -80,10 +80,8 @@ func _validate(state: CombatState) -> StringName:
 func _execute(state: CombatState, _dice: Dice) -> Array[CombatEvent]:
 	# Préparée, c'est l'action Utiliser, payée au tour où on l'a préparée.
 	var utilize := readied or state.object_interaction_used
-	if readied:
-		pass
-	elif utilize:
-		state.action_used = true
+	if utilize:
+		_spend_action(state)
 	else:
 		state.object_interaction_used = true
 	Hands.perform(state, actor, step)

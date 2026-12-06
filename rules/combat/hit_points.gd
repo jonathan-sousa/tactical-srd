@@ -145,12 +145,19 @@ static func _check_death_saves(state: CombatState, combatant: Combatant) -> Arra
 	if combatant.death_save_failures >= DEATH_SAVES_NEEDED:
 		return _die(state, combatant, CombatantDiedEvent.DEATH_SAVES)
 	if combatant.death_save_successes >= DEATH_SAVES_NEEDED:
-		combatant.stable = true
-		combatant.reset_death_saves()
 		var events: Array[CombatEvent] = [CombatantStabilizedEvent.new(combatant)]
-		events.append_array(state.check_end())
+		events.append_array(stabilize(state, combatant))
 		return events
 	return []
+
+
+## Un mourant devient stable (trois réussites aux jets contre la mort, ou
+## Médecine par l'action Aider) : il ne fait plus de jets, ses compteurs
+## repartent de zéro. Sans ennemi debout, le combat peut finir.
+static func stabilize(state: CombatState, combatant: Combatant) -> Array[CombatEvent]:
+	combatant.stable = true
+	combatant.reset_death_saves()
+	return state.check_end()
 
 
 static func _die(state: CombatState, combatant: Combatant, reason: StringName) -> Array[CombatEvent]:
@@ -161,11 +168,7 @@ static func _die(state: CombatState, combatant: Combatant, reason: StringName) -
 	var released := Grappling.release_grapples_of(state, combatant, GrappleEndedEvent.GRAPPLER_DOWN)
 	# Les effets sur un mort, ou qui devaient finir à son tour, n'ont plus
 	# d'objet.
-	var kept: Array[Effect] = []
-	for effect in state.effects:
-		if effect.target != combatant and effect.source != combatant:
-			kept.append(effect)
-	state.effects = kept
+	Effects.remove_all_of(state, combatant)
 	var events := released
 	events.append(CombatantDiedEvent.new(combatant, reason))
 	events.append_array(state.check_end())

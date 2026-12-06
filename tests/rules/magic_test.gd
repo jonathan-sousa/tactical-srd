@@ -343,3 +343,16 @@ func test_a_readied_spell_is_released_on_its_targets() -> void:
 	assert_bool(release.readied).is_true()
 	assert_int(release.charges).is_equal(1)
 	assert_bool(plan.accepts(release, null)).is_true()
+
+
+## Les charges qu'on peut dépenser d'un coup : la règle de l'action Magie
+## et de la Magie préparée.
+func test_the_charges_reason_is_shared_by_magic_and_ready() -> void:
+	_fight([Vector2i(6, 2)])
+	assert_str(MagicAction.charges_reason_for(_rogue, _wand, 3)).is_empty()
+	assert_str(MagicAction.charges_reason_for(_rogue, _wand, 0)).is_equal(Action.INVALID_CHOICE)
+	assert_str(MagicAction.charges_reason_for(_rogue, _wand, 4)).is_equal(Action.INVALID_CHOICE)
+	_rogue.quantities[_wand.id] = 1
+	assert_str(MagicAction.charges_reason_for(_rogue, _wand, 2)).is_equal(Action.NO_USES_LEFT)
+	var ready := ReadyAction.new(_rogue, MagicAction.ID, ReadyAction.APPEARS, null, &"", 2)
+	assert_str(ready.validate(_state)).is_equal(Action.NO_USES_LEFT)

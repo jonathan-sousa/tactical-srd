@@ -378,3 +378,14 @@ func test_a_member_already_upgraded_or_not_a_dictionary_passes_unchanged() -> vo
 	var current := PartyMember.fresh(Fixtures.rogue_lvl1()).to_dict()
 	assert_dict(PartyMember.upgrade_legacy(current)).is_equal(current)
 	assert_str(PartyMember.upgrade_legacy("voleur")).is_equal("voleur")
+
+
+func test_a_member_receives_a_found_item_once_with_all_its_charges() -> void:
+	var member := PartyMember.fresh(Fixtures.rogue_lvl1())
+	var wand := Fixtures.wand_of_magic_missiles()
+	member.receive(wand)
+	member.item_charges[wand.id] = 2
+	member.receive(wand)
+	member.receive(Fixtures.dagger())
+	assert_dict(member.extra_items).is_equal({wand.id: 1, &"dagger": 1})
+	assert_dict(member.item_charges).is_equal({wand.id: 2})

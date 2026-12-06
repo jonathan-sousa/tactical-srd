@@ -339,3 +339,28 @@ func test_the_share_of_hit_points_left_stays_between_none_and_all() -> void:
 	assert_float(HitPoints.fraction(15, 12)).is_equal(1.0)
 	# Une valeur animée, entre deux nombres entiers.
 	assert_float(HitPoints.fraction(4.5, 9)).is_equal(0.5)
+
+
+# --- Stabiliser -------------------------------------------------------------------
+
+
+func test_stabilizing_resets_the_death_saves() -> void:
+	_start()
+	_drop_fighter()
+	_fighter.death_save_successes = 2
+	_fighter.death_save_failures = 1
+	HitPoints.stabilize(_state, _fighter)
+	assert_bool(_fighter.stable).is_true()
+	assert_bool(_fighter.is_dying()).is_false()
+	assert_int(_fighter.death_save_successes).is_equal(0)
+	assert_int(_fighter.death_save_failures).is_equal(0)
+
+
+func test_effects_on_and_from_a_dead_combatant_disappear() -> void:
+	_start()
+	var on_goblin := Effect.new(Effect.PRONE, _goblin, _goblin, Effect.Expiry.UNTIL_REMOVED)
+	var from_goblin := Effect.new(Effect.HELPED, _fighter, _goblin, Effect.Expiry.START_OF_SOURCE_TURN)
+	var other := Effect.new(Effect.DODGING, _fighter, _fighter, Effect.Expiry.START_OF_SOURCE_TURN)
+	_state.effects.assign([on_goblin, from_goblin, other])
+	Effects.remove_all_of(_state, _goblin)
+	assert_array(_state.effects).contains_exactly([other])

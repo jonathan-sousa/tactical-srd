@@ -185,9 +185,7 @@ func remove_combatant(combatant: Combatant) -> void:
 			break
 	suspended_moves = suspended_moves.filter(func(move: ReactionWindow) -> bool: return move.mover != combatant)
 	combatants.erase(combatant)
-	for effect: Effect in effects.duplicate():
-		if effect.target == combatant or effect.source == combatant:
-			effects.erase(effect)
+	Effects.remove_all_of(self, combatant)
 	readied_plans.erase(combatant)
 	influence_attempts.erase(combatant)
 

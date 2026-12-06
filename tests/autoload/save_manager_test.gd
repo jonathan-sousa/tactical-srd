@@ -180,6 +180,13 @@ func test_completed_story_cannot_be_continued() -> void:
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
 	assert_bool(_saves.can_continue()).is_false()
 	assert_bool(_saves.has_save_file()).is_true()
+	assert_bool(_saves.is_story_completed()).is_true()
+
+
+func test_an_unreadable_save_is_no_completed_story() -> void:
+	_write_raw("[1, 2, 3]")
+	_saves.reload()
+	assert_bool(_saves.is_story_completed()).is_false()
 
 
 # --- Écriture ------------------------------------------------------------------

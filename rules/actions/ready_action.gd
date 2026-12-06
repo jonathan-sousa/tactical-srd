@@ -106,7 +106,7 @@ func _cost(_state: CombatState) -> Cost:
 
 
 func _validate(state: CombatState) -> StringName:
-	if state.action_used:
+	if _is_action_spent(state):
 		return ACTION_ALREADY_USED
 	if not RESPONSES.has(response) or not TRIGGERS.has(trigger):
 		return INVALID_CHOICE
@@ -123,15 +123,14 @@ func _validate_magic(state: CombatState) -> StringName:
 	var item := MagicAction.magic_item_of(actor)
 	if item == null:
 		return NO_WEAPON
-	if charges < 1 or charges > item.max_charges_per_use:
-		return INVALID_CHOICE
-	if actor.quantity_of(item.id) < charges:
-		return NO_USES_LEFT
+	var reason := MagicAction.charges_reason_for(actor, item, charges)
+	if not reason.is_empty():
+		return reason
 	return MagicAction.hands_reason_for(state, actor, item)
 
 
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
-	state.action_used = true
+	_spend_action(state)
 	var plan := ReadiedPlan.new(actor, response, trigger, weapon, unarmed_mode)
 	var events: Array[CombatEvent] = []
 	if response == MagicAction.ID:

@@ -220,7 +220,7 @@ func _report_invalid_setup(setup: CombatSetup) -> void:
 ## le jeu quitte avec le code 1 (comme pour un fichier de rejeu illisible).
 func _quit_after_invalid_setup(setup: CombatSetup) -> void:
 	if setup.mode == CombatSetup.Mode.REPLAY or setup.mode == CombatSetup.Mode.SKIRMISH:
-		get_tree().quit.call_deferred(1)
+		SceneRouter.quit_game(1)
 
 
 ## Crée l'état du combat et, si le combat s'enregistre, son enregistrement.
@@ -442,7 +442,7 @@ func _next_replay_action() -> Action:
 ## Arrête un rejeu qui ne peut pas continuer, puis quitte.
 func _stop_replay() -> void:
 	Autoplay.report("rejeu : arrêté.")
-	Autoplay.later(self, AudioManager.quit_game, end_delay)
+	Autoplay.later(self, SceneRouter.quit_game, end_delay)
 
 
 ## Note le choix du joueur dans l'enregistrement, et l'écrit aussitôt : il
@@ -626,7 +626,7 @@ func _check_replay_outcome() -> void:
 		Autoplay.report("rejeu : conforme, même résultat que l'enregistrement.")
 	else:
 		Autoplay.report("rejeu : DIFFÉRENT de l'enregistrement (%s attendu, %s obtenu)." % [_replay.outcome, outcome])
-	Autoplay.later(self, AudioManager.quit_game, end_delay + 1.0)
+	Autoplay.later(self, SceneRouter.quit_game, end_delay + 1.0)
 
 
 func _show_result() -> void:
@@ -642,7 +642,7 @@ func _show_result() -> void:
 	_replay_button.grab_focus()
 	if Autoplay.enabled:
 		# Escarmouche en mode démo : rien d'autre à jouer.
-		Autoplay.later(self, AudioManager.quit_game, end_delay)
+		Autoplay.later(self, SceneRouter.quit_game, end_delay)
 
 
 ## Dans l'histoire : victoire → étape suivante, défaite → écran de défaite.

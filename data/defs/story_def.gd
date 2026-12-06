@@ -9,6 +9,8 @@ extends Resource
 ## des cases de départ des rencontres.
 @export var party: Array[StringName] = []
 @export var steps: Array[StoryStep] = []
+## Message de l'écran de défaite : il nomme les personnages et le lieu.
+@export_multiline var defeat_message: String = ""
 
 
 ## Renvoie l'étape d'id `step_id`, ou `null` si elle n'existe pas.
