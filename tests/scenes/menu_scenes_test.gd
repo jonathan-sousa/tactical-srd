@@ -5,9 +5,21 @@ const DialogueScene := preload("res://scenes/dialogue/dialogue.tscn")
 
 const TEST_SAVE := "user://test_menu_save.json"
 const TEST_SETTINGS := "user://test_menu_settings.cfg"
+## Sauvegarde de référence de la 1.8.0 (voir tests/fixtures/saves/README.md) :
+## à l'étape de la bande, un combat.
+const SAVE_1_8_0 := "res://tests/fixtures/saves/save-v6-1.8.0.json"
 
 var _real_save_path: String
 var _real_settings_path: String
+## Partie en mémoire avant le test : « Continuer » et « Nouvelle partie » la
+## remplacent.
+var _saved_step: StringName
+var _saved_party: Array[PartyMember]
+var _saved_completed: bool
+var _saved_rest: bool
+var _saved_known: Array[StringName]
+## Scènes que SceneRouter aurait ouvertes (voir _record_scene_changes).
+var _opened: Array[String] = []
 
 
 func test_title_shows_game_name_and_prompt() -> void:
@@ -27,9 +39,22 @@ func before_test() -> void:
 	Settings.path = TEST_SETTINGS
 	_remove_test_files()
 	SaveManager.reload()
+	_saved_step = GameState.current_step_id
+	_saved_party = GameState.party.duplicate()
+	_saved_completed = GameState.story_completed
+	_saved_rest = GameState.pending_rest
+	_saved_known = GameState.known_monsters.duplicate()
 
 
 func after_test() -> void:
+	SceneRouter.on_open = Callable()
+	SceneRouter.fade_duration = SceneRouter.FADE_DURATION
+	_opened.clear()
+	GameState.current_step_id = _saved_step
+	GameState.party = _saved_party
+	GameState.story_completed = _saved_completed
+	GameState.pending_rest = _saved_rest
+	GameState.known_monsters = _saved_known
 	_remove_test_files()
 	SaveManager.path = _real_save_path
 	Settings.path = _real_settings_path
@@ -50,6 +75,22 @@ func _write_save(text: String) -> void:
 	file.store_string(text)
 	file.close()
 	SaveManager.reload()
+
+
+## Le menu change de scène par SceneRouter, dont le vrai changement
+## remplacerait le lanceur des tests : SceneRouter note la scène demandée au
+## lieu de l'ouvrir, avec des fondus courts.
+func _record_scene_changes() -> void:
+	SceneRouter.fade_duration = 0.01
+	SceneRouter.on_open = func(scene_path: String) -> void: _opened.append(scene_path)
+
+
+## Attend la fin du changement de scène en cours.
+func _wait_for_scene_change() -> void:
+	for _frame: int in 120:
+		if not SceneRouter.is_changing():
+			return
+		await get_tree().process_frame
 
 
 func test_menu_disables_continue_without_game() -> void:
@@ -183,3 +224,71 @@ func test_menu_enables_options_and_credits() -> void:
 	await runner.simulate_frames(2)
 	assert_bool((runner.scene().get_node("%OptionsButton") as Button).disabled).is_false()
 	assert_bool((runner.scene().get_node("%CreditsButton") as Button).disabled).is_false()
+
+
+func test_continue_restores_the_saved_game_and_opens_its_step() -> void:
+	_write_save(FileAccess.get_file_as_string(SAVE_1_8_0))
+	var runner := scene_runner("res://scenes/menu/menu.tscn")
+	await runner.simulate_frames(2)
+	assert_bool(GameState.has_game()).is_false()
+	_record_scene_changes()
+	(runner.scene().get_node("%ContinueButton") as Button).pressed.emit()
+	# La partie de la sauvegarde : l'étape de la bande, un combat, avec le
+	# groupe tel qu'il était (le Roublard garde la baguette et ses charges).
+	assert_str(GameState.current_step_id).is_equal("goblin_band")
+	assert_int(GameState.current_step().kind).is_equal(StoryStep.Kind.ENCOUNTER)
+	assert_int(GameState.party.size()).is_equal(2)
+	assert_str(GameState.party[1].id).is_equal("rogue_lvl1")
+	assert_int(GameState.party[1].item_charges.get(&"wand_of_magic_missiles", 0)).is_equal(7)
+	await _wait_for_scene_change()
+	assert_array(_opened).contains_exactly([SceneRouter.COMBAT])
+
+
+## Une sauvegarde lisible dont l'étape n'existe plus : « Continuer » se
+## grise et explique, le focus revient à « Nouvelle partie », rien ne change.
+func test_continue_with_a_save_the_game_no_longer_knows_explains_it() -> void:
+	_write_save(FileAccess.get_file_as_string(SAVE_1_8_0).replace('"goblin_band"', '"vanished_step"'))
+	var runner := scene_runner("res://scenes/menu/menu.tscn")
+	await runner.simulate_frames(2)
+	var scene := runner.scene()
+	var continue_button: Button = scene.get_node("%ContinueButton")
+	assert_bool(continue_button.disabled).is_false()
+	_record_scene_changes()
+	continue_button.pressed.emit()
+	assert_bool(GameState.has_game()).is_false()
+	await _wait_for_scene_change()
+	assert_array(_opened).is_empty()
+	assert_bool(continue_button.disabled).is_true()
+	assert_str((scene.get_node("%MessageLabel") as Label).text).is_equal(Texts.SAVE_CORRUPT)
+	assert_bool((scene.get_node("%NewGameButton") as Button).has_focus()).is_true()
+
+
+func test_new_game_without_a_save_starts_at_the_first_step() -> void:
+	var runner := scene_runner("res://scenes/menu/menu.tscn")
+	await runner.simulate_frames(2)
+	_record_scene_changes()
+	(runner.scene().get_node("%NewGameButton") as Button).pressed.emit()
+	# Pas de confirmation : rien à écraser. La partie commence au début.
+	assert_bool((runner.scene().get_node("%ConfirmDialog") as ConfirmationDialog).visible).is_false()
+	assert_str(GameState.current_step_id).is_equal(GameState.story.first_step)
+	assert_int(GameState.party.size()).is_equal(GameState.party_definitions().size())
+	# La première étape (« intro ») est un dialogue.
+	await _wait_for_scene_change()
+	assert_array(_opened).contains_exactly([SceneRouter.DIALOGUE])
+
+
+func test_new_game_over_a_save_asks_before_starting() -> void:
+	_write_save(FileAccess.get_file_as_string(SAVE_1_8_0))
+	var runner := scene_runner("res://scenes/menu/menu.tscn")
+	await runner.simulate_frames(2)
+	_record_scene_changes()
+	(runner.scene().get_node("%NewGameButton") as Button).pressed.emit()
+	var confirm: ConfirmationDialog = runner.scene().get_node("%ConfirmDialog")
+	assert_bool(confirm.visible).is_true()
+	assert_bool(GameState.has_game()).is_false()
+	await _wait_for_scene_change()
+	assert_array(_opened).is_empty()
+	confirm.confirmed.emit()
+	assert_str(GameState.current_step_id).is_equal(GameState.story.first_step)
+	await _wait_for_scene_change()
+	assert_array(_opened).contains_exactly([SceneRouter.DIALOGUE])

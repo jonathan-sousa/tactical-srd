@@ -17,6 +17,10 @@ const FADE_DURATION := 0.25
 
 ## Durée de chaque fondu ; un test la raccourcit.
 var fade_duration := FADE_DURATION
+## Ouvre une scène à la place du vrai changement, si elle est donnée. Un test
+## la donne : le lanceur de gdUnit4 est lui-même la scène en cours, et le
+## vrai changement le remplacerait.
+var on_open: Callable
 
 var _veil := ColorRect.new()
 var _busy := false
@@ -69,9 +73,12 @@ func go_to(scene_path: String) -> void:
 		go_to(next)
 
 
-## Remplace la scène en cours, une fois le voile noir. Un test la redéfinit :
-## le lanceur de gdUnit4 est lui-même la scène en cours.
+## Remplace la scène en cours, une fois le voile noir.
 func _open(scene_path: String) -> void:
+	if on_open.is_valid():
+		on_open.call(scene_path)
+		await get_tree().process_frame
+		return
 	var error := get_tree().change_scene_to_file(scene_path)
 	if error != OK:
 		push_error("SceneRouter : impossible d'ouvrir %s (%s)." % [scene_path, error_string(error)])

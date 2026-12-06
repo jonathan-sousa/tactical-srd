@@ -3,24 +3,18 @@
 ## scène est simulé : le vrai remplacerait le lanceur des tests.
 extends GdUnitTestSuite
 
+const RouterScript := preload("res://autoload/scene_router.gd")
 
-## Routeur qui note les scènes ouvertes au lieu de les ouvrir.
-class RecordingRouter:
-	extends "res://autoload/scene_router.gd"
-
-	var opened: Array[String] = []
-
-	func _open(scene_path: String) -> void:
-		opened.append(scene_path)
-		await get_tree().process_frame
-
-
-var _router: RecordingRouter
+var _router: RouterScript
+## Scènes que le routeur aurait ouvertes.
+var _opened: Array[String] = []
 
 
 func before_test() -> void:
-	_router = auto_free(RecordingRouter.new())
+	_opened.clear()
+	_router = auto_free(RouterScript.new())
 	_router.fade_duration = 0.01
+	_router.on_open = func(scene_path: String) -> void: _opened.append(scene_path)
 	add_child(_router)
 
 
@@ -43,7 +37,7 @@ func test_a_change_fades_to_black_opens_the_scene_then_fades_back() -> void:
 	# Pendant le fondu, le voile arrête la souris.
 	assert_int(veil.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
 	await _wait_until_idle()
-	assert_array(_router.opened).contains_exactly([SceneRouter.MENU])
+	assert_array(_opened).contains_exactly([SceneRouter.MENU])
 	assert_float(veil.modulate.a).is_equal(0.0)
 	assert_int(veil.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
 
@@ -52,7 +46,7 @@ func test_a_double_click_opens_the_scene_once() -> void:
 	_router.go_to(SceneRouter.OPTIONS)
 	_router.go_to(SceneRouter.OPTIONS)
 	await _wait_until_idle()
-	assert_array(_router.opened).contains_exactly([SceneRouter.OPTIONS])
+	assert_array(_opened).contains_exactly([SceneRouter.OPTIONS])
 
 
 func test_only_the_last_request_during_a_change_is_played_next() -> void:
@@ -60,7 +54,7 @@ func test_only_the_last_request_during_a_change_is_played_next() -> void:
 	_router.go_to(SceneRouter.OPTIONS)
 	_router.go_to(SceneRouter.CREDITS)
 	await _wait_until_idle()
-	assert_array(_router.opened).contains_exactly([SceneRouter.MENU, SceneRouter.CREDITS])
+	assert_array(_opened).contains_exactly([SceneRouter.MENU, SceneRouter.CREDITS])
 
 
 func test_asking_again_for_the_scene_being_opened_cancels_the_waiting_one() -> void:
@@ -68,7 +62,7 @@ func test_asking_again_for_the_scene_being_opened_cancels_the_waiting_one() -> v
 	_router.go_to(SceneRouter.OPTIONS)
 	_router.go_to(SceneRouter.MENU)
 	await _wait_until_idle()
-	assert_array(_router.opened).contains_exactly([SceneRouter.MENU])
+	assert_array(_opened).contains_exactly([SceneRouter.MENU])
 
 
 func test_a_change_lifts_the_pause() -> void:
