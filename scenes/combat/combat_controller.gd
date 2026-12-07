@@ -273,6 +273,7 @@ func _build_views(encounter: EncounterDef) -> void:
 	for combatant in _session.state.combatants:
 		var token := TokenView.new()
 		token.setup(combatant, combatant.cell, _session.board.cell_center(combatant.cell))
+		token.scale = _session.board.token_scale()
 		_tokens.add_child(token)
 		_session.tokens[combatant] = token
 		token.exact_hp = Knowledge.shows_exact_hp(_session.state, combatant)
@@ -589,7 +590,10 @@ func _on_monster_studied(id: StringName) -> void:
 
 
 func _place_board() -> void:
-	_session.board.position = _session.board_area.global_position
+	if _session.board.fit(_session.board_area.get_global_rect()):
+		for token: TokenView in _session.tokens.values():
+			token.scale = _session.board.token_scale()
+			token.position = _session.board.cell_center(token.cell)
 	_event_player.board_origin = _session.board.position
 	if _session.tooltip != null:
 		_session.tooltip.bounds = _session.board_area.get_global_rect()

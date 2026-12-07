@@ -16,7 +16,10 @@ signal cell_hovered(cell: Vector2i)
 ## Clic droit sur une case : la fiche du combattant qui s'y trouve.
 signal cell_right_clicked(cell: Vector2i)
 
-const CELL_SIZE := 64
+## Taille d'une case au plus, en pixels de la base 1280×720 : celle pour
+## laquelle les tuiles et les pions sont dessinés. Une carte qui ne tient pas
+## dans la place réservée au plateau prend des cases plus petites (`fit`).
+const MAX_CELL_SIZE := 64
 
 ## Planche de tuiles et taille d'une tuile dans la planche.
 const TILES: Texture2D = preload("res://assets/tiles/tiny_town.png")
@@ -74,6 +77,8 @@ const COST_FONT_SIZE := 26
 const COST_OUTLINE := 6
 
 var grid_size: Vector2i
+## Taille d'une case pour cette carte et cette place (voir `fit`).
+var cell_size := MAX_CELL_SIZE
 var blocked_cells: Array[Vector2i] = []
 var low_walls: Array[Vector2i] = []
 var difficult_cells: Array[Vector2i] = []
@@ -191,6 +196,36 @@ func setup(encounter: EncounterDef) -> void:
 	queue_redraw()
 
 
+## Taille des cases qui fait tenir une grille dans une place donnée, sans
+## dépasser MAX_CELL_SIZE : des cases entières, pour que l'image agrandie
+## sans lissage reste nette.
+static func fitted_cell_size(area: Vector2, grid: Vector2i) -> int:
+	if grid.x <= 0 or grid.y <= 0:
+		return MAX_CELL_SIZE
+	var fitted := floori(minf(area.x / grid.x, area.y / grid.y))
+	return clampi(fitted, 1, MAX_CELL_SIZE)
+
+
+## Ajuste le plateau à la place qui lui est réservée (un rectangle dans le
+## repère de l'écran) : taille des cases, puis plateau centré. Rend vrai si la
+## taille des cases a changé (les pions sont alors à replacer).
+func fit(area: Rect2) -> bool:
+	var size := fitted_cell_size(area.size, grid_size)
+	var changed := size != cell_size
+	cell_size = size
+	position = (area.position + (area.size - Vector2(grid_size * cell_size)) / 2.0).floor()
+	for child in get_children():
+		if child is TileMapLayer:
+			(child as TileMapLayer).scale = Vector2.ONE * (cell_size / float(TILE_SIZE))
+	queue_redraw()
+	return changed
+
+
+## Échelle des pions, dessinés pour une case de MAX_CELL_SIZE.
+func token_scale() -> Vector2:
+	return Vector2.ONE * (cell_size / float(MAX_CELL_SIZE))
+
+
 ## Sol et obstacles. Le choix de la tuile dépend seulement de la case : le
 ## même combat a toujours le même décor.
 func _build_tiles() -> void:
@@ -237,7 +272,7 @@ func _make_layer(tile_set: TileSet, layer_name: String) -> TileMapLayer:
 	var layer := TileMapLayer.new()
 	layer.name = layer_name
 	layer.tile_set = tile_set
-	layer.scale = Vector2.ONE * (CELL_SIZE / float(TILE_SIZE))
+	layer.scale = Vector2.ONE * (cell_size / float(TILE_SIZE))
 	layer.show_behind_parent = true
 	add_child(layer)
 	# Avant les pions (Tokens), après les couches déjà créées.
@@ -253,13 +288,13 @@ static func _variant(cell: Vector2i) -> int:
 
 ## Centre d'une case, dans le repère du plateau.
 func cell_center(cell: Vector2i) -> Vector2:
-	return Vector2(cell) * CELL_SIZE + Vector2.ONE * CELL_SIZE / 2.0
+	return Vector2(cell) * cell_size + Vector2.ONE * cell_size / 2.0
 
 
 func _cell_under_mouse() -> Vector2i:
 	# get_local_mouse_position() tient compte de la position du plateau et
-	# de la mise à l'échelle de la fenêtre (stretch canvas_items).
-	var cell := Vector2i((get_local_mouse_position() / CELL_SIZE).floor())
+	# de la mise à l'échelle de la fenêtre.
+	var cell := Vector2i((get_local_mouse_position() / cell_size).floor())
 	if cell.x < 0 or cell.y < 0 or cell.x >= grid_size.x or cell.y >= grid_size.y:
 		return CombatState.NO_CELL
 	return cell
@@ -288,7 +323,7 @@ func _draw() -> void:
 	for x in grid_size.x:
 		for y in grid_size.y:
 			var cell := Vector2i(x, y)
-			var rect := Rect2(Vector2(cell) * CELL_SIZE, Vector2.ONE * CELL_SIZE)
+			var rect := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size)
 			if reachable.has(cell):
 				draw_rect(rect, REACHABLE_COLOR)
 			if attackable.has(cell):
@@ -300,16 +335,16 @@ func _draw() -> void:
 		_draw_tactical()
 
 	for cell in reach_preview:
-		var reach_rect := Rect2(Vector2(cell) * CELL_SIZE, Vector2.ONE * CELL_SIZE)
+		var reach_rect := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size)
 		draw_rect(reach_rect, REACH_PREVIEW_COLOR)
 		draw_rect(reach_rect.grow(-4), REACH_PREVIEW_BORDER, false, 1.5)
 	for cell in hiding_preview:
-		var hiding_rect := Rect2(Vector2(cell) * CELL_SIZE, Vector2.ONE * CELL_SIZE)
+		var hiding_rect := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size)
 		draw_rect(hiding_rect, HIDING_COLOR)
 		draw_rect(hiding_rect.grow(-3), HIDING_BORDER, false, 2.0)
 
 	for cell in threat_preview:
-		var threat_rect := Rect2(Vector2(cell) * CELL_SIZE, Vector2.ONE * CELL_SIZE)
+		var threat_rect := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size)
 		if threats_faded:
 			# Désengagé : la menace est barrée, en pointillés.
 			draw_dashed_line(
@@ -320,7 +355,7 @@ func _draw() -> void:
 		draw_rect(threat_rect, THREAT_FILL_COLOR)
 		draw_rect(threat_rect.grow(-3), THREAT_COLOR, false, 3.0)
 	for cell in ring_cells + aim_cells:
-		draw_arc(cell_center(cell), CELL_SIZE * 0.45, 0.0, TAU, 48, RING_COLOR, 3.0)
+		draw_arc(cell_center(cell), cell_size * 0.45, 0.0, TAU, 48, RING_COLOR, 3.0)
 
 	for cell in path_preview:
 		if path_warning:
@@ -340,7 +375,7 @@ func _draw() -> void:
 		_draw_shield(cell_center(cell))
 
 	if _hovered != CombatState.NO_CELL:
-		draw_rect(Rect2(Vector2(_hovered) * CELL_SIZE, Vector2.ONE * CELL_SIZE).grow(-2), HOVER_COLOR, false, 2.0)
+		draw_rect(Rect2(Vector2(_hovered) * cell_size, Vector2.ONE * cell_size).grow(-2), HOVER_COLOR, false, 2.0)
 
 
 ## Objets au sol, dans le coin bas gauche de leur case, au-dessus du pion
@@ -349,7 +384,7 @@ func _on_items_layer_draw() -> void:
 	var layer := _items_layer
 	for cell: Vector2i in ground_items:
 		var items: Array = ground_items[cell]
-		var corner := Vector2(cell) * CELL_SIZE + Vector2(-2, CELL_SIZE - ITEM_SIZE + 2)
+		var corner := Vector2(cell) * cell_size + Vector2(-2, cell_size - ITEM_SIZE + 2)
 		for i in mini(items.size(), 3):
 			var at := Rect2(corner + Vector2(i * 9, 0), Vector2.ONE * ITEM_SIZE)
 			var item: ItemDef = items[i]
@@ -383,7 +418,7 @@ func _on_items_layer_draw() -> void:
 ## couleurs, pour qui les distingue mal.
 func _draw_tactical() -> void:
 	for cell in blocked_cells:
-		var rect := Rect2(Vector2(cell) * CELL_SIZE, Vector2.ONE * CELL_SIZE)
+		var rect := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size)
 		draw_rect(rect, TACTICAL_OBSTACLE_COLOR)
 		draw_line(rect.position + Vector2(10, 10), rect.end - Vector2(10, 10), Color(0, 0, 0, 0.7), 3.0)
 		draw_line(
@@ -397,17 +432,17 @@ func _draw_tactical() -> void:
 	for cell in difficult_cells:
 		_draw_tagged_cell(cell, TACTICAL_DIFFICULT_COLOR, TACTICAL_DIFFICULT_BORDER, "x2")
 	for cell in tactical_threats:
-		var rect := Rect2(Vector2(cell) * CELL_SIZE, Vector2.ONE * CELL_SIZE)
+		var rect := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size)
 		draw_rect(rect, THREAT_FILL_COLOR)
 		draw_rect(rect.grow(-3), THREAT_COLOR, false, 2.0)
 		_draw_hatching(rect)
 
 
 func _draw_tagged_cell(cell: Vector2i, fill: Color, border: Color, tag: String) -> void:
-	var rect := Rect2(Vector2(cell) * CELL_SIZE, Vector2.ONE * CELL_SIZE)
+	var rect := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size)
 	draw_rect(rect, fill)
 	draw_rect(rect.grow(-2), border, false, 2.0)
-	_draw_centered_text(rect.position + Vector2(CELL_SIZE - 16, 14), tag, TACTICAL_TAG_SIZE, Color.WHITE)
+	_draw_centered_text(rect.position + Vector2(cell_size - 16, 14), tag, TACTICAL_TAG_SIZE, Color.WHITE)
 
 
 ## Texte centré sur un point, avec un contour sombre pour rester lisible sur

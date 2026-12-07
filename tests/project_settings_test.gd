@@ -16,8 +16,11 @@ func test_base_resolution_is_1280x720() -> void:
 	assert_int(ProjectSettings.get_setting("display/window/size/viewport_height")).is_equal(720)
 
 
+## L'image se calcule à 1280×720 et s'agrandit d'un nombre entier de fois,
+## sans lissage : le 1-bit tramé reste net (voir docs/maquettes/).
 func test_stretch_settings() -> void:
-	assert_str(ProjectSettings.get_setting("display/window/stretch/mode")).is_equal("canvas_items")
+	assert_str(ProjectSettings.get_setting("display/window/stretch/mode")).is_equal("viewport")
+	assert_str(ProjectSettings.get_setting("display/window/stretch/scale_mode")).is_equal("integer")
 	assert_str(ProjectSettings.get_setting("display/window/stretch/aspect")).is_equal("keep")
 
 

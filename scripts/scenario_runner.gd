@@ -381,7 +381,13 @@ func answer(yes: bool) -> void:
 
 func shot(name: String) -> void:
 	await frames(4)
-	root.get_viewport().get_texture().get_image().save_png(out + "/" + name + ".png")
+	var image := root.get_viewport().get_texture().get_image()
+	if DisplayServer.window_get_size() != Vector2i(image.get_size()):
+		# Fenêtre plus grande que la base 1280×720 (SCENARIO_RESOLUTION) : la
+		# capture prend l'écran, pour montrer l'image agrandie telle qu'elle
+		# s'affiche, bandes comprises. Sous xvfb, l'écran est la fenêtre.
+		image = DisplayServer.screen_get_image(DisplayServer.window_get_current_screen())
+	image.save_png(out + "/" + name + ".png")
 	print("capture : " + name)
 
 

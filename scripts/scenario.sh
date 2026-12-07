@@ -7,6 +7,11 @@
 # (run.log) vont dans <dossier du scénario>/out/<nom du scénario>/, ou dans
 # $SCENARIO_OUT/<nom> si cette variable est définie.
 # Sort avec 1 si une vérification d'un scénario échoue.
+#
+# SCENARIO_RESOLUTION=2560x1440 ouvre la fenêtre à cette taille (1280x720 par
+# défaut) : les captures montrent alors l'écran entier, image agrandie
+# comprise. Sans écran physique, l'écran virtuel doit avoir la même taille :
+#   xvfb-run -a -s "-screen 0 2560x1440x24" scripts/scenario.sh ...
 set -uo pipefail
 
 if [ -z "${GODOT_BIN:-}" ]; then
@@ -37,7 +42,7 @@ for scenario in "$@"; do
 	touch "$(dirname "$out")/.gdignore"
 	echo "### $name"
 	SCENARIO="$(native "$file")" OUT="$(native "$out")" \
-		"$GODOT_BIN" --path "$project" --resolution 1280x720 -s res://scripts/scenario_runner.gd > "$out/run.log" 2>&1
+		"$GODOT_BIN" --path "$project" --resolution "${SCENARIO_RESOLUTION:-1280x720}" -s res://scripts/scenario_runner.gd > "$out/run.log" 2>&1
 	code=$?
 	grep -E "^(ok|ÉCHEC|capture|===|SCRIPT ERROR|ERROR|WARNING)" "$out/run.log" || true
 	if [ $code -ne 0 ]; then
