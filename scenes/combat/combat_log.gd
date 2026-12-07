@@ -1,10 +1,15 @@
-## Journal de combat : une ligne par événement, la plus récente en bas.
+## Journal de combat : une ligne par événement, la plus récente en bas. Il
+## s'ouvre en tiroir (bouton Journal ou J) ; sa dernière ligne principale
+## s'affiche aussi sous le plateau (signal `line_added`, ligne de narration).
 ##
 ## Trois niveaux de lecture : l'en-tête de chaque round, la ligne
 ## principale (ce qui s'est passé), et la ligne de détail des jets, plus
 ## petite et plus discrète.
 class_name CombatLog
 extends RichTextLabel
+
+## Émis pour chaque ligne principale (ni en-tête de round, ni détail).
+signal line_added(text: String)
 
 const TEXT_COLOR := Palette.TEXT
 const DETAIL_COLOR := Color(0.62, 0.62, 0.66)
@@ -24,6 +29,7 @@ func add_line(text: String, color: Color = TEXT_COLOR) -> void:
 	add_text(text)
 	pop()
 	newline()
+	line_added.emit(text)
 
 
 ## Détail des jets, sous la ligne principale.

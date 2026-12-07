@@ -60,9 +60,9 @@ func after_test() -> void:
 	SaveManager.path = _real_save_path
 	Settings.path = _real_settings_path
 	SaveManager.reload()
-	# Les vraies options, et les volumes qui vont avec.
+	# Les vraies options, et les volumes et l'image qui vont avec.
 	Settings.load_settings()
-	Settings.apply_volume()
+	Settings.apply()
 
 
 func _remove_test_files() -> void:
@@ -166,6 +166,28 @@ func test_options_screen_changes_and_saves_volume() -> void:
 	slider.value = 40
 	assert_float(Settings.master_volume).is_equal_approx(0.4, 0.001)
 	assert_bool(FileAccess.file_exists(_settings_path)).is_true()
+
+
+## Un seul réglage pour les choix en combat, et l'image étirée : changés
+## dans la page des options, enregistrés aussitôt.
+func test_options_screen_sets_combat_choices_and_fill_screen() -> void:
+	var runner := scene_runner("res://scenes/options/options.tscn")
+	await runner.simulate_frames(2)
+	var panel: Node = runner.scene().get_node("%OptionsPanel")
+	var pickers := panel.find_children("*", "OptionButton", true, false)
+	var choices := pickers[pickers.size() - 1] as OptionButton
+	assert_int(choices.item_count).is_equal(2)
+	assert_str(choices.get_item_text(choices.selected)).is_equal(Texts.CHOICE_ASK)
+	choices.select(1)
+	choices.item_selected.emit(1)
+	assert_bool(Settings.automatic_choices).is_true()
+	(panel.get_node("%FillScreenCheckButton") as CheckButton).button_pressed = true
+	assert_bool(Settings.fill_screen).is_true()
+	assert_int(get_tree().root.content_scale_stretch).is_equal(Window.CONTENT_SCALE_STRETCH_FRACTIONAL)
+	var config := ConfigFile.new()
+	config.load(_settings_path)
+	assert_bool(config.get_value("choices", "automatic")).is_true()
+	assert_bool(config.get_value("display", "fill_screen")).is_true()
 
 
 func test_pause_menu_opens_options_and_escape_comes_back() -> void:

@@ -95,7 +95,7 @@ Le combat à jouer se résout avant de monter la scène, dans `CombatSetup` (Ref
 | `ActionFlows` | Mène les actions du joueur : bouton pressé, clic sur le plateau, actions en plusieurs temps (Magie, Aider, Étudier, Influencer, Interagir, Préparer). |
 | `HoverPreview` | Survols et prévisions : bulles, chemin, menaces, chances de toucher, fiche au clic droit, vue tactique. |
 | `DecisionPrompt` | Questions au joueur : réactions, choix parmi plusieurs réponses, action préparée qui se déclenche. |
-| `CombatHud` | Affichage : panneaux, pions et plateau rafraîchis (`refresh`, qui appelle celui de la barre), ligne d'aide, bouton Fin de tour. |
+| `CombatHud` | Affichage : fiche, pions et plateau rafraîchis (`refresh`, qui appelle celui de la barre), ligne sous le plateau (l'aide du moment, sinon la narration), tiroir du journal, bouton Fin de tour. |
 
 Les composants partagent un objet `CombatSession` que le contrôleur leur donne au lancement (`_wire_components`) : l'état du combat, le personnage commandé, l'arme et les modes choisis (et l'arme que chaque personnage du groupe retrouve quand il reprend la main), la case survolée et les vues communes. Ce qu'attend le prochain clic sur le plateau est un seul mode, `session.mode` (`TargetingMode` : rien, la créature à aider, à étudier, à influencer, les cibles de Projectile magique, ou la case d'une action préparée). La session ne contient que des données, et les fonctions qui construisent l'action de chaque bouton de la barre (`action_factories`) ; contrôleur et composants y lisent et écrivent directement (`session.player`, `session.busy`).
 
