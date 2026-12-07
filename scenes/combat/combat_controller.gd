@@ -92,6 +92,7 @@ var _replay_index := 0
 @onready var _tokens: Node2D = %Tokens
 
 @onready var _roll_card: RollCard = %RollCard
+@onready var _turn_banner: TurnBanner = %TurnBanner
 
 @onready var _combat_log: CombatLog = %CombatLog
 
@@ -395,17 +396,31 @@ func _play_ai_turn() -> void:
 	for i in EnemyAI.MAX_ACTIONS_PER_TURN:
 		if _session.state.over or _session.state.active() != actor:
 			break
-		await _enemy_pause()
 		var action := EnemyAI.next_action(_session.state, actor)
 		var reason := action.validate(_session.state)
 		if not reason.is_empty():
 			push_error("IA : action refusée (%s), fin du tour." % reason)
 			action = EndTurnAction.new(actor)
+		# L'intention s'annonce pendant la pause, avant le moindre dé.
+		_announce(actor, action)
+		await _enemy_pause()
+		_session.board.intent_cells = []
 		await _play(action.execute(_session.state, dice))
 		await answer_pending()
 	_session.busy = false
 	_combat_hud.set_hint("")
 	await after_action()
+
+
+## Ce que va faire un combattant de l'ordinateur : dans le bandeau, et sa
+## cible ou sa destination entourée. Un ennemi caché agit sans qu'on sache
+## quoi ni où.
+func _announce(actor: Combatant, action: Action) -> void:
+	if actor.side == Combatant.Side.ENEMY and Stealth.is_hidden(_session.state, actor):
+		_turn_banner.show_intent(TurnTexts.UNSEEN)
+		return
+	_turn_banner.show_intent(TurnTexts.intent(action))
+	_session.board.intent_cells = TurnTexts.intent_cells(action)
 
 
 ## Rejeu : les choix du joueur sont lus dans l'enregistrement, un à un.
@@ -543,6 +558,9 @@ func _play(events: Array[CombatEvent]) -> void:
 func _on_turn_started(event: TurnStartedEvent) -> void:
 	_action_flows.stop_aiming()
 	_session.sheet.close()
+	# Le bandeau reste pendant le tour d'un combattant de l'ordinateur.
+	var by_computer := event.combatant.side == Combatant.Side.ENEMY or Autoplay.enabled or _replay != null
+	_turn_banner.show_turn(event.combatant, by_computer)
 	if event.combatant.side == Combatant.Side.PLAYER and event.combatant != _session.player:
 		take_command(event.combatant)
 	_combat_hud.refresh()
@@ -612,6 +630,7 @@ func _show_result() -> void:
 		await _leave_combat()
 		return
 	_combat_hud.set_pulse(false)
+	_turn_banner.close()
 	var nothing: Dictionary[Vector2i, int] = {}
 	_session.board.reachable = nothing
 	_session.board.attackable = []

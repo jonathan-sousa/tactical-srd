@@ -6,6 +6,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Ajouté
 
+- Tours lisibles : un bandeau en haut du plateau dit à qui c'est le tour (liseré bleu pour un allié, rouge pour un ennemi). Il s'efface pour un personnage du joueur, et reste pendant le tour d'un ennemi. Avant chaque action, l'ennemi annonce ce qu'il va faire (« Attaque Roublard (Arc court) », « Se déplace », « Se cacher »), et sa cible ou sa destination est entourée de rouge sur le plateau. Un ennemi caché agit sans qu'on sache quoi ni où. Une onde dorée s'élargit sous le pion de celui qui joue. En vitesse « Pas à pas », chaque annonce attend un clic ou Espace.
 - Carte de jet, à droite du plateau, à la place du bandeau « Dernier jet » : qui lance quoi, la difficulté en grand (CA ou DD) et ce qu'elle désigne, le d20 qui roule puis s'arrête (deux dés pour l'avantage ou le désavantage, celui qu'on écarte grisé), chaque part du bonus sur sa ligne (caractéristique, maîtrise, expertise), le total et un tampon : Touché, Raté, Critique, Réussi, Échec. Dessous, les dégâts, l'avantage et la Chance. Les jets des ennemis s'y affichent aussi. L'animation suit la vitesse des combats, ne retient pas le combat et se passe d'un clic.
 - Option « Remplir l'écran » : l'image s'étire jusqu'aux bords, au prix de pixels inégaux. Sans elle, l'image s'agrandit sans déformation, avec des bandes noires sur un écran qui n'est pas un multiple de 1280×720 (1080p).
 
