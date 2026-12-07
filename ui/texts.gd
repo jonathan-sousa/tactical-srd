@@ -62,6 +62,8 @@ const MASTER_VOLUME := "Volume général"
 const MUSIC_VOLUME := "Musique"
 const EFFECTS_VOLUME := "Effets"
 const FULLSCREEN := "Plein écran"
+const FILL_SCREEN := "Remplir l'écran"
+const FILL_SCREEN_TOOLTIP := "Étire l'image jusqu'aux bords de l'écran. Sans cette option, elle s'agrandit sans déformer les pixels, avec des bandes noires si l'écran n'est pas un multiple de 1280×720 (en 1080p, par exemple)."
 const SAVE_CORRUPT := "Sauvegarde illisible : impossible de reprendre la partie."
 const SAVE_UNKNOWN_VERSION := "Sauvegarde créée par une autre version du jeu : impossible de la charger."
 const STORY_COMPLETED := "Histoire terminée. Lancez une nouvelle partie pour la rejouer."
@@ -100,26 +102,9 @@ const COMBAT_SPEED_TOOLTIP := "Le rythme des tours adverses et des animations. P
 ## Vitesse « Pas à pas », pendant le tour adverse.
 const STEP_HINT := "Pas à pas : clic ou Espace pour l'action suivante."
 const COMBAT_CHOICES := "Choix en combat"
-const CHOICE_ASK := "Demander"
-const CHOICE_ALWAYS := "Toujours"
-const CHOICE_NEVER := "Jamais"
-const CHOICE_KEEP_BEST := "Garder le meilleur"
-const INSPIRATION_ON_FAILURE := "Après un échec"
-const INSPIRATION_ON_EVERY_DIE := "Après chaque dé"
-const CHOICE_LABELS: Dictionary[String, String] = {
-	"halfling_luck": "Chance du Halfelin",
-	"savage_attacker": "Savage Attacker",
-	"opportunity_attack": "Attaque d'opportunité",
-	"heroic_inspiration": "Inspiration héroïque",
-}
-const CHOICE_TOOLTIPS: Dictionary[String, String] = {
-	"halfling_luck":
-	"Sur un 1 au d20 du Roublard : relancer (le nouveau jet s'impose). Toujours : relance sans demander.",
-	"savage_attacker": "Une fois par tour, le Guerrier lance deux fois les dégâts de l'arme et garde l'un des jets.",
-	"opportunity_attack":
-	"Quand un ennemi quitte l'allonge d'un personnage. Toujours : attaque avec la première arme de corps à corps.",
-	"heroic_inspiration": "Quand proposer de relancer un dé grâce à l'Inspiration héroïque du Guerrier.",
-}
+const CHOICE_ASK := "Me demander"
+const CHOICE_AUTOMATIC := "Décider pour moi"
+const COMBAT_CHOICES_TOOLTIP := "Les petites décisions au milieu d'une action, pour tous les personnages. Décider pour moi : relancer un 1, garder le meilleur jet de dégâts, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration."
 ## Textes flottants au-dessus des pions.
 const FLOAT_MISS := "Raté !"
 const FLOAT_CRITICAL := "Critique !"

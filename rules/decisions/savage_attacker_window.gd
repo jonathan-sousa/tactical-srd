@@ -4,10 +4,6 @@
 class_name SavageAttackerWindow
 extends PendingDecision
 
-## Réglage d'options qui répond à cette question (Settings), écrit dans
-## le fichier des options.
-const CHOICE_KEY := "savage_attacker"
-
 var result: AttackResult
 ## Les deux jets des dés de l'arme, dans l'ordre où ils ont été lancés.
 var rolls: Array[DiceRoll] = []
@@ -42,11 +38,10 @@ func ai_answer(_state: CombatState) -> Action:
 	return KeepDamageRollAction.new(decider, best_index())
 
 
-func choice_key() -> String:
-	return CHOICE_KEY
+func has_automatic_answer() -> bool:
+	return true
 
 
-## Les deux réglages (« toujours », « jamais » demander) gardent le
-## meilleur jet sans poser la question.
-func automatic_answer(_always: bool) -> Action:
+## Garder le meilleur jet.
+func automatic_answer() -> Action:
 	return KeepDamageRollAction.new(decider, best_index())

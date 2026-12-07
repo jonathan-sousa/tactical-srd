@@ -358,6 +358,7 @@ func _rogue_rolls_a_one(extra: Array) -> LuckWindow:
 
 
 func test_halfling_luck_answered_yes_rerolls_the_one() -> void:
+	Settings.automatic_choices = false
 	# Relance : 15 + 5 = 20, touché ; Épée courte 1d6 + 3 avec 1 : 4 dégâts.
 	await _rogue_rolls_a_one([15, 1])
 	var goblin := _state().combatants[2]
@@ -367,6 +368,7 @@ func test_halfling_luck_answered_yes_rerolls_the_one() -> void:
 
 
 func test_halfling_luck_answered_no_keeps_the_one() -> void:
+	Settings.automatic_choices = false
 	await _rogue_rolls_a_one([])
 	var goblin := _state().combatants[2]
 	_runner.simulate_key_pressed(KEY_N)
@@ -476,6 +478,7 @@ func test_influence_asks_the_way_and_persuades() -> void:
 
 
 func test_influence_failed_by_intimidation_is_noted() -> void:
+	Settings.automatic_choices = false
 	# Intimider, avec le désavantage : 1 et 1, raté. L'Inspiration héroïque
 	# est proposée : on la refuse.
 	await _fighter_urges_the_goblin([1, 1])

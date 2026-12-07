@@ -8,10 +8,6 @@
 class_name ReactionWindow
 extends PendingDecision
 
-## Réglage d'options qui répond à cette question (Settings), écrit dans
-## le fichier des options.
-const CHOICE_KEY := "opportunity_attack"
-
 var reactor: Combatant
 var mover: Combatant
 ## Cases qu'il reste à parcourir, la prochaine en premier.
@@ -56,9 +52,10 @@ func ai_answer(_state: CombatState) -> Action:
 	return OpportunityAttackAction.new(decider, weapon)
 
 
-func choice_key() -> String:
-	return CHOICE_KEY
+func has_automatic_answer() -> bool:
+	return true
 
 
-func automatic_answer(always: bool) -> Action:
-	return OpportunityAttackAction.new(decider, weapon) if always and weapon != null else decline()
+## Frapper, avec l'arme qui a ouvert la fenêtre.
+func automatic_answer() -> Action:
+	return OpportunityAttackAction.new(decider, weapon) if weapon != null else decline()

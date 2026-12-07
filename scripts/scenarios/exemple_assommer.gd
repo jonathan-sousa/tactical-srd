@@ -13,7 +13,8 @@ func configure(r: Variant) -> void:
 		Vector2i(10, 6), starts, [[&"goblin_warrior", Vector2i(3, 2)], [&"goblin_warrior", Vector2i(9, 5)]]
 	)
 	r.set_party([&"fighter_lvl1"])
-	r.set_choice("savage_attacker", 1)
+	# Le jeu décide pour le joueur : Savage Attacker garde le meilleur jet.
+	r.set_automatic_choices(true)
 	# Initiative : Guerrier 20, gobelins 1 et 1. Attaque 15 ; dégâts 2d6
 	# deux fois (Savage Attacker) : 4 4 / 1 1.
 	r.dice([20, 1, 1, 15, 4, 4, 1, 1])

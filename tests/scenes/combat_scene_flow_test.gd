@@ -259,6 +259,7 @@ func test_goblin_reacts_when_the_fighter_walks_away() -> void:
 
 
 func test_player_is_asked_and_accepts_the_opportunity_attack() -> void:
+	Settings.automatic_choices = false
 	# 15 + 5 = 20 contre CA 15, touché ; 2d6+3 avec 1 et 1, relevés à 3 par
 	# Great Weapon Fighting, deux fois (Savage Attacker) : 9 dégâts.
 	await _goblin_walks_away_from_fighter([15, 1, 1, 1, 1])
@@ -269,6 +270,10 @@ func test_player_is_asked_and_accepts_the_opportunity_attack() -> void:
 
 	_runner.simulate_key_pressed(KEY_1)
 	await _runner.simulate_frames(40, 50)
+	# Savage Attacker : les deux jets valent 9, il garde le premier.
+	assert_object(_state().pending).is_instanceof(SavageAttackerWindow)
+	_runner.simulate_key_pressed(KEY_1)
+	await _runner.simulate_frames(40, 50)
 	assert_bool(_reaction_panel().visible).is_false()
 	assert_int(_goblin().hp).is_equal(1)
 	assert_bool(_fighter().reaction_available).is_false()
@@ -276,6 +281,7 @@ func test_player_is_asked_and_accepts_the_opportunity_attack() -> void:
 
 
 func test_player_can_decline_the_opportunity_attack() -> void:
+	Settings.automatic_choices = false
 	await _goblin_walks_away_from_fighter([])
 	_runner.simulate_key_pressed(KEY_N)
 	await _runner.simulate_frames(40, 50)
@@ -289,6 +295,7 @@ func test_player_can_decline_the_opportunity_attack() -> void:
 ## ne répond rien (avant la 1.8.3, le premier bouton avait le focus et
 ## Espace le validait). On répond par un clic, 1, 2… ou O / N.
 func test_space_does_not_answer_a_question() -> void:
+	Settings.automatic_choices = false
 	await _goblin_walks_away_from_fighter([])
 	_runner.simulate_key_pressed(KEY_SPACE)
 	await _runner.simulate_frames(10, 50)
@@ -299,17 +306,20 @@ func test_space_does_not_answer_a_question() -> void:
 		assert_int(button.focus_mode).override_failure_message(button.text).is_equal(Control.FOCUS_NONE)
 
 
-func test_opportunity_attack_set_to_never_is_declined_without_asking() -> void:
-	Settings.choices[Settings.OPPORTUNITY_ATTACK] = Settings.Choice.NEVER
-	await _goblin_walks_away_from_fighter([])
-	await _runner.simulate_frames(5, 50)
+## « Décider pour moi » : le Guerrier frappe le gobelin qui s'éloigne, et
+## garde le meilleur jet de Savage Attacker, sans rien demander.
+func test_automatic_choices_strike_without_asking() -> void:
+	Settings.automatic_choices = true
+	await _goblin_walks_away_from_fighter([15, 1, 1, 1, 1])
+	await _runner.simulate_frames(40, 50)
 	assert_bool(_reaction_panel().visible).is_false()
-	assert_bool(_fighter().reaction_available).is_true()
+	assert_int(_goblin().hp).is_equal(1)
+	assert_bool(_fighter().reaction_available).is_false()
 	assert_object(_state().pending).is_null()
 
 
 func test_savage_attacker_asks_which_roll_to_keep() -> void:
-	Settings.choices[Settings.SAVAGE_ATTACKER] = Settings.Choice.ASK
+	Settings.automatic_choices = false
 	# 15 + 5 = 20 : touché. Jets : 4 + 4 + 3 = 11, puis 6 + 6 + 3 = 15.
 	await _start(FIGHTER_FIRST + [15, 4, 4, 6, 6])
 	_put_goblin_next_to_fighter()
@@ -336,6 +346,7 @@ func test_second_wind_key_heals_the_fighter() -> void:
 
 
 func test_missed_attack_offers_heroic_inspiration() -> void:
+	Settings.automatic_choices = false
 	# 2 + 5 = 7 : raté. Relance : 15, touché, 2d6 à 4 et 4 deux fois : 11.
 	await _start(FIGHTER_FIRST + [2, 15, 4, 4, 4, 4])
 	_put_goblin_next_to_fighter()
@@ -348,6 +359,9 @@ func test_missed_attack_offers_heroic_inspiration() -> void:
 	_runner.simulate_key_pressed(KEY_O)
 	await _settle()
 	assert_bool(_fighter().uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
+	# Savage Attacker : deux jets de 11, il garde le premier.
+	_runner.simulate_key_pressed(KEY_1)
+	await _settle()
 	assert_bool(_state().over).is_true()
 
 
