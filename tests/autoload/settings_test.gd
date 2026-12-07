@@ -81,10 +81,40 @@ func test_settings_written_by_1_8_0_are_read() -> void:
 	assert_bool(_settings.fullscreen).is_true()
 	assert_bool(_settings.large_text).is_true()
 	assert_int(_settings.combat_speed).is_equal(SettingsScript.CombatSpeed.STEP)
-	assert_int(_settings.choice(SettingsScript.HALFLING_LUCK)).is_equal(SettingsScript.Choice.ALWAYS)
-	assert_int(_settings.choice(SettingsScript.SAVAGE_ATTACKER)).is_equal(SettingsScript.Choice.NEVER)
-	assert_int(_settings.choice(SettingsScript.OPPORTUNITY_ATTACK)).is_equal(SettingsScript.Choice.ASK)
-	assert_int(_settings.inspiration_offer).is_equal(CombatState.InspirationOffer.NEVER)
+	assert_bool(_settings.fill_screen).is_false()
+	# L'attaque d'opportunité demandait : le jeu continue de demander.
+	assert_bool(_settings.automatic_choices).is_false()
+
+
+## Migration de la version 1 : le jeu décide pour le joueur seulement si
+## aucun choix ne demandait.
+func test_version_1_choices_become_one_setting() -> void:
+	var never_asked := "[choices]\nhalfling_luck=1\nsavage_attacker=2\nopportunity_attack=2\nheroic_inspiration=2\n"
+	_write(never_asked)
+	_settings.load_settings()
+	assert_bool(_settings.automatic_choices).is_true()
+	for asked: String in [
+		never_asked.replace("halfling_luck=1", "halfling_luck=0"),
+		never_asked.replace("opportunity_attack=2", "opportunity_attack=0"),
+		never_asked.replace("heroic_inspiration=2", "heroic_inspiration=0"),
+		never_asked.replace("savage_attacker=2", 'savage_attacker="oui"'),
+		"[choices]\n",
+	]:
+		_write(asked)
+		_settings.load_settings()
+		assert_bool(_settings.automatic_choices).override_failure_message(asked).is_false()
+
+
+## Le fichier réécrit porte sa version et perd les anciens réglages.
+func test_a_migrated_file_is_written_in_the_new_version() -> void:
+	_write(FileAccess.get_file_as_string(SETTINGS_1_8_0))
+	_settings.load_settings()
+	assert_int(_settings.save_settings()).is_equal(OK)
+	var config := ConfigFile.new()
+	config.load(_path)
+	assert_int(config.get_value("settings", "version")).is_equal(SettingsScript.VERSION)
+	assert_bool(config.has_section_key("choices", "halfling_luck")).is_false()
+	assert_bool(config.get_value("choices", "automatic")).is_false()
 
 
 ## Un fichier qui demande un objet (ici, porteur d'un script de user://)
@@ -190,31 +220,36 @@ func test_the_removed_exact_enemy_hit_points_option_is_ignored_then_dropped() ->
 
 func test_combat_choices_ask_by_default() -> void:
 	_settings.load_settings()
-	for key: String in SettingsScript.CHOICE_KEYS:
-		assert_int(_settings.choice(key)).is_equal(SettingsScript.Choice.ASK)
-	assert_int(_settings.inspiration_offer).is_equal(CombatState.InspirationOffer.ON_FAILURE)
+	assert_bool(_settings.automatic_choices).is_false()
 
 
-func test_combat_choices_round_trip() -> void:
-	_settings.set_choice(SettingsScript.HALFLING_LUCK, SettingsScript.Choice.ALWAYS)
-	_settings.set_choice(SettingsScript.OPPORTUNITY_ATTACK, SettingsScript.Choice.NEVER)
-	_settings.set_inspiration_offer(CombatState.InspirationOffer.ON_EVERY_DIE)
+func test_combat_choices_and_fill_screen_round_trip() -> void:
+	_settings.set_automatic_choices(true)
+	_settings.set_fill_screen(true)
 	var other: SettingsScript = auto_free(SettingsScript.new())
 	other.path = _path
 	other.load_settings()
-	assert_int(other.choice(SettingsScript.HALFLING_LUCK)).is_equal(SettingsScript.Choice.ALWAYS)
-	assert_int(other.choice(SettingsScript.OPPORTUNITY_ATTACK)).is_equal(SettingsScript.Choice.NEVER)
-	assert_int(other.choice(SettingsScript.SAVAGE_ATTACKER)).is_equal(SettingsScript.Choice.ASK)
-	assert_int(other.inspiration_offer).is_equal(CombatState.InspirationOffer.ON_EVERY_DIE)
+	assert_bool(other.automatic_choices).is_true()
+	assert_bool(other.fill_screen).is_true()
 
 
 func test_invalid_combat_choice_falls_back_to_ask() -> void:
-	var file := FileAccess.open(_path, FileAccess.WRITE)
-	file.store_string('[choices]\nhalfling_luck=9\nheroic_inspiration="souvent"\n')
-	file.close()
+	_write('[settings]\nversion=2\n[choices]\nautomatic="oui"\n')
 	_settings.load_settings()
-	assert_int(_settings.choice(SettingsScript.HALFLING_LUCK)).is_equal(SettingsScript.Choice.ASK)
-	assert_int(_settings.inspiration_offer).is_equal(CombatState.InspirationOffer.ON_FAILURE)
+	assert_bool(_settings.automatic_choices).is_false()
+
+
+## « Remplir l'écran » change l'agrandissement de la fenêtre du jeu.
+func test_fill_screen_stretches_the_window() -> void:
+	var saved := Settings.fill_screen
+	Settings.fill_screen = true
+	Settings.apply_stretch()
+	assert_int(get_tree().root.content_scale_stretch).is_equal(Window.CONTENT_SCALE_STRETCH_FRACTIONAL)
+	Settings.fill_screen = false
+	Settings.apply_stretch()
+	assert_int(get_tree().root.content_scale_stretch).is_equal(Window.CONTENT_SCALE_STRETCH_INTEGER)
+	Settings.fill_screen = saved
+	Settings.apply_stretch()
 
 
 func test_combat_speed_defaults_to_normal_twice_as_slow_as_fast() -> void:

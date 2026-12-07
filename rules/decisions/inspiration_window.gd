@@ -40,6 +40,15 @@ func decline() -> Action:
 
 ## L'IA relance un d20 raté, jamais une réussite ni des dégâts.
 func ai_answer(_state: CombatState) -> Action:
+	return automatic_answer()
+
+
+func has_automatic_answer() -> bool:
+	return true
+
+
+## Comme l'IA : relancer un d20 raté.
+func automatic_answer() -> Action:
 	if test != null and not test.is_success():
 		return UseInspirationAction.new(decider)
 	return decline()

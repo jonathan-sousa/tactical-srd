@@ -116,15 +116,13 @@ func is_valid() -> bool:
 
 ## Fixe la graine, l'Inspiration et l'enregistrement.
 ## - `rigged` : les dés sont imposés (un test) ; la graine reste `chosen_seed`.
-## - `demo` : mode démo, avec sa graine `demo_seed` ; le réglage de
-##   l'Inspiration reste celui par défaut, comme dans le simulateur.
+## - `demo` : mode démo, avec sa graine `demo_seed`.
 ## - `chosen_seed` : graine imposée (un test), -1 pour la tirer au hasard.
-## - `player_offer` : le réglage de l'Inspiration choisi par le joueur.
-## En rejeu, graine et Inspiration sont celles du fichier. Seul un combat
-## joué par le joueur avec des dés à graine s'enregistre.
-func settle(
-	rigged: bool, demo: bool, demo_seed: int, chosen_seed: int, player_offer: CombatState.InspirationOffer
-) -> void:
+## L'Inspiration est proposée après un échec ; en rejeu, graine et
+## Inspiration sont celles du fichier (un enregistrement d'avant la 1.9.0
+## peut en avoir une autre). Seul un combat joué par le joueur avec des dés
+## à graine s'enregistre.
+func settle(rigged: bool, demo: bool, demo_seed: int, chosen_seed: int) -> void:
 	recorded = not rigged and not demo and replay == null
 	if replay != null and not rigged:
 		seed_value = replay.seed_value
@@ -136,5 +134,3 @@ func settle(
 		seed_value = randi()
 	if replay != null:
 		inspiration_offer = replay.inspiration_offer
-	elif not demo:
-		inspiration_offer = player_offer

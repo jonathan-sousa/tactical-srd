@@ -29,8 +29,7 @@ var _record_path := TestFiles.user_path("last_combat.json")
 var _scene: CombatController
 var _saved_step: StringName
 var _saved_party: Array[PartyMember]
-var _saved_choices: Dictionary
-var _saved_offer: CombatState.InspirationOffer
+var _saved_automatic_choices: bool
 var _saved_speed: Settings.CombatSpeed
 var _saved_autoplay_seed: int
 
@@ -41,15 +40,11 @@ func before_test() -> void:
 	_saved_party = GameState.party
 	_saved_autoplay_seed = Autoplay.seed_value
 	GameState.current_step_id = &""
-	# Réglages connus, quels que soient ceux du joueur : le jeu demande, sauf
-	# pour Savage Attacker (meilleur jet gardé, pour ne pas brouiller les
-	# tests de dégâts ; un test dédié vérifie la question).
-	_saved_choices = Settings.choices.duplicate()
-	_saved_offer = Settings.inspiration_offer
-	for key: String in Settings.CHOICE_KEYS:
-		Settings.choices[key] = Settings.Choice.ASK
-	Settings.choices[Settings.SAVAGE_ATTACKER] = Settings.Choice.ALWAYS
-	Settings.inspiration_offer = CombatState.InspirationOffer.ON_FAILURE
+	# Réglage connu, quel que soit celui du joueur : le jeu décide pour lui
+	# (pour ne pas brouiller les tests de dégâts). Les tests d'une question
+	# passent en « me demander » (`Settings.automatic_choices = false`).
+	_saved_automatic_choices = Settings.automatic_choices
+	Settings.automatic_choices = true
 	# Allure d'avant la 1.7.1 : les tests attendent les animations en images.
 	_saved_speed = Settings.combat_speed
 	Settings.combat_speed = Settings.CombatSpeed.FAST
@@ -65,8 +60,7 @@ func after_test() -> void:
 		DirAccess.remove_absolute(_record_path)
 	GameState.current_step_id = _saved_step
 	GameState.party = _saved_party
-	Settings.choices.assign(_saved_choices)
-	Settings.inspiration_offer = _saved_offer
+	Settings.automatic_choices = _saved_automatic_choices
 	Settings.combat_speed = _saved_speed
 
 

@@ -29,7 +29,7 @@ func _record() -> CombatRecord:
 func test_a_replay_plays_the_recorded_fight_again() -> void:
 	var record := _record()
 	var setup := CombatSetup.for_replay(_registry, record)
-	setup.settle(false, false, 7, 3, CombatState.InspirationOffer.ON_EVERY_DIE)
+	setup.settle(false, false, 7, 3)
 	assert_bool(setup.is_valid()).is_true()
 	assert_int(setup.mode).is_equal(CombatSetup.Mode.REPLAY)
 	assert_str(setup.encounter.id).is_equal(&"goblin_band")
@@ -66,7 +66,7 @@ func test_a_skirmish_takes_the_default_party_unless_one_is_asked() -> void:
 
 func test_the_demo_uses_its_seed_and_the_default_inspiration_setting() -> void:
 	var setup := CombatSetup.for_skirmish(_registry, &"goblin_band", DUO, FIGHTER)
-	setup.settle(false, true, 7, 3, CombatState.InspirationOffer.NEVER)
+	setup.settle(false, true, 7, 3)
 	assert_int(setup.seed_value).is_equal(7)
 	assert_int(setup.inspiration_offer).is_equal(CombatState.InspirationOffer.ON_FAILURE)
 	assert_bool(setup.recorded).is_false()
@@ -77,13 +77,14 @@ func test_a_story_fight_keeps_what_the_party_carries_and_knows() -> void:
 	var known: Array[StringName] = [&"goblin_warrior"]
 	var encounter := _registry.encounter(&"goblin_ambush")
 	var setup := CombatSetup.for_story(_registry, encounter, FIGHTER, party, known)
-	setup.settle(false, false, 7, 3, CombatState.InspirationOffer.NEVER)
+	setup.settle(false, false, 7, 3)
 	assert_bool(setup.is_valid()).is_true()
 	assert_int(setup.mode).is_equal(CombatSetup.Mode.STORY)
 	assert_object(setup.members[0]).is_same(party[0])
 	assert_array(setup.known_monsters).contains_exactly(known)
-	# Le joueur joue : son réglage, la graine imposée, et l'enregistrement.
-	assert_int(setup.inspiration_offer).is_equal(CombatState.InspirationOffer.NEVER)
+	# Le joueur joue : l'Inspiration après un échec, la graine imposée, et
+	# l'enregistrement.
+	assert_int(setup.inspiration_offer).is_equal(CombatState.InspirationOffer.ON_FAILURE)
 	assert_int(setup.seed_value).is_equal(3)
 	assert_bool(setup.recorded).is_true()
 
@@ -104,14 +105,14 @@ func test_the_scene_alone_takes_the_imposed_encounter_first() -> void:
 
 func test_rigged_dice_keep_the_chosen_seed_and_record_nothing() -> void:
 	var setup := CombatSetup.standalone(_registry, &"goblin_ambush", null, FIGHTER)
-	setup.settle(true, false, 7, -1, CombatState.InspirationOffer.NEVER)
+	setup.settle(true, false, 7, -1)
 	assert_int(setup.seed_value).is_equal(-1)
 	assert_bool(setup.recorded).is_false()
 
 
 func test_without_a_chosen_seed_one_is_drawn() -> void:
 	var setup := CombatSetup.standalone(_registry, &"goblin_ambush", null, FIGHTER)
-	setup.settle(false, false, 7, -1, CombatState.InspirationOffer.ON_FAILURE)
+	setup.settle(false, false, 7, -1)
 	assert_int(setup.seed_value).is_greater_equal(0)
 	assert_bool(setup.recorded).is_true()
 

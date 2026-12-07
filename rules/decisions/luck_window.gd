@@ -4,10 +4,6 @@
 class_name LuckWindow
 extends PendingDecision
 
-## Réglage d'options qui répond à cette question (Settings), écrit dans
-## le fichier des options.
-const CHOICE_KEY := "halfling_luck"
-
 var test: D20Test
 ## La capacité qui pose la question (la Chance du Halfelin) : l'invite
 ## affiche son nom.
@@ -29,9 +25,10 @@ func ai_answer(_state: CombatState) -> Action:
 	return UseLuckAction.new(decider)
 
 
-func choice_key() -> String:
-	return CHOICE_KEY
+func has_automatic_answer() -> bool:
+	return true
 
 
-func automatic_answer(always: bool) -> Action:
-	return UseLuckAction.new(decider) if always else decline()
+## Relancer le 1.
+func automatic_answer() -> Action:
+	return UseLuckAction.new(decider)

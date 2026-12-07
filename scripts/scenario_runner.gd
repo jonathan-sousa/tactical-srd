@@ -14,7 +14,7 @@ extends SceneTree
 ##
 ## Un scénario est un script `extends RefCounted` avec :
 ##   func configure(r: Variant) -> void : make_encounter, set_party, dice,
-##       set_choice (avant le lancement de la scène) ;
+##       set_automatic_choices (avant le lancement de la scène) ;
 ##   func run(r: Variant) -> void : la partie pilotée (coroutine : await
 ##       r.begin(), r.click(case), r.check(...), r.shot("nom")...).
 ## `r` est ce banc ; il est typé Variant parce que ce script n'a pas de
@@ -36,9 +36,10 @@ var out := OS.get_environment("OUT")
 var failures: Array[String] = []
 var checks := 0
 var _scenario: RefCounted
-## Réglages des choix, appliqués une fois Settings chargé (son _ready passe
-## après _initialize).
-var _choices: Dictionary[String, int] = {}
+## Réglage « Choix en combat » (vrai : décider pour moi), appliqué une fois
+## Settings chargé (son _ready passe après _initialize). Le jeu demande par
+## défaut.
+var _automatic_choices := false
 ## Vitesse des combats du scénario (Settings.CombatSpeed) : Rapide par
 ## défaut, pour que les attentes en images restent celles d'avant la 1.7.1.
 var _combat_speed := 2
@@ -83,8 +84,6 @@ func _initialize() -> void:
 	# Rien d'écrit dans les vraies données du joueur.
 	var settings: Node = root.get_node("Settings")
 	settings.set("path", out + "/settings.cfg")
-	for key: String in settings.get("CHOICE_KEYS"):
-		_choices[key] = 0  # Demander
 	root.get_node("SaveManager").set("path", out + "/save.json")
 	root.get_node("GameState").set("current_step_id", &"")
 	Engine.time_scale = 3.0
@@ -102,9 +101,7 @@ func _initialize() -> void:
 
 func _main() -> void:
 	await frames(1)
-	var choices: Dictionary = root.get_node("Settings").get("choices")
-	for key in _choices:
-		choices[key] = _choices[key]
+	root.get_node("Settings").set("automatic_choices", _automatic_choices)
 	root.get_node("Settings").set("combat_speed", _combat_speed)
 	await frames(4)
 	@warning_ignore("unsafe_method_access")
@@ -417,12 +414,12 @@ func set_speed(value: int) -> void:
 	_combat_speed = value
 
 
-## Réglage d'un choix en combat : 0 Demander, 1 Toujours, 2 Jamais.
-func set_choice(key: String, value: int) -> void:
-	_choices[key] = value
+## Réglage « Choix en combat » : vrai, le jeu décide pour le joueur.
+func set_automatic_choices(enabled: bool) -> void:
+	_automatic_choices = enabled
 	var settings: Node = root.get_node("Settings")
 	if settings.is_node_ready():
-		settings.get("choices")[key] = value
+		settings.set("automatic_choices", enabled)
 
 
 func enemies() -> Array[Combatant]:

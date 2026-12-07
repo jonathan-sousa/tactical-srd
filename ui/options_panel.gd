@@ -6,8 +6,8 @@ extends PanelContainer
 ## Émis quand le joueur quitte le panneau (bouton Retour ou Échap).
 signal closed
 
-## Listes de la section « Choix en combat », par clé.
-var _choice_pickers: Dictionary[String, OptionButton] = {}
+## Liste du réglage « Choix en combat ».
+var _choices_option_button: OptionButton
 ## Liste de la vitesse des combats.
 var _speed_option_button: OptionButton
 
@@ -22,6 +22,7 @@ var _speed_option_button: OptionButton
 @onready var _sfx_slider: HSlider = %SfxSlider
 @onready var _sfx_value_label: Label = %SfxValueLabel
 @onready var _fullscreen_check_button: CheckButton = %FullscreenCheckButton
+@onready var _fill_screen_check_button: CheckButton = %FillScreenCheckButton
 @onready var _large_text_check_button: CheckButton = %LargeTextCheckButton
 @onready var _options_back_button: Button = %OptionsBackButton
 
@@ -32,6 +33,8 @@ func _ready() -> void:
 	_music_label.text = Texts.MUSIC_VOLUME
 	_sfx_label.text = Texts.EFFECTS_VOLUME
 	_fullscreen_check_button.text = Texts.FULLSCREEN
+	_fill_screen_check_button.text = Texts.FILL_SCREEN
+	_fill_screen_check_button.tooltip_text = Texts.FILL_SCREEN_TOOLTIP
 	_large_text_check_button.text = Texts.LARGE_TEXT
 	_options_back_button.text = Texts.BACK
 	_build_choices()
@@ -40,6 +43,7 @@ func _ready() -> void:
 	_music_slider.value_changed.connect(_on_music_changed)
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
 	_fullscreen_check_button.toggled.connect(func(enabled: bool) -> void: Settings.set_fullscreen(enabled))
+	_fill_screen_check_button.toggled.connect(func(enabled: bool) -> void: Settings.set_fill_screen(enabled))
 	_large_text_check_button.toggled.connect(func(enabled: bool) -> void: Settings.set_large_text(enabled))
 	_options_back_button.pressed.connect(func() -> void: closed.emit())
 
@@ -52,6 +56,7 @@ func sync_from_settings() -> void:
 	_music_slider.set_value_no_signal(roundf(Settings.music_volume * 100.0))
 	_sfx_slider.set_value_no_signal(roundf(Settings.effects_volume * 100.0))
 	_fullscreen_check_button.set_pressed_no_signal(Settings.fullscreen)
+	_fill_screen_check_button.set_pressed_no_signal(Settings.fill_screen)
 	_large_text_check_button.set_pressed_no_signal(Settings.large_text)
 	_sync_choices()
 	_update_volume_label()
@@ -88,102 +93,43 @@ func _update_volume_label() -> void:
 	_sfx_value_label.text = "%d %%" % int(_sfx_slider.value)
 
 
-## Section « Choix en combat » : une liste par choix (demander, toujours,
-## jamais ; pour l'Inspiration, quand la proposer). Construite en code : les
-## lignes suivent Settings.CHOICE_KEYS.
+## Vitesse des combats et choix en combat : des listes, construites en code.
 func _build_choices() -> void:
-	var content := _options_back_button.get_parent()
-	# Vitesse des combats, juste avant les choix en combat.
-	var speed_line := HBoxContainer.new()
-	speed_line.add_theme_constant_override(&"separation", 16)
-	var speed_label := Label.new()
-	speed_label.text = Texts.COMBAT_SPEED
-	speed_label.custom_minimum_size = Vector2(230, 0)
-	speed_label.tooltip_text = Texts.COMBAT_SPEED_TOOLTIP
-	speed_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	speed_line.add_child(speed_label)
-	_speed_option_button = OptionButton.new()
-	_speed_option_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_speed_option_button.tooltip_text = Texts.COMBAT_SPEED_TOOLTIP
+	_speed_option_button = _add_picker(Texts.COMBAT_SPEED, Texts.COMBAT_SPEED_TOOLTIP)
 	for speed: int in Texts.COMBAT_SPEED_NAMES:
 		_speed_option_button.add_item(Texts.COMBAT_SPEED_NAMES[speed], speed)
 	_speed_option_button.item_selected.connect(
 		func(index: int) -> void:
 			Settings.set_combat_speed(_speed_option_button.get_item_id(index) as Settings.CombatSpeed)
 	)
-	speed_line.add_child(_speed_option_button)
-	content.add_child(speed_line)
-	content.move_child(speed_line, _options_back_button.get_index())
-	var header := Label.new()
-	header.text = Texts.COMBAT_CHOICES
-	header.theme_type_variation = &"AccentLabel"
-	content.add_child(header)
-	content.move_child(header, _options_back_button.get_index())
-	var rows: Array = [
-		[
-			Settings.HALFLING_LUCK,
-			[
-				[Texts.CHOICE_ASK, Settings.Choice.ASK],
-				[Texts.CHOICE_ALWAYS, Settings.Choice.ALWAYS],
-				[Texts.CHOICE_NEVER, Settings.Choice.NEVER]
-			]
-		],
-		[
-			Settings.SAVAGE_ATTACKER,
-			[[Texts.CHOICE_ASK, Settings.Choice.ASK], [Texts.CHOICE_KEEP_BEST, Settings.Choice.ALWAYS]]
-		],
-		[
-			Settings.OPPORTUNITY_ATTACK,
-			[
-				[Texts.CHOICE_ASK, Settings.Choice.ASK],
-				[Texts.CHOICE_ALWAYS, Settings.Choice.ALWAYS],
-				[Texts.CHOICE_NEVER, Settings.Choice.NEVER]
-			]
-		],
-		[
-			Settings.HEROIC_INSPIRATION,
-			[
-				[Texts.INSPIRATION_ON_FAILURE, CombatState.InspirationOffer.ON_FAILURE],
-				[Texts.INSPIRATION_ON_EVERY_DIE, CombatState.InspirationOffer.ON_EVERY_DIE],
-				[Texts.CHOICE_NEVER, CombatState.InspirationOffer.NEVER]
-			]
-		],
-	]
-	for row: Array in rows:
-		var key: String = row[0]
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override(&"separation", 16)
-		var label := Label.new()
-		label.text = Texts.CHOICE_LABELS[key]
-		label.custom_minimum_size = Vector2(230, 0)
-		label.tooltip_text = Texts.CHOICE_TOOLTIPS[key]
-		label.mouse_filter = Control.MOUSE_FILTER_PASS
-		line.add_child(label)
-		var picker := OptionButton.new()
-		picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		picker.tooltip_text = Texts.CHOICE_TOOLTIPS[key]
-		for option: Array in row[1]:
-			picker.add_item(option[0], option[1])
-		picker.item_selected.connect(_on_choice_selected.bind(key, picker))
-		line.add_child(picker)
-		content.add_child(line)
-		content.move_child(line, _options_back_button.get_index())
-		_choice_pickers[key] = picker
+	_choices_option_button = _add_picker(Texts.COMBAT_CHOICES, Texts.COMBAT_CHOICES_TOOLTIP)
+	_choices_option_button.add_item(Texts.CHOICE_ASK, 0)
+	_choices_option_button.add_item(Texts.CHOICE_AUTOMATIC, 1)
+	_choices_option_button.item_selected.connect(
+		func(index: int) -> void: Settings.set_automatic_choices(_choices_option_button.get_item_id(index) == 1)
+	)
 
 
-func _on_choice_selected(index: int, key: String, picker: OptionButton) -> void:
-	var value := picker.get_item_id(index)
-	if key == Settings.HEROIC_INSPIRATION:
-		Settings.set_inspiration_offer(value as CombatState.InspirationOffer)
-	else:
-		Settings.set_choice(key, value as Settings.Choice)
+## Une ligne « libellé, liste » juste avant le bouton Retour.
+func _add_picker(text: String, tooltip: String) -> OptionButton:
+	var content := _options_back_button.get_parent()
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override(&"separation", 16)
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size = Vector2(230, 0)
+	label.tooltip_text = tooltip
+	label.mouse_filter = Control.MOUSE_FILTER_PASS
+	line.add_child(label)
+	var picker := OptionButton.new()
+	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	picker.tooltip_text = tooltip
+	line.add_child(picker)
+	content.add_child(line)
+	content.move_child(line, _options_back_button.get_index())
+	return picker
 
 
 func _sync_choices() -> void:
 	_speed_option_button.select(_speed_option_button.get_item_index(int(Settings.combat_speed)))
-	for key: String in _choice_pickers:
-		var picker := _choice_pickers[key]
-		var value := (
-			int(Settings.inspiration_offer) if key == Settings.HEROIC_INSPIRATION else int(Settings.choice(key))
-		)
-		picker.select(picker.get_item_index(value))
+	_choices_option_button.select(_choices_option_button.get_item_index(1 if Settings.automatic_choices else 0))

@@ -96,7 +96,7 @@ func test_the_automatic_opportunity_attack_takes_a_usable_weapon() -> void:
 	_fighter.held.append(flail)
 	_goblin_walks_away()
 	var window := _state.pending as ReactionWindow
-	for answer: Action in [window.ai_answer(_state), window.automatic_answer(true)]:
+	for answer: Action in [window.ai_answer(_state), window.automatic_answer()]:
 		assert_object(answer).is_instanceof(OpportunityAttackAction)
 		assert_object((answer as OpportunityAttackAction).weapon).is_same(flail)
 		assert_str(answer.validate(_state)).is_empty()

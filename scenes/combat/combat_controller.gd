@@ -165,7 +165,7 @@ func _ready() -> void:
 			on_invalid_setup = _quit_after_invalid_setup
 		on_invalid_setup.call(setup)
 		return
-	setup.settle(dice != null, Autoplay.enabled, Autoplay.seed_value, seed_value, Settings.inspiration_offer)
+	setup.settle(dice != null, Autoplay.enabled, Autoplay.seed_value, seed_value)
 	_story_mode = setup.mode == CombatSetup.Mode.STORY
 	_replay = setup.replay
 	seed_value = setup.seed_value
@@ -484,9 +484,10 @@ func answer_pending() -> void:
 				_stop_replay()
 				return
 		elif players_choice and not Autoplay.enabled:
-			# Réglage « toujours » ou « jamais » : réponse sans question.
-			answer = _automatic_answer(decision)
-			if answer == null:
+			# Réglage « décider pour moi » : réponse sans question.
+			if Settings.automatic_choices and decision.has_automatic_answer():
+				answer = decision.automatic_answer()
+			else:
 				answer = await _decision_prompt.ask_player(decision)
 			answer = _allowed_or_declined(decision, answer)
 			_remember(answer)
@@ -502,20 +503,6 @@ func _allowed_or_declined(decision: PendingDecision, answer: Action) -> Action:
 	if answer.validate(_session.state).is_empty():
 		return answer
 	return decision.decline()
-
-
-## Réponse donnée sans question, selon les réglages « Choix en combat »
-## (voir Settings), ou `null` s'il faut demander.
-func _automatic_answer(decision: PendingDecision) -> Action:
-	var key := decision.choice_key()
-	if key.is_empty():
-		return null
-	match Settings.choice(key):
-		Settings.Choice.ALWAYS:
-			return decision.automatic_answer(true)
-		Settings.Choice.NEVER:
-			return decision.automatic_answer(false)
-	return null
 
 
 ## Le joueur tente une action : refusée avec sa raison, ou jouée.

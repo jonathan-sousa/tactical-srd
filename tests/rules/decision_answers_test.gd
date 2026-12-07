@@ -1,6 +1,6 @@
 ## Chaque décision en suspens (rules/decisions/*_window.gd) sait répondre
-## seule : décliner, répondre pour l'IA, et, si un réglage d'options peut
-## répondre à la place du joueur, donner la réponse de ce réglage. Ces
+## seule : décliner, répondre pour l'IA, et, si le jeu peut décider à la
+## place du joueur (réglage « Choix en combat »), donner cette réponse. Ces
 ## réponses doivent être acceptées par la décision qu'elles visent : sinon
 ## le simulateur ou l'IA resteraient bloqués.
 extends GdUnitTestSuite
@@ -103,30 +103,32 @@ func test_every_window_answers_for_the_ai() -> void:
 		_assert_answers(window, window.ai_answer(_state), "ai_answer")
 
 
-func test_choice_keys_are_option_settings() -> void:
-	var keys: Array[String] = []
+func test_automatic_answers_are_accepted() -> void:
+	var automatic: Array[String] = []
 	for window in _windows():
-		var key := window.choice_key()
-		if key.is_empty():
+		if not window.has_automatic_answer():
 			continue
-		keys.append(key)
-		var message := "%s : réglage %s inconnu" % [_name(window), key]
-		assert_bool(Settings.CHOICE_KEYS.has(key)).override_failure_message(message).is_true()
-		_assert_answers(window, window.automatic_answer(true), "automatic_answer(true)")
-		_assert_answers(window, window.automatic_answer(false), "automatic_answer(false)")
-	assert_array(keys).contains_exactly_in_any_order(Settings.CHOICE_KEYS)
+		automatic.append(_name(window))
+		_assert_answers(window, window.automatic_answer(), "automatic_answer")
+	# Les quatre choix du réglage ; les autres questions se posent toujours.
+	assert_array(automatic).contains_exactly_in_any_order(
+		["ReactionWindow", "LuckWindow", "InspirationWindow", "SavageAttackerWindow"]
+	)
 
 
+## « Décider pour moi » : frapper, relancer le 1, relancer l'échec, garder
+## le meilleur jet.
 func test_automatic_answers() -> void:
 	var windows := _windows()
-	var reaction := windows[0] as ReactionWindow
-	var luck := windows[3] as LuckWindow
-	var savage := windows[5] as SavageAttackerWindow
-	assert_object(reaction.automatic_answer(true)).is_instanceof(OpportunityAttackAction)
-	assert_object(reaction.automatic_answer(false)).is_instanceof(DeclineReactionAction)
-	assert_object(luck.automatic_answer(true)).is_instanceof(UseLuckAction)
-	assert_object(luck.automatic_answer(false)).is_instanceof(DeclineLuckAction)
-	# Toujours ou jamais, l'Attaquant sauvage garde le meilleur des deux jets.
-	for always: bool in [true, false]:
-		var keep := savage.automatic_answer(always) as KeepDamageRollAction
-		assert_int(keep.index).is_equal(1)
+	assert_object(windows[0].automatic_answer()).is_instanceof(OpportunityAttackAction)
+	assert_object(windows[3].automatic_answer()).is_instanceof(UseLuckAction)
+	assert_object(windows[4].automatic_answer()).is_instanceof(UseInspirationAction)
+	var keep := windows[5].automatic_answer() as KeepDamageRollAction
+	assert_int(keep.index).is_equal(1)
+
+
+## L'Inspiration n'est pas dépensée sur un test réussi.
+func test_automatic_inspiration_keeps_a_success() -> void:
+	var inspiration := _windows()[4] as InspirationWindow
+	inspiration.test.roll = D20Roll.new(Dice.RollMode.NORMAL, [20], 20)
+	assert_object(inspiration.automatic_answer()).is_instanceof(DeclineInspirationAction)

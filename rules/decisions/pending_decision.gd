@@ -21,13 +21,14 @@ func ai_answer(_state: CombatState) -> Action:
 	return decline()
 
 
-## Réglage d'options qui peut répondre à la place du joueur (clé de
-## Settings), vide si la question se pose toujours.
-func choice_key() -> String:
-	return ""
+## Vrai si le jeu peut répondre à la place du joueur, quand il lui demande
+## de décider pour lui (réglage « Choix en combat ») ; faux si la question
+## se pose toujours.
+func has_automatic_answer() -> bool:
+	return false
 
 
-## La réponse que donne ce réglage : `always` pour « toujours », faux pour
-## « jamais ». Seulement pour une fenêtre qui a un `choice_key`.
-func automatic_answer(_always: bool) -> Action:
+## La réponse donnée à la place du joueur. Seulement pour une fenêtre qui
+## a une réponse automatique.
+func automatic_answer() -> Action:
 	return decline()

@@ -1,7 +1,10 @@
-## Options du joueur (volumes général, musique et effets, plein écran, texte
-## agrandi, vitesse des combats, choix en combat), persistées dans
-## `user://settings.cfg` indépendamment de la sauvegarde, et appliquées au
-## démarrage du jeu.
+## Options du joueur (volumes général, musique et effets, plein écran,
+## image étirée, texte agrandi, vitesse des combats, choix en combat),
+## persistées dans `user://settings.cfg` indépendamment de la sauvegarde, et
+## appliquées au démarrage du jeu.
+##
+## Le fichier porte sa version (`[settings] version`) ; un fichier plus
+## ancien est lu par migration (voir `_migrate_choices`).
 ##
 ## Note Godot : ConfigFile lit et écrit un fichier de type .ini, avec des
 ## sections et des clés. On vérifie tout de même le type de chaque valeur :
@@ -25,12 +28,10 @@ signal large_text_changed(enabled: bool)
 ## normale, et chaque action adverse attend un clic ou Espace.
 enum CombatSpeed { SLOW, NORMAL, FAST, STEP }
 
-## Choix en combat, réaction par réaction, comme dans Baldur's Gate 3 :
-## demander à chaque fois, toujours, ou jamais. Savage Attacker n'a pas de
-## « jamais » (il faut garder un des deux jets) : « toujours » y veut dire
-## « garder le meilleur ».
-enum Choice { ASK, ALWAYS, NEVER }
-
+## Version du fichier écrit. 1 (sans numéro) : jusqu'à la 1.8.6, un réglage
+## par choix en combat ; 2 : un seul réglage, « me demander » ou « décider
+## pour moi ».
+const VERSION := 2
 const DEFAULT_PATH := "user://settings.cfg"
 const DEFAULT_VOLUME := 1.0
 ## Ligne admise dans le fichier : vide, commentaire, section, ou clé = nombre,
@@ -47,13 +48,12 @@ const SPEED_PACES: Dictionary[CombatSpeed, float] = {
 	CombatSpeed.STEP: 2.0,
 }
 
-## Clés des choix réglables, dans l'ordre des options.
-const HALFLING_LUCK := LuckWindow.CHOICE_KEY
-const SAVAGE_ATTACKER := SavageAttackerWindow.CHOICE_KEY
-const OPPORTUNITY_ATTACK := ReactionWindow.CHOICE_KEY
-const CHOICE_KEYS: Array[String] = [HALFLING_LUCK, SAVAGE_ATTACKER, OPPORTUNITY_ATTACK]
-## Clé de l'offre d'Inspiration héroïque, réglée à part (trois valeurs).
-const HEROIC_INSPIRATION := "heroic_inspiration"
+## Version 1 : réglage de chaque choix, « demander » valant 0 (les trois
+## premiers), et celui de l'Inspiration héroïque, « jamais » valant 2.
+const LEGACY_CHOICE_KEYS: Array[String] = ["halfling_luck", "savage_attacker", "opportunity_attack"]
+const LEGACY_INSPIRATION_KEY := "heroic_inspiration"
+const LEGACY_ASK := 0
+const LEGACY_INSPIRATION_NEVER := 2
 
 var path := DEFAULT_PATH
 ## Volumes de 0.0 (muet) à 1.0 : général, puis musique et effets, qui
@@ -63,17 +63,23 @@ var master_volume := DEFAULT_VOLUME
 var music_volume := DEFAULT_VOLUME
 var effects_volume := DEFAULT_VOLUME
 var fullscreen := false
+## Image étirée pour remplir l'écran. Par défaut, l'image du jeu (1280×720)
+## s'agrandit d'un nombre entier de fois, sans déformer les pixels : en
+## 1080p, elle garde sa taille, entourée de bandes noires. Étirée, elle
+## remplit l'écran, mais ses pixels n'ont plus tous la même taille.
+var fill_screen := false
 ## Texte agrandi dans le journal de combat, les aides et les dialogues.
 var large_text := false
 
 ## Vitesse des combats (CombatSpeed), Normale par défaut.
 var combat_speed := CombatSpeed.NORMAL
 
-## Choix réglés : clé → Choice. Par défaut, le jeu demande.
-var choices: Dictionary[String, Choice] = {}
-## Quand proposer l'Inspiration héroïque (CombatState.InspirationOffer) :
-## après un échec par défaut.
-var inspiration_offer := CombatState.InspirationOffer.ON_FAILURE
+## Choix en combat (Chance du Halfelin, Savage Attacker, attaque
+## d'opportunité, Inspiration héroïque après un échec) : faux, le jeu
+## demande ; vrai, il décide pour le joueur (PendingDecision.automatic_answer).
+## Valable pour tous les personnages et toute la partie, il ne se change que
+## dans les options.
+var automatic_choices := false
 
 
 func _ready() -> void:
@@ -86,9 +92,10 @@ func load_settings() -> void:
 	music_volume = DEFAULT_VOLUME
 	effects_volume = DEFAULT_VOLUME
 	fullscreen = false
+	fill_screen = false
 	large_text = false
 	combat_speed = CombatSpeed.NORMAL
-	_reset_choices()
+	automatic_choices = false
 	var config := ConfigFile.new()
 	if not FileAccess.file_exists(path):
 		return
@@ -98,35 +105,33 @@ func load_settings() -> void:
 	master_volume = _read_volume(config, "master_volume")
 	music_volume = _read_volume(config, "music_volume")
 	effects_volume = _read_volume(config, "effects_volume")
-	var full: Variant = config.get_value("display", "fullscreen", false)
-	if typeof(full) == TYPE_BOOL:
-		fullscreen = full
-	var large: Variant = config.get_value("display", "large_text", false)
-	if typeof(large) == TYPE_BOOL:
-		large_text = large
+	fullscreen = _read_bool(config, "display", "fullscreen")
+	fill_screen = _read_bool(config, "display", "fill_screen")
+	large_text = _read_bool(config, "display", "large_text")
 	var speed: Variant = config.get_value("display", "combat_speed", CombatSpeed.NORMAL)
 	if typeof(speed) == TYPE_INT and SPEED_PACES.has(speed):
 		combat_speed = speed
 	# La section « gameplay » (option « PV ennemis exacts », retirée : seule
 	# l'action Étudier les révèle) est ignorée, puis disparaît à la prochaine
 	# écriture.
-	for key in CHOICE_KEYS:
-		var choice: Variant = config.get_value("choices", key, Choice.ASK)
-		if typeof(choice) == TYPE_INT and choice >= Choice.ASK and choice <= Choice.NEVER:
-			choices[key] = choice
-	var offer: Variant = config.get_value("choices", HEROIC_INSPIRATION, CombatState.InspirationOffer.ON_FAILURE)
-	if (
-		typeof(offer) == TYPE_INT
-		and offer >= CombatState.InspirationOffer.ON_FAILURE
-		and offer <= CombatState.InspirationOffer.NEVER
-	):
-		inspiration_offer = offer
+	var version: Variant = config.get_value("settings", "version", 1)
+	if typeof(version) == TYPE_INT and version >= VERSION:
+		automatic_choices = _read_bool(config, "choices", "automatic")
+	else:
+		automatic_choices = _migrate_choices(config)
 
 
-func _reset_choices() -> void:
-	for key in CHOICE_KEYS:
-		choices[key] = Choice.ASK
-	inspiration_offer = CombatState.InspirationOffer.ON_FAILURE
+## Version 1 : un réglage par choix. Le jeu décide pour le joueur seulement
+## si aucun ne demandait : les trois choix sur « toujours » ou « jamais »,
+## et l'Inspiration sur « jamais ». Une valeur illisible compte comme
+## « demander », la valeur par défaut d'alors.
+static func _migrate_choices(config: ConfigFile) -> bool:
+	for key in LEGACY_CHOICE_KEYS:
+		var choice: Variant = config.get_value("choices", key, LEGACY_ASK)
+		if typeof(choice) != TYPE_INT or choice == LEGACY_ASK:
+			return false
+	var offer: Variant = config.get_value("choices", LEGACY_INSPIRATION_KEY, 0)
+	return typeof(offer) == TYPE_INT and offer == LEGACY_INSPIRATION_NEVER
 
 
 ## Multiplicateur des durées du combat (pauses et animations) : 1 en
@@ -144,32 +149,22 @@ func set_combat_speed(value: CombatSpeed) -> void:
 	save_settings()
 
 
-## Choix réglé pour cette clé (Choice.ASK par défaut).
-func choice(key: String) -> Choice:
-	return choices.get(key, Choice.ASK)
-
-
-func set_choice(key: String, value: Choice) -> void:
-	choices[key] = value
-	save_settings()
-
-
-func set_inspiration_offer(value: CombatState.InspirationOffer) -> void:
-	inspiration_offer = value
+func set_automatic_choices(enabled: bool) -> void:
+	automatic_choices = enabled
 	save_settings()
 
 
 func save_settings() -> Error:
 	var config := ConfigFile.new()
+	config.set_value("settings", "version", VERSION)
 	config.set_value("audio", "master_volume", master_volume)
 	config.set_value("audio", "music_volume", music_volume)
 	config.set_value("audio", "effects_volume", effects_volume)
 	config.set_value("display", "fullscreen", fullscreen)
+	config.set_value("display", "fill_screen", fill_screen)
 	config.set_value("display", "large_text", large_text)
 	config.set_value("display", "combat_speed", int(combat_speed))
-	for key in CHOICE_KEYS:
-		config.set_value("choices", key, int(choice(key)))
-	config.set_value("choices", HEROIC_INSPIRATION, int(inspiration_offer))
+	config.set_value("choices", "automatic", automatic_choices)
 	return SaveManager.write_text(path, config.encode_to_text())
 
 
@@ -207,6 +202,12 @@ func set_fullscreen(enabled: bool) -> void:
 	save_settings()
 
 
+func set_fill_screen(enabled: bool) -> void:
+	fill_screen = enabled
+	apply_stretch()
+	save_settings()
+
+
 func set_large_text(enabled: bool) -> void:
 	large_text = enabled
 	save_settings()
@@ -222,6 +223,18 @@ func font_size(normal: int, large: int) -> int:
 func apply() -> void:
 	apply_volume()
 	apply_window_mode()
+	apply_stretch()
+
+
+## Note Godot : la fenêtre racine agrandit l'image du jeu selon son
+## `content_scale_stretch` : entier (réglage du projet) ou fractionnaire.
+func apply_stretch() -> void:
+	var window := get_tree().root if is_inside_tree() else null
+	if window == null:
+		return
+	window.content_scale_stretch = (
+		Window.CONTENT_SCALE_STRETCH_FRACTIONAL if fill_screen else Window.CONTENT_SCALE_STRETCH_INTEGER
+	)
 
 
 ## Note Godot : le volume d'un bus audio se règle en décibels ; le bus
@@ -240,6 +253,11 @@ static func _apply_bus(bus_name: StringName, volume: float) -> void:
 		return
 	AudioServer.set_bus_volume_db(index, volume_to_db(volume))
 	AudioServer.set_bus_mute(index, volume <= 0.0)
+
+
+static func _read_bool(config: ConfigFile, section: String, key: String) -> bool:
+	var value: Variant = config.get_value(section, key, false)
+	return value if typeof(value) == TYPE_BOOL else false
 
 
 static func _read_volume(config: ConfigFile, key: String) -> float:
