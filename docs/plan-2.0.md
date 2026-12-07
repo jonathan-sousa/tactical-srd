@@ -45,7 +45,7 @@ L'ordre suit trois raisons. L'interface d'abord, pour que la magie et le récit 
 | 1.9.0 | Encre et lisibilité | Le jeu actuel dans le nouveau style, avec la carte de jet et des tours lisibles |
 | 1.10.0 | Livre-jeu | L'histoire des gobelins rejouée avec des choix, des tests et un repos long |
 | 1.11.0 | Magie et groupe de quatre | Les quatre prétirés de niveau 1, sorts compris, en escarmouche |
-| 2.0.0 | Mort à Freeport | L'aventure en trois parties, niveaux 1 à 3 |
+| 2.0.0 | Mort à Freeport | L'aventure en trois parties, niveaux 1 et 2 |
 
 Vérification commune à chaque jalon : `GODOT_BIN=/usr/local/bin/godot bash scripts/test.sh` et `bash scripts/lint.sh` sortent en 0, `godot --headless --path . --quit-after 30` n'affiche ni erreur ni avertissement, les enregistrements et les sauvegardes de référence se relisent et se rejouent, et les scénarios se jouent dans la vraie scène (`bash scripts/scenario.sh`), avec des captures en 1280×720, 1440p et 4K quand l'écran change. Le ressenti (rythme, clarté, plaisir) est jugé par le commanditaire à chaque version.
 
@@ -55,7 +55,7 @@ Vérification commune à chaque jalon : `GODOT_BIN=/usr/local/bin/godot bash scr
 - [x] Écrire le découpage (`docs/freeport-decoupage.md`) : scènes, choix, tests, combats, lieux, monstres, objets, prétirés, et où tombent les niveaux 2 et 3.
 - [x] Lister ce que l'aventure exige des règles (lumière et vision dans le noir, cartes plus grandes que l'écran, or et achats) et décider pour chacun : fait, simplifié et consigné dans `docs/rules-deviations.md`, ou remis.
 - [x] Vérifier dans le SRD 5.2.1 les blocs de monstres utilisables (Bandit, Tough, Pirate, Cultist, Skeleton…) ; les créatures propres à l'aventure (hommes-serpents) sont converties de son texte ouvert.
-- [ ] Validation du découpage par le commanditaire.
+- [x] Validation du découpage par le commanditaire, et ses six décisions (fin de `docs/freeport-decoupage.md`).
 
 ### 1.9.0 — Encre et lisibilité
 
@@ -76,7 +76,7 @@ Sauvegarde v7, par migration, avec un fichier de référence écrit par la 1.9.0
 - [ ] **L1 Test de compétence hors combat.** `SkillCheck` dans `rules/story/`, sur `PartyMember` et `CharacterDef`, sur le modèle de `ShortRest.take`. Il réutilise `D20Test` (chance, réussite, relances), `CharacterDef.skill_bonus` et `AdvantageResolver.combine`. Chance du Halfelin, Inspiration héroïque et Aider restent fidèles au SRD ; un test de parité joue les mêmes dés par le chemin du combat et par celui du récit.
 - [ ] **L2 Passages et choix.** `PassageDef` (texte, illustration, effets, choix), `ChoiceDef` (conditions, test, cible en cas de réussite et d'échec), `StoryEffect` (variable, objet, dégâts ou soins, combat, repos). Un passage par fichier `.tres`. État pur `StoryRun` dans `rules/story/`. Pas de langage d'expressions. Un parcours automatique prouve que l'histoire se termine.
 - [ ] **L3 Scène de récit.** `scenes/story/` remplace `scenes/dialogue/` (frappe du texte, historique et saut repris), dans le style encre, avec la carte de jet. L'histoire des gobelins est convertie telle quelle, puis enrichie de quelques choix et tests. `StoryStep` est remplacé. L'histoire des gobelins devient la première campagne, dans son dossier ; ses rencontres et ses fiches restent lisibles par leur identifiant, les enregistrements de référence en dépendent. Le garde-fou d'architecture des campagnes arrive avec ce jalon.
-- [ ] **L4 Dés, repos long, point d'attache.** Les dés du récit se déduisent d'une graine et d'un compteur sauvegardés (aujourd'hui `GameState.rest_dice` n'est pas sauvegardé) ; repos long ; écran des lieux.
+- [ ] **L4 Dés, repos long, point d'attache.** Les dés du récit se déduisent d'une graine et d'un compteur sauvegardés (aujourd'hui `GameState.rest_dice` n'est pas sauvegardé) ; repos long ; écran des lieux ; bourse du groupe et choix qui coûtent (pas de marchands) ; effets des pièges et des lectures dangereuses (dégâts, sauvegarde, condition) ; affichage des aides de jeu.
 - [ ] **Outils.** `scripts/scenario_runner.gd` pilote aussi la scène de récit ; `Autoplay` reçoit une règle pour les choix (premier choix libre, meilleur personnage).
 
 ### 1.11.0 — Magie et groupe de quatre
@@ -88,18 +88,18 @@ Sauvegarde v8 et enregistrement v8, par migration. La liste des sorts suit les p
 - [ ] **G3 Zones d'effet.** Cône et sphère sur la grille (`rules/board/`), conventions consignées dans `docs/rules-deviations.md` ; les sauvegardes d'une zone se jouent dans un ordre fixe et peuvent s'interrompre (Chance du Halfelin).
 - [ ] **G4 Soins et action bonus.** Sorts de soin ; règle d'un seul emplacement par tour.
 - [ ] **G5 Sort de réaction.** Bouclier, par une fenêtre de décision comme les autres ; la CA devient une question posée à l'état du combat.
-- [ ] **G6 Les quatre prétirés et les monstres.** Quatre fiches de niveau 1, espèces et historiques du SRD ; monstres de la partie I ; l'IA apprend à lancer un sort (le mode démo joue les personnages).
+- [ ] **G6 Les quatre prétirés et les monstres.** Quatre fiches de niveau 1 : Clerc nain, Guerrier gnome, Roublarde humaine, Ensorceleur elfe, avec les espèces et les historiques du SRD ; monstres de la partie I ; l'IA apprend à lancer un sort (le mode démo joue les personnages) ; des monstres qui frappent pour assommer, et une rencontre qui dit quand l'ennemi fuit.
+- [ ] **G7 Ce que demande l'aventure, en règles du SRD.** Concentration généralisée (Bénédiction, Sommeil) ; conditions Empoisonné, Charmé, Effrayé ; résistances, vulnérabilités, immunités ; boucliers (l'écart consigné disparaît) ; potion et objets +1. Chacune pour elle-même, testée sans l'aventure.
 
 ### 2.0.0 — Mort à Freeport
 
-- [ ] **F1 Partie I** (niveau 1). Passages, rencontres, cartes, illustrations, dans `data/campaigns/freeport/` et sans toucher aux règles ; licences (`LICENSES/`, écran Crédits, README). Toute règle qui manque est relevée, puis ajoutée à part, comme une règle du SRD.
-- [ ] **F2 Niveau 2 et partie II.** Montée de niveau par changement de fiche (une fiche par niveau et par prétiré, pas de constructeur de personnage) ; capacités de niveau 2 des quatre classes ; contenu de la partie II.
-- [ ] **F3 Niveau 3 et partie III.** Sous-classes du SRD (une par classe, donc aucun choix à proposer) ; sorts de niveau 2 ; contenu de la partie III.
-- [ ] **F4 Équilibrage et clôture.** Rencontres réglées avec `CombatSimulator` ; partie complète jouée par le commanditaire ; version.
+- [ ] **F1 Parties I et II** (niveau 1). Passages, rencontres, cartes, illustrations, dans `data/campaigns/freeport/` et sans toucher aux règles ; licences (`LICENSES/`, écran Crédits, README). Toute règle qui manque est relevée, puis ajoutée à part, comme une règle du SRD.
+- [ ] **F2 Niveau 2 et partie III.** Montée de niveau par étape, après les Boucliers jaunes : changement de fiche (une fiche par niveau et par prétiré, pas de constructeur de personnage, pas de compteur d'expérience) ; capacités de niveau 2 des quatre classes ; contenu de la partie III. Le niveau 3 (sous-classes, sorts de niveau 2) part avec *Terreur à Freeport*.
+- [ ] **F3 Équilibrage et clôture.** Rencontres réglées avec `CombatSimulator` ; partie complète jouée par le commanditaire ; version.
 
 ## Hors de la 2.0
 
-Création libre de personnages, inventaire complet et marchands (au-delà de ce que l'aventure exige), niveaux de difficulté, anglais, nouveaux sorts à Concentration (la Concentration actuelle est liée à l'action Préparer), lanceurs de sorts ennemis sauf si l'aventure en impose un.
+Création libre de personnages, inventaire complet et marchands (au-delà de ce que l'aventure exige), niveaux de difficulté, anglais, niveau 3 et sous-classes, attaques multiples des monstres (le navire orque reste du récit).
 
 ## Ce qu'on coupe d'abord
 
