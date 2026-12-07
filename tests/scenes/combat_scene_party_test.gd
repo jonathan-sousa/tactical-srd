@@ -1,4 +1,4 @@
-## Scène de combat : groupe de plusieurs personnages, initiative, dernier jet.
+## Scène de combat : groupe de plusieurs personnages, initiative, carte de jet.
 extends "res://tests/helpers/combat_scene_suite.gd"
 
 
@@ -80,27 +80,46 @@ func test_right_clicking_a_chip_opens_the_sheet() -> void:
 	assert_bool(_scene.session.sheet.visible).is_true()
 
 
-func test_last_roll_shows_the_players_hit() -> void:
+func test_roll_card_shows_the_players_hit() -> void:
 	await _start(FIGHTER_FIRST + [15, 1, 1, 1, 1])
 	_put_goblin_next_to_fighter()
 	_flows().on_cell_clicked(_goblin().cell)
 	await _settle()
-	assert_bool(_last_roll().visible).is_true()
-	assert_int(_last_roll().mood).is_equal(LastRollPanel.Mood.GOOD)
-	assert_str(_last_roll().headline()).contains("touché")
-	assert_str(_last_roll().detail()).contains("15")
+	var card := _roll_card()
+	assert_bool(card.visible).is_true()
+	assert_int(card.content.mood).is_equal(RollCardContent.Mood.GOOD)
+	assert_array(card.content.dice).is_equal([15])
+	assert_str(card.stamp()).is_equal(RollCardTexts.HIT)
+	assert_array(Array(card.bonus_lines())).is_equal(["+ 3 Force", "+ 2 maîtrise"])
+	assert_str(card.detail()).contains("dégâts")
 
 
-func test_last_roll_reads_from_the_players_side() -> void:
+## L'animation ne retient pas le combat, et un clic la passe.
+func test_a_click_skips_the_roll_card_animation() -> void:
+	await _start(FIGHTER_FIRST)
+	await _events().play(
+		[HideAttemptedEvent.new(_goblin(), D20Roll.new(Dice.RollMode.NORMAL, [15], 15), 6, true, null)]
+	)
+	var card := _roll_card()
+	assert_bool(card.is_animating()).is_true()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	card._gui_input(click)
+	assert_bool(card.is_animating()).is_false()
+	assert_str(card.stamp()).is_equal(RollCardTexts.SUCCESS)
+
+
+func test_roll_card_reads_from_the_players_side() -> void:
 	await _start(FIGHTER_FIRST)
 	# Le gobelin se cache : mauvais pour le joueur ; il rate : bon.
 	await _events().play(
 		[HideAttemptedEvent.new(_goblin(), D20Roll.new(Dice.RollMode.NORMAL, [15], 15), 6, true, null)]
 	)
-	assert_int(_last_roll().mood).is_equal(LastRollPanel.Mood.BAD)
+	assert_int(_roll_card().content.mood).is_equal(RollCardContent.Mood.BAD)
 	await _events().play([HideAttemptedEvent.new(_goblin(), D20Roll.new(Dice.RollMode.NORMAL, [2], 2), 6, false, null)])
-	assert_int(_last_roll().mood).is_equal(LastRollPanel.Mood.GOOD)
-	assert_str(_last_roll().headline()).contains("raté")
+	assert_int(_roll_card().content.mood).is_equal(RollCardContent.Mood.GOOD)
+	assert_str(_roll_card().stamp()).is_equal(RollCardTexts.FAILURE)
 
 
 func test_alert_asks_before_the_first_turn_and_swaps_on_yes() -> void:

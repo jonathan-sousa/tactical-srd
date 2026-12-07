@@ -91,7 +91,7 @@ var _replay_index := 0
 @onready var _hover_preview: HoverPreview = %HoverPreview
 @onready var _tokens: Node2D = %Tokens
 
-@onready var _last_roll_panel: LastRollPanel = %LastRollPanel
+@onready var _roll_card: RollCard = %RollCard
 
 @onready var _combat_log: CombatLog = %CombatLog
 
@@ -227,7 +227,7 @@ func _quit_after_invalid_setup(setup: CombatSetup) -> void:
 ## Branche d'abord l'EventPlayer : les vues qu'il anime, et ce qu'il signale
 ## au contrôleur (un tour commence, le combat finit, un monstre est étudié).
 func _start_state(setup: CombatSetup) -> void:
-	_event_player.bind_views(_combat_log, _last_roll_panel, _session.initiative_bar, _session.board, _tokens)
+	_event_player.bind_views(_combat_log, _roll_card, _session.initiative_bar, _session.board, _tokens)
 	_event_player.view_changed.connect(_combat_hud.refresh)
 	_combat_log.line_added.connect(_combat_hud.narrate)
 	_event_player.turn_started.connect(_on_turn_started)

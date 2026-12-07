@@ -7,8 +7,6 @@ class_name Texts
 extends RefCounted
 
 const END_TURN := "Fin de tour"
-## Titre du bandeau du dernier jet, au-dessus du journal.
-const LAST_ROLL_TITLE := "Dernier jet"
 ## Touche de « Fin de tour », dans son badge.
 const END_TURN_KEY := "Espace"
 ## Touche de retour d'une question dans la barre, dans son badge.

@@ -6,11 +6,12 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Ajouté
 
+- Carte de jet, à droite du plateau, à la place du bandeau « Dernier jet » : qui lance quoi, la difficulté en grand (CA ou DD) et ce qu'elle désigne, le d20 qui roule puis s'arrête (deux dés pour l'avantage ou le désavantage, celui qu'on écarte grisé), chaque part du bonus sur sa ligne (caractéristique, maîtrise, expertise), le total et un tampon : Touché, Raté, Critique, Réussi, Échec. Dessous, les dégâts, l'avantage et la Chance. Les jets des ennemis s'y affichent aussi. L'animation suit la vitesse des combats, ne retient pas le combat et se passe d'un clic.
 - Option « Remplir l'écran » : l'image s'étire jusqu'aux bords, au prix de pixels inégaux. Sans elle, l'image s'agrandit sans déformation, avec des bandes noires sur un écran qui n'est pas un multiple de 1280×720 (1080p).
 
 ### Modifié
 
-- Écran de combat refait : le panneau de droite disparaît. Le plateau prend la place, avec le bandeau du dernier jet à sa droite ; la fiche du personnage commandé devient un bandeau d'une ligne juste au-dessus de la barre de commandes ; le journal devient un tiroir (bouton Journal ou touche J) ; sous le plateau, une ligne de narration dit ce qui vient de se passer, et une aide du moment prend sa place quand il y en a une. Le rappel des gestes ne s'y affiche plus qu'au premier round.
+- Écran de combat refait : le panneau de droite disparaît. Le plateau prend la place, avec le dernier jet à sa droite ; la fiche du personnage commandé devient un bandeau d'une ligne juste au-dessus de la barre de commandes ; le journal devient un tiroir (bouton Journal ou touche J) ; sous le plateau, une ligne de narration dit ce qui vient de se passer, et une aide du moment prend sa place quand il y en a une. Le rappel des gestes ne s'y affiche plus qu'au premier round.
 - Les quatre réglages « Choix en combat » (Chance du Halfelin, Savage Attacker, attaque d'opportunité, Inspiration héroïque) deviennent un seul, valable pour tous les personnages : « me demander » (par défaut) ou « décider pour moi » (relancer le 1, garder le meilleur jet, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration). « Jamais » disparaît, comme l'Inspiration proposée après chaque dé : elle l'est après un échec. Le fichier des options passe en version 2 ; l'ancien est relu par migration, et le jeu ne décide pour le joueur que si aucun de ses anciens choix ne demandait.
 
 - L'image du jeu se calcule en 1280×720 et s'agrandit d'un nombre entier de fois, sans lissage : ×2 en 1440p, ×3 en 4K. C'est la base du rendu 1-bit tramé de la 1.9.0, qui doit rester net. Sur un écran 1080p, l'image reste en 1280×720 au centre, entourée de bandes.
@@ -18,6 +19,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Technique
 
+- Le détail d'un bonus de jet est une question posée aux règles (`BonusPart` ; `Combatant.attack_bonus_parts`, `CharacterDef.skill_bonus_parts` et `saving_throw_bonus_parts`) : le bonus en est la somme, un test le vérifie pour chaque fiche du jeu.
 - Les parties de démo des graines 42, 7 et 1234 sont gardées par un test : il les joue dans un second Godot, sans écran, et compare toute leur sortie, ligne à ligne, aux journaux de référence écrits par la 1.8.6 (`tests/fixtures/demo_logs/`). C'est le garde-fou de la 1.9.0, qui refait l'écran sans toucher au jeu. `scripts/write_demo_logs.gd` les réécrit après un changement voulu des règles, de l'IA ou de l'histoire.
 - Banc de scénarios : `SCENARIO_RESOLUTION=2560x1440` ouvre la fenêtre à cette taille, et les captures montrent alors l'écran entier, image agrandie comprise.
 

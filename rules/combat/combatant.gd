@@ -1,3 +1,7 @@
+# gdlint: disable=max-public-methods
+# Combatant est la façade de l'état d'un combattant, que tout le moteur
+# interroge : le détail du bonus d'attaque (carte de jet) vit à côté de son
+# total plutôt que dans une classe de plus.
 ## Un combattant pendant un combat : sa fiche (immuable) et son état courant.
 ##
 ## La fiche (`CharacterDef`) est partagée et jamais modifiée ; tout ce qui
@@ -107,10 +111,17 @@ func armor_class() -> int:
 ## Bonus au jet d'attaque : modificateur de la caractéristique de l'arme,
 ## plus le bonus de maîtrise s'il maîtrise l'arme.
 func attack_bonus(weapon: WeaponDef) -> int:
-	var bonus := damage_modifier(weapon)
+	return BonusPart.total(attack_bonus_parts(weapon))
+
+
+## Le détail du bonus d'attaque : la caractéristique de l'arme (la meilleure
+## des deux pour une arme de finesse), puis la maîtrise si l'arme est
+## maîtrisée.
+func attack_bonus_parts(weapon: WeaponDef) -> Array[BonusPart]:
+	var parts: Array[BonusPart] = [BonusPart.of_ability(_damage_ability(weapon), damage_modifier(weapon))]
 	if definition.is_proficient(weapon):
-		bonus += definition.proficiency_bonus
-	return bonus
+		parts.append(BonusPart.new(BonusPart.Source.PROFICIENCY, definition.proficiency_bonus))
+	return parts
 
 
 ## Modificateur ajouté aux dégâts : celui de la caractéristique de l'arme.
@@ -118,10 +129,19 @@ func attack_bonus(weapon: WeaponDef) -> int:
 ## your Strength or Dexterity modifier ») ; on prend la meilleure, le même
 ## modificateur servant au jet et aux dégâts.
 func damage_modifier(weapon: WeaponDef) -> int:
-	var modifier := Abilities.modifier(definition.ability_score(weapon.ability))
-	if weapon.has_property(WeaponDef.FINESSE):
-		modifier = maxi(Abilities.modifier(definition.strength), Abilities.modifier(definition.dexterity))
-	return modifier
+	return Abilities.modifier(definition.ability_score(_damage_ability(weapon)))
+
+
+## La caractéristique qui sert au jet et aux dégâts de l'arme. À égalité,
+## une arme de finesse garde la sienne.
+func _damage_ability(weapon: WeaponDef) -> Abilities.Ability:
+	if not weapon.has_property(WeaponDef.FINESSE):
+		return weapon.ability
+	var strength := Abilities.modifier(definition.strength)
+	var dexterity := Abilities.modifier(definition.dexterity)
+	if strength == dexterity:
+		return weapon.ability
+	return Abilities.Ability.STRENGTH if strength > dexterity else Abilities.Ability.DEXTERITY
 
 
 ## Retire des PV sans descendre sous 0. Renvoie les PV réellement perdus.

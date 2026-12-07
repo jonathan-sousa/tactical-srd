@@ -190,13 +190,35 @@ func skill_bonus(skill: StringName) -> int:
 	return skill_bonuses.get(skill, Abilities.modifier(ability_score(SKILL_ABILITIES[skill])))
 
 
+## Le détail du bonus d'une compétence. La fiche note le total (comme un
+## bloc de monstre du SRD) : la caractéristique en est tirée, le reste est la
+## maîtrise s'il la vaut, l'expertise s'il en vaut le double, sinon un reste
+## sans nom.
+func skill_bonus_parts(skill: StringName) -> Array[BonusPart]:
+	var ability := SKILL_ABILITIES[skill]
+	var modifier := Abilities.modifier(ability_score(ability))
+	var parts: Array[BonusPart] = [BonusPart.of_ability(ability, modifier)]
+	var rest := skill_bonus(skill) - modifier
+	if rest == proficiency_bonus:
+		parts.append(BonusPart.new(BonusPart.Source.PROFICIENCY, rest))
+	elif rest == 2 * proficiency_bonus:
+		parts.append(BonusPart.new(BonusPart.Source.EXPERTISE, rest))
+	elif rest != 0:
+		parts.append(BonusPart.new(BonusPart.Source.OTHER, rest))
+	return parts
+
+
 ## Bonus d'un jet de sauvegarde : modificateur de la caractéristique, plus
 ## la maîtrise si ce jet est maîtrisé.
 func saving_throw_bonus(ability: Abilities.Ability) -> int:
-	var bonus := Abilities.modifier(ability_score(ability))
+	return BonusPart.total(saving_throw_bonus_parts(ability))
+
+
+func saving_throw_bonus_parts(ability: Abilities.Ability) -> Array[BonusPart]:
+	var parts: Array[BonusPart] = [BonusPart.of_ability(ability, Abilities.modifier(ability_score(ability)))]
 	if saving_throws.has(ability):
-		bonus += proficiency_bonus
-	return bonus
+		parts.append(BonusPart.new(BonusPart.Source.PROFICIENCY, proficiency_bonus))
+	return parts
 
 
 ## Armes en main au début d'un combat : `held_at_start`, sinon la première

@@ -193,17 +193,6 @@ static func grapple_ended_line(event: GrappleEndedEvent) -> String:
 ## Exemple : « Gobelin guerrier attaque (Cimeterre) : touché, 5 dégâts
 ## tranchants ». Le détail des jets suit sur une ligne à part.
 static func attack_summary(result: AttackResult) -> String:
-	var verb := "attaque"
-	if result.advantage != null and result.advantage.disadvantages.has(AdvantageResolver.TARGET_UNSEEN):
-		verb = "attaque à l'aveugle"
-	elif result.opportunity:
-		verb = "attaque d'opportunité"
-	elif result.off_hand:
-		verb = "attaque de la main libre"
-	elif result.readied:
-		verb = "attaque préparée"
-	elif result.ranged:
-		verb = "lance" if result.weapon.has_property(WeaponDef.THROWN) else "tire"
 	var outcome := "raté"
 	if result.roll.is_natural_1():
 		outcome = "1 naturel, raté"
@@ -216,7 +205,24 @@ static func attack_summary(result: AttackResult) -> String:
 				else "coup critique (cible inconsciente au contact)"
 			)
 		outcome = "%s, %d dégâts %s" % [hit, result.damage, Texts.damage_type(result.damage_type)]
-	return "%s %s (%s) : %s" % [result.attacker.display_name, verb, result.weapon.display_name, outcome]
+	return "%s : %s" % [attack_headline(result), outcome]
+
+
+## « Gobelin guerrier attaque (Cimeterre) », « Tobin tire (Arc court) » :
+## qui attaque, comment, avec quoi.
+static func attack_headline(result: AttackResult) -> String:
+	var verb := "attaque"
+	if result.advantage != null and result.advantage.disadvantages.has(AdvantageResolver.TARGET_UNSEEN):
+		verb = "attaque à l'aveugle"
+	elif result.opportunity:
+		verb = "attaque d'opportunité"
+	elif result.off_hand:
+		verb = "attaque de la main libre"
+	elif result.readied:
+		verb = "attaque préparée"
+	elif result.ranged:
+		verb = "lance" if result.weapon.has_property(WeaponDef.THROWN) else "tire"
+	return "%s %s (%s)" % [result.attacker.display_name, verb, result.weapon.display_name]
 
 
 ## Détail des jets d'une attaque : « 14 + 4 = 18 contre CA 16 ; 1d6+2 : 3 + 2 ».
@@ -249,6 +255,13 @@ static func extra_damage_label(feature: Feature) -> String:
 
 
 static func _advantage_detail(advantage: AdvantageResult) -> String:
+	var text := advantage_text(advantage)
+	return " (%s)" % text if not text.is_empty() else ""
+
+
+## « avantage : cible à terre » ; les deux, et qu'ils s'annulent ; vide
+## sans avantage ni désavantage.
+static func advantage_text(advantage: AdvantageResult) -> String:
 	if advantage == null:
 		return ""
 	var parts: PackedStringArray = []
@@ -259,7 +272,7 @@ static func _advantage_detail(advantage: AdvantageResult) -> String:
 	if parts.is_empty():
 		return ""
 	var cancelled := " ; ils s'annulent" if parts.size() == 2 else ""
-	return " (%s%s)" % [" ; ".join(parts), cancelled]
+	return " ; ".join(parts) + cancelled
 
 
 static func reasons(codes: Array[StringName]) -> String:
