@@ -83,13 +83,13 @@ func _spread_shared_tokens() -> void:
 		var center := session.board.cell_center(token.cell)
 		var sharing := Movement.sharing_cell(session.state, combatant)
 		if sharing.is_empty():
-			if token.position.distance_to(center) < BoardView.CELL_SIZE / 2.0:
+			if token.position.distance_to(center) < session.board.cell_size / 2.0:
 				token.position = center
 			continue
 		var side := (
 			-1.0 if session.state.combatants.find(combatant) < session.state.combatants.find(sharing[0]) else 1.0
 		)
-		token.position = center + Vector2(side * BoardView.CELL_SIZE * 0.22, 0)
+		token.position = center + Vector2(side * session.board.cell_size * 0.22, 0)
 
 
 ## Ligne d'aide sous le plateau : seulement ce qui sert sur le moment (un

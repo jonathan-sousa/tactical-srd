@@ -283,11 +283,13 @@ func _hover_ground(cell: Vector2i) -> void:
 ## éviter de cacher.
 func _cells_rect(cells: Array[Vector2i]) -> Rect2:
 	var rect := Rect2(
-		session.board.to_global(Vector2(cells[0]) * BoardView.CELL_SIZE), Vector2.ONE * BoardView.CELL_SIZE
+		session.board.to_global(Vector2(cells[0]) * session.board.cell_size), Vector2.ONE * session.board.cell_size
 	)
 	for cell in cells:
 		rect = rect.merge(
-			Rect2(session.board.to_global(Vector2(cell) * BoardView.CELL_SIZE), Vector2.ONE * BoardView.CELL_SIZE)
+			Rect2(
+				session.board.to_global(Vector2(cell) * session.board.cell_size), Vector2.ONE * session.board.cell_size
+			)
 		)
 	return rect
 

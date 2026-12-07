@@ -4,9 +4,15 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Modifié
+
+- L'image du jeu se calcule en 1280×720 et s'agrandit d'un nombre entier de fois, sans lissage : ×2 en 1440p, ×3 en 4K. C'est la base du rendu 1-bit tramé de la 1.9.0, qui doit rester net. Sur un écran 1080p, l'image reste en 1280×720 au centre, entourée de bandes.
+- Le plateau s'ajuste à la carte : une carte qui ne tient pas dans sa place prend des cases plus petites (51 px pour 10 × 10 au lieu de 64), centrées, avec des pions à l'échelle. Les cartes de l'histoire des gobelins (12 × 8) ne changent pas.
+
 ### Technique
 
 - Les parties de démo des graines 42, 7 et 1234 sont gardées par un test : il les joue dans un second Godot, sans écran, et compare toute leur sortie, ligne à ligne, aux journaux de référence écrits par la 1.8.6 (`tests/fixtures/demo_logs/`). C'est le garde-fou de la 1.9.0, qui refait l'écran sans toucher au jeu. `scripts/write_demo_logs.gd` les réécrit après un changement voulu des règles, de l'IA ou de l'histoire.
+- Banc de scénarios : `SCENARIO_RESOLUTION=2560x1440` ouvre la fenêtre à cette taille, et les captures montrent alors l'écran entier, image agrandie comprise.
 
 ## [1.8.6] - 2026-12-06
 
