@@ -35,6 +35,9 @@ const SPRITE_SIZE := 48.0
 ## Léger balancement au repos : amplitude en pixels et durée d'un aller.
 const BOB_HEIGHT := 2.0
 const BOB_DURATION := 0.7
+## Onde du pion qui joue : durée d'un battement, élargissement en pixels.
+const PULSE_DURATION := 0.9
+const PULSE_SPREAD := 12.0
 const DOWN_TINT := Color(0.45, 0.45, 0.45, 0.75)
 const DEAD_TINT := Color(0.3, 0.3, 0.3, 0.6)
 const DEAD_MARK_COLOR := Color(0.1, 0.1, 0.1)
@@ -46,6 +49,8 @@ var combatant: Combatant
 var cell: Vector2i
 var active := false:
 	set(value):
+		if value != active:
+			_set_pulsing(value)
 		active = value
 		queue_redraw()
 ## Mis en évidence (survol de sa pastille d'initiative) : anneau blanc.
@@ -102,12 +107,28 @@ var _bob := 0.0:
 	set(value):
 		_bob = value
 		queue_redraw()
+## Onde qui s'élargit sous le pion qui joue, de 0 à 1 et recommence.
+var _pulse := 0.0:
+	set(value):
+		_pulse = value
+		queue_redraw()
+var _pulse_tween: Tween
 
 
 func _ready() -> void:
 	var tween := create_tween().set_loops()
 	tween.tween_property(self, "_bob", -BOB_HEIGHT, BOB_DURATION).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(self, "_bob", 0.0, BOB_DURATION).set_trans(Tween.TRANS_SINE)
+
+
+func _set_pulsing(enabled: bool) -> void:
+	if _pulse_tween != null:
+		_pulse_tween.kill()
+		_pulse_tween = null
+	_pulse = 0.0
+	if enabled:
+		_pulse_tween = create_tween().set_loops()
+		_pulse_tween.tween_property(self, "_pulse", 1.0, PULSE_DURATION).from(0.0)
 
 
 func setup(p_combatant: Combatant, p_cell: Vector2i, center: Vector2) -> void:
@@ -182,10 +203,14 @@ func die() -> void:
 	queue_redraw()
 
 
-## Anneau aplati sous les pieds, à la couleur du camp ; doré pendant son tour.
+## Anneau aplati sous les pieds, à la couleur du camp ; doré pendant son
+## tour, avec une onde qui s'élargit pour qu'on le trouve d'un coup d'œil.
 func _draw_feet_ring(color: Color) -> void:
 	draw_set_transform(Vector2(0, RADIUS - 4.0), 0.0, Vector2(1.0, 0.45))
 	draw_circle(Vector2.ZERO, RADIUS - 2.0, Color(color, 0.35))
+	if active and not combatant.is_down():
+		var wave := Color(ACTIVE_RING_COLOR, 0.8 * (1.0 - _pulse))
+		draw_arc(Vector2.ZERO, RADIUS - 2.0 + PULSE_SPREAD * _pulse, 0.0, TAU, 48, wave, 3.0)
 	var ring := ACTIVE_RING_COLOR if active and not combatant.is_down() else color
 	if highlighted:
 		ring = HIGHLIGHT_COLOR

@@ -221,6 +221,31 @@ func test_step_by_step_waits_for_space_before_each_enemy_action() -> void:
 	assert_bool(PlayerOptions.is_player_turn(_scene.session)).is_true()
 
 
+## Avant d'agir, l'ennemi annonce ce qu'il va faire : le bandeau le dit,
+## et le pion qui joue a son onde.
+func test_the_enemy_announces_its_action_before_playing_it() -> void:
+	Settings.combat_speed = Settings.CombatSpeed.STEP
+	await _start(GOBLIN_FIRST + [10, 10, 10], 0.01)
+	for _frame: int in 60:
+		await _runner.simulate_frames(1, 20)
+		if _scene.awaiting_step:
+			break
+	var banner: TurnBanner = _scene.get_node("%TurnBanner")
+	assert_str(banner.title()).is_equal(TurnTexts.turn_title(_goblin()))
+	assert_str(banner.intent()).is_not_empty()
+	assert_bool(_scene.session.tokens[_goblin()].active).is_true()
+	Settings.combat_speed = Settings.CombatSpeed.FAST
+	for _i: int in 10:
+		if PlayerOptions.is_player_turn(_scene.session):
+			break
+		if _scene.awaiting_step:
+			_runner.simulate_key_pressed(KEY_SPACE)
+		await _runner.simulate_frames(10, 20)
+	# Au tour du joueur : plus de cible annoncée, le bandeau change de nom.
+	assert_array(_scene.session.board.intent_cells).is_empty()
+	assert_str(banner.title()).is_equal(TurnTexts.turn_title(_fighter()))
+
+
 func test_the_pace_scales_the_enemy_pause() -> void:
 	Settings.combat_speed = Settings.CombatSpeed.SLOW
 	assert_float(Settings.pace()).is_equal(3.0)

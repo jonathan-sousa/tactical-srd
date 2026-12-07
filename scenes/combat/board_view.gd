@@ -61,6 +61,8 @@ const REACH_PREVIEW_BORDER := Color(0.6, 0.85, 1.0, 0.7)
 const HIDING_COLOR := Color(0.45, 0.3, 0.75, 0.35)
 const HIDING_BORDER := Color(0.75, 0.6, 1.0, 0.85)
 const RING_COLOR := Palette.GOLD
+## Cible ou destination annoncée par un combattant de l'ordinateur.
+const INTENT_COLOR := Palette.DANGER
 ## Vue tactique : chaque case colorée selon ce qu'elle est.
 const TACTICAL_OBSTACLE_COLOR := Color(0.05, 0.05, 0.08, 0.6)
 const TACTICAL_WALL_COLOR := Color(1.0, 0.85, 0.3, 0.3)
@@ -146,6 +148,12 @@ var ring_cells: Array[Vector2i] = []:
 var aim_cells: Array[Vector2i] = []:
 	set(value):
 		aim_cells = value
+		queue_redraw()
+## Ce que vise l'ordinateur avant d'agir (sa cible, sa destination) : un
+## anneau épais, à part des aperçus du joueur.
+var intent_cells: Array[Vector2i] = []:
+	set(value):
+		intent_cells = value
 		queue_redraw()
 ## Zones de menace montrées éteintes (aperçu de Se désengager).
 var threats_faded := false:
@@ -356,6 +364,9 @@ func _draw() -> void:
 		draw_rect(threat_rect.grow(-3), THREAT_COLOR, false, 3.0)
 	for cell in ring_cells + aim_cells:
 		draw_arc(cell_center(cell), cell_size * 0.45, 0.0, TAU, 48, RING_COLOR, 3.0)
+	for cell in intent_cells:
+		draw_arc(cell_center(cell), cell_size * 0.46, 0.0, TAU, 48, INTENT_COLOR, 4.0)
+		draw_arc(cell_center(cell), cell_size * 0.38, 0.0, TAU, 48, Color(INTENT_COLOR, 0.5), 2.0)
 
 	for cell in path_preview:
 		if path_warning:

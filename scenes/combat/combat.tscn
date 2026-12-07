@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scenes/combat/combat_controller.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://scenes/combat/board_view.gd" id="2_board"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scenes/combat/command_bar.gd" id="7_bar"]
 [ext_resource type="Script" path="res://ui/roll_card.gd" id="8_roll"]
 [ext_resource type="Script" path="res://scenes/combat/event_player.gd" id="9_events"]
+[ext_resource type="Script" path="res://scenes/combat/turn_banner.gd" id="15_banner"]
 [ext_resource type="Script" path="res://scenes/combat/combat_hud.gd" id="14_combathud"]
 [ext_resource type="Script" path="res://scenes/combat/decision_prompt.gd" id="13_decisionprompt"]
 [ext_resource type="Script" path="res://scenes/combat/action_flows.gd" id="12_actionflows"]
@@ -212,6 +213,17 @@ script = ExtResource("7_bar")
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
+
+[node name="TurnBanner" type="PanelContainer" parent="Hud/Root/Layout/Middle/BoardArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 6.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("15_banner")
 
 [node name="ResultPanel" type="PanelContainer" parent="Hud/Root/Layout/Middle/BoardArea"]
 unique_name_in_owner = true
