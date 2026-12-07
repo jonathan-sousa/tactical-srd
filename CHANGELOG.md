@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Technique
+
+- Les parties de démo des graines 42, 7 et 1234 sont gardées par un test : il les joue dans un second Godot, sans écran, et compare toute leur sortie, ligne à ligne, aux journaux de référence écrits par la 1.8.6 (`tests/fixtures/demo_logs/`). C'est le garde-fou de la 1.9.0, qui refait l'écran sans toucher au jeu. `scripts/write_demo_logs.gd` les réécrit après un changement voulu des règles, de l'IA ou de l'histoire.
+
 ## [1.8.6] - 2026-12-06
 
 Sortie propre : les deux restes signalés à la fin de la 1.8.5. Le jeu ne change pas : les parties de démo des graines 42, 7 et 1234 sont identiques à celles de la 1.8.4, et les rejeux des enregistrements de référence disent les mêmes lignes qu'en 1.8.5.
