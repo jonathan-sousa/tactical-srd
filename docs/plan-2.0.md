@@ -26,6 +26,16 @@ Ce document est une feuille de route, pas un plan d'exécution : chaque jalon re
 - Écarté : toute aventure de Wizards of the Coast (*La Forge de la Fureur*, *Lost Mine of Phandelver*). Leur politique de contenu de fans dit : « Don't use Wizards' IP in other games. »
 - Pistes de repli, vérifiées : les modules de Basic Fantasy RPG (*Morgansfort*, *The Chaotic Caves*), texte et cartes sous CC BY-SA 4.0, illustrations exclues.
 
+## Garde-fous de conception
+
+Le moteur de règles vit indépendamment de l'aventure : on doit pouvoir écrire un nouveau scénario sans modifier les règles, sauf si elles sont incomplètes.
+
+- Une campagne n'est que du contenu : un dossier `data/campaigns/<id>/` (passages, rencontres, cartes, personnages, monstres, illustrations). En ajouter une, c'est ajouter un dossier ; aucun script de `rules/`, `autoload/`, `scenes/` ou `ui/` ne cite l'identifiant d'une campagne, d'un passage, d'un lieu ou d'un personnage.
+- Une règle n'entre dans `rules/` que parce qu'elle manque au SRD 5.2.1 tel que le jeu l'implémente, jamais parce qu'une scène en a besoin telle quelle. Si l'aventure demande un cas particulier, on l'exprime avec les effets et les conditions du récit ; s'ils ne suffisent pas, on ajoute une brique générale, testée sans l'aventure.
+- Une créature propre à l'aventure (les hommes-serpents) est une fiche de contenu, faite de capacités que le moteur connaît. Une capacité nouvelle s'écrit comme n'importe quelle capacité du SRD, sous un nom qui ne doit rien à Freeport.
+- La preuve par deux : l'histoire des gobelins devient une première campagne, Freeport la seconde, sur le même moteur. Un test d'architecture vérifie que rien hors de `data/campaigns/` ne cite leur contenu, et un test joue une campagne minuscule de test, écrite dans `tests/fixtures/`.
+- Les tests de règles ne dépendent d'aucune campagne : ils construisent leurs fiches et leurs rencontres eux-mêmes, comme aujourd'hui.
+
 ## Quatre versions
 
 L'ordre suit trois raisons. L'interface d'abord, pour que la magie et le récit naissent dans la nouvelle mise en page au lieu d'alourdir l'ancienne. Le moteur de récit avant la magie, parce qu'il n'en dépend pas et que l'écriture du contenu peut alors commencer tôt. Freeport en dernier, parce que ses prétirés demandent la magie.
@@ -65,7 +75,7 @@ Sauvegarde v7, par migration, avec un fichier de référence écrit par la 1.9.0
 
 - [ ] **L1 Test de compétence hors combat.** `SkillCheck` dans `rules/story/`, sur `PartyMember` et `CharacterDef`, sur le modèle de `ShortRest.take`. Il réutilise `D20Test` (chance, réussite, relances), `CharacterDef.skill_bonus` et `AdvantageResolver.combine`. Chance du Halfelin, Inspiration héroïque et Aider restent fidèles au SRD ; un test de parité joue les mêmes dés par le chemin du combat et par celui du récit.
 - [ ] **L2 Passages et choix.** `PassageDef` (texte, illustration, effets, choix), `ChoiceDef` (conditions, test, cible en cas de réussite et d'échec), `StoryEffect` (variable, objet, dégâts ou soins, combat, repos). Un passage par fichier `.tres`. État pur `StoryRun` dans `rules/story/`. Pas de langage d'expressions. Un parcours automatique prouve que l'histoire se termine.
-- [ ] **L3 Scène de récit.** `scenes/story/` remplace `scenes/dialogue/` (frappe du texte, historique et saut repris), dans le style encre, avec la carte de jet. L'histoire des gobelins est convertie telle quelle, puis enrichie de quelques choix et tests. `StoryStep` est remplacé ; les rencontres et les fiches des gobelins restent dans `data/`, les enregistrements de référence en dépendent.
+- [ ] **L3 Scène de récit.** `scenes/story/` remplace `scenes/dialogue/` (frappe du texte, historique et saut repris), dans le style encre, avec la carte de jet. L'histoire des gobelins est convertie telle quelle, puis enrichie de quelques choix et tests. `StoryStep` est remplacé. L'histoire des gobelins devient la première campagne, dans son dossier ; ses rencontres et ses fiches restent lisibles par leur identifiant, les enregistrements de référence en dépendent. Le garde-fou d'architecture des campagnes arrive avec ce jalon.
 - [ ] **L4 Dés, repos long, point d'attache.** Les dés du récit se déduisent d'une graine et d'un compteur sauvegardés (aujourd'hui `GameState.rest_dice` n'est pas sauvegardé) ; repos long ; écran des lieux.
 - [ ] **Outils.** `scripts/scenario_runner.gd` pilote aussi la scène de récit ; `Autoplay` reçoit une règle pour les choix (premier choix libre, meilleur personnage).
 
@@ -82,7 +92,7 @@ Sauvegarde v8 et enregistrement v8, par migration. La liste des sorts suit les p
 
 ### 2.0.0 — Mort à Freeport
 
-- [ ] **F1 Partie I** (niveau 1). Passages, rencontres, cartes, illustrations ; licences (`LICENSES/`, écran Crédits, README).
+- [ ] **F1 Partie I** (niveau 1). Passages, rencontres, cartes, illustrations, dans `data/campaigns/freeport/` et sans toucher aux règles ; licences (`LICENSES/`, écran Crédits, README). Toute règle qui manque est relevée, puis ajoutée à part, comme une règle du SRD.
 - [ ] **F2 Niveau 2 et partie II.** Montée de niveau par changement de fiche (une fiche par niveau et par prétiré, pas de constructeur de personnage) ; capacités de niveau 2 des quatre classes ; contenu de la partie II.
 - [ ] **F3 Niveau 3 et partie III.** Sous-classes du SRD (une par classe, donc aucun choix à proposer) ; sorts de niveau 2 ; contenu de la partie III.
 - [ ] **F4 Équilibrage et clôture.** Rencontres réglées avec `CombatSimulator` ; partie complète jouée par le commanditaire ; version.
