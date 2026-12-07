@@ -51,10 +51,10 @@ Vérification commune à chaque jalon : `GODOT_BIN=/usr/local/bin/godot bash scr
 
 ### M0 — Lecture de l'aventure (avant tout code)
 
-- [ ] Lire l'édition True20 en entier ; vérifier la page où commence le contenu ouvert.
-- [ ] Écrire le découpage : scènes, choix, tests, combats, lieux, monstres, objets, prétirés, et où tombent les niveaux 2 et 3.
-- [ ] Lister ce que l'aventure exige des règles (lumière et vision dans le noir, cartes plus grandes que l'écran, or et achats) et décider pour chacun : fait, simplifié et consigné dans `docs/rules-deviations.md`, ou remis.
-- [ ] Vérifier dans le SRD 5.2.1 les blocs de monstres utilisables (Bandit, Tough, Pirate, Cultist, Skeleton…) ; les créatures propres à l'aventure (hommes-serpents) sont converties de son texte ouvert.
+- [x] Lire l'édition True20 en entier ; vérifier la page où commence le contenu ouvert.
+- [x] Écrire le découpage (`docs/freeport-decoupage.md`) : scènes, choix, tests, combats, lieux, monstres, objets, prétirés, et où tombent les niveaux 2 et 3.
+- [x] Lister ce que l'aventure exige des règles (lumière et vision dans le noir, cartes plus grandes que l'écran, or et achats) et décider pour chacun : fait, simplifié et consigné dans `docs/rules-deviations.md`, ou remis.
+- [x] Vérifier dans le SRD 5.2.1 les blocs de monstres utilisables (Bandit, Tough, Pirate, Cultist, Skeleton…) ; les créatures propres à l'aventure (hommes-serpents) sont converties de son texte ouvert.
 - [ ] Validation du découpage par le commanditaire.
 
 ### 1.9.0 — Encre et lisibilité
