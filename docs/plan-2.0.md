@@ -10,7 +10,7 @@ Ce document est une feuille de route, pas un plan d'exécution : chaque jalon re
 - Diffusion : jeu gratuit et open source, pour le commanditaire et quelques amis. Le dépôt peut passer en privé si la suite de la trilogie l'exige.
 - Groupe : les quatre personnages prétirés de l'aventure, convertis aux règles du SRD 5.2.1.
 - Hors combat : livre-jeu ; la ville sert de point d'attache entre les scènes.
-- Rendu : encre de Chine en noir et blanc, dans l'esprit de John Blanche et de Russ Nicholson, et le 1-bit de World of Horror. Partout : récit, plateau, pions, interface.
+- Rendu : encre de Chine en noir et blanc, dans l'esprit de John Blanche et de Russ Nicholson, et le 1-bit de World of Horror. Partout : récit, plateau, pions, interface. Choisi sur la planche d'essai (E1) : le 1-bit tramé façon World of Horror, en plus crayonné que net (traits doublés et tremblés, grain du papier), avec des polices pixel ; maquettes de référence dans `docs/maquettes/`.
 - Illustrations : domaine public par défaut ; images générées par le commanditaire pour les scènes clés où rien ne convient.
 - Interface : à refaire. Elle est fouillis, on suit mal les tours (qui joue, qui fait quoi), les dés manquent de présence.
 - Livraison : plusieurs versions jouables successives, pour juger le ressenti à chaque étape.
@@ -61,13 +61,13 @@ Vérification commune à chaque jalon : `GODOT_BIN=/usr/local/bin/godot bash scr
 
 Présentation seule, règles intactes : les journaux de démo des graines 42, 7 et 1234 restent identiques ligne à ligne.
 
-- [ ] **E1 Repères et planche d'essai.** Captures et journaux de référence, escarmouches comprises. Deux ou trois maquettes à l'encre d'un écran de combat et d'une page de récit ; le commanditaire choisit, et rien d'autre ne démarre avant.
-- [ ] **E2 Plateau à l'échelle.** `BoardView.CELL_SIZE` devient une mesure calculée ; les tailles du plateau et des pions s'en déduisent (`scenes/combat/board_view.gd`, `token_view.gd`). La base logique reste 1280×720 : 1440p et 4K en sont les multiples exacts, ×2 et ×3, et les polices se redessinent seules ; la netteté vient d'images sources trois fois plus fines.
-- [ ] **E3 Mise en page.** Le panneau de droite disparaît : la fiche du personnage actif rejoint la barre de commandes, le journal devient un tiroir, une ligne de narration remplace la ligne d'aide, le plateau prend la largeur (`scenes/combat/combat.tscn`, `combat_hud.gd`, `combat_session.gd`).
+- [x] **E1 Repères et planche d'essai.** Les trois parties de démo gardées par un test, captures de l'écran actuel. Quatre directions maquettées (Blanche, Nicholson, World of Horror, Junji Ito) ; le commanditaire a retenu World of Horror, en crayonné (`docs/maquettes/`).
+- [ ] **E2 Plateau à l'échelle.** `BoardView.CELL_SIZE` devient une mesure calculée ; les tailles du plateau et des pions s'en déduisent (`scenes/combat/board_view.gd`, `token_view.gd`). La base logique reste 1280×720 : l'image 1-bit se calcule à cette taille et s'agrandit sans lissage, ×2 en 1440p et ×3 en 4K (étirement par le viewport, échelle entière) ; les polices pixel restent à leur taille native ou à son double.
+- [ ] **E3 Mise en page.** Le panneau de droite disparaît : la fiche du personnage actif rejoint la barre de commandes, le journal devient un tiroir, une ligne de narration remplace la ligne d'aide, le plateau prend la largeur (`scenes/combat/combat.tscn`, `combat_hud.gd`, `combat_session.gd`). Les réglages « Choix en combat » (une ligne par capacité, qui nomment le Roublard et le Guerrier) deviennent un seul réglage, valable pour tout personnage : « me demander » ou « décider pour moi ». Il ne se change que dans la page des réglages et vaut pour toute la partie ; la fenêtre de décision ne propose rien de plus. Le fichier des réglages change par migration, avec un fichier de référence.
 - [ ] **E4 Carte de jet.** Un composant partagé dans `ui/`, joué par `EventPlayer` à la place des appels à `LastRollPanel.show_roll` : la difficulté en grand, le d20 tombe, chaque bonus s'ajoute en étiquette, le total, un tampon Réussi ou Raté ; deux dés pour l'avantage. Le détail des bonus vient d'une question pure posée aux règles (tests d'abord), jamais recalculé par l'écran. Rythme réglé par `Settings.pace()`, passable d'un clic.
 - [ ] **E5 Tours lisibles.** Bandeau de tour (`EventPlayer._on_turn_started`), pion actif mis en valeur, action ennemie annoncée avant d'être jouée (intention et cible entourée). Jamais par le journal, pour ne pas changer les journaux de démo.
-- [ ] **E6 Habillage à l'encre.** Plateau dessiné par le code à partir des cases de la rencontre (murs hachurés, sols pointillés), pions ronds découpés dans des portraits, police IM Fell (OFL), thème, pictogrammes. Encre plus une couleur d'accent : l'interface parle aujourd'hui par la couleur (coûts, PV, humeur des jets), chaque usage reçoit une forme.
-- [ ] **E7 Palettes.** Filtre plein écran à 2 ou 4 couleurs, palettes au choix dans les options.
+- [ ] **E6 Habillage 1-bit crayonné.** Filtre plein écran : tramage de Bayer sur deux couleurs, qui donne aussi leur grain aux illustrations. Plateau dessiné par le code à partir des cases de la rencontre, au trait crayonné (traits doublés, tremblés, qui dépassent ; hachures irrégulières ; grain du papier), pions ronds découpés dans des portraits, ennemis au contour dentelé, polices pixel Press Start 2P et Silkscreen (OFL), thème, pictogrammes. L'interface parle aujourd'hui par la couleur (coûts, PV, humeur des jets) : chaque usage reçoit une forme (rond, losange, triangle, hachures du bouton épuisé).
+- [ ] **E7 Palettes.** Les deux couleurs du filtre au choix dans les options, comme dans World of Horror.
 
 ### 1.10.0 — Livre-jeu
 
@@ -129,6 +129,6 @@ Si une version s'allonge, dans cet ordre : les palettes (E7), une image de carte
 - SRD 5.2.1 : https://www.dndbeyond.com/srd
 - Résolutions multiples, documentation de Godot : https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html
 - Cartes de Dyson Logos sous licence d'usage libre : https://dysonlogos.blog/maps/commercial-maps/
-- Police IM Fell (OFL) : https://fontsource.org/fonts/im-fell-english/about
+- Polices Press Start 2P et Silkscreen (OFL) : https://fonts.google.com/specimen/Press+Start+2P, https://fonts.google.com/specimen/Silkscreen
 - Pictogrammes game-icons.net (CC BY 3.0) : https://game-icons.net/about.html
 - Jet de dé de Baldur's Gate 3 : https://bg3.wiki/wiki/Dice_roll
