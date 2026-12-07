@@ -4,7 +4,14 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Ajouté
+
+- Option « Remplir l'écran » : l'image s'étire jusqu'aux bords, au prix de pixels inégaux. Sans elle, l'image s'agrandit sans déformation, avec des bandes noires sur un écran qui n'est pas un multiple de 1280×720 (1080p).
+
 ### Modifié
+
+- Écran de combat refait : le panneau de droite disparaît. Le plateau prend la place, avec le bandeau du dernier jet à sa droite ; la fiche du personnage commandé devient un bandeau d'une ligne juste au-dessus de la barre de commandes ; le journal devient un tiroir (bouton Journal ou touche J) ; sous le plateau, une ligne de narration dit ce qui vient de se passer, et une aide du moment prend sa place quand il y en a une.
+- Les quatre réglages « Choix en combat » (Chance du Halfelin, Savage Attacker, attaque d'opportunité, Inspiration héroïque) deviennent un seul, valable pour tous les personnages : « me demander » (par défaut) ou « décider pour moi » (relancer le 1, garder le meilleur jet, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration). « Jamais » disparaît, comme l'Inspiration proposée après chaque dé : elle l'est après un échec. Le fichier des options passe en version 2 ; l'ancien est relu par migration, et le jeu ne décide pour le joueur que si aucun de ses anciens choix ne demandait.
 
 - L'image du jeu se calcule en 1280×720 et s'agrandit d'un nombre entier de fois, sans lissage : ×2 en 1440p, ×3 en 4K. C'est la base du rendu 1-bit tramé de la 1.9.0, qui doit rester net. Sur un écran 1080p, l'image reste en 1280×720 au centre, entourée de bandes.
 - Le plateau s'ajuste à la carte : une carte qui ne tient pas dans sa place prend des cases plus petites (51 px pour 10 × 10 au lieu de 64), centrées, avec des pions à l'échelle. Les cartes de l'histoire des gobelins (12 × 8) ne changent pas.

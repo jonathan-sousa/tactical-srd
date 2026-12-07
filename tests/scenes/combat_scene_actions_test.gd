@@ -339,9 +339,13 @@ func test_board_is_built_from_tiles() -> void:
 	assert_array(obstacles.get_used_cells()).contains_exactly_in_any_order(
 		encounter.blocked_cells + encounter.low_walls + encounter.difficult_cells
 	)
-	# Le plateau suit la zone que l'interface lui réserve.
-	var area: Control = _scene.get_node("%BoardArea")
-	assert_that(board.position).is_equal(area.global_position)
+	# Le plateau est centré dans la zone que l'interface lui réserve, en
+	# cases de 64 px : la zone les contient.
+	var area := (_scene.get_node("%BoardArea") as Control).get_global_rect()
+	assert_int(board.cell_size).is_equal(BoardView.MAX_CELL_SIZE)
+	var drawn := Rect2(board.position, Vector2(encounter.grid_size * board.cell_size))
+	assert_bool(area.encloses(drawn)).is_true()
+	assert_float(absf(drawn.get_center().x - area.get_center().x)).is_less_equal(1.0)
 
 
 func test_combat_plays_its_music_and_hit_sounds() -> void:

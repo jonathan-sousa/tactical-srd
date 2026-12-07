@@ -136,6 +136,9 @@ func _wire_components() -> bool:
 	_session.board = %Board
 	_session.command_bar = %CommandBar
 	_session.hint_label = %HintLabel
+	_session.narration_label = %NarrationLabel
+	_session.log_drawer = %LogDrawer
+	_session.log_button = %LogButton
 	_session.decision_panel = %DecisionPanel
 	_session.decision_yes_button = %DecisionYesButton
 	_session.decision_no_button = %DecisionNoButton
@@ -226,6 +229,7 @@ func _quit_after_invalid_setup(setup: CombatSetup) -> void:
 func _start_state(setup: CombatSetup) -> void:
 	_event_player.bind_views(_combat_log, _last_roll_panel, _session.initiative_bar, _session.board, _tokens)
 	_event_player.view_changed.connect(_combat_hud.refresh)
+	_combat_log.line_added.connect(_combat_hud.narrate)
 	_event_player.turn_started.connect(_on_turn_started)
 	_event_player.combat_ended.connect(_on_combat_ended)
 	_event_player.monster_studied.connect(_on_monster_studied)
@@ -291,6 +295,7 @@ func _connect_views() -> void:
 	_session.initiative_bar.chip_unhovered.connect(_hover_preview.on_chip_unhovered)
 	_session.initiative_bar.chip_right_clicked.connect(_hover_preview.open_sheet)
 	_session.end_turn_button.pressed.connect(_action_flows.on_end_turn_pressed)
+	_combat_hud.connect_log()
 	_replay_button.text = Texts.REPLAY
 	_replay_button.pressed.connect(_on_replay_pressed)
 	_result_panel.hide()

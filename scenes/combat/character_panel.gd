@@ -1,13 +1,14 @@
-## Fiche du personnage joueur : PV et CA, budget du tour (pastilles action,
-## action bonus, réaction et jauge de déplacement, voir TurnBudget),
-## ressources (Second Wind, Inspiration) et effets.
+## Fiche du personnage joueur, en bandeau d'une ligne juste au-dessus de la
+## barre de commandes : nom, PV et CA, budget du tour (pastilles action,
+## action bonus, réaction et jauge de déplacement, voir TurnBudget), effets,
+## ressources (Second Wind, Inspiration) et mains. Les dernières finissent
+## par « … » quand la place manque : le texte entier est dans leur infobulle.
 class_name CharacterPanel
-extends VBoxContainer
+extends HBoxContainer
 
 var budget: TurnBudget
-## Ligne « Mains : … » (les gestes des mains sont dans la barre de
-## commandes : Interagir, Ramasser, Lâcher prise).
-var hands_row: HBoxContainer
+## « Mains : … » (les gestes des mains sont dans la barre de commandes :
+## Interagir, Ramasser, Lâcher prise).
 var hands_label: Label
 
 @onready var _name_label: Label = %NameLabel
@@ -17,28 +18,17 @@ var hands_label: Label
 
 
 func _ready() -> void:
-	# Les ressources (Attaque sournoise, charges de la baguette…) passent à la
-	# ligne plutôt que d'élargir le panneau, et l'écran avec lui.
-	_resources_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	budget = TurnBudget.new()
+	budget.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	add_child(budget)
 	move_child(budget, _hp_label.get_index() + 1)
-	var budget_index := budget.get_index()
-	hands_row = HBoxContainer.new()
-	hands_row.add_theme_constant_override(&"separation", 8)
 	hands_label = Label.new()
 	hands_label.add_theme_font_size_override(&"font_size", 14)
-	# Une ligne : à côté d'un bouton, un texte à retour automatique n'aurait
-	# pas de largeur et s'étirerait en hauteur. Trop long, il finit par « … »
-	# (le texte entier est dans l'infobulle).
 	hands_label.clip_text = true
 	hands_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	hands_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	hands_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hands_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hands_row.add_child(hands_label)
-	add_child(hands_row)
-	move_child(hands_row, budget_index + 1)
+	add_child(hands_label)
 
 
 func refresh(state: CombatState, combatant: Combatant) -> void:
@@ -63,6 +53,8 @@ func refresh(state: CombatState, combatant: Combatant) -> void:
 	if combatant.is_dying():
 		_resources_label.text = HudTexts.death_saves_line(combatant)
 	_resources_label.visible = not _resources_label.text.is_empty()
+	_resources_label.tooltip_text = _resources_label.text
 	var effects := Effects.effects_on(state, combatant)
 	_effects_label.visible = not effects.is_empty()
 	_effects_label.text = HudTexts.effects_line(effects)
+	_effects_label.tooltip_text = _effects_label.text

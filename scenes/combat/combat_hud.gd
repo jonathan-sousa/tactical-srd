@@ -1,8 +1,9 @@
 ## Affichage de la scène de combat : panneaux, pions et plateau rafraîchis
 ## après chaque changement (la barre de commandes se rafraîchit elle-même,
-## voir ActionBar.refresh), pions qui partagent une case, ligne d'aide sous
-## le plateau, bouton Fin de tour qui pulse, taille du texte. Nœud enfant de
-## la scène : il lit l'état partagé (CombatSession).
+## voir ActionBar.refresh), pions qui partagent une case, ligne sous le
+## plateau (l'aide du moment, sinon la narration), tiroir du journal, bouton
+## Fin de tour qui pulse, taille du texte. Nœud enfant de la scène : il lit
+## l'état partagé (CombatSession).
 class_name CombatHud
 extends Node
 
@@ -92,11 +93,26 @@ func _spread_shared_tokens() -> void:
 		token.position = center + Vector2(side * session.board.cell_size * 0.22, 0)
 
 
+## Le bouton Journal, ou la touche J, ouvre et ferme le tiroir du journal.
+func connect_log() -> void:
+	session.log_button.text = Texts.LOG_BUTTON
+	session.log_button.shortcut = KeyMap.shortcut(KEY_J)
+	session.log_button.toggled.connect(func(open: bool) -> void: session.log_drawer.visible = open)
+
+
+## Ligne de narration : la dernière ligne principale du journal, sous le
+## plateau, quand aucune aide ne s'y affiche.
+func narrate(text: String) -> void:
+	session.narration_label.text = text
+
+
 ## Ligne d'aide sous le plateau : seulement ce qui sert sur le moment (un
-## mode en cours, le tour adverse, un refus…). `warning` : un refus, en
+## mode en cours, le tour adverse, un refus…). Elle prend la place de la
+## narration, qui revient quand l'aide s'efface. `warning` : un refus, en
 ## rouge, qui s'efface de lui-même au bout de `warning_seconds`.
 func set_hint(text: String, warning: bool = false) -> void:
 	session.hint_label.text = text
+	session.narration_label.visible = text.is_empty()
 	_hint_serial += 1
 	session.hint_warning = warning
 	if not warning:
@@ -126,6 +142,7 @@ func apply_text_size() -> void:
 	# Deux lignes au plus, dans une hauteur fixe : la mise en page ne bouge
 	# pas quand un message est plus long.
 	session.hint_label.add_theme_font_size_override(&"font_size", Settings.font_size(16, 17))
+	session.narration_label.add_theme_font_size_override(&"font_size", Settings.font_size(16, 17))
 
 
 func set_pulse(enabled: bool) -> void:

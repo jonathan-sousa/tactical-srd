@@ -110,6 +110,42 @@ func test_standalone_victory_shows_result_panel() -> void:
 	assert_str((_scene.get_node("%ResultLabel") as Label).text).is_equal(Texts.VICTORY)
 
 
+## Le journal est un tiroir fermé ; son bouton, ou J, l'ouvre et le ferme.
+func test_the_log_drawer_opens_with_its_button_or_j() -> void:
+	await _start(FIGHTER_FIRST)
+	var drawer: Control = _scene.get_node("%LogDrawer")
+	var button: Button = _scene.get_node("%LogButton")
+	assert_bool(drawer.visible).is_false()
+	assert_str(button.text).is_equal(Texts.LOG_BUTTON)
+	button.button_pressed = true
+	assert_bool(drawer.visible).is_true()
+	_runner.simulate_key_pressed(KEY_J)
+	await _runner.simulate_frames(2)
+	assert_bool(drawer.visible).is_false()
+	_runner.simulate_key_pressed(KEY_J)
+	await _runner.simulate_frames(2)
+	assert_bool(drawer.visible).is_true()
+
+
+## Sous le plateau, la dernière ligne du journal, sauf quand une aide
+## s'affiche : elle prend sa place, puis la rend.
+func test_the_narration_line_tells_the_last_event_unless_a_hint_shows() -> void:
+	await _start(FIGHTER_FIRST + [15, 4, 4, 1, 1])
+	_put_goblin_next_to_fighter()
+	_goblin().hp = 30
+	_flows().on_cell_clicked(_goblin().cell)
+	await _settle()
+	var narration: Label = _scene.get_node("%NarrationLabel")
+	var journal := (_scene.get_node("%CombatLog") as RichTextLabel).get_parsed_text()
+	assert_str(narration.text).is_not_empty()
+	assert_str(journal).contains(narration.text)
+	assert_str(narration.text).contains(_fighter().display_name)
+	_hud().set_hint(Texts.NOTHING_LEFT)
+	assert_bool(narration.visible).is_false()
+	_hud().set_hint("")
+	assert_bool(narration.visible).is_true()
+
+
 func test_the_log_announces_the_round_the_turn_and_the_end() -> void:
 	# Même coup critique que ci-dessus : le Gobelin tombe.
 	await _start(FIGHTER_FIRST + [20, 6, 6, 6, 6, 6, 6, 6, 6])

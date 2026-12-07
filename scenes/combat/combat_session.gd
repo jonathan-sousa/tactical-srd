@@ -68,6 +68,11 @@ var board: BoardView
 var board_area: Control
 var command_bar: CommandBar
 var hint_label: Label
+## Ligne de narration, à la place de la ligne d'aide quand elle est vide.
+var narration_label: Label
+## Journal en tiroir, et le bouton qui l'ouvre.
+var log_drawer: Control
+var log_button: Button
 var panel: CharacterPanel
 var initiative_bar: InitiativeBar
 var end_turn_button: Button

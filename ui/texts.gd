@@ -102,6 +102,8 @@ const COMBAT_SPEED_TOOLTIP := "Le rythme des tours adverses et des animations. P
 ## Vitesse « Pas à pas », pendant le tour adverse.
 const STEP_HINT := "Pas à pas : clic ou Espace pour l'action suivante."
 const COMBAT_CHOICES := "Choix en combat"
+## Bouton du tiroir du journal, en combat.
+const LOG_BUTTON := "Journal (J)"
 const CHOICE_ASK := "Me demander"
 const CHOICE_AUTOMATIC := "Décider pour moi"
 const COMBAT_CHOICES_TOOLTIP := "Les petites décisions au milieu d'une action, pour tous les personnages. Décider pour moi : relancer un 1, garder le meilleur jet de dégâts, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration."
@@ -526,6 +528,7 @@ static func controls_text() -> String:
 	row.call(END_TURN_KEY, END_TURN)
 	row.call("Clic ou %s" % END_TURN_KEY, "action adverse suivante, en vitesse Pas à pas (Options)")
 	row.call("O / N, 1, 2…", "répondre à une question")
+	row.call("J", "ouvrir ou fermer le journal du combat")
 	row.call(ESCAPE_KEY, "fermer un volet, revenir en arrière, ou ce menu")
 	return "\n".join(lines)
 
