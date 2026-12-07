@@ -1,0 +1,130 @@
+[démo] Narrateur : La caravane devait atteindre Pierrefeu avant la nuit. Elle n'y arrivera pas.
+[démo] Narrateur : Au détour du col, les chariots gisent renversés. Le Guerrier et Tobin Piedléger, halfelin aux doigts trop agiles, arrivent trop tard.
+[démo] Roublard : Des traces de pas… petites, nombreuses, toutes fraîches. Et pas les miennes, pour une fois.
+[démo] Gobelin : Hé, la grande carcasse ! Pose ton épée et vide ta bourse, on sera peut-être gentils.
+[démo] Guerrier : Tobin, à couvert. J'ai une meilleure idée.
+[démo] Initiative : Roublard 23 (18 + 5), Guerrier 20 (19 + 1), Gobelin guerrier 10 (8 + 2).
+[démo] Alert : Roublard échange son initiative avec Guerrier.
+[démo] Initiative : Guerrier 23 (échange Alert), Roublard 20 (échange Alert), Gobelin guerrier 10 (8 + 2).
+[démo] — Round 1 —
+[démo] Tour de Guerrier
+[démo] Guerrier se déplace de 3 cases.
+[démo] Guerrier lance (Javelot) : 20 naturel, coup critique, 14 dégâts perforants
+[démo]    20 + 5 = 25 contre CA 15 ; 2d6+3 : 5 + 6 + 3 ; gardé sur deux jets, l'autre faisait 13
+[démo] Gobelin guerrier tombe à 0 PV et meurt.
+[démo] Résumé : victoire au round 1, Guerrier 12 / 12 PV, Roublard 10 / 10 PV, Gobelin guerrier 0 / 10 PV.
+[démo] Victoire !
+[démo] Narrateur : Le gobelin s'effondre parmi les caisses éventrées.
+[démo] Roublard : Une bourse vide, une dague ébréchée… et un sifflet. Pourquoi un gobelin aurait-il un sifflet ?
+[démo] Roublard : Et ça, sous les caisses : une baguette gravée de runes. Elle crépite quand je la tiens. Projectile magique, je parie : sept charges, pas une de plus.
+[démo] Guerrier : Pour appeler les autres. On souffle un peu, puis on monte voir.
+[démo] Narrateur : Plus haut sur la crête, derrière des palissades, la bande les attend.
+[démo] Narrateur : Repos court : Guerrier n'a besoin de rien.
+[démo] Narrateur : Repos court : Roublard n'a besoin de rien.
+[démo] Initiative : Roublard 23 (18 + 5), Sbire gobelin 2 22 (20 + 2), Guerrier 20 (19 + 1), Sbire gobelin 1 10 (8 + 2), Gobelin guerrier 5 (3 + 2).
+[démo] Alert : Roublard échange son initiative avec Guerrier.
+[démo] Initiative : Guerrier 23 (échange Alert), Sbire gobelin 2 22 (20 + 2), Roublard 20 (échange Alert), Sbire gobelin 1 10 (8 + 2), Gobelin guerrier 5 (3 + 2).
+[démo] — Round 1 —
+[démo] Tour de Guerrier
+[démo] Guerrier se déplace de 1 case.
+[démo] Guerrier lance (Javelot) : touché, 8 dégâts perforants
+[démo]    10 + 5 = 15 contre CA 12 ; 1d6+3 : 5 + 3 ; gardé sur deux jets, l'autre faisait 8
+[démo] Sbire gobelin 1 tombe à 0 PV et meurt.
+[démo] Tour de Sbire gobelin 2
+[démo] Sbire gobelin 2 se cache (Nimble Escape) : invisible tant qu'on ne l'a pas trouvé.
+[démo] Sbire gobelin 2 sort de sa cachette pour attaquer !
+[démo] Sbire gobelin 2 lance (Dague) : raté
+[démo]    8 [7, 8] + 4 = 12 contre CA 16 (avantage : attaquant caché)
+[démo] Sbire gobelin 2 se déplace de 1 case.
+[démo] Tour de Roublard
+[démo] Roublard se déplace de 2 cases.
+[démo] Roublard sort : arc court.
+[démo] Roublard range : épée courte.
+[démo] Roublard tire (Arc court) : touché, 6 dégâts perforants
+[démo]    16 + 5 = 21 contre CA 12 ; 1d6+3 : 3 + 3
+[démo] Sbire gobelin 2 est exposé (Vex) : avantage à la prochaine attaque de celui qui l'a touché.
+[démo] Roublard se déplace de 1 case.
+[démo] Tour de Gobelin guerrier
+[démo] Gobelin guerrier se cache (Nimble Escape) : invisible tant qu'on ne l'a pas trouvé.
+[démo] Gobelin guerrier sort : arc court.
+[démo] Gobelin guerrier range : cimeterre.
+[démo] Gobelin guerrier sort de sa cachette pour attaquer !
+[démo] Gobelin guerrier tire (Arc court) : touché, 8 dégâts perforants
+[démo]    19 [2, 19] + 4 = 23 contre CA 18 (abri partiel, +2 CA) ; 1d6+2 : 4 + 2 ; avec l'avantage, 1d4 : 2 (avantage : attaquant caché)
+[démo] Gobelin guerrier se déplace de 1 case.
+[démo] — Round 2 —
+[démo] Tour de Guerrier
+[démo] Guerrier reprend son souffle : +3 PV (1d10+1 : 2 + 1), 7 PV.
+[démo] Guerrier se déplace de 1 case.
+[démo] Guerrier lance (Javelot) : touché, 5 dégâts perforants
+[démo]    16 + 5 = 21 contre CA 12 ; 1d6+3 : 2 + 3 ; gardé sur deux jets, l'autre faisait 4
+[démo] Sbire gobelin 2 tombe à 0 PV et meurt.
+[démo] Guerrier se déplace de 1 case.
+[démo] Tour de Roublard
+[démo] Roublard se déplace de 1 case.
+[démo] Roublard tire (Arc court) : raté
+[démo]    2 + 5 = 7 contre CA 17 (abri partiel, +2 CA)
+[démo] Roublard se déplace de 1 case.
+[démo] Tour de Gobelin guerrier
+[démo] Gobelin guerrier se cache (Nimble Escape) : invisible tant qu'on ne l'a pas trouvé.
+[démo] Gobelin guerrier sort de sa cachette pour attaquer !
+[démo] Gobelin guerrier tire (Arc court) : touché, 7 dégâts perforants
+[démo]    16 [16, 8] + 4 = 20 contre CA 18 (abri partiel, +2 CA) ; 1d6+2 : 4 + 2 ; avec l'avantage, 1d4 : 1 (avantage : attaquant caché)
+[démo] Guerrier tombe à 0 PV : inconscient et à terre.
+[démo] Guerrier, inconscient, lâche ce qu'il tient : épée à deux mains.
+[démo] — Round 3 —
+[démo] Tour de Guerrier
+[démo] Jet contre la mort de Guerrier : 12, réussite (1 réussite, 0 échec).
+[démo] Tour de Roublard
+[démo] Roublard se déplace de 1 case.
+[démo] Roublard tire (Arc court) : raté
+[démo]    11 + 5 = 16 contre CA 17 (abri partiel, +2 CA)
+[démo] Tour de Gobelin guerrier
+[démo] Gobelin guerrier tire (Arc court) : raté
+[démo]    7 + 4 = 11 contre CA 16 (abri partiel, +2 CA)
+[démo] Gobelin guerrier se déplace de 1 case.
+[démo] Gobelin guerrier tente de se cacher (Nimble Escape) : Discrétion 4 + 6 = 10 contre DD 15, raté.
+[démo] — Round 4 —
+[démo] Tour de Guerrier
+[démo] Jet contre la mort de Guerrier : 14, réussite (2 réussites, 0 échec).
+[démo] Tour de Roublard
+[démo] Roublard se déplace de 2 cases.
+[démo] Roublard tire (Arc court) : touché, 4 dégâts perforants
+[démo]    12 + 5 = 17 contre CA 17 (abri partiel, +2 CA) ; 1d6+3 : 1 + 3
+[démo] Gobelin guerrier est exposé (Vex) : avantage à la prochaine attaque de celui qui l'a touché.
+[démo] Roublard se déplace de 1 case.
+[démo] Tour de Gobelin guerrier
+[démo] Gobelin guerrier tente de se cacher (Nimble Escape) : Discrétion 8 + 6 = 14 contre DD 15, raté.
+[démo] Gobelin guerrier se déplace de 1 case.
+[démo] Gobelin guerrier tire (Arc court) : touché, 7 dégâts perforants
+[démo]    15 + 4 = 19 contre CA 16 (abri partiel, +2 CA) ; 1d6+2 : 5 + 2
+[démo] Gobelin guerrier se déplace de 1 case.
+[démo] — Round 5 —
+[démo] Tour de Guerrier
+[démo] Guerrier dépense son inspiration héroïque : le 8 devient 9.
+[démo] Jet contre la mort de Guerrier : 9, échec (2 réussites, 1 échec).
+[démo] Tour de Roublard
+[démo] Roublard se déplace de 1 case.
+[démo] Gobelin guerrier n'est plus exposé (Vex).
+[démo] Roublard tire (Arc court) : touché, 13 dégâts perforants
+[démo]    19 [19, 1] + 5 = 24 contre CA 17 (abri partiel, +2 CA) ; 1d6+3 : 4 + 3 ; Attaque sournoise, 1d6 : 6 (avantage : Vex)
+[démo] Gobelin guerrier tombe à 0 PV et meurt.
+[démo] Plus d'ennemi debout, mais Guerrier se meurt : stabilisez-le (Aider, Médecine DD 10) avant ses trois échecs.
+[démo] — Round 6 —
+[démo] Tour de Guerrier
+[démo] Jet contre la mort de Guerrier : 5, échec (2 réussites, 2 échecs).
+[démo] Tour de Roublard
+[démo] Roublard se déplace de 1 case.
+[démo] Roublard soigne Guerrier (Médecine 7 + 1 = 8 contre DD 10) : raté, il est toujours mourant.
+[démo] — Round 7 —
+[démo] Tour de Guerrier
+[démo] Jet contre la mort de Guerrier : 13, réussite (3 réussites, 2 échecs).
+[démo] Trois réussites : Guerrier est stabilisé, mais reste inconscient.
+[démo] Guerrier, stabilisé, reprend connaissance au bout de 3 heures, à 1 PV.
+[démo] Résumé : victoire au round 7, Guerrier 1 / 12 PV, Roublard 3 / 10 PV, Sbire gobelin 1 0 / 7 PV, Sbire gobelin 2 0 / 7 PV, Gobelin guerrier 0 / 10 PV.
+[démo] Victoire !
+[démo] Narrateur : Le dernier gobelin s'effondre au pied de sa palissade.
+[démo] Roublard : J'ai retrouvé le coffre de la caravane. Je n'y ai pas touché. Presque pas.
+[démo] Guerrier : Garde la monnaie pour la route. Pierrefeu est encore loin.
+[démo] Narrateur : Sur le col, la fumée se dissipe. La route de Pierrefeu est libre.
+[démo] fin de la démo.

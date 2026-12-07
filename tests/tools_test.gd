@@ -9,6 +9,7 @@ const TOOLS: Array[String] = [
 	"res://scripts/scenario_runner.gd",
 	"res://scripts/find_seeds.gd",
 	"res://scripts/write_dice_traces.gd",
+	"res://scripts/write_demo_logs.gd",
 	"res://scripts/scenarios/exemple_assommer.gd",
 ]
 
