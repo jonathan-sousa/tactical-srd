@@ -1,5 +1,5 @@
 ## Lecture des événements du moteur : chaque événement (CombatEvent) est
-## rejoué à l'écran (journal, dernier jet, pions animés, textes flottants,
+## rejoué à l'écran (journal, carte de jet, pions animés, textes flottants,
 ## sons). Nœud enfant de la scène de combat : le contrôleur lui donne les
 ## vues et l'état (« appeler vers le bas »), et il remonte par signaux ce
 ## qui change (« signaler vers le haut »). Deux événements changent aussi le
@@ -41,7 +41,7 @@ var _tokens: Dictionary[Combatant, TokenView] = {}
 ## Dernier round annoncé dans le journal.
 var _logged_round := 0
 var _log: CombatLog
-var _last_roll: LastRollPanel
+var _roll_card: RollCard
 var _initiative_bar: InitiativeBar
 var _board: BoardView
 var _tokens_root: Node2D
@@ -53,10 +53,10 @@ func _init() -> void:
 
 ## Les vues à animer.
 func bind_views(
-	log: CombatLog, last_roll: LastRollPanel, initiative_bar: InitiativeBar, board: BoardView, tokens_root: Node2D
+	log: CombatLog, roll_card: RollCard, initiative_bar: InitiativeBar, board: BoardView, tokens_root: Node2D
 ) -> void:
 	_log = log
-	_last_roll = last_roll
+	_roll_card = roll_card
 	_initiative_bar = initiative_bar
 	_board = board
 	_tokens_root = tokens_root
@@ -180,11 +180,7 @@ func _on_charges_spent(event: ChargesSpentEvent) -> void:
 
 func _on_concentration_save_rolled(event: ConcentrationSaveRolledEvent) -> void:
 	_log.add_line(LogTexts.concentration_save_rolled_line(event))
-	_last_roll.show_roll(
-		LogTexts.concentration_save_rolled_line(event),
-		"",
-		LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
-	)
+	_roll_card.show_roll(RollCardTexts.concentration(event))
 	view_changed.emit()
 
 
@@ -197,7 +193,7 @@ func _on_concentration_lost(event: ConcentrationLostEvent) -> void:
 ## s'affichent ensuite, cible par cible (DamageDealtEvent).
 func _on_magic_missile_cast(event: MagicMissileCastEvent) -> void:
 	_log.add_line(LogTexts.magic_missile_cast_line(event))
-	_last_roll.show_roll(LogTexts.magic_missile_cast_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant)))
+	_roll_card.show_roll(RollCardTexts.line_only(LogTexts.magic_missile_cast_line(event), _is_ours(event.combatant)))
 	AudioManager.play(AudioManager.SWING)
 	if event.destroyed:
 		_log.add_line(LogTexts.wand_crumbled_line(event), LOG_MUTED_COLOR)
@@ -208,9 +204,7 @@ func _on_magic_missile_cast(event: MagicMissileCastEvent) -> void:
 ## disparaissent.
 func _on_influence_attempted(event: InfluenceAttemptedEvent) -> void:
 	_log.add_line(LogTexts.influence_attempted_line(event))
-	_last_roll.show_roll(
-		LogTexts.influence_attempted_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
-	)
+	_roll_card.show_roll(RollCardTexts.influence(event))
 	if event.success and _tokens.has(event.target):
 		var token: TokenView = _tokens[event.target]
 		_float(
@@ -229,9 +223,7 @@ func _on_influence_attempted(event: InfluenceAttemptedEvent) -> void:
 ## complète), et le reste pour toute l'histoire.
 func _on_study_attempted(event: StudyAttemptedEvent) -> void:
 	_log.add_line(LogTexts.study_attempted_line(event))
-	_last_roll.show_roll(
-		LogTexts.study_attempted_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
-	)
+	_roll_card.show_roll(RollCardTexts.study(event))
 	AudioManager.play(AudioManager.SEARCH)
 	if event.success:
 		monster_studied.emit(event.target.definition.id)
@@ -261,9 +253,7 @@ func _on_items_dropped(event: ItemsDroppedEvent) -> void:
 ## Agripper ou Pousser : l'attaquant s'élance, la cible fait son jet.
 func _on_saving_throw_rolled(event: SavingThrowRolledEvent) -> void:
 	_log.add_line(LogTexts.saving_throw_rolled_line(event))
-	_last_roll.show_roll(
-		LogTexts.saving_throw_rolled_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
-	)
+	_roll_card.show_roll(RollCardTexts.saving_throw(event))
 	AudioManager.play(AudioManager.SWING)
 	await _tokens[event.source].lunge(_tokens[event.combatant].position)
 	if event.success:
@@ -274,9 +264,7 @@ func _on_saving_throw_rolled(event: SavingThrowRolledEvent) -> void:
 
 func _on_escape_attempted(event: EscapeAttemptedEvent) -> void:
 	_log.add_line(LogTexts.escape_line(event))
-	_last_roll.show_roll(
-		LogTexts.escape_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
-	)
+	_roll_card.show_roll(RollCardTexts.escape(event))
 	view_changed.emit()
 
 
@@ -294,9 +282,7 @@ func _on_initiative_rolled(event: InitiativeRolledEvent) -> void:
 
 func _on_stabilize_attempted(event: StabilizeAttemptedEvent) -> void:
 	_log.add_line(LogTexts.stabilize_line(event), LOG_HEAL_COLOR if event.success else LOG_MUTED_COLOR)
-	_last_roll.show_roll(
-		LogTexts.stabilize_line(event), "", LastRollPanel.mood_of(_is_ours(event.patient) == event.success)
-	)
+	_roll_card.show_roll(RollCardTexts.stabilize(event))
 	if event.success:
 		AudioManager.play(AudioManager.HEAL)
 	_tokens[event.patient].refresh()
@@ -325,12 +311,7 @@ func _on_attack_rolled(event: AttackRolledEvent) -> void:
 	var result := event.result
 	_log.add_line(LogTexts.attack_summary(result))
 	_log.add_detail(LogTexts.attack_detail(result))
-	var by_player := result.attacker.side == Combatant.Side.PLAYER
-	_last_roll.show_roll(
-		LogTexts.attack_summary(result),
-		LogTexts.attack_detail(result),
-		LastRollPanel.mood_of(by_player == result.hit, by_player and result.critical)
-	)
+	_roll_card.show_roll(RollCardTexts.attack(result))
 	var target_token := _tokens[result.target]
 	AudioManager.play(AudioManager.THROW if result.ranged else AudioManager.SWING)
 	await _tokens[result.attacker].lunge(target_token.position)
@@ -364,7 +345,7 @@ func _on_effect_applied(event: EffectAppliedEvent) -> void:
 
 func _on_combatant_healed(event: CombatantHealedEvent) -> void:
 	_log.add_line(LogTexts.combatant_healed_line(event), LOG_HEAL_COLOR)
-	_last_roll.show_roll(LogTexts.combatant_healed_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant)))
+	_roll_card.show_roll(RollCardTexts.line_only(LogTexts.combatant_healed_line(event), _is_ours(event.combatant)))
 	_float(_tokens[event.combatant].position, "+%d" % event.amount, FLOAT_HEAL_COLOR)
 	AudioManager.play(AudioManager.HEAL)
 	_tokens[event.combatant].refresh()
@@ -420,11 +401,7 @@ func _on_death_save_rolled(event: DeathSaveRolledEvent) -> void:
 	_log.add_line(LogTexts.death_save_rolled_line(event), LOG_HEAL_COLOR if revived else LOG_DOWN_COLOR)
 	# Un jet lancé, pas un échec dû à des dégâts reçus à 0 PV.
 	if event.roll != null:
-		_last_roll.show_roll(
-			LogTexts.death_save_rolled_line(event),
-			"",
-			LastRollPanel.mood_of(_is_ours(event.combatant) == event.success, revived)
-		)
+		_roll_card.show_roll(RollCardTexts.death_save(event))
 	AudioManager.play(AudioManager.HEAL if revived else AudioManager.DEATH_SAVE)
 	if revived:
 		await _tokens[event.combatant].rise()
@@ -434,9 +411,7 @@ func _on_death_save_rolled(event: DeathSaveRolledEvent) -> void:
 
 func _on_hide_attempted(event: HideAttemptedEvent) -> void:
 	_log.add_line(LogTexts.hide_line(event), LOG_MUTED_COLOR)
-	_last_roll.show_roll(
-		LogTexts.hide_line(event), "", LastRollPanel.mood_of(_is_ours(event.combatant) == event.success)
-	)
+	_roll_card.show_roll(RollCardTexts.hide(event))
 	if event.success:
 		AudioManager.play(AudioManager.HIDE)
 		_tokens[event.combatant].ghost = true
@@ -456,11 +431,7 @@ func _on_combatant_revealed(event: CombatantRevealedEvent) -> void:
 
 func _on_search_attempted(event: SearchAttemptedEvent) -> void:
 	_log.add_line(LogTexts.search_attempted_line(event))
-	_last_roll.show_roll(
-		LogTexts.search_attempted_line(event),
-		"",
-		LastRollPanel.mood_of(_is_ours(event.combatant) != event.found.is_empty())
-	)
+	_roll_card.show_roll(RollCardTexts.search(event))
 	AudioManager.play(AudioManager.SEARCH)
 	view_changed.emit()
 
@@ -505,6 +476,6 @@ func _shake() -> void:
 	tween.tween_property(_board, "position", board_origin, SHAKE_DURATION / 5.0)
 
 
-## Du camp du joueur ? (couleur du bandeau du dernier jet)
+## Du camp du joueur ? (couleur de la carte de jet)
 static func _is_ours(combatant: Combatant) -> bool:
 	return combatant.side == Combatant.Side.PLAYER

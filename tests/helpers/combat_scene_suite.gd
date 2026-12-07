@@ -227,5 +227,5 @@ func _initiative_bar() -> InitiativeBar:
 	return _scene.get_node("%InitiativeBar")
 
 
-func _last_roll() -> LastRollPanel:
-	return _scene.get_node("%LastRollPanel")
+func _roll_card() -> RollCard:
+	return _scene.get_node("%RollCard")
