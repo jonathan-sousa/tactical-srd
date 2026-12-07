@@ -276,9 +276,9 @@ func test_hint_reminds_the_gestures_on_the_player_turn() -> void:
 	await _start(FIGHTER_FIRST)
 	_hover().on_cell_hovered(_fighter().cell + Vector2i(1, 0))
 	assert_str((_scene.get_node("%HintLabel") as Label).text).is_equal(Texts.TACTICAL_HINT)
-	# Après les premiers rounds, la ligne se tait (le rappel est dans le menu
-	# Pause, page « Commandes »).
-	_state().round = 3
+	# Après le premier round, la ligne laisse la place à la narration (le
+	# rappel est dans le menu Pause, page « Commandes »).
+	_state().round = 2
 	_hover().on_cell_hovered(_fighter().cell + Vector2i(0, 1))
 	assert_str((_scene.get_node("%HintLabel") as Label).text).is_empty()
 
