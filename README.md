@@ -111,7 +111,7 @@ Ce que montre l'interface :
 - **Fiche du personnage commandé**, en bandeau juste au-dessus de la barre de commandes : PV et CA, budget du tour en pastilles (action, action bonus, réaction) et jauge de déplacement, effets, ressources, ce qu'il a en main.
 - **Journal** : un tiroir, fermé par défaut, qu'ouvrent le bouton Journal en haut à droite ou la touche J.
 - **Barre de commandes** : chaque bouton montre son icône au-dessus de son nom (l'arme choisie sur le bouton Attaque) ; quand trop d'actions se présentent, la barre passe en icônes seules et le nom reste dans la bulle. Chaque bouton porte aussi un liseré à la couleur de son coût ; au survol, une bulle courte dans la colonne de droite (coût, effet en une phrase, raison d'un refus), pour laisser le plateau libre, et un aperçu sur le plateau (portée de Foncer, menaces que Se désengager évite, cases d'où se cacher, ennemis qui vous voient, cibles d'Aider).
-- **Ligne d'aide**, sous le plateau : seulement ce qui sert sur le moment (la question en cours, un mode comme Aider, le tour adverse, la légende de la vue tactique). Un refus s'y affiche en rouge et s'efface au bout de trois secondes. Le rappel des gestes n'y figure que pendant les deux premiers rounds.
+- **Ligne d'aide**, sous le plateau : seulement ce qui sert sur le moment (la question en cours, un mode comme Aider, le tour adverse, la légende de la vue tactique). Un refus s'y affiche en rouge et s'efface au bout de trois secondes. Le rappel des gestes n'y figure que pendant le premier round ; ensuite, sans aide, la ligne raconte ce qui vient de se passer.
 - **Curseur** : une main si le clic fait quelque chose, un sens interdit s'il serait refusé.
 
 ## Mode démo

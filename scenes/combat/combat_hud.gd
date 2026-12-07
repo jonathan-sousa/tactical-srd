@@ -10,8 +10,9 @@ extends Node
 ## Un refus reste affiché ce temps-là sous le plateau, puis s'efface (voir
 ## `warning_seconds`).
 const HINT_WARNING_SECONDS := 3.0
-## Rounds pendant lesquels le rappel des gestes s'affiche sous le plateau.
-const HINT_GESTURE_ROUNDS := 2
+## Rounds pendant lesquels le rappel des gestes s'affiche sous le plateau :
+## le premier seulement, pour laisser ensuite la place à la narration.
+const HINT_GESTURE_ROUNDS := 1
 
 ## Voir ActionBar (barre rafraîchie, aperçu d'un bouton).
 @export var action_bar: ActionBar
