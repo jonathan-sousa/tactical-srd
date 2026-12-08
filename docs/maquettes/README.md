@@ -2,6 +2,8 @@
 
 Direction retenue par le commanditaire sur la planche d'essai de E1 (7 décembre 2026) : le 1-bit tramé façon World of Horror, en plus crayonné que net. Ces deux images servent de référence aux jalons E2 à E6 ; elles ne sont pas des images du jeu.
 
+Revu le 8 décembre 2026 (E1 bis) : le trait crayonné est abandonné pour du pixel art 1-bit net, en 32×32 (voir la fin de ce fichier). La mise en page, les deux couleurs, la trame, les polices et les formes ci-dessous restent valables.
+
 - `combat.png` : un tour de Tobin contre la bande de gobelins.
 - `recit.png` : la première scène de *Mort à Freeport*, les quais.
 
@@ -17,3 +19,10 @@ Elles ont été dessinées en SVG et rendues par Godot (traits, polices, puis tr
 - Les coûts se lisent par des formes, plus par des couleurs : rond pour l'action, losange pour l'action bonus, triangle pour la réaction ; une forme barrée est dépensée, un bouton hachuré est épuisé.
 - Alliés dans un cercle, ennemis dans un contour dentelé ; l'intention d'un ennemi s'écrit sous son pion avant qu'il joue.
 - Récit : l'illustration à gauche, la page à droite ; un test s'affiche comme une petite carte de jet ; chaque choix dit son test, sa difficulté et qui le tente ; le groupe et la bourse restent visibles.
+
+## E1 bis : pixel art 32×32 (8 décembre 2026)
+
+Seconde planche, rendue dans la vraie scène de combat par un scénario jetable, avec des packs libres et un filtre de trame écrit pour l'occasion. Retenu : deux couleurs, trame de Bayer à points de 2 px, pions en 32×32 affichés ×2.
+
+- `combat-32px.png` : le tir du Roublard ; pions des packs CC0 « 1-Bit Doom… » de B77345-100 (OpenGameArt), décor provisoire en 12×12 (Urizen OneBit de vurmux, CC0) ; interface actuelle passée au filtre, pas encore redessinée.
+- `recit-trame.png` : une page de récit maquettée, avec une illustration de Howard Pyle (*Howard Pyle's Book of Pirates*, domaine public, Project Gutenberg n° 26862) tramée par le même filtre.
