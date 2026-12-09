@@ -1,5 +1,5 @@
 ## État partagé par le contrôleur de combat et ses composants (lecture des
-## événements, survol, barre de commandes, parcours des actions, questions,
+## événements, survol, menu de commandes, parcours des actions, questions,
 ## affichage) : le combat, le personnage commandé, l'arme et les modes
 ## choisis, et les vues communes. Le contrôleur la crée et la donne à ses
 ## enfants (« appeler vers le bas »).
@@ -66,7 +66,7 @@ var hint_warning: bool = false
 
 var board: BoardView
 var board_area: Control
-var command_bar: CommandBar
+var command_menu: CommandMenu
 var hint_label: Label
 ## Ligne de narration, à la place de la ligne d'aide quand elle est vide.
 var narration_label: Label
@@ -81,11 +81,11 @@ var decision_yes_button: Button
 var decision_no_button: Button
 ## Bulle d'information au survol du plateau (voir BoardTooltip).
 var tooltip: BoardTooltip
-## Bulle d'un bouton de la barre, en bas du panneau de droite.
+## Bulle d'un bouton du menu, en bas du panneau de droite.
 var action_tip: BoardTooltip
 ## Fiche d'un combattant, au clic droit (voir CombatantSheet).
 var sheet: CombatantSheet
-## Boutons de la barre d'actions, par code d'action, et l'action que chacun
+## Boutons de le menu d'actions, par code d'action, et l'action que chacun
 ## propose (une fonction qui la construit, voir PlayerOptions.action_from_factory).
 ##
 ## Note Godot : un Callable est une référence à une fonction (ici une
@@ -94,7 +94,7 @@ var sheet: CombatantSheet
 var action_buttons: Dictionary[StringName, Button] = {}
 var action_factories: Dictionary[StringName, Callable] = {}
 ## Boutons des armes, des options à mains nues et de l'option « Assommer »
-## (volet Attaque).
+## (page Attaquer).
 var weapon_buttons: Dictionary[WeaponDef, Button] = {}
 var unarmed_buttons: Dictionary[StringName, Button] = {}
 var knock_out_button: Button

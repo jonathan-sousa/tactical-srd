@@ -143,7 +143,7 @@ var ring_cells: Array[Vector2i] = []:
 		ring_cells = value
 		queue_redraw()
 ## Cibles possibles de la visée en cours (fléchettes de Projectile magique) :
-## le même anneau, mais à part des aperçus, que le survol de la barre
+## le même anneau, mais à part des aperçus, que le survol du menu
 ## efface.
 var aim_cells: Array[Vector2i] = []:
 	set(value):

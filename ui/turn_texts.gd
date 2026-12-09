@@ -32,7 +32,7 @@ static func intent(action: Action) -> String:
 	return _name_of(action)
 
 
-## Actions sans cible, nommées comme dans la barre de commandes ; vide pour
+## Actions sans cible, nommées comme dans le menu de commandes ; vide pour
 ## les autres (finir son tour).
 static func _name_of(action: Action) -> String:
 	var id := &""

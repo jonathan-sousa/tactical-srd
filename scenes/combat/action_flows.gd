@@ -112,7 +112,7 @@ func _aim_or_explain(possible: bool, mode: CombatSession.TargetingMode, probe: A
 		hud.set_hint(Texts.reason(probe.validate(session.state)), true)
 
 
-## Magie : les charges se choisissent dans la barre, puis on clique une
+## Magie : les charges se choisissent dans le menu, puis on clique une
 ## cible par fléchette.
 func _choose_magic() -> void:
 	var item := MagicAction.magic_item_of(session.player)
@@ -131,7 +131,7 @@ func _choose_magic() -> void:
 	action_bar.clear_action_preview()
 	hud.refresh()
 	hud.set_hint(PromptTexts.magic_prompt(session.player.quantity_of(item.id)))
-	var picked := await session.command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
+	var picked := await session.command_menu.choose(labels, no_icons, Texts.CHOICE_CANCEL)
 	session.busy = was_busy
 	hud.refresh()
 	if picked < 0:
@@ -179,7 +179,7 @@ func _aim_dart(cell: Vector2i) -> void:
 
 
 ## Influence `target` : la façon (Intimider ou Persuader) se choisit dans la
-## barre de commandes.
+## menu de commandes.
 func _influence(target: Combatant) -> void:
 	var options := PlayerOptions.influences(session, target)
 	if options.is_empty():
@@ -200,7 +200,7 @@ func _influence(target: Combatant) -> void:
 	action_bar.clear_action_preview()
 	hud.refresh()
 	hud.set_hint(PromptTexts.influence_prompt(target))
-	var picked := await session.command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
+	var picked := await session.command_menu.choose(labels, no_icons, Texts.CHOICE_CANCEL)
 	hud.set_hint("")
 	session.busy = was_busy
 	hud.refresh()
@@ -209,7 +209,7 @@ func _influence(target: Combatant) -> void:
 
 
 ## Aide `target` : un ennemi ou un mourant directement, un allié debout
-## après le choix de la compétence, dans la barre de commandes.
+## après le choix de la compétence, dans le menu de commandes.
 func _help(target: Combatant) -> void:
 	var direct := HelpAction.new(session.player, target)
 	if direct.validate(session.state).is_empty():
@@ -229,7 +229,7 @@ func _help(target: Combatant) -> void:
 	action_bar.clear_action_preview()
 	hud.refresh()
 	hud.set_hint(PromptTexts.assist_prompt(target))
-	var picked := await session.command_bar.choose(labels, no_icons, Texts.CHOICE_CANCEL)
+	var picked := await session.command_menu.choose(labels, no_icons, Texts.CHOICE_CANCEL)
 	hud.set_hint("")
 	session.busy = was_busy
 	hud.refresh()
@@ -237,7 +237,7 @@ func _help(target: Combatant) -> void:
 		controller.try_action(assists[picked])
 
 
-## Option « Assommer » du volet Attaque : une intention, enregistrée comme
+## Option « Assommer » de la page Attaquer : une intention, enregistrée comme
 ## un choix. Bascule l'intention du personnage (action gratuite).
 func on_knock_out_pressed() -> void:
 	if PlayerOptions.is_player_turn(session):
@@ -307,7 +307,7 @@ func on_cell_clicked(cell: Vector2i) -> void:
 		controller.try_action(action)
 
 
-## Préparer, en deux étapes dans la barre de commandes (le plateau reste
+## Préparer, en deux étapes dans le menu de commandes (le plateau reste
 ## visible) : la réponse (l'attaque avec l'arme choisie, se déplacer, une
 ## action), puis le déclencheur. Échap : l'étape d'avant, ou renoncer.
 func _choose_ready() -> void:
@@ -343,7 +343,7 @@ func _choose_ready() -> void:
 	var no_icons: Array[Texture2D] = []
 	while true:
 		hud.set_hint(Texts.READY_RESPONSE_PROMPT)
-		picked = await session.command_bar.choose(labels, icons, Texts.CHOICE_CANCEL)
+		picked = await session.command_menu.choose(labels, icons, Texts.CHOICE_CANCEL)
 		if picked < 0:
 			break
 		response = responses[picked]
@@ -357,7 +357,7 @@ func _choose_ready() -> void:
 				move_labels.append(Texts.READY_RESPONSE_NAMES[id])
 				move_icons.append(Icons.of(id) if Icons.has_icon(id) else null)
 			hud.set_hint(Texts.READY_MOVE_PROMPT)
-			var move := await session.command_bar.choose(move_labels, move_icons, Texts.CHOICE_BACK)
+			var move := await session.command_menu.choose(move_labels, move_icons, Texts.CHOICE_BACK)
 			if move < 0:
 				continue
 			response = ReadyAction.MOVES[move]
@@ -368,13 +368,13 @@ func _choose_ready() -> void:
 			for count in range(1, MagicAction.max_charges(session.player, wand) + 1):
 				charge_labels.append(PromptTexts.magic_charges_option(count, MagicAction.darts_for(wand, count)))
 			hud.set_hint(Texts.READY_MAGIC_PROMPT)
-			var count_picked := await session.command_bar.choose(charge_labels, no_icons, Texts.CHOICE_BACK)
+			var count_picked := await session.command_menu.choose(charge_labels, no_icons, Texts.CHOICE_BACK)
 			if count_picked < 0:
 				continue
 			charges = count_picked + 1
 			chosen_label = charge_labels[count_picked]
 		hud.set_hint(PromptTexts.ready_trigger_prompt(chosen_label))
-		when = await session.command_bar.choose(triggers, no_icons, Texts.CHOICE_BACK)
+		when = await session.command_menu.choose(triggers, no_icons, Texts.CHOICE_BACK)
 		if when >= 0:
 			break
 	hud.set_hint("")

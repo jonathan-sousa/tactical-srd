@@ -2,7 +2,7 @@ extends RefCounted
 # Le banc `r` n'a pas de type (voir scenario_runner.gd) : ses appels ne
 # sont pas vérifiés.
 @warning_ignore_start("unsafe_method_access", "unsafe_property_access")
-# Z3, vérification 1 : choisir « Assommer » dans le volet Attaque et frapper
+# Z3, vérification 1 : choisir « Assommer » dans la page Attaquer et frapper
 # un gobelin presque mort. Il est assommé, reste couché, sa bulle dit
 # « assommé ».
 
@@ -29,7 +29,8 @@ func run(r: Variant) -> void:
 	await r.open_attack_menu()
 	await r.click_control(r.knock_out_button())
 	r.check(not r.player().lethal, "« Assommer » choisi : le Guerrier n'attaque plus pour tuer")
-	r.check(r.command_bar().attack_note_label.visible, "le bouton Attaque le rappelle")
+	var detail := r.command_menu().attack_button.get_node("Right/KeyBadgeLabel") as Label
+	r.check(detail.text.contains(Texts.KNOCK_OUT.to_upper()), "la ligne Attaquer le rappelle")
 	await r.shot("1_assommer")
 	await r.click(goblin.cell)
 	r.check(not goblin.dead, "le gobelin n'est pas mort")

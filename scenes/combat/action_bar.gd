@@ -1,13 +1,15 @@
-## Barre de commandes de la scène de combat : boutons des armes et des
-## actions (rangés par coût, volet Plus), leur état (grisé, visible, arme
-## choisie), raccourcis, bulles et aperçus au survol d'un bouton. Nœud enfant
-## de la scène : il lit l'état partagé (CombatSession) ; un bouton pressé
-## passe à ActionFlows.
+## Commandes de la scène de combat : lignes des armes, des capacités et des
+## actions dans le menu (CommandMenu), leur état (grisé, visible, arme
+## choisie, coût dépensé), raccourcis, bulles et aperçus au survol d'une
+## ligne. Nœud enfant de la scène : il lit l'état partagé (CombatSession) ; une
+## ligne choisie passe à ActionFlows.
 class_name ActionBar
 extends Node
 
-## Rangs des actions dans la barre (voir CommandBar.Tier), dans l'ordre
-## d'affichage. Les actions bonus de classe suivent les actions courantes.
+## Actions de la page Actions du menu, dans l'ordre d'affichage : celles de
+## la situation en tête (visibles seulement quand elles servent), puis les
+## courantes, puis les plus rares. Les capacités de classe (Second souffle)
+## ont leur page.
 const COMMON_ACTIONS: Array[StringName] = [
 	StandardAction.DASH, StandardAction.DISENGAGE, StandardAction.DODGE, HideAction.ID
 ]
@@ -38,22 +40,22 @@ var session: CombatSession
 @onready var _side_panel: Control = %SidePanel
 
 
-## Branche ce qui ne change pas d'un personnage à l'autre : le bouton
-## Attaque (sa bulle au survol) et la fermeture d'un volet.
+## Branche ce qui ne change pas d'un personnage à l'autre : la ligne
+## Attaquer (sa bulle au survol) et le retour au menu principal.
 func connect_views() -> void:
-	var attack_button := session.command_bar.attack_button
+	var attack_button := session.command_menu.attack_button
 	attack_button.mouse_entered.connect(on_attack_hovered)
 	attack_button.mouse_exited.connect(func() -> void: session.action_tip.hide_content())
 	attack_button.pressed.connect(func() -> void: session.action_tip.hide_content())
-	session.command_bar.flyout_closed.connect(clear_action_preview)
+	session.command_menu.page_closed.connect(clear_action_preview)
 
 
-## Barre de commandes du personnage commandé (voir CommandBar) : le volet
-## Attaque (ses armes, puis la frappe à mains nues et ses options), puis les
-## actions à leur rang, chacune avec sa touche fixe. L'arme choisie sert à
-## attaquer ; en changer ne coûte rien (voir docs/rules-deviations.md).
-func build_command_bar() -> void:
-	session.command_bar.clear()
+## Menu de commandes du personnage commandé (voir CommandMenu) : la page
+## Attaquer (ses armes, puis la frappe à mains nues et ses options), puis les
+## capacités et les actions, chacune avec sa touche fixe. L'arme choisie sert
+## à attaquer ; en changer ne coûte rien (voir docs/rules-deviations.md).
+func build_command_menu() -> void:
+	session.command_menu.clear()
 	session.weapon_buttons.clear()
 	session.unarmed_buttons.clear()
 	session.action_buttons.clear()
@@ -61,7 +63,7 @@ func build_command_bar() -> void:
 	clear_action_preview()
 	# Armes et options à mains nues forment un seul choix.
 	var group := ButtonGroup.new()
-	session.command_bar.add_attack_header(Texts.SECTION_WEAPONS)
+	session.command_menu.add_header(CommandMenu.Category.ATTACK, Texts.SECTION_WEAPONS)
 	var weapons := PlayerOptions.attack_weapons(session)
 	for i in weapons.size():
 		var weapon := weapons[i]
@@ -70,16 +72,16 @@ func build_command_bar() -> void:
 		button.pressed.connect(_on_weapon_pressed.bind(weapon))
 		button.mouse_entered.connect(_on_weapon_hovered.bind(weapon, button))
 		if i < KeyMap.WEAPON_KEYS.size():
-			session.command_bar.add_action(
+			session.command_menu.add_action(
 				button,
-				CommandBar.Tier.ATTACK,
+				CommandMenu.Category.ATTACK,
 				KeyMap.shortcut(KeyMap.WEAPON_KEYS[i], true),
 				KeyMap.physical_label(KeyMap.WEAPON_KEYS[i])
 			)
 		else:
-			session.command_bar.add_action(button, CommandBar.Tier.ATTACK, null, "")
+			session.command_menu.add_action(button, CommandMenu.Category.ATTACK, null, "")
 		session.weapon_buttons[weapon] = button
-	session.command_bar.add_attack_header(Texts.UNARMED_SECTION)
+	session.command_menu.add_header(CommandMenu.Category.ATTACK, Texts.UNARMED_SECTION)
 	for i in UNARMED_MODES.size():
 		var mode := UNARMED_MODES[i]
 		var button := _make_choice_button(group)
@@ -87,20 +89,19 @@ func build_command_bar() -> void:
 		button.icon = Icons.of(mode)
 		button.pressed.connect(_on_unarmed_pressed.bind(mode))
 		button.mouse_entered.connect(_on_unarmed_hovered.bind(mode, button))
-		session.command_bar.add_action(
+		session.command_menu.add_action(
 			button,
-			CommandBar.Tier.ATTACK,
+			CommandMenu.Category.ATTACK,
 			KeyMap.shortcut(KeyMap.UNARMED_KEYS[i], true),
 			KeyMap.physical_label(KeyMap.UNARMED_KEYS[i])
 		)
 		session.unarmed_buttons[mode] = button
 	# Option : assommer plutôt que tuer. Hors du choix d'arme (pas de groupe).
-	session.command_bar.add_attack_header(Texts.SECTION_ATTACK_OPTION)
-	session.knock_out_button = _make_bar_button()
+	session.command_menu.add_header(CommandMenu.Category.ATTACK, Texts.SECTION_ATTACK_OPTION)
+	session.knock_out_button = CommandMenu.make_row()
 	session.knock_out_button.toggle_mode = true
 	session.knock_out_button.text = Texts.KNOCK_OUT
 	session.knock_out_button.icon = Icons.of(SetLethalAction.ID)
-	session.knock_out_button.add_child(_cost_stripe(Palette.FREE))
 	session.knock_out_button.pressed.connect(action_flows.on_knock_out_pressed)
 	session.knock_out_button.mouse_entered.connect(
 		func() -> void:
@@ -111,9 +112,9 @@ func build_command_bar() -> void:
 			)
 	)
 	session.knock_out_button.mouse_exited.connect(func() -> void: session.action_tip.hide_content())
-	session.command_bar.add_action(
+	session.command_menu.add_action(
 		session.knock_out_button,
-		CommandBar.Tier.ATTACK,
+		CommandMenu.Category.ATTACK,
 		KeyMap.shortcut(KeyMap.KNOCK_OUT_KEY, true),
 		KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY)
 	)
@@ -137,30 +138,31 @@ func build_command_bar() -> void:
 	# bouton ne vérifie que l'action du tour.
 	session.action_factories[ReadyAction.ID] = func() -> Action:
 		return ReadyAction.new(session.player, AttackAction.ID, ReadyAction.ADJACENT)
-	var common: Array[StringName] = COMMON_ACTIONS.duplicate()
 	if session.player.definition.has_feature(Feature.SECOND_WIND):
 		session.action_factories[SecondWindAction.ID] = func() -> Action: return SecondWindAction.new(session.player)
-		common.append(SecondWindAction.ID)
-	for id in common:
-		_add_action_button(id, CommandBar.Tier.COMMON)
+		_add_action_button(SecondWindAction.ID, CommandMenu.Category.FEATURES)
 	for id in SITUATIONAL_ACTIONS:
-		_add_action_button(id, CommandBar.Tier.SITUATIONAL)
-	for id in MORE_ACTIONS:
-		_add_action_button(id, CommandBar.Tier.MORE)
+		_add_action_button(id, CommandMenu.Category.ACTIONS, true)
+	for id in COMMON_ACTIONS + MORE_ACTIONS:
+		_add_action_button(id, CommandMenu.Category.ACTIONS)
 
 
-## La barre suit l'état du combat : reconstruite si les armes ont changé,
-## chaque bouton grisé quand son action est impossible, l'arme choisie
-## remplacée si elle ne peut plus servir, les actions de situation montrées
-## seulement quand elles servent.
+## Le menu suit l'état du combat : reconstruit si les armes ont changé,
+## chaque ligne grisée quand son action est impossible, la case de son coût
+## tramée quand ce coût est dépensé, l'arme choisie remplacée si elle ne peut
+## plus servir, les actions de situation montrées seulement quand elles
+## servent.
 func refresh() -> void:
-	# Une arme ramassée rejoint le volet Attaque : on reconstruit la barre.
+	# Une arme ramassée rejoint la page Attaquer : on reconstruit le menu.
 	if session.weapon_buttons.size() != PlayerOptions.attack_weapons(session).size():
-		build_command_bar()
+		build_command_menu()
 	var player_turn := PlayerOptions.is_player_turn(session)
 	for id: StringName in session.action_buttons:
 		var action := PlayerOptions.action_from_factory(session, id)
-		session.action_buttons[id].disabled = not player_turn or not action.validate(session.state).is_empty()
+		var button := session.action_buttons[id]
+		button.disabled = not player_turn or not action.validate(session.state).is_empty()
+		var cost := action.cost(session.state)
+		session.command_menu.set_cost(button, Texts.COST_LETTERS[cost], player_turn and _is_spent(cost))
 
 	# Armes : plus de javelots, on revient à l'arme de corps à corps.
 	session.weapon = PlayerOptions.usable_weapon(session)
@@ -178,27 +180,43 @@ func refresh() -> void:
 		if session.weapon.is_unarmed()
 		else HudTexts.weapon_button(session.player, session.weapon)
 	)
-	session.command_bar.attack_button.text = HudTexts.attack_button(attack_name)
-	session.command_bar.attack_button.icon = Icons.of_attack(session.weapon, session.unarmed_mode)
-	# Assommer : la case suit l'intention ; le bouton Attaque la rappelle.
+	var menu := session.command_menu
+	menu.attack_button.icon = Icons.of_attack(session.weapon, session.unarmed_mode)
+	menu.set_attack_detail(HudTexts.attack_detail(attack_name, not session.player.lethal))
+	menu.set_cost(
+		menu.attack_button, Texts.COST_LETTERS[Action.Cost.ACTION], player_turn and _is_spent(Action.Cost.ACTION)
+	)
+	# Assommer : la case suit l'intention ; la ligne Attaquer la rappelle.
 	session.knock_out_button.set_pressed_no_signal(not session.player.lethal)
 	session.knock_out_button.disabled = (
 		not player_turn
 		or not SetLethalAction.new(session.player, not session.player.lethal).validate(session.state).is_empty()
 	)
-	session.command_bar.set_attack_note(Texts.KNOCK_OUT if not session.player.lethal else "")
 	# Actions de situation : seulement quand elles servent.
 	for id in SITUATIONAL_ACTIONS:
 		session.action_buttons[id].visible = SituationalActions.applies(session.state, session.player, id)
-	session.command_bar.fit()
+	menu.update_categories()
 
 
-## Bouton d'arme ou d'option à mains nues, dans le volet Attaque.
+## Ce coût est-il déjà dépensé ce tour-ci ?
+func _is_spent(cost: Action.Cost) -> bool:
+	match cost:
+		Action.Cost.ACTION:
+			return session.state.action_used
+		Action.Cost.BONUS_ACTION:
+			return session.state.bonus_action_used
+		Action.Cost.REACTION:
+			return not session.player.reaction_available
+		Action.Cost.MOVEMENT:
+			return session.state.movement_left <= 0
+	return false
+
+
+## Ligne d'arme ou d'option à mains nues, dans la page Attaquer.
 func _make_choice_button(group: ButtonGroup) -> Button:
-	var button := _make_bar_button()
+	var button := CommandMenu.make_row()
 	button.toggle_mode = true
 	button.button_group = group
-	button.add_child(_cost_stripe(Palette.FREE))
 	button.mouse_exited.connect(func() -> void: session.action_tip.hide_content())
 	return button
 
@@ -216,10 +234,10 @@ func _on_unarmed_hovered(mode: StringName, button: Button) -> void:
 	_show_button_tip(title, body, button)
 
 
-## Survol du bouton Attaque : l'arme ou l'option choisie, et comment s'en
-## servir. Rien quand son volet est ouvert (la bulle le cacherait).
+## Survol de la ligne Attaquer : l'arme ou l'option choisie, et comment s'en
+## servir.
 func on_attack_hovered() -> void:
-	if session.command_bar.is_flyout_open() or session.state == null:
+	if session.state == null:
 		return
 	clear_action_preview()
 	var body := ""
@@ -235,22 +253,17 @@ func on_attack_hovered() -> void:
 	_show_button_tip(
 		HudTexts.action_tip_title(Texts.ATTACK_TITLE, Texts.COST_ACTION, Palette.ACTION),
 		body,
-		session.command_bar.attack_button
+		session.command_menu.attack_button
 	)
 
 
-## Bulle d'un bouton de la barre : en bas du panneau droit, jamais sur le
-## plateau (l'aperçu de l'action s'y dessine). Au-dessus d'un volet ouvert
-## qui déborde sur le panneau.
+## Bulle d'une ligne du menu : en bas de la colonne de droite, jamais sur le
+## plateau (l'aperçu de l'action s'y dessine).
 func _show_button_tip(title: String, body: String, _button: Button) -> void:
-	var area := _side_panel.get_global_rect()
-	var flyout := session.command_bar.open_flyout_rect()
-	if flyout.has_area() and flyout.intersects(area):
-		area.size.y = minf(area.size.y, flyout.position.y - area.position.y)
-	session.action_tip.show_in(title, body, area)
+	session.action_tip.show_in(title, body, _side_panel.get_global_rect())
 
 
-## Couleur du coût d'une action : son liseré et le titre de sa bulle.
+## Couleur du coût d'une action : le titre de sa bulle.
 static func _cost_color(cost: Action.Cost) -> Color:
 	match cost:
 		Action.Cost.ACTION:
@@ -264,52 +277,35 @@ static func _cost_color(cost: Action.Cost) -> Color:
 	return Palette.FREE
 
 
-## Coût de l'action d'un bouton, tel que le moteur le donne.
-func _cost_of(id: StringName) -> Action.Cost:
-	var action: Action = session.action_factories[id].call()
-	return action.cost(session.state)
-
-
-## Bouton d'une action, rangé à son rang dans la barre, avec sa touche fixe
-## et un liseré à la couleur de son coût.
-func _add_action_button(id: StringName, tier: CommandBar.Tier) -> Button:
-	var button := _make_bar_button()
+## Ligne d'une action, rangée dans sa page du menu, avec sa touche fixe.
+## `situational` : visible seulement quand elle sert (voir refresh).
+func _add_action_button(id: StringName, category: CommandMenu.Category, situational: bool = false) -> Button:
+	var button := CommandMenu.make_row()
 	button.text = Texts.action_name(id)
 	button.icon = Icons.of(id)
-	button.add_child(_cost_stripe(_cost_color(_cost_of(id))))
 	button.pressed.connect(action_flows.on_action_pressed.bind(id))
 	button.mouse_entered.connect(_on_action_hovered.bind(id, button))
 	button.mouse_exited.connect(_on_action_unhovered.bind(button))
 	if KeyMap.ACTION_KEYS.has(id):
-		session.command_bar.add_action(
-			button, tier, KeyMap.shortcut(KeyMap.ACTION_KEYS[id]), OS.get_keycode_string(KeyMap.ACTION_KEYS[id])
+		session.command_menu.add_action(
+			button,
+			category,
+			KeyMap.shortcut(KeyMap.ACTION_KEYS[id]),
+			OS.get_keycode_string(KeyMap.ACTION_KEYS[id]),
+			situational
 		)
 	elif KeyMap.PHYSICAL_ACTION_KEYS.has(id):
-		session.command_bar.add_action(
+		session.command_menu.add_action(
 			button,
-			tier,
+			category,
 			KeyMap.shortcut(KeyMap.PHYSICAL_ACTION_KEYS[id], true),
-			KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[id])
+			KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[id]),
+			situational
 		)
 	else:
-		session.command_bar.add_action(button, tier, null, "")
+		session.command_menu.add_action(button, category, null, "", situational)
 	session.action_buttons[id] = button
 	return button
-
-
-## Liseré coloré sur le bord gauche d'un bouton : le coût se lit sans texte.
-static func _cost_stripe(color: Color) -> ColorRect:
-	var stripe := ColorRect.new()
-	stripe.color = color
-	stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Note Godot : les ancres collent le liseré au bord gauche, sur toute la
-	# hauteur du bouton, quelle que soit sa taille.
-	stripe.anchor_bottom = 1.0
-	stripe.offset_left = 3.0
-	stripe.offset_top = 4.0
-	stripe.offset_right = 7.0
-	stripe.offset_bottom = -4.0
-	return stripe
 
 
 ## Survol d'un bouton d'action : sa bulle (coût, effet, raison d'un refus) et
@@ -442,18 +438,6 @@ func _action_preview_text(id: StringName) -> String:
 			session.board.reach_preview = cells
 			return "\n".join(options)
 	return ""
-
-
-func _make_bar_button() -> Button:
-	var button := Button.new()
-	button.focus_mode = Control.FOCUS_NONE
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.custom_minimum_size = Vector2(0, CommandBar.BUTTON_HEIGHT)
-	button.add_theme_font_size_override(&"font_size", 16)
-	# Le texte ne fixe pas la largeur : trop long, il est coupé par « … ».
-	button.clip_text = true
-	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	return button
 
 
 func _on_weapon_hovered(weapon: WeaponDef, button: Button) -> void:

@@ -135,7 +135,7 @@ func _wire_components() -> bool:
 	_session.end_turn_button = %EndTurnButton
 	_session.initiative_bar = %InitiativeBar
 	_session.board = %Board
-	_session.command_bar = %CommandBar
+	_session.command_menu = %CommandMenu
 	_session.hint_label = %HintLabel
 	_session.narration_label = %NarrationLabel
 	_session.log_drawer = %LogDrawer
@@ -301,7 +301,7 @@ func _connect_views() -> void:
 	_replay_button.pressed.connect(_on_replay_pressed)
 	_result_panel.hide()
 	_action_bar.connect_views()
-	_action_bar.build_command_bar()
+	_action_bar.build_command_menu()
 	_decision_prompt.connect_views()
 
 
@@ -574,7 +574,7 @@ func take_command(member: Combatant) -> void:
 	_session.player = member
 	_session.weapon = _session.chosen_weapons[member]
 	_session.unarmed_mode = _session.chosen_unarmed.get(member, WeaponDef.UNARMED_STRIKE)
-	_action_bar.build_command_bar()
+	_action_bar.build_command_menu()
 
 
 ## Le combat est fini (EventPlayer l'annonce ensuite dans le journal) :

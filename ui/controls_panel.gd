@@ -1,5 +1,5 @@
 ## Page « Commandes » du menu Pause : les gestes et les touches du combat.
-## Le rappel sous le plateau ne s'affiche que pendant les premiers rounds ;
+## Le rappel dans la colonne de droite ne s'affiche que pendant les premiers rounds ;
 ## ici, il est toujours disponible.
 ##
 ## Construit en code (pas de scène) : un titre, la liste, un bouton Retour.

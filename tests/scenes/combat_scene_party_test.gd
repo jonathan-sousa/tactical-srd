@@ -175,18 +175,18 @@ func test_help_button_then_a_click_distracts_an_enemy_in_reach() -> void:
 func test_helping_a_standing_ally_asks_the_skill_in_the_bar() -> void:
 	await _start_party()
 	var party := _state().party()
-	var bar := _command_bar()
+	var menu := _command_menu()
 	# Seule cible : l'autre Guerrier, en vue. La barre demande la compétence.
 	_flows().on_action_pressed(HelpAction.ID)
 	await _runner.simulate_frames(2)
-	assert_bool(bar.is_choosing()).is_true()
+	assert_bool(menu.is_choosing()).is_true()
 	assert_str(_hint()).is_equal(PromptTexts.assist_prompt(party[1]))
-	var skills := bar.choice_buttons()
+	var skills := menu.choice_buttons()
 	assert_str(skills[0].text).is_equal(Texts.SKILL_NAMES[CharacterDef.PERCEPTION])
 	# 2 : Discrétion.
 	_runner.simulate_key_pressed(KEY_2)
 	await _settle()
-	assert_bool(bar.is_choosing()).is_false()
+	assert_bool(menu.is_choosing()).is_false()
 	assert_bool(_state().action_used).is_true()
 	assert_object(Effects.assist_for(_state(), party[1], CharacterDef.STEALTH)).is_not_null()
 	assert_str((_scene.get_node("%CombatLog") as RichTextLabel).get_parsed_text()).contains(

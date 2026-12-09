@@ -9,7 +9,7 @@ extends RefCounted
 const END_TURN := "Fin de tour"
 ## Touche de « Fin de tour », dans son badge.
 const END_TURN_KEY := "Espace"
-## Touche de retour d'une question dans la barre, dans son badge.
+## Touche de retour d'une question dans le menu, dans son badge.
 const ESCAPE_KEY := "Échap"
 const CHOICE_CANCEL := "Annuler"
 const CHOICE_BACK := "Retour"
@@ -179,7 +179,7 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.NOT_PROFICIENT: "On n'aide qu'avec une compétence que l'on maîtrise.",
 }
 
-## Noms des actions de la barre, tels que le SRD français les nomme.
+## Noms des actions du menu, tels que le SRD français les nomme.
 const ACTION_NAMES: Dictionary[StringName, String] = {
 	StandardAction.DASH: "Foncer",
 	StandardAction.DISENGAGE: "Se désengager",
@@ -255,7 +255,7 @@ const READY_TRIGGER_NAMES: Dictionary[StringName, String] = {
 const READY_CELL_HINT := "Action préparée : cliquez la case où aller (case bleue) ; clic droit pour rester."
 const READY_CELL_REFUSED := "Case hors de portée : choisissez une case bleue."
 
-## Mains nues : la barre sous les armes (Frapper, Agripper, Pousser).
+## Mains nues : le menu, sous les armes (Frapper, Agripper, Pousser).
 const UNARMED_DAMAGE := "Frapper"
 const UNARMED_MODE_NAMES: Dictionary[StringName, String] = {
 	WeaponDef.UNARMED_STRIKE: "Mains nues",
@@ -412,8 +412,20 @@ const BUDGET_BONUS := "Bonus"
 const BUDGET_REACTION := "Réaction"
 const SECTION_WEAPONS := "Armes"
 const SECTION_ATTACK_OPTION := "Option"
-## Bouton « Plus… » de la barre : le volet des actions rares.
-const MORE_ACTIONS := "Plus…"
+## Menu de commandes : ses catégories, et le retour d'une page au menu.
+const MENU_ATTACK := "Attaquer"
+const MENU_FEATURES := "Capacités"
+const MENU_ACTIONS := "Actions"
+const MENU_BACK := "< %s"
+## Lettre de chaque coût, dans sa case sur une ligne du menu ; la fiche les
+## écrit en toutes lettres à côté (BUDGET_*).
+const COST_LETTERS: Dictionary[Action.Cost, String] = {
+	Action.Cost.ACTION: "A",
+	Action.Cost.BONUS_ACTION: "B",
+	Action.Cost.REACTION: "R",
+	Action.Cost.MOVEMENT: "D",
+	Action.Cost.FREE: "",
+}
 ## Bulle du bouton Attaque.
 const ATTACK_TITLE := "Attaque"
 const ATTACK_SLOT_HINT := "Clic sur un ennemi : attaquer. Clic ici : changer d'arme (gratuit)."
@@ -452,7 +464,7 @@ const AFTERMATH_HINT := "Plus d'ennemi debout : stabilisez le mourant (Aider au 
 const TACTICAL_LEGEND := "Vue tactique : sombre = arbre (bloque passage et vue), « +2 » = palissade (abri partiel), « x2 » = broussailles (2 cases), rouge = zone de menace."
 const TACTICAL_HINT := "Clic droit sur un pion : sa fiche. Alt maintenu : vue tactique."
 
-## Influencer : les deux façons, dans la barre.
+## Influencer : les deux façons, dans le menu.
 const INFLUENCE_OPTIONS: Dictionary[StringName, String] = {
 	CharacterDef.INTIMIDATION: "Intimider : fuir",
 	CharacterDef.PERSUASION: "Persuader : se rendre",
@@ -531,7 +543,7 @@ static func controls_text() -> String:
 	row.call("Clic ou %s" % END_TURN_KEY, "action adverse suivante, en vitesse Pas à pas (Options)")
 	row.call("O / N, 1, 2…", "répondre à une question")
 	row.call("J", "ouvrir ou fermer le journal du combat")
-	row.call(ESCAPE_KEY, "fermer un volet, revenir en arrière, ou ce menu")
+	row.call(ESCAPE_KEY, "revenir en arrière dans le menu, ou ouvrir ce menu")
 	return "\n".join(lines)
 
 

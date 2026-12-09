@@ -1,6 +1,6 @@
 # Phrases du jeu : une ligne par texte, même au-delà de 120 caractères.
 # gdlint: disable=max-line-length
-## Textes de l'interface du combat : bulles au survol, barre d'actions,
+## Textes de l'interface du combat : bulles au survol, menu d'actions,
 ## fiche au clic droit, vue tactique, panneau du personnage et pastilles
 ## d'initiative (voir Texts pour les mots et les couleurs communs).
 class_name HudTexts
@@ -191,10 +191,12 @@ static func weapon_button(combatant: Combatant, weapon: WeaponDef) -> String:
 	return name
 
 
-## Texte du bouton Attaque de la barre : l'arme choisie, et la flèche de
-## son volet (« Arc ×20 ▲ »).
-static func attack_button(weapon_name: String) -> String:
-	return "%s ▲" % weapon_name
+## Détail de la ligne Attaquer du menu : l'arme choisie, et « Assommer »
+## quand l'option est active (« Gourdin · Assommer »).
+static func attack_detail(weapon_name: String, knock_out: bool) -> String:
+	if knock_out:
+		return "%s · %s" % [weapon_name, Texts.KNOCK_OUT]
+	return weapon_name
 
 
 ## Fiche d'une arme pour l'infobulle : bonus, dégâts, portée, propriétés,

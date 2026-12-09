@@ -1,6 +1,6 @@
 ## Journal de combat : une ligne par événement, la plus récente en bas. Il
 ## s'ouvre en tiroir (bouton Journal ou J) ; sa dernière ligne principale
-## s'affiche aussi sous le plateau (signal `line_added`, ligne de narration).
+## s'affiche aussi dans la colonne de droite (signal `line_added`, ligne de narration).
 ##
 ## Trois niveaux de lecture : l'en-tête de chaque round, la ligne
 ## principale (ce qui s'est passé), et la ligne de détail des jets, plus

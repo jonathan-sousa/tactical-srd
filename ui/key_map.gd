@@ -1,4 +1,4 @@
-## Touches du combat, au même endroit : la barre de commandes les attache à
+## Touches du combat, au même endroit : le menu de commandes les attache à
 ## ses boutons, la page « Commandes » du menu Pause les liste. Et la fabrique
 ## du raccourci d'un bouton, pour tous les écrans (`shortcut`).
 class_name KeyMap
