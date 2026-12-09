@@ -67,16 +67,20 @@ const SAVE_UNKNOWN_VERSION := "Sauvegarde créée par une autre version du jeu :
 const STORY_COMPLETED := "Histoire terminée. Lancez une nouvelle partie pour la rejouer."
 const CREDITS_RULES := "Règles"
 const CREDITS_ENGINE := "Moteur"
-const CREDITS_ASSETS := "Graphismes et police"
-## Ressources graphiques et police : une ligne par pack (voir assets/CREDITS.md).
+const CREDITS_ASSETS := "Graphismes et polices"
+## Ressources graphiques et polices : une ligne par pack (voir assets/CREDITS.md).
 const CREDITS_ASSETS_LINES: Array[String] = [
 	"Tuiles du plateau : Tiny Town, par Kenney (www.kenney.nl), licence CC0.",
 	"Pions et portraits : Tiny Dungeon, par Kenney (www.kenney.nl), licence CC0 ; le Gobelin est une tuile recolorée pour ce jeu.",
-	"Panneaux et boutons : UI Pack RPG Expansion, par Kenney (www.kenney.nl), licence CC0.",
 	"Icônes des actions : 1-Bit Pack, par Kenney (www.kenney.nl), licence CC0.",
-	"Police : Pixelify Sans, © 2021 The Pixelify Sans Project Authors, SIL Open Font License 1.1 (texte ci-dessous).",
+	"Police des titres : Press Start 2P, © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (texte ci-dessous).",
+	"Police du texte : Silkscreen, © 2001 The Silkscreen Project Authors, SIL Open Font License 1.1 (texte ci-dessous).",
 ]
-const CREDITS_FONT_LICENSE := "Pixelify Sans — SIL Open Font License 1.1"
+## Licence de chaque police, livrée avec le jeu : titre de la section, puis fichier.
+const CREDITS_FONT_LICENSES: Array[Array] = [
+	["Press Start 2P — SIL Open Font License 1.1", "res://assets/fonts/PressStart2P-OFL.txt"],
+	["Silkscreen — SIL Open Font License 1.1", "res://assets/fonts/Silkscreen-OFL.txt"],
+]
 const CREDITS_TOOLS := "Outils"
 const CREDITS_TOOLS_BODY := "Tests automatisés avec gdUnit4 (licence MIT), non inclus dans le jeu exporté."
 const CREDITS_THIRD_PARTY := "Composants tiers de Godot Engine"

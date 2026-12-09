@@ -1,8 +1,9 @@
 ## Fiche du personnage joueur, en bandeau d'une ligne juste au-dessus de la
 ## barre de commandes : nom, PV et CA, budget du tour (pastilles action,
 ## action bonus, réaction et jauge de déplacement, voir TurnBudget), effets,
-## ressources (Second Wind, Inspiration) et mains. Les dernières finissent
-## par « … » quand la place manque : le texte entier est dans leur infobulle.
+## ressources (Second Wind, Inspiration) et mains. Effets, ressources et mains
+## se partagent la place qui reste et finissent par « … » quand elle manque :
+## le texte entier est dans leur infobulle.
 class_name CharacterPanel
 extends HBoxContainer
 

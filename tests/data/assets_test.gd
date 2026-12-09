@@ -14,15 +14,19 @@ func test_every_asset_file_is_credited() -> void:
 	assert_str(credits).is_not_empty()
 	for path in ProjectFiles.under(ASSETS_DIR, ASSET_ENDINGS):
 		var relative := path.trim_prefix(ASSETS_DIR + "/")
-		# Le pack d'interface est crédité en bloc (`ui/*.png`).
-		var name := "ui/*.png" if relative.begins_with("ui/") else relative
-		assert_str(credits).override_failure_message("Ressource non créditée : %s" % relative).contains(name)
+		assert_str(credits).override_failure_message("Ressource non créditée : %s" % relative).contains(relative)
 
 
-func test_font_license_ships_with_the_font() -> void:
-	assert_bool(FileAccess.file_exists("res://assets/fonts/OFL.txt")).is_true()
+func test_each_font_ships_with_its_license() -> void:
 	var export_presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	assert_str(export_presets).contains("assets/fonts/OFL.txt")
+	assert_str(export_presets).contains("assets/fonts/*-OFL.txt")
+	var fonts := ProjectFiles.under(ASSETS_DIR + "/fonts", [".ttf"])
+	assert_int(fonts.size()).is_equal(2)
+	for path in fonts:
+		var license := path.get_basename() + "-OFL.txt"
+		assert_bool(FileAccess.file_exists(license)).override_failure_message("Sans licence : %s" % path).is_true()
+	for font_license: Array in Texts.CREDITS_FONT_LICENSES:
+		assert_bool(FileAccess.file_exists(font_license[1])).is_true()
 
 
 func test_every_character_has_a_sprite() -> void:

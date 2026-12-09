@@ -311,7 +311,7 @@ Les simplifications de règles sont listées dans `docs/rules-deviations.md`.
 
 ## Licence et attribution
 
-Le code du jeu (scripts GDScript, scènes, outils et tests) est publié sous licence MIT : voir `LICENSE`. Les contenus repris d'ailleurs gardent leur propre licence, détaillée ci-dessous et dans `assets/CREDITS.md` : règles du SRD 5.2.1 (CC-BY-4.0), graphismes et sons (CC0), police Pixelify Sans (OFL), gdUnit4 (MIT).
+Le code du jeu (scripts GDScript, scènes, outils et tests) est publié sous licence MIT : voir `LICENSE`. Les contenus repris d'ailleurs gardent leur propre licence, détaillée ci-dessous et dans `assets/CREDITS.md` : règles du SRD 5.2.1 (CC-BY-4.0), graphismes et sons (CC0), polices Press Start 2P et Silkscreen (OFL), gdUnit4 (MIT).
 
 Le projet n'accepte pas de contributions pour l'instant. Les rapports de bug sont les bienvenus dans les issues ; une faille de sécurité se signale en privé (voir `SECURITY.md`).
 

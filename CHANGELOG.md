@@ -17,6 +17,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 - L'image du jeu se calcule en 1280×720 et s'agrandit d'un nombre entier de fois, sans lissage : ×2 en 1440p, ×3 en 4K. C'est la base du rendu 1-bit tramé de la 1.9.0, qui doit rester net. Sur un écran 1080p, l'image reste en 1280×720 au centre, entourée de bandes.
 - Le plateau s'ajuste à la carte : une carte qui ne tient pas dans sa place prend des cases plus petites (51 px pour 10 × 10 au lieu de 64), centrées, avec des pions à l'échelle. Les cartes de l'histoire des gobelins (12 × 8) ne changent pas.
+- Rendu 1-bit (premier volet de l'habillage) : tout l'écran passe en deux couleurs, encre crème sur fond noir, et les gris deviennent une trame. Le thème suit : panneaux et boutons dessinés d'un trait de 2 px, bouton survolé ou enfoncé en négatif, bouton indisponible en pointillé. Le plateau garde ses tuiles en attendant ses nouveaux dessins.
+- Polices pixel : Press Start 2P pour les titres, Silkscreen pour le reste, en capitales, nettes à toutes les tailles (multiples de 8 px). Pixelify Sans et les panneaux du UI Pack RPG Expansion quittent le jeu.
+- Barre de commandes : quand les noms des actions ne tiennent pas en grand (six actions pour le Guerrier), ils passent en petit avant de laisser la place aux icônes seules, comme les réponses d'une question. Les boutons Attaque, Plus… et Fin de tour sont plus étroits.
+- Pastilles d'initiative : le nom en grand quand il tient, le score et l'état en petit.
 
 ### Technique
 

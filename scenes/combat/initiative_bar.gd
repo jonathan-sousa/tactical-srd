@@ -11,9 +11,9 @@ signal chip_hovered(combatant: Combatant, rect: Rect2)
 signal chip_unhovered
 signal chip_right_clicked(combatant: Combatant)
 
-const CHIP_WIDTH := 150.0
+const CHIP_WIDTH := 168.0
 const MIN_CHIP_WIDTH := 96.0
-const ROUND_FONT_SIZE := 15
+const ROUND_FONT_SIZE := 16
 
 var _entries: Array[InitiativeEntry] = []
 var _round_label: Label
@@ -98,8 +98,10 @@ class Chip:
 	signal right_clicked
 
 	const SPRITE_SIZE := 32.0
-	const NAME_FONT_SIZE := 14
-	const SMALL_FONT_SIZE := 12
+	## Le nom en grand s'il tient, sinon en petit ; le score et l'état en
+	## petit. La police pixel n'est nette qu'en multiples de 8 (voir Fonts).
+	const NAME_FONT_SIZE := 16
+	const SMALL_FONT_SIZE := 8
 	const BAR_HEIGHT := 5.0
 	const PIP_SIZE := 7.0
 	const PADDING := 5.0
@@ -148,15 +150,14 @@ class Chip:
 		var score := str(initiative)
 		var score_width := font.get_string_size(score, HORIZONTAL_ALIGNMENT_LEFT, -1.0, SMALL_FONT_SIZE).x
 		var name_color := Palette.GOLD if active else Palette.TEXT
+		var name := combatant.short_name()
+		var name_room := right - left - score_width - 4.0
+		var name_size := NAME_FONT_SIZE
+		if font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, name_size).x > name_room:
+			name_size = SMALL_FONT_SIZE
 		var baseline := PADDING + font.get_ascent(NAME_FONT_SIZE)
 		draw_string(
-			font,
-			Vector2(left, baseline),
-			combatant.short_name(),
-			HORIZONTAL_ALIGNMENT_LEFT,
-			right - left - score_width - 4.0,
-			NAME_FONT_SIZE,
-			name_color * fade
+			font, Vector2(left, baseline), name, HORIZONTAL_ALIGNMENT_LEFT, name_room, name_size, name_color * fade
 		)
 		draw_string(
 			font,
@@ -168,7 +169,7 @@ class Chip:
 			Palette.MUTED * fade
 		)
 		# Ligne 2 : barre de PV ; mourant, ses jets contre la mort à la place.
-		var bar := Rect2(left, baseline + 4.0, right - left, BAR_HEIGHT)
+		var bar := Rect2(left, baseline + 3.0, right - left, BAR_HEIGHT)
 		if combatant.is_dying():
 			_draw_death_saves(bar)
 		else:
