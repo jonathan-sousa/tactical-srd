@@ -128,6 +128,8 @@ Ce que ça demande : des noms de 20 caractères au plus en grand dans une colonn
 1. Direction A, menu par verbe, avec les coûts de B sur chaque ligne.
 2. Deux colonnes, plus rien en bas.
 3. Une sous-liste s'ouvre à la place du menu, avec un retour (« < Sorts », Échap) : le plateau reste entier.
+4. Coûts sur une ligne du menu : une lettre dans une case (A, B, R ; C pour la Concentration) ; la fiche les écrit en toutes lettres, et le survol en donne la définition.
+5. Un glossaire au survol, en cascade, comme dans Baldur's Gate 3 : un mot clé survolé ouvre sa définition, dont les mots clés s'ouvrent à leur tour. Survol seulement, sans bulle épinglée. Jalon E6.3, juste après les deux colonnes.
 
 ## Maquettes
 
@@ -141,4 +143,4 @@ Ce qu'elles vérifient : le plateau de 10×10 en cases de 64 px (640×640) entre
 
 ## Suite
 
-Le jalon est écrit dans `docs/plan-2.0.md` (E6.2), avant le plateau et les pions 32×32 (E6.3).
+Les jalons sont écrits dans `docs/plan-2.0.md` : E6.2 (deux colonnes), puis E6.3 (glossaire au survol), avant le plateau et les pions 32×32 (E6.4).
