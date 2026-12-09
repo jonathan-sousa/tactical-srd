@@ -123,12 +123,22 @@ La raison est la taille des cartes. E6 dessine des cases de 64 px (pions 32×32 
 
 Ce que ça demande : des noms de 20 caractères au plus en grand dans une colonne de 256 px (« Renvoi des morts-vivants » en a 24 : il passe en petit ou s'abrège dans la liste, en entier dans l'infobulle) ; la fiche du personnage redevient un bloc de plusieurs lignes, ce qui règle aussi la ligne coupée d'aujourd'hui.
 
-## Questions ouvertes
+## Décisions du commanditaire (2026-12-09)
 
-1. A, B, C, ou la recommandation (A avec les coûts de B) ?
-2. Deux colonnes, comme proposé, ou garder les commandes en bas ?
-3. Les sous-listes (Sorts, Actions) s'ouvrent-elles à la place du menu, avec un retour, ou à côté, par-dessus le bord du plateau ?
+1. Direction A, menu par verbe, avec les coûts de B sur chaque ligne.
+2. Deux colonnes, plus rien en bas.
+3. Une sous-liste s'ouvre à la place du menu, avec un retour (« < Sorts », Échap) : le plateau reste entier.
+
+## Maquettes
+
+Rendues par un scénario jetable sur le vrai combat (salle de 10×10, tir du Roublard, carte de jet), la colonne de gauche écrite à la main : Malevir et Alaina sont le Roublard renommé, leurs listes sont factices.
+
+- `maquettes/colonnes-menu.png` : Malevir après son tir, menu principal. L'action dépensée est tramée sur la fiche et sur la ligne Attaquer.
+- `maquettes/colonnes-sorts.png` : ses sorts ouverts à la place du menu, par niveau, avec les emplacements en cases ; Sommeil porte la Concentration (C) ; Bouclier, une réaction, est éteint pendant son propre tour.
+- `maquettes/colonnes-actions.png` : les actions d'Alaina ; Foncer, Se désengager et Se cacher montrent l'action éteinte et l'action bonus disponible (la Ruse).
+
+Ce qu'elles vérifient : le plateau de 10×10 en cases de 64 px (640×640) entre une colonne de 288 px et une de 320 px, marges de 8 px ; les noms de sorts en grand dans la colonne ; une liste de 12 lignes environ sous la fiche (Thorgrim au niveau 2 tient tout juste). Ce qu'elles ne montrent pas : la narration et l'aide du moment, prévues sous la carte de jet.
 
 ## Suite
 
-Après ses réponses : maquettes de la direction retenue dans la vraie scène, avec Malevir au niveau 2 (fiche d'essai, sorts factices, sans règle) et Rollo, en 720p et 1440p ; puis le jalon écrit dans `docs/plan-2.0.md`, avant E6.2.
+Le jalon est écrit dans `docs/plan-2.0.md` (E6.2), avant le plateau et les pions 32×32 (E6.3).
