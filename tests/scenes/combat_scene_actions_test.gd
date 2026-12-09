@@ -44,23 +44,35 @@ func test_bar_buttons_show_an_icon_above_their_name() -> void:
 	assert_object(_action_button(ReadyAction.ID).icon).is_same(Icons.of(ReadyAction.ID))
 
 
-func test_a_crowded_bar_shows_icons_only() -> void:
+func test_a_crowded_bar_shrinks_its_names_then_shows_icons_only() -> void:
 	await _start(FIGHTER_FIRST)
-	# À terre près d'une arme : Se relever et Ramasser s'ajoutent aux cinq
-	# actions courantes du Guerrier.
+	var bar := _command_bar()
+	var disengage := _action_button(StandardAction.DISENGAGE)
+	# À terre près d'une arme : Se relever et Ramasser s'ajoutent aux actions
+	# du Guerrier. Les noms rapetissent, à la taille native de la police.
 	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
 	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().cell + Vector2i(1, 0)))
 	_hud().refresh()
 	await _runner.simulate_frames(1)
-	var bar := _command_bar()
+	assert_bool(bar.is_compact()).is_false()
+	assert_str(disengage.text).is_equal(Texts.action_name(StandardAction.DISENGAGE))
+	assert_int(disengage.get_theme_font_size(&"font_size")).is_equal(CommandBar.LABEL_FONT_SIZES[-1])
+	# Même petits, les noms ne tiennent plus dans une barre réduite à sa
+	# largeur minimale (des boutons de MIN_SLOT_WIDTH) : icônes seules.
+	var width := bar.size.x
+	for button: Button in bar._labels:
+		button.custom_minimum_size.x = CommandBar.MIN_SLOT_WIDTH
+	bar.size.x = 0.0
+	bar.fit()
 	assert_bool(bar.is_compact()).is_true()
-	var disengage := _action_button(StandardAction.DISENGAGE)
 	assert_str(disengage.text).is_empty()
 	assert_object(disengage.icon).is_not_null()
 	# Le nom reste dans la bulle.
 	_action_bar()._on_action_hovered(StandardAction.DISENGAGE, disengage)
 	assert_str(_action_tip().text()).contains(Texts.action_name(StandardAction.DISENGAGE))
-	# Debout, l'arme ramassée ailleurs : les noms reviennent.
+	# Debout, l'arme ramassée ailleurs, la barre à sa largeur : les noms
+	# reviennent.
+	bar.size.x = width
 	Effects.remove_effect(_state(), _fighter(), Effect.PRONE)
 	_state().ground.clear()
 	_hud().refresh()

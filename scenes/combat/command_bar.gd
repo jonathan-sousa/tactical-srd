@@ -36,27 +36,27 @@ const BUTTON_HEIGHT := 68.0
 const FLYOUT_ROW_HEIGHT := 48.0
 ## Largeur d'un bouton d'action : la plus grande, et la plus petite quand
 ## beaucoup d'actions de situation se présentent à la fois (icône seule).
-const SLOT_WIDTH := 156.0
+const SLOT_WIDTH := 176.0
 const MIN_SLOT_WIDTH := 64.0
-const ATTACK_WIDTH := 160.0
-const MORE_WIDTH := 88.0
-const END_TURN_WIDTH := 160.0
+const ATTACK_WIDTH := 148.0
+const MORE_WIDTH := 72.0
+const END_TURN_WIDTH := 128.0
 const FLYOUT_WIDTH := 236.0
-const BADGE_FONT_SIZE := 12
-const SLOT_FONT_SIZE := 15
-const HEADER_FONT_SIZE := 13
+const BADGE_FONT_SIZE := 8
+const SLOT_FONT_SIZE := 16
+const HEADER_FONT_SIZE := 16
+## Tailles du nom d'un bouton d'action ou d'une réponse, de la plus grande :
+## la police pixel n'est nette qu'en multiples de 8 (voir Fonts). Si aucun nom
+## ne tient à la plus petite, tous passent en icône seule.
+const LABEL_FONT_SIZES: Array[int] = [16, 8]
 ## Écart entre un volet et son bouton, en pixels.
 const FLYOUT_GAP := 6.0
 ## Question : largeur du bouton de retour, et la plus grande largeur d'une
 ## réponse (sans icône, une réponse est une phrase).
 const BACK_WIDTH := 104.0
 const CHOICE_MAX_WIDTH := 320.0
-## Réponses : texte plus petit et marges plus fines que la barre, pour que
-## les réponses de Préparer gardent leur nom. S'il manque de la place, le
-## texte descend jusqu'à CHOICE_MIN_FONT_SIZE avant de passer en icônes
-## seules.
-const CHOICE_FONT_SIZE := 13
-const CHOICE_MIN_FONT_SIZE := 11
+## Réponses : marges plus fines que la barre, pour que les réponses de
+## Préparer gardent leur nom.
 const CHOICE_MARGIN := 6.0
 ## Touches des réponses d'une question, dans l'ordre.
 const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0]
@@ -127,8 +127,9 @@ func _ready() -> void:
 	end_turn_button.custom_minimum_size = Vector2(END_TURN_WIDTH, BUTTON_HEIGHT)
 	end_turn_button.focus_mode = Control.FOCUS_NONE
 	end_turn_button.text = Texts.END_TURN
-	end_turn_button.add_theme_font_size_override(&"font_size", 18)
-	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_focus_color"]:
+	end_turn_button.add_theme_font_size_override(&"font_size", SLOT_FONT_SIZE)
+	# Au survol, le bouton s'inverse (thème) : le texte prend la couleur du fond.
+	for color_name: StringName in [&"font_color", &"font_focus_color"]:
 		end_turn_button.add_theme_color_override(color_name, Palette.GOLD)
 	add_badge(end_turn_button, Texts.END_TURN_KEY)
 
@@ -205,7 +206,7 @@ func choose(labels: PackedStringArray, icons: Array[Texture2D], back_text: Strin
 		button.tooltip_text = labels[i]
 		button.clip_text = true
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		button.add_theme_font_size_override(&"font_size", CHOICE_FONT_SIZE)
+		button.add_theme_font_size_override(&"font_size", SLOT_FONT_SIZE)
 		button.custom_minimum_size = Vector2(MIN_SLOT_WIDTH, BUTTON_HEIGHT)
 		for style_name: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
 			var style := button.get_theme_stylebox(style_name).duplicate() as StyleBox
@@ -312,8 +313,9 @@ func close_flyouts() -> void:
 
 
 ## Largeur des boutons d'action : la plus grande qui laisse tout tenir sur
-## une ligne. Si un nom ne tient plus, tous les boutons passent en icône
-## seule. À rappeler quand une action de situation apparaît ou part.
+## une ligne. Si un nom ne tient plus, tous les noms rapetissent, puis tous
+## les boutons passent en icône seule. À rappeler quand une action de
+## situation apparaît ou part.
 func fit() -> void:
 	var slots: Array[Button] = []
 	for box: Container in [_common, _situational]:
@@ -326,20 +328,22 @@ func fit() -> void:
 	var width := SLOT_WIDTH
 	if not slots.is_empty():
 		width = clampf(floorf((room - separation * slots.size()) / slots.size()), MIN_SLOT_WIDTH, SLOT_WIDTH)
-	_compact = false
+	var labels: Array[String] = []
 	for slot in slots:
 		slot.custom_minimum_size.x = width
-		if not _label_fits(slot, width):
-			_compact = true
+		labels.append(_labels[slot])
+	var font_size := _fitting_font_size(slots, labels, width)
+	_compact = font_size == 0
 	for slot in slots:
+		slot.add_theme_font_size_override(&"font_size", maxi(font_size, LABEL_FONT_SIZES[-1]))
 		slot.text = "" if _compact else _labels[slot]
 		# Sans texte, l'icône se centre aussi en hauteur.
 		slot.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER if _compact else VERTICAL_ALIGNMENT_TOP
 
 
 ## Largeur des réponses d'une question : tout sur une ligne. Si un nom ne
-## tient pas, toutes les réponses à icône passent en icône seule, comme la
-## barre (le nom reste dans l'infobulle).
+## tient pas, les noms rapetissent puis toutes les réponses à icône passent
+## en icône seule, comme la barre (le nom reste dans l'infobulle).
 func _fit_choices() -> void:
 	var buttons := choice_buttons()
 	if buttons.is_empty():
@@ -352,37 +356,45 @@ func _fit_choices() -> void:
 	)
 	for button in buttons:
 		button.custom_minimum_size.x = width
-	# La plus grande taille de texte où tous les noms tiennent ; aucune :
-	# icônes seules (tout ou rien, pour une rangée régulière).
-	var compact := true
-	var font_size := CHOICE_FONT_SIZE
-	while font_size >= CHOICE_MIN_FONT_SIZE:
-		if _choices_fit(buttons, width, font_size):
-			compact = false
-			break
-		font_size -= 1
+	# Seules les réponses à icône peuvent cacher leur nom : tout ou rien,
+	# pour une rangée régulière. Les autres sont des phrases, coupées en « … ».
+	var with_icons: Array[Button] = []
+	var labels: Array[String] = []
+	for i in buttons.size():
+		if buttons[i].icon != null:
+			with_icons.append(buttons[i])
+			labels.append(_choice_labels[i])
+	var font_size := _fitting_font_size(with_icons, labels, width)
+	var compact := font_size == 0
 	for i in buttons.size():
 		var button := buttons[i]
-		button.add_theme_font_size_override(&"font_size", maxi(font_size, CHOICE_MIN_FONT_SIZE))
+		button.add_theme_font_size_override(&"font_size", maxi(font_size, LABEL_FONT_SIZES[-1]))
 		if button.icon != null:
 			button.text = "" if compact else _choice_labels[i]
 			button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER if compact else VERTICAL_ALIGNMENT_TOP
 
 
-## Les noms des réponses à icône tiennent-ils dans `width`, à cette taille ?
-func _choices_fit(buttons: Array[Button], width: float, font_size: int) -> bool:
-	for i in buttons.size():
-		var button := buttons[i]
-		if button.icon == null:
-			continue
-		var font := button.get_theme_font(&"font")
-		var needed := (
-			font.get_string_size(_choice_labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
-			+ button.get_theme_stylebox(&"normal").get_minimum_size().x
-		)
-		if needed > width:
-			return false
-	return true
+## La plus grande taille de LABEL_FONT_SIZES où chaque nom (`labels[i]`
+## sur `buttons[i]`) tient dans `width` ; 0 si aucune.
+func _fitting_font_size(buttons: Array[Button], labels: Array[String], width: float) -> int:
+	for font_size: int in LABEL_FONT_SIZES:
+		var fits := true
+		for i in buttons.size():
+			var needed := (
+				(
+					buttons[i]
+					. get_theme_font(&"font")
+					. get_string_size(labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size)
+					. x
+				)
+				+ buttons[i].get_theme_stylebox(&"normal").get_minimum_size().x
+			)
+			if needed > width:
+				fits = false
+				break
+		if fits:
+			return font_size
+	return 0
 
 
 func _build_choice_row() -> void:
@@ -400,12 +412,6 @@ func _build_choice_row() -> void:
 	_choice_back_button.pressed.connect(choice_picked.emit.bind(-1))
 	add_badge(_choice_back_button, Texts.ESCAPE_KEY)
 	_choice_row.add_child(_choice_back_button)
-
-
-func _label_fits(slot: Button, width: float) -> bool:
-	var font := slot.get_theme_font(&"font")
-	var text_width := font.get_string_size(_labels[slot], HORIZONTAL_ALIGNMENT_LEFT, -1.0, SLOT_FONT_SIZE).x
-	return text_width + slot.get_theme_stylebox(&"normal").get_minimum_size().x <= width
 
 
 ## L'icône au-dessus du nom, centrée.

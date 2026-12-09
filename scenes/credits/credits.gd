@@ -7,8 +7,6 @@ extends Control
 
 const HEADING_COLOR := Palette.GOLD
 const MUTED_COLOR := Palette.MUTED
-## Texte de la licence de la police, livré avec le jeu (voir export_presets.cfg).
-const FONT_LICENSE_PATH := "res://assets/fonts/OFL.txt"
 
 @onready var _credits_title_label: Label = %CreditsTitleLabel
 @onready var _credits_body_label: RichTextLabel = %CreditsBodyLabel
@@ -62,8 +60,10 @@ func _fill() -> void:
 		_paragraph("\n".join(lines), MUTED_COLOR)
 
 	_heading(Texts.CREDITS_LICENSES)
-	_subheading(Texts.CREDITS_FONT_LICENSE)
-	_paragraph(FileAccess.get_file_as_string(FONT_LICENSE_PATH), MUTED_COLOR)
+	# Textes des licences des polices, livrés avec le jeu (voir export_presets.cfg).
+	for font_license: Array in Texts.CREDITS_FONT_LICENSES:
+		_subheading(font_license[0])
+		_paragraph(FileAccess.get_file_as_string(font_license[1]), MUTED_COLOR)
 	var licenses: Dictionary = Engine.get_license_info()
 	for name: String in licenses:
 		_subheading(name)

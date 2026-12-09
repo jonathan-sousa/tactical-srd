@@ -4,6 +4,13 @@
 class_name Palette
 extends RefCounted
 
+## Les deux couleurs de l'écran : tout ce qui est dessiné passe par le filtre
+## 1-bit (ScreenFilter), qui ramène chaque pixel à l'une ou à l'autre.
+## Encre claire, pour le texte et les traits.
+const INK := Color(0.925, 0.894, 0.816)
+## Fond sombre.
+const PAPER := Color(0.055, 0.051, 0.078)
+
 ## Or : titres, tour en cours, combattant actif.
 const GOLD := Color(1.0, 0.85, 0.3)
 ## Texte courant, clair sur fond sombre.
