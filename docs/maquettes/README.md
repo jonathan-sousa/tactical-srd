@@ -26,3 +26,13 @@ Seconde planche, rendue dans la vraie scène de combat par un scénario jetable,
 
 - `combat-32px.png` : le tir du Roublard ; pions des packs CC0 « 1-Bit Doom… » de B77345-100 (OpenGameArt), décor provisoire en 12×12 (Urizen OneBit de vurmux, CC0) ; interface actuelle passée au filtre, pas encore redessinée.
 - `recit-trame.png` : une page de récit maquettée, avec une illustration de Howard Pyle (*Howard Pyle's Book of Pirates*, domaine public, Project Gutenberg n° 26862) tramée par le même filtre.
+
+## Écran de combat en deux colonnes (9 décembre 2026)
+
+Maquettes de l'étude `docs/conception-combat.md`, rendues sur le vrai combat par un scénario jetable ; la colonne de gauche y est écrite à la main.
+
+- `colonnes-menu.png` : fiche du personnage sur plusieurs lignes et menu par verbe, après une action dépensée.
+- `colonnes-sorts.png` : une sous-liste ouverte à la place du menu, les sorts par niveau avec leurs emplacements.
+- `colonnes-actions.png` : une action prenable par deux coûts (la Ruse du Roublard).
+
+Elles révisent une ligne de « Ce qu'elles fixent » : les commandes quittent le bas de l'écran pour la colonne de gauche, la carte de jet et la narration occupent celle de droite.
