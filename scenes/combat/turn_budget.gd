@@ -1,23 +1,25 @@
-## Budget du tour d'un personnage, à lire d'un coup d'œil : trois pastilles
-## (action, action bonus, réaction), pleines si disponibles, vides si
-## dépensées ; puis le déplacement en jauge de cases. Le tout sur une ligne,
-## dans le bandeau de la fiche (CharacterPanel).
+## Budget du tour d'un personnage, à lire d'un coup d'œil, sur deux lignes
+## de la fiche (CharacterPanel) : les cases de l'action, de l'action bonus et
+## de la réaction, chacune avec son nom, tramées une fois dépensées (les
+## mêmes cases que sur les lignes du menu, voir CostBox) ; puis le
+## déplacement restant, en chiffres et en jauge de cases.
 ##
 ## Note Godot : un Control qui redéfinit _draw dessine lui-même son contenu,
 ## comme un <canvas>. queue_redraw() demande à le redessiner.
 class_name TurnBudget
 extends Control
 
-const PIP_RADIUS := 7.0
-const ROW_HEIGHT := 22.0
-const FONT_SIZE := 15
-const GAUGE_HEIGHT := 9.0
-const GAUGE_GAP := 3.0
-## Largeur de la jauge de déplacement, quelle que soit la vitesse.
-const GAUGE_WIDTH := 96.0
-## Écart entre deux pastilles, et avant le déplacement.
-const ITEM_GAP := 18.0
-const EMPTY_GAUGE_COLOR := Color(0.16, 0.11, 0.08)
+const ROW_HEIGHT := 24.0
+## Le nom à côté de la case : petit, la lettre dans la case est en grand.
+const NAME_FONT_SIZE := 8
+const FONT_SIZE := 16
+const GAUGE_HEIGHT := 8.0
+const GAUGE_GAP := 2.0
+## Largeur la plus petite de la jauge de déplacement.
+const MIN_GAUGE_WIDTH := 48.0
+## Écart entre deux cases, et entre une case et son nom.
+const ITEM_GAP := 12.0
+const NAME_GAP := 4.0
 
 var action_available := true
 var bonus_available := true
@@ -36,67 +38,52 @@ func set_budget(p_action: bool, p_bonus: bool, p_reaction: bool, p_movement_left
 	reaction_available = p_reaction
 	movement_left = p_movement_left
 	speed = p_speed
-	update_minimum_size()
 	queue_redraw()
 
 
-## Note Godot : un conteneur place ses enfants selon leur taille minimale ;
-## celle-ci suit le texte, qui change avec le déplacement restant.
 func _get_minimum_size() -> Vector2:
-	var font := get_theme_font(&"font", &"Label")
-	var movement_width := (
-		font.get_string_size(HudTexts.budget_movement(movement_left, speed), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	)
-	return Vector2(_pips_width(font) + movement_width + 12.0 + GAUGE_WIDTH, ROW_HEIGHT)
-
-
-func _pips_width(font: Font) -> float:
-	var width := 0.0
-	for label: String in [Texts.BUDGET_ACTION, Texts.BUDGET_BONUS, Texts.BUDGET_REACTION]:
-		width += PIP_RADIUS * 2.0 + 6.0 + font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-		width += ITEM_GAP
-	return width
+	return Vector2(0, ROW_HEIGHT * 2.0 + 4.0)
 
 
 func _draw() -> void:
 	var font := get_theme_font(&"font", &"Label")
 	var x := 0.0
-	var baseline := ROW_HEIGHT / 2.0 + FONT_SIZE / 3.0
-	for pip: Array in [
-		[Texts.BUDGET_ACTION, action_available, Palette.ACTION],
-		[Texts.BUDGET_BONUS, bonus_available, Palette.BONUS_ACTION],
-		[Texts.BUDGET_REACTION, reaction_available, Palette.REACTION],
+	for cost: Array in [
+		[Action.Cost.ACTION, Texts.BUDGET_ACTION, action_available],
+		[Action.Cost.BONUS_ACTION, Texts.BUDGET_BONUS, bonus_available],
+		[Action.Cost.REACTION, Texts.BUDGET_REACTION, reaction_available],
 	]:
-		var label: String = pip[0]
-		var available: bool = pip[1]
-		var color: Color = pip[2]
-		var center := Vector2(x + PIP_RADIUS, ROW_HEIGHT / 2.0)
-		if available:
-			draw_circle(center, PIP_RADIUS, color)
-		draw_arc(center, PIP_RADIUS, 0.0, TAU, 24, color, 2.0)
-		var text_color := Palette.TEXT if available else Palette.MUTED
-		draw_string(
-			font,
-			Vector2(center.x + PIP_RADIUS + 6.0, baseline),
-			label,
-			HORIZONTAL_ALIGNMENT_LEFT,
-			-1,
-			FONT_SIZE,
-			text_color
+		# Seule la case est tramée : le mot, en petit, deviendrait illisible.
+		var available: bool = cost[2]
+		CostBox.draw_box(
+			self,
+			Rect2(Vector2(x, (ROW_HEIGHT - CostBox.SIZE.y) / 2.0), CostBox.SIZE),
+			Texts.COST_LETTERS[cost[0]],
+			not available
 		)
-		x += PIP_RADIUS * 2.0 + 6.0 + font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + ITEM_GAP
+		x += CostBox.SIZE.x + NAME_GAP
+		var label := (cost[1] as String).to_upper()
+		var baseline := (ROW_HEIGHT + font.get_ascent(NAME_FONT_SIZE) - font.get_descent(NAME_FONT_SIZE)) / 2.0
+		draw_string(font, Vector2(x, baseline), label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAME_FONT_SIZE, Palette.INK)
+		x += font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAME_FONT_SIZE).x + ITEM_GAP
 
 	# Déplacement : « Déplacement 4 / 6 », puis une case de jauge par case.
 	var movement_text := HudTexts.budget_movement(movement_left, speed)
-	draw_string(font, Vector2(x, baseline), movement_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Palette.TEXT)
-	var gauge_x := x + font.get_string_size(movement_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + 12.0
+	var row_y := ROW_HEIGHT + 4.0
+	var baseline_2 := row_y + (ROW_HEIGHT + font.get_ascent(FONT_SIZE) - font.get_descent(FONT_SIZE)) / 2.0
+	draw_string(font, Vector2(0, baseline_2), movement_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, Palette.INK)
+	var gauge_x := font.get_string_size(movement_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE).x + 8.0
+	var gauge_width := maxf(MIN_GAUGE_WIDTH, size.x - gauge_x)
 	var squares := maxi(speed, movement_left)
 	if squares <= 0:
 		return
-	var cell_width := (GAUGE_WIDTH - GAUGE_GAP * (squares - 1)) / squares
+	var cell_width := (gauge_width - GAUGE_GAP * (squares - 1)) / squares
 	for i in squares:
 		var rect := Rect2(
-			Vector2(gauge_x + i * (cell_width + GAUGE_GAP), (ROW_HEIGHT - GAUGE_HEIGHT) / 2.0),
+			Vector2(gauge_x + i * (cell_width + GAUGE_GAP), row_y + (ROW_HEIGHT - GAUGE_HEIGHT) / 2.0),
 			Vector2(cell_width, GAUGE_HEIGHT)
 		)
-		draw_rect(rect, Palette.MOVEMENT if i < movement_left else EMPTY_GAUGE_COLOR)
+		if i < movement_left:
+			draw_rect(rect, Palette.INK)
+		else:
+			draw_rect(rect, Palette.SPENT, false, 2.0)

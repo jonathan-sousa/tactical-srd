@@ -1,5 +1,5 @@
 ## Questions posées au joueur pendant le combat : réaction (oui ou non),
-## choix parmi plusieurs réponses dans la barre, action préparée qui se
+## choix parmi plusieurs réponses, à la place du menu de commandes, action préparée qui se
 ## déclenche (case d'un déplacement, cibles des fléchettes). Nœud enfant de
 ## la scène : il lit l'état partagé (CombatSession) et règle lui-même ses
 ## boutons Oui et Non ; la case d'un déplacement préparé lui arrive par le
@@ -42,7 +42,9 @@ func connect_views() -> void:
 	session.decision_no_button.shortcut = KeyMap.shortcut(KEY_N)
 	session.decision_yes_button.pressed.connect(func() -> void: decision_answered.emit(true))
 	session.decision_no_button.pressed.connect(func() -> void: decision_answered.emit(false))
-	session.decision_panel.hide()
+	for button: Button in [session.decision_yes_button, session.decision_no_button]:
+		button.custom_minimum_size = Vector2(0, CommandMenu.ROW_HEIGHT)
+	_show_panel(false)
 
 
 ## Pose au joueur la question qui correspond à la décision, et renvoie
@@ -253,7 +255,7 @@ func _pick_readied_darts(readier: Combatant, item: MagicItemDef, charges: int) -
 ## Affiche une question avec une réponse par option (touches 1, 2…), plus
 ## « Non » (N) si `can_decline`. Renvoie l'indice choisi, -1 pour « Non ».
 func ask_choice(question: String, options: PackedStringArray, can_decline: bool = false) -> int:
-	# Pendant la question, la barre d'actions est grisée : ses touches 1, 2…
+	# Pendant la question, le menu d'actions est grisée : ses touches 1, 2…
 	# sont celles des réponses.
 	var was_busy := session.busy
 	session.busy = true
@@ -263,14 +265,17 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 	session.decision_no_button.visible = can_decline
 	var buttons: Array[Button] = []
 	for i in options.size():
-		var button := Button.new()
+		var button := CommandMenu.make_row()
 		button.text = PromptTexts.choice_option(options[i], i + 1)
-		button.custom_minimum_size = Vector2(120, 44)
+		# Une réponse longue passe à la ligne : sa touche, à la fin, reste lisible.
+		button.clip_text = false
+		button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		# Sans focus : Espace (fin de tour, Pas à pas) ne doit jamais valider
 		# une réponse. On répond par un clic ou par sa touche.
 		button.focus_mode = Control.FOCUS_NONE
-		if i < CommandBar.CHOICE_KEYS.size():
-			button.shortcut = KeyMap.shortcut(CommandBar.CHOICE_KEYS[i])
+		if i < CommandMenu.CHOICE_KEYS.size():
+			button.shortcut = KeyMap.shortcut(CommandMenu.CHOICE_KEYS[i])
 		else:
 			button.text = options[i]
 		button.pressed.connect(func() -> void: choice_made.emit(i))
@@ -280,7 +285,7 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 	var on_no := func(_accepted: bool) -> void: choice_made.emit(-1)
 	if can_decline:
 		decision_answered.connect(on_no)
-	session.decision_panel.show()
+	_show_panel(true)
 	var picked: int = await choice_made
 	if can_decline:
 		decision_answered.disconnect(on_no)
@@ -288,7 +293,7 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 		button.queue_free()
 	session.decision_yes_button.show()
 	session.decision_no_button.show()
-	session.decision_panel.hide()
+	_show_panel(false)
 	session.busy = was_busy
 	hud.refresh()
 	return picked
@@ -297,9 +302,16 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 ## Affiche une question Oui / Non et attend la réponse du joueur.
 func _ask(question: String) -> bool:
 	_decision_question_label.text = question
-	session.decision_panel.show()
+	_show_panel(true)
 	# Note GDScript : `await` sur un signal attend son émission et renvoie
 	# ses arguments (ici le booléen de la réponse).
 	var accepted: bool = await decision_answered
-	session.decision_panel.hide()
+	_show_panel(false)
 	return accepted
+
+
+## La question prend la place du menu de commandes, dans la colonne de
+## gauche, et le rend une fois répondue.
+func _show_panel(shown: bool) -> void:
+	session.decision_panel.visible = shown
+	session.command_menu.visible = not shown

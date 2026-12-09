@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://scenes/combat/character_panel.gd" id="4_panel"]
 [ext_resource type="Script" path="res://scenes/combat/combat_log.gd" id="5_log"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="6_pause"]
-[ext_resource type="Script" path="res://scenes/combat/command_bar.gd" id="7_bar"]
+[ext_resource type="Script" path="res://scenes/combat/command_menu.gd" id="7_menu"]
 [ext_resource type="Script" path="res://ui/roll_card.gd" id="8_roll"]
 [ext_resource type="Script" path="res://scenes/combat/event_player.gd" id="9_events"]
 [ext_resource type="Script" path="res://scenes/combat/turn_banner.gd" id="15_banner"]
@@ -81,9 +81,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 24
+theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 24
+theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 4
 
 [node name="Layout" type="VBoxContainer" parent="Hud/Root"]
@@ -117,7 +117,88 @@ toggle_mode = true
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="LeftColumn" type="VBoxContainer" parent="Hud/Root/Layout/Middle"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(288, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="CharacterPanel" type="PanelContainer" parent="Hud/Root/Layout/Middle/LeftColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("4_panel")
+
+[node name="Lines" type="VBoxContainer" parent="Hud/Root/Layout/Middle/LeftColumn/CharacterPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="NameLabel" type="Label" parent="Hud/Root/Layout/Middle/LeftColumn/CharacterPanel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+
+[node name="HpLabel" type="Label" parent="Hud/Root/Layout/Middle/LeftColumn/CharacterPanel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ResourcesLabel" type="Label" parent="Hud/Root/Layout/Middle/LeftColumn/CharacterPanel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 8
+
+[node name="EffectsLabel" type="Label" parent="Hud/Root/Layout/Middle/LeftColumn/CharacterPanel/Lines"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 8
+
+[node name="DecisionPanel" type="PanelContainer" parent="Hud/Root/Layout/Middle/LeftColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Content" type="VBoxContainer" parent="Hud/Root/Layout/Middle/LeftColumn/DecisionPanel"]
+layout_mode = 2
 theme_override_constants/separation = 16
+
+[node name="DecisionQuestionLabel" type="Label" parent="Hud/Root/Layout/Middle/LeftColumn/DecisionPanel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Buttons" type="VBoxContainer" parent="Hud/Root/Layout/Middle/LeftColumn/DecisionPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="DecisionYesButton" type="Button" parent="Hud/Root/Layout/Middle/LeftColumn/DecisionPanel/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+
+[node name="DecisionNoButton" type="Button" parent="Hud/Root/Layout/Middle/LeftColumn/DecisionPanel/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+
+[node name="CommandMenu" type="PanelContainer" parent="Hud/Root/Layout/Middle/LeftColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("7_menu")
+
+[node name="EndTurnButton" type="Button" parent="Hud/Root/Layout/Middle/LeftColumn/CommandMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
 
 [node name="BoardArea" type="Control" parent="Hud/Root/Layout/Middle"]
 unique_name_in_owner = true
@@ -138,87 +219,17 @@ unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("8_roll")
 
-[node name="StatusLine" type="Control" parent="Hud/Root/Layout"]
-custom_minimum_size = Vector2(0, 22)
+[node name="NarrationLabel" type="Label" parent="Hud/Root/Layout/Middle/SidePanel"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-
-[node name="NarrationLabel" type="Label" parent="Hud/Root/Layout/StatusLine"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-horizontal_alignment = 1
-vertical_alignment = 1
-text_overrun_behavior = 3
-
-[node name="HintLabel" type="Label" parent="Hud/Root/Layout/StatusLine"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-horizontal_alignment = 1
-vertical_alignment = 2
 autowrap_mode = 3
-max_lines_visible = 2
 
-[node name="Bottom" type="VBoxContainer" parent="Hud/Root/Layout"]
+[node name="HintLabel" type="Label" parent="Hud/Root/Layout/Middle/SidePanel"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
-
-[node name="CharacterPanel" type="HBoxContainer" parent="Hud/Root/Layout/Bottom"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
-layout_mode = 2
-theme_override_constants/separation = 18
-script = ExtResource("4_panel")
-
-[node name="NameLabel" type="Label" parent="Hud/Root/Layout/Bottom/CharacterPanel"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"AccentLabel"
-theme_override_font_sizes/font_size = 17
-
-[node name="HpLabel" type="Label" parent="Hud/Root/Layout/Bottom/CharacterPanel"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="EffectsLabel" type="Label" parent="Hud/Root/Layout/Bottom/CharacterPanel"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_horizontal = 3
-clip_text = true
-text_overrun_behavior = 3
-theme_override_font_sizes/font_size = 14
-
-[node name="ResourcesLabel" type="Label" parent="Hud/Root/Layout/Bottom/CharacterPanel"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 1
-size_flags_horizontal = 3
-clip_text = true
-text_overrun_behavior = 3
-theme_override_font_sizes/font_size = 14
-
-[node name="CommandBar" type="PanelContainer" parent="Hud/Root/Layout/Bottom"]
-unique_name_in_owner = true
-layout_mode = 2
-script = ExtResource("7_bar")
-
-[node name="EndTurnButton" type="Button" parent="Hud/Root/Layout/Bottom/CommandBar"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
+autowrap_mode = 3
 
 [node name="TurnBanner" type="PanelContainer" parent="Hud/Root/Layout/Middle/BoardArea"]
 unique_name_in_owner = true
@@ -263,51 +274,6 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-
-[node name="DecisionPanel" type="PanelContainer" parent="Hud/Root/Layout/Middle/BoardArea"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-grow_horizontal = 2
-grow_vertical = 2
-offset_left = -290.0
-offset_top = -80.0
-offset_right = 290.0
-offset_bottom = 80.0
-
-[node name="Content" type="VBoxContainer" parent="Hud/Root/Layout/Middle/BoardArea/DecisionPanel"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 16
-
-[node name="DecisionQuestionLabel" type="Label" parent="Hud/Root/Layout/Middle/BoardArea/DecisionPanel/Content"]
-unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Buttons" type="HFlowContainer" parent="Hud/Root/Layout/Middle/BoardArea/DecisionPanel/Content"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 10
-
-[node name="DecisionYesButton" type="Button" parent="Hud/Root/Layout/Middle/BoardArea/DecisionPanel/Content/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 44)
-layout_mode = 2
-focus_mode = 0
-
-[node name="DecisionNoButton" type="Button" parent="Hud/Root/Layout/Middle/BoardArea/DecisionPanel/Content/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 44)
-layout_mode = 2
-focus_mode = 0
 
 [node name="LogDrawer" type="PanelContainer" parent="Hud"]
 unique_name_in_owner = true

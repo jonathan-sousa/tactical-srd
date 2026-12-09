@@ -184,7 +184,7 @@ static func assist_prompt(ally: Combatant) -> String:
 	return "Aider %s : avec quelle compétence ?" % ally.display_name
 
 
-## Magie : le nombre de charges, dans la barre.
+## Magie : le nombre de charges, dans le menu.
 static func magic_charges_option(charges: int, darts: int) -> String:
 	return "%s : %s" % [HudTexts.count(charges, "charge"), HudTexts.count(darts, "fléchette")]
 

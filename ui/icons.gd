@@ -1,4 +1,4 @@
-## Icônes de la barre de commandes : une par action et par option à mains
+## Icônes de le menu de commandes : une par action et par option à mains
 ## nues. Elles viennent d'une planche (assets/icons/commands.png), une bande
 ## de tuiles de 32 px : le 1-Bit Pack de Kenney. La planche garde aussi les
 ## icônes des objets (armes de Tiny Dungeon, baguette), mais chaque objet

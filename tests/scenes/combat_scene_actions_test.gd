@@ -1,4 +1,4 @@
-## Scène de combat : barre de commandes et actions du joueur.
+## Scène de combat : menu de commandes et actions du joueur.
 extends "res://tests/helpers/combat_scene_suite.gd"
 
 const RecordedGames := preload("res://tests/helpers/recorded_games.gd")
@@ -28,57 +28,58 @@ func test_starting_a_combat_logs_no_error() -> void:
 	await assert_error(func() -> void: await _start(FIGHTER_FIRST)).is_success()
 
 
-func test_bar_buttons_show_an_icon_above_their_name() -> void:
+func test_menu_rows_show_an_icon_a_name_a_key_and_a_cost() -> void:
 	await _start(FIGHTER_FIRST)
 	var dash := _action_button(StandardAction.DASH)
 	assert_object(dash.icon).is_same(Icons.of(StandardAction.DASH))
 	assert_str(dash.text).is_equal(Texts.action_name(StandardAction.DASH))
-	assert_int(dash.vertical_icon_alignment).is_equal(VERTICAL_ALIGNMENT_TOP)
-	assert_bool(_command_bar().is_compact()).is_false()
-	# Le bouton Attaque montre l'arme choisie ; le volet, chaque arme.
+	assert_str(_badge(dash)).is_equal("1")
+	assert_str(_cost_box(dash).letter).is_equal(Texts.COST_LETTERS[Action.Cost.ACTION])
+	assert_bool(_cost_box(dash).spent).is_false()
+	# La ligne Attaquer montre l'arme choisie ; sa page, chaque arme.
 	var weapon: WeaponDef = _scene.session.weapon
-	assert_object(_command_bar().attack_button.icon).is_same(weapon.icon)
+	assert_object(_command_menu().attack_button.icon).is_same(weapon.icon)
+	assert_str(_badge(_command_menu().attack_button)).is_equal(HudTexts.weapon_button(_fighter(), weapon).to_upper())
 	var buttons: Dictionary = _scene.session.weapon_buttons
 	for each: WeaponDef in buttons:
 		assert_object((buttons[each] as Button).icon).is_same(each.icon)
 	assert_object(_action_button(ReadyAction.ID).icon).is_same(Icons.of(ReadyAction.ID))
+	# L'action dépensée (3 : Esquiver), la case des autres actions est
+	# tramée ; pas celle de l'action bonus.
+	_runner.simulate_key_pressed(KEY_3)
+	await _settle()
+	assert_bool(_cost_box(_action_button(HideAction.ID)).spent).is_true()
+	assert_bool(_cost_box(_action_button(SecondWindAction.ID)).spent).is_false()
 
 
-func test_a_crowded_bar_shrinks_its_names_then_shows_icons_only() -> void:
+func test_categories_open_in_place_of_the_menu() -> void:
 	await _start(FIGHTER_FIRST)
-	var bar := _command_bar()
-	var disengage := _action_button(StandardAction.DISENGAGE)
-	# À terre près d'une arme : Se relever et Ramasser s'ajoutent aux actions
-	# du Guerrier. Les noms rapetissent, à la taille native de la police.
-	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _fighter(), _fighter(), Effect.Expiry.UNTIL_REMOVED))
-	_state().ground.append(GroundItem.new(_fighter().definition.weapons[0], _fighter().cell + Vector2i(1, 0)))
+	var menu := _command_menu()
+	# Le Guerrier a Second souffle, dans Capacités ; Foncer est dans Actions.
+	assert_bool(menu.features_button.visible).is_true()
+	assert_bool(menu.is_in_page(_action_button(SecondWindAction.ID))).is_true()
+	assert_bool(_action_button(StandardAction.DASH).is_visible_in_tree()).is_false()
+	menu.actions_button.pressed.emit()
+	assert_bool(menu.is_page_open()).is_true()
+	assert_bool(menu.actions_button.is_visible_in_tree()).is_false()
+	assert_bool(_action_button(StandardAction.DASH).is_visible_in_tree()).is_true()
+	# Retour : Échap, ou la ligne de retour en tête de la page.
+	menu.show_main()
+	assert_bool(menu.is_page_open()).is_false()
+	assert_bool(menu.actions_button.is_visible_in_tree()).is_true()
+
+
+func test_a_category_without_rows_leaves_the_menu() -> void:
+	await _start_party([&"fighter_lvl1", &"rogue_lvl1"])
+	var menu := _command_menu()
+	_scene.take_command(_state().party()[0])
 	_hud().refresh()
-	await _runner.simulate_frames(1)
-	assert_bool(bar.is_compact()).is_false()
-	assert_str(disengage.text).is_equal(Texts.action_name(StandardAction.DISENGAGE))
-	assert_int(disengage.get_theme_font_size(&"font_size")).is_equal(CommandBar.LABEL_FONT_SIZES[-1])
-	# Même petits, les noms ne tiennent plus dans une barre réduite à sa
-	# largeur minimale (des boutons de MIN_SLOT_WIDTH) : icônes seules.
-	var width := bar.size.x
-	for button: Button in bar._labels:
-		button.custom_minimum_size.x = CommandBar.MIN_SLOT_WIDTH
-	bar.size.x = 0.0
-	bar.fit()
-	assert_bool(bar.is_compact()).is_true()
-	assert_str(disengage.text).is_empty()
-	assert_object(disengage.icon).is_not_null()
-	# Le nom reste dans la bulle.
-	_action_bar()._on_action_hovered(StandardAction.DISENGAGE, disengage)
-	assert_str(_action_tip().text()).contains(Texts.action_name(StandardAction.DISENGAGE))
-	# Debout, l'arme ramassée ailleurs, la barre à sa largeur : les noms
-	# reviennent.
-	bar.size.x = width
-	Effects.remove_effect(_state(), _fighter(), Effect.PRONE)
-	_state().ground.clear()
+	assert_bool(menu.features_button.visible).is_true()
+	_scene.take_command(_state().party()[1])
 	_hud().refresh()
-	await _runner.simulate_frames(1)
-	assert_bool(bar.is_compact()).is_false()
-	assert_str(disengage.text).is_equal(Texts.action_name(StandardAction.DISENGAGE))
+	# Le Roublard n'a pas de capacité à jouer.
+	assert_bool(menu.features_button.visible).is_false()
+	assert_bool(menu.actions_button.visible).is_true()
 
 
 func test_a_hidden_situational_action_ignores_its_key() -> void:
@@ -110,62 +111,63 @@ func test_action_keys_are_the_same_for_every_character() -> void:
 	assert_bool(_scene.session.action_buttons.has(SecondWindAction.ID)).is_false()
 
 
-func test_the_attack_flyout_changes_the_weapon() -> void:
+func test_the_attack_page_changes_the_weapon() -> void:
 	await _start(FIGHTER_FIRST)
-	var bar := _command_bar()
-	bar.attack_button.pressed.emit()
-	assert_bool(bar.is_flyout_open()).is_true()
+	var menu := _command_menu()
+	menu.attack_button.pressed.emit()
+	assert_bool(menu.is_page_open()).is_true()
 	var javelin: WeaponDef = null
 	for weapon in _fighter().definition.weapons:
 		if weapon.id == &"javelin":
 			javelin = weapon
 	var buttons: Dictionary = _scene.session.weapon_buttons
 	(buttons[javelin] as Button).pressed.emit()
-	assert_bool(bar.is_flyout_open()).is_false()
+	assert_bool(menu.is_page_open()).is_false()
 	assert_object(_scene.session.weapon).is_same(javelin)
-	assert_str(bar.attack_button.text).contains(HudTexts.weapon_button(_fighter(), javelin))
+	assert_str(_badge(menu.attack_button)).is_equal(HudTexts.weapon_button(_fighter(), javelin).to_upper())
 
 
-func test_weapon_keys_work_with_the_flyout_closed() -> void:
+func test_weapon_keys_work_with_the_page_closed() -> void:
 	await _start(FIGHTER_FIRST)
 	var weapons := _fighter().definition.weapons
 	# Q W E par position : la troisième arme.
 	_runner.simulate_key_pressed(KEY_E)
 	await _runner.simulate_frames(1)
 	assert_object(_scene.session.weapon).is_same(weapons[2])
-	assert_bool(_command_bar().is_flyout_open()).is_false()
+	assert_bool(_command_menu().is_page_open()).is_false()
 
 
-func test_the_more_flyout_holds_ready_help_and_interact() -> void:
+func test_the_actions_page_holds_ready_help_and_interact() -> void:
 	await _start(FIGHTER_FIRST)
-	var bar := _command_bar()
+	var menu := _command_menu()
 	for id: StringName in [ReadyAction.ID, HelpAction.ID, InteractAction.ID]:
-		assert_bool(bar.is_in_flyout(_action_button(id))).override_failure_message(str(id)).is_true()
-	bar.more_button.pressed.emit()
-	assert_bool(bar.is_flyout_open()).is_true()
+		assert_bool(menu.is_in_page(_action_button(id))).override_failure_message(str(id)).is_true()
+	menu.actions_button.pressed.emit()
 	assert_bool(_action_button(ReadyAction.ID).is_visible_in_tree()).is_true()
-	# Préparer depuis le volet : la question de la réponse s'ouvre, dans la
-	# barre.
+	# Préparer depuis la page : la question de la réponse s'ouvre, à la place
+	# du menu.
 	_action_button(ReadyAction.ID).pressed.emit()
 	await _runner.simulate_frames(2)
-	assert_bool(bar.is_flyout_open()).is_false()
-	assert_bool(bar.is_choosing()).is_true()
+	assert_bool(menu.is_page_open()).is_false()
+	assert_bool(menu.is_choosing()).is_true()
+	assert_bool(menu.attack_button.is_visible_in_tree()).is_false()
 	assert_str(_hint()).is_equal(Texts.READY_RESPONSE_PROMPT)
-	bar.choice_picked.emit(-1)
+	menu.choice_picked.emit(-1)
 	await _settle()
-	assert_bool(bar.is_choosing()).is_false()
+	assert_bool(menu.is_choosing()).is_false()
+	assert_bool(menu.attack_button.is_visible_in_tree()).is_true()
 
 
-func test_ready_is_chosen_in_two_steps_in_the_bar() -> void:
+func test_ready_is_chosen_in_two_steps_in_the_menu() -> void:
 	await _start(FIGHTER_FIRST)
-	var bar := _command_bar()
+	var menu := _command_menu()
 	_runner.simulate_key_pressed(KEY_9)
 	await _runner.simulate_frames(2)
-	# Étape 1 : la réponse, dans la barre ; le plateau reste dégagé.
-	assert_bool(bar.is_choosing()).is_true()
+	# Étape 1 : la réponse, dans le menu ; le plateau reste dégagé.
+	assert_bool(menu.is_choosing()).is_true()
 	assert_bool(_reaction_panel().visible).is_false()
 	assert_str(_hint()).is_equal(Texts.READY_RESPONSE_PROMPT)
-	var responses := bar.choice_buttons()
+	var responses := menu.choice_buttons()
 	# Neuf réponses (les déplacements regroupés), qui gardent leur nom.
 	assert_int(responses.size()).is_equal(9)
 	assert_str(responses[1].text).is_equal(Texts.READY_MOVE_GROUP)
@@ -184,7 +186,7 @@ func test_ready_is_chosen_in_two_steps_in_the_bar() -> void:
 	await _runner.simulate_frames(2)
 	_runner.simulate_key_pressed(KEY_1)
 	await _settle()
-	assert_bool(bar.is_choosing()).is_false()
+	assert_bool(menu.is_choosing()).is_false()
 	var plan := Ready.readied_plan(_state(), _fighter())
 	assert_object(plan).is_not_null()
 	assert_str(plan.response).is_equal(AttackAction.ID)
@@ -193,14 +195,14 @@ func test_ready_is_chosen_in_two_steps_in_the_bar() -> void:
 
 func test_ready_moves_are_grouped_then_chosen() -> void:
 	await _start(FIGHTER_FIRST)
-	var bar := _command_bar()
+	var menu := _command_menu()
 	_runner.simulate_key_pressed(KEY_9)
 	await _runner.simulate_frames(2)
 	# 2 : « Se déplacer… », puis lequel : 3, Se désengager ; puis le déclencheur.
 	_runner.simulate_key_pressed(KEY_2)
 	await _runner.simulate_frames(2)
 	assert_str(_hint()).is_equal(Texts.READY_MOVE_PROMPT)
-	var moves := bar.choice_buttons()
+	var moves := menu.choice_buttons()
 	assert_str(moves[2].text).is_equal(Texts.READY_RESPONSE_NAMES[StandardAction.DISENGAGE])
 	_runner.simulate_key_pressed(KEY_3)
 	await _runner.simulate_frames(2)
@@ -212,66 +214,65 @@ func test_ready_moves_are_grouped_then_chosen() -> void:
 
 func test_escape_at_the_first_ready_step_gives_up() -> void:
 	await _start(FIGHTER_FIRST)
-	var bar := _command_bar()
+	var menu := _command_menu()
 	_runner.simulate_key_pressed(KEY_9)
 	await _runner.simulate_frames(2)
 	_runner.simulate_key_pressed(KEY_ESCAPE)
 	await _settle()
-	assert_bool(bar.is_choosing()).is_false()
+	assert_bool(menu.is_choosing()).is_false()
 	assert_object(Ready.readied_plan(_state(), _fighter())).is_null()
 	assert_bool(_state().action_used).is_false()
 
 
 func test_knock_out_is_an_attack_option() -> void:
 	await _start(FIGHTER_FIRST)
-	var bar := _command_bar()
+	var menu := _command_menu()
+	var weapon_name := HudTexts.weapon_button(_fighter(), _scene.session.weapon)
 	assert_bool(_fighter().lethal).is_true()
-	assert_bool(bar.attack_note_label.visible).is_false()
-	# Touche X, volet fermé ou non : assommer plutôt que tuer.
+	assert_str(_badge(menu.attack_button)).is_equal(weapon_name.to_upper())
+	# Touche X, page fermée ou non : assommer plutôt que tuer. La ligne
+	# Attaquer le rappelle.
 	_runner.simulate_key_pressed(KEY_X)
 	await _settle()
 	assert_bool(_fighter().lethal).is_false()
-	assert_bool(bar.attack_note_label.visible).is_true()
-	assert_str(bar.attack_note_label.text).is_equal(Texts.KNOCK_OUT)
+	assert_str(_badge(menu.attack_button)).is_equal(HudTexts.attack_detail(weapon_name, true).to_upper())
+	assert_str(_badge(menu.attack_button)).contains(Texts.KNOCK_OUT.to_upper())
 	assert_bool(_scene.session.knock_out_button.button_pressed).is_true()
 	_runner.simulate_key_pressed(KEY_X)
 	await _settle()
 	assert_bool(_fighter().lethal).is_true()
-	assert_bool(bar.attack_note_label.visible).is_false()
+	assert_str(_badge(menu.attack_button)).is_equal(weapon_name.to_upper())
 	# Plus de case dans la fiche.
 	assert_bool("lethal_check" in (_scene.get_node("%CharacterPanel") as Object)).is_false()
 
 
-func test_escape_closes_a_flyout_without_pausing() -> void:
+func test_escape_closes_a_page_without_pausing() -> void:
 	await _start(FIGHTER_FIRST)
-	var bar := _command_bar()
-	bar.more_button.pressed.emit()
+	var menu := _command_menu()
+	menu.actions_button.pressed.emit()
 	_runner.simulate_key_pressed(KEY_ESCAPE)
 	await _runner.simulate_frames(1)
-	assert_bool(bar.is_flyout_open()).is_false()
+	assert_bool(menu.is_page_open()).is_false()
 	assert_bool(get_tree().paused).is_false()
 
 
-func test_a_bar_button_tip_sits_on_the_side_panel() -> void:
+func test_a_menu_row_tip_sits_on_the_side_panel() -> void:
 	await _start(FIGHTER_FIRST)
+	_command_menu().actions_button.pressed.emit()
+	await _runner.simulate_frames(1)
 	var hide := _action_button(HideAction.ID)
 	_action_bar()._on_action_hovered(HideAction.ID, hide)
 	await _runner.simulate_frames(2)
 	var tip := _action_tip()
 	assert_bool(tip.visible).is_true()
-	# Sur le panneau droit, pas sur le plateau (où s'affiche l'aperçu).
+	# Dans la colonne de droite, pas sur le plateau (où s'affiche l'aperçu).
 	var panel := (_scene.get_node("%SidePanel") as Control).get_global_rect()
 	assert_bool(panel.encloses(tip.get_global_rect())).is_true()
 	var board := (_scene.get_node("%BoardArea") as Control).get_global_rect()
 	assert_bool(board.intersects(tip.get_global_rect())).is_false()
-	# Le volet « Plus… » ouvert déborde sur le panneau : la bulle passe
-	# au-dessus.
-	_command_bar().more_button.pressed.emit()
-	await _runner.simulate_frames(2)
-	var ready := _action_button(ReadyAction.ID)
-	_action_bar()._on_action_hovered(ReadyAction.ID, ready)
-	await _runner.simulate_frames(2)
-	assert_float(tip.get_global_rect().end.y).is_less_equal(_command_bar().open_flyout_rect().position.y)
+	# Retour au menu principal : la bulle part avec la page.
+	_command_menu().show_main()
+	assert_bool(tip.visible).is_false()
 
 
 func test_cursor_shows_what_a_click_would_do() -> void:
@@ -351,10 +352,10 @@ func test_board_is_built_from_tiles() -> void:
 	assert_array(obstacles.get_used_cells()).contains_exactly_in_any_order(
 		encounter.blocked_cells + encounter.low_walls + encounter.difficult_cells
 	)
-	# Le plateau est centré dans la zone que l'interface lui réserve, en
-	# cases de 64 px : la zone les contient.
+	# Le plateau est centré dans la zone que l'interface lui réserve : la
+	# zone le contient.
 	var area := (_scene.get_node("%BoardArea") as Control).get_global_rect()
-	assert_int(board.cell_size).is_equal(BoardView.MAX_CELL_SIZE)
+	assert_int(board.cell_size).is_equal(BoardView.fitted_cell_size(area.size, encounter.grid_size))
 	var drawn := Rect2(board.position, Vector2(encounter.grid_size * board.cell_size))
 	assert_bool(area.encloses(drawn)).is_true()
 	assert_float(absf(drawn.get_center().x - area.get_center().x)).is_less_equal(1.0)
@@ -473,3 +474,23 @@ func test_a_chosen_weapon_with_none_left_gives_way_to_the_melee_weapon() -> void
 	assert_object(_scene.session.weapon).is_same(melee)
 	assert_bool(_scene.session.weapon_buttons[melee].button_pressed).is_true()
 	assert_bool(_scene.session.weapon_buttons[javelin].disabled).is_true()
+
+
+## Entre les deux colonnes, une salle de 10×10 garde des cases de 64 px.
+func test_a_ten_by_ten_room_keeps_64_px_cells() -> void:
+	var starts: Array[Vector2i] = [Vector2i(0, 0)]
+	var enemies: Array[Vector2i] = [Vector2i(9, 9)]
+	var ids: Array[StringName] = [&"fighter_lvl1"]
+	_scene = auto_free(CombatScene.instantiate())
+	_scene.encounter_override = Fixtures.party_encounter(Vector2i(10, 10), starts, enemies)
+	_scene.party_ids = ids
+	_scene.dice = _fixed_dice([20, 1])
+	_scene.enemy_action_delay = 0.0
+	_scene.end_delay = 0.0
+	_runner = scene_runner(_scene)
+	await _settle()
+	assert_int((_scene.get_node("%Board") as BoardView).cell_size).is_equal(BoardView.MAX_CELL_SIZE)
+
+
+func _cost_box(button: Button) -> CostBox:
+	return button.get_node("Right/CostBox")

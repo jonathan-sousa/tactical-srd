@@ -29,6 +29,8 @@ const REACTION := Color(0.72, 0.56, 1.0)
 const MOVEMENT := Color(0.36, 0.6, 0.95)
 ## Ce qui ne coûte rien (changer d'arme).
 const FREE := Color(0.6, 0.58, 0.62)
+## Coût déjà dépensé ce tour-ci : un gris moyen, que le filtre 1-bit trame.
+const SPENT := Color(0.33, 0.33, 0.33)
 ## Nom d'un allié dans les bulles.
 const ALLY := Color(0.6, 0.75, 1.0)
 ## Effets en cours (À terre, Sapé…) dans les bulles.

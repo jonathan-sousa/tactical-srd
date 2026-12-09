@@ -161,7 +161,7 @@ func test_magic_missile_aims_one_dart_per_click_then_casts() -> void:
 	_fighter().quantities[wand.id] = 7
 	_flows().on_action_pressed(MagicAction.ID)
 	await _runner.simulate_frames(2)
-	assert_bool(_command_bar().is_choosing()).is_true()
+	assert_bool(_command_menu().is_choosing()).is_true()
 	# 1 : une charge, trois fléchettes.
 	_runner.simulate_key_pressed(KEY_1)
 	await _runner.simulate_frames(2)

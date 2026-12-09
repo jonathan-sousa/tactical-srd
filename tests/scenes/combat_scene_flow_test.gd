@@ -43,7 +43,7 @@ func test_the_scene_wires_every_component_and_shared_view() -> void:
 		"player": session.player,
 		"board": session.board,
 		"board_area": session.board_area,
-		"command_bar": session.command_bar,
+		"command_menu": session.command_menu,
 		"hint_label": session.hint_label,
 		"panel": session.panel,
 		"initiative_bar": session.initiative_bar,

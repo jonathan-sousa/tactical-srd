@@ -193,13 +193,14 @@ func _action_tip() -> BoardTooltip:
 	return _scene.session.action_tip
 
 
-func _command_bar() -> CommandBar:
-	return _scene.get_node("%CommandBar")
+func _command_menu() -> CommandMenu:
+	return _scene.get_node("%CommandMenu")
 
 
-## Touche affichée dans le badge d'un bouton de la barre.
+## Détail à droite d'une ligne du menu (sa touche, ou l'arme choisie), en
+## capitales.
 func _badge(button: Button) -> String:
-	return (button.get_node("KeyBadgeLabel") as Label).text
+	return (button.get_node("Right/KeyBadgeLabel") as Label).text
 
 
 func _hint() -> String:

@@ -95,8 +95,15 @@ func test_a_readied_attack_answered_yes_strikes_the_enemy() -> void:
 	await _start(FIGHTER_FIRST + [15, 1, 1, 1, 1])
 	await _fighter_readies(_ready_attack())
 	await _goblin_triggers(GOBLIN_DESTINATION)
+	# La question prend la place du menu, dans la colonne de gauche : le
+	# plateau reste dégagé.
+	assert_bool(_command_menu().visible).is_false()
+	var column := (_scene.get_node("%LeftColumn") as Control).get_global_rect()
+	assert_bool(column.encloses(_reaction_panel().get_global_rect())).is_true()
 	_runner.simulate_key_pressed(KEY_O)
 	await _until_answered()
+	assert_bool(_reaction_panel().visible).is_false()
+	assert_bool(_command_menu().visible).is_true()
 	assert_int(_goblin().hp).is_equal(1)
 	assert_bool(_fighter().reaction_available).is_false()
 	assert_bool(Effects.has_effect(_state(), _fighter(), Effect.READIED)).is_false()
@@ -455,11 +462,11 @@ func _fighter_urges_the_goblin(dice: Array) -> void:
 	_place_goblin(Vector2i(3, 3))
 	_flows().on_action_pressed(InfluenceAction.ID)
 	await _runner.simulate_frames(2)
-	var bar := _command_bar()
-	assert_bool(bar.is_choosing()).is_true()
+	var menu := _command_menu()
+	assert_bool(menu.is_choosing()).is_true()
 	assert_str(_hint()).is_equal(PromptTexts.influence_prompt(_goblin()))
 	# Une façon par bouton, avec son bonus : Intimider (1), Persuader (2).
-	var buttons := bar.choice_buttons()
+	var buttons := menu.choice_buttons()
 	assert_int(buttons.size()).is_equal(InfluenceAction.SKILLS.size())
 	for i in buttons.size():
 		var skill := InfluenceAction.SKILLS[i]
@@ -472,7 +479,7 @@ func test_influence_asks_the_way_and_persuades() -> void:
 	await _fighter_urges_the_goblin([20, 20])
 	_runner.simulate_key_pressed(KEY_2)
 	await _settle()
-	assert_bool(_command_bar().is_choosing()).is_false()
+	assert_bool(_command_menu().is_choosing()).is_false()
 	assert_bool(_state().over).is_true()
 	assert_int(_state().winner).is_equal(Combatant.Side.PLAYER)
 

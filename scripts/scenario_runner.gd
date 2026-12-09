@@ -255,10 +255,10 @@ func settle() -> void:
 	await until_player_turn()
 
 
-## Une question est-elle posée (panneau sur le plateau, ou dans la barre de
+## Une question est-elle posée (panneau sur le plateau, ou dans le menu de
 ## commandes, comme Préparer) ?
 func is_decision_open() -> bool:
-	return (scene.get_node("%DecisionPanel") as Control).visible or command_bar().is_choosing()
+	return (scene.get_node("%DecisionPanel") as Control).visible or command_menu().is_choosing()
 
 
 func question() -> String:
@@ -449,29 +449,29 @@ func choose(index: int) -> void:
 	await key([KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9][index])
 
 
-## Option « Assommer » du volet Attaque.
+## Option « Assommer » de la page Attaquer.
 func knock_out_button() -> Button:
 	return session().get("knock_out_button")
 
 
-## Barre de commandes, en bas de l'écran.
-func command_bar() -> CommandBar:
-	return scene.get_node("%CommandBar")
+## Menu de commandes, dans la colonne de gauche.
+func command_menu() -> CommandMenu:
+	return scene.get_node("%CommandMenu")
 
 
-## Ouvre le volet Attaque (armes, mains nues) de la barre de commandes.
+## Ouvre la page Attaquer (armes, mains nues, Assommer) du menu.
 func open_attack_menu() -> void:
-	if not command_bar().is_flyout_open():
-		await click_control(command_bar().attack_button)
+	command_menu().show_main()
+	await click_control(command_menu().attack_button)
 
 
-## Ouvre le volet « Plus… » (Préparer, Aider, Étudier, Influencer, Interagir).
-func open_more_menu() -> void:
-	if not command_bar().is_flyout_open():
-		await click_control(command_bar().more_button)
+## Ouvre la page Actions du menu (Foncer, Préparer, Aider, Interagir…).
+func open_actions_menu() -> void:
+	command_menu().show_main()
+	await click_control(command_menu().actions_button)
 
 
-## Bouton de l'arme de cet identifiant, dans le volet Attaque (l'ouvrir
+## Bouton de l'arme de cet identifiant, dans la page Attaquer (l'ouvrir
 ## d'abord avec open_attack_menu pour cliquer dessus).
 func weapon_button(weapon_id: StringName) -> Button:
 	var buttons: Dictionary = session().get("weapon_buttons")
@@ -482,7 +482,7 @@ func weapon_button(weapon_id: StringName) -> Button:
 	return null
 
 
-## Bouton d'une option à mains nues, dans le volet Attaque (mode :
+## Bouton d'une option à mains nues, dans la page Attaquer (mode :
 ## &"unarmed_strike", &"grapple", &"shove").
 func unarmed_button(mode: StringName) -> Button:
 	var buttons: Dictionary = session().get("unarmed_buttons")
@@ -503,9 +503,8 @@ func enemy_moves(cell: Vector2i) -> void:
 	await frames(10)
 
 
-## Bouton d'action de la barre (id : &"dash", &"interact"…). Préparer,
-## Aider, Étudier, Influencer et Interagir sont dans le volet « Plus… »
-## (open_more_menu).
+## Ligne d'action du menu (id : &"dash", &"interact"…), dans la page
+## Actions (open_actions_menu) ; Second souffle est dans Capacités.
 func action_button(id: StringName) -> Button:
 	var buttons: Dictionary = session().get("action_buttons")
 	return buttons.get(id)

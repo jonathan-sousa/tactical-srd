@@ -38,7 +38,7 @@ func test_a_move_shows_its_destination() -> void:
 	assert_array(TurnTexts.intent_cells(move)).is_equal([Vector2i(5, 4)])
 
 
-func test_actions_without_target_use_the_command_bar_names() -> void:
+func test_actions_without_target_use_the_command_menu_names() -> void:
 	var goblin := _goblin()
 	assert_str(TurnTexts.intent(HideAction.new(goblin, true))).is_equal(Texts.ACTION_NAMES[HideAction.ID])
 	assert_str(TurnTexts.intent(SearchAction.new(goblin))).is_equal(Texts.ACTION_NAMES[SearchAction.ID])

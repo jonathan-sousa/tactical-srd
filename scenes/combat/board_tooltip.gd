@@ -84,7 +84,7 @@ static func _make_label() -> RichTextLabel:
 	return label
 
 
-## Affiche la bulle. `bar_fraction` : remplissage de la barre de PV (0 à 1),
+## Affiche la bulle. `bar_fraction` : remplissage du menu de PV (0 à 1),
 ## ou négatif pour ne pas en montrer. Un titre ou un corps vide est masqué.
 func show_content(title: String, body: String, bar_fraction: float = -1.0, bar_color: Color = Color.WHITE) -> void:
 	_title_label.text = title
@@ -134,7 +134,7 @@ func show_near(title: String, body: String, rect: Rect2, beside: bool = false) -
 	_fit()
 
 
-## Bulle posée en bas de `area`, centrée : pour les boutons de la barre, sur
+## Bulle posée en bas de `area`, centrée : pour les boutons du menu, sur
 ## le panneau droit, sans rien cacher du plateau.
 func show_in(title: String, body: String, area: Rect2) -> void:
 	show_near(title, body, area)

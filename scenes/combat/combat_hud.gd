@@ -1,20 +1,20 @@
 ## Affichage de la scène de combat : panneaux, pions et plateau rafraîchis
-## après chaque changement (la barre de commandes se rafraîchit elle-même,
-## voir ActionBar.refresh), pions qui partagent une case, ligne sous le
-## plateau (l'aide du moment, sinon la narration), tiroir du journal, bouton
+## après chaque changement (le menu de commandes se rafraîchit lui-même,
+## voir ActionBar.refresh), pions qui partagent une case, colonne de droite
+## (l'aide du moment, puis la narration), tiroir du journal, bouton
 ## Fin de tour qui pulse, taille du texte. Nœud enfant de la scène : il lit
 ## l'état partagé (CombatSession).
 class_name CombatHud
 extends Node
 
-## Un refus reste affiché ce temps-là sous le plateau, puis s'efface (voir
+## Un refus reste affiché ce temps-là dans la colonne de droite, puis s'efface (voir
 ## `warning_seconds`).
 const HINT_WARNING_SECONDS := 3.0
-## Rounds pendant lesquels le rappel des gestes s'affiche sous le plateau :
+## Rounds pendant lesquels le rappel des gestes s'affiche dans la colonne de droite :
 ## le premier seulement, pour laisser ensuite la place à la narration.
 const HINT_GESTURE_ROUNDS := 1
 
-## Voir ActionBar (barre rafraîchie, aperçu d'un bouton).
+## Voir ActionBar (menu rafraîchi, aperçu d'un bouton).
 @export var action_bar: ActionBar
 ## Voir HoverPreview (bulle et vue tactique qui suivent l'état).
 @export var hover_preview: HoverPreview
@@ -107,7 +107,7 @@ func narrate(text: String) -> void:
 	session.narration_label.text = text
 
 
-## Ligne d'aide sous le plateau : seulement ce qui sert sur le moment (un
+## Ligne d'aide dans la colonne de droite : seulement ce qui sert sur le moment (un
 ## mode en cours, le tour adverse, un refus…). Elle prend la place de la
 ## narration, qui revient quand l'aide s'efface. `warning` : un refus, en
 ## rouge, qui s'efface de lui-même au bout de `warning_seconds`.
@@ -140,8 +140,7 @@ func idle_hint() -> String:
 
 
 func apply_text_size() -> void:
-	# Deux lignes au plus, dans une hauteur fixe : la mise en page ne bouge
-	# pas quand un message est plus long.
+	# Aide et narration, dans la colonne de droite : elles passent à la ligne.
 	session.hint_label.add_theme_font_size_override(&"font_size", Settings.font_size(16, 17))
 	session.narration_label.add_theme_font_size_override(&"font_size", Settings.font_size(16, 17))
 

@@ -1,6 +1,6 @@
 ## Ce que le joueur peut faire maintenant, lu dans l'état partagé de la scène
 ## (CombatSession) : est-ce son tour, l'action d'un clic sur une case, les
-## gestes et les cibles possibles des boutons de la barre. Des lectures
+## gestes et les cibles possibles des boutons du menu. Des lectures
 ## seules : aucune ne change l'état ni ne touche à l'affichage, et c'est le
 ## moteur (rules/) qui valide chaque action.
 ##
@@ -321,7 +321,7 @@ static func token_cells(session: CombatSession, combatants: Array[Combatant]) ->
 	return cells
 
 
-## Armes du volet Attaque : celles du personnage, sans ses objets (la
+## Armes de la page Attaquer : celles du personnage, sans ses objets (la
 ## baguette).
 static func attack_weapons(session: CombatSession) -> Array[WeaponDef]:
 	return session.player.weapons()
