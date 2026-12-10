@@ -1,5 +1,5 @@
 ## Options du joueur (volumes général, musique et effets, plein écran,
-## image étirée, texte agrandi, vitesse des combats, choix en combat),
+## texte agrandi, vitesse des combats, choix en combat),
 ## persistées dans `user://settings.cfg` indépendamment de la sauvegarde, et
 ## appliquées au démarrage du jeu.
 ##
@@ -34,6 +34,9 @@ enum CombatSpeed { SLOW, NORMAL, FAST, STEP }
 const VERSION := 2
 const DEFAULT_PATH := "user://settings.cfg"
 const DEFAULT_VOLUME := 1.0
+## Taille la plus petite de l'image du jeu : tout écran se met en page au
+## moins à cette taille.
+const BASE_SIZE := Vector2i(1280, 720)
 ## Ligne admise dans le fichier : vide, commentaire, section, ou clé = nombre,
 ## booléen ou chaîne sans guillemet ni barre oblique inverse à l'intérieur.
 const PLAIN_LINE := (
@@ -63,11 +66,6 @@ var master_volume := DEFAULT_VOLUME
 var music_volume := DEFAULT_VOLUME
 var effects_volume := DEFAULT_VOLUME
 var fullscreen := false
-## Image étirée pour remplir l'écran. Par défaut, l'image du jeu (1280×720)
-## s'agrandit d'un nombre entier de fois, sans déformer les pixels : en
-## 1080p, elle garde sa taille, entourée de bandes noires. Étirée, elle
-## remplit l'écran, mais ses pixels n'ont plus tous la même taille.
-var fill_screen := false
 ## Texte agrandi dans le journal de combat, les aides et les dialogues.
 var large_text := false
 
@@ -92,7 +90,6 @@ func load_settings() -> void:
 	music_volume = DEFAULT_VOLUME
 	effects_volume = DEFAULT_VOLUME
 	fullscreen = false
-	fill_screen = false
 	large_text = false
 	combat_speed = CombatSpeed.NORMAL
 	automatic_choices = false
@@ -106,14 +103,15 @@ func load_settings() -> void:
 	music_volume = _read_volume(config, "music_volume")
 	effects_volume = _read_volume(config, "effects_volume")
 	fullscreen = _read_bool(config, "display", "fullscreen")
-	fill_screen = _read_bool(config, "display", "fill_screen")
 	large_text = _read_bool(config, "display", "large_text")
 	var speed: Variant = config.get_value("display", "combat_speed", CombatSpeed.NORMAL)
 	if typeof(speed) == TYPE_INT and SPEED_PACES.has(speed):
 		combat_speed = speed
 	# La section « gameplay » (option « PV ennemis exacts », retirée : seule
-	# l'action Étudier les révèle) est ignorée, puis disparaît à la prochaine
-	# écriture.
+	# l'action Étudier les révèle) et la clé `display/fill_screen` (option
+	# « Remplir l'écran », retirée avant d'être publiée : l'image remplit
+	# toujours l'écran, voir `fit_window`) sont ignorées, puis disparaissent
+	# à la prochaine écriture.
 	var version: Variant = config.get_value("settings", "version", 1)
 	if typeof(version) == TYPE_INT and version >= VERSION:
 		automatic_choices = _read_bool(config, "choices", "automatic")
@@ -161,7 +159,6 @@ func save_settings() -> Error:
 	config.set_value("audio", "music_volume", music_volume)
 	config.set_value("audio", "effects_volume", effects_volume)
 	config.set_value("display", "fullscreen", fullscreen)
-	config.set_value("display", "fill_screen", fill_screen)
 	config.set_value("display", "large_text", large_text)
 	config.set_value("display", "combat_speed", int(combat_speed))
 	config.set_value("choices", "automatic", automatic_choices)
@@ -202,12 +199,6 @@ func set_fullscreen(enabled: bool) -> void:
 	save_settings()
 
 
-func set_fill_screen(enabled: bool) -> void:
-	fill_screen = enabled
-	apply_stretch()
-	save_settings()
-
-
 func set_large_text(enabled: bool) -> void:
 	large_text = enabled
 	save_settings()
@@ -223,18 +214,38 @@ func font_size(normal: int, large: int) -> int:
 func apply() -> void:
 	apply_volume()
 	apply_window_mode()
-	apply_stretch()
+	fit_window()
+	if is_inside_tree() and not get_tree().root.size_changed.is_connected(fit_window):
+		get_tree().root.size_changed.connect(fit_window)
 
 
-## Note Godot : la fenêtre racine agrandit l'image du jeu selon son
-## `content_scale_stretch` : entier (réglage du projet) ou fractionnaire.
-func apply_stretch() -> void:
-	var window := get_tree().root if is_inside_tree() else null
-	if window == null:
+## L'image du jeu remplit la fenêtre, sans bande et sans déformer ses
+## pixels : elle s'agrandit du plus grand nombre entier de fois où
+## BASE_SIZE tient (×2 en 1440p, ×3 en 4K), et prend toute la place que
+## la fenêtre lui laisse à cette échelle. Les écrans s'y mettent en page :
+## en combat, les colonnes gardent leur largeur et le plateau prend le
+## reste.
+##
+## Note Godot : la fenêtre racine dessine le jeu à la taille
+## `content_scale_size`, agrandie d'un nombre entier de fois (réglage
+## `stretch/scale_mode` du projet). Godot sait étendre cette taille, mais
+## d'après les proportions de la fenêtre seulement : il resterait des
+## bandes. On la calcule donc ici, à chaque changement de taille.
+func fit_window() -> void:
+	if not is_inside_tree():
 		return
-	window.content_scale_stretch = (
-		Window.CONTENT_SCALE_STRETCH_FRACTIONAL if fill_screen else Window.CONTENT_SCALE_STRETCH_INTEGER
-	)
+	var window := get_tree().root
+	var fitted := content_size_for(window.size)
+	if window.content_scale_size != fitted:
+		window.content_scale_size = fitted
+
+
+## Taille de l'image du jeu pour une fenêtre de `window_size` pixels : la
+## fenêtre divisée par la plus grande échelle entière où BASE_SIZE tient,
+## jamais moins que BASE_SIZE.
+static func content_size_for(window_size: Vector2i) -> Vector2i:
+	var scale := maxi(1, mini(window_size.x / BASE_SIZE.x, window_size.y / BASE_SIZE.y))
+	return (window_size / scale).max(BASE_SIZE)
 
 
 ## Note Godot : le volume d'un bus audio se règle en décibels ; le bus

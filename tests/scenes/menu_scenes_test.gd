@@ -168,9 +168,9 @@ func test_options_screen_changes_and_saves_volume() -> void:
 	assert_bool(FileAccess.file_exists(_settings_path)).is_true()
 
 
-## Un seul réglage pour les choix en combat, et l'image étirée : changés
-## dans la page des options, enregistrés aussitôt.
-func test_options_screen_sets_combat_choices_and_fill_screen() -> void:
+## Un seul réglage pour les choix en combat : changé dans la page des
+## options, enregistré aussitôt.
+func test_options_screen_sets_combat_choices() -> void:
 	var runner := scene_runner("res://scenes/options/options.tscn")
 	await runner.simulate_frames(2)
 	var panel: Node = runner.scene().get_node("%OptionsPanel")
@@ -181,13 +181,9 @@ func test_options_screen_sets_combat_choices_and_fill_screen() -> void:
 	choices.select(1)
 	choices.item_selected.emit(1)
 	assert_bool(Settings.automatic_choices).is_true()
-	(panel.get_node("%FillScreenCheckButton") as CheckButton).button_pressed = true
-	assert_bool(Settings.fill_screen).is_true()
-	assert_int(get_tree().root.content_scale_stretch).is_equal(Window.CONTENT_SCALE_STRETCH_FRACTIONAL)
 	var config := ConfigFile.new()
 	config.load(_settings_path)
 	assert_bool(config.get_value("choices", "automatic")).is_true()
-	assert_bool(config.get_value("display", "fill_screen")).is_true()
 
 
 func test_pause_menu_opens_options_and_escape_comes_back() -> void:

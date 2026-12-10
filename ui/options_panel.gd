@@ -22,7 +22,6 @@ var _speed_option_button: OptionButton
 @onready var _sfx_slider: HSlider = %SfxSlider
 @onready var _sfx_value_label: Label = %SfxValueLabel
 @onready var _fullscreen_check_button: CheckButton = %FullscreenCheckButton
-@onready var _fill_screen_check_button: CheckButton = %FillScreenCheckButton
 @onready var _large_text_check_button: CheckButton = %LargeTextCheckButton
 @onready var _options_back_button: Button = %OptionsBackButton
 
@@ -33,8 +32,6 @@ func _ready() -> void:
 	_music_label.text = Texts.MUSIC_VOLUME
 	_sfx_label.text = Texts.EFFECTS_VOLUME
 	_fullscreen_check_button.text = Texts.FULLSCREEN
-	_fill_screen_check_button.text = Texts.FILL_SCREEN
-	_fill_screen_check_button.tooltip_text = Texts.FILL_SCREEN_TOOLTIP
 	_large_text_check_button.text = Texts.LARGE_TEXT
 	_options_back_button.text = Texts.BACK
 	_build_choices()
@@ -43,7 +40,6 @@ func _ready() -> void:
 	_music_slider.value_changed.connect(_on_music_changed)
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
 	_fullscreen_check_button.toggled.connect(func(enabled: bool) -> void: Settings.set_fullscreen(enabled))
-	_fill_screen_check_button.toggled.connect(func(enabled: bool) -> void: Settings.set_fill_screen(enabled))
 	_large_text_check_button.toggled.connect(func(enabled: bool) -> void: Settings.set_large_text(enabled))
 	_options_back_button.pressed.connect(func() -> void: closed.emit())
 
@@ -56,7 +52,6 @@ func sync_from_settings() -> void:
 	_music_slider.set_value_no_signal(roundf(Settings.music_volume * 100.0))
 	_sfx_slider.set_value_no_signal(roundf(Settings.effects_volume * 100.0))
 	_fullscreen_check_button.set_pressed_no_signal(Settings.fullscreen)
-	_fill_screen_check_button.set_pressed_no_signal(Settings.fill_screen)
 	_large_text_check_button.set_pressed_no_signal(Settings.large_text)
 	_sync_choices()
 	_update_volume_label()
