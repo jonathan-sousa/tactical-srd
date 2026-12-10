@@ -204,7 +204,7 @@ func _badge(button: Button) -> String:
 
 
 func _hint() -> String:
-	return (_scene.get_node("%HintLabel") as Label).text
+	return (_scene.get_node("%HintLabel") as RichTextLabel).get_parsed_text()
 
 
 ## Le groupe en (0, 0) et (1, 0), un gobelin sans arc ni cachette au loin.

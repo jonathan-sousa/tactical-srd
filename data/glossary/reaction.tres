@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"reaction"
+display_name = "Réaction"
+forms = PackedStringArray("réaction", "réactions")
+description = "Une réponse immédiate à un déclencheur, pendant son tour ou celui d'un autre : une attaque d'opportunité, une action préparée. Une créature n'a qu'une réaction par round ; elle la retrouve au début de son tour. Sur une ligne du menu, la case R la marque."

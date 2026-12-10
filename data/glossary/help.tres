@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"help"
+display_name = "Aider"
+forms = PackedStringArray("Aider", "distrait", "distraite", "aidé", "aidée")
+description = "Une action, de trois façons : distraire un ennemi au contact (la prochaine attaque d'un allié contre lui a l'avantage) ; aider un allié en vue à un test d'une compétence que l'on maîtrise (avantage à son prochain test) ; stabiliser un mourant (Médecine DD 10)."

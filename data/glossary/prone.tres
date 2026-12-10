@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"prone"
+display_name = "À terre"
+forms = PackedStringArray("à terre")
+description = "Condition. La créature ne peut que ramper (chaque case coûte double) ou se relever, pour la moitié de sa vitesse. Ses attaques ont le désavantage. Au corps à corps, on l'attaque avec l'avantage ; à distance, avec le désavantage."

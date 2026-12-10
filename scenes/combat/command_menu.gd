@@ -137,22 +137,21 @@ func add_header(category: Category, text: String) -> void:
 	_lists[category].add_child(label)
 
 
-## La case du coût d'une ligne (vide : aucun coût, aucune case), tramée si ce
-## coût est déjà dépensé ce tour-ci.
-func set_cost(button: Button, letter: String, spent: bool) -> void:
+## La case du coût d'une ligne (sans coût, pas de case), tramée si ce coût
+## est déjà dépensé ce tour-ci.
+func set_cost(button: Button, cost: Action.Cost, spent: bool) -> void:
 	var right := _right_box(button)
 	var box := right.get_node_or_null(^"CostBox") as CostBox
-	if letter.is_empty():
+	if Texts.COST_LETTERS[cost].is_empty():
 		if box != null:
 			box.queue_free()
 		return
 	if box == null:
-		box = CostBox.new()
+		box = CostBox.new(cost)
 		box.name = &"CostBox"
 		right.add_child(box)
-	box.letter = letter
+	box.set_cost(cost)
 	box.set_spent(spent)
-	box.queue_redraw()
 	_sync_row_colors(button)
 
 

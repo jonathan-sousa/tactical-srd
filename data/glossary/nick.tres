@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"nick"
+display_name = "Nick"
+forms = PackedStringArray("Nick")
+description = "Maîtrise d'arme (dague, cimeterre) : l'attaque de la main libre fait partie de l'action Attaquer, au lieu de demander une action bonus ; une fois par tour."

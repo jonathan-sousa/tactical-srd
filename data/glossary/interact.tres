@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"interact"
+display_name = "Interagir"
+forms = PackedStringArray("Interagir", "Ramasser")
+description = "Une action pour manipuler un objet quand l'interaction gratuite du tour est déjà prise : sortir ou ranger une arme, en ramasser une au sol. Ramasser est proposé quand une arme est à portée de main."

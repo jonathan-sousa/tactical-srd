@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"off_hand"
+display_name = "Attaque de la main libre"
+forms = PackedStringArray("attaque de la main libre", "main libre")
+description = "Après avoir attaqué avec une arme Légère, une créature peut attaquer avec une autre arme Légère tenue dans l'autre main, par une action bonus. Elle n'ajoute pas son modificateur aux dégâts, sauf s'il est négatif. Nick en fait une part de l'action Attaquer."

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"opportunity_attack"
+display_name = "Attaque d'opportunité"
+forms = PackedStringArray("attaque d'opportunité", "attaques d'opportunité")
+description = "Quand un ennemi qu'elle voit sort de sa portée de corps à corps, une créature peut dépenser sa réaction pour lui porter une attaque au corps à corps, juste avant qu'il ne parte. Se désengager l'évite, comme un déplacement subi (Pousser)."

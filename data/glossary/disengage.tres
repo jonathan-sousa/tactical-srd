@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"disengage"
+display_name = "Se désengager"
+forms = PackedStringArray("Se désengager", "désengagé", "désengagée")
+description = "Une action : jusqu'à la fin du tour, ses déplacements ne provoquent pas d'attaque d'opportunité. Le gobelin le fait par une action bonus (Fuite agile)."

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"knock_out"
+display_name = "Assommer"
+forms = PackedStringArray("Assommer", "assommé", "assommée", "assommés")
+description = "Une option de l'attaque au corps à corps : un coup qui ferait tomber la cible à 0 PV la laisse à 1 PV, inconsciente ; elle se réveille au bout d'un repos court. Dans le jeu, l'option reste active jusqu'à ce qu'on la retire (touche X)."

@@ -3,6 +3,8 @@
 ## sans rien déclencher d'autre (ni le menu pause, ni une action).
 ##
 ## Comme la bulle, elle n'affiche que le texte qu'on lui donne (ui/texts.gd).
+## Les mots des règles y sont soulignés et s'expliquent au survol
+## (GlossaryLayer).
 class_name CombatantSheet
 extends PanelContainer
 
@@ -33,11 +35,12 @@ func _init() -> void:
 	# Largeur connue d'avance, pour une mise en page juste dès l'ouverture
 	# (marges du style TooltipPanel : 12 px de chaque côté).
 	_label.custom_minimum_size = Vector2(WIDTH - 24.0, 0)
-	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_label.add_theme_stylebox_override(&"normal", StyleBoxEmpty.new())
 	_label.add_theme_font_size_override(&"normal_font_size", FONT_SIZE)
 	_label.add_theme_font_size_override(&"bold_font_size", FONT_SIZE + 2)
 	box.add_child(_label)
+	GlossaryLayer.attach(_label)
 	var hint := Label.new()
 	hint.text = Texts.SHEET_CLOSE
 	hint.theme_type_variation = &"MutedLabel"
@@ -47,7 +50,7 @@ func _init() -> void:
 
 ## Ouvre la fiche, centrée dans `area` (coordonnées globales).
 func open(bbcode: String, area: Rect2) -> void:
-	_label.text = bbcode
+	_label.text = GlossaryLayer.glossary().link(bbcode)
 	_area = area
 	show()
 	_fit()

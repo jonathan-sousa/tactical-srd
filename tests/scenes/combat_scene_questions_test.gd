@@ -17,7 +17,7 @@ const GOBLIN_DESTINATION := Vector2i(0, 4)
 
 
 func _question() -> String:
-	return (_scene.get_node("%DecisionQuestionLabel") as Label).text
+	return (_scene.get_node("%DecisionQuestionLabel") as RichTextLabel).get_parsed_text()
 
 
 ## Boutons de réponse d'une question à choix, dans l'ordre (sans Oui ni Non).

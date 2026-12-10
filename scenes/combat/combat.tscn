@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scenes/combat/combat_controller.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://scenes/combat/board_view.gd" id="2_board"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scenes/combat/action_flows.gd" id="12_actionflows"]
 [ext_resource type="Script" path="res://scenes/combat/action_bar.gd" id="11_actionbar"]
 [ext_resource type="Script" path="res://scenes/combat/hover_preview.gd" id="10_hoverpreview"]
+[ext_resource type="Script" path="res://ui/linked_label.gd" id="16_linked"]
 
 [node name="Combat" type="Node"]
 script = ExtResource("1_ctrl")
@@ -142,24 +143,23 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
 
-[node name="HpLabel" type="Label" parent="Hud/Root/Layout/Middle/LeftColumn/CharacterPanel/Lines"]
+[node name="HpLabel" type="RichTextLabel" parent="Hud/Root/Layout/Middle/LeftColumn/CharacterPanel/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
+script = ExtResource("16_linked")
 
-[node name="ResourcesLabel" type="Label" parent="Hud/Root/Layout/Middle/LeftColumn/CharacterPanel/Lines"]
+[node name="ResourcesLabel" type="RichTextLabel" parent="Hud/Root/Layout/Middle/LeftColumn/CharacterPanel/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 8
+script = ExtResource("16_linked")
+font_size = 8
 
-[node name="EffectsLabel" type="Label" parent="Hud/Root/Layout/Middle/LeftColumn/CharacterPanel/Lines"]
+[node name="EffectsLabel" type="RichTextLabel" parent="Hud/Root/Layout/Middle/LeftColumn/CharacterPanel/Lines"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-mouse_filter = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 8
+script = ExtResource("16_linked")
+font_size = 8
 
 [node name="DecisionPanel" type="PanelContainer" parent="Hud/Root/Layout/Middle/LeftColumn"]
 unique_name_in_owner = true
@@ -171,10 +171,10 @@ size_flags_vertical = 3
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="DecisionQuestionLabel" type="Label" parent="Hud/Root/Layout/Middle/LeftColumn/DecisionPanel/Content"]
+[node name="DecisionQuestionLabel" type="RichTextLabel" parent="Hud/Root/Layout/Middle/LeftColumn/DecisionPanel/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-autowrap_mode = 3
+script = ExtResource("16_linked")
 
 [node name="Buttons" type="VBoxContainer" parent="Hud/Root/Layout/Middle/LeftColumn/DecisionPanel/Content"]
 layout_mode = 2
@@ -219,17 +219,15 @@ unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("8_roll")
 
-[node name="NarrationLabel" type="Label" parent="Hud/Root/Layout/Middle/SidePanel"]
+[node name="NarrationLabel" type="RichTextLabel" parent="Hud/Root/Layout/Middle/SidePanel"]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
-autowrap_mode = 3
+script = ExtResource("16_linked")
 
-[node name="HintLabel" type="Label" parent="Hud/Root/Layout/Middle/SidePanel"]
+[node name="HintLabel" type="RichTextLabel" parent="Hud/Root/Layout/Middle/SidePanel"]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
-autowrap_mode = 3
+script = ExtResource("16_linked")
 
 [node name="TurnBanner" type="PanelContainer" parent="Hud/Root/Layout/Middle/BoardArea"]
 unique_name_in_owner = true

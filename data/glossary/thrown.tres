@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"thrown"
+display_name = "Lancer"
+forms = PackedStringArray("Lancer")
+description = "Propriété d'arme : on peut la lancer pour une attaque à distance, jusqu'à sa portée (javelot : 30/120 ft), avec le même modificateur qu'au corps à corps. L'arme tombe ensuite près de la cible."

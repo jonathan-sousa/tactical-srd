@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ability_check"
+display_name = "Test de caractéristique"
+forms = PackedStringArray("test de caractéristique", "tests de caractéristique", "test", "tests")
+description = "Un d20 plus le modificateur d'une caractéristique, et le bonus de maîtrise si la compétence employée est maîtrisée, contre un DD ou le total d'un adversaire. Se cacher, Chercher, Étudier, Influencer et Se libérer en demandent un."

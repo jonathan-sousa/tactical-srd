@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"armor_class"
+display_name = "Classe d'armure (CA)"
+forms = PackedStringArray("classe d'armure", "CA")
+description = "La difficulté à toucher une créature. Un jet d'attaque touche si son total égale ou dépasse la CA de la cible. Elle vient de l'armure, de la Dextérité, d'un bouclier ; un abri partiel l'augmente de 2, un abri aux trois quarts de 5."

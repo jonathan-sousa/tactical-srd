@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"difficult_terrain"
+display_name = "Terrain difficile"
+forms = PackedStringArray("terrain difficile")
+description = "Broussailles, gravats, eau : chaque case y coûte une case de déplacement en plus. Une créature à terre qui rampe paie de même le double."

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"cover"
+display_name = "Abri"
+forms = PackedStringArray("abri", "abris", "abri partiel", "abri aux trois quarts", "abri total")
+description = "Un obstacle entre l'attaquant et sa cible. Abri partiel (un mur bas, une autre créature) : +2 à la CA et aux sauvegardes de Dextérité. Abri aux trois quarts : +5. Abri total : on ne peut pas viser la cible directement."

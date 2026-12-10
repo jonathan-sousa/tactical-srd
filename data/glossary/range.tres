@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"range"
+display_name = "Portée"
+forms = PackedStringArray("portée", "longue portée")
+description = "Une arme à distance ou de jet a deux portées, en pieds : normale et longue (80/320 pour l'arc court). Au-delà de la portée normale, l'attaque a le désavantage ; au-delà de la longue, elle est impossible. Au corps à corps, la portée est de 5 ft, la case voisine."

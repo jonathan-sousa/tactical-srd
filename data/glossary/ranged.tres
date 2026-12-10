@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ranged"
+display_name = "Attaque à distance"
+forms = PackedStringArray("attaque à distance", "attaques à distance", "à distance")
+description = "Une attaque avec une arme à Munitions (l'arc) ou de Lancer (le javelot), jusqu'à sa portée. Elle a le désavantage si un ennemi qui voit l'attaquant est au contact, si la cible est au-delà de la portée normale, ou si elle est à terre."

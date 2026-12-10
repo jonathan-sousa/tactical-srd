@@ -9,6 +9,15 @@ extends RefCounted
 
 ## Couleur d'une pastille sans couleur propre.
 const DEFAULT_BADGE_COLOR := Color.DIM_GRAY
+## Conditions définies par le glossaire des règles (data/glossary) : leur
+## définition n'est écrite qu'une fois, là-bas, et la fiche du combattant la
+## reprend (voir `description_of`).
+const GLOSSARY_IDS: Dictionary[StringName, StringName] = {
+	Effect.PRONE: &"prone",
+	Effect.GRAPPLED: &"grappled",
+	Effect.HIDDEN: &"hidden",
+	Effect.CONCENTRATING: &"concentration",
+}
 
 ## Voir _entries.
 static var _table: Dictionary[StringName, EffectTexts] = {}
@@ -20,13 +29,24 @@ var badge_color: Color
 ## Lignes du journal ; « %s » y est le nom du combattant.
 var applied_log: String
 var ended_log: String
-## Ce que fait l'effet, en clair (SRD 5.2.1), pour la fiche du combattant.
+## Ce que fait l'effet, en clair (SRD 5.2.1), pour la fiche du combattant ;
+## vide pour une condition du glossaire (GLOSSARY_IDS).
 var description: String
 
 
 ## L'entrée de cet effet, ou `null` pour un effet inconnu.
 static func of(id: StringName) -> EffectTexts:
 	return _entries().get(id)
+
+
+## Ce que fait l'effet : sa définition du glossaire pour une condition, sa
+## description sinon.
+static func description_of(id: StringName) -> String:
+	if GLOSSARY_IDS.has(id):
+		var entry := Glossary.shared().entry(GLOSSARY_IDS[id])
+		return entry.description if entry != null else ""
+	var texts := of(id)
+	return texts.description if texts != null else ""
 
 
 ## Les effets qui ont une entrée.
@@ -84,7 +104,7 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				Color(0.65, 0.4, 0.8),
 				"%s est sapé (Sap) : désavantage à sa prochaine attaque.",
 				"%s n'est plus sapé.",
-				"désavantage à sa prochaine attaque (maîtrise Sap), jusqu'au début du prochain tour de qui l'a touché.",
+				"désavantage à sa prochaine attaque (Sap), jusqu'au début du prochain tour de qui l'a touché.",
 			),
 			Effect.SLOWED:
 			_entry(
@@ -93,7 +113,7 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				Color(0.35, 0.7, 0.85),
 				"%s est ralenti (Slow) : 10 ft (2 cases) de vitesse en moins.",
 				"%s n'est plus ralenti.",
-				"vitesse réduite de 10 ft, soit 2 cases (maîtrise Slow), jusqu'au début du prochain tour de qui l'a touché.",
+				"vitesse réduite de 10 ft, soit 2 cases (Slow), jusqu'au début du prochain tour de qui l'a touché.",
 			),
 			Effect.HIDDEN:
 			_entry(
@@ -102,7 +122,7 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				Color(0.4, 0.4, 0.45),
 				"%s se cache.",
 				"%s n'est plus caché.",
-				"ses ennemis ne savent pas où il est tant qu'ils ne l'ont pas trouvé ; avantage à ses attaques, désavantage aux attaques contre lui.",
+				"",
 			),
 			Effect.PRONE:
 			_entry(
@@ -111,7 +131,7 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				Color(0.75, 0.55, 0.3),
 				"%s tombe à terre.",
 				"%s se relève.",
-				"au contact, on l'attaque avec l'avantage ; à distance, avec le désavantage. Désavantage à ses attaques. Il rampe (chaque case coûte double) ou se relève pour la moitié de sa vitesse.",
+				"",
 			),
 			Effect.VEXED:
 			_entry(
@@ -120,7 +140,7 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				Color(0.9, 0.45, 0.2),
 				"%s est exposé (Vex) : avantage à la prochaine attaque de celui qui l'a touché.",
 				"%s n'est plus exposé (Vex).",
-				"la prochaine attaque de qui l'a touché contre lui a l'avantage (maîtrise Vex).",
+				"la prochaine attaque de qui l'a touché contre lui a l'avantage (Vex).",
 			),
 			Effect.HELPED:
 			_entry(
@@ -138,7 +158,7 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				DEFAULT_BADGE_COLOR,
 				"%s est agrippé : vitesse 0.",
 				"%s n'est plus agrippé.",
-				"vitesse 0 ; désavantage à ses attaques contre un autre que son agrippeur, qui peut le traîner. Il se libère par une action (Athlétisme ou Acrobaties contre le DD de la prise).",
+				"",
 			),
 			Effect.READIED:
 			_entry(
@@ -165,7 +185,7 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				DEFAULT_BADGE_COLOR,
 				"%s se concentre sur son sort préparé.",
 				"%s relâche sa Concentration : le sort préparé se dissipe.",
-				"garde un sort préparé jusqu'au début de son prochain tour ; des dégâts demandent une sauvegarde de Constitution (DD 10 ou la moitié des dégâts), et tomber inconscient la brise.",
+				"",
 			),
 		}
 	return _table

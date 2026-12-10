@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"critical_hit"
+display_name = "Coup critique"
+forms = PackedStringArray("coup critique", "coups critiques", "critique")
+description = "Un 20 naturel au d20 d'un jet d'attaque touche toujours, quelle que soit la CA : c'est un coup critique. On lance deux fois les dés de dégâts de l'attaque, puis on ajoute les bonus une seule fois. Un 1 naturel rate toujours."

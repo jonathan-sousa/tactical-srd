@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"second_wind"
+display_name = "Second souffle"
+forms = PackedStringArray("Second souffle")
+description = "Capacité du Guerrier, par une action bonus : il regagne 1d10 + son niveau en points de vie. Deux utilisations ; un repos court en rend une."

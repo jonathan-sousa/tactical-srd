@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ability_modifier"
+display_name = "Modificateur de caractéristique"
+forms = PackedStringArray("modificateur de caractéristique", "modificateurs de caractéristique", "modificateur")
+description = "Ce qu'une caractéristique (Force, Dextérité, Constitution, Intelligence, Sagesse, Charisme) ajoute aux jets : sa valeur moins 10, divisée par 2, arrondie en dessous. Une Dextérité de 16 donne +3. Il s'ajoute aux jets d'attaque, aux jets de dégâts, aux tests et aux jets de sauvegarde."

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"concentration"
+display_name = "Concentration"
+forms = PackedStringArray("concentration")
+description = "Certains sorts durent tant que leur lanceur se concentre, un seul à la fois. Quand il subit des dégâts, il fait un jet de sauvegarde de Constitution (DD 10, ou la moitié des dégâts si c'est plus) ; raté, ou s'il tombe inconscient, le sort cesse."

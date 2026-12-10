@@ -26,7 +26,7 @@ var session: CombatSession
 ## La question à poser pour chaque type de décision.
 var _askers: Dictionary[Script, Callable] = {}
 
-@onready var _decision_question_label: Label = %DecisionQuestionLabel
+@onready var _decision_question_label: LinkedLabel = %DecisionQuestionLabel
 
 
 func _init() -> void:
@@ -260,7 +260,7 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 	var was_busy := session.busy
 	session.busy = true
 	hud.refresh()
-	_decision_question_label.text = question
+	_decision_question_label.show_text(question)
 	session.decision_yes_button.hide()
 	session.decision_no_button.visible = can_decline
 	var buttons: Array[Button] = []
@@ -301,7 +301,7 @@ func ask_choice(question: String, options: PackedStringArray, can_decline: bool 
 
 ## Affiche une question Oui / Non et attend la réponse du joueur.
 func _ask(question: String) -> bool:
-	_decision_question_label.text = question
+	_decision_question_label.show_text(question)
 	_show_panel(true)
 	# Note GDScript : `await` sur un signal attend son émission et renvoie
 	# ses arguments (ici le booléen de la réponse).

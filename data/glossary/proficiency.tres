@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"proficiency"
+display_name = "Bonus de maîtrise"
+forms = PackedStringArray("bonus de maîtrise", "maîtrise", "maîtrisée", "maîtrisées", "maîtrisés", "maîtrisez")
+description = "+2 aux niveaux 1 à 4. Il s'ajoute à un jet d'attaque avec une arme que l'on maîtrise, à un test d'une compétence maîtrisée, à un jet de sauvegarde maîtrisé. Il ne s'ajoute qu'une fois, même si deux raisons le donnent ; l'expertise le double."

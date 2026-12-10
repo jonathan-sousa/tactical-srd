@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"graze"
+display_name = "Graze"
+forms = PackedStringArray("Graze")
+description = "Maîtrise d'arme (épée à deux mains) : si le jet d'attaque rate, la cible subit quand même des dégâts égaux au modificateur de caractéristique de l'attaque."

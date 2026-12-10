@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"magic"
+display_name = "Magie"
+forms = PackedStringArray("Magie")
+description = "Une action : lancer un sort, ou utiliser un objet magique qui en demande une, comme la Baguette de projectiles magiques (1 à 3 charges pour Projectile magique, une fléchette de plus par charge)."

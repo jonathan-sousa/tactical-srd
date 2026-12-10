@@ -136,7 +136,7 @@ func test_sheet_explains_effects() -> void:
 	await _start(FIGHTER_FIRST)
 	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED))
 	_hover().on_cell_right_clicked(_goblin().cell)
-	assert_str(_sheet().text()).contains(EffectTexts.of(Effect.PRONE).description)
+	assert_str(_sheet().text()).contains(EffectTexts.description_of(Effect.PRONE))
 
 
 func test_no_sheet_for_a_hidden_enemy() -> void:
@@ -155,7 +155,7 @@ func test_alt_shows_the_tactical_view_while_held() -> void:
 	assert_bool(_board().tactical_threats.has(_fighter().cell)).is_true()
 	var token: TokenView = _scene.session.tokens[_goblin()]
 	assert_str(token.label_text).contains("Indemne")
-	assert_str((_scene.get_node("%HintLabel") as Label).text).is_equal(Texts.TACTICAL_LEGEND)
+	assert_str((_scene.get_node("%HintLabel") as RichTextLabel).get_parsed_text()).is_equal(Texts.TACTICAL_LEGEND)
 	_runner.simulate_action_release("tactical_view")
 	await _runner.simulate_frames(1)
 	assert_bool(_board().tactical).is_false()
@@ -183,8 +183,14 @@ func test_hovering_dash_previews_the_extended_reach() -> void:
 	assert_bool(_board().reachable.has(far)).is_false()
 	assert_bool(_action_tip().visible).is_true()
 	assert_str(_action_tip().text()).contains("6 cases → 12 cases")
+	# La souris quitte la ligne, loin de la bulle : l'aperçu s'efface tout
+	# de suite, la bulle après un instant (le temps d'y amener la souris).
+	_action_tip().linger = 0.0
+	GlossaryLayer.pointer_override = Vector2(1, 1)
 	_action_bar()._on_action_unhovered(_action_button(StandardAction.DASH))
 	assert_array(_board().reach_preview).is_empty()
+	await _runner.simulate_frames(2)
+	GlossaryLayer.pointer_override = Vector2.INF
 	assert_bool(_action_tip().visible).is_false()
 
 

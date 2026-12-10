@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"attack_roll"
+display_name = "Jet d'attaque"
+forms = PackedStringArray("jet d'attaque", "jets d'attaque")
+description = "Un d20, plus le modificateur de Force au corps à corps, ou de Dextérité à distance (au choix avec une arme de Finesse), plus le bonus de maîtrise si l'on maîtrise l'arme. Il touche si le total atteint la CA de la cible ; un 20 naturel est un coup critique."

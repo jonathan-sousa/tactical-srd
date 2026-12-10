@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"weapon_mastery"
+display_name = "Maîtrise d'arme"
+forms = PackedStringArray("maîtrise d'arme", "maîtrises d'arme")
+description = "Un effet en plus qu'un combattant entraîné tire de certaines armes : Graze, Nick, Sap, Slow, Vex… Le Guerrier en connaît trois, le Roublard deux. Les noms sont ceux du SRD 5.2.1, en anglais."

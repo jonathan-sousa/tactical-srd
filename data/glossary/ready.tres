@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ready"
+display_name = "Préparer"
+forms = PackedStringArray("Préparer", "préparé", "préparée", "préparées")
+description = "Une action : choisir un déclencheur (un ennemi arrive au contact, entre à portée, apparaît) et une réponse (attaquer, se déplacer, une autre action). Quand le déclencheur se produit, on joue la réponse par sa réaction, jusqu'au début de son prochain tour. Garder un sort prêt demande la Concentration."

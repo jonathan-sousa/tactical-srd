@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"dash"
+display_name = "Foncer"
+forms = PackedStringArray("Foncer")
+description = "Une action : le déplacement de ce tour augmente d'une fois la vitesse. Avec 30 ft, on parcourt 60 ft, soit 12 cases."

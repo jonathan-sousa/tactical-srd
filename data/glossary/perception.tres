@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"perception"
+display_name = "Perception"
+forms = PackedStringArray("Perception")
+description = "La compétence de Sagesse pour remarquer ce qui se dissimule. Chercher oppose un test de Perception à la Discrétion de chaque ennemi caché : un total égal ou supérieur le trouve."

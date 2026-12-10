@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"stealth"
+display_name = "Discrétion"
+forms = PackedStringArray("Discrétion")
+description = "La compétence de Dextérité pour passer inaperçu. Se cacher demande un test de Discrétion DD 15, hors de vue de tout ennemi ; le total devient le DD que la Perception d'un ennemi doit atteindre pour trouver la créature cachée."

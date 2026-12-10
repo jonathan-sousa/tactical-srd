@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"slow"
+display_name = "Slow"
+forms = PackedStringArray("Slow", "ralenti", "ralentie")
+description = "Maîtrise d'arme (javelot) : une cible touchée et blessée perd 10 ft de vitesse jusqu'au début du prochain tour de l'attaquant. Plusieurs coups ne se cumulent pas."

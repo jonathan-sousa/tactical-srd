@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"dodge"
+display_name = "Esquiver"
+forms = PackedStringArray("Esquiver", "esquive")
+description = "Une action : jusqu'au début de son prochain tour, les attaques contre la créature ont le désavantage si elle voit l'attaquant, et elle a l'avantage à ses jets de sauvegarde de Dextérité. L'effet cesse si sa vitesse tombe à 0."

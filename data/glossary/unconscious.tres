@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"unconscious"
+display_name = "Inconscient"
+forms = PackedStringArray("inconscient", "inconsciente", "inconscients", "inconscientes")
+description = "Une créature inconsciente est à terre, lâche ce qu'elle tient et ne peut ni agir, ni se déplacer, ni parler. Les attaques contre elle ont l'avantage, et une attaque au corps à corps qui la touche est un coup critique. Elle rate ses sauvegardes de Force et de Dextérité."

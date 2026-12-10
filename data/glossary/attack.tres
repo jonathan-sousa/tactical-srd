@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"attack"
+display_name = "Attaquer"
+forms = PackedStringArray("Attaquer", "Attaque")
+description = "L'action la plus courante : une attaque avec une arme ou à mains nues (Frapper, Agripper, Pousser). Pendant l'action, on peut sortir ou ranger une arme. Avec une arme Légère, une attaque de la main libre peut suivre."

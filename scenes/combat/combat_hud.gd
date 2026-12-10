@@ -104,7 +104,7 @@ func connect_log() -> void:
 ## Ligne de narration : la dernière ligne principale du journal, sous le
 ## plateau, quand aucune aide ne s'y affiche.
 func narrate(text: String) -> void:
-	session.narration_label.text = text
+	session.narration_label.show_text(text)
 
 
 ## Ligne d'aide dans la colonne de droite : seulement ce qui sert sur le moment (un
@@ -112,14 +112,14 @@ func narrate(text: String) -> void:
 ## narration, qui revient quand l'aide s'efface. `warning` : un refus, en
 ## rouge, qui s'efface de lui-même au bout de `warning_seconds`.
 func set_hint(text: String, warning: bool = false) -> void:
-	session.hint_label.text = text
+	session.hint_label.show_text(text)
 	session.narration_label.visible = text.is_empty()
 	_hint_serial += 1
 	session.hint_warning = warning
 	if not warning:
-		session.hint_label.remove_theme_color_override(&"font_color")
+		session.hint_label.remove_theme_color_override(&"default_color")
 		return
-	session.hint_label.add_theme_color_override(&"font_color", Palette.DANGER)
+	session.hint_label.add_theme_color_override(&"default_color", Palette.DANGER)
 	var serial := _hint_serial
 	# Note Godot : create_timer(durée, false) : le minuteur s'arrête pendant
 	# la pause.
@@ -141,8 +141,8 @@ func idle_hint() -> String:
 
 func apply_text_size() -> void:
 	# Aide et narration, dans la colonne de droite : elles passent à la ligne.
-	session.hint_label.add_theme_font_size_override(&"font_size", Settings.font_size(16, 17))
-	session.narration_label.add_theme_font_size_override(&"font_size", Settings.font_size(16, 17))
+	session.hint_label.set_font_size(Settings.font_size(16, 17))
+	session.narration_label.set_font_size(Settings.font_size(16, 17))
 
 
 func set_pulse(enabled: bool) -> void:

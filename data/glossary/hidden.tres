@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"hidden"
+display_name = "Caché"
+forms = PackedStringArray("caché", "cachée", "cachés", "cachées")
+description = "Une créature qui a réussi à Se cacher : ses ennemis ne savent pas où elle est. Ses attaques ont l'avantage, celles qui la visent le désavantage. Elle cesse d'être cachée quand elle attaque, fait du bruit, ou qu'un ennemi la trouve (Chercher)."

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"shove"
+display_name = "Pousser"
+forms = PackedStringArray("Pousser")
+description = "Une option de la frappe à mains nues, contre une créature au contact, d'au plus une taille de plus que soi. Si elle rate sa sauvegarde, la cible est repoussée de 5 ft (une case) ou mise à terre, au choix de l'attaquant. Ce déplacement subi ne provoque pas d'attaque d'opportunité."

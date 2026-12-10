@@ -25,6 +25,7 @@ var _characters: Dictionary[StringName, CharacterDef] = {}
 var _items: Dictionary[StringName, ItemDef] = {}
 var _encounters: Dictionary[StringName, EncounterDef] = {}
 var _dialogues: Dictionary[StringName, DialogueDef] = {}
+var _glossary: Dictionary[StringName, GlossaryEntryDef] = {}
 var _errors: Array[String] = []
 
 
@@ -37,6 +38,7 @@ static func load_from(root: String = DATA_ROOT) -> DataRegistry:
 	registry._load_folder(root.path_join("magic_items"), registry._items, "MagicItemDef")
 	registry._load_folder(root.path_join("encounters"), registry._encounters, "EncounterDef")
 	registry._load_folder(root.path_join("dialogues"), registry._dialogues, "DialogueDef")
+	registry._load_folder(root.path_join("glossary"), registry._glossary, "GlossaryEntryDef")
 	registry._load_story(root.path_join(STORY_FILE))
 	return registry
 
@@ -74,6 +76,18 @@ func encounter(id: StringName) -> EncounterDef:
 
 func dialogue(id: StringName) -> DialogueDef:
 	return _dialogues.get(id)
+
+
+## Un mot du glossaire des règles, ou `null`.
+func glossary_entry(id: StringName) -> GlossaryEntryDef:
+	return _glossary.get(id)
+
+
+## Tous les mots du glossaire.
+func glossary_entries() -> Array[GlossaryEntryDef]:
+	var entries: Array[GlossaryEntryDef] = []
+	entries.assign(_glossary.values())
+	return entries
 
 
 func errors() -> Array[String]:

@@ -1,6 +1,11 @@
 ## Bulle d'information au survol du plateau : un titre, une barre de PV
 ## facultative et quelques lignes. Elle suit la souris sans sortir de la zone
-## du plateau, et ne capte jamais les clics.
+## du plateau, et ne capte alors jamais les clics.
+##
+## Posée à une place fixe (`show_near`, `show_in` : les lignes du menu), ses
+## mots des règles sont soulignés et s'expliquent au survol (GlossaryLayer) :
+## elle capte alors la souris, et `release` la laisse un instant ouverte, le
+## temps d'y amener la souris.
 ##
 ## Elle n'affiche que ce qu'on lui donne : HoverPreview (survol du plateau)
 ## et ActionBar (survol d'un bouton) composent le texte avec les classes de
@@ -21,6 +26,9 @@ const BAR_HEIGHT := 7.0
 const BAR_BACK_COLOR := Color(0.1, 0.1, 0.1)
 ## Écart entre une bulle ancrée et son bouton, en pixels.
 const ANCHOR_GAP := 8.0
+## Temps laissé à la souris pour aller d'une ligne du menu à sa bulle, en
+## secondes.
+const LINGER := 0.3
 
 ## Zone où la bulle doit rester (celle du plateau), en coordonnées globales.
 var bounds := Rect2()
@@ -29,6 +37,8 @@ var bounds := Rect2()
 var keep_clear := Rect2()
 ## Suit la souris (plateau), ou reste où on l'a posée (boutons d'action).
 var follows_mouse := true
+## Délai en cours avant de cacher une bulle relâchée (les tests le changent).
+var linger := LINGER
 ## Quand elle est ancrée (voir `show_near`) : la zone à côté de laquelle elle
 ## se place, et de quel côté.
 var _anchor := Rect2()
@@ -41,6 +51,9 @@ var _bar: Control
 var _body_label: RichTextLabel
 var _bar_fraction := -1.0
 var _bar_color := Color.WHITE
+## Relâchée (voir `release`) : depuis combien de temps la souris est ailleurs.
+var _released := false
+var _away_time := 0.0
 
 
 func _init() -> void:
@@ -65,6 +78,8 @@ func _init() -> void:
 	box.add_child(_bar)
 	_body_label = _make_label()
 	box.add_child(_body_label)
+	for label: RichTextLabel in [_title_label, _body_label]:
+		GlossaryLayer.attach(label)
 
 
 static func _make_label() -> RichTextLabel:
@@ -87,10 +102,7 @@ static func _make_label() -> RichTextLabel:
 ## Affiche la bulle. `bar_fraction` : remplissage du menu de PV (0 à 1),
 ## ou négatif pour ne pas en montrer. Un titre ou un corps vide est masqué.
 func show_content(title: String, body: String, bar_fraction: float = -1.0, bar_color: Color = Color.WHITE) -> void:
-	_title_label.text = title
-	_title_label.visible = not title.is_empty()
-	_body_label.text = body
-	_body_label.visible = not body.is_empty()
+	_set_texts(title, body, false)
 	_bar_fraction = bar_fraction
 	_bar_color = bar_color
 	_bar.visible = bar_fraction >= 0.0
@@ -121,10 +133,7 @@ func _resize() -> void:
 ## coordonnées globales) : au-dessus, ou à sa droite si `beside`. Elle ne
 ## sort pas de l'écran.
 func show_near(title: String, body: String, rect: Rect2, beside: bool = false) -> void:
-	_title_label.text = title
-	_title_label.visible = not title.is_empty()
-	_body_label.text = body
-	_body_label.visible = not body.is_empty()
+	_set_texts(title, body, true)
 	_bar.visible = false
 	follows_mouse = false
 	_anchor = rect
@@ -159,7 +168,33 @@ func _place_anchored() -> void:
 
 
 func hide_content() -> void:
+	_released = false
 	hide()
+
+
+## La souris a quitté ce que la bulle explique : une bulle qui suit la souris
+## se cache ; une bulle posée attend LINGER, et reste tant que la souris est
+## sur elle ou sur une bulle du glossaire.
+func release() -> void:
+	if follows_mouse:
+		hide_content()
+		return
+	_released = true
+	_away_time = 0.0
+
+
+## Titre et corps ; liés au glossaire et survolables si la bulle est posée.
+func _set_texts(title: String, body: String, linked: bool) -> void:
+	_released = false
+	# Note Godot : MOUSE_FILTER_STOP capte la souris (la bulle posée), IGNORE
+	# la laisse passer au plateau dessous (la bulle qui suit la souris).
+	mouse_filter = Control.MOUSE_FILTER_STOP if linked else Control.MOUSE_FILTER_IGNORE
+	for pair: Array in [[_title_label, title], [_body_label, body]]:
+		var label: RichTextLabel = pair[0]
+		var text: String = pair[1]
+		label.text = GlossaryLayer.glossary().link(text) if linked else text
+		label.visible = not text.is_empty()
+		label.mouse_filter = Control.MOUSE_FILTER_PASS if linked else Control.MOUSE_FILTER_IGNORE
 
 
 ## Texte complet affiché (titre et corps, sans balises) : sert aux tests.
@@ -167,9 +202,20 @@ func text() -> String:
 	return "%s\n%s" % [_title_label.get_parsed_text(), _body_label.get_parsed_text()]
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if visible and follows_mouse:
 		_follow_mouse()
+	elif visible and _released:
+		_linger(delta)
+
+
+func _linger(delta: float) -> void:
+	if get_global_rect().has_point(GlossaryLayer.pointer()) or GlossaryLayer.is_pointer_over():
+		_away_time = 0.0
+		return
+	_away_time += delta
+	if _away_time >= linger:
+		hide_content()
 
 
 ## Près du curseur : en bas à droite de préférence, sinon dans un autre

@@ -2,7 +2,8 @@
 ## de la fiche (CharacterPanel) : les cases de l'action, de l'action bonus et
 ## de la réaction, chacune avec son nom, tramées une fois dépensées (les
 ## mêmes cases que sur les lignes du menu, voir CostBox) ; puis le
-## déplacement restant, en chiffres et en jauge de cases.
+## déplacement restant, en chiffres et en jauge de cases. Une case ou le
+## déplacement survolés ouvrent leur fiche du glossaire (GlossaryLayer).
 ##
 ## Note Godot : un Control qui redéfinit _draw dessine lui-même son contenu,
 ## comme un <canvas>. queue_redraw() demande à le redessiner.
@@ -26,10 +27,13 @@ var bonus_available := true
 var reaction_available := true
 var movement_left := 0
 var speed := 0
+## La fiche ouverte par le survol, ou vide.
+var _hovered_id: StringName = &""
 
 
 func _init() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	mouse_exited.connect(_on_mouse_exited)
 
 
 func set_budget(p_action: bool, p_bonus: bool, p_reaction: bool, p_movement_left: int, p_speed: int) -> void:
@@ -45,24 +49,63 @@ func _get_minimum_size() -> Vector2:
 	return Vector2(0, ROW_HEIGHT * 2.0 + 4.0)
 
 
+## Où sont les cases et leur nom, puis le déplacement : la zone que le
+## survol de chaque coût couvre, avec ce coût.
+func cost_rects() -> Dictionary[Action.Cost, Rect2]:
+	var font := get_theme_font(&"font", &"Label")
+	var rects: Dictionary[Action.Cost, Rect2] = {}
+	var x := 0.0
+	for cost: Action.Cost in [Action.Cost.ACTION, Action.Cost.BONUS_ACTION, Action.Cost.REACTION]:
+		var width := (
+			CostBox.SIZE.x
+			+ NAME_GAP
+			+ font.get_string_size(_name_of(cost), HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAME_FONT_SIZE).x
+		)
+		rects[cost] = Rect2(x, 0.0, width, ROW_HEIGHT)
+		x += width + ITEM_GAP
+	var movement_text := HudTexts.budget_movement(movement_left, speed)
+	var movement_width := font.get_string_size(movement_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE).x
+	rects[Action.Cost.MOVEMENT] = Rect2(0.0, ROW_HEIGHT + 4.0, movement_width, ROW_HEIGHT)
+	return rects
+
+
+func _gui_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion == null:
+		return
+	var rects := cost_rects()
+	for cost: Action.Cost in rects:
+		if rects[cost].has_point(motion.position):
+			_hovered_id = CostBox.GLOSSARY_IDS[cost]
+			GlossaryLayer.hover(_hovered_id, 0, Rect2(global_position + rects[cost].position, rects[cost].size))
+			return
+	_on_mouse_exited()
+
+
+func _on_mouse_exited() -> void:
+	if not _hovered_id.is_empty():
+		_hovered_id = &""
+		GlossaryLayer.unhover()
+
+
 func _draw() -> void:
 	var font := get_theme_font(&"font", &"Label")
 	var x := 0.0
-	for cost: Array in [
-		[Action.Cost.ACTION, Texts.BUDGET_ACTION, action_available],
-		[Action.Cost.BONUS_ACTION, Texts.BUDGET_BONUS, bonus_available],
-		[Action.Cost.REACTION, Texts.BUDGET_REACTION, reaction_available],
-	]:
+	var available: Dictionary[Action.Cost, bool] = {
+		Action.Cost.ACTION: action_available,
+		Action.Cost.BONUS_ACTION: bonus_available,
+		Action.Cost.REACTION: reaction_available,
+	}
+	for cost: Action.Cost in available:
 		# Seule la case est tramée : le mot, en petit, deviendrait illisible.
-		var available: bool = cost[2]
 		CostBox.draw_box(
 			self,
 			Rect2(Vector2(x, (ROW_HEIGHT - CostBox.SIZE.y) / 2.0), CostBox.SIZE),
-			Texts.COST_LETTERS[cost[0]],
-			not available
+			Texts.COST_LETTERS[cost],
+			not available[cost]
 		)
 		x += CostBox.SIZE.x + NAME_GAP
-		var label := (cost[1] as String).to_upper()
+		var label := _name_of(cost)
 		var baseline := (ROW_HEIGHT + font.get_ascent(NAME_FONT_SIZE) - font.get_descent(NAME_FONT_SIZE)) / 2.0
 		draw_string(font, Vector2(x, baseline), label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAME_FONT_SIZE, Palette.INK)
 		x += font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAME_FONT_SIZE).x + ITEM_GAP
@@ -87,3 +130,12 @@ func _draw() -> void:
 			draw_rect(rect, Palette.INK)
 		else:
 			draw_rect(rect, Palette.SPENT, false, 2.0)
+
+
+func _name_of(cost: Action.Cost) -> String:
+	var names: Dictionary[Action.Cost, String] = {
+		Action.Cost.ACTION: Texts.BUDGET_ACTION,
+		Action.Cost.BONUS_ACTION: Texts.BUDGET_BONUS,
+		Action.Cost.REACTION: Texts.BUDGET_REACTION,
+	}
+	return names[cost].to_upper()

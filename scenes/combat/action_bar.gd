@@ -45,7 +45,7 @@ var session: CombatSession
 func connect_views() -> void:
 	var attack_button := session.command_menu.attack_button
 	attack_button.mouse_entered.connect(on_attack_hovered)
-	attack_button.mouse_exited.connect(func() -> void: session.action_tip.hide_content())
+	attack_button.mouse_exited.connect(func() -> void: session.action_tip.release())
 	attack_button.pressed.connect(func() -> void: session.action_tip.hide_content())
 	session.command_menu.page_closed.connect(clear_action_preview)
 
@@ -111,7 +111,7 @@ func build_command_menu() -> void:
 				session.knock_out_button
 			)
 	)
-	session.knock_out_button.mouse_exited.connect(func() -> void: session.action_tip.hide_content())
+	session.knock_out_button.mouse_exited.connect(func() -> void: session.action_tip.release())
 	session.command_menu.add_action(
 		session.knock_out_button,
 		CommandMenu.Category.ATTACK,
@@ -162,7 +162,7 @@ func refresh() -> void:
 		var button := session.action_buttons[id]
 		button.disabled = not player_turn or not action.validate(session.state).is_empty()
 		var cost := action.cost(session.state)
-		session.command_menu.set_cost(button, Texts.COST_LETTERS[cost], player_turn and _is_spent(cost))
+		session.command_menu.set_cost(button, cost, player_turn and _is_spent(cost))
 
 	# Armes : plus de javelots, on revient à l'arme de corps à corps.
 	session.weapon = PlayerOptions.usable_weapon(session)
@@ -183,9 +183,7 @@ func refresh() -> void:
 	var menu := session.command_menu
 	menu.attack_button.icon = Icons.of_attack(session.weapon, session.unarmed_mode)
 	menu.set_attack_detail(HudTexts.attack_detail(attack_name, not session.player.lethal))
-	menu.set_cost(
-		menu.attack_button, Texts.COST_LETTERS[Action.Cost.ACTION], player_turn and _is_spent(Action.Cost.ACTION)
-	)
+	menu.set_cost(menu.attack_button, Action.Cost.ACTION, player_turn and _is_spent(Action.Cost.ACTION))
 	# Assommer : la case suit l'intention ; la ligne Attaquer la rappelle.
 	session.knock_out_button.set_pressed_no_signal(not session.player.lethal)
 	session.knock_out_button.disabled = (
@@ -217,7 +215,7 @@ func _make_choice_button(group: ButtonGroup) -> Button:
 	var button := CommandMenu.make_row()
 	button.toggle_mode = true
 	button.button_group = group
-	button.mouse_exited.connect(func() -> void: session.action_tip.hide_content())
+	button.mouse_exited.connect(func() -> void: session.action_tip.release())
 	return button
 
 
@@ -316,16 +314,23 @@ func _on_action_hovered(id: StringName, button: Button) -> void:
 	show_action_preview()
 
 
+## La souris quitte la ligne : l'aperçu s'efface ; la bulle reste un instant,
+## le temps d'aller y lire un mot du glossaire (BoardTooltip.release).
 func _on_action_unhovered(button: Button) -> void:
 	if button == session.hovered_action_button:
-		clear_action_preview()
+		_clear_board_preview()
+		session.action_tip.release()
 
 
 func clear_action_preview() -> void:
-	session.hovered_action = &""
-	session.hovered_action_button = null
 	if session.action_tip != null:
 		session.action_tip.hide_content()
+	_clear_board_preview()
+
+
+func _clear_board_preview() -> void:
+	session.hovered_action = &""
+	session.hovered_action_button = null
 	session.board.reach_preview = []
 	session.board.hiding_preview = []
 	session.board.ring_cells = []
