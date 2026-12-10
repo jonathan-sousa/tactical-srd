@@ -81,7 +81,6 @@ func test_settings_written_by_1_8_0_are_read() -> void:
 	assert_bool(_settings.fullscreen).is_true()
 	assert_bool(_settings.large_text).is_true()
 	assert_int(_settings.combat_speed).is_equal(SettingsScript.CombatSpeed.STEP)
-	assert_bool(_settings.fill_screen).is_false()
 	# L'attaque d'opportunité demandait : le jeu continue de demander.
 	assert_bool(_settings.automatic_choices).is_false()
 
@@ -223,14 +222,41 @@ func test_combat_choices_ask_by_default() -> void:
 	assert_bool(_settings.automatic_choices).is_false()
 
 
-func test_combat_choices_and_fill_screen_round_trip() -> void:
+func test_combat_choices_round_trip() -> void:
 	_settings.set_automatic_choices(true)
-	_settings.set_fill_screen(true)
 	var other: SettingsScript = auto_free(SettingsScript.new())
 	other.path = _path
 	other.load_settings()
 	assert_bool(other.automatic_choices).is_true()
-	assert_bool(other.fill_screen).is_true()
+
+
+## « Remplir l'écran », retirée avant d'être publiée : un fichier qui la
+## porte se lit, et la clé disparaît à la prochaine écriture.
+func test_the_removed_fill_screen_key_is_ignored() -> void:
+	_write("[settings]\nversion=2\n[display]\nfill_screen=true\nlarge_text=true\n")
+	_settings.load_settings()
+	assert_bool(_settings.large_text).is_true()
+	_settings.save_settings()
+	var config := ConfigFile.new()
+	config.load(_path)
+	assert_bool(config.has_section_key("display", "fill_screen")).is_false()
+
+
+## L'image remplit l'écran à la plus grande échelle entière où 1280×720
+## tient : 1080p à ×1, l'écran d'un MacBook Pro 14" à ×2, 1440p à ×2, 4K
+## à ×3 ; une fenêtre plus petite garde 1280×720.
+func test_the_game_fills_the_window_at_an_integer_scale() -> void:
+	for case: Array in [
+		[Vector2i(1920, 1080), Vector2i(1920, 1080)],
+		[Vector2i(3024, 1964), Vector2i(1512, 982)],
+		[Vector2i(2560, 1440), Vector2i(1280, 720)],
+		[Vector2i(3840, 2160), Vector2i(1280, 720)],
+		[Vector2i(2560, 1600), Vector2i(1280, 800)],
+		[Vector2i(1000, 600), Vector2i(1280, 720)],
+	]:
+		var window: Vector2i = case[0]
+		var expected: Vector2i = case[1]
+		assert_that(SettingsScript.content_size_for(window)).override_failure_message(str(window)).is_equal(expected)
 
 
 func test_invalid_combat_choice_falls_back_to_ask() -> void:
@@ -240,18 +266,6 @@ func test_invalid_combat_choice_falls_back_to_ask() -> void:
 
 
 ## « Remplir l'écran » change l'agrandissement de la fenêtre du jeu.
-func test_fill_screen_stretches_the_window() -> void:
-	var saved := Settings.fill_screen
-	Settings.fill_screen = true
-	Settings.apply_stretch()
-	assert_int(get_tree().root.content_scale_stretch).is_equal(Window.CONTENT_SCALE_STRETCH_FRACTIONAL)
-	Settings.fill_screen = false
-	Settings.apply_stretch()
-	assert_int(get_tree().root.content_scale_stretch).is_equal(Window.CONTENT_SCALE_STRETCH_INTEGER)
-	Settings.fill_screen = saved
-	Settings.apply_stretch()
-
-
 func test_combat_speed_defaults_to_normal_twice_as_slow_as_fast() -> void:
 	_settings.load_settings()
 	assert_int(_settings.combat_speed).is_equal(SettingsScript.CombatSpeed.NORMAL)
