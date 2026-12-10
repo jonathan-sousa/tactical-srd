@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"hit_points"
+display_name = "Points de vie (PV)"
+forms = PackedStringArray("points de vie", "point de vie", "PV")
+description = "La santé d'une créature. Les dégâts les font baisser, les soins (Second souffle) les font remonter, jusqu'au maximum. À 0, un personnage tombe inconscient et devient mourant ; un monstre meurt, sauf s'il a été assommé."

@@ -126,8 +126,8 @@ func test_alert_asks_before_the_first_turn_and_swaps_on_yes() -> void:
 	# Initiative : Guerrier 2 (+1), Roublard 15 (+5), gobelin 1 (+2).
 	await _start_party([&"fighter_lvl1", &"rogue_lvl1"], [2, 15, 1])
 	assert_bool(_reaction_panel().visible).is_true()
-	var question: Label = _scene.get_node("%DecisionQuestionLabel")
-	assert_str(question.text).contains("Alert")
+	var question: RichTextLabel = _scene.get_node("%DecisionQuestionLabel")
+	assert_str(question.get_parsed_text()).contains("Alert")
 	var party := _state().party()
 	(_scene.get_node("%DecisionYesButton") as Button).pressed.emit()
 	await _settle()

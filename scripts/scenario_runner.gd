@@ -199,7 +199,7 @@ func log_text() -> String:
 
 
 func hint() -> String:
-	return (scene.get_node("%HintLabel") as Label).text
+	return (scene.get_node("%HintLabel") as RichTextLabel).get_parsed_text()
 
 
 ## Redessine pions et panneaux après un changement fait à la main dans l'état.
@@ -258,11 +258,11 @@ func settle() -> void:
 ## Une question est-elle posée (panneau sur le plateau, ou dans le menu de
 ## commandes, comme Préparer) ?
 func is_decision_open() -> bool:
-	return (scene.get_node("%DecisionPanel") as Control).visible or command_menu().is_choosing()
+	return (scene.get_node("%DecisionPanel") as Control).visible or bool(command_menu().call("is_choosing"))
 
 
 func question() -> String:
-	return (scene.get_node("%DecisionQuestionLabel") as Label).text
+	return (scene.get_node("%DecisionQuestionLabel") as RichTextLabel).get_parsed_text()
 
 
 # --- Gestes du joueur --------------------------------------------------------
@@ -454,21 +454,22 @@ func knock_out_button() -> Button:
 	return session().get("knock_out_button")
 
 
-## Menu de commandes, dans la colonne de gauche.
-func command_menu() -> CommandMenu:
+## Menu de commandes (CommandMenu), dans la colonne de gauche. Sans son
+## type : sous `-s`, il compilerait ses cases de coût avant les autoloads.
+func command_menu() -> Control:
 	return scene.get_node("%CommandMenu")
 
 
 ## Ouvre la page Attaquer (armes, mains nues, Assommer) du menu.
 func open_attack_menu() -> void:
-	command_menu().show_main()
-	await click_control(command_menu().attack_button)
+	command_menu().call("show_main")
+	await click_control(command_menu().get("attack_button"))
 
 
 ## Ouvre la page Actions du menu (Foncer, Préparer, Aider, Interagir…).
 func open_actions_menu() -> void:
-	command_menu().show_main()
-	await click_control(command_menu().actions_button)
+	command_menu().call("show_main")
+	await click_control(command_menu().get("actions_button"))
 
 
 ## Bouton de l'arme de cet identifiant, dans la page Attaquer (l'ouvrir

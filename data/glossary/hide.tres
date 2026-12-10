@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"hide"
+display_name = "Se cacher"
+forms = PackedStringArray("Se cacher")
+description = "Une action : un test de Discrétion DD 15, hors de vue de tout ennemi (derrière un abri aux trois quarts ou total, ou hors de leur vue). Réussi, la créature est cachée, et son total devient le DD pour la trouver."

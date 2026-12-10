@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"skill"
+display_name = "Compétence"
+forms = PackedStringArray("compétence", "compétences", "Athlétisme", "Acrobaties", "Médecine", "Intimidation", "Persuasion", "Arcanes")
+description = "Un domaine d'un test de caractéristique : Athlétisme (Force) ; Acrobaties, Discrétion (Dextérité) ; Perception, Médecine (Sagesse) ; Intimidation, Persuasion (Charisme)… Un personnage maîtrise certaines compétences : il y ajoute son bonus de maîtrise, que l'expertise double."

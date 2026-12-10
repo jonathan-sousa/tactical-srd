@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"sneak_attack"
+display_name = "Attaque sournoise"
+forms = PackedStringArray("Attaque sournoise")
+description = "Capacité du Roublard, une fois par tour : 1d6 dégâts en plus au niveau 1, avec une arme de finesse ou à distance, si l'attaque a l'avantage, ou si un allié est au contact de la cible et que l'attaque n'a pas le désavantage."

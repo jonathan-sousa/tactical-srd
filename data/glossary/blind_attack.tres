@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blind_attack"
+display_name = "Attaque à l'aveugle"
+forms = PackedStringArray("attaque à l'aveugle", "à l'aveugle")
+description = "Attaquer la case où l'on croit qu'une créature cachée se trouve. L'attaque a le désavantage ; si la cible n'est pas sur cette case, elle rate. Dans le jeu : un clic sur un ennemi caché, ou Maj et un clic sur une case."

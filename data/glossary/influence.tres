@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"influence"
+display_name = "Influencer"
+forms = PackedStringArray("Influencer")
+description = "Une action : presser un monstre de faire quelque chose, par un test de Charisme (Persuasion, Intimidation…) contre DD 15 ou son Intelligence. Dans le jeu, on presse un gobelin de fuir ou de se rendre."

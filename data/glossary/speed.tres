@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"speed"
+display_name = "Vitesse"
+forms = PackedStringArray("vitesse")
+description = "La distance qu'une créature peut parcourir à son tour : 30 ft, soit 6 cases, pour la plupart des personnages. Foncer l'ajoute une seconde fois ; être agrippé la ramène à 0 ; Slow la réduit de 10 ft. Se relever en coûte la moitié."

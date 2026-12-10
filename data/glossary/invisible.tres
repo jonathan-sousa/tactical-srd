@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"invisible"
+display_name = "Invisible"
+forms = PackedStringArray("invisible", "invisibles")
+description = "Une créature qu'on ne voit pas : ses attaques ont l'avantage, celles qui la visent le désavantage. On ne vise à vue qu'une créature qu'on voit ; contre une créature cachée, on attaque à l'aveugle une case."

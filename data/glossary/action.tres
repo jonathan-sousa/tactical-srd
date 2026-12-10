@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"action"
+display_name = "Action"
+forms = PackedStringArray("action", "actions")
+description = "À son tour, une créature peut faire une action : Attaquer, Foncer, Se désengager, Esquiver, Se cacher, Chercher, Aider, Préparer, Étudier, Influencer, Magie ou Interagir. Elle peut aussi se déplacer jusqu'à sa vitesse et, si une capacité le permet, faire une action bonus. Sur une ligne du menu, la case A marque ce qui coûte une action."

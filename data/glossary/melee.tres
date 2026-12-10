@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"melee"
+display_name = "Corps à corps"
+forms = PackedStringArray("corps à corps", "au contact")
+description = "Une attaque contre une créature à portée de main : en général à 5 ft, l'une des huit cases voisines. Elle emploie la Force, ou au choix la Dextérité avec une arme de Finesse. Une cible à terre attaquée au corps à corps l'est avec l'avantage."

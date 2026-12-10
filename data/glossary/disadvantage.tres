@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"disadvantage"
+display_name = "Désavantage"
+forms = PackedStringArray("désavantage")
+description = "Lancer deux d20 et garder le plus bas. Il vient par exemple d'une attaque à distance avec un ennemi au contact, d'une cible qui esquive, d'un tir à longue portée. Avantage et désavantage s'annulent, quel qu'en soit le nombre de chaque côté."

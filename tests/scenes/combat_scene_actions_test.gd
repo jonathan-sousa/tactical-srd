@@ -288,17 +288,17 @@ func test_cursor_shows_what_a_click_would_do() -> void:
 func test_hint_reminds_the_gestures_on_the_player_turn() -> void:
 	await _start(FIGHTER_FIRST)
 	_hover().on_cell_hovered(_fighter().cell + Vector2i(1, 0))
-	assert_str((_scene.get_node("%HintLabel") as Label).text).is_equal(Texts.TACTICAL_HINT)
+	assert_str((_scene.get_node("%HintLabel") as RichTextLabel).get_parsed_text()).is_equal(Texts.TACTICAL_HINT)
 	# Après le premier round, la ligne laisse la place à la narration (le
 	# rappel est dans le menu Pause, page « Commandes »).
 	_state().round = 2
 	_hover().on_cell_hovered(_fighter().cell + Vector2i(0, 1))
-	assert_str((_scene.get_node("%HintLabel") as Label).text).is_empty()
+	assert_str((_scene.get_node("%HintLabel") as RichTextLabel).get_parsed_text()).is_empty()
 
 
 func test_a_refusal_shows_in_red_then_fades() -> void:
 	await _start(FIGHTER_FIRST)
-	var hint: Label = _scene.get_node("%HintLabel")
+	var hint: RichTextLabel = _scene.get_node("%HintLabel")
 	_hud().warning_seconds = 0.1
 	# Foncer deux fois : la seconde est refusée (action déjà utilisée).
 	_runner.simulate_key_pressed(KEY_1)
@@ -307,24 +307,24 @@ func test_a_refusal_shows_in_red_then_fades() -> void:
 	# directement, comme un clic refusé).
 	_scene.try_action(StandardAction.new(_fighter(), StandardAction.DASH))
 	await _runner.simulate_frames(2)
-	assert_str(hint.text).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
-	assert_that(hint.get_theme_color(&"font_color")).is_equal(Palette.DANGER)
+	assert_str(hint.get_parsed_text()).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
+	assert_that(hint.get_theme_color(&"default_color")).is_equal(Palette.DANGER)
 	# Le survol ne l'efface pas ; le délai, si.
 	_hover().on_cell_hovered(_fighter().cell + Vector2i(1, 0))
-	assert_str(hint.text).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
+	assert_str(hint.get_parsed_text()).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
 	await get_tree().create_timer(0.2).timeout
-	assert_str(hint.text).is_not_equal(Texts.reason(Action.ACTION_ALREADY_USED))
-	assert_that(hint.get_theme_color(&"font_color")).is_not_equal(Palette.DANGER)
+	assert_str(hint.get_parsed_text()).is_not_equal(Texts.reason(Action.ACTION_ALREADY_USED))
+	assert_that(hint.get_theme_color(&"default_color")).is_not_equal(Palette.DANGER)
 
 
 func test_hovering_during_the_enemy_turn_keeps_its_message() -> void:
 	# Le Gobelin commence, avec une pause avant chaque action.
 	await _start(GOBLIN_FIRST, 1.0)
 	await _runner.simulate_frames(3)
-	var hint: Label = _scene.get_node("%HintLabel")
-	assert_str(hint.text).is_equal(Texts.ENEMY_TURN)
+	var hint: RichTextLabel = _scene.get_node("%HintLabel")
+	assert_str(hint.get_parsed_text()).is_equal(Texts.ENEMY_TURN)
 	_hover().on_cell_hovered(Vector2i(2, 2))
-	assert_str(hint.text).is_equal(Texts.ENEMY_TURN)
+	assert_str(hint.get_parsed_text()).is_equal(Texts.ENEMY_TURN)
 
 
 func test_hit_shows_floating_damage() -> void:

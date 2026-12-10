@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"light"
+display_name = "Légère"
+forms = PackedStringArray("Légère")
+description = "Propriété d'arme : petite et maniable, elle permet une attaque de la main libre avec une autre arme Légère tenue dans l'autre main."

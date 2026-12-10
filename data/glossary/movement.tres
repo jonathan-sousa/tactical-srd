@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"movement"
+display_name = "Déplacement"
+forms = PackedStringArray("déplacement", "déplacements")
+description = "À son tour, une créature peut se déplacer jusqu'à sa vitesse, en une ou plusieurs fois, avant, pendant ou après son action. Une case vaut 5 ft ; en terrain difficile, elle en coûte deux. Sortir de la portée de corps à corps d'un ennemi provoque une attaque d'opportunité, sauf après Se désengager."

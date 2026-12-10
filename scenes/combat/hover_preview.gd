@@ -266,8 +266,9 @@ func _hover_ground(cell: Vector2i) -> void:
 		hud.set_hint(Texts.reason(reason))
 	if not Stealth.hidden_enemies_of(session.state, session.player).is_empty():
 		var hints: PackedStringArray = []
-		if not session.hint_label.text.is_empty() and session.hint_label.text != hud.idle_hint():
-			hints.append(session.hint_label.text)
+		var shown := session.hint_label.get_parsed_text()
+		if not shown.is_empty() and shown != hud.idle_hint():
+			hints.append(shown)
 		hints.append(Texts.BLIND_ATTACK_SHIFT_HINT)
 		hud.set_hint("\n".join(hints))
 	if not lines.is_empty():

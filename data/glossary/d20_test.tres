@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"d20_test"
+display_name = "Test d20"
+forms = PackedStringArray("d20")
+description = "Les trois jets qui décident d'une réussite : jet d'attaque, test de caractéristique, jet de sauvegarde. On lance un d20, on ajoute un modificateur et, si l'on maîtrise ce qu'on tente, le bonus de maîtrise ; on réussit si le total atteint la CA ou le DD. L'avantage et le désavantage changent le nombre de dés lancés."

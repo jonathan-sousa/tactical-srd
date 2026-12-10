@@ -92,9 +92,9 @@ func test_refused_click_explains_why() -> void:
 	var far := Vector2i(11, 7)
 	_flows().on_cell_clicked(far)
 	await _runner.simulate_frames(1)
-	var hint: Label = _scene.get_node("%HintLabel")
-	assert_str(hint.text).is_equal(Texts.reason(MoveAction.new(_fighter(), far).validate(_state())))
-	assert_str(hint.text).is_not_empty()
+	var hint: RichTextLabel = _scene.get_node("%HintLabel")
+	assert_str(hint.get_parsed_text()).is_equal(Texts.reason(MoveAction.new(_fighter(), far).validate(_state())))
+	assert_str(hint.get_parsed_text()).is_not_empty()
 
 
 func test_standalone_victory_shows_result_panel() -> void:
@@ -135,11 +135,11 @@ func test_the_narration_line_tells_the_last_event_unless_a_hint_shows() -> void:
 	_goblin().hp = 30
 	_flows().on_cell_clicked(_goblin().cell)
 	await _settle()
-	var narration: Label = _scene.get_node("%NarrationLabel")
+	var narration: RichTextLabel = _scene.get_node("%NarrationLabel")
 	var journal := (_scene.get_node("%CombatLog") as RichTextLabel).get_parsed_text()
-	assert_str(narration.text).is_not_empty()
-	assert_str(journal).contains(narration.text)
-	assert_str(narration.text).contains(_fighter().display_name)
+	assert_str(narration.get_parsed_text()).is_not_empty()
+	assert_str(journal).contains(narration.get_parsed_text())
+	assert_str(narration.get_parsed_text()).contains(_fighter().display_name)
 	_hud().set_hint(Texts.NOTHING_LEFT)
 	assert_bool(narration.visible).is_false()
 	_hud().set_hint("")
@@ -300,9 +300,9 @@ func test_player_is_asked_and_accepts_the_opportunity_attack() -> void:
 	# Great Weapon Fighting, deux fois (Savage Attacker) : 9 dégâts.
 	await _goblin_walks_away_from_fighter([15, 1, 1, 1, 1])
 	assert_bool(_reaction_panel().visible).is_true()
-	var question: Label = _scene.get_node("%DecisionQuestionLabel")
+	var question: RichTextLabel = _scene.get_node("%DecisionQuestionLabel")
 	# L'épée en main, la frappe à mains nues, Agripper, Pousser : au choix.
-	assert_str(question.text).contains(PromptTexts.reaction_weapon_prompt(_goblin()))
+	assert_str(question.get_parsed_text()).contains(PromptTexts.reaction_weapon_prompt(_goblin()))
 
 	_runner.simulate_key_pressed(KEY_1)
 	await _runner.simulate_frames(40, 50)
@@ -389,8 +389,8 @@ func test_missed_attack_offers_heroic_inspiration() -> void:
 	_flows().on_cell_clicked(_goblin().cell)
 	await _settle()
 	assert_bool(_reaction_panel().visible).is_true()
-	var question: Label = _scene.get_node("%DecisionQuestionLabel")
-	assert_str(question.text).contains("Relancer")
+	var question: RichTextLabel = _scene.get_node("%DecisionQuestionLabel")
+	assert_str(question.get_parsed_text()).contains("Relancer")
 
 	_runner.simulate_key_pressed(KEY_O)
 	await _settle()

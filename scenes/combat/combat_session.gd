@@ -67,9 +67,9 @@ var hint_warning: bool = false
 var board: BoardView
 var board_area: Control
 var command_menu: CommandMenu
-var hint_label: Label
+var hint_label: LinkedLabel
 ## Ligne de narration, à la place de la ligne d'aide quand elle est vide.
-var narration_label: Label
+var narration_label: LinkedLabel
 ## Journal en tiroir, et le bouton qui l'ouvre.
 var log_drawer: Control
 var log_button: Button

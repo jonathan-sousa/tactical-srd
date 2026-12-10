@@ -464,8 +464,7 @@ static func combatant_sheet(state: CombatState, combatant: Combatant, is_enemy: 
 		elif combatant.is_down() and not combatant.dead:
 			lines.append("• " + Texts.SHEET_DOWN)
 		for id in effects:
-			var entry := EffectTexts.of(id)
-			var description := entry.description if entry != null else ""
+			var description := EffectTexts.description_of(id)
 			lines.append("• %s : %s" % [Texts.colored(Texts.effect_name(id), Palette.EFFECT), description])
 	lines.append("")
 	lines.append(Texts.colored("[b]%s[/b]" % Texts.SHEET_ATTACKS, Palette.GOLD))

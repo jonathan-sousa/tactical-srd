@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"grapple"
+display_name = "Agripper"
+forms = PackedStringArray("Agripper", "Lâcher prise")
+description = "Une option de la frappe à mains nues, contre une créature au contact, d'au plus une taille de plus que soi, avec une main disponible. Si elle rate sa sauvegarde, la cible est agrippée. On lâche prise quand on veut (Lâcher prise) ; la prise cesse si la cible s'éloigne ou se libère."

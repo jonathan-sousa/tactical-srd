@@ -5,6 +5,9 @@
 ## Trois niveaux de lecture : l'en-tête de chaque round, la ligne
 ## principale (ce qui s'est passé), et la ligne de détail des jets, plus
 ## petite et plus discrète.
+##
+## Les mots des règles y sont soulignés et s'expliquent au survol
+## (GlossaryLayer).
 class_name CombatLog
 extends RichTextLabel
 
@@ -18,6 +21,7 @@ const HEADER_COLOR := Palette.GOLD
 
 func _ready() -> void:
 	scroll_following = true
+	GlossaryLayer.attach(self)
 	_apply_text_size()
 	Settings.large_text_changed.connect(func(_enabled: bool) -> void: _apply_text_size())
 
@@ -26,7 +30,7 @@ func add_line(text: String, color: Color = TEXT_COLOR) -> void:
 	if Autoplay.enabled:
 		Autoplay.report(text)
 	push_color(color)
-	add_text(text)
+	_add_linked(text)
 	pop()
 	newline()
 	line_added.emit(text)
@@ -38,7 +42,7 @@ func add_detail(text: String) -> void:
 		Autoplay.report("   " + text)
 	push_font_size(Settings.font_size(13, 16))
 	push_color(DETAIL_COLOR)
-	add_text("   " + text)
+	_add_linked("   " + text)
 	pop()
 	pop()
 	newline()
@@ -56,6 +60,12 @@ func add_header(text: String) -> void:
 	pop()
 	pop()
 	newline()
+
+
+## Un texte simple, ses mots du glossaire liés. Note Godot : `append_text`
+## lit le BBCode, `add_text` l'écrirait tel quel.
+func _add_linked(text: String) -> void:
+	append_text(GlossaryLayer.glossary().link(LinkedLabel.escape(text)))
 
 
 func _apply_text_size() -> void:

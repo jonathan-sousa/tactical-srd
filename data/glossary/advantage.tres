@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"advantage"
+display_name = "Avantage"
+forms = PackedStringArray("avantage")
+description = "Lancer deux d20 et garder le plus haut. Il vient par exemple de l'action Aider, d'une cible à terre attaquée au corps à corps, d'un attaquant caché. Avantage et désavantage ne s'additionnent pas : quand on a les deux, quel qu'en soit le nombre, on lance un seul dé."

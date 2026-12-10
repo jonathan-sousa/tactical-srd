@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"study"
+display_name = "Étudier"
+forms = PackedStringArray("Étudier")
+description = "Une action : un test d'Intelligence (Arcanes, Histoire, Nature ou Religion selon la créature) pour se rappeler ce qu'on sait d'un monstre. Dans le jeu, réussi, on connaît sa fiche : ses PV exacts, sa CA, ses attaques."

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"great_weapon_fighting"
+display_name = "Great Weapon Fighting"
+forms = PackedStringArray("Great Weapon Fighting")
+description = "Style de combat : avec une arme de corps à corps à Deux mains ou Polyvalente tenue à deux mains, chaque 1 ou 2 d'un dé de dégâts compte comme un 3."

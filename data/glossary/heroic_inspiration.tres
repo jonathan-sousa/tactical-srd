@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"heroic_inspiration"
+display_name = "Inspiration héroïque"
+forms = PackedStringArray("inspiration héroïque", "Inspiration")
+description = "Juste après un jet d'attaque, un test ou un jet de sauvegarde raté, le personnage qui l'a peut relancer un dé et garder le nouveau résultat ; l'inspiration est alors dépensée. Les Humains la regagnent à chaque repos long."

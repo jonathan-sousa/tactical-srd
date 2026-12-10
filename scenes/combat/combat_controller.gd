@@ -668,7 +668,7 @@ func _enemy_pause() -> void:
 		return
 	await _wait(enemy_action_delay * Settings.pace())
 	if Settings.is_step_by_step() and not Autoplay.enabled and _replay == null:
-		var hint := _session.hint_label.text
+		var hint := _session.hint_label.get_parsed_text()
 		_awaiting_step = true
 		_combat_hud.set_hint(Texts.STEP_HINT)
 		await step_continued

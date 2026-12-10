@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"bonus_action"
+display_name = "Action bonus"
+forms = PackedStringArray("action bonus", "actions bonus")
+description = "Une action rapide, en plus de l'action du tour, qu'accorde une capacité, un sort ou un objet (Second souffle, Fuite agile). Une seule par tour, au moment choisi, et seulement si quelque chose la donne. Sur une ligne du menu, la case B la marque."

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"finesse"
+display_name = "Finesse"
+forms = PackedStringArray("finesse")
+description = "Propriété d'arme : pour l'attaque et les dégâts, on emploie au choix le modificateur de Force ou de Dextérité (le jeu prend le meilleur). L'Attaque sournoise demande une arme de finesse ou à distance."

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"death_saves"
+display_name = "Jets contre la mort"
+forms = PackedStringArray("jets contre la mort", "jet contre la mort")
+description = "Un d20 sans bonus, au début du tour d'un mourant : 10 ou plus, un succès ; moins, un échec. Trois succès : il devient stable. Trois échecs : il meurt. Un 20 lui rend 1 PV ; un 1 compte pour deux échecs."

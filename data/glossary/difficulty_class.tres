@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"difficulty_class"
+display_name = "Degré de difficulté (DD)"
+forms = PackedStringArray("degré de difficulté", "DD")
+description = "Le nombre qu'un test de caractéristique ou un jet de sauvegarde doit atteindre : 10 facile, 15 moyen, 20 difficile. Se cacher demande un test de Discrétion DD 15 ; stabiliser un mourant, un test de Médecine DD 10."

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"escape_grapple"
+display_name = "Se libérer"
+forms = PackedStringArray("Se libérer")
+description = "Une action pour échapper à une prise : un test d'Athlétisme ou d'Acrobaties contre le DD de la prise (8 + modificateur de Force + bonus de maîtrise de l'agrippeur). Réussi, on n'est plus agrippé."

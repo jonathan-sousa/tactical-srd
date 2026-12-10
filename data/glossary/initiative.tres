@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"initiative"
+display_name = "Initiative"
+forms = PackedStringArray("initiative")
+description = "L'ordre de jeu du combat. Au début, chaque combattant fait un test de Dextérité : un d20 plus son modificateur de Dextérité. Du plus haut au plus bas, chacun joue son tour, round après round. Le don Alert ajoute le bonus de maîtrise à l'initiative."

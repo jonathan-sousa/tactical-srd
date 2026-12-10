@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"saving_throw"
+display_name = "Jet de sauvegarde"
+forms = PackedStringArray("jet de sauvegarde", "jets de sauvegarde", "sauvegarde", "sauvegardes")
+description = "Un d20 pour résister à un effet : un sort, un poison, une prise. On ajoute le modificateur de la caractéristique demandée, et le bonus de maîtrise si on la maîtrise ; on réussit si le total atteint le DD. Agripper et Pousser demandent une sauvegarde de Force ou de Dextérité."

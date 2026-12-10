@@ -10,6 +10,9 @@
 ##
 ## Le tampon se lit du côté du joueur : vert si le jet l'arrange, rouge
 ## sinon, or pour un critique en sa faveur.
+##
+## Les mots des règles (CA, DD, avantage, les parts du bonus, la suite) sont
+## soulignés et s'expliquent au survol (LinkedLabel, GlossaryLayer).
 class_name RollCard
 extends PanelContainer
 
@@ -36,7 +39,7 @@ var _dice_row: HBoxContainer
 var _die_labels: Array[Label] = []
 var _bonus_box: VBoxContainer
 var _against_box: VBoxContainer
-var _against_label: Label
+var _against_label: LinkedLabel
 var _against_number_label: Label
 var _against_name_label: Label
 var _total_row: HBoxContainer
@@ -44,7 +47,7 @@ var _total_label: Label
 var _stamp: PanelContainer
 var _stamp_label: Label
 var _stamp_frame: StyleBoxFlat
-var _detail_label: Label
+var _detail_label: LinkedLabel
 var _frame: StyleBoxFlat
 var _tween: Tween
 
@@ -67,8 +70,7 @@ func _ready() -> void:
 	box.add_child(_headline_label)
 	box.add_child(_build_roll_row())
 	box.add_child(_build_total_row())
-	_detail_label = _label(Palette.MUTED)
-	_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_label = _linked_label(Palette.MUTED)
 	box.add_child(_detail_label)
 	# Aucun jet encore : la carte attend le premier.
 	hide()
@@ -80,7 +82,7 @@ func _ready() -> void:
 func show_roll(roll: RollCardContent) -> void:
 	content = roll
 	_headline_label.text = roll.headline
-	_against_label.text = roll.against_label
+	_against_label.show_text(roll.against_label)
 	_against_number_label.text = str(roll.against_number)
 	_against_name_label.text = roll.against_name
 	_against_name_label.visible = not roll.against_name.is_empty()
@@ -94,7 +96,7 @@ func show_roll(roll: RollCardContent) -> void:
 	# Le tampon a la taille de son texte, pas celle du précédent.
 	_stamp.reset_size()
 	_total_row.visible = _total_label.visible or _stamp.visible
-	_detail_label.text = roll.detail()
+	_detail_label.show_text(roll.detail())
 	_detail_label.visible = not roll.detail_lines.is_empty()
 	var color := MOOD_COLORS[roll.mood]
 	_frame.border_color = color
@@ -129,7 +131,7 @@ func headline() -> String:
 
 
 func detail() -> String:
-	return _detail_label.text
+	return _detail_label.get_parsed_text()
 
 
 func stamp() -> String:
@@ -139,7 +141,7 @@ func stamp() -> String:
 func bonus_lines() -> PackedStringArray:
 	var lines: PackedStringArray = []
 	for line in _bonus_box.get_children():
-		lines.append((line as Label).text)
+		lines.append((line as LinkedLabel).get_parsed_text())
 	return lines
 
 
@@ -164,12 +166,16 @@ func _build_roll_row() -> HBoxContainer:
 	_against_box.add_theme_constant_override(&"separation", -4)
 	_against_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(_against_box)
-	_against_label = _label(Palette.MUTED)
+	_against_label = _linked_label(Palette.MUTED)
+	# Sans retour à la ligne : « CA » garde sa largeur dans la colonne étroite.
+	_against_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_against_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_against_box.add_child(_against_label)
 	_against_number_label = _label(Palette.TEXT)
 	_against_name_label = _label(Palette.MUTED)
 	_against_name_label.custom_minimum_size.x = 96
 	_against_name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for label: Label in [_against_label, _against_number_label, _against_name_label]:
+	for label: Label in [_against_number_label, _against_name_label]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_against_box.add_child(label)
 	return row
@@ -238,10 +244,11 @@ func _fill_bonus(roll: RollCardContent) -> void:
 		_bonus_box.remove_child(line)
 		line.queue_free()
 	for text in roll.bonus_lines:
-		var line := _label(Palette.TEXT)
-		line.text = text
-		line.add_theme_font_size_override(&"font_size", Settings.font_size(15, 18))
+		var line := _linked_label(Palette.TEXT)
+		line.autowrap_mode = TextServer.AUTOWRAP_OFF
+		line.set_font_size(Settings.font_size(15, 18))
 		_bonus_box.add_child(line)
+		line.show_text(text)
 
 
 # --- Animation -----------------------------------------------------------------
@@ -305,10 +312,17 @@ func _label(color: Color) -> Label:
 	return label
 
 
+## Un texte aux mots liés au glossaire (LinkedLabel), dans cette couleur.
+func _linked_label(color: Color) -> LinkedLabel:
+	var label := LinkedLabel.new()
+	label.add_theme_color_override(&"default_color", color)
+	return label
+
+
 func _apply_text_size() -> void:
 	_headline_label.add_theme_font_size_override(&"font_size", Settings.font_size(16, 20))
-	_detail_label.add_theme_font_size_override(&"font_size", Settings.font_size(14, 17))
-	_against_label.add_theme_font_size_override(&"font_size", Settings.font_size(13, 16))
+	_detail_label.set_font_size(Settings.font_size(14, 17))
+	_against_label.set_font_size(Settings.font_size(13, 16))
 	_against_number_label.add_theme_font_size_override(&"font_size", Settings.font_size(34, 40))
 	_against_name_label.add_theme_font_size_override(&"font_size", Settings.font_size(12, 15))
 	_total_label.add_theme_font_size_override(&"font_size", Settings.font_size(26, 30))
@@ -316,4 +330,4 @@ func _apply_text_size() -> void:
 	for label in _die_labels:
 		label.add_theme_font_size_override(&"font_size", Settings.font_size(24, 28))
 	for line in _bonus_box.get_children():
-		(line as Label).add_theme_font_size_override(&"font_size", Settings.font_size(15, 18))
+		(line as LinkedLabel).set_font_size(Settings.font_size(15, 18))

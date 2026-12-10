@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"grappled"
+display_name = "Agrippé"
+forms = PackedStringArray("agrippé", "agrippée", "agrippés", "agrippées")
+description = "Condition. Vitesse 0 ; désavantage aux attaques contre un autre que l'agrippeur, qui peut traîner sa prise (chaque case lui en coûte une de plus). On s'en sort par l'action Se libérer, ou quand l'agrippeur lâche prise ou est trop loin."
