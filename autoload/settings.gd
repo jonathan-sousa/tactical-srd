@@ -219,18 +219,18 @@ func apply() -> void:
 		get_tree().root.size_changed.connect(fit_window)
 
 
-## L'image du jeu remplit la fenêtre, sans bande et sans déformer ses
-## pixels : elle s'agrandit du plus grand nombre entier de fois où
-## BASE_SIZE tient (×2 en 1440p, ×3 en 4K), et prend toute la place que
-## la fenêtre lui laisse à cette échelle. Les écrans s'y mettent en page :
-## en combat, les colonnes gardent leur largeur et le plateau prend le
-## reste.
+## L'image du jeu remplit la fenêtre, sans bande, à l'échelle 1 : un pixel
+## du jeu par pixel de l'écran (décision du commanditaire, 2026-12-11 : la
+## taille de l'interface se réglera plus tard, même si tout est petit sur
+## un grand écran). Les écrans s'y mettent en page : en combat, les colonnes
+## gardent leur largeur et le plateau prend le reste.
 ##
 ## Note Godot : la fenêtre racine dessine le jeu à la taille
-## `content_scale_size`, agrandie d'un nombre entier de fois (réglage
-## `stretch/scale_mode` du projet). Godot sait étendre cette taille, mais
-## d'après les proportions de la fenêtre seulement : il resterait des
-## bandes. On la calcule donc ici, à chaque changement de taille.
+## `content_scale_size`, puis l'agrandit d'un nombre entier de fois
+## (réglage `stretch/scale_mode` du projet) ; à la taille de la fenêtre,
+## cet agrandissement vaut 1. Godot sait étendre cette taille, mais d'après
+## les proportions de la fenêtre seulement : il resterait des bandes. On la
+## calcule donc ici, à chaque changement de taille.
 func fit_window() -> void:
 	if not is_inside_tree():
 		return
@@ -241,11 +241,10 @@ func fit_window() -> void:
 
 
 ## Taille de l'image du jeu pour une fenêtre de `window_size` pixels : la
-## fenêtre divisée par la plus grande échelle entière où BASE_SIZE tient,
-## jamais moins que BASE_SIZE.
+## fenêtre elle-même, jamais moins que BASE_SIZE (une fenêtre plus petite
+## coupe l'image plutôt que de casser la mise en page).
 static func content_size_for(window_size: Vector2i) -> Vector2i:
-	var scale := maxi(1, mini(window_size.x / BASE_SIZE.x, window_size.y / BASE_SIZE.y))
-	return (window_size / scale).max(BASE_SIZE)
+	return window_size.max(BASE_SIZE)
 
 
 ## Note Godot : le volume d'un bus audio se règle en décibels ; le bus
