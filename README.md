@@ -288,7 +288,7 @@ L'organisation du code (couches, flux d'une action, composants de la scène de c
 - GDScript typé partout : les avertissements `untyped_declaration`, `unsafe_property_access` et `unsafe_method_access` sont réglés en erreur.
 - Guide de style GDScript officiel, lignes de 120 caractères au plus. `scripts/lint.sh` vérifie le formatage (gdformat) et le lint (gdlint), avec gdtoolkit 4.5.0 (voir « Prérequis ») ; `scripts/lint.sh --fix` reformate d'abord. La CI fait la même vérification. Réglages : `gdlintrc`, `tests/gdlintrc`, `gdformatrc`.
 - Fichiers et dossiers en snake_case, classes en PascalCase via `class_name`, signaux au passé (`turn_ended`), constantes en UPPER_SNAKE.
-- Rendu Compatibility, résolution de base 1280×720, stretch `viewport` à échelle entière (×2 en 1440p, ×3 en 4K, sans lissage), aspect `keep` ; `Settings.fit_window` agrandit ensuite la base à toute la fenêtre à cette échelle (1920×1080 en 1080p, 1512×982 sur un MacBook Pro 14 pouces), pour remplir l'écran sans bande.
+- Rendu Compatibility, résolution de base 1280×720, stretch `viewport` à échelle entière, aspect `keep` ; `Settings.fit_window` donne au jeu la taille de la fenêtre (échelle 1, sans lissage), pour remplir l'écran sans bande.
 - Commits en français, un par étape cohérente.
 
 ## Son

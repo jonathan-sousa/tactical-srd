@@ -242,17 +242,16 @@ func test_the_removed_fill_screen_key_is_ignored() -> void:
 	assert_bool(config.has_section_key("display", "fill_screen")).is_false()
 
 
-## L'image remplit l'écran à la plus grande échelle entière où 1280×720
-## tient : 1080p à ×1, l'écran d'un MacBook Pro 14" à ×2, 1440p à ×2, 4K
-## à ×3 ; une fenêtre plus petite garde 1280×720.
-func test_the_game_fills_the_window_at_an_integer_scale() -> void:
+## L'image remplit l'écran à l'échelle 1 : un pixel du jeu par pixel de
+## l'écran ; une fenêtre plus petite garde 1280×720.
+func test_the_game_fills_the_window_at_scale_1() -> void:
 	for case: Array in [
 		[Vector2i(1920, 1080), Vector2i(1920, 1080)],
-		[Vector2i(3024, 1964), Vector2i(1512, 982)],
-		[Vector2i(2560, 1440), Vector2i(1280, 720)],
-		[Vector2i(3840, 2160), Vector2i(1280, 720)],
-		[Vector2i(2560, 1600), Vector2i(1280, 800)],
+		[Vector2i(3024, 1964), Vector2i(3024, 1964)],
+		[Vector2i(2560, 1440), Vector2i(2560, 1440)],
+		[Vector2i(1280, 720), Vector2i(1280, 720)],
 		[Vector2i(1000, 600), Vector2i(1280, 720)],
+		[Vector2i(1200, 900), Vector2i(1280, 900)],
 	]:
 		var window: Vector2i = case[0]
 		var expected: Vector2i = case[1]
