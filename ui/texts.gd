@@ -73,6 +73,7 @@ const CREDITS_ASSETS_LINES: Array[String] = [
 	"Icônes des actions : 1-Bit Pack, par Kenney (www.kenney.nl), licence CC0.",
 	"Police des titres : Press Start 2P, © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (texte ci-dessous).",
 	"Police du texte : Silkscreen, © 2001 The Silkscreen Project Authors, SIL Open Font License 1.1 (texte ci-dessous).",
+	"Police des textes longs : Pixel Operator, par Jayvee Enaguas, licence CC0.",
 ]
 ## Licence de chaque police, livrée avec le jeu : titre de la section, puis fichier.
 const CREDITS_FONT_LICENSES: Array[Array] = [

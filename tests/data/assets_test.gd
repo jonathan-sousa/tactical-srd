@@ -21,10 +21,16 @@ func test_each_font_ships_with_its_license() -> void:
 	var export_presets := FileAccess.get_file_as_string("res://export_presets.cfg")
 	assert_str(export_presets).contains("assets/fonts/*-OFL.txt")
 	var fonts := ProjectFiles.under(ASSETS_DIR + "/fonts", [".ttf"])
-	assert_int(fonts.size()).is_equal(2)
+	assert_int(fonts.size()).is_equal(3)
+	# Une police OFL est livrée avec sa licence (filtre d'export ci-dessus) ;
+	# une police CC0 (Pixel Operator) n'y oblige pas, mais sa licence reste
+	# à côté d'elle dans le dépôt.
 	for path in fonts:
-		var license := path.get_basename() + "-OFL.txt"
-		assert_bool(FileAccess.file_exists(license)).override_failure_message("Sans licence : %s" % path).is_true()
+		var licensed := (
+			FileAccess.file_exists(path.get_basename() + "-OFL.txt")
+			or FileAccess.file_exists(path.get_basename() + "-CC0.txt")
+		)
+		assert_bool(licensed).override_failure_message("Sans licence : %s" % path).is_true()
 	for font_license: Array in Texts.CREDITS_FONT_LICENSES:
 		assert_bool(FileAccess.file_exists(font_license[1])).is_true()
 
