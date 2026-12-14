@@ -1,7 +1,8 @@
-[gd_resource type="Theme" load_steps=16 format=3]
+[gd_resource type="Theme" load_steps=17 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen.ttf" id="1_text"]
 [ext_resource type="FontFile" path="res://assets/fonts/PressStart2P.ttf" id="2_title"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixelOperator.ttf" id="3_body"]
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
 content_margin_left = 16.0
@@ -192,6 +193,9 @@ MutedLabel/colors/font_color = Color(0.925, 0.894, 0.816, 1)
 MutedLabel/font_sizes/font_size = 16
 PanelContainer/styles/panel = SubResource("Panel")
 RichTextLabel/colors/default_color = Color(0.925, 0.894, 0.816, 1)
+RichTextLabel/constants/line_separation = 3
+RichTextLabel/fonts/bold_font = ExtResource("1_text")
+RichTextLabel/fonts/normal_font = ExtResource("3_body")
 RichTextLabel/styles/normal = SubResource("Inset")
 TitleLabel/base_type = &"Label"
 TitleLabel/colors/font_color = Color(0.925, 0.894, 0.816, 1)

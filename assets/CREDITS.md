@@ -19,6 +19,7 @@ Toutes les ressources graphiques et sonores et les polices du jeu sont sous lice
 | Medieval: The Old Tower Inn | `audio/music/old_tower_inn.mp3` (menus et dialogues) | RandomMind | CC0 1.0 | https://opengameart.org/content/medieval-the-old-tower-inn |
 | Medieval: Battle | `audio/music/battle.mp3` (combat) | RandomMind | CC0 1.0 | https://opengameart.org/content/medieval-battle |
 | Press Start 2P | `fonts/PressStart2P.ttf` (titres) | The Press Start 2P Project Authors | SIL Open Font License 1.1 (texte complet dans `fonts/PressStart2P-OFL.txt`) | https://github.com/google/fonts/tree/main/ofl/pressstart2p |
-| Silkscreen | `fonts/Silkscreen.ttf` (texte) | The Silkscreen Project Authors | SIL Open Font License 1.1 (texte complet dans `fonts/Silkscreen-OFL.txt`) | https://github.com/google/fonts/tree/main/ofl/silkscreen |
+| Silkscreen | `fonts/Silkscreen.ttf` (texte court : boutons, noms, gras) | The Silkscreen Project Authors | SIL Open Font License 1.1 (texte complet dans `fonts/Silkscreen-OFL.txt`) | https://github.com/google/fonts/tree/main/ofl/silkscreen |
+| Pixel Operator | `fonts/PixelOperator.ttf` (textes longs : bulles, fiches, journal, récit) | Jayvee Enaguas | CC0 1.0 (texte dans `fonts/PixelOperator-CC0.txt`) | https://www.dafont.com/pixel-operator.font |
 
 Licence CC0 : https://creativecommons.org/publicdomain/zero/1.0/
