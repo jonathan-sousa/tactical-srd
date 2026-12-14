@@ -8,8 +8,10 @@ func test_hovering_an_enemy_shows_the_tooltip_with_hit_chance() -> void:
 	_hover().on_cell_hovered(_goblin().cell)
 	assert_bool(_tooltip().visible).is_true()
 	var text := _tooltip().text()
-	assert_str(text).contains("Gobelin guerrier · CA 15")
-	assert_str(text).contains("Indemne · au contact")
+	assert_str(text).contains("Gobelin guerrier")
+	# Le cartouche : la CA dans le bouclier, l'état (monstre non étudié).
+	assert_str(_tooltip().summary().text()).is_equal("CA 15 · Indemne")
+	assert_str(text).contains("au contact")
 	# Épée + 5 contre CA 15 : 55 %, 2d6 + 3 avec Great Weapon Fighting.
 	assert_str(text).contains("55 % pour toucher · 9 à 15 dégâts")
 
@@ -30,14 +32,46 @@ func test_enemy_hit_points_are_approximate_until_the_monster_is_studied() -> voi
 	assert_str(_tooltip().text()).contains("PV 7 / 10")
 
 
-func test_an_unknown_monster_sheet_hides_its_attacks_and_traits() -> void:
+func test_an_unknown_monster_sheet_hides_its_attacks_and_abilities() -> void:
 	await _start(FIGHTER_FIRST)
-	var sheet := HudTexts.combatant_sheet(_state(), _goblin(), true, false)
+	_hover().on_cell_right_clicked(_goblin().cell)
+	var sheet := _sheet().text()
 	assert_str(sheet).contains(Texts.SHEET_UNKNOWN).not_contains("au toucher")
-	assert_str(sheet).contains("CA 15")
+	assert_str(sheet).contains("CA 15 · Indemne").contains("Fée de taille petite · ennemi")
+	assert_str(sheet).contains("DEX ? sauv. ?")
+	_sheet().close()
 	_state().known_monsters.append(_goblin().definition.id)
-	sheet = HudTexts.combatant_sheet(_state(), _goblin(), true, true)
+	_hover().on_cell_right_clicked(_goblin().cell)
+	sheet = _sheet().text()
 	assert_str(sheet).not_contains(Texts.SHEET_UNKNOWN).contains("au toucher")
+	# Dextérité 15 : +2, sans maîtrise de sauvegarde (Gobelin guerrier du SRD).
+	assert_str(sheet).contains("CA 15 · PV 10 / 10").contains("DEX +2 sauv. +2").contains("SAG -1 sauv. -1")
+	assert_array(_sheet().proficient_saves()).is_empty()
+
+
+## Les sauvegardes maîtrisées sont en négatif : Force et Constitution pour le
+## Guerrier.
+func test_the_fighter_sheet_shows_his_proficient_saves() -> void:
+	await _start(FIGHTER_FIRST)
+	_hover().on_cell_right_clicked(_fighter().cell)
+	assert_bool(_sheet().visible).is_true()
+	assert_array(_sheet().proficient_saves()).contains_exactly(["FOR", "CON"])
+	assert_str(_sheet().text()).contains("allié")
+
+
+func test_the_enemy_bubble_shows_its_effect_pictograms() -> void:
+	await _start(FIGHTER_FIRST)
+	Effects.add_effect(_state(), Effect.new(Effect.PRONE, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED))
+	_hover().on_cell_hovered(_goblin().cell)
+	assert_int(_tooltip().summary().pictogram_count()).is_equal(1)
+	assert_str(_tooltip().text()).contains(Texts.effect_name(Effect.PRONE))
+
+
+func test_a_hidden_enemy_has_no_summary() -> void:
+	await _start(FIGHTER_FIRST)
+	Effects.add_effect(_state(), Effect.new(Effect.HIDDEN, _goblin(), _goblin(), Effect.Expiry.UNTIL_REMOVED, 20))
+	_hover().on_cell_hovered(_goblin().cell)
+	assert_object(_tooltip().summary()).is_null()
 
 
 func test_hovering_open_grass_shows_only_the_path_cost() -> void:

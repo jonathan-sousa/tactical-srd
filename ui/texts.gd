@@ -455,6 +455,46 @@ const SHEET_RESOURCES := "Ressources"
 const SHEET_SKILLS := "Compétences"
 const SHEET_ENEMY := "ennemi"
 const SHEET_ALLY := "allié"
+const SHEET_SPEED := "Vitesse"
+const SHEET_INITIATIVE := "Initiative"
+## Bonus de sauvegarde d'une caractéristique, dans sa case : « sauv. +2 ».
+const SHEET_SAVE := "sauv. %s"
+## Valeur d'un monstre non étudié.
+const SHEET_UNKNOWN_VALUE := "?"
+## Les six caractéristiques, en abrégé (cases de la fiche).
+const ABILITY_ABBREVIATIONS: Dictionary[Abilities.Ability, String] = {
+	Abilities.Ability.STRENGTH: "FOR",
+	Abilities.Ability.DEXTERITY: "DEX",
+	Abilities.Ability.CONSTITUTION: "CON",
+	Abilities.Ability.INTELLIGENCE: "INT",
+	Abilities.Ability.WISDOM: "SAG",
+	Abilities.Ability.CHARISMA: "CHA",
+}
+## Types de créatures du SRD 5.2.1 (CharacterDef.creature_type).
+const CREATURE_TYPE_NAMES: Dictionary[StringName, String] = {
+	&"aberration": "Aberration",
+	&"beast": "Bête",
+	&"celestial": "Céleste",
+	&"construct": "Créature artificielle",
+	&"dragon": "Dragon",
+	&"elemental": "Élémentaire",
+	CharacterDef.FEY: "Fée",
+	&"fiend": "Fiélon",
+	&"giant": "Géant",
+	CharacterDef.HUMANOID: "Humanoïde",
+	&"monstrosity": "Créature monstrueuse",
+	&"ooze": "Vase",
+	&"plant": "Plante",
+	&"undead": "Mort-vivant",
+}
+const SIZE_NAMES: Dictionary[CharacterDef.Size, String] = {
+	CharacterDef.Size.TINY: "très petite",
+	CharacterDef.Size.SMALL: "petite",
+	CharacterDef.Size.MEDIUM: "moyenne",
+	CharacterDef.Size.LARGE: "grande",
+	CharacterDef.Size.HUGE: "très grande",
+	CharacterDef.Size.GARGANTUAN: "gigantesque",
+}
 const SHEET_DOWN := "Inconscient : vitesse 0, ne peut pas agir ; au contact, toute touche contre lui est critique."
 const SHEET_KNOCKED_OUT := "Assommé : à 1 PV et inconscient, sans jet contre la mort ; il se réveille s'il regagne des PV, ou après un repos court."
 const KNOCK_OUT := "Assommer"
@@ -610,20 +650,35 @@ static func health_text(combatant: Combatant, exact: bool) -> String:
 	return line
 
 
-## Titre de la bulle d'un combattant : « Gobelin guerrier · CA 15 ».
+## Un bonus serré, pour une case de la fiche : « +2 », « -1 », « +0 ».
+static func compact_signed(value: int) -> String:
+	return "%+d" % value
+
+
+## Sous le nom, dans la fiche : « Fée de taille petite · ennemi ».
+static func kind_line(definition: CharacterDef, is_enemy: bool) -> String:
+	return (
+		"%s de taille %s · %s"
+		% [
+			CREATURE_TYPE_NAMES.get(definition.creature_type, str(definition.creature_type)),
+			SIZE_NAMES[definition.size],
+			SHEET_ENEMY if is_enemy else SHEET_ALLY,
+		]
+	)
+
+
+## Titre de la bulle d'un combattant : son nom (sa CA est dans le bouclier
+## du cartouche, CombatantSummary).
 static func unit_title(combatant: Combatant, is_enemy: bool) -> String:
-	var color := Palette.DANGER if is_enemy else Palette.ALLY
-	return "%s · %s %d" % [colored("[b]%s[/b]" % combatant.display_name, color), ARMOR_CLASS, combatant.armor_class()]
+	return colored("[b]%s[/b]" % combatant.display_name, Palette.DANGER if is_enemy else Palette.ALLY)
 
 
-## Corps de la bulle d'un combattant : PV ou état, distance, effets, jets
-## contre la mort s'il est mourant.
-static func unit_body(combatant: Combatant, effect_ids: Array[StringName], distance: int, exact: bool) -> String:
+## Corps de la bulle d'un combattant, sous son cartouche (CA, PV) : distance,
+## nom des effets, jets contre la mort s'il est mourant.
+static func unit_body(combatant: Combatant, effect_ids: Array[StringName], distance: int) -> String:
 	var lines: PackedStringArray = []
-	var first := health_text(combatant, exact)
 	if distance > 0:
-		first += " · %s" % ("au contact" if distance == 1 else "à %s" % squares(distance))
-	lines.append(first)
+		lines.append("au contact" if distance == 1 else "à %s" % squares(distance))
 	if not effect_ids.is_empty():
 		var names: PackedStringArray = []
 		for id in effect_ids:
@@ -645,7 +700,7 @@ static func attack_tooltip(weapon: WeaponDef, estimate: AttackEstimate, off_hand
 			(
 				"%s pour toucher · %s dégâts"
 				% [
-					colored("[b]%s[/b]" % percent(estimate.hit_chance), Palette.GOLD),
+					colored("[font_size=24][b]%s[/b][/font_size]" % percent(estimate.hit_chance), Palette.GOLD),
 					HudTexts.range_text(estimate.damage_min, estimate.damage_max),
 				]
 			)

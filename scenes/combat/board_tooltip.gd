@@ -1,5 +1,6 @@
-## Bulle d'information au survol du plateau : un titre, une barre de PV
-## facultative et quelques lignes. Elle suit la souris sans sortir de la zone
+## Bulle d'information au survol du plateau : un titre, le cartouche d'un
+## combattant s'il s'agit de lui (CombatantSummary : CA, PV, effets) et
+## quelques lignes. Elle suit la souris sans sortir de la zone
 ## du plateau, et ne capte alors jamais les clics.
 ##
 ## Posée à une place fixe (`show_near`, `show_in` : les lignes du menu), ses
@@ -22,8 +23,6 @@ const WIDTH := 320.0
 const FONT_SIZE := 16
 ## Marges intérieures de la bulle (style TooltipPanel : 12 px de chaque côté).
 const TEXT_MARGIN := 24.0
-const BAR_HEIGHT := 7.0
-const BAR_BACK_COLOR := Color(0.1, 0.1, 0.1)
 ## Écart entre une bulle ancrée et son bouton, en pixels.
 const ANCHOR_GAP := 8.0
 ## Temps laissé à la souris pour aller d'une ligne du menu à sa bulle, en
@@ -47,10 +46,8 @@ var _beside := false
 var _inside := false
 
 var _title_label: RichTextLabel
-var _bar: Control
+var _summary := CombatantSummary.new()
 var _body_label: RichTextLabel
-var _bar_fraction := -1.0
-var _bar_color := Color.WHITE
 ## Relâchée (voir `release`) : depuis combien de temps la souris est ailleurs.
 var _released := false
 var _away_time := 0.0
@@ -67,15 +64,12 @@ func _init() -> void:
 	hide()
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", 2)
+	box.add_theme_constant_override("separation", 6)
 	add_child(box)
 	_title_label = _make_label()
 	box.add_child(_title_label)
-	_bar = Control.new()
-	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bar.custom_minimum_size = Vector2(0, BAR_HEIGHT)
-	_bar.draw.connect(_on_bar_draw)
-	box.add_child(_bar)
+	_summary.hide()
+	box.add_child(_summary)
 	_body_label = _make_label()
 	box.add_child(_body_label)
 	for label: RichTextLabel in [_title_label, _body_label]:
@@ -99,16 +93,20 @@ static func _make_label() -> RichTextLabel:
 	return label
 
 
-## Affiche la bulle. `bar_fraction` : remplissage du menu de PV (0 à 1),
-## ou négatif pour ne pas en montrer. Un titre ou un corps vide est masqué.
-func show_content(title: String, body: String, bar_fraction: float = -1.0, bar_color: Color = Color.WHITE) -> void:
+## Affiche la bulle, qui suit la souris. Un titre ou un corps vide est
+## masqué ; le cartouche aussi, jusqu'à `show_summary`.
+func show_content(title: String, body: String) -> void:
 	_set_texts(title, body, false)
-	_bar_fraction = bar_fraction
-	_bar_color = bar_color
-	_bar.visible = bar_fraction >= 0.0
-	_bar.queue_redraw()
 	follows_mouse = true
 	show()
+	_fit()
+
+
+## Ajoute à la bulle affichée le cartouche de ce combattant (voir
+## CombatantSummary) ; `exact` : ses PV en chiffres, sinon son état.
+func show_summary(state: CombatState, combatant: Combatant, exact: bool) -> void:
+	_summary.show_combatant(state, combatant, exact)
+	_summary.show()
 	_fit()
 
 
@@ -134,7 +132,6 @@ func _resize() -> void:
 ## sort pas de l'écran.
 func show_near(title: String, body: String, rect: Rect2, beside: bool = false) -> void:
 	_set_texts(title, body, true)
-	_bar.visible = false
 	follows_mouse = false
 	_anchor = rect
 	_beside = beside
@@ -186,6 +183,7 @@ func release() -> void:
 ## Titre et corps ; liés au glossaire et survolables si la bulle est posée.
 func _set_texts(title: String, body: String, linked: bool) -> void:
 	_released = false
+	_summary.hide()
 	# Note Godot : MOUSE_FILTER_STOP capte la souris (la bulle posée), IGNORE
 	# la laisse passer au plateau dessous (la bulle qui suit la souris).
 	mouse_filter = Control.MOUSE_FILTER_STOP if linked else Control.MOUSE_FILTER_IGNORE
@@ -197,9 +195,16 @@ func _set_texts(title: String, body: String, linked: bool) -> void:
 		label.mouse_filter = Control.MOUSE_FILTER_PASS if linked else Control.MOUSE_FILTER_IGNORE
 
 
-## Texte complet affiché (titre et corps, sans balises) : sert aux tests.
+## Texte complet affiché (titre, cartouche et corps, sans balises) : sert
+## aux tests.
 func text() -> String:
-	return "%s\n%s" % [_title_label.get_parsed_text(), _body_label.get_parsed_text()]
+	var summary := _summary.text() + "\n" if _summary.visible else ""
+	return "%s\n%s%s" % [_title_label.get_parsed_text(), summary, _body_label.get_parsed_text()]
+
+
+## Le cartouche affiché, ou `null` : sert aux tests.
+func summary() -> CombatantSummary:
+	return _summary if _summary.visible else null
 
 
 func _process(delta: float) -> void:
@@ -257,12 +262,4 @@ func _best_place(candidates: Array[Vector2]) -> Vector2:
 	return Vector2(
 		clampf(fallback.x, bounds.position.x, maxf(bounds.end.x - size.x, bounds.position.x)),
 		clampf(fallback.y, bounds.position.y, maxf(bounds.end.y - size.y, bounds.position.y)),
-	)
-
-
-func _on_bar_draw() -> void:
-	var rect := Rect2(Vector2.ZERO, _bar.size)
-	_bar.draw_rect(rect, BAR_BACK_COLOR)
-	_bar.draw_rect(
-		Rect2(rect.position, Vector2(rect.size.x * clampf(_bar_fraction, 0.0, 1.0), rect.size.y)), _bar_color
 	)

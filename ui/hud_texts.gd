@@ -421,69 +421,29 @@ static func feature_line(feature: Feature) -> String:
 	return "%s : %s" % [Texts.colored(feature_title(feature), Palette.GOLD), feature.description]
 
 
-## Fiche complète d'un combattant, en BBCode : PV ou état, CA, vitesse,
-## initiative ; effets expliqués ; attaques ; traits ; ressources.
-## `known` : PV exacts, attaques et capacités affichés (toujours pour un
-## personnage ; pour un monstre, une fois étudié). Sinon, la fiche ne montre
-## que ce qui se voit : son état, sa CA, ses armes.
-static func combatant_sheet(state: CombatState, combatant: Combatant, is_enemy: bool, known: bool) -> String:
-	var lines: PackedStringArray = []
-	(
-		lines
-		. append(
-			(
-				"%s  %s"
-				% [
-					Texts.colored("[b]%s[/b]" % combatant.display_name, Palette.DANGER if is_enemy else Palette.ALLY),
-					Texts.colored("(%s)" % (Texts.SHEET_ENEMY if is_enemy else Texts.SHEET_ALLY), Palette.MUTED),
-				]
-			)
-		)
-	)
-	(
-		lines
-		. append(
-			(
-				"%s · %s %d · Vitesse %s · Initiative %d"
-				% [
-					Texts.health_text(combatant, known),
-					Texts.ARMOR_CLASS,
-					combatant.armor_class(),
-					Texts.speed(Movement.speed_in_squares(state, combatant)),
-					LogTexts.initiative_of(state, combatant),
-				]
-			)
-		)
-	)
-	var effects := Effects.effects_on(state, combatant)
-	if not effects.is_empty() or (combatant.is_down() and not combatant.dead):
-		lines.append("")
-		lines.append(Texts.colored("[b]%s[/b]" % Texts.SHEET_EFFECTS, Palette.GOLD))
-		if combatant.knocked_out:
-			lines.append("• " + Texts.SHEET_KNOCKED_OUT)
-		elif combatant.is_down() and not combatant.dead:
-			lines.append("• " + Texts.SHEET_DOWN)
-		for id in effects:
-			var description := EffectTexts.description_of(id)
-			lines.append("• %s : %s" % [Texts.colored(Texts.effect_name(id), Palette.EFFECT), description])
-	lines.append("")
-	lines.append(Texts.colored("[b]%s[/b]" % Texts.SHEET_ATTACKS, Palette.GOLD))
+## Une attaque sur la fiche d'un combattant, en BBCode : « Cimeterre : +4
+## au toucher, 1d6+2 dégâts tranchants », puis la portée, les propriétés et
+## la botte en gris. Pour un monstre non étudié (`known` faux) : le nom de
+## l'arme seulement.
+static func sheet_attack(combatant: Combatant, weapon: WeaponDef, known: bool) -> String:
 	if not known:
-		var names: PackedStringArray = []
-		for weapon in combatant.weapons():
-			names.append(weapon.display_name)
-		lines.append("• " + ", ".join(names))
-		lines.append("")
-		lines.append(Texts.colored(Texts.SHEET_UNKNOWN, Palette.MUTED))
-		return "\n".join(lines)
-	for weapon in combatant.weapons():
-		var detail := weapon_tooltip(combatant, weapon).split("\n")
-		lines.append("• " + detail[0])
-		for i in range(1, detail.size()):
-			lines.append("   " + Texts.colored(detail[i], Palette.MUTED))
+		return weapon.display_name
+	var detail := weapon_tooltip(combatant, weapon).split("\n")
+	var lines: PackedStringArray = [detail[0]]
+	for i in range(1, detail.size()):
+		lines.append(Texts.colored(detail[i], Palette.MUTED))
+	return "\n".join(lines)
+
+
+## Bas de la fiche d'un combattant, en BBCode, sous ses attaques :
+## compétences, traits, ressources (d'un allié). Pour un monstre non étudié
+## (`known` faux) : ce que l'action Étudier révélerait.
+static func sheet_details(combatant: Combatant, is_enemy: bool, known: bool) -> String:
+	if not known:
+		return Texts.colored(Texts.SHEET_UNKNOWN, Palette.MUTED)
+	var lines: PackedStringArray = []
 	var skills := skills_line(combatant.definition)
 	if not skills.is_empty():
-		lines.append("")
 		lines.append("%s : %s" % [Texts.colored("[b]%s[/b]" % Texts.SHEET_SKILLS, Palette.GOLD), skills])
 	if not combatant.definition.features.is_empty():
 		lines.append("")
@@ -495,7 +455,22 @@ static func combatant_sheet(state: CombatState, combatant: Combatant, is_enemy: 
 		if not resources.is_empty():
 			lines.append("")
 			lines.append("%s : %s" % [Texts.colored("[b]%s[/b]" % Texts.SHEET_RESOURCES, Palette.GOLD), resources])
-	return "\n".join(lines)
+	return "\n".join(lines).strip_edges()
+
+
+## Une ligne des effets sur la fiche : « À terre : … » ; l'état d'un
+## combattant à 0 PV (inconscient, assommé), qui n'est pas un effet, aussi.
+static func sheet_effect(id: StringName) -> String:
+	return "%s : %s" % [Texts.colored(Texts.effect_name(id), Palette.EFFECT), EffectTexts.description_of(id)]
+
+
+## L'état d'un combattant à 0 PV sur la fiche, ou "" s'il est debout ou mort.
+static func sheet_down_line(combatant: Combatant) -> String:
+	if combatant.knocked_out:
+		return Texts.SHEET_KNOCKED_OUT
+	if combatant.is_down() and not combatant.dead:
+		return Texts.SHEET_DOWN
+	return ""
 
 
 ## Étiquette d'un pion en vue tactique : « Sbire 1 · En sang ».

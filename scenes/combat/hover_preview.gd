@@ -67,9 +67,10 @@ func open_sheet(combatant: Combatant) -> void:
 	session.tooltip.hide_content()
 	session.action_tip.hide_content()
 	session.sheet.open(
-		HudTexts.combatant_sheet(
-			session.state, combatant, is_enemy, Knowledge.shows_exact_hp(session.state, combatant)
-		),
+		session.state,
+		combatant,
+		is_enemy,
+		Knowledge.shows_exact_hp(session.state, combatant),
 		session.board_area.get_global_rect()
 	)
 
@@ -80,15 +81,22 @@ func on_chip_hovered(combatant: Combatant, rect: Rect2) -> void:
 	on_chip_unhovered()
 	var token := session.tokens[combatant]
 	token.highlighted = true
-	var body := Texts.unit_body(
-		combatant,
-		Effects.effects_on(session.state, combatant),
-		GridPathfinder.chebyshev(session.player.cell, token.cell),
-		Knowledge.shows_exact_hp(session.state, combatant)
+	var body := (
+		Texts
+		. unit_body(
+			combatant,
+			Effects.effects_on(session.state, combatant),
+			GridPathfinder.chebyshev(session.player.cell, token.cell),
+		)
 	)
-	if combatant.side != session.player.side and Stealth.is_hidden_from(session.state, combatant, session.player):
+	var hidden := (
+		combatant.side != session.player.side and Stealth.is_hidden_from(session.state, combatant, session.player)
+	)
+	if hidden:
 		body = Texts.TOOLTIP_HIDDEN
 	session.action_tip.show_near(Texts.unit_title(combatant, combatant.side != session.player.side), body, rect)
+	if not hidden:
+		session.action_tip.show_summary(session.state, combatant, Knowledge.shows_exact_hp(session.state, combatant))
 
 
 func on_chip_unhovered() -> void:
@@ -148,12 +156,10 @@ func clear_hover(clear_hint: bool = true) -> void:
 ## du moteur (AttackEstimate).
 func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 	var body := Texts.unit_body(
-		enemy,
-		Effects.effects_on(session.state, enemy),
-		GridPathfinder.chebyshev(session.player.cell, cell),
-		Knowledge.shows_exact_hp(session.state, enemy)
+		enemy, Effects.effects_on(session.state, enemy), GridPathfinder.chebyshev(session.player.cell, cell)
 	)
-	if Stealth.is_hidden_from(session.state, enemy, session.player):
+	var hidden := Stealth.is_hidden_from(session.state, enemy, session.player)
+	if hidden:
 		body = Texts.TOOLTIP_HIDDEN
 	var action := PlayerOptions.action_for_cell(session, cell)
 	var attack := action as AttackAction
@@ -175,7 +181,7 @@ func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 			session.board.aim = [session.player.cell, enemy.cell]
 		session.board.cover_marks = estimate.cover_cells
 		session.tooltip.keep_clear = _cells_rect([session.player.cell, enemy.cell])
-	_show_unit_tooltip(enemy, body)
+	_show_unit_tooltip(enemy, body, not hidden)
 
 
 ## Prévision d'Agripper ou de Pousser : chance que la cible rate sa
@@ -204,7 +210,7 @@ func _unarmed_estimate(strike: UnarmedStrikeAction) -> String:
 ## mort ; s'il est mourant, la chance de le stabiliser.
 func _hover_ally(ally: Combatant) -> void:
 	var distance := GridPathfinder.chebyshev(session.player.cell, ally.cell)
-	var body := Texts.unit_body(ally, Effects.effects_on(session.state, ally), distance, true)
+	var body := Texts.unit_body(ally, Effects.effects_on(session.state, ally), distance)
 	if ally == session.player:
 		body += "\n" + Texts.colored(Texts.TOOLTIP_YOUR_TURN, Palette.MUTED)
 	else:
@@ -220,17 +226,18 @@ func _hover_ally(ally: Combatant) -> void:
 				)
 			)
 			_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
-	_show_unit_tooltip(ally, body)
+	_show_unit_tooltip(ally, body, true)
 
 
-func _show_unit_tooltip(combatant: Combatant, body: String) -> void:
+## Bulle d'un combattant : son nom, son cartouche (CA, PV, effets) s'il est
+## visible (`seen`), puis `body`.
+func _show_unit_tooltip(combatant: Combatant, body: String, seen: bool) -> void:
 	var items := GroundItems.items_at(session.state, combatant.cell)
 	if not items.is_empty() and not Stealth.is_hidden_from(session.state, combatant, session.player):
 		body += "\n" + Texts.colored(HudTexts.ground_line(items), Palette.MUTED)
-	var fraction := _hp_fraction(combatant)
-	session.tooltip.show_content(
-		Texts.unit_title(combatant, combatant.side != session.player.side), body, fraction, TokenView.hp_color(fraction)
-	)
+	session.tooltip.show_content(Texts.unit_title(combatant, combatant.side != session.player.side), body)
+	if seen:
+		session.tooltip.show_summary(session.state, combatant, Knowledge.shows_exact_hp(session.state, combatant))
 
 
 ## Survol d'une case sans combattant visible : le trajet et son coût sur le
@@ -305,10 +312,3 @@ func _threat_cells_of(attackers: Array[Combatant]) -> Array[Vector2i]:
 				cells.append(cell)
 				break
 	return cells
-
-
-## Remplissage de la barre de PV montrée pour ce combattant.
-func _hp_fraction(combatant: Combatant) -> float:
-	if Knowledge.shows_exact_hp(session.state, combatant):
-		return HitPoints.fraction(combatant.hp, combatant.definition.max_hp)
-	return HealthStatus.bar_fraction(HealthStatus.of_combatant(combatant))

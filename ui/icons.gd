@@ -1,5 +1,6 @@
-## Icônes de le menu de commandes : une par action et par option à mains
-## nues. Elles viennent d'une planche (assets/icons/commands.png), une bande
+## Icônes du menu de commandes : une par action et par option à mains
+## nues ; et les pictogrammes des effets (bulles et fiches des combattants).
+## Elles viennent d'une planche (assets/icons/commands.png), une bande
 ## de tuiles de 32 px : le 1-Bit Pack de Kenney. La planche garde aussi les
 ## icônes des objets (armes de Tiny Dungeon, baguette), mais chaque objet
 ## désigne la sienne dans son .tres (ItemDef.icon).
@@ -37,7 +38,26 @@ const INDEX: Dictionary[StringName, int] = {
 	MagicAction.ID: 28,
 }
 
+## Pictogrammes des effets (assets/icons/effects.png) : une bande de tuiles
+## de 32 px du même 1-Bit Pack, dans l'ordre de cette table.
+const EFFECT_SHEET: Texture2D = preload("res://assets/icons/effects.png")
+const EFFECT_INDEX: Dictionary[StringName, int] = {
+	Effect.DODGING: 0,
+	Effect.DISENGAGED: 1,
+	Effect.SAPPED: 2,
+	Effect.SLOWED: 3,
+	Effect.HIDDEN: 4,
+	Effect.PRONE: 5,
+	Effect.VEXED: 6,
+	Effect.HELPED: 7,
+	Effect.ASSISTED: 8,
+	Effect.CONCENTRATING: 9,
+	Effect.GRAPPLED: 10,
+	Effect.READIED: 11,
+}
+
 static var _cache: Dictionary[StringName, Texture2D] = {}
+static var _effect_cache: Dictionary[StringName, Texture2D] = {}
 
 
 static func has_icon(id: StringName) -> bool:
@@ -55,6 +75,18 @@ static func of(id: StringName) -> Texture2D:
 		atlas.region = Rect2(INDEX[id] * SIZE, 0, SIZE, SIZE)
 		_cache[id] = atlas
 	return _cache[id]
+
+
+## Pictogramme d'un effet (Effect), ou `null` s'il n'en a pas.
+static func effect(id: StringName) -> Texture2D:
+	if not EFFECT_INDEX.has(id):
+		return null
+	if not _effect_cache.has(id):
+		var atlas := AtlasTexture.new()
+		atlas.atlas = EFFECT_SHEET
+		atlas.region = Rect2(EFFECT_INDEX[id] * SIZE, 0, SIZE, SIZE)
+		_effect_cache[id] = atlas
+	return _effect_cache[id]
 
 
 ## Icône d'une attaque : celle de l'option à mains nues `unarmed_mode`, ou

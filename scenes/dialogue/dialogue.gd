@@ -211,7 +211,9 @@ func is_history_open() -> bool:
 
 
 func _apply_text_size() -> void:
-	_text_label.add_theme_font_size_override(&"font_size", Settings.font_size(22, 26))
+	# Le récit est en Pixel Operator (StoryLabel, ui/theme.tres), dessinée à
+	# 16 : agrandie ×2, ou ×3 en texte agrandi.
+	_text_label.add_theme_font_size_override(&"font_size", Settings.font_size(32, 48))
 	_history_text_label.add_theme_font_size_override(&"normal_font_size", Settings.font_size(18, 22))
 
 
