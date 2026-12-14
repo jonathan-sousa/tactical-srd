@@ -1,6 +1,7 @@
-## Pion d'un combattant : son sprite (CharacterDef.sprite, 16 px agrandi ×3)
-## sur un anneau à la couleur de son camp, avec une barre de PV. Sans
-## sprite, un disque avec les deux premières lettres du nom.
+## Pion d'un combattant : son sprite (CharacterDef.sprite, 32 px agrandi ×2)
+## sur une forme qui dit son camp (un anneau pour un allié, un anneau dentelé
+## pour un ennemi), avec une barre de PV. Sans sprite, un disque avec les
+## deux premières lettres du nom.
 ##
 ## Un ennemi caché est montré en transparence à sa dernière position connue
 ## (`cell`), qui n'est pas forcément sa vraie case.
@@ -30,8 +31,18 @@ const BADGE_RADIUS := 9.0
 const STEP_DURATION := 0.12
 ## Taille du texte de l'étiquette (vue tactique).
 const LABEL_FONT_SIZE := 14
-## Sprite agrandi ×3, posé sur l'anneau.
-const SPRITE_SIZE := 48.0
+## Sprite de 32 px agrandi ×2 : toute la case, remonté pour laisser voir
+## l'anneau et la barre de PV sous ses pieds.
+const SPRITE_SIZE := 64.0
+const SPRITE_LIFT := 8.0
+## Anneau sous les pieds : centre, demi-largeur, aplatissement ; dents de
+## l'anneau d'un ennemi (nombre, profondeur en pixels).
+const FOOTING_Y := 18.0
+const FOOTING_RADIUS := 28.0
+const FOOTING_SQUASH := 0.35
+const FOOTING_TEETH := 12
+const FOOTING_TOOTH_DEPTH := 5.0
+const FOOTING_COLOR := Palette.INK
 ## Léger balancement au repos : amplitude en pixels et durée d'un aller.
 const BOB_HEIGHT := 2.0
 const BOB_DURATION := 0.7
@@ -203,19 +214,33 @@ func die() -> void:
 	queue_redraw()
 
 
-## Anneau aplati sous les pieds, à la couleur du camp ; doré pendant son
+## Anneau aplati sous les pieds : lisse pour un allié, dentelé pour un
+## ennemi, pour que le camp se lise sans la couleur ; plus épais pendant son
 ## tour, avec une onde qui s'élargit pour qu'on le trouve d'un coup d'œil.
-func _draw_feet_ring(color: Color) -> void:
-	draw_set_transform(Vector2(0, RADIUS - 4.0), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, RADIUS - 2.0, Color(color, 0.35))
-	if active and not combatant.is_down():
+func _draw_footing() -> void:
+	var playing := active and not combatant.is_down()
+	var teeth := combatant.side != Combatant.Side.PLAYER
+	if playing:
 		var wave := Color(ACTIVE_RING_COLOR, 0.8 * (1.0 - _pulse))
-		draw_arc(Vector2.ZERO, RADIUS - 2.0 + PULSE_SPREAD * _pulse, 0.0, TAU, 48, wave, 3.0)
-	var ring := ACTIVE_RING_COLOR if active and not combatant.is_down() else color
+		draw_polyline(_footing(FOOTING_RADIUS + PULSE_SPREAD * _pulse, false), wave, 2.0)
+	var ring := ACTIVE_RING_COLOR if playing else FOOTING_COLOR
 	if highlighted:
 		ring = HIGHLIGHT_COLOR
-	draw_arc(Vector2.ZERO, RADIUS - 2.0, 0.0, TAU, 48, ring, 4.0 if active or highlighted else 3.0)
-	draw_set_transform(Vector2.ZERO)
+	draw_polyline(_footing(FOOTING_RADIUS, teeth), ring, 4.0 if playing or highlighted else 2.0)
+
+
+## Contour de l'anneau, aplati. Dentelé : un point sur deux sort de
+## l'ellipse, le long de sa normale, de la même profondeur tout autour.
+static func _footing(radius: float, teeth: bool) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	var count := FOOTING_TEETH * 2
+	for i in count + 1:
+		var angle := TAU * i / count
+		var point := Vector2(cos(angle) * radius, FOOTING_Y + sin(angle) * radius * FOOTING_SQUASH)
+		if teeth and i % 2 == 1:
+			point += Vector2(cos(angle) * FOOTING_SQUASH, sin(angle)).normalized() * FOOTING_TOOTH_DEPTH
+		points.append(point)
+	return points
 
 
 ## Couleur de la barre de PV selon la part de PV restants.
@@ -241,10 +266,10 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	var sprite := combatant.definition.sprite
 	if sprite != null:
-		_draw_feet_ring(color)
+		_draw_footing()
 		var standing := not combatant.is_down()
 		var rect := Rect2(
-			Vector2(-SPRITE_SIZE / 2.0, -SPRITE_SIZE / 2.0 - 4.0 + (_bob if standing else 0.0)),
+			Vector2(-SPRITE_SIZE / 2.0, -SPRITE_SIZE / 2.0 - SPRITE_LIFT + (_bob if standing else 0.0)),
 			Vector2.ONE * SPRITE_SIZE
 		)
 		if not standing:
@@ -279,7 +304,7 @@ func _draw() -> void:
 			else HealthStatus.of(roundi(_shown_hp), combatant.definition.max_hp)
 		)
 		ratio = HealthStatus.bar_fraction(status)
-	var bar := Rect2(Vector2(-RADIUS, RADIUS + 4.0), Vector2(RADIUS * 2.0, 6.0))
+	var bar := Rect2(Vector2(-RADIUS, RADIUS + 3.0), Vector2(RADIUS * 2.0, 4.0))
 	draw_rect(bar, HP_BACK_COLOR)
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), hp_color(ratio))
 

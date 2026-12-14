@@ -1,6 +1,7 @@
 ## Plateau à l'échelle : la taille des cases suit la carte et la place que
-## l'interface lui réserve, sans dépasser celle pour laquelle les tuiles et
-## les pions sont dessinés.
+## l'interface lui réserve. Les tuiles et les pions sont dessinés pour des
+## cases de 64 px (32 px ×2) : une carte qui n'y tient pas passe en cases de
+## 32 px (×1), pour que leurs pixels restent égaux.
 extends GdUnitTestSuite
 
 ## Place réservée au plateau dans l'écran actuel (BoardArea).
@@ -8,9 +9,11 @@ const AREA := Vector2(768, 512)
 ## Grille, taille de case attendue dans AREA.
 const FITS: Array[Array] = [
 	[Vector2i(12, 8), 64],
-	[Vector2i(10, 10), 51],
-	[Vector2i(16, 8), 48],
-	[Vector2i(13, 9), 56],
+	[Vector2i(10, 10), 32],
+	[Vector2i(16, 8), 32],
+	[Vector2i(13, 9), 32],
+	[Vector2i(24, 16), 32],
+	[Vector2i(25, 16), 30],
 ]
 
 
@@ -38,11 +41,11 @@ func test_fit_centers_the_board_in_the_area() -> void:
 	board.grid_size = Vector2i(10, 10)
 	var changed := board.fit(Rect2(Vector2(32, 104), AREA))
 	assert_bool(changed).is_true()
-	assert_int(board.cell_size).is_equal(51)
-	# 10 cases de 51 : 510 px, centrés dans 768 × 512.
-	assert_vector(board.position).is_equal(Vector2(32 + 129, 104 + 1))
-	assert_vector(board.cell_center(Vector2i(0, 0))).is_equal(Vector2(25.5, 25.5))
-	assert_vector(board.token_scale()).is_equal(Vector2.ONE * 51.0 / 64.0)
+	assert_int(board.cell_size).is_equal(32)
+	# 10 cases de 32 : 320 px, centrés dans 768 × 512.
+	assert_vector(board.position).is_equal(Vector2(32 + 224, 104 + 96))
+	assert_vector(board.cell_center(Vector2i(0, 0))).is_equal(Vector2(16, 16))
+	assert_vector(board.token_scale()).is_equal(Vector2.ONE * 0.5)
 
 
 func test_fit_reports_no_change_when_the_size_holds() -> void:

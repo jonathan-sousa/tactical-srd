@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://diktt32m6lwkv"
-path="res://.godot/imported/tiny_town.png-f03ad3ce1c94e28a97948c7112459ba7.ctex"
+uid="uid://r3t0gjajkwoa"
+path="res://.godot/imported/board.png-21c413a3da4cacc4ce6c7a731311109f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/tiny_town.png"
-dest_files=["res://.godot/imported/tiny_town.png-f03ad3ce1c94e28a97948c7112459ba7.ctex"]
+source_file="res://assets/tiles/board.png"
+dest_files=["res://.godot/imported/board.png-21c413a3da4cacc4ce6c7a731311109f.ctex"]
 
 [params]
 
