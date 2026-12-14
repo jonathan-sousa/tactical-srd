@@ -5,7 +5,8 @@
 ## Note Godot : un Node2D dessine dans `_draw()`, appelée par le moteur quand
 ## on demande `queue_redraw()`. C'est du dessin immédiat, sans fichier image.
 ## Les tuiles, elles, sont des TileMapLayer : une grille de petites images
-## prises dans une planche (Kenney Tiny Town, 16 px, agrandies ×4).
+## prises dans une planche (`assets/tiles/board.png`, tuiles de 32 px
+## affichées ×2 dans une case de 64, comme les pions).
 class_name BoardView
 extends Node2D
 
@@ -17,25 +18,29 @@ signal cell_hovered(cell: Vector2i)
 signal cell_right_clicked(cell: Vector2i)
 
 ## Taille d'une case au plus, en pixels de la base 1280×720 : celle pour
-## laquelle les tuiles et les pions sont dessinés. Une carte qui ne tient pas
-## dans la place réservée au plateau prend des cases plus petites (`fit`).
+## laquelle les tuiles et les pions sont dessinés (32 px affichés ×2). Une
+## carte qui ne tient pas dans la place réservée au plateau prend des cases
+## de moitié (`fit`), pour que leurs pixels restent égaux.
 const MAX_CELL_SIZE := 64
 
 ## Planche de tuiles et taille d'une tuile dans la planche.
-const TILES: Texture2D = preload("res://assets/tiles/tiny_town.png")
-const TILE_SIZE := 16
-## Herbe : unie, touffue, fleurie (coordonnées dans la planche).
-const GRASS_TILES: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]
-## Obstacles : buisson, sapin, arbre d'automne.
-const OBSTACLE_TILES: Array[Vector2i] = [Vector2i(5, 0), Vector2i(4, 2), Vector2i(3, 2)]
-## Murets, dessinés en barrières de bois : à l'horizontale (bout gauche,
-## milieu, bout droit) et à la verticale (haut, milieu, bas).
-const FENCE_H_TILES: Array[Vector2i] = [Vector2i(8, 6), Vector2i(9, 6), Vector2i(10, 6)]
-const FENCE_V_TILES: Array[Vector2i] = [Vector2i(11, 3), Vector2i(11, 4), Vector2i(11, 5)]
-## Terrain difficile : broussailles (pousses de fougère) sur herbe touffue.
-const UNDERGROWTH_TILE := Vector2i(5, 1)
+const TILES: Texture2D = preload("res://assets/tiles/board.png")
+const TILE_SIZE := 32
+## Sol : nu, herbe rase, herbe (coordonnées dans la planche).
+const FLOOR_TILES: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]
+## Obstacles : sapin, arbre, feuillu.
+const OBSTACLE_TILES: Array[Vector2i] = [Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0)]
+## Terrain difficile : broussailles.
+const UNDERGROWTH_TILE := Vector2i(6, 0)
+## Murets : un tronçon horizontal, un tronçon vertical.
+const WALL_H_TILE := Vector2i(7, 0)
+const WALL_V_TILE := Vector2i(8, 0)
 
-const LINE_COLOR := Color(0.05, 0.1, 0.04, 0.22)
+## Grille : une croix à chaque coin de case, à la place de traits continus
+## que la trame effacerait. Longueur d'un bras et épaisseur, en pixels.
+const GRID_COLOR := Palette.INK
+const GRID_ARM := 4.0
+const GRID_WIDTH := 2.0
 const REACHABLE_COLOR := Color(0.3, 0.55, 0.95, 0.28)
 const ATTACKABLE_COLOR := Color(0.95, 0.3, 0.25, 0.35)
 const PATH_COLOR := Color(0.55, 0.8, 1.0, 0.9)
@@ -204,14 +209,19 @@ func setup(encounter: EncounterDef) -> void:
 	queue_redraw()
 
 
-## Taille des cases qui fait tenir une grille dans une place donnée, sans
-## dépasser MAX_CELL_SIZE : des cases entières, pour que l'image agrandie
-## sans lissage reste nette.
+## Taille des cases qui fait tenir une grille dans une place donnée :
+## MAX_CELL_SIZE (tuiles et pions ×2) ou sa moitié (×1), pour que leurs
+## pixels restent égaux. Une carte qui ne tient pas même en demi-cases prend
+## la plus grande taille entière qui tient, en attendant le défilement prévu
+## pour les grandes cartes.
 static func fitted_cell_size(area: Vector2, grid: Vector2i) -> int:
 	if grid.x <= 0 or grid.y <= 0:
 		return MAX_CELL_SIZE
 	var fitted := floori(minf(area.x / grid.x, area.y / grid.y))
-	return clampi(fitted, 1, MAX_CELL_SIZE)
+	for size: int in [MAX_CELL_SIZE, MAX_CELL_SIZE / 2]:
+		if fitted >= size:
+			return size
+	return maxi(fitted, 1)
 
 
 ## Ajuste le plateau à la place qui lui est réservée (un rectangle dans le
@@ -242,7 +252,7 @@ func _build_tiles() -> void:
 	var source := TileSetAtlasSource.new()
 	source.texture = TILES
 	source.texture_region_size = Vector2i(TILE_SIZE, TILE_SIZE)
-	for coords: Vector2i in GRASS_TILES + OBSTACLE_TILES + FENCE_H_TILES + FENCE_V_TILES + [UNDERGROWTH_TILE]:
+	for coords: Vector2i in FLOOR_TILES + OBSTACLE_TILES + [UNDERGROWTH_TILE, WALL_H_TILE, WALL_V_TILE]:
 		source.create_tile(coords)
 	tile_set.add_source(source, 0)
 
@@ -252,26 +262,30 @@ func _build_tiles() -> void:
 		for y in grid_size.y:
 			var cell := Vector2i(x, y)
 			var variant := _variant(cell)
-			floor_layer.set_cell(cell, 0, GRASS_TILES[0] if variant % 5 > 1 else GRASS_TILES[1 + variant % 2])
+			floor_layer.set_cell(cell, 0, _floor_tile(variant))
 			if difficult_cells.has(cell):
-				floor_layer.set_cell(cell, 0, GRASS_TILES[1])
+				floor_layer.set_cell(cell, 0, FLOOR_TILES[0])
 				obstacle_layer.set_cell(cell, 0, UNDERGROWTH_TILE)
 			elif blocked_cells.has(cell):
 				obstacle_layer.set_cell(cell, 0, OBSTACLE_TILES[variant % OBSTACLE_TILES.size()])
 			elif low_walls.has(cell):
-				obstacle_layer.set_cell(cell, 0, _fence_tile(cell))
+				obstacle_layer.set_cell(cell, 0, _wall_tile(cell))
 
 
-## Tuile de barrière d'un muret, raccordée à ses voisins : une ligne
-## verticale si un muret est au-dessus ou en dessous, horizontale sinon.
-func _fence_tile(cell: Vector2i) -> Vector2i:
-	var up := low_walls.has(cell + Vector2i.UP)
-	var down := low_walls.has(cell + Vector2i.DOWN)
-	if up or down:
-		return FENCE_V_TILES[1 if up and down else (2 if up else 0)]
-	var left := low_walls.has(cell + Vector2i.LEFT)
-	var right := low_walls.has(cell + Vector2i.RIGHT)
-	return FENCE_H_TILES[0 if right and not left else (2 if left and not right else 1)]
+## Sol d'une case : nu huit fois sur dix, sinon de l'herbe rase, plus
+## rarement de l'herbe.
+static func _floor_tile(variant: int) -> Vector2i:
+	if variant % 10 < 8:
+		return FLOOR_TILES[0]
+	return FLOOR_TILES[1] if variant % 10 < 9 else FLOOR_TILES[2]
+
+
+## Tuile d'un muret, dans le sens de ses voisins : vertical si un muret est
+## au-dessus ou en dessous, horizontal sinon.
+func _wall_tile(cell: Vector2i) -> Vector2i:
+	if low_walls.has(cell + Vector2i.UP) or low_walls.has(cell + Vector2i.DOWN):
+		return WALL_V_TILE
+	return WALL_H_TILE
 
 
 # Note Godot : `show_behind_parent` dessine ce nœud sous le dessin de son
@@ -337,7 +351,7 @@ func _draw() -> void:
 			if attackable.has(cell):
 				draw_rect(rect, ATTACKABLE_COLOR)
 				_draw_hatching(rect)
-			draw_rect(rect, LINE_COLOR, false, 1.0)
+	_draw_grid()
 
 	if tactical:
 		_draw_tactical()
@@ -387,6 +401,23 @@ func _draw() -> void:
 
 	if _hovered != CombatState.NO_CELL:
 		draw_rect(Rect2(Vector2(_hovered) * cell_size, Vector2.ONE * cell_size).grow(-2), HOVER_COLOR, false, 2.0)
+
+
+## Croix aux coins des cases ; au bord du plateau, seuls les bras tournés
+## vers l'intérieur : le contour se lit en équerres.
+func _draw_grid() -> void:
+	var board := Rect2(Vector2.ZERO, Vector2(grid_size * cell_size))
+	for x in grid_size.x + 1:
+		for y in grid_size.y + 1:
+			var corner := Vector2(x, y) * cell_size
+			var left := maxf(corner.x - GRID_ARM, board.position.x)
+			var right := minf(corner.x + GRID_ARM, board.end.x)
+			var top := maxf(corner.y - GRID_ARM, board.position.y)
+			var bottom := minf(corner.y + GRID_ARM, board.end.y)
+			draw_rect(
+				Rect2(left, corner.y - GRID_WIDTH / 2.0, right - left, GRID_WIDTH).intersection(board), GRID_COLOR
+			)
+			draw_rect(Rect2(corner.x - GRID_WIDTH / 2.0, top, GRID_WIDTH, bottom - top).intersection(board), GRID_COLOR)
 
 
 ## Objets au sol, dans le coin bas gauche de leur case, au-dessus du pion

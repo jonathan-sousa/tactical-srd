@@ -38,4 +38,7 @@ func test_each_font_ships_with_its_license() -> void:
 func test_every_character_has_a_sprite() -> void:
 	var registry := DataRegistry.load_from()
 	for id: StringName in [&"fighter_lvl1", &"rogue_lvl1", &"goblin_warrior", &"goblin_minion"]:
-		assert_object(registry.character(id).sprite).override_failure_message("Sans sprite : %s" % id).is_not_null()
+		var sprite := registry.character(id).sprite
+		assert_object(sprite).override_failure_message("Sans sprite : %s" % id).is_not_null()
+		# Pions de 32 px, affichés ×2 dans une case de 64 : le grain de la trame.
+		assert_vector(sprite.get_size()).override_failure_message(str(id)).is_equal(Vector2(32, 32))
