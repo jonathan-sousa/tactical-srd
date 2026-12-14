@@ -522,14 +522,9 @@ func tooltip() -> Control:
 	return session().get("tooltip")
 
 
-## Texte de la bulle du plateau.
+## Texte de la bulle du plateau, cartouche compris (BoardTooltip.text).
 func tooltip_text() -> String:
-	var tip := tooltip()
-	var labels := tip.find_children("*", "RichTextLabel", true, false)
-	var parts: PackedStringArray = []
-	for label: RichTextLabel in labels:
-		parts.append(label.get_parsed_text())
-	return "\n".join(parts)
+	return str(tooltip().call("text"))
 
 
 ## Options de la question à choix ouverte.

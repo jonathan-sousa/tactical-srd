@@ -9,6 +9,8 @@ func test_rich_texts_use_the_body_font_and_bold_stays_silkscreen() -> void:
 	assert_object(theme.get_font(&"normal_font", &"RichTextLabel")).is_same(Fonts.BODY)
 	assert_object(theme.get_font(&"bold_font", &"RichTextLabel")).is_same(Fonts.TEXT)
 	assert_object(theme.default_font).is_same(Fonts.TEXT)
+	# Le texte du récit (dialogues) aussi.
+	assert_object(theme.get_font(&"font", &"StoryLabel")).is_same(Fonts.BODY)
 
 
 func test_prepare_draws_the_body_font_at_16() -> void:

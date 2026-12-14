@@ -282,9 +282,27 @@ func test_unit_title_and_body() -> void:
 	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
 	goblin.hp = 7
 	var effects: Array[StringName] = [Effect.SAPPED]
-	assert_str(_plain(Texts.unit_title(goblin, true))).is_equal("Gobelin guerrier · CA 15")
-	assert_str(_plain(Texts.unit_body(goblin, effects, 3, false))).is_equal("Blessé · à 3 cases\nSapé")
-	assert_str(_plain(Texts.unit_body(goblin, [], 1, true))).is_equal("PV 7 / 10 · au contact")
+	# La CA et les PV sont dans le cartouche (CombatantSummary), pas dans le texte.
+	assert_str(_plain(Texts.unit_title(goblin, true))).is_equal("Gobelin guerrier")
+	assert_str(_plain(Texts.unit_body(goblin, effects, 3))).is_equal("à 3 cases\nSapé")
+	assert_str(_plain(Texts.unit_body(goblin, [], 1))).is_equal("au contact")
+	assert_str(_plain(Texts.unit_body(goblin, [], 0))).is_empty()
+
+
+func test_kind_line_names_the_type_and_size() -> void:
+	assert_str(Texts.kind_line(Fixtures.bare_goblin(), true)).is_equal("Fée de taille petite · ennemi")
+
+
+func test_every_creature_type_and_size_has_a_name() -> void:
+	for creature_type: StringName in CharacterDef.KNOWLEDGE_SKILLS:
+		(
+			assert_bool(Texts.CREATURE_TYPE_NAMES.has(creature_type))
+			. override_failure_message("Type sans nom : %s" % creature_type)
+			. is_true()
+		)
+	for size: CharacterDef.Size in CharacterDef.Size.values():
+		assert_bool(Texts.SIZE_NAMES.has(size)).is_true()
+	assert_int(Texts.ABILITY_ABBREVIATIONS.size()).is_equal(Abilities.Ability.size())
 
 
 func test_every_terrain_with_a_rule_has_a_name_and_a_rule() -> void:

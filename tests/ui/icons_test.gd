@@ -1,4 +1,5 @@
-## Icônes de la barre de commandes : chaque action, option et objet en a une.
+## Icônes du menu de commandes : chaque action, option et objet en a une ;
+## chaque effet a son pictogramme.
 extends GdUnitTestSuite
 
 const ITEM_DIRS: Array[String] = ["res://data/weapons", "res://data/magic_items"]
@@ -58,3 +59,12 @@ func test_each_icon_has_its_own_tile() -> void:
 			. is_false()
 		)
 		seen[index] = id
+
+
+func test_every_effect_has_a_pictogram() -> void:
+	for id: StringName in EffectTexts.ids():
+		var picto := Icons.effect(id)
+		assert_object(picto).override_failure_message("Effet sans pictogramme : %s" % id).is_not_null()
+		if picto != null:
+			assert_vector(picto.get_size()).is_equal(Vector2(Icons.SIZE, Icons.SIZE))
+	assert_object(Icons.effect(&"unknown")).is_null()
