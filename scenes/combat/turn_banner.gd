@@ -1,7 +1,7 @@
 ## Bandeau de tour, en haut du plateau : « Tour de Gobelin 2 », puis, pour
 ## un combattant joué par l'ordinateur, ce qu'il va faire avant qu'il le
-## fasse (« Attaque Guerrier (Cimeterre) »). Liseré bleu pour un allié,
-## rouge pour un ennemi.
+## fasse (« Attaque Guerrier (Cimeterre) »). Devant le nom, l'anneau du
+## camp, comme sous le pion : lisse pour un allié, dentelé pour un ennemi.
 ##
 ## Le tour d'un personnage du joueur s'annonce un instant, puis le bandeau
 ## s'efface ; celui d'un combattant de l'ordinateur reste jusqu'au tour
@@ -10,16 +10,20 @@
 class_name TurnBanner
 extends PanelContainer
 
-const SIDE_COLORS: Dictionary[Combatant.Side, Color] = {
-	Combatant.Side.PLAYER: Palette.ALLY,
-	Combatant.Side.ENEMY: Palette.DANGER,
-}
+## Anneau du camp : place réservée, demi-largeur, aplatissement, dents.
+const MARK_SIZE := Vector2(32, 20)
+const MARK_RADIUS := 12.0
+const MARK_SQUASH := 0.45
+const MARK_TEETH := 8
+const MARK_TOOTH_DEPTH := 3.0
 ## Durées à la vitesse 1, multipliées par `Settings.pace()`.
 const FADE_DURATION := 0.08
 const HOLD_DURATION := 0.5
 
 var _title_label: Label
 var _intent_label: Label
+var _mark: Control
+var _enemy := false
 var _frame: StyleBoxFlat
 var _tween: Tween
 
@@ -39,10 +43,21 @@ func _ready() -> void:
 	box.add_theme_constant_override(&"separation", 0)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
+	var title_row := HBoxContainer.new()
+	title_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	title_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(title_row)
+	# Note Godot : le signal `draw` d'un Control permet de dessiner dedans
+	# depuis ce script, sans lui écrire une classe.
+	_mark = Control.new()
+	_mark.custom_minimum_size = MARK_SIZE
+	_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mark.draw.connect(_on_mark_draw)
+	title_row.add_child(_mark)
 	_title_label = Label.new()
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_label.add_theme_color_override(&"font_color", Palette.TEXT)
-	box.add_child(_title_label)
+	title_row.add_child(_title_label)
 	_intent_label = Label.new()
 	_intent_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_intent_label.add_theme_color_override(&"font_color", Palette.GOLD)
@@ -56,7 +71,9 @@ func _ready() -> void:
 ## l'ordinateur) ; sinon il s'efface de lui-même.
 func show_turn(combatant: Combatant, lingers: bool) -> void:
 	_title_label.text = TurnTexts.turn_title(combatant)
-	_frame.border_color = SIDE_COLORS[combatant.side]
+	_frame.border_color = Palette.INK
+	_enemy = combatant.side != Combatant.Side.PLAYER
+	_mark.queue_redraw()
 	show_intent("")
 	_stop()
 	show()
@@ -91,6 +108,16 @@ func title() -> String:
 
 func intent() -> String:
 	return _intent_label.text if visible and _intent_label.visible else ""
+
+
+## Vrai si le tour annoncé est celui d'un ennemi (anneau dentelé).
+func shows_enemy() -> bool:
+	return _enemy
+
+
+func _on_mark_draw() -> void:
+	var points := TokenView.side_mark(_mark.size / 2.0, MARK_RADIUS, MARK_SQUASH, _enemy, MARK_TEETH, MARK_TOOTH_DEPTH)
+	_mark.draw_polyline(points, Palette.INK, 2.0)
 
 
 func _fade_out(tween: Tween) -> void:

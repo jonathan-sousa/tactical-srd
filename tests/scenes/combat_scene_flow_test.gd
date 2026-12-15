@@ -93,7 +93,9 @@ func test_refused_click_explains_why() -> void:
 	_flows().on_cell_clicked(far)
 	await _runner.simulate_frames(1)
 	var hint: RichTextLabel = _scene.get_node("%HintLabel")
-	assert_str(hint.get_parsed_text()).is_equal(Texts.reason(MoveAction.new(_fighter(), far).validate(_state())))
+	assert_str(hint.get_parsed_text()).is_equal(
+		Texts.warning(Texts.reason(MoveAction.new(_fighter(), far).validate(_state())))
+	)
 	assert_str(hint.get_parsed_text()).is_not_empty()
 
 

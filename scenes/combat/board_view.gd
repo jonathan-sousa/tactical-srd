@@ -51,16 +51,20 @@ const PATH_WARNING_COLOR := Color(1.0, 0.4, 0.3, 0.95)
 const HATCH_COLOR := Color(1.0, 0.55, 0.5, 0.7)
 const HATCH_SPACING := 12.0
 const HOVER_COLOR := Color(1, 1, 1, 0.6)
-## Zone de menace (attaque d'opportunité) : bord rouge et hachures.
+## Zone de menace (attaque d'opportunité) : un cadre en dents de scie,
+## comme l'anneau d'un ennemi, pour qu'elle se lise sans le rouge (taille
+## d'une dent en pixels).
 const THREAT_COLOR := Color(1.0, 0.35, 0.3, 0.85)
 const THREAT_FILL_COLOR := Color(1.0, 0.35, 0.3, 0.15)
+const THREAT_TOOTH := 8.0
 ## Ligne de tir vers la cible visée, et bouclier sur la case qui l'abrite.
 const AIM_COLOR := Color(1.0, 0.9, 0.55, 0.85)
 const AIM_DASH := 10.0
 const SHIELD_COLOR := Palette.GOLD
 const SHIELD_TEXT_COLOR := Color(0.16, 0.11, 0.06)
-## Aperçus d'une action survolée : portée de Foncer, cases pour se cacher,
-## combattants concernés (anneau).
+## Aperçus d'une action survolée : portée de Foncer (cadre en pointillés),
+## cases pour se cacher (pictogramme Caché), combattants concernés
+## (anneau).
 const REACH_PREVIEW_COLOR := Color(0.55, 0.8, 1.0, 0.22)
 const REACH_PREVIEW_BORDER := Color(0.6, 0.85, 1.0, 0.7)
 const HIDING_COLOR := Color(0.45, 0.3, 0.75, 0.35)
@@ -359,11 +363,14 @@ func _draw() -> void:
 	for cell in reach_preview:
 		var reach_rect := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size)
 		draw_rect(reach_rect, REACH_PREVIEW_COLOR)
-		draw_rect(reach_rect.grow(-4), REACH_PREVIEW_BORDER, false, 1.5)
+		_draw_dashed_rect(reach_rect.grow(-4), REACH_PREVIEW_BORDER)
+	var hidden_icon := Icons.effect(Effect.HIDDEN)
 	for cell in hiding_preview:
 		var hiding_rect := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size)
 		draw_rect(hiding_rect, HIDING_COLOR)
-		draw_rect(hiding_rect.grow(-3), HIDING_BORDER, false, 2.0)
+		var icon_rect := Rect2(hiding_rect.get_center() - Vector2.ONE * cell_size / 4.0, Vector2.ONE * cell_size / 2.0)
+		draw_rect(icon_rect.grow(2), Palette.PAPER)
+		draw_texture_rect(hidden_icon, icon_rect, false)
 
 	for cell in threat_preview:
 		var threat_rect := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size)
@@ -374,8 +381,7 @@ func _draw() -> void:
 			)
 			draw_rect(threat_rect.grow(-3), Color(THREAT_COLOR, 0.35), false, 2.0)
 			continue
-		draw_rect(threat_rect, THREAT_FILL_COLOR)
-		draw_rect(threat_rect.grow(-3), THREAT_COLOR, false, 3.0)
+		_draw_threat(threat_rect)
 	for cell in ring_cells + aim_cells:
 		draw_arc(cell_center(cell), cell_size * 0.45, 0.0, TAU, 48, RING_COLOR, 3.0)
 	for cell in intent_cells:
@@ -475,8 +481,7 @@ func _draw_tactical() -> void:
 		_draw_tagged_cell(cell, TACTICAL_DIFFICULT_COLOR, TACTICAL_DIFFICULT_BORDER, "x2")
 	for cell in tactical_threats:
 		var rect := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size)
-		draw_rect(rect, THREAT_FILL_COLOR)
-		draw_rect(rect.grow(-3), THREAT_COLOR, false, 2.0)
+		_draw_threat(rect)
 		_draw_hatching(rect)
 
 
@@ -520,6 +525,41 @@ func _draw_shield(center: Vector2) -> void:
 	draw_string(
 		font, center + Vector2(-text_size.x / 2.0, 3.0), text, HORIZONTAL_ALIGNMENT_CENTER, -1, 15, SHIELD_TEXT_COLOR
 	)
+
+
+## Case menacée : un fond léger et un cadre en dents de scie, pointes vers
+## l'intérieur.
+func _draw_threat(rect: Rect2) -> void:
+	draw_rect(rect, THREAT_FILL_COLOR)
+	draw_polyline(sawtooth(rect.grow(-3), THREAT_TOOTH), THREAT_COLOR, 2.0)
+
+
+## Contour en dents de scie d'un rectangle, dents tournées vers l'intérieur,
+## de la largeur `tooth` (ajustée pour tomber juste sur chaque côté).
+static func sawtooth(rect: Rect2, tooth: float) -> PackedVector2Array:
+	var corners: Array[Vector2] = [
+		rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)
+	]
+	var points := PackedVector2Array([corners[0]])
+	for side in 4:
+		var start := corners[side]
+		var end := corners[(side + 1) % 4]
+		var inward := (end - start).orthogonal().normalized() * -tooth / 2.0
+		var count := maxi(1, roundi(start.distance_to(end) / tooth))
+		for i in count:
+			var middle := start.lerp(end, (i + 0.5) / count)
+			points.append(middle + inward)
+			points.append(start.lerp(end, (i + 1.0) / count))
+	return points
+
+
+## Cadre en pointillés.
+func _draw_dashed_rect(rect: Rect2, color: Color) -> void:
+	var corners: Array[Vector2] = [
+		rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)
+	]
+	for side in 4:
+		draw_dashed_line(corners[side], corners[(side + 1) % 4], color, 2.0, 6.0)
 
 
 ## Hachures diagonales dans une case : des segments x + y = constante,

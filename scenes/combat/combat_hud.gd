@@ -110,9 +110,10 @@ func narrate(text: String) -> void:
 ## Ligne d'aide dans la colonne de droite : seulement ce qui sert sur le moment (un
 ## mode en cours, le tour adverse, un refus…). Elle prend la place de la
 ## narration, qui revient quand l'aide s'efface. `warning` : un refus, en
-## rouge, qui s'efface de lui-même au bout de `warning_seconds`.
+## rouge et précédé de « ▼ », qui s'efface de lui-même au bout de
+## `warning_seconds`.
 func set_hint(text: String, warning: bool = false) -> void:
-	session.hint_label.show_text(text)
+	session.hint_label.show_text(Texts.warning(text) if warning and not text.is_empty() else text)
 	session.narration_label.visible = text.is_empty()
 	_hint_serial += 1
 	session.hint_warning = warning

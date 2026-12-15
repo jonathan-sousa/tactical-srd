@@ -87,8 +87,9 @@ func _fit() -> void:
 
 ## Pastille d'un combattant : sprite, nom court, score d'initiative, barre de
 ## PV et état (PV exacts, état approximatif, ou ce qui prime : mort,
-## mourant, caché…). Cadre doré pendant son tour ; liseré à la couleur de
-## son camp.
+## mourant, caché…). Cadre plein pendant son tour, tramé sinon ; sous le
+## sprite, l'anneau de son camp, comme sous son pion (lisse pour un allié,
+## dentelé pour un ennemi).
 ##
 ## Note Godot : un Control qui redéfinit _draw() se dessine lui-même (comme
 ## le plateau) ; ici, moins coûteux qu'une dizaine de nœuds par pastille.
@@ -106,6 +107,13 @@ class Chip:
 	const PIP_SIZE := 7.0
 	const PADDING := 5.0
 	const BACK_COLOR := Color(0.13, 0.1, 0.09)
+	## Cadre d'une pastille hors de son tour : un gris que le filtre trame.
+	const IDLE_FRAME_COLOR := Palette.SPENT
+	## Anneau du camp sous le sprite : demi-largeur, aplatissement, dents.
+	const MARK_RADIUS := 14.0
+	const MARK_SQUASH := 0.3
+	const MARK_TEETH := 8
+	const MARK_TOOTH_DEPTH := 3.0
 	const DEAD_ALPHA := 0.5
 
 	var combatant: Combatant
@@ -130,17 +138,25 @@ class Chip:
 	func _draw() -> void:
 		if combatant == null:
 			return
-		var side_color := TokenView.PLAYER_COLOR if combatant.side == Combatant.Side.PLAYER else TokenView.ENEMY_COLOR
 		var frame := StyleBoxFlat.new()
 		frame.bg_color = BACK_COLOR
 		frame.set_corner_radius_all(4)
 		frame.set_border_width_all(3 if active else 2)
-		frame.border_color = Palette.GOLD if active else side_color.darkened(0.2)
+		frame.border_color = Palette.GOLD if active else IDLE_FRAME_COLOR
 		draw_style_box(frame, Rect2(Vector2.ZERO, size))
 		# Mort : la pastille s'éteint.
 		var fade := Color(1, 1, 1, DEAD_ALPHA) if combatant.dead else Color.WHITE
 		var sprite := combatant.definition.sprite
 		var sprite_top := (size.y - SPRITE_SIZE) / 2.0
+		var mark := TokenView.side_mark(
+			Vector2(PADDING + SPRITE_SIZE / 2.0, sprite_top + SPRITE_SIZE - 3.0),
+			MARK_RADIUS,
+			MARK_SQUASH,
+			combatant.side != Combatant.Side.PLAYER,
+			MARK_TEETH,
+			MARK_TOOTH_DEPTH
+		)
+		draw_polyline(mark, Palette.INK * fade, 2.0)
 		if sprite != null:
 			draw_texture_rect(sprite, Rect2(PADDING, sprite_top, SPRITE_SIZE, SPRITE_SIZE), false, fade)
 		var font := get_theme_font(&"font")
@@ -174,10 +190,9 @@ class Chip:
 			_draw_death_saves(bar)
 		else:
 			draw_rect(bar, TokenView.HP_BACK_COLOR)
+			draw_rect(bar, TokenView.HP_COLOR * fade, false, 1.0)
 			if not combatant.dead:
-				draw_rect(
-					Rect2(bar.position, Vector2(bar.size.x * hp_fraction, bar.size.y)), TokenView.hp_color(hp_fraction)
-				)
+				draw_rect(Rect2(bar.position, Vector2(bar.size.x * hp_fraction, bar.size.y)), TokenView.HP_COLOR)
 		# Ligne 3 : état.
 		var status_color := Palette.DANGER if alarming else Palette.MUTED
 		draw_string(
@@ -190,18 +205,24 @@ class Chip:
 			status_color * fade
 		)
 
-	## Trois cases de réussites (vertes), puis trois d'échecs (rouges),
-	## pleines quand le jet est acquis.
+	## Trois cases de réussites, puis trois d'échecs, vides tant que le jet
+	## n'est pas acquis : une réussite remplit sa case, un échec la barre
+	## d'une croix.
 	func _draw_death_saves(bar: Rect2) -> void:
 		var pip := Vector2(PIP_SIZE, PIP_SIZE)
 		var at := Vector2(bar.position.x, bar.get_center().y - PIP_SIZE / 2.0)
 		for i in HitPoints.DEATH_SAVES_NEEDED * 2:
 			var is_failure := i >= HitPoints.DEATH_SAVES_NEEDED
-			var color := Palette.DANGER if is_failure else Palette.HEAL
 			var count := combatant.death_save_failures if is_failure else combatant.death_save_successes
-			var filled := (i % HitPoints.DEATH_SAVES_NEEDED) < count
+			var acquired := (i % HitPoints.DEATH_SAVES_NEEDED) < count
 			if i == HitPoints.DEATH_SAVES_NEEDED:
 				at.x += PIP_SIZE
-			draw_rect(Rect2(at, pip), color if filled else TokenView.HP_BACK_COLOR)
-			draw_rect(Rect2(at, pip), color, false, 1.0)
+			var box := Rect2(at, pip)
+			draw_rect(box, TokenView.HP_BACK_COLOR)
+			draw_rect(box, Palette.INK, false, 1.0)
+			if acquired and is_failure:
+				draw_line(box.position, box.end, Palette.INK, 2.0)
+				draw_line(Vector2(box.end.x, box.position.y), Vector2(box.position.x, box.end.y), Palette.INK, 2.0)
+			elif acquired:
+				draw_rect(box, Palette.INK)
 			at.x += PIP_SIZE + 3.0

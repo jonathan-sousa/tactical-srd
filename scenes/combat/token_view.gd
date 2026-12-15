@@ -15,19 +15,19 @@ extends Node2D
 signal stepped
 
 const RADIUS := 24.0
-const PLAYER_COLOR := Color(0.27, 0.52, 0.92)
-const ENEMY_COLOR := Color(0.82, 0.3, 0.25)
 const ACTIVE_RING_COLOR := Palette.GOLD
 const HIGHLIGHT_COLOR := Color.WHITE
-const HP_BACK_COLOR := Color(0.1, 0.1, 0.1)
-## Barre de PV : vert au-dessus de la moitié, orange jusqu'au quart, rouge
-## en dessous.
-const HP_HIGH_COLOR := Color(0.35, 0.85, 0.4)
-const HP_MID_COLOR := Color(0.95, 0.65, 0.2)
-const HP_LOW_COLOR := Color(0.9, 0.25, 0.2)
+## Barre de PV, d'une seule encre : sa longueur dit ce qui reste, son cadre
+## la longueur pleine.
+const HP_BACK_COLOR := Palette.PAPER
+const HP_COLOR := Palette.INK
 const HP_BAR_DURATION := 0.35
-## Pastilles d'effets : rayon (lettre et couleur dans EffectTexts).
+## Numéro du combattant : un disque sombre cerclé d'encre.
 const BADGE_RADIUS := 9.0
+## Pictogrammes des effets (Icons.effect), en haut à droite du pion : leurs
+## 16 px d'origine, sur un carré sombre pour se détacher du sprite.
+const EFFECT_SIZE := 16.0
+const EFFECT_PADDING := 1.0
 const STEP_DURATION := 0.12
 ## Taille du texte de l'étiquette (vue tactique).
 const LABEL_FONT_SIZE := 14
@@ -99,7 +99,7 @@ var label_below := false:
 		label_below = value
 		queue_redraw()
 
-## Effets en cours, affichés en pastilles au-dessus du pion.
+## Effets en cours, affichés en pictogrammes au-dessus du pion.
 var conditions: Array[StringName] = []:
 	set(value):
 		conditions = value
@@ -229,27 +229,26 @@ func _draw_footing() -> void:
 	draw_polyline(_footing(FOOTING_RADIUS, teeth), ring, 4.0 if playing or highlighted else 2.0)
 
 
-## Contour de l'anneau, aplati. Dentelé : un point sur deux sort de
-## l'ellipse, le long de sa normale, de la même profondeur tout autour.
+## Contour de l'anneau sous les pieds.
 static func _footing(radius: float, teeth: bool) -> PackedVector2Array:
+	return side_mark(Vector2(0, FOOTING_Y), radius, FOOTING_SQUASH, teeth, FOOTING_TEETH, FOOTING_TOOTH_DEPTH)
+
+
+## Marque d'un camp : une ellipse (aplatie par `squash`), dentelée pour un
+## ennemi, un point sur deux sortant le long de sa normale, de la même
+## profondeur tout autour. Le pion la porte sous ses pieds ; la pastille
+## d'initiative et le bandeau de tour la reprennent, en petit.
+static func side_mark(
+	center: Vector2, radius: float, squash: float, teeth: bool, count: int, depth: float
+) -> PackedVector2Array:
 	var points := PackedVector2Array()
-	var count := FOOTING_TEETH * 2
-	for i in count + 1:
-		var angle := TAU * i / count
-		var point := Vector2(cos(angle) * radius, FOOTING_Y + sin(angle) * radius * FOOTING_SQUASH)
+	for i in count * 2 + 1:
+		var angle := TAU * i / (count * 2)
+		var point := center + Vector2(cos(angle) * radius, sin(angle) * radius * squash)
 		if teeth and i % 2 == 1:
-			point += Vector2(cos(angle) * FOOTING_SQUASH, sin(angle)).normalized() * FOOTING_TOOTH_DEPTH
+			point += Vector2(cos(angle) * squash, sin(angle)).normalized() * depth
 		points.append(point)
 	return points
-
-
-## Couleur de la barre de PV selon la part de PV restants.
-static func hp_color(ratio: float) -> Color:
-	if ratio > 0.5:
-		return HP_HIGH_COLOR
-	if ratio > 0.25:
-		return HP_MID_COLOR
-	return HP_LOW_COLOR
 
 
 func _tint_to(tint: Color) -> void:
@@ -262,7 +261,6 @@ func _tint_to(tint: Color) -> void:
 func _draw() -> void:
 	if combatant == null:
 		return
-	var color := PLAYER_COLOR if combatant.side == Combatant.Side.PLAYER else ENEMY_COLOR
 	var font := ThemeDB.fallback_font
 	var sprite := combatant.definition.sprite
 	if sprite != null:
@@ -281,8 +279,7 @@ func _draw() -> void:
 	else:
 		if active and not combatant.is_down():
 			draw_arc(Vector2.ZERO, RADIUS + 5.0, 0.0, TAU, 48, ACTIVE_RING_COLOR, 3.0)
-		draw_circle(Vector2.ZERO, RADIUS, color)
-		draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 48, color.darkened(0.4), 2.0)
+		draw_circle(Vector2.ZERO, RADIUS, Palette.INK)
 		# Deux lettres pour distinguer Guerrier (Gu) et Gobelin (Go).
 		var initial := combatant.display_name.left(2)
 		var text_size := font.get_string_size(initial, HORIZONTAL_ALIGNMENT_CENTER, -1, 20)
@@ -293,7 +290,7 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_CENTER,
 			-1,
 			20,
-			Color.WHITE
+			Palette.PAPER
 		)
 
 	var ratio := HitPoints.fraction(_shown_hp, combatant.definition.max_hp)
@@ -304,16 +301,17 @@ func _draw() -> void:
 			else HealthStatus.of(roundi(_shown_hp), combatant.definition.max_hp)
 		)
 		ratio = HealthStatus.bar_fraction(status)
-	var bar := Rect2(Vector2(-RADIUS, RADIUS + 3.0), Vector2(RADIUS * 2.0, 4.0))
+	var bar := Rect2(Vector2(-RADIUS, RADIUS + 4.0), Vector2(RADIUS * 2.0, 4.0))
 	draw_rect(bar, HP_BACK_COLOR)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), hp_color(ratio))
+	draw_rect(bar, HP_COLOR, false, 1.0)
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), HP_COLOR)
 
 	# Numéro en bas à gauche, pour distinguer deux combattants de même fiche.
 	if combatant.number > 0:
 		var number := str(combatant.number)
 		var number_center := Vector2(-RADIUS + 2.0, RADIUS - 6.0)
-		draw_circle(number_center, BADGE_RADIUS, color.darkened(0.3))
-		draw_arc(number_center, BADGE_RADIUS, 0.0, TAU, 24, Color(0.05, 0.05, 0.08), 1.5)
+		draw_circle(number_center, BADGE_RADIUS, Palette.PAPER)
+		draw_arc(number_center, BADGE_RADIUS, 0.0, TAU, 24, Palette.INK, 2.0)
 		var number_size := font.get_string_size(number, HORIZONTAL_ALIGNMENT_CENTER, -1, 14)
 		draw_string(
 			font,
@@ -322,28 +320,19 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_CENTER,
 			-1,
 			14,
-			Color.WHITE
+			Palette.INK
 		)
 
-	# Pastilles d'effets en haut à droite, de droite à gauche.
-	var badge_center := Vector2(RADIUS - 2.0, -RADIUS + 2.0)
+	# Pictogrammes des effets en haut à droite, de droite à gauche.
+	var corner := Vector2(RADIUS + 4.0 - EFFECT_SIZE, -RADIUS - 8.0)
 	for id in conditions:
-		var entry := EffectTexts.of(id)
-		var badge_color := entry.badge_color if entry != null else EffectTexts.DEFAULT_BADGE_COLOR
-		draw_circle(badge_center, BADGE_RADIUS, badge_color)
-		draw_arc(badge_center, BADGE_RADIUS, 0.0, TAU, 24, Color(0.05, 0.05, 0.08), 1.5)
-		var letter := entry.badge if entry != null else "?"
-		var letter_size := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_CENTER, -1, 13)
-		draw_string(
-			font,
-			badge_center + Vector2(-letter_size.x / 2.0, 4.5),
-			letter,
-			HORIZONTAL_ALIGNMENT_CENTER,
-			-1,
-			13,
-			Color.WHITE
-		)
-		badge_center.x -= BADGE_RADIUS * 2.0 + 2.0
+		var icon := Icons.effect(id)
+		if icon == null:
+			continue
+		var tile := Rect2(corner, Vector2.ONE * EFFECT_SIZE)
+		draw_rect(tile.grow(EFFECT_PADDING), Palette.PAPER)
+		draw_texture_rect(icon, tile, false)
+		corner.x -= EFFECT_SIZE + EFFECT_PADDING * 2.0 + 1.0
 
 	if not label_text.is_empty():
 		var label_size := font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_CENTER, -1, LABEL_FONT_SIZE)

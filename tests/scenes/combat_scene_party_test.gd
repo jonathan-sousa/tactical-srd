@@ -232,6 +232,8 @@ func test_the_enemy_announces_its_action_before_playing_it() -> void:
 			break
 	var banner: TurnBanner = _scene.get_node("%TurnBanner")
 	assert_str(banner.title()).is_equal(TurnTexts.turn_title(_goblin()))
+	# L'anneau dentelé dit le camp, sans le rouge.
+	assert_bool(banner.shows_enemy()).is_true()
 	assert_str(banner.intent()).is_not_empty()
 	assert_bool(_scene.session.tokens[_goblin()].active).is_true()
 	Settings.combat_speed = Settings.CombatSpeed.FAST
@@ -244,6 +246,7 @@ func test_the_enemy_announces_its_action_before_playing_it() -> void:
 	# Au tour du joueur : plus de cible annoncée, le bandeau change de nom.
 	assert_array(_scene.session.board.intent_cells).is_empty()
 	assert_str(banner.title()).is_equal(TurnTexts.turn_title(_fighter()))
+	assert_bool(banner.shows_enemy()).is_false()
 
 
 func test_the_pace_scales_the_enemy_pause() -> void:

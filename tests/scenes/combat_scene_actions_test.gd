@@ -307,13 +307,13 @@ func test_a_refusal_shows_in_red_then_fades() -> void:
 	# directement, comme un clic refusé).
 	_scene.try_action(StandardAction.new(_fighter(), StandardAction.DASH))
 	await _runner.simulate_frames(2)
-	assert_str(hint.get_parsed_text()).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
+	assert_str(hint.get_parsed_text()).is_equal(Texts.warning(Texts.reason(Action.ACTION_ALREADY_USED)))
 	assert_that(hint.get_theme_color(&"default_color")).is_equal(Palette.DANGER)
 	# Le survol ne l'efface pas ; le délai, si.
 	_hover().on_cell_hovered(_fighter().cell + Vector2i(1, 0))
-	assert_str(hint.get_parsed_text()).is_equal(Texts.reason(Action.ACTION_ALREADY_USED))
+	assert_str(hint.get_parsed_text()).is_equal(Texts.warning(Texts.reason(Action.ACTION_ALREADY_USED)))
 	await get_tree().create_timer(0.2).timeout
-	assert_str(hint.get_parsed_text()).is_not_equal(Texts.reason(Action.ACTION_ALREADY_USED))
+	assert_str(hint.get_parsed_text()).is_not_equal(Texts.warning(Texts.reason(Action.ACTION_ALREADY_USED)))
 	assert_that(hint.get_theme_color(&"default_color")).is_not_equal(Palette.DANGER)
 
 

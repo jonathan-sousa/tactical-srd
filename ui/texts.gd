@@ -630,6 +630,12 @@ static func percent(chance: float) -> String:
 # --- Bulle au survol du plateau ------------------------------------------------
 
 
+## Avertissement de l'aide du moment (un refus) : « ▼ » devant, pour qu'il
+## se lise sans le rouge, que le filtre 1-bit efface.
+static func warning(text: String) -> String:
+	return "▼ " + text
+
+
 ## Couleur en BBCode : « [color=#ffd94d]texte[/color] ».
 static func colored(text: String, color: Color) -> String:
 	return "[color=#%s]%s[/color]" % [color.to_html(false), text]

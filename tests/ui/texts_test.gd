@@ -318,16 +318,14 @@ static func _plain(bbcode: String) -> String:
 
 
 ## Chaque effet du moteur (constantes de Effect) a son entrée complète :
-## nom, pastille, lignes du journal, description (la sienne, ou celle du
-## glossaire pour une condition).
-func test_every_effect_has_its_texts_and_badge() -> void:
+## nom, lignes du journal, description (la sienne, ou celle du glossaire
+## pour une condition). Son pictogramme : voir icons_test.
+func test_every_effect_has_its_texts() -> void:
 	var ids := _codes(Effect)
 	assert_array(EffectTexts.ids()).contains_exactly_in_any_order(ids)
 	for id in ids:
 		var entry := EffectTexts.of(id)
-		for text: String in [
-			entry.name, entry.badge, entry.applied_log, entry.ended_log, EffectTexts.description_of(id)
-		]:
+		for text: String in [entry.name, entry.applied_log, entry.ended_log, EffectTexts.description_of(id)]:
 			assert_str(text).override_failure_message("Texte manquant : %s" % id).is_not_empty()
 		assert_str(entry.applied_log).contains("%s")
 		assert_str(entry.ended_log).contains("%s")
