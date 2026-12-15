@@ -195,7 +195,7 @@ func test_a_refused_readied_cell_says_why() -> void:
 	_flows().on_cell_clicked(Vector2i(11, 7))
 	await _runner.simulate_frames(2)
 	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.READY_CELL)
-	assert_str(_hint()).is_equal(Texts.READY_CELL_REFUSED)
+	assert_str(_hint()).is_equal(Texts.warning(Texts.READY_CELL_REFUSED))
 
 
 func test_a_right_click_keeps_the_readied_mover_in_place() -> void:
