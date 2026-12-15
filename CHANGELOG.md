@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.9.0] - 2026-12-16
+
+Encre et lisibilité : le jeu change de visage sans changer de règles. Tout l'écran passe à l'encre, en deux tons au choix parmi cinq palettes, avec un plateau et des pions en pixel art 32×32. L'écran de combat est refait en deux colonnes autour du plateau, avec une carte de jet, des tours lisibles, un cartouche pour chaque combattant et un glossaire au survol. Les parties de démo des graines 42, 7 et 1234 sont identiques, ligne à ligne, à celles de la 1.8.6. Le fichier des options passe en version 2 ; celui de la 1.8 est relu par migration.
+
 ### Ajouté
 
 - Glossaire au survol, en cascade : les mots des règles sont soulignés partout où ils apparaissent (fiche du personnage, bulle d'une ligne du menu, carte de jet, narration, aide, questions, journal, fiche d'un pion). Survolé un instant, un mot ouvre une bulle qui le définit ; les mots soulignés de la bulle ouvrent la suivante, à côté ; la chaîne se referme quand la souris s'en éloigne. Les cases de coût (A, B, R) et le déplacement ouvrent aussi leur définition. 83 mots au départ, définis d'après le glossaire des règles du SRD 5.2.1 : le tour, les jets, les PV et la mort, les termes du combat, les actions, les propriétés et les bottes d'armes, les capacités des personnages. La bulle d'une ligne du menu reste ouverte le temps d'y amener la souris. Une condition (À terre, Agrippé, Caché, Concentration) n'a plus qu'une définition, celle du glossaire, que reprend la fiche d'un pion.
@@ -321,7 +325,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.6...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.6...v1.9.0
 [1.8.6]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.5...v1.8.6
 [1.8.5]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.4...v1.8.5
 [1.8.4]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.3...v1.8.4
