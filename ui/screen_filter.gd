@@ -1,33 +1,143 @@
-## Filtre 1-bit posé sur tout l'écran : l'image passe en deux couleurs,
-## encre claire sur fond sombre, et les gris deviennent une trame. Le même
-## filtre donne leur grain aux sprites, aux illustrations et à l'interface.
+## Filtre 1-bit posé sur tout l'écran : l'image passe en deux couleurs, le
+## fond et l'encre de la palette choisie (option Palette, Palette.SCREENS),
+## et les gris deviennent une trame. Le même filtre donne leur grain aux
+## sprites, aux illustrations et à l'interface.
 ##
 ## Autoload (project.godot) rangé dans `ui/` et non dans `autoload/` : il
 ## appartient à la présentation, et les services globaux n'en citent rien. Il
 ## reste en place d'une scène à l'autre et prépare aussi les polices pixel
 ## (Fonts.prepare) au lancement.
 ##
-## Note Godot : ce CanvasLayer (layer 99) passe au-dessus des scènes et de
-## leurs CanvasLayer (le Hud du combat), sous le voile des fondus de
-## SceneRouter (layer 100), qui est noir et n'a pas besoin du filtre. Son ColorRect ne dessine pas sa
-## couleur : son shader lit l'écran déjà dessiné en dessous de lui
-## (`hint_screen_texture`) et le remplace. Les infobulles des boutons sont
-## des fenêtres à part, dessinées après lui : le thème les fait déjà en deux
-## couleurs.
+## Note Godot : ce CanvasLayer (layer 99) passe au-dessus des scènes, de
+## leurs CanvasLayer (le Hud du combat) et du voile des fondus de
+## SceneRouter (layer 98), qu'il trame lui aussi. Son ColorRect ne dessine
+## pas sa couleur : son shader lit l'écran déjà dessiné en dessous de lui
+## (`hint_screen_texture`) et le remplace.
+##
+## Les fenêtres (infobulles natives, listes déroulantes, boîtes de dialogue)
+## sont dessinées après lui et lui échappent : elles prennent directement
+## les couleurs de la palette, par le thème (`window_theme`).
 extends CanvasLayer
 
 const SHADER: Shader = preload("res://ui/screen_filter.gdshader")
+## Types du thème du projet qui ne servent qu'aux fenêtres : les infobulles
+## natives et les listes déroulantes, ouvertes par n'importe quel contrôle.
+## Ils sont recolorés dans le thème du projet lui-même ; les bulles dessinées
+## dans l'écran ont leur propre type (Bubble), qui passe par le filtre.
+const WINDOW_TYPES: Array[StringName] = [&"TooltipPanel", &"TooltipLabel", &"PopupMenu"]
+## Seuils de luminance du shader : en dessous, le fond ; au-dessus, l'encre.
+const BLACK_POINT := 0.12
+const WHITE_POINT := 0.6
+## Taille des puces des listes déroulantes et de la croix des boîtes de
+## dialogue, comme celles du thème par défaut.
+const MARK_SIZE := 16
+
+## Le thème du projet, entièrement recoloré dans la palette en cours, pour
+## une fenêtre qui contient des contrôles ordinaires (la confirmation de
+## l'écran titre) : `fenetre.theme = ScreenFilter.window_theme`. Il est
+## recoloré sur place à chaque changement de palette.
+var window_theme := Theme.new()
+
+var _material := ShaderMaterial.new()
+## Fond et encre de la palette en cours.
+var _colors := PackedColorArray()
+## Le thème du projet tel que chargé, en clair sur sombre : la source de
+## chaque recoloration.
+var _source: Theme
 
 
 func _ready() -> void:
 	layer = 99
 	Fonts.prepare()
-	var filter_material := ShaderMaterial.new()
-	filter_material.shader = SHADER
-	filter_material.set_shader_parameter(&"dark_color", Palette.PAPER)
-	filter_material.set_shader_parameter(&"light_color", Palette.INK)
+	_material.shader = SHADER
+	_material.set_shader_parameter(&"black_point", BLACK_POINT)
+	_material.set_shader_parameter(&"white_point", WHITE_POINT)
 	var rect := ColorRect.new()
-	rect.material = filter_material
+	rect.material = _material
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(rect)
+	_source = ThemeDB.get_project_theme().duplicate(true)
+	apply_palette(Settings.palette)
+	Settings.palette_changed.connect(apply_palette)
+
+
+## Prend la palette `id` (la première si `id` est inconnu) : le filtre et
+## les fenêtres passent à ses deux couleurs.
+func apply_palette(id: String) -> void:
+	var colors := Palette.screen(id)
+	_colors = colors
+	_material.set_shader_parameter(&"dark_color", colors[0])
+	_material.set_shader_parameter(&"light_color", colors[1])
+	window_theme.clear()
+	window_theme.merge_with(_source)
+	for type in window_theme.get_type_list():
+		for name in window_theme.get_color_list(type):
+			window_theme.set_color(name, type, recolor(window_theme.get_color(name, type), colors))
+		for name in window_theme.get_stylebox_list(type):
+			var style := window_theme.get_stylebox(name, type).duplicate() as StyleBox
+			var flat := style as StyleBoxFlat
+			if flat != null:
+				flat.bg_color = recolor(flat.bg_color, colors)
+				flat.border_color = recolor(flat.border_color, colors)
+			window_theme.set_stylebox(name, type, style)
+	var mark := choice_mark(colors)
+	var blank := ImageTexture.create_from_image(Image.create_empty(MARK_SIZE, MARK_SIZE, false, Image.FORMAT_RGBA8))
+	for name: StringName in [&"radio_checked", &"checked"]:
+		window_theme.set_icon(name, &"PopupMenu", mark)
+	for name: StringName in [&"radio_unchecked", &"unchecked"]:
+		window_theme.set_icon(name, &"PopupMenu", blank)
+	var cross := close_mark(colors)
+	for name: StringName in [&"close", &"close_pressed"]:
+		window_theme.set_icon(name, &"Window", cross)
+	var project := ThemeDB.get_project_theme()
+	for type in WINDOW_TYPES:
+		for name in window_theme.get_color_list(type):
+			project.set_color(name, type, window_theme.get_color(name, type))
+		for name in window_theme.get_stylebox_list(type):
+			project.set_stylebox(name, type, window_theme.get_stylebox(name, type))
+		for name in window_theme.get_icon_list(type):
+			project.set_icon(name, type, window_theme.get_icon(name, type))
+
+
+## Puce de l'élément choisi dans une liste déroulante : un disque d'encre
+## cerné de fond, lisible sur le fond comme sur l'élément survolé (encre).
+## Les puces du thème par défaut sont grises, hors de la palette.
+static func choice_mark(colors: PackedColorArray) -> ImageTexture:
+	var image := Image.create_empty(MARK_SIZE, MARK_SIZE, false, Image.FORMAT_RGBA8)
+	var center := Vector2(MARK_SIZE, MARK_SIZE) / 2.0
+	for y in MARK_SIZE:
+		for x in MARK_SIZE:
+			var distance := Vector2(x + 0.5, y + 0.5).distance_to(center)
+			if distance <= 4.0:
+				image.set_pixel(x, y, colors[1])
+			elif distance <= 5.5:
+				image.set_pixel(x, y, colors[0])
+	return ImageTexture.create_from_image(image)
+
+
+## Croix de fermeture des boîtes de dialogue, à l'encre : celle du thème par
+## défaut est grise.
+static func close_mark(colors: PackedColorArray) -> ImageTexture:
+	var image := Image.create_empty(MARK_SIZE, MARK_SIZE, false, Image.FORMAT_RGBA8)
+	for i in range(3, MARK_SIZE - 3):
+		for offset in 2:
+			image.set_pixel(i, mini(i + offset, MARK_SIZE - 4), colors[1])
+			image.set_pixel(i, maxi(MARK_SIZE - 1 - i - offset, 3), colors[1])
+	return ImageTexture.create_from_image(image)
+
+
+## Fond et encre que le filtre donne en ce moment.
+func colors() -> PackedColorArray:
+	return _colors
+
+
+## Couleur que le filtre donnerait à `color`, sans la trame : le fond sous
+## BLACK_POINT, l'encre au-dessus de WHITE_POINT, un mélange entre les deux.
+## `colors` : le fond, puis l'encre (Palette.screen).
+static func recolor(color: Color, colors: PackedColorArray) -> Color:
+	var luminance := color.r * 0.299 + color.g * 0.587 + color.b * 0.114
+	var level := clampf((luminance - BLACK_POINT) / (WHITE_POINT - BLACK_POINT), 0.0, 1.0)
+	var mixed := colors[0].lerp(colors[1], level)
+	mixed.a = color.a
+	return mixed

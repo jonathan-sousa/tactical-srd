@@ -1,8 +1,10 @@
 ## Seul point d'entrée pour changer de scène, avec un fondu au noir, et
 ## seule porte pour quitter le jeu (`quit_game`).
 ##
-## Note Godot : ce Node est un CanvasLayer haut placé (layer 100), donc son
-## voile noir passe au-dessus de toutes les scènes. `process_mode = ALWAYS`
+## Note Godot : ce Node est un CanvasLayer haut placé (layer 98), donc son
+## voile noir passe au-dessus de toutes les scènes ; seul le filtre de
+## l'écran (layer 99) passe au-dessus de lui, et le trame dans les deux
+## couleurs de la palette. `process_mode = ALWAYS`
 ## lui permet de fonctionner même quand le jeu est en pause.
 extends CanvasLayer
 
@@ -35,7 +37,7 @@ var _pending := ""
 
 
 func _ready() -> void:
-	layer = 100
+	layer = 98
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_veil.color = Color.BLACK
 	_veil.modulate.a = 0.0

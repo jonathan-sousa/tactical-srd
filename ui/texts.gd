@@ -92,6 +92,16 @@ const DIALOGUE_SKIP := "Passer (Tab)"
 const DIALOGUE_HISTORY := "Historique (H)"
 const DIALOGUE_HISTORY_CLOSE := "Fermer l'historique (H)"
 const LARGE_TEXT := "Texte agrandi"
+const PALETTE := "Palette"
+## Noms des palettes de l'écran (Palette.SCREENS), dans le même ordre.
+const PALETTE_NAMES: Dictionary[StringName, String] = {
+	&"cream": "Crème sur noir",
+	&"amber": "Ambre",
+	&"phosphor": "Vert phosphore",
+	&"sepia": "Sépia",
+	&"paper": "Papier",
+}
+const PALETTE_TOOLTIP := "Les deux couleurs de l'écran. Papier : de l'encre sombre sur un fond clair."
 const COMBAT_SPEED := "Vitesse des combats"
 const COMBAT_SPEED_NAMES: Dictionary[int, String] = {
 	0: "Lente",

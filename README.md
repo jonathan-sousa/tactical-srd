@@ -280,7 +280,8 @@ Le combat se rejoue sous les yeux, puis la console dit s'il aboutit au même ré
 - Sauvegarde automatique à chaque étape franchie, dans `user://save_1.json` (sous Windows : `%APPDATA%\Godot\app_userdata\Projet Phénix\`). Pas de sauvegarde en plein combat.
 - Écriture atomique (fichier `.tmp` puis renommage) et champ `version` avec migrations. Un fichier illisible ou d'une version inconnue affiche un message et grise « Continuer ».
 - Seul du JSON validé champ par champ est lu depuis `user://`, jamais une Resource.
-- Les options (volumes général, musique et effets, plein écran, remplir l'écran, texte agrandi, vitesse des combats, choix en combat) sont dans `user://settings.cfg`, indépendamment de la sauvegarde. Le fichier porte sa version : celui d'avant la 1.9.0 est relu par migration (le jeu décide pour le joueur seulement si aucun de ses anciens choix ne demandait) ; un réglage absent prend sa valeur par défaut.
+- Les options (volumes général, musique et effets, plein écran, texte agrandi, palette, vitesse des combats, choix en combat) sont dans `user://settings.cfg`, indépendamment de la sauvegarde. Le fichier porte sa version : celui d'avant la 1.9.0 est relu par migration (le jeu décide pour le joueur seulement si aucun de ses anciens choix ne demandait) ; un réglage absent prend sa valeur par défaut.
+- Palette : les deux couleurs de l'écran, au choix parmi Crème sur noir (par défaut), Ambre, Vert phosphore, Sépia et Papier (de l'encre sombre sur un fond clair). Elle s'applique aussitôt, aux infobulles et aux listes déroulantes comme au reste.
 
 ## Conventions
 

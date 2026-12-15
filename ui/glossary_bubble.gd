@@ -6,7 +6,7 @@ extends PanelContainer
 
 const WIDTH := 320.0
 const FONT_SIZE := 16
-## Marges intérieures (style TooltipPanel : 12 px de chaque côté).
+## Marges intérieures (style Bubble : 12 px de chaque côté).
 const TEXT_MARGIN := 24.0
 
 ## Le mot affiché.
@@ -17,7 +17,7 @@ var body_label: RichTextLabel
 
 func _init(entry: GlossaryEntryDef, glossary: Glossary) -> void:
 	entry_id = entry.id
-	theme_type_variation = &"TooltipPanel"
+	theme_type_variation = &"Bubble"
 	custom_minimum_size = Vector2(WIDTH, 0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var box := VBoxContainer.new()

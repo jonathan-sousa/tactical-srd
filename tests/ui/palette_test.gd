@@ -1,0 +1,69 @@
+## Palettes de l'écran (option Palette) : chacune a son nom et deux
+## couleurs bien distinctes ; le filtre et les fenêtres prennent celle qui
+## est choisie.
+extends GdUnitTestSuite
+
+## Écart de luminance minimal entre le fond et l'encre d'une palette.
+const MIN_CONTRAST := 0.5
+
+
+func after_test() -> void:
+	ScreenFilter.apply_palette(Settings.palette)
+
+
+func test_every_palette_has_a_name_and_two_distinct_colors() -> void:
+	assert_array(Texts.PALETTE_NAMES.keys()).contains_exactly(Palette.SCREENS.keys())
+	for id: StringName in Palette.SCREENS:
+		var colors := Palette.screen(id)
+		assert_int(colors.size()).is_equal(2)
+		var contrast := absf(colors[1].get_luminance() - colors[0].get_luminance())
+		assert_float(contrast).override_failure_message("Palette peu contrastée : %s" % id).is_greater(MIN_CONTRAST)
+
+
+## La première palette est celle du dessin : crème sur noir.
+func test_the_default_palette_is_the_drawing_one() -> void:
+	assert_array(Palette.screen("")).is_equal(PackedColorArray([Palette.PAPER, Palette.INK]))
+	assert_array(Palette.screen("inconnue")).is_equal(Palette.screen(""))
+	assert_array(Palette.screen("amber")).is_equal(PackedColorArray(Palette.SCREENS[&"amber"]))
+
+
+func test_the_filter_takes_the_chosen_palette() -> void:
+	ScreenFilter.apply_palette("paper")
+	assert_array(ScreenFilter.colors()).is_equal(Palette.screen("paper"))
+	ScreenFilter.apply_palette("inconnue")
+	assert_array(ScreenFilter.colors()).is_equal(Palette.screen(""))
+
+
+## Les fenêtres échappent au filtre : leurs couleurs sont celles de la
+## palette, le clair devenant l'encre et le sombre le fond. Les bulles
+## dessinées dans l'écran gardent le clair sur sombre, que le filtre traduit.
+func test_windows_take_the_palette_colors() -> void:
+	ScreenFilter.apply_palette("amber")
+	var paper := Palette.screen("amber")[0]
+	var ink := Palette.screen("amber")[1]
+	var project := ThemeDB.get_project_theme()
+	assert_that(project.get_color(&"font_color", &"TooltipLabel")).is_equal(ink)
+	assert_that((project.get_stylebox(&"panel", &"TooltipPanel") as StyleBoxFlat).bg_color).is_equal(paper)
+	assert_that(project.get_color(&"font_color", &"PopupMenu")).is_equal(ink)
+	assert_that((project.get_stylebox(&"hover", &"PopupMenu") as StyleBoxFlat).bg_color).is_equal(ink)
+	assert_that(ScreenFilter.window_theme.get_color(&"font_color", &"Label")).is_equal(ink)
+	var dialog_panel := ScreenFilter.window_theme.get_stylebox(&"panel", &"AcceptDialog") as StyleBoxFlat
+	assert_that(dialog_panel.bg_color).is_equal(paper)
+	var mark := project.get_icon(&"radio_checked", &"PopupMenu").get_image()
+	var pixel := mark.get_pixel(8, 8)
+	var expected := Vector4(ink.r, ink.g, ink.b, ink.a)
+	assert_vector(Vector4(pixel.r, pixel.g, pixel.b, pixel.a)).is_equal_approx(expected, Vector4.ONE * 0.01)
+	var cross := ScreenFilter.window_theme.get_icon(&"close", &"Window").get_image()
+	assert_vector(Vector4(cross.get_pixel(8, 8).r, cross.get_pixel(8, 8).g, 0, 0)).is_equal_approx(
+		Vector4(ink.r, ink.g, 0, 0), Vector4.ONE * 0.01
+	)
+	assert_that((project.get_stylebox(&"panel", &"Bubble") as StyleBoxFlat).bg_color).is_equal(Palette.PAPER)
+	assert_that(project.get_color(&"font_color", &"Label")).is_equal(Palette.INK)
+
+
+func test_recolor_keeps_alpha_and_mixes_the_greys() -> void:
+	var colors := PackedColorArray([Color.BLACK, Color.WHITE])
+	assert_that(ScreenFilter.recolor(Palette.INK, colors)).is_equal(Color.WHITE)
+	assert_that(ScreenFilter.recolor(Color(Palette.PAPER, 0.5), colors)).is_equal(Color(0, 0, 0, 0.5))
+	var grey := ScreenFilter.recolor(Color(0.45, 0.45, 0.45), colors)
+	assert_float(grey.r).is_between(0.1, 0.9)

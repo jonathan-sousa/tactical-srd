@@ -1,5 +1,5 @@
 ## Options du joueur (volumes général, musique et effets, plein écran,
-## texte agrandi, vitesse des combats, choix en combat),
+## texte agrandi, palette, vitesse des combats, choix en combat),
 ## persistées dans `user://settings.cfg` indépendamment de la sauvegarde, et
 ## appliquées au démarrage du jeu.
 ##
@@ -21,6 +21,8 @@ extends Node
 ## Émis quand le joueur change la taille du texte : les écrans ouverts
 ## s'adaptent aussitôt.
 signal large_text_changed(enabled: bool)
+## Émis quand le joueur change de palette : l'écran la prend aussitôt.
+signal palette_changed(id: String)
 
 ## Vitesse des combats : le rythme des tours adverses (la pause entre deux
 ## actions) et des animations des pions. Rapide est l'allure d'avant la
@@ -30,7 +32,7 @@ enum CombatSpeed { SLOW, NORMAL, FAST, STEP }
 
 ## Version du fichier écrit. 1 (sans numéro) : jusqu'à la 1.8.6, un réglage
 ## par choix en combat ; 2 : un seul réglage, « me demander » ou « décider
-## pour moi ».
+## pour moi », et la palette de l'écran.
 const VERSION := 2
 const DEFAULT_PATH := "user://settings.cfg"
 const DEFAULT_VOLUME := 1.0
@@ -68,6 +70,10 @@ var effects_volume := DEFAULT_VOLUME
 var fullscreen := false
 ## Texte agrandi dans le journal de combat, les aides et les dialogues.
 var large_text := false
+## Palette de l'écran : son identifiant (Palette.SCREENS, dans la
+## présentation). Vide, ou inconnu de la présentation : la palette par
+## défaut.
+var palette := ""
 
 ## Vitesse des combats (CombatSpeed), Normale par défaut.
 var combat_speed := CombatSpeed.NORMAL
@@ -91,6 +97,7 @@ func load_settings() -> void:
 	effects_volume = DEFAULT_VOLUME
 	fullscreen = false
 	large_text = false
+	palette = ""
 	combat_speed = CombatSpeed.NORMAL
 	automatic_choices = false
 	var config := ConfigFile.new()
@@ -104,6 +111,9 @@ func load_settings() -> void:
 	effects_volume = _read_volume(config, "effects_volume")
 	fullscreen = _read_bool(config, "display", "fullscreen")
 	large_text = _read_bool(config, "display", "large_text")
+	var palette_id: Variant = config.get_value("display", "palette", "")
+	if typeof(palette_id) == TYPE_STRING:
+		palette = palette_id
 	var speed: Variant = config.get_value("display", "combat_speed", CombatSpeed.NORMAL)
 	if typeof(speed) == TYPE_INT and SPEED_PACES.has(speed):
 		combat_speed = speed
@@ -147,6 +157,12 @@ func set_combat_speed(value: CombatSpeed) -> void:
 	save_settings()
 
 
+func set_palette(id: String) -> void:
+	palette = id
+	save_settings()
+	palette_changed.emit(id)
+
+
 func set_automatic_choices(enabled: bool) -> void:
 	automatic_choices = enabled
 	save_settings()
@@ -160,6 +176,7 @@ func save_settings() -> Error:
 	config.set_value("audio", "effects_volume", effects_volume)
 	config.set_value("display", "fullscreen", fullscreen)
 	config.set_value("display", "large_text", large_text)
+	config.set_value("display", "palette", palette)
 	config.set_value("display", "combat_speed", int(combat_speed))
 	config.set_value("choices", "automatic", automatic_choices)
 	return SaveManager.write_text(path, config.encode_to_text())
@@ -213,6 +230,7 @@ func font_size(normal: int, large: int) -> int:
 
 func apply() -> void:
 	apply_volume()
+	palette_changed.emit(palette)
 	apply_window_mode()
 	fit_window()
 	if is_inside_tree() and not get_tree().root.size_changed.is_connected(fit_window):

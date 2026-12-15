@@ -8,6 +8,8 @@ signal closed
 
 ## Liste du réglage « Choix en combat ».
 var _choices_option_button: OptionButton
+## Liste de la palette de l'écran.
+var _palette_option_button: OptionButton
 ## Liste de la vitesse des combats.
 var _speed_option_button: OptionButton
 
@@ -90,6 +92,13 @@ func _update_volume_label() -> void:
 
 ## Vitesse des combats et choix en combat : des listes, construites en code.
 func _build_choices() -> void:
+	_palette_option_button = _add_picker(Texts.PALETTE, Texts.PALETTE_TOOLTIP)
+	for id: StringName in Palette.SCREENS:
+		_palette_option_button.add_item(Texts.PALETTE_NAMES[id])
+		_palette_option_button.set_item_metadata(_palette_option_button.item_count - 1, id)
+	_palette_option_button.item_selected.connect(
+		func(index: int) -> void: Settings.set_palette(String(_palette_option_button.get_item_metadata(index)))
+	)
 	_speed_option_button = _add_picker(Texts.COMBAT_SPEED, Texts.COMBAT_SPEED_TOOLTIP)
 	for speed: int in Texts.COMBAT_SPEED_NAMES:
 		_speed_option_button.add_item(Texts.COMBAT_SPEED_NAMES[speed], speed)
@@ -126,5 +135,7 @@ func _add_picker(text: String, tooltip: String) -> OptionButton:
 
 
 func _sync_choices() -> void:
+	var palette_index := Palette.SCREENS.keys().find(StringName(Settings.palette))
+	_palette_option_button.select(maxi(palette_index, 0))
 	_speed_option_button.select(_speed_option_button.get_item_index(int(Settings.combat_speed)))
 	_choices_option_button.select(_choices_option_button.get_item_index(1 if Settings.automatic_choices else 0))
