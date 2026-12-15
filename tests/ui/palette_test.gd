@@ -67,3 +67,13 @@ func test_recolor_keeps_alpha_and_mixes_the_greys() -> void:
 	assert_that(ScreenFilter.recolor(Color(Palette.PAPER, 0.5), colors)).is_equal(Color(0, 0, 0, 0.5))
 	var grey := ScreenFilter.recolor(Color(0.45, 0.45, 0.45), colors)
 	assert_float(grey.r).is_between(0.1, 0.9)
+
+
+## Une fenêtre (liste déroulante, boîte de dialogue, infobulle) dessine sans
+## lissage, comme l'écran : sinon son texte est flou.
+func test_windows_draw_without_smoothing() -> void:
+	var picker: OptionButton = auto_free(OptionButton.new())
+	add_child(picker)
+	assert_int(picker.get_popup().canvas_item_default_texture_filter).is_equal(
+		Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	)
