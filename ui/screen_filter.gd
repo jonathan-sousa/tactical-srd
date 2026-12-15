@@ -16,7 +16,8 @@
 ##
 ## Les fenêtres (infobulles natives, listes déroulantes, boîtes de dialogue)
 ## sont dessinées après lui et lui échappent : elles prennent directement
-## les couleurs de la palette, par le thème (`window_theme`).
+## les couleurs de la palette, par le thème (`window_theme`), et le même
+## dessin sans lissage que l'écran (`_on_node_added`).
 extends CanvasLayer
 
 const SHADER: Shader = preload("res://ui/screen_filter.gdshader")
@@ -60,6 +61,7 @@ func _ready() -> void:
 	_source = ThemeDB.get_project_theme().duplicate(true)
 	apply_palette(Settings.palette)
 	Settings.palette_changed.connect(apply_palette)
+	get_tree().node_added.connect(_on_node_added)
 
 
 ## Prend la palette `id` (la première si `id` est inconnu) : le filtre et
@@ -130,6 +132,18 @@ static func close_mark(colors: PackedColorArray) -> ImageTexture:
 ## Fond et encre que le filtre donne en ce moment.
 func colors() -> PackedColorArray:
 	return _colors
+
+
+## Note Godot : chaque fenêtre (Window) est un Viewport, qui dessine dans sa
+## propre image avec des textures lissées par défaut ; le réglage du projet
+## (sans lissage) ne vaut que pour la fenêtre principale. Sans le filtre pour
+## ramener chaque pixel à l'un des deux tons, le texte d'une liste déroulante
+## ou d'une boîte de dialogue était flou. Chaque fenêtre ouverte (infobulle
+## comprise, créée à la volée) dessine donc ses textures pixel par pixel.
+func _on_node_added(node: Node) -> void:
+	var window := node as Window
+	if window != null:
+		window.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 
 
 ## Couleur que le filtre donnerait à `color`, sans la trame : le fond sous
