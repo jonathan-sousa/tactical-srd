@@ -186,6 +186,24 @@ func test_options_screen_sets_combat_choices() -> void:
 	assert_bool(config.get_value("choices", "automatic")).is_true()
 
 
+## La palette se choisit dans la page des options et s'applique aussitôt.
+func test_options_screen_sets_the_palette() -> void:
+	var runner := scene_runner("res://scenes/options/options.tscn")
+	await runner.simulate_frames(2)
+	var panel: Node = runner.scene().get_node("%OptionsPanel")
+	var palettes := panel.find_children("*", "OptionButton", true, false)[0] as OptionButton
+	assert_int(palettes.item_count).is_equal(Palette.SCREENS.size())
+	assert_str(palettes.get_item_text(palettes.selected)).is_equal(Texts.PALETTE_NAMES[&"cream"])
+	var paper := Palette.SCREENS.keys().find(&"paper")
+	palettes.select(paper)
+	palettes.item_selected.emit(paper)
+	assert_str(Settings.palette).is_equal("paper")
+	assert_array(ScreenFilter.colors()).is_equal(Palette.screen("paper"))
+	var config := ConfigFile.new()
+	config.load(_settings_path)
+	assert_str(config.get_value("display", "palette")).is_equal("paper")
+
+
 func test_pause_menu_opens_options_and_escape_comes_back() -> void:
 	var dialogue: DialogueBox = auto_free(DialogueScene.instantiate())
 	dialogue.dialogue = DataRegistry.load_from().dialogue(&"intro")
@@ -307,6 +325,7 @@ func test_new_game_over_a_save_asks_before_starting() -> void:
 	(runner.scene().get_node("%NewGameButton") as Button).pressed.emit()
 	var confirm: ConfirmationDialog = runner.scene().get_node("%ConfirmDialog")
 	assert_bool(confirm.visible).is_true()
+	assert_object(confirm.theme).is_same(ScreenFilter.window_theme)
 	assert_bool(GameState.has_game()).is_false()
 	await _wait_for_scene_change()
 	assert_array(_opened).is_empty()

@@ -21,7 +21,7 @@ signal closed
 const LEFT_WIDTH := 380.0
 const RIGHT_WIDTH := 420.0
 const COLUMN_GAP := 16.0
-## Largeur totale (marges du style TooltipPanel : 12 px de chaque côté).
+## Largeur totale (marges du style Bubble : 12 px de chaque côté).
 const WIDTH := LEFT_WIDTH + COLUMN_GAP + RIGHT_WIDTH + 24.0
 ## Écart entre une image de 32 px et son texte.
 const IMAGE_GAP := 8.0
@@ -48,7 +48,7 @@ func _init() -> void:
 	# La fiche capte la souris : un clic dessus ne passe pas au plateau.
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	# Fond opaque et liseré, comme les infobulles (ui/theme.tres).
-	theme_type_variation = &"TooltipPanel"
+	theme_type_variation = &"Bubble"
 	hide()
 	for label: LinkedLabel in [_kind_label, _health_label, _speed_label, _initiative_label, _attacks_title]:
 		# Note Godot : sans retour à la ligne, `fit_content` donne au texte sa

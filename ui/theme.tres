@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=17 format=3]
+[gd_resource type="Theme" load_steps=19 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen.ttf" id="1_text"]
 [ext_resource type="FontFile" path="res://assets/fonts/PressStart2P.ttf" id="2_title"]
@@ -108,6 +108,21 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.925, 0.894, 0.816, 1)
 
+[sub_resource type="StyleBoxFlat" id="PopupPanel"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.055, 0.051, 0.078, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.925, 0.894, 0.816, 1)
+
+[sub_resource type="StyleBoxFlat" id="PopupHover"]
+bg_color = Color(0.925, 0.894, 0.816, 1)
+
 [sub_resource type="StyleBoxFlat" id="SliderTrack"]
 content_margin_top = 4.0
 content_margin_bottom = 4.0
@@ -160,6 +175,8 @@ default_font_size = 16
 AccentLabel/base_type = &"Label"
 AccentLabel/colors/font_color = Color(0.925, 0.894, 0.816, 1)
 AcceptDialog/styles/panel = SubResource("Panel")
+Bubble/base_type = &"PanelContainer"
+Bubble/styles/panel = SubResource("Tooltip")
 Button/colors/font_color = Color(0.925, 0.894, 0.816, 1)
 Button/colors/font_disabled_color = Color(0.925, 0.894, 0.816, 1)
 Button/colors/font_focus_color = Color(0.925, 0.894, 0.816, 1)
@@ -192,6 +209,13 @@ MutedLabel/base_type = &"Label"
 MutedLabel/colors/font_color = Color(0.925, 0.894, 0.816, 1)
 MutedLabel/font_sizes/font_size = 16
 PanelContainer/styles/panel = SubResource("Panel")
+PopupMenu/colors/font_accelerator_color = Color(0.925, 0.894, 0.816, 1)
+PopupMenu/colors/font_color = Color(0.925, 0.894, 0.816, 1)
+PopupMenu/colors/font_disabled_color = Color(0.925, 0.894, 0.816, 1)
+PopupMenu/colors/font_hover_color = Color(0.055, 0.051, 0.078, 1)
+PopupMenu/colors/font_separator_color = Color(0.925, 0.894, 0.816, 1)
+PopupMenu/styles/hover = SubResource("PopupHover")
+PopupMenu/styles/panel = SubResource("PopupPanel")
 RichTextLabel/colors/default_color = Color(0.925, 0.894, 0.816, 1)
 RichTextLabel/constants/line_separation = 3
 RichTextLabel/fonts/bold_font = ExtResource("1_text")
@@ -210,4 +234,5 @@ VScrollBar/styles/grabber = SubResource("ScrollGrabber")
 VScrollBar/styles/grabber_highlight = SubResource("ScrollGrabber")
 VScrollBar/styles/grabber_pressed = SubResource("ScrollGrabber")
 VScrollBar/styles/scroll = SubResource("ScrollTrack")
+Window/colors/title_color = Color(0.925, 0.894, 0.816, 1)
 Window/styles/embedded_border = SubResource("WindowBorder")

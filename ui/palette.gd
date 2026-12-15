@@ -4,12 +4,26 @@
 class_name Palette
 extends RefCounted
 
-## Les deux couleurs de l'écran : tout ce qui est dessiné passe par le filtre
-## 1-bit (ScreenFilter), qui ramène chaque pixel à l'une ou à l'autre.
+## Les deux tons du dessin : tout ce qui est dessiné passe par le filtre
+## 1-bit (ScreenFilter), qui ramène chaque pixel sombre au fond de la palette
+## choisie (SCREENS) et chaque pixel clair à son encre. Le jeu se dessine
+## donc toujours en clair sur sombre, quelle que soit la palette.
 ## Encre claire, pour le texte et les traits.
 const INK := Color(0.925, 0.894, 0.816)
 ## Fond sombre.
 const PAPER := Color(0.055, 0.051, 0.078)
+
+## Palettes de l'écran (option Palette), dans l'ordre de la liste : le fond,
+## puis l'encre. La première est celle par défaut ; Papier est son inverse,
+## de l'encre sombre sur un fond clair. Leurs noms sont dans
+## Texts.PALETTE_NAMES.
+const SCREENS: Dictionary[StringName, Array] = {
+	&"cream": [PAPER, INK],
+	&"amber": [Color(0.08, 0.04, 0.0), Color(1.0, 0.69, 0.0)],
+	&"phosphor": [Color(0.02, 0.07, 0.03), Color(0.2, 1.0, 0.4)],
+	&"sepia": [Color(0.17, 0.11, 0.06), Color(0.91, 0.82, 0.64)],
+	&"paper": [INK, Color(0.1, 0.09, 0.08)],
+}
 
 ## Or : titres, tour en cours, combattant actif.
 const GOLD := Color(1.0, 0.85, 0.3)
@@ -37,3 +51,10 @@ const ALLY := Color(0.6, 0.75, 1.0)
 const EFFECT := Color(0.8, 0.7, 1.0)
 ## Nom d'un élément du décor dans les bulles.
 const TERRAIN := Color(0.85, 0.79, 0.64)
+
+
+## Fond et encre de la palette `id` ; la première si `id` est vide ou
+## inconnu (un fichier de réglages modifié à la main, une palette retirée).
+static func screen(id: String) -> PackedColorArray:
+	var pair: Array = SCREENS.get(StringName(id), SCREENS.values()[0])
+	return PackedColorArray(pair)

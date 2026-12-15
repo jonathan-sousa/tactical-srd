@@ -9,7 +9,7 @@
 ## Glossary.link) ou signale le survol d'un contrôle sans texte (`hover`, les
 ## cases de coût par exemple).
 ##
-## Note Godot : ce CanvasLayer (layer 98) passe au-dessus des écrans, mais
+## Note Godot : ce CanvasLayer (layer 97) passe au-dessus des écrans, mais
 ## sous le filtre 1-bit (layer 99) : les bulles sont tramées comme le reste.
 extends CanvasLayer
 
@@ -40,7 +40,7 @@ var _glossary: Glossary
 
 
 func _ready() -> void:
-	layer = 98
+	layer = 97
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 

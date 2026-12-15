@@ -32,6 +32,9 @@ func _ready() -> void:
 	_confirm_dialog.ok_button_text = Texts.NEW_GAME
 	_confirm_dialog.cancel_button_text = Texts.CANCEL
 	_confirm_dialog.confirmed.connect(_start_new_game)
+	# Une fenêtre échappe au filtre de l'écran : elle prend les couleurs de
+	# la palette par son thème.
+	_confirm_dialog.theme = ScreenFilter.window_theme
 
 	_options_button.disabled = not ResourceLoader.exists(SceneRouter.OPTIONS)
 	_credits_button.disabled = not ResourceLoader.exists(SceneRouter.CREDITS)

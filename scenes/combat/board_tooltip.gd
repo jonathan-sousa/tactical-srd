@@ -21,7 +21,7 @@ extends PanelContainer
 const CURSOR_OFFSET := Vector2(20, 20)
 const WIDTH := 320.0
 const FONT_SIZE := 16
-## Marges intérieures de la bulle (style TooltipPanel : 12 px de chaque côté).
+## Marges intérieures de la bulle (style Bubble : 12 px de chaque côté).
 const TEXT_MARGIN := 24.0
 ## Écart entre une bulle ancrée et son bouton, en pixels.
 const ANCHOR_GAP := 8.0
@@ -60,7 +60,7 @@ func _init() -> void:
 	custom_minimum_size = Vector2(WIDTH, 0)
 	# Même style que les infobulles des boutons (ui/theme.tres) : fond sombre
 	# et fin liseré doré.
-	theme_type_variation = &"TooltipPanel"
+	theme_type_variation = &"Bubble"
 	hide()
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE

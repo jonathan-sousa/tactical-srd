@@ -5,6 +5,7 @@ const SettingsScript := preload("res://autoload/settings.gd")
 const TestFiles := preload("res://tests/helpers/test_files.gd")
 ## Réglages de référence (voir tests/fixtures/settings/README.md).
 const SETTINGS_1_8_0 := "res://tests/fixtures/settings/settings-1.8.0.cfg"
+const SETTINGS_1_9_0 := "res://tests/fixtures/settings/settings-1.9.0.cfg"
 const TRAPPED := "res://tests/fixtures/settings/trapped.cfg"
 ## Script que demande le fichier piégé : il ne doit jamais s'exécuter.
 ## Chemin du script piégé, tel que l'écrit le fichier TRAPPED.
@@ -83,6 +84,21 @@ func test_settings_written_by_1_8_0_are_read() -> void:
 	assert_int(_settings.combat_speed).is_equal(SettingsScript.CombatSpeed.STEP)
 	# L'attaque d'opportunité demandait : le jeu continue de demander.
 	assert_bool(_settings.automatic_choices).is_false()
+
+
+## Réglages écrits par la 1.9.0 (version 2 du fichier) : chaque option
+## relue telle quelle.
+func test_settings_written_by_1_9_0_are_read() -> void:
+	_write(FileAccess.get_file_as_string(SETTINGS_1_9_0))
+	_settings.load_settings()
+	assert_float(_settings.master_volume).is_equal_approx(0.4, 0.001)
+	assert_float(_settings.music_volume).is_equal_approx(0.05, 0.001)
+	assert_float(_settings.effects_volume).is_equal(0.0)
+	assert_bool(_settings.fullscreen).is_true()
+	assert_bool(_settings.large_text).is_true()
+	assert_str(_settings.palette).is_equal("amber")
+	assert_int(_settings.combat_speed).is_equal(SettingsScript.CombatSpeed.STEP)
+	assert_bool(_settings.automatic_choices).is_true()
 
 
 ## Migration de la version 1 : le jeu décide pour le joueur seulement si
@@ -296,3 +312,28 @@ func test_invalid_combat_speed_falls_back_to_normal() -> void:
 	file.close()
 	_settings.load_settings()
 	assert_int(_settings.combat_speed).is_equal(SettingsScript.CombatSpeed.NORMAL)
+
+
+func test_palette_is_the_default_one_without_file() -> void:
+	_settings.load_settings()
+	assert_str(_settings.palette).is_empty()
+
+
+func test_palette_round_trip_and_is_announced() -> void:
+	var announced: Array[String] = []
+	_settings.palette_changed.connect(func(id: String) -> void: announced.append(id))
+	_settings.set_palette("paper")
+	assert_array(announced).contains_exactly(["paper"])
+	var other: SettingsScript = auto_free(SettingsScript.new())
+	other.path = _path
+	other.load_settings()
+	assert_str(other.palette).is_equal("paper")
+
+
+## Une palette qui n'est pas une chaîne est ignorée ; une chaîne inconnue est
+## gardée, et la présentation prend alors la palette par défaut
+## (tests/ui/palette_test.gd).
+func test_invalid_palette_falls_back_to_default() -> void:
+	_write("[settings]\nversion=2\n[display]\npalette=3\n")
+	_settings.load_settings()
+	assert_str(_settings.palette).is_empty()
