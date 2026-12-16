@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="1_rme5h"]
+[ext_resource type="Script" path="res://data/defs/story_condition.gd" id="2_8144u"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_dkekj"]
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="4_btrbm"]
+
+[sub_resource type="Resource" id="Resource_x83dq"]
+script = ExtResource("1_rme5h")
+text = "Entrer"
+target = &"hall"
+
+[sub_resource type="Resource" id="Resource_axchs"]
+script = ExtResource("3_dkekj")
+flag = &"knows_password"
+
+[resource]
+script = ExtResource("4_btrbm")
+id = &"overheard"
+text = "« Le mot de passe est Corbeau », dit une voix."
+effects = Array[ExtResource("3_dkekj")]([SubResource("Resource_axchs")])
+choices = Array[ExtResource("1_rme5h")]([SubResource("Resource_x83dq")])

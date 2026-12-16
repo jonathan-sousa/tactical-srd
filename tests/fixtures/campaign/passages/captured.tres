@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="1_8wnk6"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="2_51tsu"]
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="3_k2rdt"]
+
+[resource]
+script = ExtResource("3_k2rdt")
+id = &"captured"
+text = "Le groupe se réveille dans une cage. Fin."

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="1_qd17i"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="2_0ovtl"]
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="3_d8ksg"]
+
+[resource]
+script = ExtResource("3_d8ksg")
+id = &"rich"
+text = "Le groupe rentre riche. Fin."
