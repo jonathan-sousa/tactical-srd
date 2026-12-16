@@ -1,0 +1,121 @@
+## Garde-fou des campagnes (StoryCheck) et parties automatiques : la
+## campagne d'essai se termine toujours ; une campagne cassée exprès est
+## signalée.
+extends "res://tests/helpers/rules_suite.gd"
+
+const CAMPAIGN := "res://tests/fixtures/campaign/campaign.tres"
+## Graines des parties automatiques, et nombre de gestes au plus par partie.
+const SEEDS := 30
+const MAX_STEPS := 100
+
+
+func _definitions(campaign: CampaignDef) -> Array[CharacterDef]:
+	var found: Array[CharacterDef] = []
+	for id in campaign.party:
+		found.append(DataRegistry.default().character(id))
+	return found
+
+
+func _passage(id: StringName, choices: Array[ChoiceDef]) -> PassageDef:
+	var passage := PassageDef.new()
+	passage.id = id
+	passage.choices = choices
+	return passage
+
+
+func _go(target: StringName, conditions: Array[StoryCondition] = []) -> ChoiceDef:
+	var choice := ChoiceDef.new()
+	choice.text = str(target)
+	choice.target = target
+	choice.conditions = conditions
+	return choice
+
+
+func _campaign_of(passages: Array[PassageDef]) -> CampaignDef:
+	var campaign := CampaignDef.new()
+	campaign.party = [&"fighter_lvl1", &"rogue_lvl1"]
+	campaign.first_passage = passages[0].id
+	campaign.passages = passages
+	return campaign
+
+
+func _problems(passages: Array[PassageDef]) -> Array[String]:
+	var campaign := _campaign_of(passages)
+	return StoryCheck.problems(campaign, _definitions(campaign))
+
+
+func test_the_test_campaign_always_ends() -> void:
+	var campaign: CampaignDef = load(CAMPAIGN)
+	assert_array(StoryCheck.problems(campaign, _definitions(campaign))).is_empty()
+
+
+func test_a_missing_passage_is_reported() -> void:
+	var problems := _problems([_passage(&"start", [_go(&"nowhere")])])
+	assert_str(problems[0]).contains("nowhere")
+
+
+## Un choix caché pour toujours : rien à faire au passage « start ».
+func test_a_passage_without_any_offered_choice_is_reported() -> void:
+	var flag := StoryCondition.new()
+	flag.flag = &"never_set"
+	var problems := _problems([_passage(&"start", [_go(&"end", [flag])]), _passage(&"end", [])])
+	assert_bool(problems.any(func(problem: String) -> bool: return problem.contains("Aucun choix"))).is_true()
+
+
+func test_a_loop_without_exit_is_reported() -> void:
+	var problems := _problems([_passage(&"a", [_go(&"b")]), _passage(&"b", [_go(&"a")])])
+	assert_bool(problems.any(func(problem: String) -> bool: return problem.contains("Aucune fin"))).is_true()
+
+
+func test_an_unreachable_passage_is_reported() -> void:
+	var problems := _problems([_passage(&"start", []), _passage(&"lost", [])])
+	assert_array(problems).contains(["Passage jamais atteint : lost."])
+
+
+func test_a_test_without_failure_passage_is_reported() -> void:
+	var choice := ChoiceDef.new()
+	choice.skill = CharacterDef.STEALTH
+	choice.success_passage = &"end"
+	var problems := _problems([_passage(&"start", [choice]), _passage(&"end", [])])
+	assert_bool(problems.any(func(problem: String) -> bool: return problem.contains("suite"))).is_true()
+
+
+func test_an_unknown_skill_is_reported() -> void:
+	var choice := ChoiceDef.new()
+	choice.skill = &"juggling"
+	choice.success_passage = &"end"
+	choice.failure_passage = &"end"
+	var problems := _problems([_passage(&"start", [choice]), _passage(&"end", [])])
+	assert_str(problems[0]).contains("juggling")
+
+
+## Parties automatiques : le premier choix proposé, le meilleur personnage,
+## toujours relancer, tout le monde dépense son dé de vie, un combat gagné
+## ou perdu au hasard. Chacune se termine.
+func test_automatic_runs_end() -> void:
+	var campaign: CampaignDef = load(CAMPAIGN)
+	var endings := {}
+	for seed_value in SEEDS:
+		var dice := Dice.seeded(seed_value)
+		var run := StoryRun.start(campaign, _definitions(campaign))
+		var steps := 0
+		while run.status() not in [StoryRun.Status.ENDED, StoryRun.Status.DEFEATED] and steps < MAX_STEPS:
+			_play(run, dice)
+			steps += 1
+		assert_int(steps).override_failure_message("graine %d" % seed_value).is_less(MAX_STEPS)
+		endings[run.passage_id] = true
+	# Les dés mènent à plus d'une fin.
+	assert_int(endings.size()).is_greater(1)
+
+
+func _play(run: StoryRun, dice: Dice) -> void:
+	match run.status():
+		StoryRun.Status.CHOOSING:
+			var choice := run.choices()[0]
+			run.choose(choice, run.best_roller(choice), dice)
+		StoryRun.Status.TESTING:
+			run.answer(run.check.automatic_answer(), dice)
+		StoryRun.Status.RESTING:
+			run.rest([true, true], dice)
+		StoryRun.Status.FIGHTING:
+			run.finish_combat(dice.roll_die(2) == 1)

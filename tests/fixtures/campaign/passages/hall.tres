@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="1_rq1j8"]
+[ext_resource type="Script" path="res://data/defs/story_condition.gd" id="2_37be1"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_85j3t"]
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="4_8al46"]
+
+[sub_resource type="Resource" id="Resource_mcvwr"]
+script = ExtResource("2_37be1")
+flag = &"knows_password"
+
+[sub_resource type="Resource" id="Resource_5b8qs"]
+script = ExtResource("1_rq1j8")
+text = "Donner le mot de passe"
+conditions = Array[ExtResource("2_37be1")]([SubResource("Resource_mcvwr")])
+target = &"vault"
+
+[sub_resource type="Resource" id="Resource_nklwv"]
+script = ExtResource("1_rq1j8")
+text = "Crocheter la grille"
+skill = &"sleight_of_hand"
+dc = 15
+success_passage = &"vault"
+failure_passage = &"guards"
+alone = true
+
+[sub_resource type="Resource" id="Resource_7rc8k"]
+script = ExtResource("2_37be1")
+kind = 1
+flag = &"knows_password"
+
+[sub_resource type="Resource" id="Resource_0y2qk"]
+script = ExtResource("1_rq1j8")
+text = "Rebrousser chemin"
+conditions = Array[ExtResource("2_37be1")]([SubResource("Resource_7rc8k")])
+target = &"retreat"
+
+[resource]
+script = ExtResource("4_8al46")
+id = &"hall"
+text = "Une grille barre l'escalier du trésor ; un garde somnole derrière."
+choices = Array[ExtResource("1_rq1j8")]([SubResource("Resource_5b8qs"), SubResource("Resource_nklwv"), SubResource("Resource_0y2qk")])

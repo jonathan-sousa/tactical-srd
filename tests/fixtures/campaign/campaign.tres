@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CampaignDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_qm55m"]
+[ext_resource type="Resource" path="res://tests/fixtures/campaign/passages/gate.tres" id="2_ugvse"]
+[ext_resource type="Resource" path="res://tests/fixtures/campaign/passages/overheard.tres" id="3_jtkl6"]
+[ext_resource type="Resource" path="res://tests/fixtures/campaign/passages/hall.tres" id="4_b5x2b"]
+[ext_resource type="Resource" path="res://tests/fixtures/campaign/passages/guards.tres" id="5_5r66b"]
+[ext_resource type="Resource" path="res://tests/fixtures/campaign/passages/vault.tres" id="6_qneqj"]
+[ext_resource type="Resource" path="res://tests/fixtures/campaign/passages/captured.tres" id="7_0gtbc"]
+[ext_resource type="Resource" path="res://tests/fixtures/campaign/passages/retreat.tres" id="8_c6mhd"]
+[ext_resource type="Resource" path="res://tests/fixtures/campaign/passages/rich.tres" id="9_00qpp"]
+[ext_resource type="Script" path="res://data/defs/campaign_def.gd" id="10_r87ae"]
+
+[resource]
+script = ExtResource("10_r87ae")
+id = &"test_tower"
+party = Array[StringName]([&"fighter_lvl1", &"rogue_lvl1"])
+first_passage = &"gate"
+passages = Array[ExtResource("1_qm55m")]([ExtResource("2_ugvse"), ExtResource("3_jtkl6"), ExtResource("4_b5x2b"), ExtResource("5_5r66b"), ExtResource("6_qneqj"), ExtResource("7_0gtbc"), ExtResource("8_c6mhd"), ExtResource("9_00qpp")])

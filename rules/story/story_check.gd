@@ -1,0 +1,148 @@
+## Garde-fou d'une campagne du récit : parcourt toutes les situations où la
+## partie peut se trouver (chaque passage, avec chaque combinaison de
+## drapeaux et d'objets reçus, chaque issue de test et de combat) et
+## rapporte ce qui cloche, en messages pour le développeur :
+## - un passage cité qui n'existe pas, un test sans suite d'échec ;
+## - une situation sans aucun choix proposé, hors d'une fin ;
+## - une situation d'où aucune fin n'est atteignable (une boucle sans
+##   issue) ;
+## - un passage jamais atteint.
+## Une liste vide : la campagne se termine toujours.
+class_name StoryCheck
+extends RefCounted
+
+## Au-delà, l'exploration s'arrête et le signale : trop de drapeaux
+## indépendants pour tout parcourir.
+const MAX_SITUATIONS := 20000
+
+
+static func problems(campaign: CampaignDef, definitions: Array[CharacterDef]) -> Array[String]:
+	var found := _structure_problems(campaign)
+	if not found.is_empty():
+		return found
+	var runs: Array[StoryRun] = []
+	var successors: Array[Array] = []
+	var ends: Array[bool] = []
+	var index_of := {}
+	var start := StoryRun.start(campaign, definitions)
+	start.rest_pending = false
+	runs.append(start)
+	index_of[_key(start)] = 0
+	var reached := {}
+	var next := 0
+	while next < runs.size():
+		if runs.size() > MAX_SITUATIONS:
+			found.append("Plus de %d situations : exploration arrêtée." % MAX_SITUATIONS)
+			return found
+		var run := runs[next]
+		reached[run.passage_id] = true
+		var targets := _targets(run)
+		ends.append(run.status() in [StoryRun.Status.ENDED, StoryRun.Status.DEFEATED])
+		if targets.is_empty() and not ends[next]:
+			found.append("Aucun choix proposé au passage %s (drapeaux : %s)." % [run.passage_id, run.flags])
+		var indices: Array[int] = []
+		for target in targets:
+			var following := run.copy()
+			if target.is_empty():
+				following.defeated = true
+			else:
+				following.enter(target)
+			following.rest_pending = false
+			var key := _key(following)
+			if not index_of.has(key):
+				index_of[key] = runs.size()
+				runs.append(following)
+			indices.append(index_of[key])
+		successors.append(indices)
+		next += 1
+	found.append_array(_trapped(runs, successors, ends))
+	for passage in campaign.passages:
+		if not reached.has(passage.id):
+			found.append("Passage jamais atteint : %s." % passage.id)
+	return found
+
+
+## Ce qu'on vérifie sans jouer : les passages cités existent, chaque test a
+## ses deux suites et une compétence connue, chaque combat sa victoire.
+static func _structure_problems(campaign: CampaignDef) -> Array[String]:
+	var found: Array[String] = []
+	if campaign.passage(campaign.first_passage) == null:
+		found.append("Premier passage introuvable : %s." % campaign.first_passage)
+	var ids := {}
+	for passage in campaign.passages:
+		if ids.has(passage.id):
+			found.append("Passage en double : %s." % passage.id)
+		ids[passage.id] = true
+		if passage.encounter != null and passage.victory_passage.is_empty():
+			found.append("Combat sans passage de victoire : %s." % passage.id)
+		for choice in passage.choices:
+			if choice.has_test():
+				if not CharacterDef.SKILL_ABILITIES.has(choice.skill):
+					found.append("Compétence inconnue au passage %s : %s." % [passage.id, choice.skill])
+				if choice.success_passage.is_empty() or choice.failure_passage.is_empty():
+					found.append("Test sans suite de réussite ou d'échec au passage %s." % passage.id)
+		for target in passage.targets():
+			if not target.is_empty() and campaign.passage(target) == null:
+				found.append("Passage cité introuvable au passage %s : %s." % [passage.id, target])
+			elif target.is_empty() and passage.encounter == null:
+				found.append("Choix sans passage suivant au passage %s." % passage.id)
+	return found
+
+
+## Les suites possibles d'une situation : chaque passage où mènent les choix
+## proposés (réussite et échec d'un test), ou les issues du combat. Une
+## défaite sans passage de défaite donne une suite vide : la partie finit.
+static func _targets(run: StoryRun) -> Array[StringName]:
+	var targets: Array[StringName] = []
+	match run.status():
+		StoryRun.Status.FIGHTING:
+			targets.append(run.passage().victory_passage)
+			targets.append(run.passage().defeat_passage)
+		StoryRun.Status.CHOOSING:
+			for choice in run.choices():
+				targets.append_array(choice.targets())
+	return targets
+
+
+## Les situations d'où aucune fin n'est atteignable.
+static func _trapped(runs: Array[StoryRun], successors: Array[Array], ends: Array[bool]) -> Array[String]:
+	var predecessors: Array[Array] = []
+	predecessors.resize(runs.size())
+	for i in runs.size():
+		predecessors[i] = []
+	for i in runs.size():
+		for j: int in successors[i]:
+			predecessors[j].append(i)
+	var escapes: Array[bool] = ends.duplicate()
+	var queue: Array[int] = []
+	for i in runs.size():
+		if ends[i]:
+			queue.append(i)
+	while not queue.is_empty():
+		var i: int = queue.pop_back()
+		for j: int in predecessors[i]:
+			if not escapes[j]:
+				escapes[j] = true
+				queue.append(j)
+	var found: Array[String] = []
+	for i in runs.size():
+		if not escapes[i]:
+			found.append(
+				"Aucune fin atteignable depuis le passage %s (drapeaux : %s)." % [runs[i].passage_id, runs[i].flags]
+			)
+	return found
+
+
+## Ce qui distingue deux situations : le passage, les drapeaux, les objets
+## reçus et la défaite.
+static func _key(run: StoryRun) -> String:
+	var flag_names: Array[String] = []
+	for flag in run.flags:
+		flag_names.append(str(flag))
+	flag_names.sort()
+	var items: Array[String] = []
+	for member in run.party:
+		for id in member.extra_items:
+			items.append("%s:%s" % [member.id, id])
+	items.sort()
+	return "%s|%s|%s|%s" % [run.passage_id, ",".join(flag_names), ",".join(items), run.defeated]
