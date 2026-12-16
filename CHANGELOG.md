@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Technique
+
+- Test de compétence hors combat, pour le récit de la 1.10.0 : `SkillCheck` (`rules/story/`) fait tenter une compétence à un personnage du groupe, avec le même jet qu'en combat (`D20Test`, désormais possible sans combattant) : bonus de la fiche, désavantage d'armure en Discrétion, avantage de l'aide d'un allié qui maîtrise la compétence, puis la Chance du Halfelin et l'Inspiration héroïque, qu'il demande lui-même. Un test joue les mêmes dés par le chemin du combat et par celui du récit, et compare le dé, le total, l'issue et l'Inspiration dépensée. Rien ne change encore à l'écran.
+
 ## [1.9.0] - 2026-12-16
 
 Encre et lisibilité : le jeu change de visage sans changer de règles. Tout l'écran passe à l'encre, en deux tons au choix parmi cinq palettes, avec un plateau et des pions en pixel art 32×32. L'écran de combat est refait en deux colonnes autour du plateau, avec une carte de jet, des tours lisibles, un cartouche pour chaque combattant et un glossaire au survol. Les parties de démo des graines 42, 7 et 1234 sont identiques, ligne à ligne, à celles de la 1.8.6. Le fichier des options passe en version 2 ; celui de la 1.8 est relu par migration.

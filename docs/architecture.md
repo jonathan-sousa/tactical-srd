@@ -55,6 +55,7 @@ Le code est en anglais, avec les mots du SRD ; les règles de nommage sont dans 
 - `ai/` : l'IA des ennemis (`EnemyAI`) et le simulateur de combats sans affichage (`CombatSimulator`).
 - `record/` : l'enregistrement d'un combat (`CombatRecord`, champs communs aux fichiers lus dans `RecordFields`).
 - `party/` : le groupe entre deux combats : ce que chaque personnage garde (`PartyMember`) et le repos court (`ShortRest`, `ShortRestResult`).
+- `story/` : les règles du récit, hors combat. `SkillCheck` joue un test de compétence d'un personnage du groupe : le même `D20Test` qu'en combat, sans combattant, avec l'aide d'un allié (avantage), le désavantage d'armure en Discrétion, puis la Chance du Halfelin et l'Inspiration héroïque, que le test demande lui-même (`question`, `answer`) au lieu des fenêtres du combat. Un test de parité joue les mêmes dés par les deux chemins.
 
 Les dés passent toujours par un objet `Dice` : à graine en jeu (même graine, même combat), truqués dans les tests.
 
