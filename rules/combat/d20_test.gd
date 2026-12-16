@@ -22,6 +22,8 @@ const STRENGTH_SAVE := &"strength_save"
 const DEXTERITY_SAVE := &"dexterity_save"
 const CONSTITUTION_SAVE := &"constitution_save"
 
+## Celui qui lance le dé ; `null` hors combat (SkillCheck, qui pose lui-même
+## les questions de la Chance et de l'Inspiration).
 var combatant: Combatant
 var kind: Kind
 var label: StringName
