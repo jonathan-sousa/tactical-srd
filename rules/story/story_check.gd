@@ -82,7 +82,8 @@ static func _settled(run: StoryRun) -> Array[StoryRun]:
 
 ## Ce qu'on vérifie sans jouer : les passages cités existent, chaque test a
 ## ses deux suites et une compétence connue, chaque combat sa victoire,
-## chaque danger des dégâts lisibles et un personnage du groupe.
+## chaque danger des dégâts lisibles et un personnage du groupe, chaque aide
+## de jeu donnée est listée par la campagne.
 static func _structure_problems(campaign: CampaignDef) -> Array[String]:
 	var found: Array[String] = []
 	if campaign.passage(campaign.first_passage) == null:
@@ -95,6 +96,10 @@ static func _structure_problems(campaign: CampaignDef) -> Array[String]:
 		if passage.encounter != null and passage.victory_passage.is_empty():
 			found.append("Combat sans passage de victoire : %s." % passage.id)
 		for effect in passage.effects:
+			if effect.kind == StoryEffect.Kind.GIVE_HANDOUT:
+				if effect.handout == null or campaign.handout(effect.handout.id) != effect.handout:
+					found.append("Aide de jeu hors de la campagne au passage %s." % passage.id)
+				continue
 			if effect.kind != StoryEffect.Kind.SAVING_THROW:
 				continue
 			if not effect.damage.is_empty() and DiceExpression.parse(effect.damage) == null:

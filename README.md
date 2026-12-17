@@ -55,6 +55,7 @@ Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officie
 - **Aider** : distraire un ennemi au contact (avantage à la prochaine attaque d'un allié), stabiliser un allié mourant (Sagesse (Médecine) DD 10), ou aider un allié en vue à un test : on choisit une compétence que l'on maîtrise, et son prochain test avec elle a l'avantage, jusqu'à notre prochain tour.
 - **Repos court** entre les deux combats : chaque personnage blessé dépense son dé de vie s'il le veut (une question), et Second Wind récupère une utilisation. Un passage du récit peut aussi donner un **repos long** : tout revient, et la baguette se recharge à l'aube.
 - **Dangers** dans le récit : jets de sauvegarde de tout le groupe ou d'un personnage, dégâts pour ceux qui ratent (l'éboulement de la crête). Hors combat, un personnage à 0 PV se relève à 1 PV ; si tout le groupe tombe, on reprend au dernier choix.
+- **Documents** trouvés en route (le registre de la caravane) : ils s'ouvrent à la découverte, puis se relisent à tout moment, par le bouton Documents (**D**) du récit ou par le menu pause.
 - **Bourse** du groupe, en pièces d'or : un passage en fait gagner ou payer, un choix peut coûter des pièces (grisé tant que la bourse ne suffit pas).
 - **Choix du joueur** : Chance du Halfelin, Savage Attacker (le jet gardé), Inspiration héroïque sur n'importe quel d20 ou dé de dégâts, arme de l'attaque d'opportunité (ou mains nues, Agripper, Pousser), repousser ou mettre à terre, ordre des personnages à égalité d'initiative. Le jeu pose la question ; un seul réglage des Options, « Choix pendant les jets », le laisse décider pour tous les personnages (relancer le 1, garder le meilleur jet, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration).
 - **Étudier** : test d'Intelligence (Arcanes, les gobelins étant des Fées) DD 10 sur un ennemi en vue. Réussi, ce type de monstre est connu pour toute la partie (sauvegardé) : ses PV exacts, ses attaques et ses capacités s'affichent ; avant, sa fiche ne montre que son état, sa CA et ses armes.
@@ -80,7 +81,7 @@ Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officie
 
 ## Lancer le jeu
 
-- Depuis l'éditeur : touche **F5**. Écran titre, menu, intro, combat, puis outro (ou écran de défaite). **Échap** ouvre le menu pause pendant le récit et le combat. Dans le récit, **Tab** passe les répliques, **H** ouvre l'historique et les touches **1** à **9** choisissent.
+- Depuis l'éditeur : touche **F5**. Écran titre, menu, intro, combat, puis outro (ou écran de défaite). **Échap** ouvre le menu pause pendant le récit et le combat. Dans le récit, **Tab** passe les répliques, **H** ouvre l'historique, **D** les documents trouvés et les touches **1** à **9** choisissent.
 - Combat seul : ouvrir `scenes/combat/combat.tscn` puis touche **F6**.
 
 Commandes du combat :
@@ -211,7 +212,7 @@ data/
   magic_items/ objets magiques (la baguette)
   spells/      sorts lancés par les objets magiques
   encounters/
-  campaigns/   les campagnes du récit, une par dossier (campaign.tres, passages/)
+  campaigns/   les campagnes du récit, une par dossier (campaign.tres, passages/, handouts/)
   unarmed_strike.tres  la frappe à mains nues, commune à tous
 scenes/        title, menu, story, combat, defeat, options, credits
 ui/            composants réutilisables, Theme commun, textes et palette

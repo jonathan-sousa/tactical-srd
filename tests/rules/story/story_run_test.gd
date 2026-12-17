@@ -350,3 +350,49 @@ func test_the_whole_party_brought_to_zero_loses_the_game() -> void:
 	_story.save(_dice([2, 5]))
 	assert_int(_story.status()).is_equal(StoryRun.Status.DEFEATED)
 	assert_int(_story.defeat).is_equal(StoryRun.Defeat.HAZARD)
+
+
+# --- Aides de jeu ----------------------------------------------------------------
+
+
+## Une lettre trouvée au camp ; revenir au camp ne la donne pas deux fois.
+func _letter_run() -> StoryRun:
+	var letter := HandoutDef.new()
+	letter.id = &"letter"
+	letter.title = "Lettre"
+	var given := _effect(StoryEffect.Kind.GIVE_HANDOUT)
+	given.handout = letter
+	var camp := PassageDef.new()
+	camp.id = &"camp"
+	camp.effects = [given]
+	camp.choices = [_go("Revenir", &"camp")]
+	var campaign := CampaignDef.new()
+	campaign.party = _campaign.party
+	campaign.first_passage = &"camp"
+	campaign.passages = [camp]
+	campaign.handouts = [letter]
+	return StoryRun.start(campaign, _definitions())
+
+
+func test_a_handout_is_found_once() -> void:
+	_story = _letter_run()
+	assert_array(_story.handouts).is_equal([&"letter"])
+	_story.choose(_choice("Revenir"), FIGHTER, _dice([]))
+	assert_array(_story.handouts).is_equal([&"letter"])
+	assert_str(_story.campaign.handouts_of(_story.handouts)[0].title).is_equal("Lettre")
+	assert_array(_story.copy().handouts).is_equal([&"letter"])
+
+
+func test_handouts_are_written_and_read_back() -> void:
+	_story = _letter_run()
+	var campaign := _story.campaign
+	var read := StoryRun.from_dict(JSON.parse_string(JSON.stringify(_story.to_dict())), campaign, _definitions())
+	assert_array(read.handouts).is_equal([&"letter"])
+	for change: Variant in [null, "letter", [3], ["inconnue"]]:
+		var broken := _story.to_dict()
+		broken["handouts"] = change
+		(
+			assert_object(StoryRun.from_dict(broken, campaign, _definitions()))
+			. override_failure_message(str(change))
+			. is_null()
+		)

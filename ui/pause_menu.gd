@@ -1,4 +1,6 @@
-## Menu pause (Échap), utilisable dans le dialogue comme en combat.
+## Menu pause (Échap), utilisable dans le récit comme en combat. La ligne
+## « Documents » n'apparaît qu'une fois une aide de jeu trouvée : c'est le
+## chemin vers elles en combat, où la touche D frappe à mains nues.
 ##
 ## Note Godot : `get_tree().paused = true` fige tous les nodes en mode
 ## « pausable » (le défaut) : timers, tweens, _process et entrées. Ce menu
@@ -14,10 +16,21 @@ var controls_button: Button:
 var controls_panel: ControlsPanel:
 	get:
 		return _controls_panel
+## Ligne et page « Documents », créées au lancement (lecture seule, pour
+## les tests).
+var handouts_button: Button:
+	get:
+		return _handouts_button
+var handouts_panel: HandoutsPanel:
+	get:
+		return _handouts_panel
 
 var _controls_button: Button
 var _controls_center: CenterContainer
 var _controls_panel: ControlsPanel
+var _handouts_button: Button
+var _handouts_center: CenterContainer
+var _handouts_panel: HandoutsPanel
 
 @onready var _pause_title_label: Label = %PauseTitleLabel
 @onready var _resume_button: Button = %ResumeButton
@@ -52,6 +65,19 @@ func _ready() -> void:
 	_controls_panel = ControlsPanel.new()
 	_controls_center.add_child(_controls_panel)
 	_controls_panel.closed.connect(_on_controls_closed)
+	# Page « Documents » : une ligne avant Options, et sa page, centrée.
+	_handouts_button = Button.new()
+	_handouts_button.text = Texts.HANDOUTS
+	_handouts_button.custom_minimum_size = Vector2(0, 44)
+	_resume_button.add_sibling(_handouts_button)
+	_handouts_button.pressed.connect(_on_handouts_pressed)
+	_handouts_center = CenterContainer.new()
+	_handouts_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_handouts_center.visible = false
+	add_child(_handouts_center)
+	_handouts_panel = HandoutsPanel.new()
+	_handouts_center.add_child(_handouts_panel)
+	_handouts_panel.closed.connect(_on_handouts_closed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -68,6 +94,8 @@ func open() -> void:
 	_panel.visible = true
 	_options_center.visible = false
 	_controls_center.visible = false
+	_handouts_center.visible = false
+	_handouts_button.visible = GameState.has_game() and not GameState.run.handouts.is_empty()
 	get_tree().paused = true
 	_resume_button.grab_focus()
 
@@ -101,6 +129,23 @@ func _on_controls_closed() -> void:
 	_controls_center.visible = false
 	_panel.visible = true
 	_controls_button.grab_focus()
+
+
+func _on_handouts_pressed() -> void:
+	_panel.visible = false
+	_handouts_center.visible = true
+	var found := GameState.campaign.handouts_of(GameState.run.handouts)
+	_handouts_panel.show_handouts(found, found.size() - 1)
+
+
+func _on_handouts_closed() -> void:
+	_handouts_center.visible = false
+	_panel.visible = true
+	_handouts_button.grab_focus()
+
+
+func is_showing_handouts() -> bool:
+	return _handouts_center.visible
 
 
 func is_showing_controls() -> bool:

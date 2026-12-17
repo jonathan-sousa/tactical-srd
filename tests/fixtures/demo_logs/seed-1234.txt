@@ -23,6 +23,7 @@
 [démo] Test : Roublard, Perception : 24 contre DD 10, réussi
 [démo] Roublard : Et ça, sous les caisses : une baguette gravée de runes. Elle crépite quand je la tiens. Projectile magique, je parie : sept charges, pas une de plus.
 [démo] Narrateur : Plus haut sur la crête, derrière des palissades, la bande les attend.
+[démo] Narrateur : Nouveau document : Registre de la caravane.
 [démo] Choix : Monter tout droit
 [démo] Narrateur : Le Guerrier gravit la pente à découvert. Derrière la palissade, un sifflet retentit.
 [démo] Initiative : Roublard 23 (18 + 5), Sbire gobelin 2 22 (20 + 2), Guerrier 20 (19 + 1), Sbire gobelin 1 10 (8 + 2), Gobelin guerrier 5 (3 + 2).

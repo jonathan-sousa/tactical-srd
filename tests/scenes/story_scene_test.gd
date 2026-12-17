@@ -244,6 +244,45 @@ func test_a_test_shows_its_roll_and_plays_its_outcome() -> void:
 	assert_str((_scene.get_node("%SpeakerLabel") as Label).text).is_equal("Roublard")
 
 
+## La fouille réussie trouve le registre de la caravane : le narrateur
+## l'annonce, puis le document s'ouvre d'office ; les répliques et les choix
+## attendent qu'on le referme (D). Le bouton Documents le rouvre.
+func test_a_found_handout_opens_after_the_lines() -> void:
+	await _open_passage(&"after_ambush", [12, 3])
+	await _skip()
+	_scene.press_choice(0)
+	_scene.press_choice(1)
+	await _runner.simulate_frames(2)
+	assert_array(GameState.run.handouts).is_equal([&"caravan_ledger"])
+	var handouts_button := _scene.get_node("%HandoutsButton") as Button
+	assert_bool(handouts_button.visible).is_true()
+	await _skip()
+	assert_str((_scene.get_node("%TextLabel") as Label).text).is_equal("Nouveau document : Registre de la caravane.")
+	assert_bool(_scene.is_handouts_open()).is_true()
+	assert_array(Array(_scene.handouts_panel().titles())).is_equal(["Registre de la caravane"])
+	assert_str(_scene.handouts_panel().text()).contains("maître Aldric")
+	_scene.advance()
+	assert_bool((_scene.get_node("%ChoicePanel") as Control).visible).is_false()
+	_runner.simulate_key_pressed(KEY_D)
+	await _runner.await_input_processed()
+	assert_bool(_scene.is_handouts_open()).is_false()
+	assert_bool((_scene.get_node("%ChoicePanel") as Control).visible).is_true()
+	handouts_button.pressed.emit()
+	assert_bool(_scene.is_handouts_open()).is_true()
+	_runner.simulate_key_pressed(KEY_ESCAPE)
+	await _runner.await_input_processed()
+	assert_bool(_scene.is_handouts_open()).is_false()
+	assert_bool(get_tree().paused).is_false()
+
+
+## Sans document trouvé, pas de bouton Documents.
+func test_no_handouts_button_before_the_first_document() -> void:
+	await _open_passage(&"after_ambush")
+	assert_bool((_scene.get_node("%HandoutsButton") as Button).visible).is_false()
+	_scene.toggle_handouts()
+	assert_bool(_scene.is_handouts_open()).is_false()
+
+
 ## Le Roublard tire un 1 sur ses deux dés : sa Chance de Halfelin demande
 ## s'il relance (réglage « me demander »). Il relance : 15, réussi.
 func test_halfling_luck_is_asked_during_a_test() -> void:

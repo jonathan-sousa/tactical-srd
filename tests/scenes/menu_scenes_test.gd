@@ -250,6 +250,33 @@ func test_pause_menu_lists_the_controls() -> void:
 	pause.close()
 
 
+## La ligne « Documents » n'apparaît qu'une fois une aide de jeu trouvée ;
+## elle ouvre la dernière, Échap revient au menu pause.
+func test_pause_menu_shows_the_handouts_once_found() -> void:
+	GameState.run = StoryRun.start(GameState.campaign, GameState.party_definitions())
+	GameState.story_completed = false
+	var story: StoryScreen = auto_free(StoryScene.instantiate())
+	story.lines = DataRegistry.load_from().campaign.passage(&"intro").lines
+	var runner := scene_runner(story)
+	await runner.simulate_frames(2)
+	var pause: PauseMenu = story.get_node("PauseMenu")
+	pause.open()
+	assert_bool(pause.handouts_button.visible).is_false()
+	pause.close()
+	GameState.run.handouts.append(&"caravan_ledger")
+	pause.open()
+	assert_bool(pause.handouts_button.visible).is_true()
+	pause.handouts_button.pressed.emit()
+	assert_bool(pause.is_showing_handouts()).is_true()
+	assert_array(Array(pause.handouts_panel.titles())).is_equal(["Registre de la caravane"])
+	assert_str(pause.handouts_panel.text()).contains("maître Aldric")
+	runner.simulate_key_pressed(KEY_ESCAPE)
+	await runner.await_input_processed()
+	assert_bool(pause.is_showing_handouts()).is_false()
+	assert_bool(pause.visible).is_true()
+	pause.close()
+
+
 func test_credits_show_srd_attribution_verbatim_and_godot_license() -> void:
 	var runner := scene_runner("res://scenes/credits/credits.tscn")
 	await runner.simulate_frames(2)

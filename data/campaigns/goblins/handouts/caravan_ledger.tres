@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HandoutDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/handout_def.gd" id="1_handout"]
+
+[resource]
+script = ExtResource("1_handout")
+id = &"caravan_ledger"
+title = "Registre de la caravane"
+text = "Convoi pour Pierrefeu, par le col. Arrivée prévue avant la nuit.
+
+— Douze tonneaux de bière naine, pour l'auberge du Pont.
+— Trois rouleaux de drap teint, pour la maison Ostrel.
+— Une caisse de clous et de ferrures, pour la forge du bas.
+— Une baguette gravée, sous scellés, pour maître Aldric, mage de Pierrefeu. À remettre en main propre. Ne pas ouvrir.
+
+Escorte payée jusqu'au col."

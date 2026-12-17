@@ -48,6 +48,11 @@ const NEW_GAME_CONFIRM_TITLE := "Nouvelle partie"
 const NEW_GAME_CONFIRM := "Commencer une nouvelle partie ?\nLa progression actuelle sera perdue."
 const CANCEL := "Annuler"
 const PAUSE := "Pause"
+## Aides de jeu (HandoutsPanel) : la ligne du menu pause, le bouton du
+## récit, le titre du panneau et sa fermeture.
+const HANDOUTS := "Documents"
+const HANDOUTS_BUTTON := "Documents (D)"
+const HANDOUTS_CLOSE := "Fermer (D)"
 const CONTROLS := "Commandes"
 const CONTROLS_TITLE := "Commandes du combat"
 const RESUME := "Reprendre"

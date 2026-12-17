@@ -80,6 +80,12 @@ static func skill_name(skill: StringName) -> String:
 	return Texts.SKILL_NAMES.get(skill, str(skill))
 
 
+## Une aide de jeu trouvée : « Nouveau document : Registre de la
+## caravane. »
+static func handout_found_line(handout: HandoutDef) -> String:
+	return "Nouveau document : %s." % handout.title
+
+
 ## Un jet de sauvegarde contre un danger : « Roublard : Sauvegarde de
 ## Dextérité : 9 contre DD 12, raté. »
 static func save_line(check: StoryTest) -> String:
