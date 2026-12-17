@@ -197,7 +197,7 @@ func _migrate_v5_to_v6(raw: Dictionary) -> Dictionary:
 ## v7 : la partie du récit (StoryRun.to_dict) remplace l'étape : le
 ## passage, les drapeaux (aucun avant), les passages lus (le seul connu :
 ## celui en cours), le groupe, le repos court en attente, ni repos long ni
-## pièces d'or. Les dés du récit, non sauvegardés avant, repartent au
+## pièces d'or ni aides de jeu. Les dés du récit, non sauvegardés avant, repartent au
 ## hasard.
 func _migrate_v6_to_v7(raw: Dictionary) -> Dictionary:
 	var migrated := raw.duplicate(true)
@@ -214,6 +214,7 @@ func _migrate_v6_to_v7(raw: Dictionary) -> Dictionary:
 			"rest_pending": migrated.get("pending_rest", false),
 			"long_rest_pending": false,
 			"gold": 0,
+			"handouts": [],
 		}
 	for legacy: String in ["story_step", "party", "pending_rest"]:
 		migrated.erase(legacy)
@@ -264,6 +265,8 @@ static func _validate_story(raw: Variant) -> Dictionary:
 		return {}
 	if typeof(story.get("long_rest_pending")) != TYPE_BOOL or not RecordFields.is_whole_number(story.get("gold")):
 		return {}
+	if not _is_name_list(story.get("handouts")):
+		return {}
 	var members := PartyMember.from_dict_list(story.get("party"))
 	if members.is_empty():
 		return {}
@@ -275,6 +278,7 @@ static func _validate_story(raw: Variant) -> Dictionary:
 		"rest_pending": story["rest_pending"],
 		"long_rest_pending": story["long_rest_pending"],
 		"gold": int(story["gold"]),
+		"handouts": (story["handouts"] as Array).duplicate(),
 	}
 
 

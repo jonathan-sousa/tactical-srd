@@ -1,7 +1,7 @@
 ## Une partie du récit, façon livre-jeu : le passage en cours (PassageDef),
 ## les drapeaux levés par les effets, le groupe et l'historique des passages
-## lus, la bourse du groupe. État pur, sans écran : la scène du récit (jalon
-## L3) l'affiche et lui transmet les gestes du joueur.
+## lus, la bourse du groupe et ses aides de jeu. État pur, sans écran : la
+## scène du récit (jalon L3) l'affiche et lui transmet les gestes du joueur.
 ##
 ## Ce qu'il attend du joueur (`status`) :
 ## - CHOOSING : un choix parmi `choices()`, seulement ceux dont les
@@ -41,6 +41,9 @@ var rest_pending := false
 var long_rest_pending := false
 ## Pièces d'or du groupe.
 var gold := 0
+## Aides de jeu reçues (HandoutDef.id), dans l'ordre où le groupe les a
+## trouvées.
+var handouts: Array[StringName] = []
 ## Le test en cours, `null` hors d'un test.
 var check: StoryTest
 ## Le dernier test fini, pour la carte de jet ; `null` avant le premier.
@@ -259,6 +262,9 @@ func to_dict() -> Dictionary:
 	var read: Array[String] = []
 	for id in history:
 		read.append(str(id))
+	var handout_ids: Array[String] = []
+	for id in handouts:
+		handout_ids.append(str(id))
 	return {
 		"passage": str(passage_id),
 		"flags": flag_names,
@@ -267,14 +273,16 @@ func to_dict() -> Dictionary:
 		"rest_pending": rest_pending,
 		"long_rest_pending": long_rest_pending,
 		"gold": gold,
+		"handouts": handout_ids,
 	}
 
 
 ## Relit une partie écrite par `to_dict`, ou `null` si le fichier ne
 ## convient pas : passage inconnu de la campagne, groupe qui n'est pas le
 ## sien (mêmes fiches, même ordre), champ manquant ou mal typé. Les valeurs
-## sont ramenées dans ce que permettent les fiches. On n'écrit qu'entre deux
-## passages : jamais au milieu d'un test.
+## sont ramenées dans ce que permettent les fiches. Une aide de jeu inconnue
+## de la campagne refuse le fichier, comme un passage inconnu. On n'écrit
+## qu'entre deux passages : jamais au milieu d'un test.
 static func from_dict(raw: Variant, p_campaign: CampaignDef, p_definitions: Array[CharacterDef]) -> StoryRun:
 	if typeof(raw) != TYPE_DICTIONARY:
 		return null
@@ -289,6 +297,12 @@ static func from_dict(raw: Variant, p_campaign: CampaignDef, p_definitions: Arra
 		return null
 	if not RecordFields.is_whole_number(dict.get("gold")) or int(dict["gold"]) < 0:
 		return null
+	var handout_ids: Variant = _names(dict.get("handouts"))
+	if handout_ids == null:
+		return null
+	for id: StringName in handout_ids:
+		if p_campaign.handout(id) == null:
+			return null
 	var members := PartyMember.from_dict_list(dict.get("party"))
 	if members.size() != p_definitions.size():
 		return null
@@ -306,6 +320,7 @@ static func from_dict(raw: Variant, p_campaign: CampaignDef, p_definitions: Arra
 	run.rest_pending = dict["rest_pending"]
 	run.long_rest_pending = dict["long_rest_pending"]
 	run.gold = int(dict["gold"])
+	run.handouts.assign(handout_ids as Array)
 	return run
 
 
@@ -324,6 +339,7 @@ func copy() -> StoryRun:
 	run.rest_pending = rest_pending
 	run.long_rest_pending = long_rest_pending
 	run.gold = gold
+	run.handouts = handouts.duplicate()
 	run.defeat = defeat
 	return run
 
@@ -354,6 +370,9 @@ func enter(id: StringName) -> void:
 				gold -= mini(effect.gold, gold)
 			StoryEffect.Kind.SAVING_THROW:
 				hazards.append(effect)
+			StoryEffect.Kind.GIVE_HANDOUT:
+				if not handouts.has(effect.handout.id):
+					handouts.append(effect.handout.id)
 
 
 ## Une liste de noms écrite par `to_dict`, ou `null` si elle n'en est pas

@@ -101,6 +101,21 @@ func test_a_hazard_with_unreadable_damage_or_a_stranger_is_reported() -> void:
 	assert_bool(problems.any(func(problem: String) -> bool: return problem.contains("inconnu"))).is_true()
 
 
+## Une aide de jeu donnée doit être listée par la campagne : son écran la
+## retrouve par là, et la sauvegarde aussi.
+func test_a_handout_outside_the_campaign_is_reported() -> void:
+	var given := StoryEffect.new()
+	given.kind = StoryEffect.Kind.GIVE_HANDOUT
+	given.handout = HandoutDef.new()
+	given.handout.id = &"letter"
+	var start := _passage(&"start", [])
+	start.effects = [given]
+	assert_array(_problems([start])).contains(["Aide de jeu hors de la campagne au passage start."])
+	var campaign := _campaign_of([start])
+	campaign.handouts = [given.handout]
+	assert_array(StoryCheck.problems(campaign, _definitions(campaign))).is_empty()
+
+
 func test_a_loop_without_exit_is_reported() -> void:
 	var problems := _problems([_passage(&"a", [_go(&"b")]), _passage(&"b", [_go(&"a")])])
 	assert_bool(problems.any(func(problem: String) -> bool: return problem.contains("Aucune fin"))).is_true()

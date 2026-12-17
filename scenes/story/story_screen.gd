@@ -20,7 +20,9 @@
 ##    si le réglage « Choix pendant les jets » décide pour le joueur.
 ##
 ## « Passer » (Tab) saute les répliques du passage ; « Historique » (H)
-## montre les répliques déjà lues sur cet écran. La bourse du groupe
+## montre les répliques déjà lues sur cet écran ; « Documents » (D), dès le
+## premier trouvé, rouvre les aides de jeu. Une aide de jeu trouvée est
+## annoncée par le narrateur, puis s'ouvre d'office. La bourse du groupe
 ## s'affiche en haut à gauche dès qu'elle contient des pièces.
 ##
 ## La scène ne calcule aucune règle : elle demande à GameState, qui joue la
@@ -49,6 +51,8 @@ var _read: Array[DialogueLine] = []
 ## La carte de jet à montrer avec une réplique du narrateur (l'issue d'un
 ## jet de sauvegarde).
 var _cards: Dictionary[DialogueLine, RollCardContent] = {}
+var _handouts_center: CenterContainer
+var _handouts_panel: HandoutsPanel
 var _index := -1
 var _shown := 0.0
 var _typing := false
@@ -62,6 +66,7 @@ var _autoplay_wait := 0.0
 @onready var _hint_label: Label = %HintLabel
 @onready var _skip_button: Button = %SkipButton
 @onready var _history_button: Button = %HistoryButton
+@onready var _handouts_button: Button = %HandoutsButton
 @onready var _history_panel: PanelContainer = %HistoryPanel
 @onready var _history_text_label: RichTextLabel = %HistoryTextLabel
 @onready var _choice_panel: PanelContainer = %ChoicePanel
@@ -81,6 +86,18 @@ func _ready() -> void:
 	_history_button.text = StoryTexts.HISTORY
 	_history_button.shortcut = KeyMap.shortcut(KEY_H)
 	_history_button.pressed.connect(toggle_history)
+	_handouts_button.text = Texts.HANDOUTS_BUTTON
+	_handouts_button.shortcut = KeyMap.shortcut(KEY_D)
+	_handouts_button.pressed.connect(toggle_handouts)
+	_handouts_center = CenterContainer.new()
+	_handouts_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_handouts_center.hide()
+	# Ajouté en dernier : il reçoit Échap avant le menu pause (les entrées
+	# vont d'abord au dernier enfant), qui reste au-dessus (CanvasLayer).
+	add_child(_handouts_center)
+	_handouts_panel = HandoutsPanel.new()
+	_handouts_center.add_child(_handouts_panel)
+	_handouts_panel.closed.connect(_close_handouts)
 	_choice_panel.hide()
 	_purse_panel.hide()
 	_apply_text_size()
@@ -97,11 +114,16 @@ func _ready() -> void:
 ## suite (choix, combat ou fin).
 func _play_passage() -> void:
 	_show_purse()
+	_handouts_button.visible = not GameState.run.handouts.is_empty()
 	var told: Array[DialogueLine] = GameState.passage().lines.duplicate()
+	var found: HandoutDef = null
 	for effect in GameState.passage().effects:
 		var gold_line := StoryTexts.gold_line(effect)
 		if not gold_line.is_empty():
 			told.append(_narration(gold_line))
+		if effect.kind == StoryEffect.Kind.GIVE_HANDOUT:
+			told.append(_narration(StoryTexts.handout_found_line(effect.handout)))
+			found = effect.handout
 	if GameState.run.long_rest_pending:
 		var results := GameState.take_long_rest()
 		var definitions := GameState.party_definitions()
@@ -112,6 +134,9 @@ func _play_passage() -> void:
 	if not told.is_empty():
 		_play_lines(told)
 		await lines_finished
+	if found != null and GameState.run.handouts.has(found.id) and not Autoplay.enabled:
+		open_handouts(GameState.run.handouts.find(found.id))
+		await _handouts_panel.closed
 	_after_lines()
 
 
@@ -177,7 +202,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Affiche toute la réplique si elle s'écrit encore, sinon passe à la suivante.
 func advance() -> void:
-	if _done or _history_panel.visible:
+	if _done or _history_panel.visible or _handouts_center.visible:
 		return
 	if _typing:
 		_complete_line()
@@ -200,8 +225,40 @@ func skip() -> void:
 	_finish_lines()
 
 
+## Ouvre ou ferme les aides de jeu trouvées, sur la dernière.
+func toggle_handouts() -> void:
+	if _handouts_center.visible:
+		_handouts_panel.closed.emit()
+	elif not GameState.run.handouts.is_empty():
+		open_handouts(GameState.run.handouts.size() - 1)
+
+
+## Ouvre les aides de jeu trouvées sur celle numéro `index`.
+func open_handouts(index: int) -> void:
+	_history_panel.hide()
+	_history_button.text = StoryTexts.HISTORY
+	_handouts_button.visible = true
+	_handouts_panel.show_handouts(GameState.campaign.handouts_of(GameState.run.handouts), index)
+	_handouts_center.show()
+
+
+func is_handouts_open() -> bool:
+	return _handouts_center.visible
+
+
+## Le panneau des aides de jeu, pour les tests.
+func handouts_panel() -> HandoutsPanel:
+	return _handouts_panel
+
+
+func _close_handouts() -> void:
+	_handouts_center.hide()
+
+
 ## Ouvre ou ferme l'historique des répliques déjà lues.
 func toggle_history() -> void:
+	if _handouts_center.visible:
+		_handouts_panel.closed.emit()
 	if _history_panel.visible:
 		_history_panel.hide()
 		_history_button.text = StoryTexts.HISTORY

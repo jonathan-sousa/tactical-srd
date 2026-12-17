@@ -43,6 +43,24 @@ func test_each_passage_is_a_file_of_its_campaign_folder() -> void:
 		assert_array(files).contains_exactly_in_any_order(ids)
 
 
+## De même, chaque aide de jeu est un fichier du dossier `handouts/` de sa
+## campagne, nommé d'après son id.
+func test_each_handout_is_a_file_of_its_campaign_folder() -> void:
+	for folder in DirAccess.get_directories_at(CAMPAIGNS):
+		var handouts_folder := CAMPAIGNS.path_join(folder).path_join("handouts")
+		var campaign := ResourceLoader.load(CAMPAIGNS.path_join(folder).path_join("campaign.tres")) as CampaignDef
+		var files: Array[String] = []
+		for file in ResourceLoader.list_directory(handouts_folder):
+			files.append(file)
+		var ids: Array[String] = []
+		for handout in campaign.handouts:
+			assert_str(handout.resource_path).is_equal(handouts_folder.path_join("%s.tres" % handout.id))
+			assert_str(handout.title).is_not_empty()
+			assert_str(handout.text).is_not_empty()
+			ids.append("%s.tres" % handout.id)
+		assert_array(files).contains_exactly_in_any_order(ids)
+
+
 func test_the_registry_plays_the_goblin_campaign() -> void:
 	assert_str(_registry.campaign.id).is_equal("goblins")
 	assert_array(_registry.campaign.party).contains_exactly([&"fighter_lvl1", &"rogue_lvl1"])
@@ -74,7 +92,8 @@ func test_the_two_fights_and_the_rest_between_them() -> void:
 		)
 
 
-## La baguette se mérite : seule une fouille réussie la donne, au Roublard.
+## La baguette se mérite : seule une fouille réussie la donne, au Roublard,
+## avec le registre de la caravane qui dit à qui elle était destinée.
 func test_the_wand_is_found_only_by_a_successful_search() -> void:
 	var campaign := _registry.campaign
 	var search := campaign.passage(&"after_ambush").choices[0]
@@ -88,6 +107,9 @@ func test_the_wand_is_found_only_by_a_successful_search() -> void:
 				assert_str(passage.id).is_equal("wand_found")
 				assert_object(effect.item).is_same(_registry.item(&"wand_of_magic_missiles"))
 				assert_str(effect.to).is_equal("rogue_lvl1")
+			if effect.kind == StoryEffect.Kind.GIVE_HANDOUT:
+				assert_str(passage.id).is_equal("wand_found")
+				assert_object(effect.handout).is_same(campaign.handout(&"caravan_ledger"))
 
 
 func test_no_line_is_empty() -> void:

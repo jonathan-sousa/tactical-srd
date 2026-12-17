@@ -6,6 +6,9 @@
   "story": {
     "flags": [],
     "gold": 0,
+    "handouts": [
+      "caravan_ledger"
+    ],
     "history": [
       "intro",
       "after_ambush",

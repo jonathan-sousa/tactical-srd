@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
 [ext_resource type="Texture2D" path="res://assets/sprites/rogue.png" id="5_rogue"]
 [ext_resource type="Resource" path="res://data/magic_items/wand_of_magic_missiles.tres" id="7_wand"]
+[ext_resource type="Resource" path="res://data/campaigns/goblins/handouts/caravan_ledger.tres" id="8_ledger"]
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
@@ -24,6 +25,11 @@ kind = 2
 item = ExtResource("7_wand")
 to = &"rogue_lvl1"
 
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("3_effect")
+kind = 8
+handout = ExtResource("8_ledger")
+
 [sub_resource type="Resource" id="Choice_1"]
 script = ExtResource("4_choice")
 text = "Monter tout droit"
@@ -41,5 +47,5 @@ failure_passage = &"ridge_seen"
 script = ExtResource("1_passage")
 id = &"wand_found"
 lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
-effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1"), SubResource("Effect_2")])
 choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2")])

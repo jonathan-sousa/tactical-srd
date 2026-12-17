@@ -148,6 +148,34 @@ const INVALID_SAVES: Array[Dictionary] = [
 			"party": [{"def_id": "fighter_lvl1", "hp_current": 12, "resources": {}}]
 		}
 	},
+	# Les aides de jeu reçues : une liste de noms, toujours présente.
+	{
+		"version": 7,
+		"story":
+		{
+			"passage": "intro",
+			"flags": [],
+			"history": [],
+			"rest_pending": false,
+			"long_rest_pending": false,
+			"gold": 0,
+			"party": [{"def_id": "fighter_lvl1", "hp_current": 12, "resources": {}}]
+		}
+	},
+	{
+		"version": 7,
+		"story":
+		{
+			"passage": "intro",
+			"flags": [],
+			"history": [],
+			"rest_pending": false,
+			"long_rest_pending": false,
+			"gold": 0,
+			"handouts": [3],
+			"party": [{"def_id": "fighter_lvl1", "hp_current": 12, "resources": {}}]
+		}
+	},
 ]
 
 var _saves: SaveManagerScript
@@ -423,6 +451,7 @@ func test_v6_steps_become_passages() -> void:
 		assert_bool(_story()["rest_pending"]).is_equal(step == "after_ambush")
 		assert_bool(_story()["long_rest_pending"]).is_false()
 		assert_int(_story()["gold"]).is_equal(0)
+		assert_array(_story()["handouts"]).is_empty()
 		for legacy: String in ["story_step", "party", "pending_rest"]:
 			assert_bool(_saves.data.has(legacy)).override_failure_message(legacy).is_false()
 
