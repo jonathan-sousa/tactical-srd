@@ -6,7 +6,7 @@ extends PanelContainer
 ## Émis quand le joueur quitte le panneau (bouton Retour ou Échap).
 signal closed
 
-## Liste du réglage « Choix en combat ».
+## Liste du réglage « Choix pendant les jets ».
 var _choices_option_button: OptionButton
 ## Liste de la palette de l'écran.
 var _palette_option_button: OptionButton

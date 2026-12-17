@@ -22,7 +22,7 @@ func ai_answer(_state: CombatState) -> Action:
 
 
 ## Vrai si le jeu peut répondre à la place du joueur, quand il lui demande
-## de décider pour lui (réglage « Choix en combat ») ; faux si la question
+## de décider pour lui (réglage « Choix pendant les jets ») ; faux si la question
 ## se pose toujours.
 func has_automatic_answer() -> bool:
 	return false

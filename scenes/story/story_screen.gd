@@ -1,0 +1,429 @@
+## Écran du récit, façon livre-jeu : joue le passage en cours de la partie
+## (GameState.run, voir StoryRun).
+##
+## 1. Un repos court en attente : le joueur dit d'abord qui dépense son dé
+##    de vie (une question par personnage blessé).
+## 2. Les répliques du passage, écrites lettre par lettre ; clic ou Entrée
+##    affiche toute la réplique, puis passe à la suivante. Après un repos,
+##    le narrateur dit ce que chacun a récupéré.
+## 3. Selon le passage : ses choix (touches 1 à 9), son combat, ou la fin de
+##    l'histoire. Un choix qui demande un test fait d'abord choisir qui le
+##    tente, avec la chance de chacun ; le jet s'affiche sur la carte de jet
+##    et ses questions (Chance, Inspiration) se posent comme en combat, sauf
+##    si le réglage « Choix pendant les jets » décide pour le joueur.
+##
+## « Passer » (Tab) saute les répliques du passage ; « Historique » (H)
+## montre les répliques déjà lues sur cet écran.
+##
+## La scène ne calcule aucune règle : elle demande à GameState, qui joue la
+## partie.
+class_name StoryScreen
+extends Control
+
+## Toutes les répliques du passage ont été lues.
+signal lines_finished
+## Réponse à une question Oui / Non (dé de vie, Chance, Inspiration).
+signal question_answered(accepted: bool)
+
+const CHARACTERS_PER_SECOND := 45.0
+## Écart entre les choix et la boîte des répliques, en pixels.
+const CHOICES_MARGIN := 16.0
+## Touches des choix : 1 pour le premier, etc.
+const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
+
+## Répliques à jouer hors d'une partie (tests de la scène). Vide : le
+## passage en cours de la partie.
+@export var lines: Array[DialogueLine] = []
+
+var _playing: Array[DialogueLine] = []
+## Répliques lues sur cet écran, pour l'historique.
+var _read: Array[DialogueLine] = []
+var _index := -1
+var _shown := 0.0
+var _typing := false
+var _done := true
+## Mode démo : temps écoulé depuis que la réplique est entièrement affichée.
+var _autoplay_wait := 0.0
+
+@onready var _speaker_label: Label = %SpeakerLabel
+@onready var _text_label: Label = %TextLabel
+@onready var _portrait: TextureRect = %Portrait
+@onready var _hint_label: Label = %HintLabel
+@onready var _skip_button: Button = %SkipButton
+@onready var _history_button: Button = %HistoryButton
+@onready var _history_panel: PanelContainer = %HistoryPanel
+@onready var _history_text_label: RichTextLabel = %HistoryTextLabel
+@onready var _choice_panel: PanelContainer = %ChoicePanel
+@onready var _choice_list: VBoxContainer = %ChoiceList
+@onready var _roll_card: RollCard = %RollCard
+@onready var _box: PanelContainer = $Box
+
+
+func _ready() -> void:
+	_hint_label.text = StoryTexts.HINT
+	AudioManager.play_music(AudioManager.MENU_MUSIC)
+	_skip_button.text = StoryTexts.SKIP
+	_skip_button.shortcut = KeyMap.shortcut(KEY_TAB)
+	_skip_button.pressed.connect(skip)
+	_history_button.text = StoryTexts.HISTORY
+	_history_button.shortcut = KeyMap.shortcut(KEY_H)
+	_history_button.pressed.connect(toggle_history)
+	_choice_panel.hide()
+	_apply_text_size()
+	Settings.large_text_changed.connect(func(_enabled: bool) -> void: _apply_text_size())
+	if not lines.is_empty():
+		_play_lines(lines)
+	elif GameState.has_game():
+		_play_passage()
+	else:
+		push_error("Récit : aucune partie en cours.")
+
+
+## Joue le passage en cours : le repos en attente, les répliques, puis la
+## suite (choix, combat ou fin).
+func _play_passage() -> void:
+	var told: Array[DialogueLine] = GameState.passage().lines.duplicate()
+	if GameState.run.status() == StoryRun.Status.RESTING:
+		told.append_array(_rest_report(await _ask_short_rest()))
+	if not told.is_empty():
+		_play_lines(told)
+		await lines_finished
+	_after_lines()
+
+
+func _after_lines() -> void:
+	match GameState.run.status():
+		StoryRun.Status.FIGHTING:
+			SceneRouter.go_to(SceneRouter.COMBAT)
+		StoryRun.Status.ENDED:
+			GameState.finish_story()
+		StoryRun.Status.CHOOSING:
+			_show_choices()
+
+
+# --- Répliques -----------------------------------------------------------------
+
+
+func _play_lines(to_play: Array[DialogueLine]) -> void:
+	_playing = to_play
+	_done = false
+	_show_line(0)
+
+
+func current_index() -> int:
+	return _index
+
+
+func is_typing() -> bool:
+	return _typing
+
+
+## Les répliques du passage sont-elles toutes lues ?
+func is_done() -> bool:
+	return _done
+
+
+func _process(delta: float) -> void:
+	if Autoplay.enabled and not _typing and not _done:
+		_autoplay_wait += delta
+		if _autoplay_wait >= Autoplay.STEP_DELAY * 2.0:
+			_autoplay_wait = 0.0
+			advance()
+	if not _typing:
+		return
+	_shown += delta * CHARACTERS_PER_SECOND
+	_text_label.visible_characters = int(_shown)
+	if _text_label.visible_characters >= _text_label.get_total_character_count():
+		_complete_line()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var mouse := event as InputEventMouseButton
+	var clicked := mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT
+	if clicked or event.is_action_pressed("ui_accept"):
+		if _done:
+			return
+		get_viewport().set_input_as_handled()
+		advance()
+
+
+## Affiche toute la réplique si elle s'écrit encore, sinon passe à la suivante.
+func advance() -> void:
+	if _done or _history_panel.visible:
+		return
+	if _typing:
+		_complete_line()
+	elif _index + 1 < _playing.size():
+		_show_line(_index + 1)
+	else:
+		_finish_lines()
+
+
+## Saute les répliques restantes du passage : la dernière reste affichée,
+## au-dessus des choix.
+func skip() -> void:
+	if _done:
+		return
+	_history_panel.hide()
+	_history_button.text = StoryTexts.HISTORY
+	if _index + 1 < _playing.size():
+		_show_line(_playing.size() - 1)
+	_complete_line()
+	_finish_lines()
+
+
+## Ouvre ou ferme l'historique des répliques déjà lues.
+func toggle_history() -> void:
+	if _history_panel.visible:
+		_history_panel.hide()
+		_history_button.text = StoryTexts.HISTORY
+		return
+	_history_text_label.clear()
+	for line in _read:
+		_history_text_label.push_color(Palette.GOLD)
+		_history_text_label.add_text(line.speaker)
+		_history_text_label.pop()
+		_history_text_label.newline()
+		_history_text_label.add_text(line.text)
+		_history_text_label.newline()
+		_history_text_label.newline()
+	_history_panel.show()
+	_history_button.text = StoryTexts.HISTORY_CLOSE
+
+
+func is_history_open() -> bool:
+	return _history_panel.visible
+
+
+func _apply_text_size() -> void:
+	# Le récit est en Pixel Operator (StoryLabel, ui/theme.tres), dessinée à
+	# 16 : agrandie ×2, ou ×3 en texte agrandi.
+	_text_label.add_theme_font_size_override(&"font_size", Settings.font_size(32, 48))
+	_history_text_label.add_theme_font_size_override(&"normal_font_size", Settings.font_size(18, 22))
+
+
+func _show_line(index: int) -> void:
+	_index = index
+	var line := _playing[index]
+	_read.append(line)
+	_speaker_label.text = line.speaker
+	_text_label.text = line.text
+	if Autoplay.enabled:
+		Autoplay.report("%s : %s" % [line.speaker, line.text])
+	_text_label.visible_characters = 0
+	_portrait.texture = line.portrait
+	_portrait.visible = line.portrait != null
+	_hint_label.modulate.a = 0.0
+	_shown = 0.0
+	_typing = true
+
+
+func _complete_line() -> void:
+	_typing = false
+	_text_label.visible_characters = -1
+	_hint_label.modulate.a = 1.0
+
+
+func _finish_lines() -> void:
+	_done = true
+	_hint_label.modulate.a = 0.0
+	lines_finished.emit()
+
+
+# --- Choix -------------------------------------------------------------------
+
+
+## Les choix du passage, un bouton chacun.
+func _show_choices() -> void:
+	var choices := GameState.run.choices()
+	_clear_choices()
+	for i in choices.size():
+		var choice := choices[i]
+		_add_choice_button(StoryTexts.choice_label(choice), i, func() -> void: _on_choice_pressed(choice))
+	_open_choices(0)
+	if Autoplay.enabled:
+		Autoplay.later(self, func() -> void: _on_choice_pressed(choices[0]))
+
+
+## Le texte des boutons proposés (choix, ou qui tente le test).
+func choice_texts() -> PackedStringArray:
+	var texts := PackedStringArray()
+	for child in _choice_list.get_children():
+		var button := child as Button
+		if button != null and not button.is_queued_for_deletion():
+			texts.append(button.text)
+	return texts
+
+
+## Appuie sur le bouton numéro `index` (compté à partir de 0), comme le
+## joueur : pour les tests.
+func press_choice(index: int) -> void:
+	var buttons: Array[Button] = []
+	for child in _choice_list.get_children():
+		if child is Button and not child.is_queued_for_deletion():
+			buttons.append(child as Button)
+	buttons[index].pressed.emit()
+
+
+func _on_choice_pressed(choice: ChoiceDef) -> void:
+	if Autoplay.enabled:
+		Autoplay.report(DemoTexts.story_choice(choice))
+	if not choice.has_test():
+		_close_choices()
+		_roll_card.hide()
+		GameState.choose(choice, 0)
+		_play_passage()
+		return
+	if Autoplay.enabled:
+		_on_roller_chosen(choice, GameState.run.best_roller(choice))
+		return
+	_show_rollers(choice)
+
+
+## Qui tente le test : chaque personnage, sa chance de réussir et l'allié
+## qui l'aide. Le plus sûr a le focus.
+func _show_rollers(choice: ChoiceDef) -> void:
+	var run := GameState.run
+	_clear_choices()
+	var question := Label.new()
+	question.text = StoryTexts.WHO_ROLLS
+	question.theme_type_variation = &"AccentLabel"
+	_choice_list.add_child(question)
+	for i in run.party.size():
+		var helper := run.helper(choice, i)
+		var option := StoryTexts.roller_option(
+			run.definitions[i], run.success_chance(choice, i), run.definitions[helper] if helper >= 0 else null
+		)
+		var roller := i
+		_add_choice_button(option, i, func() -> void: _on_roller_chosen(choice, roller))
+	var back := Button.new()
+	back.name = "BackButton"
+	back.text = StoryTexts.BACK
+	back.shortcut = KeyMap.shortcut(KEY_ESCAPE)
+	back.pressed.connect(_show_choices)
+	_choice_list.add_child(back)
+	_open_choices(run.best_roller(choice))
+
+
+func _on_roller_chosen(choice: ChoiceDef, roller: int) -> void:
+	_close_choices()
+	var run := GameState.run
+	var helper := run.helper(choice, roller)
+	var helper_definition := run.definitions[helper] if helper >= 0 else null
+	GameState.choose(choice, roller)
+	while run.status() == StoryRun.Status.TESTING:
+		var check := run.check
+		_roll_card.show_roll(RollCardTexts.story_check(check, helper_definition))
+		var accepted := check.automatic_answer()
+		if not Settings.automatic_choices and not Autoplay.enabled:
+			accepted = await _ask_question(StoryTexts.check_prompt(check))
+		GameState.answer(accepted)
+	_roll_card.show_roll(RollCardTexts.story_check(run.last_check, helper_definition))
+	if Autoplay.enabled:
+		Autoplay.report(DemoTexts.story_check(run.last_check))
+	_play_passage()
+
+
+func _add_choice_button(text: String, index: int, on_pressed: Callable) -> void:
+	var button := Button.new()
+	button.text = PromptTexts.choice_option(text, index + 1) if index < CHOICE_KEYS.size() else text
+	if index < CHOICE_KEYS.size():
+		button.shortcut = KeyMap.shortcut(CHOICE_KEYS[index])
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.pressed.connect(on_pressed)
+	_choice_list.add_child(button)
+
+
+func _clear_choices() -> void:
+	for child in _choice_list.get_children():
+		_choice_list.remove_child(child)
+		child.queue_free()
+
+
+## Montre les boutons, centrés au-dessus de la boîte des répliques, et
+## donne le focus clavier au numéro `focused`.
+func _open_choices(focused: int) -> void:
+	_choice_panel.show()
+	# Note Godot : la taille d'un conteneur n'est connue qu'une fois rempli ;
+	# reset_size() la ramène à celle de son contenu.
+	_choice_panel.reset_size()
+	_choice_panel.position = Vector2(
+		(size.x - _choice_panel.size.x) / 2.0, _box.position.y - _choice_panel.size.y - CHOICES_MARGIN
+	)
+	var buttons: Array[Button] = []
+	for child in _choice_list.get_children():
+		if child is Button:
+			buttons.append(child as Button)
+	if focused < buttons.size():
+		buttons[focused].grab_focus()
+
+
+func _close_choices() -> void:
+	_clear_choices()
+	_choice_panel.hide()
+
+
+# --- Questions -----------------------------------------------------------------
+
+
+## Repos court : pour chaque personnage blessé qui a encore un dé de vie, le
+## joueur choisit de le dépenser ou non (en mode démo : oui). Puis le repos
+## est pris ; rend ce que chacun a récupéré.
+func _ask_short_rest() -> Array[ShortRestResult]:
+	var definitions := GameState.party_definitions()
+	var spend: Array[bool] = []
+	for i in GameState.party.size():
+		spend.append(false)
+	for i in GameState.rest_candidates():
+		if Autoplay.enabled:
+			spend[i] = true
+			continue
+		spend[i] = await _ask_question(PromptTexts.hit_die_prompt(definitions[i], GameState.party[i]))
+	return GameState.take_short_rest(spend)
+
+
+## Après un repos court, le narrateur dit ce que chacun a récupéré.
+func _rest_report(report: Array[ShortRestResult]) -> Array[DialogueLine]:
+	var told: Array[DialogueLine] = []
+	var definitions := GameState.party_definitions()
+	for i in report.size():
+		var narration := DialogueLine.new()
+		narration.speaker = Texts.NARRATOR
+		narration.text = LogTexts.short_rest_line(definitions[i].display_name, report[i])
+		told.append(narration)
+	return told
+
+
+## Panneau Oui / Non posé au-dessus du récit, le temps de la réponse.
+func _ask_question(question: String) -> bool:
+	var panel := PanelContainer.new()
+	panel.name = "Question"
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 12)
+	panel.add_child(box)
+	var label := Label.new()
+	label.text = question
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.custom_minimum_size = Vector2(520, 0)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(label)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override(&"separation", 16)
+	box.add_child(buttons)
+	for answer: bool in [true, false]:
+		var button := Button.new()
+		button.name = "YesButton" if answer else "NoButton"
+		button.text = PromptTexts.answer_label(answer)
+		button.custom_minimum_size = Vector2(120, 44)
+		button.shortcut = KeyMap.shortcut(KEY_O if answer else KEY_N)
+		button.pressed.connect(func() -> void: question_answered.emit(answer))
+		buttons.add_child(button)
+	add_child(panel)
+	panel.reset_size()
+	panel.position = (size - panel.size) / 2.0
+	(buttons.get_child(0) as Button).grab_focus()
+	var accepted: bool = await question_answered
+	panel.queue_free()
+	return accepted

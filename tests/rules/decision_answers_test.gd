@@ -1,6 +1,6 @@
 ## Chaque décision en suspens (rules/decisions/*_window.gd) sait répondre
 ## seule : décliner, répondre pour l'IA, et, si le jeu peut décider à la
-## place du joueur (réglage « Choix en combat »), donner cette réponse. Ces
+## place du joueur (réglage « Choix pendant les jets »), donner cette réponse. Ces
 ## réponses doivent être acceptées par la décision qu'elles visent : sinon
 ## le simulateur ou l'IA resteraient bloqués.
 extends GdUnitTestSuite

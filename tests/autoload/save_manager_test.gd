@@ -12,6 +12,7 @@ const SAVE_1_2_0 := "res://tests/fixtures/saves/save-v2-1.2.0.json"
 const SAVE_1_4_0 := "res://tests/fixtures/saves/save-v4-1.4.0.json"
 const SAVE_1_7_3 := "res://tests/fixtures/saves/save-v5-1.7.3.json"
 const SAVE_1_8_0 := "res://tests/fixtures/saves/save-v6-1.8.0.json"
+const SAVE_1_10_0 := "res://tests/fixtures/saves/save-v7-1.10.0.json"
 ## Sauvegardes invalides, un champ mal formé chacune : toutes doivent être
 ## refusées. Pas un test paramétré de gdUnit4 : il relit lui-même le texte
 ## des paramètres et ne comprend pas la mise en forme de gdformat.
@@ -74,6 +75,54 @@ const INVALID_SAVES: Array[Dictionary] = [
 		"story_step": "intro",
 		"party": [{"def_id": "fighter_lvl1", "hp_current": 12, "resources": {"second_wind": "deux"}}]
 	},
+	# En v7, la partie du récit (StoryRun.to_dict) remplace l'étape.
+	{"version": 7, "story_step": "intro", "party": [{"def_id": "fighter_lvl1", "hp_current": 12, "resources": {}}]},
+	{"version": 7, "story": "intro"},
+	{
+		"version": 7,
+		"story":
+		{
+			"passage": 3,
+			"flags": [],
+			"history": [],
+			"rest_pending": false,
+			"party": [{"def_id": "fighter_lvl1", "hp_current": 12, "resources": {}}]
+		}
+	},
+	{
+		"version": 7,
+		"story":
+		{
+			"passage": "intro",
+			"flags": [3],
+			"history": [],
+			"rest_pending": false,
+			"party": [{"def_id": "fighter_lvl1", "hp_current": 12, "resources": {}}]
+		}
+	},
+	{
+		"version": 7,
+		"story":
+		{
+			"passage": "intro",
+			"flags": [],
+			"history": "intro",
+			"rest_pending": false,
+			"party": [{"def_id": "fighter_lvl1", "hp_current": 12, "resources": {}}]
+		}
+	},
+	{
+		"version": 7,
+		"story":
+		{
+			"passage": "intro",
+			"flags": [],
+			"history": [],
+			"rest_pending": "oui",
+			"party": [{"def_id": "fighter_lvl1", "hp_current": 12, "resources": {}}]
+		}
+	},
+	{"version": 7, "story": {"passage": "intro", "flags": [], "history": [], "rest_pending": false, "party": []}},
 ]
 
 var _saves: SaveManagerScript
@@ -133,6 +182,11 @@ func _valid_save(overrides: Dictionary = {}) -> Dictionary:
 	return save
 
 
+## La partie du récit lue dans la sauvegarde.
+func _story() -> Dictionary:
+	return _saves.data["story"]
+
+
 # --- Lecture -------------------------------------------------------------------
 
 
@@ -145,8 +199,8 @@ func test_no_file_means_no_save() -> void:
 func test_round_trip() -> void:
 	assert_int(_saves.write(_valid_save())).is_equal(OK)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_str(_saves.data["story_step"]).is_equal("goblin_ambush")
-	assert_int(_saves.data["party"][0]["hp_current"]).is_equal(9)
+	assert_str(_story()["passage"]).is_equal("intro")
+	assert_int(_story()["party"][0]["hp_current"]).is_equal(9)
 	assert_bool(_saves.can_continue()).is_true()
 
 
@@ -197,7 +251,7 @@ func test_write_is_atomic_and_leaves_no_temp_file() -> void:
 	_saves.write(_valid_save({"story_step": "victory"}))
 	assert_bool(FileAccess.file_exists(_path + ".tmp")).is_false()
 	_saves.reload()
-	assert_str(_saves.data["story_step"]).is_equal("victory")
+	assert_str(_story()["passage"]).is_equal("victory")
 
 
 func test_stale_temp_file_does_not_break_loading() -> void:
@@ -207,7 +261,7 @@ func test_stale_temp_file_does_not_break_loading() -> void:
 	tmp.store_string('{ "version": 1, "story')
 	tmp.close()
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_str(_saves.data["story_step"]).is_equal("goblin_ambush")
+	assert_str(_story()["passage"]).is_equal("intro")
 
 
 func test_written_file_is_plain_json_with_version() -> void:
@@ -217,7 +271,7 @@ func test_written_file_is_plain_json_with_version() -> void:
 	_saves.write(SaveManagerScript.snapshot(game))
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(_path))
 	assert_int(int(parsed["version"])).is_equal(SaveManagerScript.CURRENT_VERSION)
-	assert_dict(parsed["party"][0]["resources"]).is_equal({"second_wind": 2.0, "heroic_inspiration": 1.0})
+	assert_dict(parsed["story"]["party"][0]["resources"]).is_equal({"second_wind": 2.0, "heroic_inspiration": 1.0})
 
 
 ## L'écriture atomique sert aussi à l'enregistrement de combat : son dossier
@@ -251,14 +305,14 @@ func test_save_written_by_1_7_3_is_restored() -> void:
 	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	assert_bool(_saves.restore_into(game)).is_true()
-	assert_str(game.current_step_id).is_equal("goblin_band")
+	assert_str(game.run.passage_id).is_equal("goblin_band")
 	assert_int(game.party.size()).is_equal(2)
 	var rogue := game.party[1]
 	assert_str(rogue.id).is_equal("rogue_lvl1")
 	assert_int(rogue.extra_items[&"wand_of_magic_missiles"]).is_equal(1)
 	assert_int(rogue.item_charges[&"wand_of_magic_missiles"]).is_equal(7)
 	assert_int(rogue.ammunition[&"shortbow"]).is_equal(19)
-	var state := CombatState.create_party(game.current_step().encounter, game.party_definitions(), game.party)
+	var state := CombatState.create_party(game.passage().encounter, game.party_definitions(), game.party)
 	var wand := state.party()[1].item_by_id(&"wand_of_magic_missiles")
 	assert_object(wand).is_not_null()
 	assert_int(state.party()[1].quantity_of(&"wand_of_magic_missiles")).is_equal(7)
@@ -271,9 +325,9 @@ func test_save_written_by_1_7_3_is_restored() -> void:
 func test_save_written_by_1_7_3_is_migrated_to_resources() -> void:
 	_write_raw(FileAccess.get_file_as_string(SAVE_1_7_3))
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(6)
-	var fighter: Dictionary = _saves.data["party"][0]
-	var rogue: Dictionary = _saves.data["party"][1]
+	assert_int(_saves.data["version"]).is_equal(7)
+	var fighter: Dictionary = _story()["party"][0]
+	var rogue: Dictionary = _story()["party"][1]
 	assert_dict(fighter["resources"]).is_equal({"second_wind": 2, "heroic_inspiration": 1})
 	assert_dict(rogue["resources"]).is_equal({"second_wind": 0, "heroic_inspiration": 0})
 	assert_dict(rogue["extra_items"]).is_equal({"wand_of_magic_missiles": 1})
@@ -289,10 +343,24 @@ func test_save_written_by_1_7_3_is_migrated_to_resources() -> void:
 	assert_dict(game.party[0].resources).is_equal({Feature.SECOND_WIND: 2, Feature.HEROIC_INSPIRATION: 1})
 
 
-## Sauvegarde v6 écrite par cette version : elle se relit et se réécrit à
+## Sauvegarde v6 écrite par la 1.8.0, sur la bande : elle se reprend au
+## même passage, avec ce que le groupe avait trouvé.
+func test_save_written_by_1_8_0_is_restored_at_the_same_passage() -> void:
+	_write_raw(FileAccess.get_file_as_string(SAVE_1_8_0))
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
+	var game: GameStateScript = auto_free(GameStateScript.new())
+	game.setup(DataRegistry.load_from())
+	assert_bool(_saves.restore_into(game)).is_true()
+	assert_str(game.run.passage_id).is_equal(_v6_step(SAVE_1_8_0))
+	assert_array(game.run.history).contains_exactly([game.run.passage_id])
+	assert_array(game.run.flags).is_empty()
+	assert_int(game.party[1].extra_items[&"wand_of_magic_missiles"]).is_equal(1)
+
+
+## Sauvegarde v7 écrite par cette version : elle se relit et se réécrit à
 ## l'identique (seule l'heure change).
-func test_save_written_by_1_8_0_is_restored_and_written_back_identically() -> void:
-	var text := FileAccess.get_file_as_string(SAVE_1_8_0)
+func test_save_written_by_1_10_0_is_restored_and_written_back_identically() -> void:
+	var text := FileAccess.get_file_as_string(SAVE_1_10_0)
 	_write_raw(text)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
 	var game: GameStateScript = auto_free(GameStateScript.new())
@@ -302,14 +370,52 @@ func test_save_written_by_1_8_0_is_restored_and_written_back_identically() -> vo
 	var rewritten: Dictionary = JSON.parse_string(JSON.stringify(SaveManagerScript.snapshot(game)))
 	rewritten["saved_at"] = original["saved_at"]
 	assert_dict(rewritten).is_equal(original)
-	assert_int(game.party[1].extra_items[&"wand_of_magic_missiles"]).is_equal(1)
+
+
+## v6 → v7 : l'étape devient le passage de même nom (l'embuscade se joue à
+## la fin de l'introduction ; une histoire finie s'arrête sur le dernier
+## passage), et le repos en attente reste en attente.
+func test_v6_steps_become_passages() -> void:
+	var cases := {
+		"intro": "intro",
+		"goblin_ambush": "intro",
+		"after_ambush": "after_ambush",
+		"goblin_band": "goblin_band",
+		"victory": "victory",
+		"": "victory"
+	}
+	for step: String in cases:
+		_write_raw(
+			JSON.stringify(
+				_valid_save(
+					{"version": 6, "story_step": step, "pending_rest": step == "after_ambush", "party": _v6_party()}
+				)
+			)
+		)
+		assert_int(_saves.reload()).override_failure_message(step).is_equal(SaveManagerScript.Status.OK)
+		assert_str(_story()["passage"]).override_failure_message(step).is_equal(cases[step])
+		assert_array(_story()["history"]).is_equal([cases[step]])
+		assert_bool(_story()["rest_pending"]).is_equal(step == "after_ambush")
+		for legacy: String in ["story_step", "party", "pending_rest"]:
+			assert_bool(_saves.data.has(legacy)).override_failure_message(legacy).is_false()
+
+
+func _v6_party() -> Array:
+	return [
+		{"def_id": "fighter_lvl1", "hp_current": 9, "resources": {"second_wind": 1, "heroic_inspiration": 0}},
+		{"def_id": "rogue_lvl1", "hp_current": 10, "resources": {}},
+	]
+
+
+func _v6_step(path: String) -> String:
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return raw["story_step"]
 
 
 func test_snapshot_and_restore_a_game() -> void:
 	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	game.new_game()
-	game.complete_step(GameStateScript.Outcome.DONE)
 	game.party[0].hp = 8
 	game.party[0].resources[Feature.SECOND_WIND] = 1
 	game.party[0].resources[Feature.HEROIC_INSPIRATION] = 0
@@ -319,7 +425,7 @@ func test_snapshot_and_restore_a_game() -> void:
 	var restored: GameStateScript = auto_free(GameStateScript.new())
 	restored.setup(DataRegistry.load_from())
 	assert_bool(_saves.restore_into(restored)).is_true()
-	assert_str(restored.current_step_id).is_equal("goblin_ambush")
+	assert_str(restored.run.passage_id).is_equal("intro")
 	assert_int(restored.party[0].hp).is_equal(8)
 	assert_int(restored.party[0].uses_left(Feature.SECOND_WIND)).is_equal(1)
 	assert_bool(restored.party[0].uses_left(Feature.HEROIC_INSPIRATION) > 0).is_false()
@@ -332,11 +438,11 @@ func test_saves_written_by_1_0_0_1_2_0_and_1_4_0_are_restored() -> void:
 	for path: String in [SAVE_1_0_0, SAVE_1_2_0, SAVE_1_4_0]:
 		_write_raw(FileAccess.get_file_as_string(path))
 		assert_int(_saves.reload()).override_failure_message(path).is_equal(SaveManagerScript.Status.OK)
-		assert_int(_saves.data["version"]).is_equal(6)
+		assert_int(_saves.data["version"]).is_equal(7)
 		var game: GameStateScript = auto_free(GameStateScript.new())
 		game.setup(DataRegistry.load_from())
 		assert_bool(_saves.restore_into(game)).override_failure_message(path).is_true()
-		assert_str(game.current_step_id).is_equal("goblin_ambush")
+		assert_str(game.run.passage_id).is_equal("intro")
 		(
 			assert_array(game.party.map(func(member: PartyMember) -> StringName: return member.id))
 			. contains_exactly([&"fighter_lvl1", &"rogue_lvl1"])
@@ -363,9 +469,9 @@ func test_version_1_save_is_migrated_with_full_resources() -> void:
 		)
 	)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(6)
-	assert_int(_saves.data["party"][0]["hp_current"]).is_equal(9)
-	assert_dict(_saves.data["party"][0]["resources"]).is_equal({"second_wind": 2, "heroic_inspiration": 1})
+	assert_int(_saves.data["version"]).is_equal(7)
+	assert_int(_story()["party"][0]["hp_current"]).is_equal(9)
+	assert_dict(_story()["party"][0]["resources"]).is_equal({"second_wind": 2, "heroic_inspiration": 1})
 
 
 func test_version_2_save_becomes_the_fighter_and_a_fresh_rogue() -> void:
@@ -385,12 +491,12 @@ func test_version_2_save_becomes_the_fighter_and_a_fresh_rogue() -> void:
 		)
 	)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(6)
+	assert_int(_saves.data["version"]).is_equal(7)
 	assert_bool(_saves.data.has("player")).is_false()
-	assert_int((_saves.data["party"] as Array).size()).is_equal(2)
-	assert_str(_saves.data["party"][1]["def_id"]).is_equal("rogue_lvl1")
-	assert_str(_saves.data["party"][0]["def_id"]).is_equal("fighter_lvl1")
-	assert_int(_saves.data["party"][0]["hp_current"]).is_equal(7)
+	assert_int((_story()["party"] as Array).size()).is_equal(2)
+	assert_str(_story()["party"][1]["def_id"]).is_equal("rogue_lvl1")
+	assert_str(_story()["party"][0]["def_id"]).is_equal("fighter_lvl1")
+	assert_int(_story()["party"][0]["hp_current"]).is_equal(7)
 	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	assert_bool(_saves.restore_into(game)).is_true()
@@ -442,10 +548,11 @@ func test_saves_automatically_when_progress_changes() -> void:
 	_saves.watch(game)
 	game.new_game()
 	_saves.reload()
-	assert_str(_saves.data["story_step"]).is_equal("intro")
-	game.complete_step(GameStateScript.Outcome.DONE)
+	assert_str(_story()["passage"]).is_equal("intro")
+	game.complete_combat(GameStateScript.Outcome.VICTORY)
 	_saves.reload()
-	assert_str(_saves.data["story_step"]).is_equal("goblin_ambush")
+	assert_str(_story()["passage"]).is_equal("after_ambush")
+	assert_bool(_story()["rest_pending"]).is_true()
 
 
 func test_version_3_save_gets_the_rogue_and_the_new_story() -> void:
@@ -465,9 +572,9 @@ func test_version_3_save_gets_the_rogue_and_the_new_story() -> void:
 		)
 	)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(6)
+	assert_int(_saves.data["version"]).is_equal(7)
 	# L'ancienne fin, juste après l'embuscade, mène maintenant à la bande.
-	assert_str(_saves.data["story_step"]).is_equal("after_ambush")
+	assert_str(_story()["passage"]).is_equal("after_ambush")
 	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	assert_bool(_saves.restore_into(game)).is_true()
@@ -483,15 +590,15 @@ func test_v4_save_is_migrated_without_a_pending_rest() -> void:
 	v4.erase("pending_rest")
 	_write_raw(JSON.stringify(v4))
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(6)
-	assert_bool(_saves.data["pending_rest"]).is_false()
+	assert_int(_saves.data["version"]).is_equal(7)
+	assert_bool(_story()["rest_pending"]).is_false()
 
 
 func test_pending_rest_is_saved_and_read_back() -> void:
 	var save := _valid_save({"version": 5, "story_step": "after_ambush", "pending_rest": true})
 	_write_raw(JSON.stringify(save))
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_bool(_saves.data["pending_rest"]).is_true()
+	assert_bool(_story()["rest_pending"]).is_true()
 
 
 func test_invalid_pending_rest_is_corrupt() -> void:

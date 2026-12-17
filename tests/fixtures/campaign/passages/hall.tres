@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://data/defs/story_condition.gd" id="2_37be1"]
 [ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_85j3t"]
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="4_8al46"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="9_line"]
 
 [sub_resource type="Resource" id="Resource_mcvwr"]
 script = ExtResource("2_37be1")
@@ -35,8 +36,13 @@ text = "Rebrousser chemin"
 conditions = Array[ExtResource("2_37be1")]([SubResource("Resource_7rc8k")])
 target = &"retreat"
 
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("9_line")
+speaker = "Narrateur"
+text = "Une grille barre l'escalier du trésor ; un garde somnole derrière."
+
 [resource]
 script = ExtResource("4_8al46")
 id = &"hall"
-text = "Une grille barre l'escalier du trésor ; un garde somnole derrière."
+lines = Array[ExtResource("9_line")]([SubResource("Line_1")])
 choices = Array[ExtResource("1_rq1j8")]([SubResource("Resource_5b8qs"), SubResource("Resource_nklwv"), SubResource("Resource_0y2qk")])

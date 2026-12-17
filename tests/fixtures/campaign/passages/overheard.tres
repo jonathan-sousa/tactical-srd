@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://data/defs/story_condition.gd" id="2_8144u"]
 [ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_dkekj"]
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="4_btrbm"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="9_line"]
 
 [sub_resource type="Resource" id="Resource_x83dq"]
 script = ExtResource("1_rme5h")
@@ -14,9 +15,14 @@ target = &"hall"
 script = ExtResource("3_dkekj")
 flag = &"knows_password"
 
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("9_line")
+speaker = "Narrateur"
+text = "« Le mot de passe est Corbeau », dit une voix."
+
 [resource]
 script = ExtResource("4_btrbm")
 id = &"overheard"
-text = "« Le mot de passe est Corbeau », dit une voix."
+lines = Array[ExtResource("9_line")]([SubResource("Line_1")])
 effects = Array[ExtResource("3_dkekj")]([SubResource("Resource_axchs")])
 choices = Array[ExtResource("1_rme5h")]([SubResource("Resource_x83dq")])

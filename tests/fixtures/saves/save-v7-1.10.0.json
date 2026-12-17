@@ -1,0 +1,49 @@
+{
+  "known_monsters": [
+    "goblin_warrior"
+  ],
+  "saved_at": "2026-12-17T11:56:02Z",
+  "story": {
+    "flags": [],
+    "history": [
+      "intro",
+      "after_ambush",
+      "wand_found"
+    ],
+    "party": [
+      {
+        "ammunition": {},
+        "def_id": "fighter_lvl1",
+        "extra_items": {},
+        "hit_dice": 0,
+        "hp_current": 12,
+        "item_charges": {},
+        "lethal": true,
+        "resources": {
+          "heroic_inspiration": 1,
+          "second_wind": 2
+        }
+      },
+      {
+        "ammunition": {
+          "shortbow": 20
+        },
+        "def_id": "rogue_lvl1",
+        "extra_items": {
+          "wand_of_magic_missiles": 1
+        },
+        "hit_dice": 1,
+        "hp_current": 10,
+        "item_charges": {
+          "wand_of_magic_missiles": 7
+        },
+        "lethal": true,
+        "resources": {}
+      }
+    ],
+    "passage": "wand_found",
+    "rest_pending": false
+  },
+  "story_completed": false,
+  "version": 7
+}

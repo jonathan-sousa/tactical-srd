@@ -26,6 +26,16 @@ static func summary(state: CombatState) -> String:
 	return "Résumé : %s au round %d, %s." % [result.to_lower(), state.round, ", ".join(standings)]
 
 
+## « Choix : Fouiller les caisses ».
+static func story_choice(choice: ChoiceDef) -> String:
+	return "Choix : %s" % StoryTexts.choice_label(choice)
+
+
+## « Test : Roublard, Perception : 14 contre DD 10, réussi ».
+static func story_check(check: SkillCheck) -> String:
+	return "Test : %s, %s" % [check.definition.display_name, StoryTexts.check_summary(check)]
+
+
 static func replay_started(record: CombatRecord) -> String:
 	return "rejeu : graine %d, %d choix du joueur." % [record.seed_value, record.entries.size()]
 

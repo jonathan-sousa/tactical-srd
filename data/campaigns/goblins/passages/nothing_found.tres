@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rogue.png" id="5_rogue"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Roublard"
+portrait = ExtResource("5_rogue")
+text = "De la paille, des planches, une chaussette orpheline. Rien qui vaille la peine de se baisser."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Plus haut sur la crête, derrière des palissades, la bande les attend."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Monter tout droit"
+target = &"goblin_band"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Longer la crête"
+skill = &"stealth"
+dc = 12
+success_passage = &"ridge_unseen"
+failure_passage = &"ridge_seen"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"nothing_found"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2")])

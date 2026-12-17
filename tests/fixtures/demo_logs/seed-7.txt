@@ -42,11 +42,15 @@
 [démo] Victoire !
 [démo] Narrateur : Le gobelin s'effondre parmi les caisses éventrées.
 [démo] Roublard : Une bourse vide, une dague ébréchée… et un sifflet. Pourquoi un gobelin aurait-il un sifflet ?
-[démo] Roublard : Et ça, sous les caisses : une baguette gravée de runes. Elle crépite quand je la tiens. Projectile magique, je parie : sept charges, pas une de plus.
 [démo] Guerrier : Pour appeler les autres. On souffle un peu, puis on monte voir.
-[démo] Narrateur : Plus haut sur la crête, derrière des palissades, la bande les attend.
 [démo] Narrateur : Repos court : Guerrier panse ses plaies (dé de vie 4, +4 PV).
 [démo] Narrateur : Repos court : Roublard n'a besoin de rien.
+[démo] Choix : Fouiller les caisses (Perception, DD 10)
+[démo] Test : Roublard, Perception : 14 contre DD 10, réussi
+[démo] Roublard : Et ça, sous les caisses : une baguette gravée de runes. Elle crépite quand je la tiens. Projectile magique, je parie : sept charges, pas une de plus.
+[démo] Narrateur : Plus haut sur la crête, derrière des palissades, la bande les attend.
+[démo] Choix : Monter tout droit
+[démo] Narrateur : Le Guerrier gravit la pente à découvert. Derrière la palissade, un sifflet retentit.
 [démo] Initiative : Sbire gobelin 1 11 (9 + 2), Gobelin guerrier 10 (8 + 2), Roublard 7 (2 + 5), Guerrier 5 (4 + 1), Sbire gobelin 2 4 (2 + 2).
 [démo] Alert : Roublard échange son initiative avec Guerrier.
 [démo] Initiative : Sbire gobelin 1 11 (9 + 2), Gobelin guerrier 10 (8 + 2), Guerrier 7 (échange Alert), Roublard 5 (échange Alert), Sbire gobelin 2 4 (2 + 2).

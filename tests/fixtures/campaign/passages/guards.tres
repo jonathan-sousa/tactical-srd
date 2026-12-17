@@ -4,11 +4,17 @@
 [ext_resource type="Script" path="res://data/defs/story_effect.gd" id="2_88urg"]
 [ext_resource type="Resource" path="res://data/encounters/goblin_ambush.tres" id="3_gnv2u"]
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="4_x7qux"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="9_line"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("9_line")
+speaker = "Narrateur"
+text = "Deux gobelins jaillissent de l'ombre."
 
 [resource]
 script = ExtResource("4_x7qux")
 id = &"guards"
-text = "Deux gobelins jaillissent de l'ombre."
+lines = Array[ExtResource("9_line")]([SubResource("Line_1")])
 encounter = ExtResource("3_gnv2u")
 victory_passage = &"vault"
 defeat_passage = &"captured"

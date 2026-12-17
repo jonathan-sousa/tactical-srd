@@ -36,7 +36,7 @@ var out := OS.get_environment("OUT")
 var failures: Array[String] = []
 var checks := 0
 var _scenario: RefCounted
-## Réglage « Choix en combat » (vrai : décider pour moi), appliqué une fois
+## Réglage « Choix pendant les jets » (vrai : décider pour moi), appliqué une fois
 ## Settings chargé (son _ready passe après _initialize). Le jeu demande par
 ## défaut.
 var _automatic_choices := false
@@ -85,7 +85,7 @@ func _initialize() -> void:
 	var settings: Node = root.get_node("Settings")
 	settings.set("path", out + "/settings.cfg")
 	root.get_node("SaveManager").set("path", out + "/save.json")
-	root.get_node("GameState").set("current_step_id", &"")
+	root.get_node("GameState").set("run", null)
 	Engine.time_scale = 3.0
 	# Le scénario est un script libre (voir l'en-tête) : appel sans type.
 	@warning_ignore("unsafe_method_access")
@@ -414,7 +414,7 @@ func set_speed(value: int) -> void:
 	_combat_speed = value
 
 
-## Réglage « Choix en combat » : vrai, le jeu décide pour le joueur.
+## Réglage « Choix pendant les jets » : vrai, le jeu décide pour le joueur.
 func set_automatic_choices(enabled: bool) -> void:
 	_automatic_choices = enabled
 	var settings: Node = root.get_node("Settings")

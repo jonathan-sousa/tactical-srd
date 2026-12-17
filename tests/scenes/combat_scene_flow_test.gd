@@ -172,11 +172,8 @@ func test_a_studied_monster_is_not_kept_outside_the_story() -> void:
 
 func test_a_studied_monster_stays_known_for_the_whole_story() -> void:
 	var known: Array[StringName] = GameState.known_monsters.duplicate()
-	var party: Array[PartyMember] = []
-	GameState.current_step_id = &"goblin_ambush"
-	for definition in GameState.party_definitions():
-		party.append(PartyMember.fresh(definition))
-	GameState.party = party
+	GameState.run = StoryRun.start(GameState.campaign, GameState.party_definitions())
+	GameState.story_completed = false
 	GameState.known_monsters.clear()
 	_scene = auto_free(CombatScene.instantiate())
 	_scene.dice = _fixed_dice([20, 2, 1])
@@ -191,14 +188,15 @@ func test_a_studied_monster_stays_known_for_the_whole_story() -> void:
 
 
 func test_story_victory_reports_remaining_hp_without_result_panel() -> void:
-	GameState.current_step_id = &"goblin_ambush"
 	var definitions := GameState.party_definitions()
+	GameState.run = StoryRun.start(GameState.campaign, definitions)
+	GameState.story_completed = false
 	var fighter := PartyMember.fresh(definitions[0])
 	fighter.hp = 7
 	fighter.resources[Feature.SECOND_WIND] = 1
 	fighter.resources[Feature.HEROIC_INSPIRATION] = 0
 	var party: Array[PartyMember] = [fighter, PartyMember.fresh(definitions[1])]
-	GameState.party = party
+	GameState.run.party = party
 	var reported: Array = []
 	_scene = auto_free(CombatScene.instantiate())
 	# Embuscade : le gobelin, en vue du Roublard, ne peut pas se cacher.

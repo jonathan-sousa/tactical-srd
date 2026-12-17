@@ -10,7 +10,7 @@ extends CanvasLayer
 
 # L'écran titre est la scène principale (project.godot) : on n'y revient pas.
 const MENU := "res://scenes/menu/menu.tscn"
-const DIALOGUE := "res://scenes/dialogue/dialogue.tscn"
+const STORY := "res://scenes/story/story.tscn"
 const COMBAT := "res://scenes/combat/combat.tscn"
 const DEFEAT := "res://scenes/defeat/defeat.tscn"
 const OPTIONS := "res://scenes/options/options.tscn"

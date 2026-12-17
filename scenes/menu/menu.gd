@@ -98,7 +98,7 @@ func _on_new_game_pressed() -> void:
 
 func _start_new_game() -> void:
 	GameState.new_game()
-	GameState.go_to_current_step()
+	GameState.go_to_current()
 
 
 func _on_continue_pressed() -> void:
@@ -107,4 +107,4 @@ func _on_continue_pressed() -> void:
 		_refresh_continue()
 		_new_game_button.grab_focus()
 		return
-	GameState.go_to_current_step()
+	GameState.go_to_current()

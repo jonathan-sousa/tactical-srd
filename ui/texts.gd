@@ -87,10 +87,6 @@ const CREDITS_LICENSES := "Textes des licences"
 ## Mention d'attribution officielle, recopiée mot pour mot depuis le SRD
 ## 5.2.1. Ne pas la traduire ni la reformuler (exigence de la licence).
 const SRD_ATTRIBUTION := "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
-const DIALOGUE_HINT := "Clic ou Entrée pour continuer"
-const DIALOGUE_SKIP := "Passer (Tab)"
-const DIALOGUE_HISTORY := "Historique (H)"
-const DIALOGUE_HISTORY_CLOSE := "Fermer l'historique (H)"
 const LARGE_TEXT := "Texte agrandi"
 const PALETTE := "Palette"
 ## Noms des palettes de l'écran (Palette.SCREENS), dans le même ordre.
@@ -112,12 +108,12 @@ const COMBAT_SPEED_NAMES: Dictionary[int, String] = {
 const COMBAT_SPEED_TOOLTIP := "Le rythme des tours adverses et des animations. Pas à pas : chaque action adverse attend un clic ou Espace."
 ## Vitesse « Pas à pas », pendant le tour adverse.
 const STEP_HINT := "Pas à pas : clic ou Espace pour l'action suivante."
-const COMBAT_CHOICES := "Choix en combat"
+const COMBAT_CHOICES := "Choix pendant les jets"
 ## Bouton du tiroir du journal, en combat.
 const LOG_BUTTON := "Journal (J)"
 const CHOICE_ASK := "Me demander"
 const CHOICE_AUTOMATIC := "Décider pour moi"
-const COMBAT_CHOICES_TOOLTIP := "Les petites décisions au milieu d'une action, pour tous les personnages. Décider pour moi : relancer un 1, garder le meilleur jet de dégâts, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration."
+const COMBAT_CHOICES_TOOLTIP := "Les petites décisions au milieu d'un jet, en combat comme dans le récit, pour tous les personnages. Décider pour moi : relancer un 1, garder le meilleur jet de dégâts, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration."
 ## Textes flottants au-dessus des pions.
 const FLOAT_MISS := "Raté !"
 const FLOAT_CRITICAL := "Critique !"

@@ -89,7 +89,7 @@ func test_a_story_fight_keeps_what_the_party_carries_and_knows() -> void:
 	assert_bool(setup.recorded).is_true()
 
 
-func test_a_story_step_without_an_encounter_cannot_start() -> void:
+func test_a_story_fight_without_an_encounter_cannot_start() -> void:
 	var setup := CombatSetup.for_story(_registry, null, FIGHTER, [], [])
 	assert_bool(setup.is_valid()).is_false()
 

@@ -54,7 +54,7 @@ Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officie
 - **Sbire gobelin** : trois dagues, au corps à corps ou lancées (il ramasse celles qui sont à portée de main), Nimble Escape.
 - **Aider** : distraire un ennemi au contact (avantage à la prochaine attaque d'un allié), stabiliser un allié mourant (Sagesse (Médecine) DD 10), ou aider un allié en vue à un test : on choisit une compétence que l'on maîtrise, et son prochain test avec elle a l'avantage, jusqu'à notre prochain tour.
 - **Repos court** entre les deux combats : chaque personnage blessé dépense son dé de vie s'il le veut (une question), et Second Wind récupère une utilisation.
-- **Choix du joueur** : Chance du Halfelin, Savage Attacker (le jet gardé), Inspiration héroïque sur n'importe quel d20 ou dé de dégâts, arme de l'attaque d'opportunité (ou mains nues, Agripper, Pousser), repousser ou mettre à terre, ordre des personnages à égalité d'initiative. Le jeu pose la question ; un seul réglage des Options, « Choix en combat », le laisse décider pour tous les personnages (relancer le 1, garder le meilleur jet, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration).
+- **Choix du joueur** : Chance du Halfelin, Savage Attacker (le jet gardé), Inspiration héroïque sur n'importe quel d20 ou dé de dégâts, arme de l'attaque d'opportunité (ou mains nues, Agripper, Pousser), repousser ou mettre à terre, ordre des personnages à égalité d'initiative. Le jeu pose la question ; un seul réglage des Options, « Choix pendant les jets », le laisse décider pour tous les personnages (relancer le 1, garder le meilleur jet, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration).
 - **Étudier** : test d'Intelligence (Arcanes, les gobelins étant des Fées) DD 10 sur un ennemi en vue. Réussi, ce type de monstre est connu pour toute la partie (sauvegardé) : ses PV exacts, ses attaques et ses capacités s'affichent ; avant, sa fiche ne montre que son état, sa CA et ses armes.
 - **Magie** : après l'embuscade, le Roublard trouve une Baguette de projectiles magiques (7 charges). Tenue en main, elle lance Projectile magique avec l'action Magie : 1 à 3 charges, 3 à 5 fléchettes de 1d4 + 1 dégâts de force qui touchent toujours, à répartir d'un clic par fléchette entre les créatures en vue. La dernière charge peut la réduire en poussière (1 sur un d20). Préparée (action Préparer), la magie part tout de suite et se garde par Concentration jusqu'au prochain tour : des dégâts demandent une sauvegarde de Constitution, et tomber inconscient la brise.
 - **Influencer** : pousser un gobelin en sang, ou le dernier debout, à fuir (Intimidation) ou à se rendre (Persuasion) : Charisme DD 15 avec le désavantage (il est hostile). Réussi, il quitte le combat ; raté, la même façon ne marche plus sur lui pendant ce combat.
@@ -78,7 +78,7 @@ Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officie
 
 ## Lancer le jeu
 
-- Depuis l'éditeur : touche **F5**. Écran titre, menu, intro, combat, puis outro (ou écran de défaite). **Échap** ouvre le menu pause pendant le dialogue et le combat. Dans un dialogue, **Tab** passe la scène et **H** ouvre l'historique.
+- Depuis l'éditeur : touche **F5**. Écran titre, menu, intro, combat, puis outro (ou écran de défaite). **Échap** ouvre le menu pause pendant le récit et le combat. Dans le récit, **Tab** passe les répliques, **H** ouvre l'historique et les touches **1** à **9** choisissent.
 - Combat seul : ouvrir `scenes/combat/combat.tscn` puis touche **F6**.
 
 Commandes du combat :
@@ -209,10 +209,9 @@ data/
   magic_items/ objets magiques (la baguette)
   spells/      sorts lancés par les objets magiques
   encounters/
-  dialogues/
-  story.tres   l'histoire : ses étapes et le groupe qui la joue
+  campaigns/   les campagnes du récit, une par dossier (campaign.tres, passages/)
   unarmed_strike.tres  la frappe à mains nues, commune à tous
-scenes/        title, menu, dialogue, combat, defeat, options, credits
+scenes/        title, menu, story, combat, defeat, options, credits
 ui/            composants réutilisables, Theme commun, textes et palette
 assets/        tuiles, sprites, interface, police et sons (voir assets/CREDITS.md)
 tests/         gdUnit4, par couche : rules/, data/, autoload/, scenes/, ui/
@@ -271,13 +270,13 @@ Le combat se rejoue sous les yeux, puis la console dit s'il aboutit au même ré
 ## Enchaînement des écrans
 
 - `SceneRouter` (autoload) est le seul point d'entrée pour changer de scène, avec un fondu au noir.
-- `GameState` (autoload) suit l'étape courante de `data/story.tres` et l'état du groupe (PV, ressources, flèches, dés de vie). Une étape peut offrir un repos court (`short_rest`), raconté au début de son dialogue. Une étape terminée (dialogue lu, combat gagné ou perdu) indique quoi afficher ensuite.
-- Une défaite sans étape de défaite définie mène à l'écran de défaite : « Réessayer le combat » relance l'étape à l'identique.
+- `GameState` (autoload) tient la partie du récit (`StoryRun`, sur la campagne de `data/campaigns/goblins/`) : le passage en cours, l'état du groupe (PV, ressources, flèches, dés de vie) et les monstres étudiés. L'écran du récit joue les répliques du passage, puis ses choix, son combat ou la fin ; un passage peut offrir un repos court, raconté après ses répliques.
+- Une défaite sans passage de défaite mène à l'écran de défaite : « Réessayer le combat » relance le combat à l'identique.
 - Quitter un combat en cours le fait recommencer au prochain « Continuer ».
 
 ## Sauvegarde et options
 
-- Sauvegarde automatique à chaque étape franchie, dans `user://save_1.json` (sous Windows : `%APPDATA%\Godot\app_userdata\Projet Phénix\`). Pas de sauvegarde en plein combat.
+- Sauvegarde automatique à chaque nouveau passage du récit, dans `user://save_1.json` (sous Windows : `%APPDATA%\Godot\app_userdata\Projet Phénix\`). Pas de sauvegarde en plein combat ni au milieu d'un test.
 - Écriture atomique (fichier `.tmp` puis renommage) et champ `version` avec migrations. Un fichier illisible ou d'une version inconnue affiche un message et grise « Continuer ».
 - Seul du JSON validé champ par champ est lu depuis `user://`, jamais une Resource.
 - Les options (volumes général, musique et effets, plein écran, texte agrandi, palette, vitesse des combats, choix en combat) sont dans `user://settings.cfg`, indépendamment de la sauvegarde. Le fichier porte sa version : celui d'avant la 1.9.0 est relu par migration (le jeu décide pour le joueur seulement si aucun de ses anciens choix ne demandait) ; un réglage absent prend sa valeur par défaut.

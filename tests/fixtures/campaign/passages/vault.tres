@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://data/magic_items/wand_of_magic_missiles.tres" id="3_j7id8"]
 [ext_resource type="Script" path="res://data/defs/story_effect.gd" id="4_ieeyk"]
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="5_nmp51"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="9_line"]
 
 [sub_resource type="Resource" id="Resource_k2jbq"]
 script = ExtResource("2_0orbx")
@@ -27,9 +28,14 @@ to = &"rogue_lvl1"
 script = ExtResource("4_ieeyk")
 kind = 3
 
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("9_line")
+speaker = "Narrateur"
+text = "Le trésor : une baguette. Le groupe souffle un peu."
+
 [resource]
 script = ExtResource("5_nmp51")
 id = &"vault"
-text = "Le trésor : une baguette. Le groupe souffle un peu."
+lines = Array[ExtResource("9_line")]([SubResource("Line_1")])
 effects = Array[ExtResource("4_ieeyk")]([SubResource("Resource_vqr7k"), SubResource("Resource_xbww4")])
 choices = Array[ExtResource("1_n23q1")]([SubResource("Resource_mgjq1")])

@@ -1,7 +1,8 @@
 ## Lecture et écriture de la sauvegarde (un seul emplacement, en JSON).
 ##
-## - Écriture automatique à chaque changement d'étape (signal
-##   `GameState.progress_changed`). Pas de sauvegarde en plein combat.
+## - Écriture automatique à chaque nouveau passage du récit (signal
+##   `GameState.progress_changed`). Pas de sauvegarde en plein combat ni au
+##   milieu d'un test de compétence.
 ## - Écriture atomique : on écrit un fichier .tmp puis on le renomme. Un
 ##   plantage pendant l'écriture laisse la sauvegarde précédente intacte.
 ##   L'enregistrement de combat s'écrit de la même façon (`write_text`).
@@ -18,7 +19,7 @@ enum Status { NONE, OK, CORRUPT, UNKNOWN_VERSION }
 
 ## Script de l'autoload GameState, pour typer la partie sauvegardée.
 const GameStateScript := preload("res://autoload/game_state.gd")
-const CURRENT_VERSION := 6
+const CURRENT_VERSION := 7
 const DEFAULT_PATH := "user://save_1.json"
 
 ## En v1, seul le Guerrier niveau 1 existait, avec 2 utilisations de Second
@@ -27,6 +28,11 @@ const V1_SECOND_WIND_USES := 2
 ## En v4, le Roublard niveau 1 rejoint le groupe, avec ses 10 PV.
 const V4_ROGUE_ID := "rogue_lvl1"
 const V4_ROGUE_HP := 10
+## En v7, les étapes deviennent les passages de la campagne des gobelins :
+## l'embuscade se joue à la fin de l'introduction, et une histoire finie
+## (étape vide) s'arrête sur le dernier passage.
+const V6_RENAMED_STEPS: Dictionary[String, String] = {"goblin_ambush": "intro"}
+const V6_LAST_PASSAGE := "victory"
 
 var path := DEFAULT_PATH
 var status: Status = Status.NONE
@@ -41,6 +47,7 @@ var _migrations: Dictionary[int, Callable] = {
 	3: _migrate_v3_to_v4,
 	4: _migrate_v4_to_v5,
 	5: _migrate_v5_to_v6,
+	6: _migrate_v6_to_v7,
 }
 
 
@@ -60,7 +67,7 @@ func has_save_file() -> bool:
 
 ## Vrai s'il existe une partie sauvegardée à reprendre.
 func can_continue() -> bool:
-	return status == Status.OK and not is_story_completed() and not str(data["story_step"]).is_empty()
+	return status == Status.OK and not is_story_completed()
 
 
 ## La sauvegarde lue est-elle celle d'une histoire terminée ?
@@ -187,52 +194,95 @@ func _migrate_v5_to_v6(raw: Dictionary) -> Dictionary:
 	return migrated
 
 
+## v7 : la partie du récit (StoryRun.to_dict) remplace l'étape : le
+## passage, les drapeaux (aucun avant), les passages lus (le seul connu :
+## celui en cours), le groupe et le repos en attente.
+func _migrate_v6_to_v7(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	var step: Variant = migrated.get("story_step")
+	if typeof(step) == TYPE_STRING:
+		var passage: String = V6_RENAMED_STEPS.get(step, step)
+		if passage.is_empty():
+			passage = V6_LAST_PASSAGE
+		migrated["story"] = {
+			"passage": passage,
+			"flags": [],
+			"history": [passage],
+			"party": migrated.get("party"),
+			"rest_pending": migrated.get("pending_rest", false),
+		}
+	for legacy: String in ["story_step", "party", "pending_rest"]:
+		migrated.erase(legacy)
+	migrated["version"] = 7
+	return migrated
+
+
 ## Renvoie une copie propre et typée, ou un dictionnaire vide si un champ
 ## manque ou n'a pas le bon type. Un personnage sauvegardé est toujours
 ## debout : on sauvegarde entre deux étapes (voir PartyMember.from_dict).
 func _validate(raw: Dictionary) -> Dictionary:
-	if typeof(raw.get("story_step")) != TYPE_STRING:
-		return {}
 	var completed: Variant = raw.get("story_completed", false)
 	if typeof(completed) != TYPE_BOOL:
 		return {}
-	var members := PartyMember.from_dict_list(raw.get("party"))
-	if members.is_empty():
+	var story := _validate_story(raw.get("story"))
+	if story.is_empty():
 		return {}
 	var saved_at: Variant = raw.get("saved_at", "")
-	var pending_rest: Variant = raw.get("pending_rest", false)
-	if typeof(pending_rest) != TYPE_BOOL:
-		return {}
 	# `known_monsters` : absent des fichiers d'avant l'action Étudier.
 	var known: Variant = raw.get("known_monsters", [])
-	if typeof(known) != TYPE_ARRAY:
+	if not _is_name_list(known):
 		return {}
-	for id: Variant in known:
-		if typeof(id) != TYPE_STRING:
-			return {}
 	return {
 		"version": CURRENT_VERSION,
 		"saved_at": saved_at if typeof(saved_at) == TYPE_STRING else "",
-		"story_step": raw["story_step"],
 		"story_completed": completed,
-		"party": PartyMember.to_dict_list(members),
-		"pending_rest": pending_rest,
+		"story": story,
 		"known_monsters": (known as Array).duplicate(),
 	}
 
 
+## La partie du récit (StoryRun.to_dict), propre, ou un dictionnaire vide.
+## Que le passage et le groupe soient ceux de la campagne, StoryRun.from_dict
+## le vérifie à la reprise.
+static func _validate_story(raw: Variant) -> Dictionary:
+	if typeof(raw) != TYPE_DICTIONARY:
+		return {}
+	var story: Dictionary = raw
+	if typeof(story.get("passage")) != TYPE_STRING or typeof(story.get("rest_pending")) != TYPE_BOOL:
+		return {}
+	if not _is_name_list(story.get("flags")) or not _is_name_list(story.get("history")):
+		return {}
+	var members := PartyMember.from_dict_list(story.get("party"))
+	if members.is_empty():
+		return {}
+	return {
+		"passage": story["passage"],
+		"flags": (story["flags"] as Array).duplicate(),
+		"history": (story["history"] as Array).duplicate(),
+		"party": PartyMember.to_dict_list(members),
+		"rest_pending": story["rest_pending"],
+	}
+
+
+static func _is_name_list(raw: Variant) -> bool:
+	if typeof(raw) != TYPE_ARRAY:
+		return false
+	for entry: Variant in raw:
+		if typeof(entry) != TYPE_STRING:
+			return false
+	return true
+
+
 ## Remet la partie sauvegardée dans GameState. Faux si la sauvegarde ne
-## correspond plus aux données du jeu (étape disparue, groupe différent).
+## correspond plus aux données du jeu (passage disparu, groupe différent).
 func restore_into(game: GameStateScript) -> bool:
 	if status != Status.OK:
 		return false
 	var restored: bool = (
 		game
 		. restore(
-			StringName(data["story_step"]),
-			PartyMember.from_dict_list(data["party"]),
+			data["story"],
 			data["story_completed"],
-			data["pending_rest"],
 			_known_from(data["known_monsters"]),
 		)
 	)
@@ -250,10 +300,8 @@ static func snapshot(game: GameStateScript) -> Dictionary:
 	return {
 		"version": CURRENT_VERSION,
 		"saved_at": Time.get_datetime_string_from_system(true) + "Z",
-		"story_step": str(game.current_step_id),
 		"story_completed": game.story_completed,
-		"party": PartyMember.to_dict_list(game.party),
-		"pending_rest": game.pending_rest,
+		"story": game.run.to_dict(),
 		"known_monsters": _known_to(game.known_monsters),
 	}
 

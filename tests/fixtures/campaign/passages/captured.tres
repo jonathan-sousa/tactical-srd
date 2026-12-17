@@ -3,8 +3,14 @@
 [ext_resource type="Script" path="res://data/defs/choice_def.gd" id="1_8wnk6"]
 [ext_resource type="Script" path="res://data/defs/story_effect.gd" id="2_51tsu"]
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="3_k2rdt"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="9_line"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("9_line")
+speaker = "Narrateur"
+text = "Le groupe se réveille dans une cage. Fin."
 
 [resource]
 script = ExtResource("3_k2rdt")
 id = &"captured"
-text = "Le groupe se réveille dans une cage. Fin."
+lines = Array[ExtResource("9_line")]([SubResource("Line_1")])

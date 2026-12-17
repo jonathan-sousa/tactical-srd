@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fighter.png" id="5_fighter"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rogue.png" id="5_rogue"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Le dernier gobelin s'effondre au pied de sa palissade."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Roublard"
+portrait = ExtResource("5_rogue")
+text = "J'ai retrouvé le coffre de la caravane. Je n'y ai pas touché. Presque pas."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Guerrier"
+portrait = ExtResource("5_fighter")
+text = "Garde la monnaie pour la route. Pierrefeu est encore loin."
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Sur le col, la fumée se dissipe. La route de Pierrefeu est libre."
+
+[resource]
+script = ExtResource("1_passage")
+id = &"victory"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4")])

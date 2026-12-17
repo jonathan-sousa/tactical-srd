@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="DialogueDef" format=3]
+[gd_resource type="Resource" script_class="PassageDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/dialogue_def.gd" id="1_dlg"]
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
 
 [resource]
-script = ExtResource("1_dlg")
+script = ExtResource("1_passage")
 id = &"not_a_weapon"

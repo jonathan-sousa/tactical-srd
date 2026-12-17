@@ -11,20 +11,21 @@ class_name DataRegistry
 extends RefCounted
 
 const DATA_ROOT := "res://data"
-const STORY_FILE := "story.tres"
+## La campagne jouée : la seule pour l'instant. Chaque campagne a son
+## dossier dans `campaigns/` (CampaignDef, passages/).
+const CAMPAIGN_FILE := "campaigns/goblins/campaign.tres"
 
 # Note GDScript : une variable `static` est partagée par toute la classe
 # (comme une variable de classe Ruby `@@x`).
 static var _default: DataRegistry
 
-var story: StoryDef
+var campaign: CampaignDef
 
 var _characters: Dictionary[StringName, CharacterDef] = {}
 ## Armes et objets magiques, dans une seule table : un id désigne un seul
 ## objet, quel que soit son dossier.
 var _items: Dictionary[StringName, ItemDef] = {}
 var _encounters: Dictionary[StringName, EncounterDef] = {}
-var _dialogues: Dictionary[StringName, DialogueDef] = {}
 var _glossary: Dictionary[StringName, GlossaryEntryDef] = {}
 var _errors: Array[String] = []
 
@@ -37,9 +38,8 @@ static func load_from(root: String = DATA_ROOT) -> DataRegistry:
 	registry._load_folder(root.path_join("weapons"), registry._items, "WeaponDef")
 	registry._load_folder(root.path_join("magic_items"), registry._items, "MagicItemDef")
 	registry._load_folder(root.path_join("encounters"), registry._encounters, "EncounterDef")
-	registry._load_folder(root.path_join("dialogues"), registry._dialogues, "DialogueDef")
 	registry._load_folder(root.path_join("glossary"), registry._glossary, "GlossaryEntryDef")
-	registry._load_story(root.path_join(STORY_FILE))
+	registry._load_campaign(root.path_join(CAMPAIGN_FILE))
 	return registry
 
 
@@ -72,10 +72,6 @@ func weapon(id: StringName) -> WeaponDef:
 
 func encounter(id: StringName) -> EncounterDef:
 	return _encounters.get(id)
-
-
-func dialogue(id: StringName) -> DialogueDef:
-	return _dialogues.get(id)
 
 
 ## Un mot du glossaire des règles, ou `null`.
@@ -129,10 +125,17 @@ func _load_folder(folder: String, into: Dictionary, expected_class: StringName) 
 		into[id] = resource
 
 
-func _load_story(path: String) -> void:
+## Charge la campagne. Qu'elle se termine toujours, GameState le vérifie
+## au démarrage (StoryCheck) : la vérifier ici bouclerait, car les copies
+## de partie de StoryCheck relisent les objets dans le registre par défaut.
+func _load_campaign(path: String) -> void:
 	if not ResourceLoader.exists(path):
-		_errors.append("Histoire introuvable : %s" % path)
+		_errors.append("Campagne introuvable : %s" % path)
 		return
-	story = ResourceLoader.load(path) as StoryDef
-	if story == null:
-		_errors.append("%s n'est pas un StoryDef." % path)
+	campaign = ResourceLoader.load(path) as CampaignDef
+	if campaign == null:
+		_errors.append("%s n'est pas un CampaignDef." % path)
+		return
+	for id in campaign.party:
+		if character(id) == null:
+			_errors.append("Campagne %s : fiche du groupe « %s » introuvable." % [campaign.id, id])

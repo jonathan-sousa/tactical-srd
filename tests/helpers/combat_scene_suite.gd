@@ -27,19 +27,19 @@ var _runner: GdUnitSceneRunner
 ## Enregistrement du combat, quand un test le demande.
 var _record_path := TestFiles.user_path("last_combat.json")
 var _scene: CombatController
-var _saved_step: StringName
-var _saved_party: Array[PartyMember]
+var _saved_run: StoryRun
+var _saved_completed: bool
 var _saved_automatic_choices: bool
 var _saved_speed: Settings.CombatSpeed
 var _saved_autoplay_seed: int
 
 
 func before_test() -> void:
-	# Sans étape d'histoire en cours, la scène se lance en mode autonome.
-	_saved_step = GameState.current_step_id
-	_saved_party = GameState.party
+	# Sans partie du récit en cours, la scène se lance en mode autonome.
+	_saved_run = GameState.run
+	_saved_completed = GameState.story_completed
 	_saved_autoplay_seed = Autoplay.seed_value
-	GameState.current_step_id = &""
+	GameState.run = null
 	# Réglage connu, quel que soit celui du joueur : le jeu décide pour lui
 	# (pour ne pas brouiller les tests de dégâts). Les tests d'une question
 	# passent en « me demander » (`Settings.automatic_choices = false`).
@@ -58,8 +58,8 @@ func after_test() -> void:
 	AudioManager.last_effect = &""
 	if FileAccess.file_exists(_record_path):
 		DirAccess.remove_absolute(_record_path)
-	GameState.current_step_id = _saved_step
-	GameState.party = _saved_party
+	GameState.run = _saved_run
+	GameState.story_completed = _saved_completed
 	Settings.automatic_choices = _saved_automatic_choices
 	Settings.combat_speed = _saved_speed
 
