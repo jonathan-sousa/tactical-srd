@@ -53,7 +53,8 @@ Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officie
 - **Gobelin guerrier** : cimeterre et arc court, +1d4 dégâts avec l'avantage, Nimble Escape (se désengager ou se cacher par une action bonus).
 - **Sbire gobelin** : trois dagues, au corps à corps ou lancées (il ramasse celles qui sont à portée de main), Nimble Escape.
 - **Aider** : distraire un ennemi au contact (avantage à la prochaine attaque d'un allié), stabiliser un allié mourant (Sagesse (Médecine) DD 10), ou aider un allié en vue à un test : on choisit une compétence que l'on maîtrise, et son prochain test avec elle a l'avantage, jusqu'à notre prochain tour.
-- **Repos court** entre les deux combats : chaque personnage blessé dépense son dé de vie s'il le veut (une question), et Second Wind récupère une utilisation.
+- **Repos court** entre les deux combats : chaque personnage blessé dépense son dé de vie s'il le veut (une question), et Second Wind récupère une utilisation. Un passage du récit peut aussi donner un **repos long** : tout revient, et la baguette se recharge à l'aube.
+- **Bourse** du groupe, en pièces d'or : un passage en fait gagner ou payer, un choix peut coûter des pièces (grisé tant que la bourse ne suffit pas).
 - **Choix du joueur** : Chance du Halfelin, Savage Attacker (le jet gardé), Inspiration héroïque sur n'importe quel d20 ou dé de dégâts, arme de l'attaque d'opportunité (ou mains nues, Agripper, Pousser), repousser ou mettre à terre, ordre des personnages à égalité d'initiative. Le jeu pose la question ; un seul réglage des Options, « Choix pendant les jets », le laisse décider pour tous les personnages (relancer le 1, garder le meilleur jet, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration).
 - **Étudier** : test d'Intelligence (Arcanes, les gobelins étant des Fées) DD 10 sur un ennemi en vue. Réussi, ce type de monstre est connu pour toute la partie (sauvegardé) : ses PV exacts, ses attaques et ses capacités s'affichent ; avant, sa fiche ne montre que son état, sa CA et ses armes.
 - **Magie** : après l'embuscade, le Roublard trouve une Baguette de projectiles magiques (7 charges). Tenue en main, elle lance Projectile magique avec l'action Magie : 1 à 3 charges, 3 à 5 fléchettes de 1d4 + 1 dégâts de force qui touchent toujours, à répartir d'un clic par fléchette entre les créatures en vue. La dernière charge peut la réduire en poussière (1 sur un d20). Préparée (action Préparer), la magie part tout de suite et se garde par Concentration jusqu'au prochain tour : des dégâts demandent une sauvegarde de Constitution, et tomber inconscient la brise.
@@ -198,7 +199,7 @@ rules/         moteur de règles pur (RefCounted, aucun Node)
   events/      événements émis par le moteur, rejoués par la présentation
   features/    capacités : style de combat, dons, traits, capacités de classe
   hands/       objets en main et au sol
-  party/       le groupe entre deux combats, repos court
+  party/       le groupe entre deux combats, repos court et long
   record/      enregistrement des combats
 data/
   defs/        scripts des types de Resource (CharacterDef, ItemDef, WeaponDef…)
@@ -270,7 +271,7 @@ Le combat se rejoue sous les yeux, puis la console dit s'il aboutit au même ré
 ## Enchaînement des écrans
 
 - `SceneRouter` (autoload) est le seul point d'entrée pour changer de scène, avec un fondu au noir.
-- `GameState` (autoload) tient la partie du récit (`StoryRun`, sur la campagne de `data/campaigns/goblins/`) : le passage en cours, l'état du groupe (PV, ressources, flèches, dés de vie) et les monstres étudiés. L'écran du récit joue les répliques du passage, puis ses choix, son combat ou la fin ; un passage peut offrir un repos court, raconté après ses répliques.
+- `GameState` (autoload) tient la partie du récit (`StoryRun`, sur la campagne de `data/campaigns/goblins/`) : le passage en cours, l'état du groupe (PV, ressources, flèches, dés de vie) et les monstres étudiés. L'écran du récit joue les répliques du passage, puis ses choix, son combat ou la fin ; un passage peut offrir un repos, court ou long, et remplir ou vider la bourse, ce que le narrateur raconte après ses répliques. Les dés du récit sont sauvegardés : recharger ne change pas l'issue d'un test.
 - Une défaite sans passage de défaite mène à l'écran de défaite : « Réessayer le combat » relance le combat à l'identique.
 - Quitter un combat en cours le fait recommencer au prochain « Continuer ».
 

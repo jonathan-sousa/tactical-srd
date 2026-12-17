@@ -196,7 +196,9 @@ func _migrate_v5_to_v6(raw: Dictionary) -> Dictionary:
 
 ## v7 : la partie du récit (StoryRun.to_dict) remplace l'étape : le
 ## passage, les drapeaux (aucun avant), les passages lus (le seul connu :
-## celui en cours), le groupe et le repos en attente.
+## celui en cours), le groupe, le repos court en attente, ni repos long ni
+## pièces d'or. Les dés du récit, non sauvegardés avant, repartent au
+## hasard.
 func _migrate_v6_to_v7(raw: Dictionary) -> Dictionary:
 	var migrated := raw.duplicate(true)
 	var step: Variant = migrated.get("story_step")
@@ -210,6 +212,8 @@ func _migrate_v6_to_v7(raw: Dictionary) -> Dictionary:
 			"history": [passage],
 			"party": migrated.get("party"),
 			"rest_pending": migrated.get("pending_rest", false),
+			"long_rest_pending": false,
+			"gold": 0,
 		}
 	for legacy: String in ["story_step", "party", "pending_rest"]:
 		migrated.erase(legacy)
@@ -232,12 +236,18 @@ func _validate(raw: Dictionary) -> Dictionary:
 	var known: Variant = raw.get("known_monsters", [])
 	if not _is_name_list(known):
 		return {}
+	# `story_dice` : l'état des dés du récit (Dice.state), en texte. Absent
+	# ou illisible, les dés repartent au hasard : rien d'autre n'en dépend.
+	var dice_state: Variant = raw.get("story_dice", "")
+	if typeof(dice_state) != TYPE_STRING or not (dice_state as String).is_valid_int():
+		dice_state = ""
 	return {
 		"version": CURRENT_VERSION,
 		"saved_at": saved_at if typeof(saved_at) == TYPE_STRING else "",
 		"story_completed": completed,
 		"story": story,
 		"known_monsters": (known as Array).duplicate(),
+		"story_dice": dice_state,
 	}
 
 
@@ -252,6 +262,8 @@ static func _validate_story(raw: Variant) -> Dictionary:
 		return {}
 	if not _is_name_list(story.get("flags")) or not _is_name_list(story.get("history")):
 		return {}
+	if typeof(story.get("long_rest_pending")) != TYPE_BOOL or not RecordFields.is_whole_number(story.get("gold")):
+		return {}
 	var members := PartyMember.from_dict_list(story.get("party"))
 	if members.is_empty():
 		return {}
@@ -261,6 +273,8 @@ static func _validate_story(raw: Variant) -> Dictionary:
 		"history": (story["history"] as Array).duplicate(),
 		"party": PartyMember.to_dict_list(members),
 		"rest_pending": story["rest_pending"],
+		"long_rest_pending": story["long_rest_pending"],
+		"gold": int(story["gold"]),
 	}
 
 
@@ -284,6 +298,7 @@ func restore_into(game: GameStateScript) -> bool:
 			data["story"],
 			data["story_completed"],
 			_known_from(data["known_monsters"]),
+			data["story_dice"],
 		)
 	)
 	if not restored:
@@ -303,6 +318,7 @@ static func snapshot(game: GameStateScript) -> Dictionary:
 		"story_completed": game.story_completed,
 		"story": game.run.to_dict(),
 		"known_monsters": _known_to(game.known_monsters),
+		"story_dice": game.dice_state(),
 	}
 
 

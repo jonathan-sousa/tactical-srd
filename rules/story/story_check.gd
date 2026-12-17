@@ -3,7 +3,8 @@
 ## drapeaux et d'objets reçus, chaque issue de test et de combat) et
 ## rapporte ce qui cloche, en messages pour le développeur :
 ## - un passage cité qui n'existe pas, un test sans suite d'échec ;
-## - une situation sans aucun choix proposé, hors d'une fin ;
+## - une situation sans aucun choix proposé que la bourse permette, hors
+##   d'une fin ;
 ## - une situation d'où aucune fin n'est atteignable (une boucle sans
 ##   issue) ;
 ## - un passage jamais atteint.
@@ -26,6 +27,7 @@ static func problems(campaign: CampaignDef, definitions: Array[CharacterDef]) ->
 	var index_of := {}
 	var start := StoryRun.start(campaign, definitions)
 	start.rest_pending = false
+	start.long_rest_pending = false
 	runs.append(start)
 	index_of[_key(start)] = 0
 	var reached := {}
@@ -48,6 +50,7 @@ static func problems(campaign: CampaignDef, definitions: Array[CharacterDef]) ->
 			else:
 				following.enter(target)
 			following.rest_pending = false
+			following.long_rest_pending = false
 			var key := _key(following)
 			if not index_of.has(key):
 				index_of[key] = runs.size()
@@ -90,7 +93,7 @@ static func _structure_problems(campaign: CampaignDef) -> Array[String]:
 
 
 ## Les suites possibles d'une situation : chaque passage où mènent les choix
-## proposés (réussite et échec d'un test), ou les issues du combat. Une
+## proposés que la bourse permet (réussite et échec d'un test), ou les issues du combat. Une
 ## défaite sans passage de défaite donne une suite vide : la partie finit.
 static func _targets(run: StoryRun) -> Array[StringName]:
 	var targets: Array[StringName] = []
@@ -100,7 +103,8 @@ static func _targets(run: StoryRun) -> Array[StringName]:
 			targets.append(run.passage().defeat_passage)
 		StoryRun.Status.CHOOSING:
 			for choice in run.choices():
-				targets.append_array(choice.targets())
+				if run.can_afford(choice):
+					targets.append_array(choice.targets())
 	return targets
 
 
@@ -134,7 +138,7 @@ static func _trapped(runs: Array[StoryRun], successors: Array[Array], ends: Arra
 
 
 ## Ce qui distingue deux situations : le passage, les drapeaux, les objets
-## reçus et la défaite.
+## reçus, la bourse et la défaite.
 static func _key(run: StoryRun) -> String:
 	var flag_names: Array[String] = []
 	for flag in run.flags:
@@ -145,4 +149,4 @@ static func _key(run: StoryRun) -> String:
 		for id in member.extra_items:
 			items.append("%s:%s" % [member.id, id])
 	items.sort()
-	return "%s|%s|%s|%s" % [run.passage_id, ",".join(flag_names), ",".join(items), run.defeated]
+	return "%s|%s|%s|%d|%s" % [run.passage_id, ",".join(flag_names), ",".join(items), run.gold, run.defeated]

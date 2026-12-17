@@ -504,3 +504,28 @@ func test_demo_console_lines() -> void:
 	assert_str(DemoTexts.replay_diverged(2, {}, DemoTexts.UNREADABLE_CHOICE)).is_equal(
 		"rejeu : le choix 2 ({  }) ne correspond plus au combat : choix illisible."
 	)
+
+
+# --- Récit : bourse et repos long --------------------------------------------
+
+
+func test_a_choice_label_tells_its_test_and_its_price() -> void:
+	var choice := ChoiceDef.new()
+	choice.text = "Payer le passeur"
+	assert_str(StoryTexts.choice_label(choice)).is_equal("Payer le passeur")
+	choice.cost = 5
+	assert_str(StoryTexts.choice_label(choice)).is_equal("Payer le passeur (5 po)")
+	choice.skill = &"persuasion"
+	choice.dc = 12
+	assert_str(StoryTexts.choice_label(choice)).is_equal("Payer le passeur (Persuasion, DD 12 ; 5 po)")
+
+
+func test_a_long_rest_line_tells_what_came_back() -> void:
+	var result := LongRestResult.new()
+	assert_str(LogTexts.long_rest_line("Roublard", result)).is_equal("Repos long : Roublard n'a besoin de rien.")
+	result.healed = 6
+	result.regained.append(DataRegistry.default().character(&"fighter_lvl1").feature(Feature.SECOND_WIND))
+	result.recharged[&"wand_of_magic_missiles"] = 4
+	assert_str(LogTexts.long_rest_line("Guerrier", result)).is_equal(
+		"Repos long : Guerrier regagne 6 PV et retrouve Second souffle. À l'aube : Baguette +4 charges."
+	)

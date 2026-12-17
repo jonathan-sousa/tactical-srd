@@ -123,6 +123,7 @@ static func wand_of_magic_missiles() -> MagicItemDef:
 	wand.charges = 7
 	wand.max_charges_per_use = 3
 	wand.crumbles_on_last_charge = true
+	wand.dawn_recharge = "1d6+1"
 	wand.spell = magic_missile()
 	return wand
 

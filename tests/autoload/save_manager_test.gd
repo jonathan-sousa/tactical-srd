@@ -123,6 +123,31 @@ const INVALID_SAVES: Array[Dictionary] = [
 		}
 	},
 	{"version": 7, "story": {"passage": "intro", "flags": [], "history": [], "rest_pending": false, "party": []}},
+	{
+		"version": 7,
+		"story":
+		{
+			"passage": "intro",
+			"flags": [],
+			"history": [],
+			"rest_pending": false,
+			"gold": 0,
+			"party": [{"def_id": "fighter_lvl1", "hp_current": 12, "resources": {}}]
+		}
+	},
+	{
+		"version": 7,
+		"story":
+		{
+			"passage": "intro",
+			"flags": [],
+			"history": [],
+			"rest_pending": false,
+			"long_rest_pending": false,
+			"gold": "dix",
+			"party": [{"def_id": "fighter_lvl1", "hp_current": 12, "resources": {}}]
+		}
+	},
 ]
 
 var _saves: SaveManagerScript
@@ -396,6 +421,8 @@ func test_v6_steps_become_passages() -> void:
 		assert_str(_story()["passage"]).override_failure_message(step).is_equal(cases[step])
 		assert_array(_story()["history"]).is_equal([cases[step]])
 		assert_bool(_story()["rest_pending"]).is_equal(step == "after_ambush")
+		assert_bool(_story()["long_rest_pending"]).is_false()
+		assert_int(_story()["gold"]).is_equal(0)
 		for legacy: String in ["story_step", "party", "pending_rest"]:
 			assert_bool(_saves.data.has(legacy)).override_failure_message(legacy).is_false()
 
@@ -630,6 +657,29 @@ func test_older_saves_know_no_monster_and_unknown_ids_are_forgotten() -> void:
 	_saves.reload()
 	assert_bool(_saves.restore_into(game)).is_true()
 	assert_array(game.known_monsters).contains_exactly([&"goblin_minion"])
+
+
+## Les dés du récit reprennent là où la sauvegarde les a laissés : recharger
+## ne change pas l'issue d'un test. Un état illisible les fait repartir au
+## hasard, sans refuser la sauvegarde.
+func test_story_dice_resume_from_the_save() -> void:
+	var game: GameStateScript = auto_free(GameStateScript.new())
+	game.setup(DataRegistry.load_from())
+	game.new_game()
+	game.story_dice = Dice.seeded(3)
+	_saves.write(SaveManagerScript.snapshot(game))
+	var expected := game.story_dice.roll_die(20)
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
+	var resumed: GameStateScript = auto_free(GameStateScript.new())
+	resumed.setup(DataRegistry.load_from())
+	assert_bool(_saves.restore_into(resumed)).is_true()
+	assert_int(resumed.story_dice.roll_die(20)).is_equal(expected)
+	var save := SaveManagerScript.snapshot(game)
+	save["story_dice"] = "beaucoup"
+	_saves.write(save)
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
+	assert_bool(_saves.restore_into(resumed)).is_true()
+	assert_object(resumed.story_dice).is_null()
 
 
 func test_invalid_known_monsters_are_corrupt() -> void:

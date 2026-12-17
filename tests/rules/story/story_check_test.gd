@@ -62,6 +62,21 @@ func test_a_passage_without_any_offered_choice_is_reported() -> void:
 	assert_bool(problems.any(func(problem: String) -> bool: return problem.contains("Aucun choix"))).is_true()
 
 
+## Un choix trop cher pour la bourse ne mène nulle part ; avec les pièces
+## trouvées en route, il devient possible.
+func test_a_choice_too_dear_for_the_purse_is_no_way_out() -> void:
+	var toll := _go(&"end")
+	toll.cost = 5
+	var problems := _problems([_passage(&"start", [toll]), _passage(&"end", [])])
+	assert_bool(problems.any(func(problem: String) -> bool: return problem.contains("Aucun choix"))).is_true()
+	var coins := StoryEffect.new()
+	coins.kind = StoryEffect.Kind.GAIN_GOLD
+	coins.gold = 5
+	var start := _passage(&"start", [toll])
+	start.effects = [coins]
+	assert_array(_problems([start, _passage(&"end", [])])).is_empty()
+
+
 func test_a_loop_without_exit_is_reported() -> void:
 	var problems := _problems([_passage(&"a", [_go(&"b")]), _passage(&"b", [_go(&"a")])])
 	assert_bool(problems.any(func(problem: String) -> bool: return problem.contains("Aucune fin"))).is_true()

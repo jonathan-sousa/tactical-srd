@@ -174,3 +174,90 @@ func test_a_run_that_does_not_fit_the_campaign_is_refused() -> void:
 			. override_failure_message(str(broken))
 			. is_null()
 		)
+
+
+# --- Repos long et bourse --------------------------------------------------------
+
+
+func _effect(kind: StoryEffect.Kind, gold: int = 0) -> StoryEffect:
+	var effect := StoryEffect.new()
+	effect.kind = kind
+	effect.gold = gold
+	return effect
+
+
+func _go(text: String, target: StringName, cost: int = 0) -> ChoiceDef:
+	var choice := ChoiceDef.new()
+	choice.text = text
+	choice.target = target
+	choice.cost = cost
+	return choice
+
+
+## Un camp (repos long, 10 po trouvées) ; le passeur coûte 15 po, la route
+## est gratuite mais un péage y prend 25 po (moins si la bourse est plus
+## légère).
+func _camp_run() -> StoryRun:
+	var camp := PassageDef.new()
+	camp.id = &"camp"
+	camp.effects = [_effect(StoryEffect.Kind.LONG_REST), _effect(StoryEffect.Kind.GAIN_GOLD, 10)]
+	camp.choices = [_go("Payer le passeur", &"ferry", 15), _go("Marcher", &"road")]
+	var road := PassageDef.new()
+	road.id = &"road"
+	road.effects = [_effect(StoryEffect.Kind.PAY_GOLD, 25)]
+	var ferry := PassageDef.new()
+	ferry.id = &"ferry"
+	var campaign := CampaignDef.new()
+	campaign.party = _campaign.party
+	campaign.first_passage = &"camp"
+	campaign.passages = [camp, road, ferry]
+	return StoryRun.start(campaign, _definitions())
+
+
+func test_a_long_rest_effect_waits_for_its_dice() -> void:
+	_story = _camp_run()
+	assert_int(_story.status()).is_equal(StoryRun.Status.RESTING)
+	_story.party[FIGHTER].hp = 2
+	var results := _story.long_rest(_dice([]))
+	assert_int(results[FIGHTER].healed).is_equal(_story.definitions[FIGHTER].max_hp - 2)
+	assert_int(_story.party[FIGHTER].hp).is_equal(_story.definitions[FIGHTER].max_hp)
+	assert_int(_story.status()).is_equal(StoryRun.Status.CHOOSING)
+
+
+## Un choix trop cher reste proposé, mais ne se joue pas ; un choix payé
+## vide la bourse d'autant.
+func test_a_choice_costs_gold() -> void:
+	_story = _camp_run()
+	_story.long_rest(_dice([]))
+	assert_int(_story.gold).is_equal(10)
+	assert_array(_texts()).is_equal(["Payer le passeur", "Marcher"])
+	assert_bool(_story.can_afford(_choice("Payer le passeur"))).is_false()
+	assert_bool(_story.can_afford(_choice("Marcher"))).is_true()
+	_story.gold = 20
+	_story.choose(_choice("Payer le passeur"), FIGHTER, _dice([]))
+	assert_str(_story.passage_id).is_equal("ferry")
+	assert_int(_story.gold).is_equal(5)
+
+
+## On ne paie jamais plus que la bourse ne contient.
+func test_paying_stops_at_an_empty_purse() -> void:
+	_story = _camp_run()
+	_story.long_rest(_dice([]))
+	_story.choose(_choice("Marcher"), FIGHTER, _dice([]))
+	assert_int(_story.gold).is_equal(0)
+
+
+func test_the_purse_and_the_long_rest_are_written_and_read_back() -> void:
+	_story = _camp_run()
+	var campaign := _story.campaign
+	var read := StoryRun.from_dict(JSON.parse_string(JSON.stringify(_story.to_dict())), campaign, _definitions())
+	assert_int(read.gold).is_equal(10)
+	assert_bool(read.long_rest_pending).is_true()
+	for change: Array in [["gold", -1], ["gold", 1.5], ["gold", "10"], ["long_rest_pending", null]]:
+		var broken := _story.to_dict()
+		broken[change[0]] = change[1]
+		(
+			assert_object(StoryRun.from_dict(broken, campaign, _definitions()))
+			. override_failure_message(str(change))
+			. is_null()
+		)

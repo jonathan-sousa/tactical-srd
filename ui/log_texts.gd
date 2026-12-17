@@ -516,6 +516,31 @@ static func short_rest_line(name: String, result: ShortRestResult) -> String:
 	return "Repos court : %s %s." % [name, " et ".join(parts)]
 
 
+## Repos long : « Repos long : Roublard regagne 6 PV et retrouve
+## Inspiration héroïque. À l'aube : Baguette +4 charges. »
+static func long_rest_line(name: String, result: LongRestResult) -> String:
+	var parts: PackedStringArray = []
+	if result.healed > 0:
+		parts.append("regagne %d PV" % result.healed)
+	if not result.regained.is_empty():
+		var names: PackedStringArray = []
+		for feature in result.regained:
+			names.append(feature.display_name)
+		parts.append("retrouve %s" % ", ".join(names))
+	var line := "Repos long : %s %s." % [name, " et ".join(parts)]
+	if parts.is_empty():
+		line = "Repos long : %s n'a besoin de rien." % name
+	var charges: PackedStringArray = []
+	for id: StringName in result.recharged:
+		var item := DataRegistry.default().item(id)
+		var count: int = result.recharged[id]
+		var item_name := item.short_name if not item.short_name.is_empty() else item.display_name
+		charges.append("%s +%d charge%s" % [item_name, count, "s" if count > 1 else ""])
+	if not charges.is_empty():
+		line += " À l'aube : %s." % ", ".join(charges)
+	return line
+
+
 static func recovered_line(event: CombatantRecoveredEvent) -> String:
 	return (
 		"%s, stabilisé, reprend connaissance au bout de %d heure%s, à 1 PV."

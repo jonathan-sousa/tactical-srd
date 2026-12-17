@@ -29,6 +29,20 @@ static func seeded(seed_value: int) -> Dice:
 	return Dice.new(rng)
 
 
+## Reprend des dés là où `state()` les a laissés : la suite des résultats
+## continue à l'identique (les dés du récit, relus de la sauvegarde).
+static func from_state(value: int) -> Dice:
+	var rng := RandomNumberGenerator.new()
+	rng.state = value
+	return Dice.new(rng)
+
+
+## Où en est le générateur. Note : un entier de 64 bits ; écrit en JSON, il
+## doit passer par du texte, les nombres JSON se relisant en flottants.
+func state() -> int:
+	return _rng.state
+
+
 ## Lance un dé à `sides` faces (résultat entre 1 et `sides`).
 func roll_die(sides: int) -> int:
 	assert(sides >= 2, "Un dé doit avoir au moins 2 faces.")
