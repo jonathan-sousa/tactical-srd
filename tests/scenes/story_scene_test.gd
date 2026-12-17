@@ -302,3 +302,86 @@ func test_the_last_passage_ends_the_story() -> void:
 	assert_bool(GameState.story_completed).is_true()
 	await _wait_for_scene_change()
 	assert_array(_opened).contains_exactly([SceneRouter.MENU])
+
+
+## Le dernier passage des gobelins : leurs pièces remplissent la bourse,
+## affichée en haut à gauche, et le narrateur le dit après les répliques.
+func test_the_goblin_coins_fill_the_purse() -> void:
+	_start_run(&"goblin_band")
+	GameState.run.enter(&"victory")
+	await _open_scene()
+	assert_str(_scene.purse_text()).is_equal("Bourse : 20 po")
+	var last := GameState.passage().lines.size()
+	while _scene.current_index() < last:
+		_scene.advance()
+	assert_str((_scene.get_node("%TextLabel") as Label).text).is_equal("Le groupe gagne 20 po.")
+
+
+## Un camp de test : repos long, 10 po trouvées ; le passeur coûte 15 po.
+func _start_camp() -> void:
+	var line := DialogueLine.new()
+	line.speaker = Texts.NARRATOR
+	line.text = "Le groupe campe au bord du fleuve."
+	var camp := PassageDef.new()
+	camp.id = &"camp"
+	camp.lines = [line]
+	for kind: StoryEffect.Kind in [StoryEffect.Kind.LONG_REST, StoryEffect.Kind.GAIN_GOLD]:
+		var effect := StoryEffect.new()
+		effect.kind = kind
+		effect.gold = 10
+		camp.effects.append(effect)
+	for option: Array in [["Payer le passeur", &"ferry", 15], ["Marcher", &"road", 0]]:
+		var choice := ChoiceDef.new()
+		choice.text = option[0]
+		choice.target = option[1]
+		choice.cost = option[2]
+		camp.choices.append(choice)
+	var road := PassageDef.new()
+	road.id = &"road"
+	road.lines = [line]
+	var ferry := PassageDef.new()
+	ferry.id = &"ferry"
+	var campaign := CampaignDef.new()
+	campaign.party = GameState.campaign.party
+	campaign.first_passage = &"camp"
+	campaign.passages = [camp, road, ferry]
+	var definitions := GameState.party_definitions()
+	var party: Array[PartyMember] = []
+	for definition in definitions:
+		var member := PartyMember.fresh(definition)
+		party.append(member)
+	party[0].hp = 4
+	GameState.run = StoryRun.new()
+	GameState.run.campaign = campaign
+	GameState.run.definitions = definitions
+	GameState.run.party = party
+	GameState.run.enter(&"camp")
+	GameState.story_completed = false
+	GameState.story_dice = FixedDice.new([] as Array[int])
+
+
+## Le repos long se prend sans question et le narrateur le raconte ; le
+## choix trop cher est grisé avec son prix, et ne se joue pas.
+func test_a_long_rest_then_a_choice_too_dear_for_the_purse() -> void:
+	_start_camp()
+	await _open_scene()
+	assert_object(_question()).is_null()
+	assert_int(GameState.party[0].hp).is_equal(GameState.party_definitions()[0].max_hp)
+	assert_str(_scene.purse_text()).is_equal("Bourse : 10 po")
+	for i in 20:
+		_scene.advance()
+	_scene.toggle_history()
+	var history := (_scene.get_node("%HistoryTextLabel") as RichTextLabel).get_parsed_text()
+	assert_str(history).contains("Le groupe gagne 10 po.")
+	assert_str(history).contains("Repos long : Guerrier regagne 8 PV.")
+	assert_str(history).contains("Repos long : Roublard n'a besoin de rien.")
+	_scene.toggle_history()
+	assert_array(Array(_scene.choice_texts())).contains_exactly(["Payer le passeur (15 po) (1)", "Marcher (2)"])
+	assert_bool(_scene.is_choice_disabled(0)).is_true()
+	assert_bool(_scene.is_choice_disabled(1)).is_false()
+	_scene.press_choice(0)
+	_runner.simulate_key_pressed(KEY_1)
+	await _runner.await_input_processed()
+	assert_str(GameState.run.passage_id).is_equal("camp")
+	_scene.press_choice(1)
+	assert_str(GameState.run.passage_id).is_equal("road")

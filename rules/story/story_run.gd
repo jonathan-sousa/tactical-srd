@@ -1,14 +1,16 @@
 ## Une partie du récit, façon livre-jeu : le passage en cours (PassageDef),
 ## les drapeaux levés par les effets, le groupe et l'historique des passages
-## lus. État pur, sans écran : la scène du récit (jalon L3) l'affiche et lui
+## lus, la bourse du groupe. État pur, sans écran : la scène du récit (jalon L3) l'affiche et lui
 ## transmet les gestes du joueur.
 ##
 ## Ce qu'il attend du joueur (`status`) :
 ## - CHOOSING : un choix parmi `choices()`, seulement ceux dont les
-##   conditions sont remplies (les autres sont cachés) ;
+##   conditions sont remplies (les autres sont cachés) ; un choix trop cher
+##   pour la bourse est proposé, mais ne peut pas être joué (`can_afford`) ;
 ## - TESTING : la réponse à une question du test en cours (`check`, voir
 ##   SkillCheck), puis la suite selon sa réussite ;
-## - RESTING : qui dépense son dé de vie au repos court (`rest`) ;
+## - RESTING : un repos à prendre, le long (`long_rest`) avant le court,
+##   où chacun dit s'il dépense son dé de vie (`rest`) ;
 ## - FIGHTING : l'issue du combat du passage (`finish_combat`) ;
 ## - ENDED, DEFEATED : la partie est finie (une fin, ou une défaite sans
 ##   passage de défaite : l'écran de défaite).
@@ -26,6 +28,9 @@ var flags: Array[StringName] = []
 ## Passages lus, dans l'ordre, le passage en cours compris.
 var history: Array[StringName] = []
 var rest_pending := false
+var long_rest_pending := false
+## Pièces d'or du groupe.
+var gold := 0
 ## Le test en cours, `null` hors d'un test.
 var check: SkillCheck
 ## Le dernier test fini, pour la carte de jet ; `null` avant le premier.
@@ -55,7 +60,7 @@ func status() -> Status:
 		return Status.DEFEATED
 	if check != null:
 		return Status.TESTING
-	if rest_pending:
+	if rest_pending or long_rest_pending:
 		return Status.RESTING
 	if passage().encounter != null:
 		return Status.FIGHTING
@@ -93,12 +98,19 @@ func carries(item_id: StringName) -> bool:
 	return false
 
 
-## Joue `choice`. Avec un test, le personnage `roller` (indice dans le
+## La bourse suffit-elle à payer ce choix ?
+func can_afford(choice: ChoiceDef) -> bool:
+	return gold >= choice.cost
+
+
+## Joue `choice`, en payant son prix. Avec un test, le personnage `roller` (indice dans le
 ## groupe) le tente, aidé d'office par un allié qui maîtrise la compétence
 ## (`helper`), sauf si le choix l'interdit ; la suite attend les réponses du
 ## test (TESTING), puis va au passage de la réussite ou de l'échec.
 func choose(choice: ChoiceDef, roller: int, dice: Dice) -> void:
 	assert(choices().has(choice), "Ce choix n'est pas proposé.")
+	assert(can_afford(choice), "La bourse ne suffit pas.")
+	gold -= choice.cost
 	if not choice.has_test():
 		enter(choice.target)
 		return
@@ -143,10 +155,20 @@ func best_roller(choice: ChoiceDef) -> int:
 	return best
 
 
+## Repos long en attente (voir LongRest) : rend ce que chacun a récupéré.
+func long_rest(dice: Dice) -> Array[LongRestResult]:
+	assert(long_rest_pending, "Aucun repos long en attente.")
+	var results: Array[LongRestResult] = []
+	for i in party.size():
+		results.append(LongRest.take(party[i], definitions[i], dice))
+	long_rest_pending = false
+	return results
+
+
 ## Repos court en attente : `spend[i]` vrai si le personnage i dépense son
 ## dé de vie (voir ShortRest).
 func rest(spend: Array[bool], dice: Dice) -> Array[ShortRestResult]:
-	assert(rest_pending, "Aucun repos en attente.")
+	assert(rest_pending and not long_rest_pending, "Aucun repos court en attente, ou le repos long d'abord.")
 	var results: Array[ShortRestResult] = []
 	for i in party.size():
 		var spends := spend[i] if i < spend.size() else false
@@ -195,6 +217,8 @@ func to_dict() -> Dictionary:
 		"history": read,
 		"party": PartyMember.to_dict_list(party),
 		"rest_pending": rest_pending,
+		"long_rest_pending": long_rest_pending,
+		"gold": gold,
 	}
 
 
@@ -213,6 +237,10 @@ static func from_dict(raw: Variant, p_campaign: CampaignDef, p_definitions: Arra
 	var read: Variant = _names(dict.get("history"))
 	if flag_names == null or read == null or typeof(dict.get("rest_pending")) != TYPE_BOOL:
 		return null
+	if typeof(dict.get("long_rest_pending")) != TYPE_BOOL:
+		return null
+	if not RecordFields.is_whole_number(dict.get("gold")) or int(dict["gold"]) < 0:
+		return null
 	var members := PartyMember.from_dict_list(dict.get("party"))
 	if members.size() != p_definitions.size():
 		return null
@@ -228,10 +256,13 @@ static func from_dict(raw: Variant, p_campaign: CampaignDef, p_definitions: Arra
 	run.flags.assign(flag_names as Array)
 	run.history.assign(read as Array)
 	run.rest_pending = dict["rest_pending"]
+	run.long_rest_pending = dict["long_rest_pending"]
+	run.gold = int(dict["gold"])
 	return run
 
 
-## Copie de la partie, entre deux passages : le groupe, les drapeaux. Sert
+## Copie de la partie, entre deux passages : le groupe, les drapeaux, la
+## bourse. Sert
 ## à StoryCheck, qui explore toutes les suites.
 func copy() -> StoryRun:
 	var run := StoryRun.new()
@@ -243,6 +274,8 @@ func copy() -> StoryRun:
 	run.flags = flags.duplicate()
 	run.history = history.duplicate()
 	run.rest_pending = rest_pending
+	run.long_rest_pending = long_rest_pending
+	run.gold = gold
 	run.defeated = defeated
 	return run
 
@@ -265,6 +298,12 @@ func enter(id: StringName) -> void:
 						member.receive(effect.item)
 			StoryEffect.Kind.SHORT_REST:
 				rest_pending = true
+			StoryEffect.Kind.LONG_REST:
+				long_rest_pending = true
+			StoryEffect.Kind.GAIN_GOLD:
+				gold += effect.gold
+			StoryEffect.Kind.PAY_GOLD:
+				gold -= mini(effect.gold, gold)
 
 
 ## Une liste de noms écrite par `to_dict`, ou `null` si elle n'en est pas

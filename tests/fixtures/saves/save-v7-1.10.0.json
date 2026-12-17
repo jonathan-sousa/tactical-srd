@@ -5,11 +5,13 @@
   "saved_at": "2026-12-17T11:56:02Z",
   "story": {
     "flags": [],
+    "gold": 0,
     "history": [
       "intro",
       "after_ambush",
       "wand_found"
     ],
+    "long_rest_pending": false,
     "party": [
       {
         "ammunition": {},
@@ -45,5 +47,6 @@
     "rest_pending": false
   },
   "story_completed": false,
+  "story_dice": "8692710809523302471",
   "version": 7
 }

@@ -129,4 +129,5 @@
 [démo] Roublard : J'ai retrouvé le coffre de la caravane. Je n'y ai pas touché. Presque pas.
 [démo] Guerrier : Garde la monnaie pour la route. Pierrefeu est encore loin.
 [démo] Narrateur : Sur le col, la fumée se dissipe. La route de Pierrefeu est libre.
+[démo] Narrateur : Le groupe gagne 20 po.
 [démo] fin de la démo.

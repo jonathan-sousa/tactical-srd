@@ -23,6 +23,17 @@ func test_same_seed_gives_same_results() -> void:
 	)
 
 
+## Les dés du récit se sauvegardent par l'état du générateur : repris de cet
+## état, même au travers d'un texte, ils donnent la même suite.
+func test_dice_resume_from_their_state() -> void:
+	var dice := Dice.seeded(7)
+	for i in 5:
+		dice.roll_die(20)
+	var resumed := Dice.from_state(str(dice.state()).to_int())
+	for i in 20:
+		assert_int(resumed.roll_die(20)).is_equal(dice.roll_die(20))
+
+
 # --- Expressions -------------------------------------------------------------
 
 

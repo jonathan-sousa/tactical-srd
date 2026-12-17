@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
 [ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
 [ext_resource type="Texture2D" path="res://assets/sprites/fighter.png" id="5_fighter"]
 [ext_resource type="Texture2D" path="res://assets/sprites/rogue.png" id="5_rogue"]
 
@@ -27,7 +28,13 @@ script = ExtResource("2_line")
 speaker = "Narrateur"
 text = "Sur le col, la fumée se dissipe. La route de Pierrefeu est libre."
 
+[sub_resource type="Resource" id="Effect_gold"]
+script = ExtResource("3_effect")
+kind = 5
+gold = 20
+
 [resource]
 script = ExtResource("1_passage")
 id = &"victory"
 lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_gold")])

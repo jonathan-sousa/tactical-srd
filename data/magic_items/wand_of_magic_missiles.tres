@@ -18,4 +18,5 @@ ground_icon = SubResource("AtlasTexture_icon")
 charges = 7
 max_charges_per_use = 3
 crumbles_on_last_charge = true
+dawn_recharge = "1d6+1"
 spell = ExtResource("2_spell")

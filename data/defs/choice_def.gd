@@ -8,6 +8,10 @@ extends Resource
 
 ## Ce que lit le joueur.
 @export var text: String
+## Pièces d'or payées par le groupe en faisant ce choix : sans assez dans
+## la bourse, le choix est proposé mais grisé (décision du commanditaire,
+## 2026-12-17).
+@export var cost: int = 0
 ## Toutes doivent être remplies pour que le choix soit proposé.
 @export var conditions: Array[StoryCondition] = []
 ## Passage suivant, pour un choix sans test.

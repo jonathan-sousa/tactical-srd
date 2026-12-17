@@ -27,8 +27,7 @@ var campaign: CampaignDef
 var run: StoryRun
 var story_completed := false
 ## PV et ressources de chaque personnage, dans l'ordre du groupe (ceux de
-## `run`). Il n'y a pas de repos long : ce qui ne revient qu'avec lui est
-## compté sur toute la partie.
+## `run`).
 var party: Array[PartyMember]:
 	get:
 		if run == null:
@@ -38,8 +37,10 @@ var party: Array[PartyMember]:
 ## Types de monstres étudiés (action Étudier), par id de fiche : connus pour
 ## toute la partie. Sauvegardé.
 var known_monsters: Array[StringName] = []
-## Dés du récit (tests de compétence, repos court). Aléatoires, sauf en
-## mode démo (graine) et en test. Pas encore sauvegardés (jalon L4).
+## Dés du récit (tests de compétence, repos). Aléatoires, sauf en mode
+## démo (graine) et en test. Sauvegardés par leur état (`dice_state`) : une
+## partie reprise relance les mêmes dés, si bien que recharger ne change pas
+## l'issue d'un test.
 var story_dice: Dice
 
 
@@ -95,13 +96,15 @@ func new_game() -> void:
 ## Reprend une partie sauvegardée (StoryRun.to_dict). Faux si elle ne
 ## correspond plus aux données du jeu (passage disparu, groupe différent).
 ## Un monstre inconnu du registre est oublié.
-func restore(saved_run: Dictionary, completed: bool, known: Array[StringName] = []) -> bool:
+## `dice_state` : l'état des dés du récit (`dice_state`) ; vide, ils
+## repartent au hasard.
+func restore(saved_run: Dictionary, completed: bool, known: Array[StringName] = [], dice_state: String = "") -> bool:
 	var restored := StoryRun.from_dict(saved_run, campaign, party_definitions())
 	if restored == null:
 		return false
 	run = restored
 	story_completed = completed
-	story_dice = null
+	story_dice = Dice.from_state(dice_state.to_int()) if dice_state.is_valid_int() else null
 	known_monsters.clear()
 	for id in known:
 		if registry.character(id) != null and not known_monsters.has(id):
@@ -138,6 +141,14 @@ func rest_candidates() -> Array[int]:
 		if ShortRest.can_spend_hit_die(party[i], definitions[i]):
 			found.append(i)
 	return found
+
+
+## Prend le repos long en attente (StoryRun.long_rest). Rend ce que chacun
+## a récupéré.
+func take_long_rest() -> Array[LongRestResult]:
+	var results := run.long_rest(_dice())
+	progress_changed.emit()
+	return results
 
 
 ## Prend le repos court en attente : `spend[i]` vrai si le personnage i
@@ -205,6 +216,11 @@ func go_to_current() -> void:
 func _progressed() -> void:
 	if run.status() != StoryRun.Status.TESTING:
 		progress_changed.emit()
+
+
+## L'état des dés du récit, en texte pour la sauvegarde (Dice.state).
+func dice_state() -> String:
+	return str(_dice().state())
 
 
 func _dice() -> Dice:

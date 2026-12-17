@@ -1,19 +1,23 @@
 ## Écran du récit, façon livre-jeu : joue le passage en cours de la partie
 ## (GameState.run, voir StoryRun).
 ##
-## 1. Un repos court en attente : le joueur dit d'abord qui dépense son dé
-##    de vie (une question par personnage blessé).
+## 1. Un repos en attente : le repos long se prend seul ; au repos court,
+##    le joueur dit d'abord qui dépense son dé de vie (une question par
+##    personnage blessé).
 ## 2. Les répliques du passage, écrites lettre par lettre ; clic ou Entrée
-##    affiche toute la réplique, puis passe à la suivante. Après un repos,
-##    le narrateur dit ce que chacun a récupéré.
+##    affiche toute la réplique, puis passe à la suivante. Le narrateur dit
+##    ensuite ce que le groupe a gagné ou payé, et ce que chacun a récupéré
+##    au repos.
 ## 3. Selon le passage : ses choix (touches 1 à 9), son combat, ou la fin de
-##    l'histoire. Un choix qui demande un test fait d'abord choisir qui le
+##    l'histoire. Un choix trop cher pour la bourse est grisé, avec son
+##    prix. Un choix qui demande un test fait d'abord choisir qui le
 ##    tente, avec la chance de chacun ; le jet s'affiche sur la carte de jet
 ##    et ses questions (Chance, Inspiration) se posent comme en combat, sauf
 ##    si le réglage « Choix pendant les jets » décide pour le joueur.
 ##
 ## « Passer » (Tab) saute les répliques du passage ; « Historique » (H)
-## montre les répliques déjà lues sur cet écran.
+## montre les répliques déjà lues sur cet écran. La bourse du groupe
+## s'affiche en haut à gauche dès qu'elle contient des pièces.
 ##
 ## La scène ne calcule aucune règle : elle demande à GameState, qui joue la
 ## partie.
@@ -57,6 +61,8 @@ var _autoplay_wait := 0.0
 @onready var _choice_list: VBoxContainer = %ChoiceList
 @onready var _roll_card: RollCard = %RollCard
 @onready var _box: PanelContainer = $Box
+@onready var _purse_panel: PanelContainer = %PursePanel
+@onready var _purse_label: Label = %PurseLabel
 
 
 func _ready() -> void:
@@ -69,6 +75,7 @@ func _ready() -> void:
 	_history_button.shortcut = KeyMap.shortcut(KEY_H)
 	_history_button.pressed.connect(toggle_history)
 	_choice_panel.hide()
+	_purse_panel.hide()
 	_apply_text_size()
 	Settings.large_text_changed.connect(func(_enabled: bool) -> void: _apply_text_size())
 	if not lines.is_empty():
@@ -82,8 +89,18 @@ func _ready() -> void:
 ## Joue le passage en cours : le repos en attente, les répliques, puis la
 ## suite (choix, combat ou fin).
 func _play_passage() -> void:
+	_show_purse()
 	var told: Array[DialogueLine] = GameState.passage().lines.duplicate()
-	if GameState.run.status() == StoryRun.Status.RESTING:
+	for effect in GameState.passage().effects:
+		var gold_line := StoryTexts.gold_line(effect)
+		if not gold_line.is_empty():
+			told.append(_narration(gold_line))
+	if GameState.run.long_rest_pending:
+		var results := GameState.take_long_rest()
+		var definitions := GameState.party_definitions()
+		for i in results.size():
+			told.append(_narration(LogTexts.long_rest_line(definitions[i].display_name, results[i])))
+	if GameState.run.rest_pending:
 		told.append_array(_rest_report(await _ask_short_rest()))
 	if not told.is_empty():
 		_play_lines(told)
@@ -235,14 +252,19 @@ func _finish_lines() -> void:
 
 ## Les choix du passage, un bouton chacun.
 func _show_choices() -> void:
-	var choices := GameState.run.choices()
+	var run := GameState.run
+	var choices := run.choices()
 	_clear_choices()
+	var first := -1
 	for i in choices.size():
 		var choice := choices[i]
-		_add_choice_button(StoryTexts.choice_label(choice), i, func() -> void: _on_choice_pressed(choice))
-	_open_choices(0)
-	if Autoplay.enabled:
-		Autoplay.later(self, func() -> void: _on_choice_pressed(choices[0]))
+		var button := _add_choice_button(StoryTexts.choice_label(choice), i, func() -> void: _on_choice_pressed(choice))
+		button.disabled = not run.can_afford(choice)
+		if first < 0 and not button.disabled:
+			first = i
+	_open_choices(maxi(first, 0))
+	if Autoplay.enabled and first >= 0:
+		Autoplay.later(self, func() -> void: _on_choice_pressed(choices[first]))
 
 
 ## Le texte des boutons proposés (choix, ou qui tente le test).
@@ -256,13 +278,14 @@ func choice_texts() -> PackedStringArray:
 
 
 ## Appuie sur le bouton numéro `index` (compté à partir de 0), comme le
-## joueur : pour les tests.
+## joueur, sans effet s'il est grisé : pour les tests.
 func press_choice(index: int) -> void:
 	var buttons: Array[Button] = []
 	for child in _choice_list.get_children():
 		if child is Button and not child.is_queued_for_deletion():
 			buttons.append(child as Button)
-	buttons[index].pressed.emit()
+	if not buttons[index].disabled:
+		buttons[index].pressed.emit()
 
 
 func _on_choice_pressed(choice: ChoiceDef) -> void:
@@ -324,7 +347,7 @@ func _on_roller_chosen(choice: ChoiceDef, roller: int) -> void:
 	_play_passage()
 
 
-func _add_choice_button(text: String, index: int, on_pressed: Callable) -> void:
+func _add_choice_button(text: String, index: int, on_pressed: Callable) -> Button:
 	var button := Button.new()
 	button.text = PromptTexts.choice_option(text, index + 1) if index < CHOICE_KEYS.size() else text
 	if index < CHOICE_KEYS.size():
@@ -332,6 +355,7 @@ func _add_choice_button(text: String, index: int, on_pressed: Callable) -> void:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.pressed.connect(on_pressed)
 	_choice_list.add_child(button)
+	return button
 
 
 func _clear_choices() -> void:
@@ -387,11 +411,36 @@ func _rest_report(report: Array[ShortRestResult]) -> Array[DialogueLine]:
 	var told: Array[DialogueLine] = []
 	var definitions := GameState.party_definitions()
 	for i in report.size():
-		var narration := DialogueLine.new()
-		narration.speaker = Texts.NARRATOR
-		narration.text = LogTexts.short_rest_line(definitions[i].display_name, report[i])
-		told.append(narration)
+		told.append(_narration(LogTexts.short_rest_line(definitions[i].display_name, report[i])))
 	return told
+
+
+func _narration(text: String) -> DialogueLine:
+	var narration := DialogueLine.new()
+	narration.speaker = Texts.NARRATOR
+	narration.text = text
+	return narration
+
+
+## La bourse, en haut à gauche, dès qu'elle contient des pièces.
+func _show_purse() -> void:
+	var gold := GameState.run.gold
+	_purse_label.text = StoryTexts.purse(gold)
+	_purse_panel.visible = gold > 0
+
+
+## Le texte de la bourse, vide quand elle est cachée : pour les tests.
+func purse_text() -> String:
+	return _purse_label.text if _purse_panel.visible else ""
+
+
+## Le bouton numéro `index` est-il grisé ? Pour les tests.
+func is_choice_disabled(index: int) -> bool:
+	var buttons: Array[Button] = []
+	for child in _choice_list.get_children():
+		if child is Button and not child.is_queued_for_deletion():
+			buttons.append(child as Button)
+	return buttons[index].disabled
 
 
 ## Panneau Oui / Non posé au-dessus du récit, le temps de la réponse.

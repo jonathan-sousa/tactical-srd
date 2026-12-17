@@ -101,6 +101,21 @@ unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 
+[node name="PursePanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 64.0
+offset_bottom = 64.0
+mouse_filter = 2
+
+[node name="PurseLabel" type="Label" parent="PursePanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+
 [node name="HistoryPanel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 visible = false
