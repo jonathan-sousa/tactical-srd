@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rogue.png" id="5_rogue"]
+[ext_resource type="Resource" path="res://data/encounters/goblin_band.tres" id="6_encounter"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Tobin se glisse de rocher en rocher, le Guerrier sur ses talons. Ils atteignent la palissade sans un bruit."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Roublard"
+portrait = ExtResource("5_rogue")
+text = "Ils ne nous ont pas vus. Pas encore."
+
+[resource]
+script = ExtResource("1_passage")
+id = &"ridge_unseen"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+encounter = ExtResource("6_encounter")
+victory_passage = &"victory"

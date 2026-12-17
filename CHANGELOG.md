@@ -4,7 +4,20 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Ajouté
+
+- Récit en livre-jeu : après les répliques d'un passage viennent ses choix (touches 1 à 9). Un choix qui demande un test de compétence affiche la compétence et la difficulté, puis demande qui le tente, avec la chance de réussir de chacun et l'allié qui l'aide (avantage) ; le jet s'affiche sur la carte de jet, et la Chance du Halfelin et l'Inspiration héroïque s'y proposent comme en combat.
+- Deux choix dans l'histoire des gobelins. Après l'embuscade, il faut fouiller les caisses (Perception DD 10) pour trouver la baguette : un échec fait partir sans elle. Avant la bande, monter tout droit ou longer la crête (Discrétion DD 12) ; seul le récit change, le combat est le même.
+
+### Modifié
+
+- L'écran du dialogue devient l'écran du récit : même boîte de répliques (Tab passe les répliques du passage, H ouvre l'historique de tout ce qui a été lu), suivie des choix. L'introduction mène directement à l'embuscade.
+- Le réglage « Choix en combat » devient « Choix pendant les jets » : il vaut aussi pour les tests du récit. Le fichier des options ne change pas.
+- La sauvegarde passe en version 7 : elle garde la partie du récit (passage, drapeaux, passages lus, groupe, repos en attente). Une sauvegarde v6 reprend au même endroit ; arrêtée sur l'embuscade, elle reprend à l'introduction, qui finit sur ce combat.
+
 ### Technique
+
+- L'histoire des gobelins devient la première campagne, dans `data/campaigns/goblins/` (un passage par fichier). `StoryDef`, `StoryStep`, `DialogueDef` et `data/dialogues/` disparaissent ; le message de défaite passe dans `CampaignDef`, les répliques dans `PassageDef.lines`. `GameState` tient la partie du récit (`StoryRun`) et vérifie la campagne au démarrage (`StoryCheck`) ; un test vérifie chaque campagne de `data/campaigns/`. Les journaux de la démo sont réécrits : ils jouent la fouille et la montée, avec les mêmes combats.
 
 - Passages et choix du récit, façon livre-jeu, encore sans écran. Fiches `CampaignDef` (le groupe, le premier passage, les passages), `PassageDef` (un par fichier : texte, illustration, effets à l'arrivée, choix ou combat avec un passage de victoire et un de défaite), `ChoiceDef` (un passage suivant, ou un test de compétence avec une suite de réussite et une d'échec, et le droit d'agir seul), `StoryCondition` (drapeau levé, drapeau baissé, objet porté ; un choix dont une condition manque est caché) et `StoryEffect` (drapeau, objet donné, repos court). `StoryRun` (`rules/story/`) joue une partie et s'écrit pour la sauvegarde ; `StoryCheck` vérifie qu'une campagne se termine toujours, et des parties automatiques le confirment sur une campagne d'essai (`tests/fixtures/campaign/`).
 - Test de compétence hors combat, pour le récit de la 1.10.0 : `SkillCheck` (`rules/story/`) fait tenter une compétence à un personnage du groupe, avec le même jet qu'en combat (`D20Test`, désormais possible sans combattant) : bonus de la fiche, désavantage d'armure en Discrétion, avantage de l'aide d'un allié qui maîtrise la compétence, puis la Chance du Halfelin et l'Inspiration héroïque, qu'il demande lui-même. Un test joue les mêmes dés par le chemin du combat et par celui du récit, et compare le dé, le total, l'issue et l'Inspiration dépensée. Rien ne change encore à l'écran.

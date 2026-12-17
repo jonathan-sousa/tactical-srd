@@ -6,9 +6,9 @@
 ## mode démo ne lit pas les réglages du joueur et sauvegarde dans son propre
 ## fichier : la partie ne dépend que de la graine.
 ##
-## Les journaux de référence (tests/fixtures/demo_logs/) ont été écrits par
-## la 1.8.6. La 1.9.0 ne change que la présentation : ils doivent rester
-## identiques ligne à ligne. Seul un changement voulu des règles, de l'IA ou
+## Les journaux de référence (tests/fixtures/demo_logs/) ont été réécrits
+## par la 1.10.0 (jalon L3 : la fouille et l'approche de la crête, les
+## combats inchangés). Ils doivent rester identiques ligne à ligne. Seul un changement voulu des règles, de l'IA ou
 ## de l'histoire les réécrit, avec scripts/write_demo_logs.gd.
 extends RefCounted
 

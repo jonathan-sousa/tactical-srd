@@ -44,7 +44,8 @@ var record_path := "user://replays/last_combat.json"
 ## histoire et hors rejeu).
 var encounter_override: EncounterDef
 ## Ce qui se passe à la fin d'un combat de l'histoire. Par défaut,
-## GameState.finish_step ; les tests le remplacent pour ne pas changer de scène.
+## GameState.finish_combat ; les tests le remplacent pour ne pas changer de
+## scène.
 var on_story_end: Callable
 ## Ce qui se passe quand le combat demandé ne peut pas se monter (rencontre
 ## ou fiche introuvable), reçoit le CombatSetup. Par défaut, un rejeu ou une
@@ -176,7 +177,7 @@ func _ready() -> void:
 	if dice == null:
 		dice = Dice.seeded(seed_value)
 	if not on_story_end.is_valid():
-		on_story_end = GameState.finish_step
+		on_story_end = GameState.finish_combat
 	_start_state(setup)
 	_build_views(setup.encounter)
 	_connect_views()
@@ -184,18 +185,18 @@ func _ready() -> void:
 
 
 ## La façon de lancer ce combat, d'après les autoloads : un rejeu, une
-## escarmouche de la ligne de commande (Autoplay), l'étape en cours de
-## l'histoire, sinon la scène seule (réglages de l'inspecteur ou d'un test).
+## escarmouche de la ligne de commande (Autoplay), le combat du passage en
+## cours du récit, sinon la scène seule (réglages de l'inspecteur ou d'un test).
 func _choose_setup() -> CombatSetup:
 	var registry := GameState.registry
-	var step := GameState.current_step()
+	var passage := GameState.passage()
 	if Autoplay.replay != null:
 		return CombatSetup.for_replay(registry, Autoplay.replay)
 	if not Autoplay.encounter_id.is_empty():
 		return CombatSetup.for_skirmish(registry, Autoplay.encounter_id, Autoplay.party_ids, party_ids)
-	if step != null and step.kind == StoryStep.Kind.ENCOUNTER:
+	if passage != null and passage.encounter != null:
 		return CombatSetup.for_story(
-			registry, step.encounter, GameState.story.party, GameState.party, GameState.known_monsters
+			registry, passage.encounter, GameState.campaign.party, GameState.party, GameState.known_monsters
 		)
 	return CombatSetup.standalone(registry, encounter_id, encounter_override, party_ids)
 
@@ -204,8 +205,8 @@ func _report_invalid_setup(setup: CombatSetup) -> void:
 	if setup.mode == CombatSetup.Mode.STORY:
 		push_error(
 			(
-				"Combat : l'étape « %s » n'a pas de rencontre, ou une fiche du groupe est introuvable."
-				% GameState.current_step_id
+				"Combat : le passage « %s » n'a pas de rencontre, ou une fiche du groupe est introuvable."
+				% (GameState.run.passage_id if GameState.run != null else &"")
 			)
 		)
 	else:

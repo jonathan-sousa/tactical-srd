@@ -1,6 +1,6 @@
 ## Une campagne du récit : le groupe, le premier passage et tous les
-## passages (PassageDef, un par fichier). Remplacera StoryDef avec la scène
-## du récit (jalon L3).
+## passages (PassageDef, un par fichier), dans son dossier de
+## `res://data/campaigns/`.
 class_name CampaignDef
 extends Resource
 
@@ -9,6 +9,8 @@ extends Resource
 @export var party: Array[StringName] = []
 @export var first_passage: StringName
 @export var passages: Array[PassageDef] = []
+## Message de l'écran de défaite : il nomme les personnages et le lieu.
+@export_multiline var defeat_message: String = ""
 
 
 ## Le passage `passage_id`, ou `null`.

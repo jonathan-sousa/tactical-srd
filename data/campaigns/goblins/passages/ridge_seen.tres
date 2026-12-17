@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Resource" path="res://data/encounters/goblin_band.tres" id="6_encounter"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Une pierre roule sous une botte et dévale la pente. Derrière la palissade, un sifflet retentit."
+
+[resource]
+script = ExtResource("1_passage")
+id = &"ridge_seen"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+encounter = ExtResource("6_encounter")
+victory_passage = &"victory"

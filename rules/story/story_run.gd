@@ -174,6 +174,14 @@ func finish_combat(victory: bool, after: Array[PartyMember] = []) -> void:
 	enter(current.victory_passage)
 
 
+## Après une défaite sans passage de défaite : « Réessayer le combat »
+## relance le combat du passage. Le groupe est celui d'avant le combat : une
+## défaite ne le change pas.
+func retry() -> void:
+	assert(defeated, "Aucune défaite à reprendre.")
+	defeated = false
+
+
 func to_dict() -> Dictionary:
 	var flag_names: Array[String] = []
 	for flag in flags:

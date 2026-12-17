@@ -78,8 +78,9 @@ var palette := ""
 ## Vitesse des combats (CombatSpeed), Normale par défaut.
 var combat_speed := CombatSpeed.NORMAL
 
-## Choix en combat (Chance du Halfelin, Savage Attacker, attaque
-## d'opportunité, Inspiration héroïque après un échec) : faux, le jeu
+## Choix pendant les jets (Chance du Halfelin, Savage Attacker, attaque
+## d'opportunité, Inspiration héroïque après un échec), en combat comme dans
+## le récit : faux, le jeu
 ## demande ; vrai, il décide pour le joueur (PendingDecision.automatic_answer).
 ## Valable pour tous les personnages et toute la partie, il ne se change que
 ## dans les options.

@@ -14,6 +14,7 @@ const FOUND := "TROUVÉ"
 const NOTHING_FOUND := "PERSONNE"
 const AUTO_FAILED := "Échec automatique."
 const LUCK := "Chance du Halfelin : le 1 est relancé."
+const HELPED := "Aidé par %s : avantage."
 ## Un bonus que les règles ne détaillent pas : une seule ligne.
 const BONUS := "bonus"
 const ABILITY_NAMES: Dictionary[Abilities.Ability, String] = {
@@ -139,6 +140,22 @@ static func search(event: SearchAttemptedEvent) -> RollCardContent:
 		for enemy in event.found:
 			names.append(enemy.display_name)
 		content.detail_lines.append("%s." % ", ".join(names))
+	return content
+
+
+## Test de compétence du récit (SkillCheck) : pas de combattant, le
+## personnage du groupe et l'allié qui l'aide.
+static func story_check(check: SkillCheck, helper: CharacterDef) -> RollCardContent:
+	var content := RollCardContent.new()
+	var test := check.test
+	content.headline = "%s : %s" % [check.definition.display_name, StoryTexts.skill_name(test.label)]
+	_roll(content, test.roll, test.total(), test.roll.luck_rerolls > 0)
+	_bonus(content, check.bonus_parts, test.bonus)
+	_against(content, DIFFICULTY, test.target_number, null)
+	if helper != null:
+		content.detail_lines.append(HELPED % helper.display_name)
+	content.stamp = SUCCESS if test.is_success() else FAILURE
+	content.mood = RollCardContent.mood_of(test.is_success())
 	return content
 
 

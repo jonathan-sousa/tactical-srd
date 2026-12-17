@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CampaignDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/campaign_def.gd" id="1_campaign"]
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="2_passage"]
+[ext_resource type="Resource" path="res://data/campaigns/goblins/passages/intro.tres" id="3_intro"]
+[ext_resource type="Resource" path="res://data/campaigns/goblins/passages/after_ambush.tres" id="4_after_ambush"]
+[ext_resource type="Resource" path="res://data/campaigns/goblins/passages/wand_found.tres" id="5_wand_found"]
+[ext_resource type="Resource" path="res://data/campaigns/goblins/passages/nothing_found.tres" id="6_nothing_found"]
+[ext_resource type="Resource" path="res://data/campaigns/goblins/passages/goblin_band.tres" id="7_goblin_band"]
+[ext_resource type="Resource" path="res://data/campaigns/goblins/passages/ridge_unseen.tres" id="8_ridge_unseen"]
+[ext_resource type="Resource" path="res://data/campaigns/goblins/passages/ridge_seen.tres" id="9_ridge_seen"]
+[ext_resource type="Resource" path="res://data/campaigns/goblins/passages/victory.tres" id="10_victory"]
+
+[resource]
+script = ExtResource("1_campaign")
+id = &"goblins"
+party = Array[StringName]([&"fighter_lvl1", &"rogue_lvl1"])
+first_passage = &"intro"
+passages = Array[ExtResource("2_passage")]([ExtResource("3_intro"), ExtResource("4_after_ambush"), ExtResource("5_wand_found"), ExtResource("6_nothing_found"), ExtResource("7_goblin_band"), ExtResource("8_ridge_unseen"), ExtResource("9_ridge_seen"), ExtResource("10_victory")])
+defeat_message = "Le Guerrier et Tobin tombent sous les lames gobelines. La route de Pierrefeu s'arrête ici… pour cette fois."

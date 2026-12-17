@@ -19,3 +19,7 @@ Le format 3 n'a été écrit par aucune version publiée (il a vécu entre deux 
 ## Fichier de la 1.8.0
 
 - `save-v6-1.8.0.json` : sauvegarde au format 6 (capacités rangées par id dans `resources`, objets gardés dans `extra_items`), écrite par la 1.8.0 en reprenant `save-v5-1.7.3.json` : même étape, même groupe. Produite le 4 décembre 2026 (plan socle 1.8, jalon M7), avec le script jetable donné dans `tests/fixtures/records/README.md`, qui écrit aussi l'enregistrement v7.
+
+## Fichier de la 1.10.0
+
+- `save-v7-1.10.0.json` : sauvegarde au format 7 (la partie du récit, `StoryRun.to_dict`, remplace l'étape), écrite par la 1.10.0 (jalon L3) : nouvelle partie, embuscade gagnée (le Guerrier à 5 PV, un Second souffle dépensé), repos court avec le dé de vie du Guerrier, puis la fouille des caisses réussie par le Roublard (dés `Dice.seeded(4)`) : passage `wand_found`, baguette au Roublard, gobelin guerrier étudié. Produite le 17 décembre 2026 par un script jetable qui jouait ces étapes sur une instance de `GameState` puis écrivait `SaveManager.snapshot`.

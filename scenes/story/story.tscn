@@ -1,9 +1,10 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://scenes/dialogue/dialogue.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scenes/story/story_screen.gd" id="1_story"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="2_pause"]
+[ext_resource type="Script" path="res://ui/roll_card.gd" id="3_roll"]
 
-[node name="Dialogue" type="Control"]
+[node name="Story" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +12,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("1_dialogue")
+script = ExtResource("1_story")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -119,5 +120,32 @@ unique_name_in_owner = true
 layout_mode = 2
 bbcode_enabled = true
 scroll_following = true
+
+[node name="RollCard" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 96.0
+offset_right = 220.0
+offset_bottom = 136.0
+grow_horizontal = 2
+script = ExtResource("3_roll")
+
+[node name="ChoicePanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(720, 0)
+layout_mode = 0
+offset_right = 720.0
+offset_bottom = 40.0
+
+[node name="ChoiceList" type="VBoxContainer" parent="ChoicePanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="PauseMenu" parent="." instance=ExtResource("2_pause")]

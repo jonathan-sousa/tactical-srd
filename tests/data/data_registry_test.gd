@@ -19,9 +19,7 @@ func test_finds_each_definition_by_id() -> void:
 	assert_str(_registry.weapon(&"scimitar").display_name).is_equal("Cimeterre")
 	assert_str(_registry.item(&"wand_of_magic_missiles").display_name).is_equal("Baguette de projectiles magiques")
 	assert_object(_registry.encounter(&"goblin_ambush")).is_not_null()
-	assert_object(_registry.dialogue(&"intro")).is_not_null()
-	assert_object(_registry.dialogue(&"victory")).is_not_null()
-	assert_object(_registry.story).is_not_null()
+	assert_object(_registry.campaign).is_not_null()
 
 
 func test_unknown_id_returns_null() -> void:
@@ -68,7 +66,7 @@ func test_reports_badly_named_and_wrongly_typed_files() -> void:
 	var errors := "\n".join(bad.errors())
 	assert_str(errors).contains("wrong_id.tres : id « another_id » différent du nom de fichier « wrong_id »")
 	assert_str(errors).contains("not_a_weapon.tres n'est pas un WeaponDef")
-	assert_str(errors).contains("Histoire introuvable")
+	assert_str(errors).contains("Campagne introuvable")
 	assert_str(errors).contains("magic_items/twin.tres : id « twin » déjà pris")
 	assert_object(bad.character(&"another_id")).is_null()
 	assert_object(bad.weapon(&"not_a_weapon")).is_null()
