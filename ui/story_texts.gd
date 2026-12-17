@@ -60,20 +60,48 @@ static func roller_option(roller: CharacterDef, chance: float, helper: Character
 
 ## La question d'un test en cours : la Chance du Halfelin sur un 1, ou
 ## l'Inspiration héroïque après un échec.
-static func check_prompt(check: SkillCheck) -> String:
+static func check_prompt(check: StoryTest) -> String:
 	var summary := "%s : %s" % [check.definition.display_name, check_summary(check)]
-	if check.question == SkillCheck.Question.LUCK:
+	if check.question == StoryTest.Question.LUCK:
 		var luck := check.definition.feature(Feature.HALFLING_LUCK)
 		return "%s.\n%s : relancer le 1 ? (le nouveau jet s'impose)" % [summary, luck.display_name]
 	return "%s.\nRelancer le d20 grâce à l'%s ?" % [summary, Texts.HEROIC_INSPIRATION.to_lower()]
 
 
-## « Perception : 14 contre DD 10, réussi ».
-static func check_summary(check: SkillCheck) -> String:
+## « Perception : 14 contre DD 10, réussi », « Sauvegarde de Dextérité : 9
+## contre DD 12, raté ».
+static func check_summary(check: StoryTest) -> String:
 	var test := check.test
 	var outcome := "réussi" if test.is_success() else "raté"
-	return "%s : %d contre DD %d, %s" % [skill_name(test.label), test.total(), test.target_number, outcome]
+	return "%s : %d contre DD %d, %s" % [test_name(test.label), test.total(), test.target_number, outcome]
 
 
 static func skill_name(skill: StringName) -> String:
 	return Texts.SKILL_NAMES.get(skill, str(skill))
+
+
+## Un jet de sauvegarde contre un danger : « Roublard : Sauvegarde de
+## Dextérité : 9 contre DD 12, raté. »
+static func save_line(check: StoryTest) -> String:
+	return "%s : %s." % [check.definition.display_name, check_summary(check)]
+
+
+## Les dégâts d'un danger : « Roublard prend 4 dégâts contondants (6 / 10
+## PV). » ; sans les PV pour un personnage tombé (`fallen_line`).
+static func hazard_damage_line(
+	definition: CharacterDef, effect: StoryEffect, damage: int, hp: int, fell: bool
+) -> String:
+	var line := "%s prend %d dégâts %s" % [definition.display_name, damage, Texts.damage_type(effect.damage_type)]
+	if fell:
+		return line + "."
+	return "%s (%d / %d PV)." % [line, hp, definition.max_hp]
+
+
+## Hors combat, un personnage à 0 PV est stabilisé et se relève à 1 PV.
+static func fallen_line(definition: CharacterDef) -> String:
+	return "%s tombe à 0 PV ; stabilisé, il se relève à 1 PV." % definition.display_name
+
+
+## Le nom d'un test du récit : la compétence, ou le jet de sauvegarde.
+static func test_name(label: StringName) -> String:
+	return Texts.SKILL_NAMES.get(label, Texts.TEST_NAMES.get(label, str(label)))

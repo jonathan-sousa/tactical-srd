@@ -171,7 +171,7 @@ func test_a_test_waiting_for_an_answer_is_not_saved() -> void:
 	_game.story_dice = FixedDice.new([1, 1, 15] as Array[int])
 	_game.choose(_choice("Fouiller les caisses"), 0)
 	assert_int(_game.run.status()).is_equal(StoryRun.Status.TESTING)
-	assert_int(_game.run.check.question).is_equal(SkillCheck.Question.INSPIRATION)
+	assert_int(_game.run.check.question).is_equal(StoryTest.Question.INSPIRATION)
 	assert_int(count[0]).is_equal(0)
 	_game.answer(true)
 	assert_str(_game.run.passage_id).is_equal("wand_found")
@@ -185,6 +185,29 @@ func test_both_approaches_lead_to_the_band() -> void:
 	_game.choose(_choice("Monter tout droit"), 0)
 	assert_str(_game.run.passage_id).is_equal("goblin_band")
 	assert_int(_game.run.status()).is_equal(StoryRun.Status.FIGHTING)
+
+
+## La crête ratée : l'éboulement. Rien n'est sauvegardé tant que les jets
+## ne sont pas finis (la Roublarde, aidée, rate : 2 et 2). Le Guerrier rate (3 + 1) et garde son Inspiration, la
+## Roublarde réussit (15 + 5) ; 4 dégâts pour le Guerrier.
+func test_the_rockfall_is_saved_only_once_settled() -> void:
+	_after_the_ambush()
+	var count := [0]
+	_game.progress_changed.connect(func() -> void: count[0] += 1)
+	_game.story_dice = FixedDice.new([12, 3, 2, 2, 3, 15, 4] as Array[int])
+	_game.choose(_choice("Fouiller les caisses"), 1)
+	_game.choose(_choice("Longer la crête"), 1)
+	assert_str(_game.run.passage_id).is_equal("ridge_seen")
+	assert_int(_game.run.status()).is_equal(StoryRun.Status.SAVING)
+	assert_int(count[0]).is_equal(1)
+	_game.save_against_hazard()
+	assert_int(_game.run.check.question).is_equal(StoryTest.Question.INSPIRATION)
+	_game.answer(false)
+	_game.save_against_hazard()
+	assert_int(_game.run.status()).is_equal(StoryRun.Status.FIGHTING)
+	assert_int(count[0]).is_equal(2)
+	assert_int(_game.party[0].hp).is_equal(8)
+	assert_int(_game.party[1].hp).is_equal(_game.party_definitions()[1].max_hp)
 
 
 func test_the_last_passage_ends_the_story() -> void:

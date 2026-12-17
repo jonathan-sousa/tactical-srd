@@ -1,6 +1,7 @@
 ## Garde-fou d'une campagne du récit : parcourt toutes les situations où la
 ## partie peut se trouver (chaque passage, avec chaque combinaison de
-## drapeaux et d'objets reçus, chaque issue de test et de combat) et
+## drapeaux et d'objets reçus, chaque issue de test, de danger et de
+## combat) et
 ## rapporte ce qui cloche, en messages pour le développeur :
 ## - un passage cité qui n'existe pas, un test sans suite d'échec ;
 ## - une situation sans aucun choix proposé que la bourse permette, hors
@@ -25,12 +26,10 @@ static func problems(campaign: CampaignDef, definitions: Array[CharacterDef]) ->
 	var successors: Array[Array] = []
 	var ends: Array[bool] = []
 	var index_of := {}
-	var start := StoryRun.start(campaign, definitions)
-	start.rest_pending = false
-	start.long_rest_pending = false
-	runs.append(start)
-	index_of[_key(start)] = 0
 	var reached := {}
+	for start in _settled(StoryRun.start(campaign, definitions)):
+		index_of[_key(start)] = runs.size()
+		runs.append(start)
 	var next := 0
 	while next < runs.size():
 		if runs.size() > MAX_SITUATIONS:
@@ -46,16 +45,15 @@ static func problems(campaign: CampaignDef, definitions: Array[CharacterDef]) ->
 		for target in targets:
 			var following := run.copy()
 			if target.is_empty():
-				following.defeated = true
+				following.defeat = StoryRun.Defeat.COMBAT
 			else:
 				following.enter(target)
-			following.rest_pending = false
-			following.long_rest_pending = false
-			var key := _key(following)
-			if not index_of.has(key):
-				index_of[key] = runs.size()
-				runs.append(following)
-			indices.append(index_of[key])
+			for settled in _settled(following):
+				var key := _key(settled)
+				if not index_of.has(key):
+					index_of[key] = runs.size()
+					runs.append(settled)
+				indices.append(index_of[key])
 		successors.append(indices)
 		next += 1
 	found.append_array(_trapped(runs, successors, ends))
@@ -65,8 +63,26 @@ static func problems(campaign: CampaignDef, definitions: Array[CharacterDef]) ->
 	return found
 
 
+## Les situations où mène l'arrivée dans un passage, une fois ses repos
+## pris et ses dangers passés : le groupe y survit toujours, et un danger
+## qui fait des dégâts peut aussi le faire tomber tout entier (défaite). Les
+## PV ne sont pas suivis : ils ne choisissent aucune suite.
+static func _settled(run: StoryRun) -> Array[StoryRun]:
+	run.rest_pending = false
+	run.long_rest_pending = false
+	var harmful := run.hazards.any(func(effect: StoryEffect) -> bool: return not effect.damage.is_empty())
+	run.hazards.clear()
+	var found: Array[StoryRun] = [run]
+	if harmful:
+		var fallen := run.copy()
+		fallen.defeat = StoryRun.Defeat.HAZARD
+		found.append(fallen)
+	return found
+
+
 ## Ce qu'on vérifie sans jouer : les passages cités existent, chaque test a
-## ses deux suites et une compétence connue, chaque combat sa victoire.
+## ses deux suites et une compétence connue, chaque combat sa victoire,
+## chaque danger des dégâts lisibles et un personnage du groupe.
 static func _structure_problems(campaign: CampaignDef) -> Array[String]:
 	var found: Array[String] = []
 	if campaign.passage(campaign.first_passage) == null:
@@ -78,6 +94,13 @@ static func _structure_problems(campaign: CampaignDef) -> Array[String]:
 		ids[passage.id] = true
 		if passage.encounter != null and passage.victory_passage.is_empty():
 			found.append("Combat sans passage de victoire : %s." % passage.id)
+		for effect in passage.effects:
+			if effect.kind != StoryEffect.Kind.SAVING_THROW:
+				continue
+			if not effect.damage.is_empty() and DiceExpression.parse(effect.damage) == null:
+				found.append("Dégâts illisibles au passage %s : %s." % [passage.id, effect.damage])
+			if not effect.to.is_empty() and not campaign.party.has(effect.to):
+				found.append("Personnage hors du groupe au passage %s : %s." % [passage.id, effect.to])
 		for choice in passage.choices:
 			if choice.has_test():
 				if not CharacterDef.SKILL_ABILITIES.has(choice.skill):
@@ -149,4 +172,4 @@ static func _key(run: StoryRun) -> String:
 		for id in member.extra_items:
 			items.append("%s:%s" % [member.id, id])
 	items.sort()
-	return "%s|%s|%s|%d|%s" % [run.passage_id, ",".join(flag_names), ",".join(items), run.gold, run.defeated]
+	return "%s|%s|%s|%d|%s" % [run.passage_id, ",".join(flag_names), ",".join(items), run.gold, run.defeat]

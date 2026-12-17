@@ -77,6 +77,30 @@ func test_a_choice_too_dear_for_the_purse_is_no_way_out() -> void:
 	assert_array(_problems([start, _passage(&"end", [])])).is_empty()
 
 
+func _rockfall(damage: String, to: StringName = &"") -> StoryEffect:
+	var effect := StoryEffect.new()
+	effect.kind = StoryEffect.Kind.SAVING_THROW
+	effect.damage = damage
+	effect.to = to
+	return effect
+
+
+## Un danger qui fait des dégâts peut faire tomber tout le groupe : la
+## défaite est une fin, la campagne se termine toujours.
+func test_a_harmful_hazard_may_end_the_game() -> void:
+	var slope := _passage(&"start", [_go(&"end")])
+	slope.effects = [_rockfall("1d6")]
+	assert_array(_problems([slope, _passage(&"end", [])])).is_empty()
+
+
+func test_a_hazard_with_unreadable_damage_or_a_stranger_is_reported() -> void:
+	var slope := _passage(&"start", [_go(&"end")])
+	slope.effects = [_rockfall("beaucoup"), _rockfall("1d6", &"inconnu")]
+	var problems := _problems([slope, _passage(&"end", [])])
+	assert_bool(problems.any(func(problem: String) -> bool: return problem.contains("beaucoup"))).is_true()
+	assert_bool(problems.any(func(problem: String) -> bool: return problem.contains("inconnu"))).is_true()
+
+
 func test_a_loop_without_exit_is_reported() -> void:
 	var problems := _problems([_passage(&"a", [_go(&"b")]), _passage(&"b", [_go(&"a")])])
 	assert_bool(problems.any(func(problem: String) -> bool: return problem.contains("Aucune fin"))).is_true()

@@ -21,8 +21,15 @@ const INITIATIVE := &"initiative"
 const STRENGTH_SAVE := &"strength_save"
 const DEXTERITY_SAVE := &"dexterity_save"
 const CONSTITUTION_SAVE := &"constitution_save"
+const INTELLIGENCE_SAVE := &"intelligence_save"
+const WISDOM_SAVE := &"wisdom_save"
+const CHARISMA_SAVE := &"charisma_save"
+## Les jets de sauvegarde, dans l'ordre de Abilities.Ability.
+const SAVE_LABELS: Array[StringName] = [
+	STRENGTH_SAVE, DEXTERITY_SAVE, CONSTITUTION_SAVE, INTELLIGENCE_SAVE, WISDOM_SAVE, CHARISMA_SAVE
+]
 
-## Celui qui lance le dé ; `null` hors combat (SkillCheck, qui pose lui-même
+## Celui qui lance le dé ; `null` hors combat (StoryTest, qui pose lui-même
 ## les questions de la Chance et de l'Inspiration).
 var combatant: Combatant
 var kind: Kind
@@ -53,6 +60,11 @@ func _init(
 	mode = p_mode
 	bonus = p_bonus
 	target_number = p_target_number
+
+
+## Le nom du jet de sauvegarde d'une caractéristique (DEXTERITY_SAVE…).
+static func save_label(ability: Abilities.Ability) -> StringName:
+	return SAVE_LABELS[ability]
 
 
 func total() -> int:

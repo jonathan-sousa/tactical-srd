@@ -15,7 +15,8 @@
 extends Node
 
 ## Émis à chaque nouveau passage, au repos, à la nouvelle partie et à la
-## fin. Jamais au milieu d'un test de compétence.
+## fin. Jamais au milieu d'un test ou d'un danger, ni sur une défaite : la
+## sauvegarde reste alors au dernier passage écrit.
 signal progress_changed
 
 enum Outcome { VICTORY, DEFEAT }
@@ -90,7 +91,7 @@ func new_game() -> void:
 	story_completed = false
 	known_monsters.clear()
 	story_dice = null
-	progress_changed.emit()
+	_progressed()
 
 
 ## Reprend une partie sauvegardée (StoryRun.to_dict). Faux si elle ne
@@ -133,6 +134,12 @@ func answer(accepted: bool) -> void:
 	_progressed()
 
 
+## Lance le jet de sauvegarde suivant du danger en cours (StoryRun.save).
+func save_against_hazard() -> void:
+	run.save(_dice())
+	_progressed()
+
+
 ## Les personnages qui peuvent dépenser un dé de vie au repos en attente.
 func rest_candidates() -> Array[int]:
 	var found: Array[int] = []
@@ -147,7 +154,7 @@ func rest_candidates() -> Array[int]:
 ## a récupéré.
 func take_long_rest() -> Array[LongRestResult]:
 	var results := run.long_rest(_dice())
-	progress_changed.emit()
+	_progressed()
 	return results
 
 
@@ -155,7 +162,7 @@ func take_long_rest() -> Array[LongRestResult]:
 ## dépense son dé de vie. Rend ce que chacun a récupéré.
 func take_short_rest(spend: Array[bool]) -> Array[ShortRestResult]:
 	var results := run.rest(spend, _dice())
-	progress_changed.emit()
+	_progressed()
 	return results
 
 
@@ -171,8 +178,7 @@ func complete_combat(outcome: Outcome, survivors: Array[Combatant] = []) -> void
 				if member.id == survivor.definition.id and survivor.hp > 0:
 					after.append(PartyMember.after_combat(member, survivor))
 	run.finish_combat(outcome == Outcome.VICTORY, after)
-	if run.status() != StoryRun.Status.DEFEATED:
-		progress_changed.emit()
+	_progressed()
 
 
 ## Le dernier passage est lu : l'histoire est finie.
@@ -200,6 +206,7 @@ func retry_combat() -> void:
 	SceneRouter.go_to(SceneRouter.COMBAT)
 
 
+
 ## L'écran de la partie en cours : le récit (il lance lui-même le combat
 ## d'un passage après ses répliques), l'écran de défaite, ou le menu.
 func go_to_current() -> void:
@@ -211,10 +218,10 @@ func go_to_current() -> void:
 		SceneRouter.go_to(SceneRouter.STORY)
 
 
-## Sauvegarde, sauf au milieu d'un test : la partie ne s'écrit qu'entre
-## deux passages.
+## Sauvegarde, sauf au milieu d'un test ou d'un danger (la partie ne
+## s'écrit qu'entre deux passages) et sauf sur une défaite.
 func _progressed() -> void:
-	if run.status() != StoryRun.Status.TESTING:
+	if run.status() not in [StoryRun.Status.TESTING, StoryRun.Status.SAVING, StoryRun.Status.DEFEATED]:
 		progress_changed.emit()
 
 

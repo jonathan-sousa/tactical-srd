@@ -1,23 +1,33 @@
 ## Une partie du récit, façon livre-jeu : le passage en cours (PassageDef),
 ## les drapeaux levés par les effets, le groupe et l'historique des passages
-## lus, la bourse du groupe. État pur, sans écran : la scène du récit (jalon L3) l'affiche et lui
-## transmet les gestes du joueur.
+## lus, la bourse du groupe. État pur, sans écran : la scène du récit (jalon
+## L3) l'affiche et lui transmet les gestes du joueur.
 ##
 ## Ce qu'il attend du joueur (`status`) :
 ## - CHOOSING : un choix parmi `choices()`, seulement ceux dont les
 ##   conditions sont remplies (les autres sont cachés) ; un choix trop cher
 ##   pour la bourse est proposé, mais ne peut pas être joué (`can_afford`) ;
 ## - TESTING : la réponse à une question du test en cours (`check`, voir
-##   SkillCheck), puis la suite selon sa réussite ;
+##   StoryTest), puis la suite selon sa réussite ;
+## - SAVING : un danger du passage, dont chaque personnage exposé lance son
+##   jet de sauvegarde (`save`, puis les questions de chaque jet) ;
 ## - RESTING : un repos à prendre, le long (`long_rest`) avant le court,
 ##   où chacun dit s'il dépense son dé de vie (`rest`) ;
 ## - FIGHTING : l'issue du combat du passage (`finish_combat`) ;
-## - ENDED, DEFEATED : la partie est finie (une fin, ou une défaite sans
-##   passage de défaite : l'écran de défaite).
+## - ENDED, DEFEATED : la partie est finie (une fin, ou une défaite :
+##   l'écran de défaite). Une défaite vient d'un combat perdu sans passage
+##   de défaite, ou d'un danger qui fait tomber tout le groupe (`defeat`).
+##
+## Hors combat, un personnage qui tombe à 0 PV est stabilisé d'office et
+## se relève à 1 PV ; si tout le groupe tombe, la partie est perdue
+## (décision du commanditaire, 2026-12-17, docs/rules-deviations.md).
 class_name StoryRun
 extends RefCounted
 
-enum Status { CHOOSING, TESTING, RESTING, FIGHTING, ENDED, DEFEATED }
+enum Status { CHOOSING, TESTING, SAVING, RESTING, FIGHTING, ENDED, DEFEATED }
+## D'où vient la défaite : l'écran de défaite propose de réessayer le combat,
+## ou de reprendre au dernier choix (la dernière sauvegarde).
+enum Defeat { NONE, COMBAT, HAZARD }
 
 var campaign: CampaignDef
 ## Fiches du groupe, dans l'ordre de `party`.
@@ -32,12 +42,19 @@ var long_rest_pending := false
 ## Pièces d'or du groupe.
 var gold := 0
 ## Le test en cours, `null` hors d'un test.
-var check: SkillCheck
+var check: StoryTest
 ## Le dernier test fini, pour la carte de jet ; `null` avant le premier.
-var last_check: SkillCheck
-var defeated := false
+var last_check: StoryTest
+var defeat := Defeat.NONE
+## Les dangers du passage dont les jets restent à lancer, le premier en
+## cours.
+var hazards: Array[StoryEffect] = []
+## L'issue du dernier danger, pour le récit ; `null` avant le premier.
+var last_hazard: HazardResult
 ## Le choix dont le test est en cours.
 var _choice: ChoiceDef
+## Le danger en cours : ses jets déjà finis.
+var _hazard: HazardResult
 
 
 ## Nouvelle partie : le groupe frais, au premier passage, ses effets joués.
@@ -56,10 +73,12 @@ func passage() -> PassageDef:
 
 
 func status() -> Status:
-	if defeated:
+	if defeat != Defeat.NONE:
 		return Status.DEFEATED
 	if check != null:
 		return Status.TESTING
+	if not hazards.is_empty():
+		return Status.SAVING
 	if rest_pending or long_rest_pending:
 		return Status.RESTING
 	if passage().encounter != null:
@@ -116,15 +135,44 @@ func choose(choice: ChoiceDef, roller: int, dice: Dice) -> void:
 		return
 	_choice = choice
 	var helped := helper(choice, roller) >= 0
-	check = SkillCheck.roll(party[roller], definitions[roller], choice.skill, choice.dc, helped, dice)
-	_finish_check()
+	check = StoryTest.skill_check(party[roller], definitions[roller], choice.skill, choice.dc, helped, dice)
+	_finish_check(dice)
 
 
-## Répond à la question du test en cours (SkillCheck.answer).
+## Répond à la question du test en cours (StoryTest.answer).
 func answer(accepted: bool, dice: Dice) -> void:
 	assert(check != null, "Aucun test en cours.")
 	check.answer(accepted, dice)
-	_finish_check()
+	_finish_check(dice)
+
+
+## Les personnages exposés à un danger (indices dans le groupe) : celui
+## qu'il nomme, ou tout le groupe.
+func exposed(effect: StoryEffect) -> Array[int]:
+	var found: Array[int] = []
+	for i in party.size():
+		if effect.to.is_empty() or party[i].id == effect.to:
+			found.append(i)
+	return found
+
+
+## Lance le jet de sauvegarde suivant du danger en cours (SAVING) : celui du
+## prochain personnage exposé. Le jet peut attendre ses réponses (TESTING,
+## `answer`) ; une fois tous les jets finis, les dégâts tombent sur ceux qui
+## ont raté (`last_hazard`).
+func save(dice: Dice) -> void:
+	assert(status() == Status.SAVING, "Aucun danger en cours.")
+	var effect := hazards[0]
+	if _hazard == null:
+		_hazard = HazardResult.new()
+		_hazard.effect = effect
+	var exposed_members := exposed(effect)
+	if _hazard.saves.size() >= exposed_members.size():
+		_resolve_hazard(dice)
+		return
+	var i := exposed_members[_hazard.saves.size()]
+	check = StoryTest.saving_throw(party[i], definitions[i], effect.ability, effect.dc, dice)
+	_finish_check(dice)
 
 
 ## L'allié qui aide `roller` à ce choix (indice dans le groupe), ou -1 :
@@ -133,14 +181,14 @@ func helper(choice: ChoiceDef, roller: int) -> int:
 	if choice.alone or not choice.has_test():
 		return -1
 	for i in party.size():
-		if i != roller and SkillCheck.can_help(definitions[i], choice.skill):
+		if i != roller and StoryTest.can_help(definitions[i], choice.skill):
 			return i
 	return -1
 
 
 ## Chance de réussir ce choix pour `roller`, aide comprise.
 func success_chance(choice: ChoiceDef, roller: int) -> float:
-	return SkillCheck.success_chance(definitions[roller], choice.skill, choice.dc, helper(choice, roller) >= 0)
+	return StoryTest.success_chance(definitions[roller], choice.skill, choice.dc, helper(choice, roller) >= 0)
 
 
 ## Le personnage qui a le plus de chances de réussir ce test (le premier, à
@@ -185,7 +233,7 @@ func finish_combat(victory: bool, after: Array[PartyMember] = []) -> void:
 	var current := passage()
 	if not victory:
 		if current.defeat_passage.is_empty():
-			defeated = true
+			defeat = Defeat.COMBAT
 		else:
 			enter(current.defeat_passage)
 		return
@@ -200,8 +248,8 @@ func finish_combat(victory: bool, after: Array[PartyMember] = []) -> void:
 ## relance le combat du passage. Le groupe est celui d'avant le combat : une
 ## défaite ne le change pas.
 func retry() -> void:
-	assert(defeated, "Aucune défaite à reprendre.")
-	defeated = false
+	assert(defeat == Defeat.COMBAT, "Aucun combat perdu à reprendre.")
+	defeat = Defeat.NONE
 
 
 func to_dict() -> Dictionary:
@@ -276,7 +324,7 @@ func copy() -> StoryRun:
 	run.rest_pending = rest_pending
 	run.long_rest_pending = long_rest_pending
 	run.gold = gold
-	run.defeated = defeated
+	run.defeat = defeat
 	return run
 
 
@@ -304,6 +352,8 @@ func enter(id: StringName) -> void:
 				gold += effect.gold
 			StoryEffect.Kind.PAY_GOLD:
 				gold -= mini(effect.gold, gold)
+			StoryEffect.Kind.SAVING_THROW:
+				hazards.append(effect)
 
 
 ## Une liste de noms écrite par `to_dict`, ou `null` si elle n'en est pas
@@ -319,12 +369,43 @@ static func _names(raw: Variant) -> Variant:
 	return names
 
 
-## Une fois le test fini, va au passage de la réussite ou de l'échec.
-func _finish_check() -> void:
+## Une fois le test fini : pour un choix, va au passage de la réussite ou
+## de l'échec ; pour un danger, passe au jet suivant, puis aux dégâts.
+func _finish_check(dice: Dice) -> void:
 	if not check.is_done():
 		return
 	var success := check.is_success()
 	last_check = check
 	check = null
+	if _hazard != null:
+		_hazard.saves.append(last_check)
+		if _hazard.saves.size() >= exposed(_hazard.effect).size():
+			_resolve_hazard(dice)
+		return
 	enter(_choice.success_passage if success else _choice.failure_passage)
 	_choice = null
+
+
+## Tous les jets du danger sont finis : les dégâts, lancés une fois, tombent
+## sur ceux qui ont raté. À 0 PV, un personnage est stabilisé et se relève à
+## 1 PV ; si tout le groupe tombe, la partie est perdue.
+func _resolve_hazard(dice: Dice) -> void:
+	var result := _hazard
+	var exposed_members := exposed(result.effect)
+	var failed: Array[int] = []
+	for n in result.saves.size():
+		if not result.saves[n].is_success():
+			failed.append(exposed_members[n])
+	var expression := DiceExpression.parse(result.effect.damage)
+	if not failed.is_empty() and expression != null:
+		result.damage = dice.roll(expression).total
+	for i in failed:
+		party[i].hp -= result.damage
+		if party[i].hp <= 0:
+			party[i].hp = 1
+			result.fallen.append(party[i].id)
+	if result.fallen.size() == party.size():
+		defeat = Defeat.HAZARD
+	hazards.pop_front()
+	_hazard = null
+	last_hazard = result

@@ -110,6 +110,19 @@ func test_defeat_screen_offers_retry_and_menu() -> void:
 	assert_str((scene.get_node("%DefeatMessageLabel") as Label).text).is_equal(GameState.campaign.defeat_message)
 
 
+## Après un danger qui a fait tomber tout le groupe : reprendre au dernier
+## choix, pas réessayer un combat.
+func test_defeat_by_a_hazard_offers_to_resume_at_the_last_choice() -> void:
+	var saved_run := GameState.run
+	GameState.run = StoryRun.start(GameState.campaign, GameState.party_definitions())
+	GameState.run.defeat = StoryRun.Defeat.HAZARD
+	var runner := scene_runner("res://scenes/defeat/defeat.tscn")
+	await runner.simulate_frames(2)
+	var text := (runner.scene().get_node("%RetryButton") as Button).text
+	GameState.run = saved_run
+	assert_str(text).is_equal(Texts.RESUME_LAST_CHOICE)
+
+
 func test_escape_opens_and_closes_pause() -> void:
 	var story: StoryScreen = auto_free(StoryScene.instantiate())
 	story.lines = DataRegistry.load_from().campaign.passage(&"intro").lines

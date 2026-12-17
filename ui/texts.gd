@@ -55,6 +55,7 @@ const BACK_TO_MENU := "Retour au menu"
 const BACK := "Retour"
 const NARRATOR := "Narrateur"
 const RETRY_COMBAT := "Réessayer le combat"
+const RESUME_LAST_CHOICE := "Reprendre au dernier choix"
 const MAIN_MENU := "Menu principal"
 const MASTER_VOLUME := "Volume général"
 const MUSIC_VOLUME := "Musique"
@@ -355,6 +356,9 @@ const TEST_NAMES: Dictionary[StringName, String] = {
 	D20Test.INITIATIVE: "Initiative",
 	D20Test.STRENGTH_SAVE: "Sauvegarde de Force",
 	D20Test.DEXTERITY_SAVE: "Sauvegarde de Dextérité",
+	D20Test.INTELLIGENCE_SAVE: "Sauvegarde d'Intelligence",
+	D20Test.WISDOM_SAVE: "Sauvegarde de Sagesse",
+	D20Test.CHARISMA_SAVE: "Sauvegarde de Charisme",
 	CharacterDef.ATHLETICS: "Athlétisme",
 	CharacterDef.ACROBATICS: "Acrobaties",
 }

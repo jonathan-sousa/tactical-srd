@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
 [ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
 [ext_resource type="Resource" path="res://data/encounters/goblin_band.tres" id="6_encounter"]
 
 [sub_resource type="Resource" id="Line_1"]
@@ -9,9 +10,23 @@ script = ExtResource("2_line")
 speaker = "Narrateur"
 text = "Une pierre roule sous une botte et dévale la pente. Derrière la palissade, un sifflet retentit."
 
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Au-dessus du groupe, la crête cède : des pierres dévalent la pente !"
+
+[sub_resource type="Resource" id="Effect_rockfall"]
+script = ExtResource("3_effect")
+kind = 7
+ability = 1
+dc = 12
+damage = "1d6"
+damage_type = 1
+
 [resource]
 script = ExtResource("1_passage")
 id = &"ridge_seen"
-lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_rockfall")])
 encounter = ExtResource("6_encounter")
 victory_passage = &"victory"
