@@ -87,7 +87,7 @@ func test_the_questions_of_a_test_come_before_its_passage() -> void:
 	_story.choose(_choice("Entrer"), FIGHTER, _dice([]))
 	_story.choose(_choice("Crocheter la grille"), ROGUE, _dice([1]))
 	assert_int(_story.status()).is_equal(StoryRun.Status.TESTING)
-	assert_int(_story.check.question).is_equal(SkillCheck.Question.LUCK)
+	assert_int(_story.check.question).is_equal(StoryTest.Question.LUCK)
 	assert_array(_story.choices()).is_empty()
 	_story.answer(true, _dice([20]))
 	assert_str(_story.passage_id).is_equal("vault")
@@ -261,3 +261,92 @@ func test_the_purse_and_the_long_rest_are_written_and_read_back() -> void:
 			. override_failure_message(str(change))
 			. is_null()
 		)
+
+
+# --- Dangers -------------------------------------------------------------------
+
+
+## Un éboulement : sauvegarde de Dextérité DD 12, 1d6 contondants pour ceux
+## qui ratent ; `to` vide, tout le groupe y est exposé.
+func _hazard_run(to: StringName = &"") -> StoryRun:
+	var rockfall := _effect(StoryEffect.Kind.SAVING_THROW)
+	rockfall.ability = Abilities.Ability.DEXTERITY
+	rockfall.dc = 12
+	rockfall.damage = "1d6"
+	rockfall.to = to
+	var slope := PassageDef.new()
+	slope.id = &"slope"
+	slope.effects = [rockfall]
+	slope.choices = [_go("Continuer", &"top")]
+	var top := PassageDef.new()
+	top.id = &"top"
+	var campaign := CampaignDef.new()
+	campaign.party = _campaign.party
+	campaign.first_passage = &"slope"
+	campaign.passages = [slope, top]
+	return StoryRun.start(campaign, _definitions())
+
+
+## Le Guerrier rate (5 + 1), la Roublarde réussit (9 + 5) : les dégâts (4)
+## ne tombent que sur le Guerrier, lancés une fois.
+func test_a_hazard_asks_each_exposed_member_for_a_saving_throw() -> void:
+	_story = _hazard_run()
+	_story.party[FIGHTER].resources[Feature.HEROIC_INSPIRATION] = 0
+	assert_int(_story.status()).is_equal(StoryRun.Status.SAVING)
+	_story.save(_dice([5]))
+	assert_int(_story.status()).is_equal(StoryRun.Status.SAVING)
+	_story.save(_dice([9, 4]))
+	assert_int(_story.status()).is_equal(StoryRun.Status.CHOOSING)
+	var result := _story.last_hazard
+	assert_int(result.saves.size()).is_equal(2)
+	assert_int(result.damage).is_equal(4)
+	assert_int(_story.party[FIGHTER].hp).is_equal(_story.definitions[FIGHTER].max_hp - 4)
+	assert_int(_story.party[ROGUE].hp).is_equal(_story.definitions[ROGUE].max_hp)
+
+
+## Un jet raté peut attendre une réponse (Inspiration) avant le suivant.
+func test_a_hazard_saving_throw_can_wait_for_an_answer() -> void:
+	_story = _hazard_run()
+	_story.save(_dice([5]))
+	assert_int(_story.status()).is_equal(StoryRun.Status.TESTING)
+	_story.answer(true, _dice([15]))
+	assert_int(_story.status()).is_equal(StoryRun.Status.SAVING)
+
+
+func test_nobody_failed_no_damage_rolled() -> void:
+	_story = _hazard_run()
+	_story.save(_dice([12]))
+	_story.save(_dice([12]))
+	assert_int(_story.last_hazard.damage).is_equal(0)
+	assert_int(_story.status()).is_equal(StoryRun.Status.CHOOSING)
+
+
+func test_a_hazard_can_name_its_only_target() -> void:
+	_story = _hazard_run(&"rogue_lvl1")
+	assert_array(_story.exposed(_story.hazards[0])).is_equal([ROGUE])
+	_story.save(_dice([2, 6]))
+	assert_int(_story.party[ROGUE].hp).is_equal(_story.definitions[ROGUE].max_hp - 6)
+	assert_int(_story.party[FIGHTER].hp).is_equal(_story.definitions[FIGHTER].max_hp)
+
+
+## Hors combat, à 0 PV, on est stabilisé et relevé à 1 PV.
+func test_a_member_brought_to_zero_is_stabilized_at_one_hit_point() -> void:
+	_story = _hazard_run(&"rogue_lvl1")
+	_story.party[ROGUE].hp = 3
+	_story.save(_dice([2, 6]))
+	assert_int(_story.party[ROGUE].hp).is_equal(1)
+	assert_array(_story.last_hazard.fallen).is_equal([&"rogue_lvl1"])
+	assert_int(_story.status()).is_equal(StoryRun.Status.CHOOSING)
+
+
+## Tout le groupe tombe : la partie est perdue, et l'écran de défaite
+## proposera de reprendre au dernier choix.
+func test_the_whole_party_brought_to_zero_loses_the_game() -> void:
+	_story = _hazard_run()
+	_story.party[FIGHTER].hp = 2
+	_story.party[FIGHTER].resources[Feature.HEROIC_INSPIRATION] = 0
+	_story.party[ROGUE].hp = 2
+	_story.save(_dice([3]))
+	_story.save(_dice([2, 5]))
+	assert_int(_story.status()).is_equal(StoryRun.Status.DEFEATED)
+	assert_int(_story.defeat).is_equal(StoryRun.Defeat.HAZARD)

@@ -385,3 +385,36 @@ func test_a_long_rest_then_a_choice_too_dear_for_the_purse() -> void:
 	assert_str(GameState.run.passage_id).is_equal("camp")
 	_scene.press_choice(1)
 	assert_str(GameState.run.passage_id).is_equal("road")
+
+
+## La crête ratée (la Roublarde, aidée : 2 et 2) : l'éboulement après les
+## répliques. Le Guerrier rate (3, relance de l'Inspiration 4 : 5 contre
+## 12), la Roublarde réussit
+## (15 + 5) ; 5 dégâts contondants pour le Guerrier, puis le combat.
+func test_the_rockfall_asks_for_saving_throws_then_tells_them() -> void:
+	Settings.automatic_choices = true
+	await _open_passage(&"wand_found", [2, 2, 3, 4, 15, 5])
+	await _skip()
+	_scene.press_choice(1)
+	_scene.press_choice(1)
+	await _runner.simulate_frames(2)
+	assert_str(GameState.run.passage_id).is_equal("ridge_seen")
+	await _skip()
+	assert_int(GameState.run.status()).is_equal(StoryRun.Status.FIGHTING)
+	assert_int(GameState.party[0].hp).is_equal(GameState.party_definitions()[0].max_hp - 5)
+	assert_str((_scene.get_node("%TextLabel") as Label).text).is_equal(
+		"Guerrier : Sauvegarde de Dextérité : 5 contre DD 12, raté."
+	)
+	var card: RollCard = _scene.get_node("%RollCard")
+	assert_str(card.headline()).is_equal("Guerrier : Sauvegarde de Dextérité")
+	assert_str(card.stamp()).is_equal(RollCardTexts.FAILURE)
+	for i in 10:
+		_scene.advance()
+	_scene.toggle_history()
+	var history := (_scene.get_node("%HistoryTextLabel") as RichTextLabel).get_parsed_text()
+	assert_str(history).contains("Roublard : Sauvegarde de Dextérité : 20 contre DD 12, réussi.")
+	assert_str(history).contains("Guerrier prend 5 dégâts contondants (7 / 12 PV).")
+	_scene.toggle_history()
+	await _skip()
+	await _wait_for_scene_change()
+	assert_array(_opened).contains_exactly([SceneRouter.COMBAT])

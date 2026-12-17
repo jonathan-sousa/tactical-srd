@@ -8,7 +8,11 @@
 ##    affiche toute la réplique, puis passe à la suivante. Le narrateur dit
 ##    ensuite ce que le groupe a gagné ou payé, et ce que chacun a récupéré
 ##    au repos.
-## 3. Selon le passage : ses choix (touches 1 à 9), son combat, ou la fin de
+## 3. Un danger du passage : chaque personnage exposé lance son jet de
+##    sauvegarde (ses questions se posent comme pour un test), puis le
+##    narrateur dit l'issue de chaque jet, qui s'affiche sur la carte de
+##    jet, et les dégâts. Si tout le groupe tombe : l'écran de défaite.
+## 4. Selon le passage : ses choix (touches 1 à 9), son combat, ou la fin de
 ##    l'histoire. Un choix trop cher pour la bourse est grisé, avec son
 ##    prix. Un choix qui demande un test fait d'abord choisir qui le
 ##    tente, avec la chance de chacun ; le jet s'affiche sur la carte de jet
@@ -42,6 +46,9 @@ const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7
 var _playing: Array[DialogueLine] = []
 ## Répliques lues sur cet écran, pour l'historique.
 var _read: Array[DialogueLine] = []
+## La carte de jet à montrer avec une réplique du narrateur (l'issue d'un
+## jet de sauvegarde).
+var _cards: Dictionary[DialogueLine, RollCardContent] = {}
 var _index := -1
 var _shown := 0.0
 var _typing := false
@@ -110,6 +117,10 @@ func _play_passage() -> void:
 
 func _after_lines() -> void:
 	match GameState.run.status():
+		StoryRun.Status.SAVING:
+			_face_hazards()
+		StoryRun.Status.DEFEATED:
+			GameState.go_to_current()
 		StoryRun.Status.FIGHTING:
 			SceneRouter.go_to(SceneRouter.COMBAT)
 		StoryRun.Status.ENDED:
@@ -230,6 +241,8 @@ func _show_line(index: int) -> void:
 	_text_label.visible_characters = 0
 	_portrait.texture = line.portrait
 	_portrait.visible = line.portrait != null
+	if _cards.has(line):
+		_roll_card.show_roll(_cards[line])
 	_hint_label.modulate.a = 0.0
 	_shown = 0.0
 	_typing = true
@@ -345,6 +358,55 @@ func _on_roller_chosen(choice: ChoiceDef, roller: int) -> void:
 	if Autoplay.enabled:
 		Autoplay.report(DemoTexts.story_check(run.last_check))
 	_play_passage()
+
+
+## Les dangers du passage : chaque jet de sauvegarde, avec ses questions,
+## puis le récit de leur issue, et la suite du passage.
+func _face_hazards() -> void:
+	var run := GameState.run
+	var results: Array[HazardResult] = []
+	while run.status() == StoryRun.Status.SAVING:
+		var before := run.last_hazard
+		GameState.save_against_hazard()
+		while run.status() == StoryRun.Status.TESTING:
+			var check := run.check
+			_roll_card.show_roll(RollCardTexts.story_check(check, null))
+			var accepted := check.automatic_answer()
+			if not Settings.automatic_choices and not Autoplay.enabled:
+				accepted = await _ask_question(StoryTexts.check_prompt(check))
+			GameState.answer(accepted)
+		if Autoplay.enabled:
+			Autoplay.report(DemoTexts.story_check(run.last_check))
+		if run.last_hazard != before:
+			results.append(run.last_hazard)
+	var told: Array[DialogueLine] = []
+	for result in results:
+		told.append_array(_hazard_report(result))
+	_play_lines(told)
+	await lines_finished
+	_after_lines()
+
+
+## Le narrateur raconte un danger : le jet de chacun (sur la carte de jet),
+## les dégâts de ceux qui l'ont raté, ceux qui sont tombés.
+func _hazard_report(result: HazardResult) -> Array[DialogueLine]:
+	var told: Array[DialogueLine] = []
+	for check in result.saves:
+		var line := _narration(StoryTexts.save_line(check))
+		_cards[line] = RollCardTexts.story_check(check, null)
+		told.append(line)
+	for check in result.saves:
+		if check.is_success() or result.damage <= 0:
+			continue
+		var fell := result.fallen.has(check.member.id)
+		told.append(
+			_narration(
+				StoryTexts.hazard_damage_line(check.definition, result.effect, result.damage, check.member.hp, fell)
+			)
+		)
+		if fell:
+			told.append(_narration(StoryTexts.fallen_line(check.definition)))
+	return told
 
 
 func _add_choice_button(text: String, index: int, on_pressed: Callable) -> Button:

@@ -32,7 +32,7 @@ static func story_choice(choice: ChoiceDef) -> String:
 
 
 ## « Test : Roublard, Perception : 14 contre DD 10, réussi ».
-static func story_check(check: SkillCheck) -> String:
+static func story_check(check: StoryTest) -> String:
 	return "Test : %s, %s" % [check.definition.display_name, StoryTexts.check_summary(check)]
 
 

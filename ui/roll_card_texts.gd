@@ -143,12 +143,12 @@ static func search(event: SearchAttemptedEvent) -> RollCardContent:
 	return content
 
 
-## Test de compétence du récit (SkillCheck) : pas de combattant, le
-## personnage du groupe et l'allié qui l'aide.
-static func story_check(check: SkillCheck, helper: CharacterDef) -> RollCardContent:
+## Test du récit (StoryTest : compétence ou sauvegarde) : pas de
+## combattant, le personnage du groupe et l'allié qui l'aide.
+static func story_check(check: StoryTest, helper: CharacterDef) -> RollCardContent:
 	var content := RollCardContent.new()
 	var test := check.test
-	content.headline = "%s : %s" % [check.definition.display_name, StoryTexts.skill_name(test.label)]
+	content.headline = "%s : %s" % [check.definition.display_name, StoryTexts.test_name(test.label)]
 	_roll(content, test.roll, test.total(), test.roll.luck_rerolls > 0)
 	_bonus(content, check.bonus_parts, test.bonus)
 	_against(content, DIFFICULTY, test.target_number, null)

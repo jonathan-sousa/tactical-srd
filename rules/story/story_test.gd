@@ -1,10 +1,16 @@
-## Test de compétence hors combat (SRD « Ability Checks ») : un personnage
-## du groupe tente une action du récit, Discrétion DD 12 par exemple.
+## Test d20 hors combat (SRD « D20 Tests ») d'un personnage du groupe :
+## - un test de compétence (« Ability Checks ») : une action du récit,
+##   Discrétion DD 12 par exemple (`skill_check`) ;
+## - un jet de sauvegarde (« Saving Throws ») : un danger du récit,
+##   Dextérité DD 12 contre un éboulement (`saving_throw`).
 ##
-## Le même jet qu'en combat (D20Test, sans combattant) : le bonus de la
-## compétence sur la fiche, le désavantage d'une armure qui gêne la
-## Discrétion, l'avantage de l'aide d'un allié (SRD « Help », « Assist an
-## Ability Check »), qui s'annulent l'un l'autre. Puis, dans l'ordre du
+## Le même jet qu'en combat (D20Test, sans combattant). Un test de
+## compétence prend le bonus de la compétence sur la fiche, le désavantage
+## d'une armure qui gêne la Discrétion, l'avantage de l'aide d'un allié (SRD
+## « Help », « Assist an Ability Check »), qui s'annulent l'un l'autre. Une
+## sauvegarde prend le bonus de sauvegarde de la fiche (maîtrise comprise),
+## sans aide : Aider ne vaut que pour les tests de caractéristique. Puis,
+## pour les deux, dans l'ordre du
 ## combat (D20Tests.resume), deux questions au joueur :
 ## - la Chance du Halfelin, sur un 1 que la relance peut changer ;
 ## - l'Inspiration héroïque, après un échec.
@@ -14,7 +20,7 @@
 ##
 ## Sur le modèle de ShortRest.take, il modifie le PartyMember (Inspiration
 ## dépensée), que la sauvegarde garde déjà.
-class_name SkillCheck
+class_name StoryTest
 extends RefCounted
 
 ## La question qui attend une réponse du joueur, ou NONE quand le test est
@@ -32,13 +38,35 @@ var helped := false
 var question := Question.NONE
 
 
+## Lance le jet de sauvegarde de `ability` contre `dc` pour `member`. Il
+## peut attendre une réponse (`question`) avant d'être fini.
+static func saving_throw(
+	member: PartyMember, definition: CharacterDef, ability: Abilities.Ability, dc: int, dice: Dice
+) -> StoryTest:
+	var check := StoryTest.new()
+	check.member = member
+	check.definition = definition
+	check.bonus_parts = definition.saving_throw_bonus_parts(ability)
+	check.test = D20Test.new(
+		null,
+		D20Test.Kind.SAVING_THROW,
+		D20Test.save_label(ability),
+		Dice.RollMode.NORMAL,
+		definition.saving_throw_bonus(ability),
+		dc
+	)
+	check.test.roll = dice.roll_d20(check.test.mode)
+	check._ask()
+	return check
+
+
 ## Lance le test de `skill` contre `dc` pour `member`. `helped` : un allié
 ## qui maîtrise la compétence l'aide (`can_help`). Le test peut attendre une
 ## réponse (`question`) avant d'être fini.
-static func roll(
+static func skill_check(
 	member: PartyMember, definition: CharacterDef, skill: StringName, dc: int, helped: bool, dice: Dice
-) -> SkillCheck:
-	var check := SkillCheck.new()
+) -> StoryTest:
+	var check := StoryTest.new()
 	check.member = member
 	check.definition = definition
 	check.helped = helped

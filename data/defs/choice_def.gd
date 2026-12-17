@@ -1,5 +1,5 @@
 ## Un choix proposé à la fin d'un passage (PassageDef) : aller vers un autre
-## passage, ou tenter un test de compétence (SkillCheck) qui mène à un
+## passage, ou tenter un test de compétence (StoryTest) qui mène à un
 ## passage en cas de réussite et à un autre en cas d'échec. Un test raté
 ## fait continuer l'histoire, sans relance (décision du commanditaire,
 ## 2026-12-16).
