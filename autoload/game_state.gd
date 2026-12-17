@@ -206,7 +206,6 @@ func retry_combat() -> void:
 	SceneRouter.go_to(SceneRouter.COMBAT)
 
 
-
 ## L'écran de la partie en cours : le récit (il lance lui-même le combat
 ## d'un passage après ses répliques), l'écran de défaite, ou le menu.
 func go_to_current() -> void:
