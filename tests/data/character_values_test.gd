@@ -181,12 +181,12 @@ func test_armor_matches_srd() -> void:
 
 ## Le jeu n'applique pas la perte de vitesse sous la Force d'une armure
 ## (docs/rules-deviations.md) : aucune fiche ne doit en avoir besoin. Une
-## fiche sans armure est un monstre, avec la CA de son bloc.
+## fiche sans armure est un monstre, avec la CA de son bloc, ou un
+## personnage sans armure (10 + Dextérité), comme l'Ensorceleur.
 func test_every_character_can_wear_its_armor() -> void:
 	for file in ResourceLoader.list_directory("res://data/characters"):
 		var definition := load("res://data/characters".path_join(file)) as CharacterDef
 		if definition.armor == null:
-			assert_bool(definition.monster).override_failure_message("%s sans armure" % file).is_true()
 			continue
 		var message := "%s : Force sous celle de son armure" % file
 		assert_int(definition.strength).override_failure_message(message).is_greater_equal(

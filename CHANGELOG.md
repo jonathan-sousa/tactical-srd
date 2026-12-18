@@ -4,6 +4,23 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Ajouté
+
+- Sorts lancés avec un emplacement de sort : un lanceur de sorts a une page « Sorts » dans le menu de commandes, entre Attaquer et Capacités (elle n'apparaît que pour lui). Chaque sort s'y lance d'une ligne (icône du parchemin) ou de sa touche (C, puis B), puis d'un clic par fléchette ; sa bulle dit ce que fait le sort, ses composantes et les emplacements qui restent. Lancer un sort dépense l'action et un emplacement ; la composante verbale fait sortir le lanceur de sa cachette, la composante somatique demande une main libre. Le repos long rend tous les emplacements, et la fiche du personnage les compte (« Emplacements de sort : 1 / 2 »).
+- Préparer un sort : la réponse « Projectile magique » de Préparer dépense l'emplacement tout de suite ; la Concentration garde le sort jusqu'au prochain tour, et le libérer au déclencheur ne coûte que la réaction.
+- Ensorceleur de niveau 1, en avance sur les prétirés : deux emplacements de niveau 1, Projectile magique, deux dagues, pas d'armure (CA 11). Il ne joue encore qu'en escarmouche (`--party=fighter_lvl1,sorcerer_lvl1`) ; sa fiche complète (espèce, historique, sorts mineurs) viendra avec les quatre prétirés.
+- Glossaire : « Emplacement de sort » et « Composantes ».
+
+### Corrigé
+
+- Un personnage qui n'a plus aucune arme (ses dagues lancées) attaque à mains nues : la scène ne perd plus son arme choisie.
+
+### Technique
+
+- L'effet de Projectile magique sort de l'action Magie vers `rules/magic/` (`MagicMissile`) ; la baguette garde ses règles d'objet (charges, main, poussière). Ses jets de dés restent dans le même ordre : les enregistrements et les journaux de la démo ne changent pas.
+- Capacité `SpellcastingFeature` (Incantation : les sorts préparés, et les emplacements comptés comme ses utilisations) ; action `CastSpellAction` (enregistrée sous le type `cast_spell`) ; `ReadyAction` et `ReadiedPlan` gardent un sort d'emplacement préparé (`spell`, `release_spell`) ; événement `SpellSlotSpentEvent` ; raison `cast` de `CombatantRevealedEvent`. Les enregistrements gagnent un type d'action et un champ facultatif (`spell` de Préparer) : un ancien enregistrement se relit tel quel, sans changer de version. Le passage aux formats v8 (sauvegarde et enregistrement) attend les prétirés (G6).
+- `SpellDef` gagne ses composantes (`verbal`, `somatic`).
+
 ## [1.10.0] - 2026-12-18
 
 Livre-jeu : l'histoire des gobelins se joue comme un livre dont on est le héros. Après les répliques d'un passage viennent ses choix ; certains demandent un test de compétence, et le joueur choisit qui le tente, avec sa chance de réussir. Un passage peut aussi offrir un repos long, remplir ou vider la bourse du groupe, l'exposer à un danger (jet de sauvegarde, dégâts hors combat) ou lui donner un document à relire. L'histoire des gobelins gagne une fouille, une crête à longer, un éboulement, un butin et le registre de la caravane. Les combats ne changent pas : les parties de démo des graines 42, 7 et 1234 jouent les mêmes combats qu'en 1.9.0, avec les lignes du récit en plus. La sauvegarde passe en version 7 ; celle de la 1.9 est relue par migration.

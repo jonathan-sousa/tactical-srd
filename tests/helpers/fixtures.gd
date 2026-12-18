@@ -103,6 +103,8 @@ static func magic_missile() -> SpellDef:
 	var spell := SpellDef.new()
 	spell.id = &"magic_missile"
 	spell.display_name = "Projectile magique"
+	spell.verbal = true
+	spell.somatic = true
 	spell.level = 1
 	spell.range_feet = 120
 	spell.darts = 3
@@ -188,6 +190,11 @@ static func feature(id: StringName) -> Feature:
 		Feature.SAVAGE_ATTACKER:
 			built = SavageAttackerFeature.new()
 			built.once_per_turn = true
+		Feature.SPELLCASTING:
+			var spellcasting := SpellcastingFeature.new()
+			spellcasting.uses = 2
+			spellcasting.spells = [magic_missile()]
+			built = spellcasting
 		Feature.GREAT_WEAPON_FIGHTING:
 			var great_weapon_fighting := GreatWeaponFightingFeature.new()
 			great_weapon_fighting.die_floor = 3
@@ -385,6 +392,35 @@ static func rogue_lvl1() -> CharacterDef:
 		CharacterDef.DECEPTION,
 	]
 	definition.saving_throws = [Abilities.Ability.DEXTERITY, Abilities.Ability.INTELLIGENCE]
+	return definition
+
+
+## Ensorceleur, conforme à data/characters/sorcerer_lvl1.tres : tableau
+## standard du SRD pour l'Ensorceleur, deux dagues, Incantation (deux
+## emplacements de niveau 1, Projectile magique). Ni espèce ni historique :
+## la fiche complète vient avec les prétirés (G6).
+static func sorcerer_lvl1() -> CharacterDef:
+	var definition := CharacterDef.new()
+	definition.id = &"sorcerer_lvl1"
+	definition.display_name = "Ensorceleur"
+	definition.strength = 10
+	definition.dexterity = 13
+	definition.constitution = 14
+	definition.intelligence = 8
+	definition.wisdom = 12
+	definition.charisma = 15
+	definition.max_hp = 8
+	definition.hit_die = 6
+	definition.speed_feet = 30
+	definition.proficiency_bonus = 2
+	definition.initiative_bonus = 1
+	definition.weapons = [dagger()]
+	definition.weapon_quantities = {&"dagger": 2}
+	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS]
+	definition.features = features([Feature.SPELLCASTING])
+	definition.skill_bonuses = {CharacterDef.PERSUASION: 4, CharacterDef.INSIGHT: 3}
+	definition.skill_proficiencies = [CharacterDef.PERSUASION, CharacterDef.INSIGHT]
+	definition.saving_throws = [Abilities.Ability.CONSTITUTION, Abilities.Ability.CHARISMA]
 	return definition
 
 

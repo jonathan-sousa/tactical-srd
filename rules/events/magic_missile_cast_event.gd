@@ -1,15 +1,21 @@
-## Action Magie : Projectile magique lancé depuis une baguette. `targets` et
-## `dart_damage` vont de pair, une entrée par fléchette (1d4 + 1 de force).
-## Les fléchettes frappent en même temps : chaque cible subit leur somme.
+## Projectile magique lancé (voir MagicMissile), depuis une baguette (action
+## Magie : `item`, ses charges) ou avec un emplacement de sort (`item` nul :
+## `slots_left`). `targets` et `dart_damage` vont de pair, une entrée par
+## fléchette (1d4 + 1 de force). Les fléchettes frappent en même temps :
+## chaque cible subit leur somme.
 class_name MagicMissileCastEvent
 extends CombatEvent
 
 var combatant: Combatant
+var spell: SpellDef
+## L'objet qui l'a lancé, `null` pour un sort lancé avec un emplacement.
 var item: MagicItemDef
 var charges: int
 var targets: Array[Combatant] = []
 var dart_damage: Array[int] = []
 var charges_left: int
+## Emplacements de sort restants après celui-ci (sort d'emplacement).
+var slots_left: int = 0
 ## Dernière charge dépensée : le d20 de la baguette (0 sinon) ; sur un 1,
 ## elle tombe en poussière.
 var last_charge_roll: int = 0
@@ -28,6 +34,7 @@ func _init(
 ) -> void:
 	combatant = p_combatant
 	item = p_item
+	spell = p_item.spell if p_item != null else null
 	charges = p_charges
 	targets = p_targets
 	dart_damage = p_dart_damage

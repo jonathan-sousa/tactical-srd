@@ -1,4 +1,5 @@
-## Un combattant caché ne l'est plus : il a attaqué, ou un ennemi l'a trouvé.
+## Un combattant caché ne l'est plus : il a attaqué ou lancé un sort, ou un
+## ennemi l'a trouvé.
 ## `cell` est la case où il se trouvait à ce moment-là.
 class_name CombatantRevealedEvent
 extends CombatEvent
@@ -16,6 +17,9 @@ const SEEN := &"seen"
 const NOTICED := &"noticed"
 ## Un ennemi est entré dans sa case sans le savoir et l'a heurté.
 const BUMPED := &"bumped"
+## Il a lancé un sort à composante verbale (SRD « Hide » : « you cast a
+## spell with a Verbal component »).
+const CAST := &"cast"
 
 var combatant: Combatant
 var cell: Vector2i

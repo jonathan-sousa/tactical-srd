@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SpellcastingFeature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/spellcasting_feature.gd" id="1_feature"]
+[ext_resource type="Script" path="res://data/defs/spell_def.gd" id="2_spell"]
+[ext_resource type="Resource" path="res://data/spells/magic_missile.tres" id="3_magic_missile"]
+
+[resource]
+script = ExtResource("1_feature")
+spells = Array[ExtResource("2_spell")]([ExtResource("3_magic_missile")])
+id = &"spellcasting"
+display_name = "Incantation"
+description = "lance ses sorts préparés en dépensant un emplacement de sort ; le repos long les rend tous."
+uses = 2

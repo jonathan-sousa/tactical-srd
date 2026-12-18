@@ -1,7 +1,8 @@
 ## Menu de commandes, sous la fiche, dans la colonne de gauche.
 ##
 ## La page principale range les commandes par verbe : Attaquer (l'arme
-## choisie, à droite), Capacités, Actions, puis Fin de tour. Chaque catégorie
+## choisie, à droite), Sorts (pour un lanceur de sorts), Capacités, Actions,
+## puis Fin de tour. Chaque catégorie
 ## ouvre sa page à la place du menu, avec un retour en tête (Échap aussi) ;
 ## une catégorie sans ligne visible disparaît. Une ligne montre son icône, son
 ## nom, sa touche et la case de son coût (voir CostBox), tramée quand ce coût
@@ -26,7 +27,7 @@ signal page_closed
 signal choice_picked(index: int)
 
 ## Catégorie d'une ligne : la page où elle se range.
-enum Category { ATTACK, FEATURES, ACTIONS }
+enum Category { ATTACK, FEATURES, ACTIONS, SPELLS }
 
 ## Hauteur d'une ligne : une icône de 32 px et un cadre fin.
 const ROW_HEIGHT := 36.0
@@ -39,6 +40,7 @@ const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7
 ## Ligne « Attaquer » de la page principale : l'icône de l'arme choisie,
 ## son nom à droite ; un clic ouvre la page des armes.
 var attack_button: Button
+var spells_button: Button
 var features_button: Button
 var actions_button: Button
 ## Le bouton « Fin de tour » de la scène (%EndTurnButton), en bas du menu.
@@ -73,6 +75,7 @@ func _ready() -> void:
 	end_turn_button = %EndTurnButton
 	_main = _make_page()
 	attack_button = _make_opener(Texts.MENU_ATTACK, Category.ATTACK)
+	spells_button = _make_opener(Texts.MENU_SPELLS, Category.SPELLS)
 	features_button = _make_opener(Texts.MENU_FEATURES, Category.FEATURES)
 	actions_button = _make_opener(Texts.MENU_ACTIONS, Category.ACTIONS)
 	var line := HSeparator.new()
@@ -85,7 +88,7 @@ func _ready() -> void:
 	for color_name: StringName in [&"font_color", &"font_focus_color"]:
 		end_turn_button.add_theme_color_override(color_name, Palette.GOLD)
 	_set_detail(end_turn_button, Texts.END_TURN_KEY)
-	for category: Category in [Category.ATTACK, Category.FEATURES, Category.ACTIONS]:
+	for category: Category in [Category.ATTACK, Category.SPELLS, Category.FEATURES, Category.ACTIONS]:
 		var page := _make_page()
 		_make_back_button(page, _openers[category].text, show_main)
 		var list := VBoxContainer.new()
@@ -163,7 +166,7 @@ func set_attack_detail(text: String) -> void:
 
 ## Une catégorie sans ligne visible disparaît de la page principale.
 func update_categories() -> void:
-	for category: Category in [Category.FEATURES, Category.ACTIONS]:
+	for category: Category in [Category.SPELLS, Category.FEATURES, Category.ACTIONS]:
 		var any := false
 		for child in _lists[category].get_children():
 			if child is Button and (child as Button).visible:
@@ -407,4 +410,18 @@ static func _right_box(button: Button) -> HBoxContainer:
 	right.offset_right = -6.0
 	right.alignment = BoxContainer.ALIGNMENT_END
 	button.add_child(right)
+	right.resized.connect(_reserve_right.bind(button, right))
 	return right
+
+
+## Le texte d'une ligne alignée à gauche s'arrête avant la boîte de droite :
+## un nom trop long est coupé par « … » au lieu de passer sous la touche.
+##
+## Note Godot : `content_margin_right` est la marge intérieure droite du
+## cadre du bouton (StyleBox) ; le texte ne la franchit pas.
+static func _reserve_right(button: Button, right: HBoxContainer) -> void:
+	if button.alignment != HORIZONTAL_ALIGNMENT_LEFT:
+		return
+	for style_name: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"hover_pressed"]:
+		if button.has_theme_stylebox_override(style_name):
+			button.get_theme_stylebox(style_name).content_margin_right = right.size.x - right.offset_right + 4.0

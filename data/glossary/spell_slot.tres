@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"spell_slot"
+display_name = "Emplacement de sort"
+forms = PackedStringArray("emplacement de sort", "emplacements de sort", "emplacement", "emplacements")
+description = "La réserve d'un lanceur de sorts : lancer un sort par l'action Magie en dépense un. Un Ensorceleur de niveau 1 en a deux ; le repos long les rend tous."

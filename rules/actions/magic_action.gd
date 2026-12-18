@@ -2,12 +2,11 @@
 ## of an action or use a feature or magic item that requires a Magic
 ## action ». Dans le jeu, la magie vient d'un objet magique à charges
 ## (MagicItemDef, la Baguette de projectiles magiques), qui lance son sort
-## (SpellDef, Projectile magique) :
+## (SpellDef, Projectile magique : son effet est dans MagicMissile) ; un
+## sort lancé avec un emplacement est CastSpellAction. Les règles de l'objet :
 ## - « you can expend no more than 3 charges to cast Magic Missile from
 ##   it » : une charge, le sort à son niveau ; une charge de plus, un niveau
 ##   de plus (MagicItemDef.max_charges_per_use) ;
-## - chaque fléchette frappe une créature que l'on voit, à portée du sort,
-##   sans jet d'attaque ; elles frappent en même temps ;
 ## - un sort lancé depuis un objet ne demande pas de composantes (« requires
 ##   no components ») : il ne fait pas sortir de sa cachette ;
 ## - la dernière charge dépensée, on lance 1d20 : sur un 1, l'objet tombe en
@@ -67,17 +66,11 @@ static func magic_item_of(combatant: Combatant) -> MagicItemDef:
 
 
 ## Créature que l'on peut viser avec le sort de `magic_item` : vivante, vue,
-## à portée.
+## à portée (MagicMissile).
 static func validate_target(
 	state: CombatState, caster: Combatant, magic_item: MagicItemDef, target: Combatant
 ) -> StringName:
-	if target == null or target.dead:
-		return NO_TARGET
-	if target != caster and not Targeting.can_see(state, caster, target):
-		return TARGET_NOT_VISIBLE
-	if Targeting.distance_feet(caster, target) > magic_item.spell.range_feet:
-		return TARGET_OUT_OF_RANGE
-	return &""
+	return MagicMissile.validate_target(state, caster, magic_item.spell, target)
 
 
 ## Faut-il sortir la baguette avant de lancer ? Vide si elle est en main ou
@@ -162,24 +155,14 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		events.append_array(draw_if_needed(state, actor, item))
 		spent = spend_charges(state, actor, item, charges, dice)
 	var left := actor.quantity_of(item.id) if spent == null else spent.charges_left
-	var damage: Array[int] = []
-	var totals: Dictionary[Combatant, int] = {}
-	var dart_damage := DiceExpression.parse(item.spell.dart_damage)
-	for target in targets:
-		var dart := dart_damage.modifier
-		for i in dart_damage.count:
-			dart += dice.roll_die(dart_damage.sides)
-		damage.append(dart)
-		totals[target] = totals.get(target, 0) + dart
+	var damage := MagicMissile.roll(item.spell, targets.size(), dice)
 	var missile := MagicMissileCastEvent.new(actor, item, charges, targets, damage, left)
 	if spent != null:
 		missile.last_charge_roll = spent.last_charge_roll
 		missile.destroyed = spent.destroyed
 	missile.readied = readied
 	events.append(missile)
-	# Les fléchettes frappent en même temps : chaque cible subit leur somme.
-	for target: Combatant in totals:
-		events.append_array(HitPoints.apply_damage(state, target, totals[target], item.spell.damage_type))
+	events.append_array(MagicMissile.strike(state, item.spell, targets, damage))
 	events.append_array(state.check_end())
 	return events
 

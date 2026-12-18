@@ -31,8 +31,11 @@ func on_cell_hovered(cell: Vector2i) -> void:
 		hud.set_hint(ActionFlows.TARGETING_HINTS[session.mode])
 		return
 	if session.mode == CombatSession.TargetingMode.MAGIC:
-		var item := MagicAction.magic_item_of(session.player)
-		hud.set_hint(HudTexts.magic_aim_hint(session.magic_targets, MagicAction.darts_for(item, session.magic_charges)))
+		hud.set_hint(
+			HudTexts.magic_aim_hint(
+				PlayerOptions.aimed_spell(session), session.magic_targets, PlayerOptions.aimed_darts(session)
+			)
+		)
 		return
 	var shown := PlayerOptions.enemy_token_at(session, cell)
 	if shown != null:

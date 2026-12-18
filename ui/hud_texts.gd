@@ -41,6 +41,38 @@ static func action_description(state: CombatState, combatant: Combatant, id: Str
 	return text
 
 
+## Bulle d'un sort de la page Sorts : « Sort de niveau 1 · composantes V,
+## S », ce qu'il fait avec un emplacement de niveau 1, puis les emplacements
+## qui restent à `combatant`.
+static func spell_tooltip(combatant: Combatant, spell: SpellDef) -> String:
+	var components: PackedStringArray = []
+	if spell.verbal:
+		components.append("V")
+	if spell.somatic:
+		components.append("S")
+	var lines: PackedStringArray = [
+		"Sort de niveau %d · composantes %s" % [spell.level, ", ".join(components)],
+		(
+			"%s de %s dégâts %s, qui touchent toujours, à répartir entre les créatures en vue (%s)."
+			% [
+				count(CastSpellAction.darts_for(spell), "fléchette"),
+				_spaced(DiceExpression.parse(spell.dart_damage)),
+				Texts.damage_type(spell.damage_type),
+				Texts.squares(Movement.squares(spell.range_feet)),
+			]
+		),
+		(
+			"%s : %d / %d."
+			% [
+				Texts.SPELL_SLOTS,
+				combatant.uses_left(Feature.SPELLCASTING),
+				combatant.definition.feature(Feature.SPELLCASTING).uses,
+			]
+		),
+	]
+	return "\n".join(lines)
+
+
 ## Liste des effets d'un combattant : « Effets : Esquive, Désengagé ».
 static func effects_line(ids: Array[StringName]) -> String:
 	var names: PackedStringArray = []
@@ -91,6 +123,8 @@ static func resources_line(combatant: Combatant, sneak_attack_used: bool = false
 		elif feature.id == Feature.HEROIC_INSPIRATION:
 			# Une seule utilisation : « oui » ou « non », sous un nom court.
 			parts.append("%s : %s" % ["Inspiration", "oui" if combatant.uses_left(feature.id) > 0 else "non"])
+		elif feature is SpellcastingFeature:
+			parts.append("%s : %d / %d" % [Texts.SPELL_SLOTS, combatant.uses_left(feature.id), feature.uses])
 		elif feature.uses > 0:
 			parts.append("%s : %d / %d" % [feature.display_name, combatant.uses_left(feature.id), feature.uses])
 	for item in combatant.items:
@@ -488,25 +522,25 @@ static func tactical_label(combatant: Combatant, exact: bool) -> String:
 ## une cible (Gobelin 1) ; clic ailleurs pour annuler. »
 ## Sort préparé, au déclencheur : « fléchette 1 / 3, cliquez une cible ;
 ## clic droit pour garder le sort ».
-static func readied_magic_hint(targets: Array[Combatant], darts: int) -> String:
+static func readied_magic_hint(spell: SpellDef, targets: Array[Combatant], darts: int) -> String:
 	var chosen: PackedStringArray = []
 	for target in targets:
 		chosen.append(target.short_name())
 	var so_far := " (%s)" % ", ".join(chosen) if not chosen.is_empty() else ""
 	return (
-		"Projectile magique préparé : fléchette %d / %d, cliquez une cible%s ; clic droit pour garder le sort."
-		% [targets.size() + 1, darts, so_far]
+		"%s préparé : fléchette %d / %d, cliquez une cible%s ; clic droit pour garder le sort."
+		% [spell.display_name, targets.size() + 1, darts, so_far]
 	)
 
 
-static func magic_aim_hint(targets: Array[Combatant], darts: int) -> String:
+static func magic_aim_hint(spell: SpellDef, targets: Array[Combatant], darts: int) -> String:
 	var chosen: PackedStringArray = []
 	for target in targets:
 		chosen.append(target.short_name())
 	var so_far := " (%s)" % ", ".join(chosen) if not chosen.is_empty() else ""
 	return (
-		"Projectile magique : fléchette %d / %d, cliquez une cible%s ; clic ailleurs pour annuler."
-		% [targets.size() + 1, darts, so_far]
+		"%s : fléchette %d / %d, cliquez une cible%s ; clic ailleurs pour annuler."
+		% [spell.display_name, targets.size() + 1, darts, so_far]
 	)
 
 

@@ -23,6 +23,10 @@ func test_rogue_lvl1_matches_the_game_sheet() -> void:
 	_assert_same(Fixtures.rogue_lvl1(), _registry.character(&"rogue_lvl1"))
 
 
+func test_sorcerer_lvl1_matches_the_game_sheet() -> void:
+	_assert_same(Fixtures.sorcerer_lvl1(), _registry.character(&"sorcerer_lvl1"))
+
+
 func test_goblin_warrior_matches_the_game_sheet() -> void:
 	_assert_same(Fixtures.goblin_warrior(), _registry.character(&"goblin_warrior"))
 
@@ -129,6 +133,11 @@ func _feature_values(feature: Feature) -> Dictionary:
 		values["dice"] = (feature as SecondWindFeature).healing_dice
 	elif feature is BonusActionsFeature:
 		values["actions"] = (feature as BonusActionsFeature).actions
+	elif feature is SpellcastingFeature:
+		var spells: Array[StringName] = []
+		for spell in (feature as SpellcastingFeature).spells:
+			spells.append(spell.id)
+		values["spells"] = spells
 	elif feature is GreatWeaponFightingFeature:
 		values["die_floor"] = (feature as GreatWeaponFightingFeature).die_floor
 	return values

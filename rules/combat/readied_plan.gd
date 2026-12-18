@@ -28,6 +28,9 @@ var seen: Array[Combatant] = []
 ## Concentration), et l'objet qui l'a lancé.
 var charges: int = 0
 var item: MagicItemDef
+## Sort d'emplacement préparé (Lancer un sort) : son emplacement est déjà
+## dépensé.
+var spell: SpellDef
 
 
 func _init(
@@ -74,16 +77,29 @@ func release_magic(targets: Array[Combatant]) -> MagicAction:
 	return release
 
 
+## Le sort d'emplacement préparé libéré sur `targets`, une créature par
+## fléchette : son emplacement est déjà dépensé.
+func release_spell(targets: Array[Combatant]) -> CastSpellAction:
+	var release := CastSpellAction.new(combatant, spell, targets)
+	release.readied = true
+	return release
+
+
+## Le sort préparé, d'emplacement ou de la baguette, attend ses cibles.
+func is_spell() -> bool:
+	return response == MagicAction.ID or response == CastSpellAction.ID
+
+
 ## Les actions qui jouent la réponse contre `enemy`, celui qui a déclenché,
 ## marquées `readied` et encore à valider : l'attaque (ou Agripper,
 ## Pousser), Esquiver, Chercher, Se cacher, Se libérer ; pour Aider et
 ## Étudier, une par autre créature ; pour Influencer, une par créature et
 ## par façon ; pour Interagir, un geste par objet. Vide pour un déplacement
 ## ou un sort, qui attendent une case ou des cibles (`move_to`,
-## `release_magic`).
+## `release_magic`, `release_spell`).
 func responses(state: CombatState, enemy: Combatant) -> Array[Action]:
 	var found: Array[Action] = []
-	if is_move() or response == MagicAction.ID:
+	if is_move() or is_spell():
 		return found
 	match response:
 		AttackAction.ID:
@@ -154,6 +170,8 @@ func accepts(action: Action, enemy: Combatant) -> bool:
 			return action is StudyAction
 		MagicAction.ID:
 			return action is MagicAction and (action as MagicAction).charges == charges
+		CastSpellAction.ID:
+			return action is CastSpellAction and (action as CastSpellAction).spell == spell
 		InfluenceAction.ID:
 			return action is InfluenceAction
 		InteractAction.ID:

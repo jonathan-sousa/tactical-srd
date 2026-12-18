@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/character_def.gd" id="1_sorcerer"]
+[ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="2_sorcerer"]
+[ext_resource type="Resource" path="res://data/weapons/dagger.tres" id="3_sorcerer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sorcerer.png" id="9_sprite"]
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="20_feature"]
+[ext_resource type="Resource" path="res://data/features/spellcasting.tres" id="21_spellcas"]
+
+[resource]
+script = ExtResource("1_sorcerer")
+id = &"sorcerer_lvl1"
+sprite = ExtResource("9_sprite")
+display_name = "Ensorceleur"
+strength = 10
+dexterity = 13
+constitution = 14
+intelligence = 8
+wisdom = 12
+charisma = 15
+max_hp = 8
+hit_die = 6
+initiative_bonus = 1
+weapons = Array[ExtResource("2_sorcerer")]([ExtResource("3_sorcerer")])
+weapon_quantities = Dictionary[StringName, int]({
+&"dagger": 2
+})
+features = Array[ExtResource("20_feature")]([ExtResource("21_spellcas")])
+weapon_training = Array[StringName]([&"simple"])
+skill_bonuses = Dictionary[StringName, int]({
+&"insight": 3,
+&"persuasion": 4
+})
+skill_proficiencies = Array[StringName]([&"persuasion", &"insight"])
+saving_throws = Array[int]([2, 5])

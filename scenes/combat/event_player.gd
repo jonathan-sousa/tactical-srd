@@ -129,6 +129,7 @@ func _register_handlers() -> void:
 				InfluenceAttemptedEvent: _on_influence_attempted,
 				MagicMissileCastEvent: _on_magic_missile_cast,
 				ChargesSpentEvent: _on_charges_spent,
+				SpellSlotSpentEvent: _on_spell_slot_spent,
 				ConcentrationSaveRolledEvent: _on_concentration_save_rolled,
 				ConcentrationLostEvent: _on_concentration_lost,
 				CheckAssistedEvent: _on_check_assisted,
@@ -175,6 +176,11 @@ func _on_readied_action_taken(event: ReadiedActionTakenEvent) -> void:
 ## Magie préparée : les charges partent, le sort est gardé.
 func _on_charges_spent(event: ChargesSpentEvent) -> void:
 	_log.add_line(LogTexts.charges_spent_line(event))
+	view_changed.emit()
+
+
+func _on_spell_slot_spent(event: SpellSlotSpentEvent) -> void:
+	_log.add_line(LogTexts.spell_slot_spent_line(event))
 	view_changed.emit()
 
 

@@ -6,6 +6,8 @@
 script = ExtResource("1_spell")
 id = &"magic_missile"
 display_name = "Projectile magique"
+verbal = true
+somatic = true
 level = 1
 range_feet = 120
 darts = 3

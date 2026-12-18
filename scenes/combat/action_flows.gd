@@ -1,5 +1,6 @@
 ## Parcours des actions du joueur : bouton pressé, clic sur le plateau, et
-## les actions en plusieurs temps (Magie et ses fléchettes, Aider, Étudier,
+## les actions en plusieurs temps (Magie et Lancer un sort, et leurs
+## fléchettes, Aider, Étudier,
 ## Influencer, Interagir, Préparer). Nœud enfant de la scène : il lit
 ## l'état partagé (CombatSession) et fait jouer les actions par le
 ## contrôleur ; c'est le moteur (rules/) qui les valide.
@@ -137,21 +138,46 @@ func _choose_magic() -> void:
 	if picked < 0:
 		hud.set_hint("")
 		return
+	_start_aiming(null, picked + 1)
+
+
+## Ligne d'un sort de la page Sorts : on clique une cible par fléchette.
+## Refusé (plus d'emplacement, pas de main libre), la ligne d'aide dit
+## pourquoi.
+func on_spell_pressed(spell: SpellDef) -> void:
+	if not PlayerOptions.is_player_turn(session):
+		return
+	stop_aiming()
+	var reason := PlayerOptions.spell_for_button(session, spell).validate(session.state)
+	if not reason.is_empty() and reason != Action.INVALID_CHOICE:
+		hud.set_hint(Texts.reason(reason), true)
+		return
+	_start_aiming(spell, 0)
+
+
+## Visée des fléchettes de Projectile magique : `spell` lancé avec un
+## emplacement, ou la baguette (`spell` nul) avec `charges`.
+func _start_aiming(spell: SpellDef, charges: int) -> void:
 	session.mode = CombatSession.TargetingMode.MAGIC
-	session.magic_charges = picked + 1
+	session.magic_spell = spell
+	session.magic_charges = charges
 	session.magic_targets.clear()
-	hud.set_hint(HudTexts.magic_aim_hint(session.magic_targets, MagicAction.darts_for(item, session.magic_charges)))
+	hud.set_hint(
+		HudTexts.magic_aim_hint(
+			PlayerOptions.aimed_spell(session), session.magic_targets, PlayerOptions.aimed_darts(session)
+		)
+	)
 	session.board.aim_cells = PlayerOptions.token_cells(session, _magic_candidates())
 
 
 ## Créatures que les fléchettes peuvent viser maintenant.
 func _magic_candidates() -> Array[Combatant]:
 	var found: Array[Combatant] = []
-	var item := MagicAction.magic_item_of(session.player)
+	var spell := PlayerOptions.aimed_spell(session)
 	for combatant in session.state.combatants:
 		if combatant == session.player:
 			continue
-		if MagicAction.validate_target(session.state, session.player, item, combatant).is_empty():
+		if MagicMissile.validate_target(session.state, session.player, spell, combatant).is_empty():
 			found.append(combatant)
 	return found
 
@@ -160,20 +186,25 @@ func _magic_candidates() -> Array[Combatant]:
 ## sort part. Un clic sans cible possible annule.
 func _aim_dart(cell: Vector2i) -> void:
 	var target := session.state.combatant_at(cell)
-	var item := MagicAction.magic_item_of(session.player)
+	var spell := PlayerOptions.aimed_spell(session)
 	if (
 		target == null
 		or target == session.player
-		or not MagicAction.validate_target(session.state, session.player, item, target).is_empty()
+		or not MagicMissile.validate_target(session.state, session.player, spell, target).is_empty()
 	):
 		stop_aiming()
 		return
 	session.magic_targets.append(target)
-	var darts := MagicAction.darts_for(item, session.magic_charges)
+	var darts := PlayerOptions.aimed_darts(session)
 	if session.magic_targets.size() < darts:
-		hud.set_hint(HudTexts.magic_aim_hint(session.magic_targets, darts))
+		hud.set_hint(HudTexts.magic_aim_hint(spell, session.magic_targets, darts))
 		return
-	var cast := MagicAction.new(session.player, item, session.magic_charges, session.magic_targets.duplicate())
+	var cast: Action
+	if session.magic_spell != null:
+		cast = CastSpellAction.new(session.player, session.magic_spell, session.magic_targets.duplicate())
+	else:
+		var item := MagicAction.magic_item_of(session.player)
+		cast = MagicAction.new(session.player, item, session.magic_charges, session.magic_targets.duplicate())
 	stop_aiming()
 	controller.try_action(cast)
 
@@ -254,14 +285,15 @@ func on_end_turn_pressed() -> void:
 	controller.try_action(EndTurnAction.new(session.player))
 
 
-## Quitte la visée en cours (Aider, Étudier, Influencer, Magie) : le mode,
-## les charges et les fléchettes choisies, leurs anneaux et la ligne d'aide.
+## Quitte la visée en cours (Aider, Étudier, Influencer, Magie, un sort) :
+## le mode, le sort, les charges et les fléchettes choisies, leurs anneaux et la ligne d'aide.
 ## Jamais la case d'une action préparée : elle appartient à une question en
 ## cours, qui attend son clic.
 func stop_aiming() -> void:
 	if session.mode == CombatSession.TargetingMode.NONE or session.mode == CombatSession.TargetingMode.READY_CELL:
 		return
 	session.mode = CombatSession.TargetingMode.NONE
+	session.magic_spell = null
 	session.magic_charges = 0
 	session.magic_targets.clear()
 	session.board.aim_cells = []
@@ -321,12 +353,20 @@ func _choose_ready() -> void:
 	labels.append(Texts.READY_MOVE_GROUP)
 	icons.append(Icons.of(MoveAction.ID))
 	var wand := MagicAction.magic_item_of(session.player)
+	# Le sort de chaque réponse « Lancer un sort » (un par sort préparé), nul
+	# pour les autres.
+	var ready_spells: Array[SpellDef] = [null, null]
 	for id in ReadyAction.available_responses(session.state, session.player):
 		if id == AttackAction.ID or id in ReadyAction.MOVES:
 			continue
-		responses.append(id)
-		labels.append(Texts.READY_RESPONSE_NAMES[id])
-		icons.append(Icons.of(id) if Icons.has_icon(id) else null)
+		var spells: Array[SpellDef] = [null]
+		if id == CastSpellAction.ID:
+			spells = CastSpellAction.spells_of(session.player)
+		for spell in spells:
+			responses.append(id)
+			labels.append(Texts.READY_RESPONSE_NAMES[id] if spell == null else spell.display_name)
+			icons.append(Icons.of(id) if Icons.has_icon(id) else null)
+			ready_spells.append(spell)
 	var triggers: PackedStringArray = []
 	for trigger: StringName in ReadyAction.TRIGGERS:
 		triggers.append(PromptTexts.ready_trigger_option(trigger, weapon))
@@ -340,6 +380,7 @@ func _choose_ready() -> void:
 	var when := -1
 	var response: StringName = &""
 	var charges := 0
+	var spell: SpellDef = null
 	var no_icons: Array[Texture2D] = []
 	while true:
 		hud.set_hint(Texts.READY_RESPONSE_PROMPT)
@@ -347,6 +388,7 @@ func _choose_ready() -> void:
 		if picked < 0:
 			break
 		response = responses[picked]
+		spell = ready_spells[picked]
 		var chosen_label := labels[picked]
 		charges = 0
 		if response == READY_MOVE_GROUP:
@@ -381,7 +423,7 @@ func _choose_ready() -> void:
 	session.busy = was_busy
 	hud.refresh()
 	if picked >= 0 and when >= 0:
-		var ready := ReadyAction.new(session.player, response, ReadyAction.TRIGGERS[when], weapon, mode, charges)
+		var ready := ReadyAction.new(session.player, response, ReadyAction.TRIGGERS[when], weapon, mode, charges, spell)
 		var reason := ready.validate(session.state)
 		if reason.is_empty():
 			controller.try_action(ready)

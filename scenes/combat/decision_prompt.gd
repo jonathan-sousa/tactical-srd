@@ -159,13 +159,18 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 	var plan := window.plan
 	var decline := window.decline()
 	var question := prefix + PromptTexts.ready_prompt(window)
-	if plan.response == MagicAction.ID:
+	if plan.is_spell():
 		if not await _ask(question):
 			return decline
-		var darts := await _pick_readied_darts(readier, plan.item, plan.charges)
+		var spell := plan.spell if plan.spell != null else plan.item.spell
+		var count := (
+			CastSpellAction.darts_for(spell) if plan.spell != null else MagicAction.darts_for(plan.item, plan.charges)
+		)
+		var darts := await _pick_readied_darts(readier, spell, count)
 		if darts.is_empty():
 			return decline
-		return TriggerReadiedAction.new(readier, plan.release_magic(darts))
+		var release: Action = plan.release_spell(darts) if plan.spell != null else plan.release_magic(darts)
+		return TriggerReadiedAction.new(readier, release)
 	if plan.is_move():
 		if Movement.speed_in_squares(session.state, readier) <= 0 or not await _ask(question):
 			return decline
@@ -226,19 +231,18 @@ func _pick_ready_cell(readier: Combatant, refused: bool = false) -> Vector2i:
 
 ## Sort préparé, au déclencheur : une cible par fléchette, d'un clic sur le
 ## plateau. Clic droit : garder le sort (liste vide).
-func _pick_readied_darts(readier: Combatant, item: MagicItemDef, charges: int) -> Array[Combatant]:
-	var darts := MagicAction.darts_for(item, charges)
+func _pick_readied_darts(readier: Combatant, spell: SpellDef, darts: int) -> Array[Combatant]:
 	var targets: Array[Combatant] = []
 	var previous := session.mode
 	session.mode = CombatSession.TargetingMode.READY_CELL
 	session.action_tip.hide_content()
 	var candidates: Array[Combatant] = []
 	for combatant in session.state.combatants:
-		if combatant != readier and MagicAction.validate_target(session.state, readier, item, combatant).is_empty():
+		if combatant != readier and MagicMissile.validate_target(session.state, readier, spell, combatant).is_empty():
 			candidates.append(combatant)
 	session.board.aim_cells = PlayerOptions.token_cells(session, candidates)
 	while targets.size() < darts:
-		hud.set_hint(HudTexts.readied_magic_hint(targets, darts))
+		hud.set_hint(HudTexts.readied_magic_hint(spell, targets, darts))
 		var cell: Vector2i = await ready_cell_picked
 		if cell == CombatState.NO_CELL:
 			targets.clear()

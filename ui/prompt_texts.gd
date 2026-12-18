@@ -19,6 +19,8 @@ static func ready_response(plan: ReadiedPlan) -> String:
 		if plan.is_grapple_or_shove():
 			return Texts.UNARMED_MODE_NAMES[plan.unarmed_mode].to_lower()
 		return "attaquer (%s)" % plan.weapon.display_name
+	if plan.response == CastSpellAction.ID:
+		return "%s (%s)" % [plan.spell.display_name, HudTexts.count(CastSpellAction.darts_for(plan.spell), "fléchette")]
 	if plan.response == MagicAction.ID:
 		return (
 			"Projectile magique (%s, %s)"
