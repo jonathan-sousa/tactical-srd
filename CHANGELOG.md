@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.10.0] - 2026-12-18
+
+Livre-jeu : l'histoire des gobelins se joue comme un livre dont on est le héros. Après les répliques d'un passage viennent ses choix ; certains demandent un test de compétence, et le joueur choisit qui le tente, avec sa chance de réussir. Un passage peut aussi offrir un repos long, remplir ou vider la bourse du groupe, l'exposer à un danger (jet de sauvegarde, dégâts hors combat) ou lui donner un document à relire. L'histoire des gobelins gagne une fouille, une crête à longer, un éboulement, un butin et le registre de la caravane. Les combats ne changent pas : les parties de démo des graines 42, 7 et 1234 jouent les mêmes combats qu'en 1.9.0, avec les lignes du récit en plus. La sauvegarde passe en version 7 ; celle de la 1.9 est relue par migration.
+
 ### Ajouté
 
 - Récit en livre-jeu : après les répliques d'un passage viennent ses choix (touches 1 à 9). Un choix qui demande un test de compétence affiche la compétence et la difficulté, puis demande qui le tente, avec la chance de réussir de chacun et l'allié qui l'aide (avantage) ; le jet s'affiche sur la carte de jet, et la Chance du Halfelin et l'Inspiration héroïque s'y proposent comme en combat.
@@ -18,7 +22,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 - L'écran du dialogue devient l'écran du récit : même boîte de répliques (Tab passe les répliques du passage, H ouvre l'historique de tout ce qui a été lu), suivie des choix. L'introduction mène directement à l'embuscade.
 - Le réglage « Choix en combat » devient « Choix pendant les jets » : il vaut aussi pour les tests du récit. Le fichier des options ne change pas.
-- La sauvegarde passe en version 7 : elle garde la partie du récit (passage, drapeaux, passages lus, groupe, repos en attente, bourse) et l'état des dés du récit : recharger la partie ne change plus l'issue d'un test. Une sauvegarde v6 reprend au même endroit ; arrêtée sur l'embuscade, elle reprend à l'introduction, qui finit sur ce combat.
+- La sauvegarde passe en version 7 : elle garde la partie du récit (passage, drapeaux, passages lus, groupe, repos en attente, bourse, documents trouvés) et l'état des dés du récit : recharger la partie ne change plus l'issue d'un test. Une sauvegarde v6 reprend au même endroit ; arrêtée sur l'embuscade, elle reprend à l'introduction, qui finit sur ce combat.
 
 ### Technique
 
@@ -352,7 +356,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.9.0...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.6...v1.9.0
 [1.8.6]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.5...v1.8.6
 [1.8.5]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.4...v1.8.5
