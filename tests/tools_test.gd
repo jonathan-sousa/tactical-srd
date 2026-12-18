@@ -11,6 +11,7 @@ const TOOLS: Array[String] = [
 	"res://scripts/write_dice_traces.gd",
 	"res://scripts/write_demo_logs.gd",
 	"res://scripts/scenarios/exemple_assommer.gd",
+	"res://scripts/scenarios/exemple_recit.gd",
 ]
 
 ## Fichiers qui citent la version de gdtoolkit, et comment la lire.

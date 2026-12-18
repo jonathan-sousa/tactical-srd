@@ -50,5 +50,5 @@ Le code est en anglais, avec les mots du SRD, pour qu'un même mot désigne touj
 
 ## Vérification
 
-- Fin de jalon : jouer soi-même les vérifications « à la main » avec des scénarios jetables (`GODOT_BIN=... scripts/scenario.sh mon_scenario.gd`, exemple dans `scripts/scenarios/`), puis en rapporter les résultats, et les captures quand l'écran a changé. Le ressenti (rythme, plaisir, clarté) reste au commanditaire.
+- Fin de jalon : jouer soi-même les vérifications « à la main » avec des scénarios jetables (`GODOT_BIN=... scripts/scenario.sh mon_scenario.gd`, dans la scène de combat ou dans le récit, exemples dans `scripts/scenarios/`), puis en rapporter les résultats, et les captures quand l'écran a changé. Le ressenti (rythme, plaisir, clarté) reste au commanditaire.
 - Avant de considérer une tâche terminée : `GODOT_BIN=/chemin/vers/godot scripts/test.sh` et `scripts/lint.sh` doivent sortir avec le code 0, et `godot --headless --path . --quit-after 30` ne doit afficher ni erreur ni avertissement. **(vérifié : en CI, sur chaque PR)**

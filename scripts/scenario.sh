@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Joue des scénarios de vérification dans la vraie scène de combat, avec une
-# fenêtre de 1280×720 (voir scripts/scenario_runner.gd).
+# Joue des scénarios de vérification dans la vraie scène de combat ou dans
+# l'écran du récit, avec une fenêtre de 1280×720 (voir
+# scripts/scenario_runner.gd).
 #
 # Usage : GODOT_BIN=/chemin/vers/godot scripts/scenario.sh scenario.gd [...]
 # Captures (.png), journal du combat et dés tirés (journal.txt) et sortie

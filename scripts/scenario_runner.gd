@@ -2,8 +2,9 @@
 # Boîte à outils des scénarios : chaque méthode publique est une commande.
 extends SceneTree
 ## Banc de scénarios : lance la vraie scène de combat avec une carte, des PV
-## et des dés choisis, la pilote comme un joueur (souris, clavier), prend des
-## captures et vérifie l'état et le journal.
+## et des dés choisis, ou l'écran du récit sur un passage de la campagne, la
+## pilote comme un joueur (souris, clavier), prend des captures et vérifie
+## l'état et le journal.
 ##
 ## Sert aux vérifications de fin de jalon : chaque scénario rejoue une
 ## situation à vérifier « à la main ». Les scénarios sont jetables ; un
@@ -14,9 +15,18 @@ extends SceneTree
 ##
 ## Un scénario est un script `extends RefCounted` avec :
 ##   func configure(r: Variant) -> void : make_encounter, set_party, dice,
-##       set_automatic_choices (avant le lancement de la scène) ;
+##       set_automatic_choices (avant le lancement de la scène), ou story
+##       pour partir d'un passage du récit ;
 ##   func run(r: Variant) -> void : la partie pilotée (coroutine : await
 ##       r.begin(), r.click(case), r.check(...), r.shot("nom")...).
+##
+## Récit : `r.story(&"after_ambush")` ouvre l'écran du récit sur une partie
+## neuve arrivée à ce passage. Le banc suit ensuite les changements d'écran
+## (SceneRouter.on_open) : le combat qu'ouvre un passage se joue avec les
+## mêmes dés imposés, puis le récit reprend après la victoire ; chaque écran
+## ouvert est noté dans `opened`. Commandes du récit : until_choices,
+## choose_option, advance, skip_lines, story_choices, line, roll_card,
+## handouts_open ; answer, question, key et shot servent aux deux écrans.
 ## `r` est ce banc ; il est typé Variant parce que ce script n'a pas de
 ## class_name (il ne doit pas entrer dans le namespace global du jeu). Les
 ## appels à `r` ne sont donc pas vérifiés : un scénario commence par
@@ -27,7 +37,17 @@ extends SceneTree
 ## (SceneTree) ; _initialize est appelé avant la première image, avant même
 ## le _ready des autoloads.
 
+## Écrans du jeu, ouverts par le banc lui-même (pas de type : sous `-s`,
+## nommer leurs classes compilerait les vues avant les autoloads).
+const STORY_SCENE := "res://scenes/story/story.tscn"
+const COMBAT_SCENE := "res://scenes/combat/combat.tscn"
+## Touches des choix du récit, 1 à 9.
+const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
+
 var scene: Node
+## Chemins des écrans ouverts depuis le récit (SceneRouter.go_to), dans
+## l'ordre.
+var opened: Array[String] = []
 var registry: DataRegistry
 var encounter: EncounterDef
 var party_ids: Array[StringName] = [&"fighter_lvl1"]
@@ -36,6 +56,10 @@ var out := OS.get_environment("OUT")
 var failures: Array[String] = []
 var checks := 0
 var _scenario: RefCounted
+## Partie du récit préparée par `story`, `null` pour un combat seul.
+var _story_run: StoryRun
+## Journaux des combats déjà quittés (récit), pour journal.txt.
+var _past_logs: Array[String] = []
 ## Réglage « Choix pendant les jets » (vrai : décider pour moi), appliqué une fois
 ## Settings chargé (son _ready passe après _initialize). Le jeu demande par
 ## défaut.
@@ -90,12 +114,11 @@ func _initialize() -> void:
 	# Le scénario est un script libre (voir l'en-tête) : appel sans type.
 	@warning_ignore("unsafe_method_access")
 	_scenario.configure(self)
-	scene = (load("res://scenes/combat/combat.tscn") as PackedScene).instantiate()
-	scene.set("encounter_override", encounter)
-	scene.set("party_ids", party_ids)
-	scene.set("dice", scripted)
-	scene.set("record_path", out + "/record.json")
-	root.add_child(scene)
+	if _story_run == null:
+		scene = _instantiate(COMBAT_SCENE)
+		scene.set("encounter_override", encounter)
+		scene.set("party_ids", party_ids)
+		root.add_child(scene)
 	_main()
 
 
@@ -103,14 +126,18 @@ func _main() -> void:
 	await frames(1)
 	root.get_node("Settings").set("automatic_choices", _automatic_choices)
 	root.get_node("Settings").set("combat_speed", _combat_speed)
+	if _story_run != null:
+		_start_story()
 	await frames(4)
 	@warning_ignore("unsafe_method_access")
 	await _scenario.run(self)
-	var text := log_text()
+	var text := "\n\n".join(_past_logs + [log_text()])
 	# Tout libérer avant de quitter : sinon Godot signale des fuites.
+	root.get_node("SceneRouter").set("on_open", Callable())
 	scene.queue_free()
 	scene = null
 	_scenario = null
+	_story_run = null
 	encounter = null
 	registry = null
 	await frames(2)
@@ -169,6 +196,58 @@ func dice(values: Array) -> void:
 	scripted.queue.assign(values)
 
 
+## Part du récit : une partie neuve de la campagne, arrivée au passage
+## `passage_id` (ses effets appliqués : objets, pièces, dangers à venir).
+## Rend la partie, à régler dans `configure` (PV, bourse, drapeaux) avant
+## que l'écran ne s'ouvre.
+func story(passage_id: StringName) -> StoryRun:
+	var campaign := DataRegistry.default().campaign
+	var definitions: Array[CharacterDef] = []
+	for id in campaign.party:
+		definitions.append(DataRegistry.default().character(id))
+	_story_run = StoryRun.start(campaign, definitions)
+	if passage_id != campaign.first_passage:
+		_story_run.enter(passage_id)
+	return _story_run
+
+
+## La partie du récit en cours (GameState.run).
+func story_run() -> StoryRun:
+	return root.get_node("GameState").get("run")
+
+
+func _start_story() -> void:
+	var game_state := root.get_node("GameState")
+	game_state.set("run", _story_run)
+	game_state.set("story_completed", false)
+	game_state.set("story_dice", scripted)
+	var router := root.get_node("SceneRouter")
+	router.set("fade_duration", 0.01)
+	router.set("on_open", _open)
+	_open(STORY_SCENE)
+
+
+## Ouvre un écran à la place du précédent, comme SceneRouter (qui appelle
+## ce banc à sa place) : le combat avec les dés du scénario.
+func _open(path: String) -> void:
+	opened.append(path)
+	if scene != null:
+		if scene.scene_file_path == COMBAT_SCENE:
+			_past_logs.append(log_text())
+		scene.queue_free()
+	scene = _instantiate(path)
+	root.add_child(scene)
+	current_scene = scene
+
+
+func _instantiate(path: String) -> Node:
+	var screen := (load(path) as PackedScene).instantiate()
+	if path == COMBAT_SCENE:
+		screen.set("dice", scripted)
+		screen.set("record_path", out + "/record.json")
+	return screen
+
+
 # --- Accès -------------------------------------------------------------------
 
 
@@ -194,8 +273,10 @@ func combatant(display_name: String) -> Combatant:
 	return null
 
 
+## Journal du combat à l'écran ; vide hors d'un combat.
 func log_text() -> String:
-	return (scene.get_node("%CombatLog") as RichTextLabel).get_parsed_text()
+	var combat_log := scene.get_node_or_null("%CombatLog") as RichTextLabel
+	return combat_log.get_parsed_text() if combat_log != null else ""
 
 
 func hint() -> String:
@@ -250,18 +331,27 @@ func begin() -> void:
 
 
 ## Attend la fin de ce qui se joue (animations, tour ennemi), puis la main.
+## Dans le récit : ce qui attend le joueur (voir `_is_story_waiting`).
 func settle() -> void:
 	await frames(3)
+	if is_story():
+		await _until_story_waits()
+		return
 	await until_player_turn()
 
 
 ## Une question est-elle posée (panneau sur le plateau, ou dans le menu de
-## commandes, comme Préparer) ?
+## commandes, comme Préparer ; dans le récit, le panneau Oui / Non) ?
 func is_decision_open() -> bool:
+	if is_story():
+		return _story_question() != null
 	return (scene.get_node("%DecisionPanel") as Control).visible or bool(command_menu().call("is_choosing"))
 
 
 func question() -> String:
+	if is_story():
+		var panel := _story_question()
+		return (panel.find_children("*", "Label", true, false)[0] as Label).text if panel != null else ""
 	return (scene.get_node("%DecisionQuestionLabel") as RichTextLabel).get_parsed_text()
 
 
@@ -371,6 +461,109 @@ func answer(yes: bool) -> void:
 		fail("aucune question ouverte à laquelle répondre")
 		return
 	await key(KEY_O if yes else KEY_N)
+
+
+# --- Récit -------------------------------------------------------------------
+
+
+## L'écran affiché est-il celui du récit ?
+func is_story() -> bool:
+	return scene != null and scene.scene_file_path == STORY_SCENE
+
+
+## Un changement d'écran est-il en cours (fondu de SceneRouter) ?
+func is_changing() -> bool:
+	return bool(root.get_node("SceneRouter").call("is_changing"))
+
+
+func _story_question() -> Control:
+	var panel := scene.get_node_or_null("Question") as Control
+	return panel if panel != null and not panel.is_queued_for_deletion() else null
+
+
+## Le récit attend-il le joueur : une réplique affichée en entier, des
+## choix, une question, un document ouvert ?
+func _is_story_waiting() -> bool:
+	if _story_question() != null or bool(scene.call("is_handouts_open")):
+		return true
+	if (scene.get_node("%ChoicePanel") as Control).visible:
+		return true
+	return not bool(scene.call("is_done")) and not bool(scene.call("is_typing"))
+
+
+## Attend que le récit attende le joueur, ou, après un changement d'écran,
+## que le combat lui donne la main ; au plus `limit` images.
+func _until_story_waits(limit: int = 1500) -> void:
+	for i in limit:
+		if not is_changing():
+			if not is_story():
+				await until_player_turn()
+				return
+			if _is_story_waiting():
+				await frames(2)
+				return
+		await process_frame
+	fail("le récit n'a rien demandé au joueur à temps")
+
+
+## Passe les répliques (Tab) jusqu'à ce qui attend une décision : des
+## choix, une question, un document ouvert ou un autre écran (le combat :
+## y appeler ensuite `begin`).
+func until_choices(limit: int = 3000) -> void:
+	for i in limit:
+		if not is_changing():
+			if not is_story():
+				await until_player_turn()
+				return
+			var choices_open := (scene.get_node("%ChoicePanel") as Control).visible
+			if choices_open or _story_question() != null or bool(scene.call("is_handouts_open")):
+				await frames(2)
+				return
+			if not bool(scene.call("is_done")):
+				scene.call("skip")
+		await process_frame
+	fail("pas de choix proposé à temps")
+
+
+## Entrée : finit la réplique qui s'écrit, ou passe à la suivante.
+func advance() -> void:
+	scene.call("advance")
+	await settle()
+
+
+## Tab : saute les répliques du passage.
+func skip_lines() -> void:
+	await key(KEY_TAB)
+
+
+## Choisit le choix (ou le personnage qui tente le test) numéro `index`,
+## compté à partir de 0, par sa touche.
+func choose_option(index: int) -> void:
+	if not (scene.get_node("%ChoicePanel") as Control).visible:
+		fail("aucun choix proposé")
+		return
+	await key(CHOICE_KEYS[index])
+
+
+## Les choix proposés (ou qui tente le test), avec leur numéro.
+func story_choices() -> PackedStringArray:
+	return scene.call("choice_texts")
+
+
+## La réplique affichée : « orateur : texte ».
+func line() -> String:
+	return "%s : %s" % [(scene.get_node("%SpeakerLabel") as Label).text, (scene.get_node("%TextLabel") as Label).text]
+
+
+## La carte de jet du récit : « titre : tampon », vide si elle est cachée.
+func roll_card() -> String:
+	var card := scene.get_node("%RollCard") as Control
+	return "%s : %s" % [card.call("headline"), card.call("stamp")] if card.visible else ""
+
+
+## Un document (aide de jeu) est-il ouvert dans le récit ?
+func handouts_open() -> bool:
+	return bool(scene.call("is_handouts_open"))
 
 
 # --- Captures et vérifications ----------------------------------------------
