@@ -14,7 +14,8 @@ extends RefCounted
 ## Ce qu'attend le prochain clic sur le plateau, après un bouton :
 ## - HELP : la créature à aider (ennemi à distraire, allié à stabiliser) ;
 ## - STUDY, INFLUENCE : l'ennemi à étudier, à influencer ;
-## - MAGIC : une cible par fléchette de Projectile magique ;
+## - MAGIC : une cible par fléchette de Projectile magique (baguette ou
+##   emplacement de sort) ;
 ## - READY_CELL : la case d'un déplacement préparé, ou les cibles d'un sort
 ##   préparé, au déclencheur.
 ## NONE : un clic agit normalement (déplacement, attaque).
@@ -44,8 +45,10 @@ var chosen_weapons: Dictionary[Combatant, WeaponDef] = {}
 var chosen_unarmed: Dictionary[Combatant, StringName] = {}
 ## Ce qu'attend le prochain clic sur le plateau.
 var mode := TargetingMode.NONE
-## Projectile magique (mode MAGIC) : charges choisies, et les cibles des
-## fléchettes déjà désignées.
+## Projectile magique (mode MAGIC) : le sort lancé avec un emplacement
+## (`null` pour la baguette), les charges choisies de la baguette, et les
+## cibles des fléchettes déjà désignées.
+var magic_spell: SpellDef
 var magic_charges: int = 0
 var magic_targets: Array[Combatant] = []
 
@@ -98,5 +101,7 @@ var action_factories: Dictionary[StringName, Callable] = {}
 var weapon_buttons: Dictionary[WeaponDef, Button] = {}
 var unarmed_buttons: Dictionary[StringName, Button] = {}
 var knock_out_button: Button
+## Boutons des sorts (page Sorts).
+var spell_buttons: Dictionary[SpellDef, Button] = {}
 ## Pulsation du bouton Fin de tour (voir CombatHud.set_pulse).
 var pulse: Tween

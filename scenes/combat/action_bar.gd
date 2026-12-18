@@ -1,5 +1,5 @@
-## Commandes de la scène de combat : lignes des armes, des capacités et des
-## actions dans le menu (CommandMenu), leur état (grisé, visible, arme
+## Commandes de la scène de combat : lignes des armes, des sorts, des
+## capacités et des actions dans le menu (CommandMenu), leur état (grisé, visible, arme
 ## choisie, coût dépensé), raccourcis, bulles et aperçus au survol d'une
 ## ligne. Nœud enfant de la scène : il lit l'état partagé (CombatSession) ; une
 ## ligne choisie passe à ActionFlows.
@@ -51,8 +51,8 @@ func connect_views() -> void:
 
 
 ## Menu de commandes du personnage commandé (voir CommandMenu) : la page
-## Attaquer (ses armes, puis la frappe à mains nues et ses options), puis les
-## capacités et les actions, chacune avec sa touche fixe. L'arme choisie sert
+## Attaquer (ses armes, puis la frappe à mains nues et ses options), ses
+## sorts, puis les capacités et les actions, chacune avec sa touche fixe. L'arme choisie sert
 ## à attaquer ; en changer ne coûte rien (voir docs/rules-deviations.md).
 func build_command_menu() -> void:
 	session.command_menu.clear()
@@ -60,6 +60,7 @@ func build_command_menu() -> void:
 	session.unarmed_buttons.clear()
 	session.action_buttons.clear()
 	session.action_factories.clear()
+	session.spell_buttons.clear()
 	clear_action_preview()
 	# Armes et options à mains nues forment un seul choix.
 	var group := ButtonGroup.new()
@@ -119,6 +120,10 @@ func build_command_menu() -> void:
 		KeyMap.physical_label(KeyMap.KNOCK_OUT_KEY)
 	)
 
+	var spells := CastSpellAction.spells_of(session.player)
+	for i in spells.size():
+		_add_spell_button(spells[i], i)
+
 	for kind in StandardAction.ALL:
 		session.action_factories[kind] = func() -> Action: return StandardAction.new(session.player, kind)
 	session.action_factories[SearchAction.ID] = func() -> Action: return SearchAction.new(session.player)
@@ -163,6 +168,12 @@ func refresh() -> void:
 		button.disabled = not player_turn or not action.validate(session.state).is_empty()
 		var cost := action.cost(session.state)
 		session.command_menu.set_cost(button, cost, player_turn and _is_spent(cost))
+
+	for spell: SpellDef in session.spell_buttons:
+		var spell_button := session.spell_buttons[spell]
+		var cast := PlayerOptions.spell_for_button(session, spell)
+		spell_button.disabled = not player_turn or not cast.validate(session.state).is_empty()
+		session.command_menu.set_cost(spell_button, Action.Cost.ACTION, player_turn and _is_spent(Action.Cost.ACTION))
 
 	# Armes : plus de javelots, on revient à l'arme de corps à corps.
 	session.weapon = PlayerOptions.usable_weapon(session)
@@ -304,6 +315,38 @@ func _add_action_button(id: StringName, category: CommandMenu.Category, situatio
 		session.command_menu.add_action(button, category, null, "", situational)
 	session.action_buttons[id] = button
 	return button
+
+
+## Ligne d'un sort dans la page Sorts, avec sa touche (C, B…).
+func _add_spell_button(spell: SpellDef, index: int) -> void:
+	var button := CommandMenu.make_row()
+	button.text = spell.display_name
+	button.icon = Icons.of(CastSpellAction.ID)
+	button.pressed.connect(action_flows.on_spell_pressed.bind(spell))
+	button.mouse_entered.connect(_on_spell_hovered.bind(spell, button))
+	button.mouse_exited.connect(func() -> void: session.action_tip.release())
+	if index < KeyMap.SPELL_KEYS.size():
+		session.command_menu.add_action(
+			button,
+			CommandMenu.Category.SPELLS,
+			KeyMap.shortcut(KeyMap.SPELL_KEYS[index], true),
+			KeyMap.physical_label(KeyMap.SPELL_KEYS[index])
+		)
+	else:
+		session.command_menu.add_action(button, CommandMenu.Category.SPELLS, null, "")
+	session.spell_buttons[spell] = button
+
+
+## Survol d'un sort : ce qu'il fait, ses emplacements, et la raison d'un
+## refus.
+func _on_spell_hovered(spell: SpellDef, button: Button) -> void:
+	clear_action_preview()
+	var body := HudTexts.spell_tooltip(session.player, spell)
+	var reason := PlayerOptions.spell_for_button(session, spell).validate(session.state)
+	if PlayerOptions.is_player_turn(session) and not reason.is_empty():
+		body += "\n" + HudTexts.refusal(reason)
+	var title := HudTexts.action_tip_title(spell.display_name, Texts.COST_ACTION, Palette.ACTION)
+	_show_button_tip(title, body, button)
 
 
 ## Survol d'un bouton d'action : sa bulle (coût, effet, raison d'un refus) et

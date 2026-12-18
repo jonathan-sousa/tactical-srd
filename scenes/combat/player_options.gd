@@ -36,7 +36,8 @@ static func is_player_turn(session: CombatSession) -> bool:
 
 ## L'arme avec laquelle attaquer : celle qui est choisie tant qu'elle peut
 ## servir ; sinon (plus de javelots) l'arme de corps à corps, ou à défaut la
-## première arme utilisable.
+## première arme utilisable ; sans aucune (ses deux dagues lancées), la
+## frappe à mains nues.
 static func usable_weapon(session: CombatSession) -> WeaponDef:
 	var player := session.player
 	if session.weapon != null and AttackAction.is_weapon_available(session.state, player, session.weapon):
@@ -47,7 +48,7 @@ static func usable_weapon(session: CombatSession) -> WeaponDef:
 	for weapon in player.weapons():
 		if AttackAction.is_weapon_available(session.state, player, weapon):
 			return weapon
-	return null
+	return WeaponDef.unarmed_strike()
 
 
 ## Cases des ennemis que le personnage commandé peut attaquer maintenant,
@@ -161,6 +162,36 @@ static func magic_for_button(session: CombatSession) -> Action:
 				targets.append(enemy)
 			break
 	return MagicAction.new(player, item, 1, targets)
+
+
+## Pour la ligne d'un sort : une action valide (toutes les fléchettes sur le
+## premier ennemi possible) s'il y en a une, sinon une action refusée avec
+## sa raison.
+static func spell_for_button(session: CombatSession, spell: SpellDef) -> CastSpellAction:
+	var state := session.state
+	var player := session.player
+	var targets: Array[Combatant] = []
+	for enemy in state.living_enemies_of(player):
+		if MagicMissile.validate_target(state, player, spell, enemy).is_empty():
+			for i in CastSpellAction.darts_for(spell):
+				targets.append(enemy)
+			break
+	return CastSpellAction.new(player, spell, targets)
+
+
+## Le sort visé en mode MAGIC : celui de l'emplacement, ou celui de la
+## baguette.
+static func aimed_spell(session: CombatSession) -> SpellDef:
+	if session.magic_spell != null:
+		return session.magic_spell
+	return MagicAction.magic_item_of(session.player).spell
+
+
+## Fléchettes à viser en mode MAGIC.
+static func aimed_darts(session: CombatSession) -> int:
+	if session.magic_spell != null:
+		return CastSpellAction.darts_for(session.magic_spell)
+	return MagicAction.darts_for(MagicAction.magic_item_of(session.player), session.magic_charges)
 
 
 ## Façons possibles d'influencer `target` maintenant (Intimidation,

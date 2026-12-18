@@ -48,6 +48,9 @@ const NIMBLE_ESCAPE := &"nimble_escape"
 ## Gobelin guerrier : dégâts en plus quand l'attaque a l'avantage
 ## (AdvantageDamageFeature).
 const ADVANTAGE_DAMAGE := &"advantage_damage"
+## Incantation (SpellcastingFeature) : sorts préparés et emplacements de
+## sort, dépensés par CastSpellAction.
+const SPELLCASTING := &"spellcasting"
 
 ## Identifiant stable, écrit dans la sauvegarde (utilisations restantes) ; une
 ## règle qui cherche une capacité précise le nomme par les constantes ci-dessus.

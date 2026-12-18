@@ -392,9 +392,10 @@ func test_a_readied_grapple() -> void:
 
 func test_the_responses_offered_follow_the_situation() -> void:
 	_fight(Vector2i(2, 1), Vector2i(0, 6), [Vector2i(5, 0)])
-	# Ni agrippé ni baguette : ni Se libérer ni Magie.
+	# Ni agrippé, ni baguette, ni sort : ni Se libérer, ni Magie, ni Lancer un sort.
 	var expected: Array[StringName] = ReadyAction.RESPONSES.duplicate()
 	expected.erase(MagicAction.ID)
+	expected.erase(CastSpellAction.ID)
 	expected.erase(EscapeGrappleAction.ID)
 	assert_array(ReadyAction.available_responses(_state, _fighter)).is_equal(expected)
 	# Agrippé : Se libérer, en dernier comme dans RESPONSES.

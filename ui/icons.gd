@@ -36,6 +36,7 @@ const INDEX: Dictionary[StringName, int] = {
 	StudyAction.ID: 25,
 	InfluenceAction.ID: 26,
 	MagicAction.ID: 28,
+	CastSpellAction.ID: 29,
 }
 
 ## Pictogrammes des effets (assets/icons/effects.png) : une bande de tuiles

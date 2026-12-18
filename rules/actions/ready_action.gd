@@ -37,6 +37,7 @@ const RESPONSES: Array[StringName] = [
 	StudyAction.ID,
 	InfluenceAction.ID,
 	MagicAction.ID,
+	CastSpellAction.ID,
 	InteractAction.ID,
 	EscapeGrappleAction.ID,
 ]
@@ -66,6 +67,9 @@ var unarmed_mode: StringName
 ## charges de la baguette, dépensées tout de suite ; la Concentration garde
 ## le sort (voir Concentration).
 var charges: int = 0
+## Sort d'emplacement préparé (réponse Lancer un sort) : son emplacement est
+## dépensé tout de suite, comme les charges.
+var spell: SpellDef
 
 
 func _init(
@@ -74,12 +78,14 @@ func _init(
 	p_trigger: StringName,
 	p_weapon: WeaponDef = null,
 	p_unarmed_mode: StringName = &"",
-	p_charges: int = 0
+	p_charges: int = 0,
+	p_spell: SpellDef = null
 ) -> void:
 	super(p_actor)
 	response = p_response
 	trigger = p_trigger
 	charges = p_charges
+	spell = p_spell
 	weapon = p_weapon
 	if weapon == null:
 		weapon = p_actor.melee_weapon() if p_actor.melee_weapon() != null else WeaponDef.unarmed_strike()
@@ -88,7 +94,7 @@ func _init(
 
 ## Réponses que `actor` peut préparer maintenant, dans l'ordre de RESPONSES :
 ## Se libérer seulement s'il est agrippé, Magie seulement avec une baguette
-## qui a encore des charges.
+## qui a encore des charges, Lancer un sort seulement avec un emplacement.
 static func available_responses(state: CombatState, actor: Combatant) -> Array[StringName]:
 	var found: Array[StringName] = []
 	var wand := MagicAction.magic_item_of(actor)
@@ -96,6 +102,11 @@ static func available_responses(state: CombatState, actor: Combatant) -> Array[S
 		if id == EscapeGrappleAction.ID and not Grappling.is_grappled(state, actor):
 			continue
 		if id == MagicAction.ID and (wand == null or actor.quantity_of(wand.id) <= 0):
+			continue
+		if (
+			id == CastSpellAction.ID
+			and (CastSpellAction.spells_of(actor).is_empty() or actor.uses_left(Feature.SPELLCASTING) <= 0)
+		):
 			continue
 		found.append(id)
 	return found
@@ -114,6 +125,8 @@ func _validate(state: CombatState) -> StringName:
 		return NO_WEAPON
 	if response == MagicAction.ID:
 		return _validate_magic(state)
+	if response == CastSpellAction.ID:
+		return CastSpellAction.cast_reason(state, actor, spell)
 	return &""
 
 
@@ -139,8 +152,12 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		plan.item = item
 		events.append_array(MagicAction.draw_if_needed(state, actor, item))
 		events.append(MagicAction.spend_charges(state, actor, item, charges, dice))
+	if response == CastSpellAction.ID:
+		plan.spell = spell
+		events.append_array(CastSpellAction.spend_slot(state, actor, spell))
+		events.append(SpellSlotSpentEvent.new(actor, spell, actor.uses_left(Feature.SPELLCASTING)))
 	events.append_array(Ready.ready(state, plan))
-	if response == MagicAction.ID:
+	if response == MagicAction.ID or response == CastSpellAction.ID:
 		Effects.add_effect(state, Effect.new(Effect.CONCENTRATING, actor, actor, Effect.Expiry.START_OF_SOURCE_TURN))
 	return events
 
@@ -155,6 +172,8 @@ func to_dict() -> Dictionary:
 	}
 	if charges > 0:
 		entry["charges"] = charges
+	if spell != null:
+		entry["spell"] = str(spell.id)
 	return entry
 
 
@@ -175,11 +194,22 @@ static func from_dict(_state: CombatState, actor: Combatant, entry: Dictionary) 
 	var ready_charges: Variant = entry.get("charges", 0)
 	if not RecordFields.is_whole_number(ready_charges):
 		return null
+	# `spell` : absent des préparations sans sort d'emplacement.
+	var spell_id: Variant = entry.get("spell", "")
+	if typeof(spell_id) != TYPE_STRING:
+		return null
+	var ready_spell: SpellDef = null
+	for known in CastSpellAction.spells_of(actor):
+		if known.id == StringName(spell_id):
+			ready_spell = known
+	if not (spell_id as String).is_empty() and ready_spell == null:
+		return null
 	return ReadyAction.new(
 		actor,
 		StringName(record_response),
 		StringName(record_trigger),
 		ready_weapon,
 		StringName(record_mode),
-		int(ready_charges)
+		int(ready_charges),
+		ready_spell
 	)

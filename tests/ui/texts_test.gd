@@ -340,7 +340,7 @@ func test_every_reveal_reason_has_its_own_line() -> void:
 		assert_str(line).contains(goblin.definition.display_name)
 		assert_array(lines).override_failure_message("Même ligne pour %s" % reason).not_contains([line])
 		lines.append(line)
-	assert_int(lines.size()).is_equal(5)
+	assert_int(lines.size()).is_equal(6)
 	var seen := LogTexts.combatant_revealed_line(
 		CombatantRevealedEvent.new(goblin, Vector2i.ZERO, CombatantRevealedEvent.SEEN, fighter)
 	)

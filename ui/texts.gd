@@ -203,6 +203,7 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	StudyAction.ID: "Étudier",
 	InfluenceAction.ID: "Influencer",
 	MagicAction.ID: "Magie",
+	CastSpellAction.ID: "Lancer un sort",
 	InteractAction.ID: "Interagir",
 	InteractAction.PICK_UP_ID: "Ramasser",
 	EscapeGrappleAction.ID: "Se libérer",
@@ -248,6 +249,7 @@ const READY_RESPONSE_NAMES: Dictionary[StringName, String] = {
 	StudyAction.ID: "Étudier",
 	InfluenceAction.ID: "Influencer",
 	MagicAction.ID: "Magie",
+	CastSpellAction.ID: "Lancer un sort",
 	InteractAction.ID: "Interagir",
 	EscapeGrappleAction.ID: "Se libérer",
 }
@@ -428,6 +430,9 @@ const SECTION_WEAPONS := "Armes"
 const SECTION_ATTACK_OPTION := "Option"
 ## Menu de commandes : ses catégories, et le retour d'une page au menu.
 const MENU_ATTACK := "Attaquer"
+const MENU_SPELLS := "Sorts"
+## Ressource d'un lanceur de sorts (fiche, bulle d'un sort).
+const SPELL_SLOTS := "Emplacements de sort"
 const MENU_FEATURES := "Capacités"
 const MENU_ACTIONS := "Actions"
 const MENU_BACK := "< %s"
@@ -593,6 +598,10 @@ static func controls_text() -> String:
 		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[MagicAction.ID]),
 		"%s : la baguette (Projectile magique)" % ACTION_NAMES[MagicAction.ID]
 	)
+	var spell_keys: PackedStringArray = []
+	for key in KeyMap.SPELL_KEYS:
+		spell_keys.append(KeyMap.physical_label(key))
+	row.call(", ".join(spell_keys), "les sorts de la page %s, dans l'ordre" % MENU_SPELLS)
 	row.call(END_TURN_KEY, END_TURN)
 	row.call("Clic ou %s" % END_TURN_KEY, "action adverse suivante, en vitesse Pas à pas (Options)")
 	row.call("O / N, 1, 2…", "répondre à une question")

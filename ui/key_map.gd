@@ -36,6 +36,9 @@ const WEAPON_KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E]
 const UNARMED_KEYS: Array[Key] = [KEY_A, KEY_S, KEY_D]
 ## Touche de l'option « Assommer » (position physique, comme les armes).
 const KNOCK_OUT_KEY := KEY_X
+## Touches des sorts de la page Sorts, dans l'ordre (positions physiques, à
+## côté de V, la baguette).
+const SPELL_KEYS: Array[Key] = [KEY_C, KEY_B]
 
 
 ## Nom de la touche à cette position physique, dans la disposition du

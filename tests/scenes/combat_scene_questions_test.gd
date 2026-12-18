@@ -237,7 +237,7 @@ func test_readied_magic_aims_one_dart_per_click() -> void:
 	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.READY_CELL)
 	assert_array(_board().aim_cells).contains_exactly([TRIGGER_CELL])
 	var none: Array[Combatant] = []
-	assert_str(_hint()).is_equal(HudTexts.readied_magic_hint(none, 3))
+	assert_str(_hint()).is_equal(HudTexts.readied_magic_hint(Fixtures.magic_missile(), none, 3))
 	# Un clic sans cible ne compte pas.
 	_flows().on_cell_clicked(Vector2i(3, 2))
 	await _runner.simulate_frames(1)

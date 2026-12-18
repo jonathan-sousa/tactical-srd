@@ -323,6 +323,8 @@ static func combatant_revealed_line(event: CombatantRevealedEvent) -> String:
 			return "%s remarque %s qui se faufile (Perception passive) : il n'est plus caché." % [observer, name]
 		CombatantRevealedEvent.BUMPED:
 			return "%s heurte %s, caché sur son chemin !" % [observer, name]
+		CombatantRevealedEvent.CAST:
+			return "%s prononce les mots du sort : il n'est plus caché." % name
 	return "%s est trouvé : il n'est plus caché." % name
 
 
@@ -384,10 +386,13 @@ static func magic_missile_cast_line(event: MagicMissileCastEvent) -> String:
 	var hits: PackedStringArray = []
 	for target: Combatant in per_target:
 		hits.append("%s %s" % [target.short_name(), " + ".join(per_target[target])])
+	if event.item == null:
+		return _spell_cast_line(event, ", ".join(hits))
 	var line := (
-		"%s lance Projectile magique (%s, %s, %s) : %s. Reste %s."
+		"%s lance %s (%s, %s, %s) : %s. Reste %s."
 		% [
 			event.combatant.display_name,
+			event.spell.display_name,
 			event.item.short_name.to_lower(),
 			HudTexts.count(event.charges, "charge"),
 			HudTexts.count(event.targets.size(), "fléchette"),
@@ -398,6 +403,40 @@ static func magic_missile_cast_line(event: MagicMissileCastEvent) -> String:
 	if event.last_charge_roll > 0 and not event.destroyed:
 		line += " Dernière charge : d20 = %d, la baguette tient bon." % event.last_charge_roll
 	return line
+
+
+## Sort d'emplacement : « Ensorceleur lance Projectile magique (emplacement
+## de niveau 1, 3 fléchettes) : Gobelin 1 3 + 4 + 5. Reste 1 emplacement. »
+## Libéré par la réaction, l'emplacement était déjà dépensé.
+static func _spell_cast_line(event: MagicMissileCastEvent, hits: String) -> String:
+	var darts := HudTexts.count(event.targets.size(), "fléchette")
+	if event.readied:
+		return "%s libère %s (%s) : %s." % [event.combatant.display_name, event.spell.display_name, darts, hits]
+	return (
+		"%s lance %s (emplacement de niveau %d, %s) : %s. Reste %s."
+		% [
+			event.combatant.display_name,
+			event.spell.display_name,
+			event.spell.level,
+			darts,
+			hits,
+			HudTexts.count(event.slots_left, "emplacement"),
+		]
+	)
+
+
+## Sort d'emplacement préparé : l'emplacement part tout de suite, le sort
+## est gardé.
+static func spell_slot_spent_line(event: SpellSlotSpentEvent) -> String:
+	return (
+		"%s lance %s et le garde (emplacement de niveau %d ; reste %s) : Concentration jusqu'à son prochain tour."
+		% [
+			event.combatant.display_name,
+			event.spell.display_name,
+			event.spell.level,
+			HudTexts.count(event.slots_left, "emplacement"),
+		]
+	)
 
 
 static func wand_crumbled_line(event: MagicMissileCastEvent) -> String:
