@@ -5,6 +5,10 @@
 ## Le moteur garde l'ordre des dés et les écritures : il pose la même
 ## question pour prévoir une attaque (AttackEstimate) et pour la résoudre
 ## (AttackSequence).
+##
+## Les capacités d'attaque d'aujourd'hui (Great Weapon Fighting, Savage
+## Attacker, Attaque sournoise, dégâts du Gobelin) demandent une arme : un
+## jet d'attaque de sort (WeaponDef.spell) n'en profite pas.
 class_name Features
 extends RefCounted
 
@@ -13,6 +17,8 @@ extends RefCounted
 ## la plus haute que donne une de ses capacités (Great Weapon Fighting : 3).
 static func weapon_die_floor(attacker: Combatant, weapon: WeaponDef, ranged: bool) -> int:
 	var lowest := 1
+	if weapon.spell != null:
+		return lowest
 	for feature in attacker.definition.features:
 		lowest = maxi(lowest, feature.weapon_die_floor(attacker, weapon, ranged))
 	return lowest
@@ -22,6 +28,8 @@ static func weapon_die_floor(attacker: Combatant, weapon: WeaponDef, ranged: boo
 ## (Savage Attacker), ou `null`. Le moteur lance le second jet, note le tour
 ## et ouvre la décision.
 static func rolling_weapon_damage_twice(state: CombatState, attacker: Combatant, weapon: WeaponDef) -> Feature:
+	if weapon.spell != null:
+		return null
 	for feature in attacker.definition.features:
 		if not _is_spent(state, attacker, feature) and feature.rolls_weapon_damage_twice(state, attacker, weapon):
 			return feature
@@ -36,6 +44,8 @@ static func extra_damage_dice(
 	state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef, mode: Dice.RollMode
 ) -> Dictionary[Feature, DiceExpression]:
 	var found: Dictionary[Feature, DiceExpression] = {}
+	if weapon.spell != null:
+		return found
 	for feature in attacker.definition.features:
 		if _is_spent(state, attacker, feature):
 			continue

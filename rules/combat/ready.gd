@@ -64,8 +64,8 @@ static func next_ready_trigger(state: CombatState) -> ReadyTrigger:
 
 
 ## Ennemis qui remplissent le déclencheur de `plan` en ce moment : vus du
-## combattant prêt, et au contact (ADJACENT), à portée de son arme
-## (IN_RANGE), ou simplement vus (APPEARS).
+## combattant prêt, et au contact (ADJACENT), à portée de son arme ou de
+## son sort (IN_RANGE), ou simplement vus (APPEARS).
 static func _ready_targets(state: CombatState, plan: ReadiedPlan) -> Array[Combatant]:
 	var readier := plan.combatant
 	var found: Array[Combatant] = []
@@ -77,7 +77,7 @@ static func _ready_targets(state: CombatState, plan: ReadiedPlan) -> Array[Comba
 				if GridPathfinder.chebyshev(readier.cell, enemy.cell) > 1:
 					continue
 			ReadyAction.IN_RANGE:
-				if Targeting.attack_kind_at(readier, enemy.cell, plan.weapon) == Targeting.AttackKind.NONE:
+				if Targeting.attack_kind_at(readier, enemy.cell, plan.range_weapon()) == Targeting.AttackKind.NONE:
 					continue
 		found.append(enemy)
 	return found

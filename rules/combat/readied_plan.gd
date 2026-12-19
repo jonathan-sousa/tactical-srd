@@ -28,8 +28,7 @@ var seen: Array[Combatant] = []
 ## Concentration), et l'objet qui l'a lancé.
 var charges: int = 0
 var item: MagicItemDef
-## Sort d'emplacement préparé (Lancer un sort) : son emplacement est déjà
-## dépensé.
+## Sort préparé (Lancer un sort) : son emplacement est déjà dépensé.
 var spell: SpellDef
 
 
@@ -77,12 +76,20 @@ func release_magic(targets: Array[Combatant]) -> MagicAction:
 	return release
 
 
-## Le sort d'emplacement préparé libéré sur `targets`, une créature par
-## fléchette : son emplacement est déjà dépensé.
+## Le sort préparé libéré sur `targets`, une créature par fléchette ou la
+## cible du jet d'attaque : son emplacement est déjà dépensé.
 func release_spell(targets: Array[Combatant]) -> CastSpellAction:
 	var release := CastSpellAction.new(combatant, spell, targets)
 	release.readied = true
 	return release
+
+
+## L'arme dont la portée compte pour « à portée » : celle du sort préparé
+## s'il a un jet d'attaque, sinon l'arme de l'action préparée.
+func range_weapon() -> WeaponDef:
+	if spell != null and spell.has_attack_roll():
+		return spell.as_weapon()
+	return weapon
 
 
 ## Le sort préparé, d'emplacement ou de la baguette, attend ses cibles.

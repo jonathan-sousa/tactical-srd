@@ -433,6 +433,22 @@ const MENU_ATTACK := "Attaquer"
 const MENU_SPELLS := "Sorts"
 ## Ressource d'un lanceur de sorts (fiche, bulle d'un sort).
 const SPELL_SLOTS := "Emplacements de sort"
+## Bulle d'un sort mineur (SRD « Cantrips »).
+const SPELL_AT_WILL := "À volonté, sans emplacement de sort."
+## Bulle d'un sort sans ennemi à viser.
+const SPELL_NO_TARGET := "Aucun ennemi à portée."
+## Portée d'un sort de contact (Poigne électrique).
+const SPELL_TOUCH := "au contact"
+## Jet d'attaque d'un sort, par forme (SpellDef.Attack).
+const SPELL_ATTACK_NAMES: Dictionary[SpellDef.Attack, String] = {
+	SpellDef.Attack.MELEE: "Attaque de sort au corps à corps",
+	SpellDef.Attack.RANGED: "Attaque de sort à distance",
+}
+## Ce que fait la touche d'un sort, en plus des dégâts (SpellDef.effect_on_hit).
+const SPELL_EFFECT_ON_HIT: Dictionary[StringName, String] = {
+	Effect.SLOWED: "Touchée, la cible perd 10 ft (2 cases) de vitesse jusqu'au début de votre prochain tour.",
+	Effect.SHOCKED: "Touchée, la cible ne peut plus faire d'attaque d'opportunité jusqu'au début de son prochain tour.",
+}
 const MENU_FEATURES := "Capacités"
 const MENU_ACTIONS := "Actions"
 const MENU_BACK := "< %s"

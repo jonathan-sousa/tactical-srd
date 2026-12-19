@@ -31,11 +31,10 @@ func on_cell_hovered(cell: Vector2i) -> void:
 		hud.set_hint(ActionFlows.TARGETING_HINTS[session.mode])
 		return
 	if session.mode == CombatSession.TargetingMode.MAGIC:
-		hud.set_hint(
-			HudTexts.magic_aim_hint(
-				PlayerOptions.aimed_spell(session), session.magic_targets, PlayerOptions.aimed_darts(session)
-			)
-		)
+		var spell := PlayerOptions.aimed_spell(session)
+		hud.set_hint(HudTexts.magic_aim_hint(spell, session.magic_targets, PlayerOptions.aimed_darts(session)))
+		if spell.has_attack_roll():
+			_hover_spell_target(spell, session.state.combatant_at(cell))
 		return
 	var shown := PlayerOptions.enemy_token_at(session, cell)
 	if shown != null:
@@ -185,6 +184,26 @@ func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 		session.board.cover_marks = estimate.cover_cells
 		session.tooltip.keep_clear = _cells_rect([session.player.cell, enemy.cell])
 	_show_unit_tooltip(enemy, body, not hidden)
+
+
+## Visée d'un sort à jet d'attaque : sur une cible possible, la prévision de
+## l'attaque, comme pour une arme (AttackEstimate avec SpellDef.as_weapon).
+func _hover_spell_target(spell: SpellDef, target: Combatant) -> void:
+	if target == null or not CastSpellAction.validate_target(session.state, session.player, spell, target).is_empty():
+		_set_cursor(Input.CURSOR_FORBIDDEN)
+		return
+	_set_cursor(Input.CURSOR_POINTING_HAND)
+	var weapon := spell.as_weapon()
+	var estimate := AttackEstimate.of(session.state, session.player, target, weapon)
+	var body := Texts.unit_body(
+		target, Effects.effects_on(session.state, target), GridPathfinder.chebyshev(session.player.cell, target.cell)
+	)
+	body += "\n" + Texts.attack_tooltip(weapon, estimate, false)
+	if GridPathfinder.chebyshev(session.player.cell, target.cell) > 1:
+		session.board.aim = [session.player.cell, target.cell]
+	session.board.cover_marks = estimate.cover_cells
+	session.tooltip.keep_clear = _cells_rect([session.player.cell, target.cell])
+	_show_unit_tooltip(target, body, true)
 
 
 ## Prévision d'Agripper ou de Pousser : chance que la cible rate sa

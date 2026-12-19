@@ -1,5 +1,6 @@
 ## Un combattant a fait un jet de sauvegarde, contre Agripper ou Pousser
-## (`reason`) de `source`.
+## (`reason`) de `source`, ou pour garder sa Concentration
+## (Concentration.REASON, sans `source`).
 class_name SavingThrowRolledEvent
 extends CombatEvent
 
@@ -12,8 +13,10 @@ var dc: int
 var success: bool
 ## Échec automatique, sans jet (condition Unconscious).
 var auto_failed: bool
-## Ce qui a demandé le jet (UnarmedStrikeAction.GRAPPLE_ID…).
+## Ce qui a demandé le jet (UnarmedStrikeAction.GRAPPLE_ID,
+## Concentration.REASON…).
 var reason: StringName
+## Qui l'a demandé, `null` pour la Concentration.
 var source: Combatant
 ## Un 1 a été relancé grâce à la Chance du Halfelin.
 var lucky: bool = false

@@ -2,12 +2,16 @@
 
 [ext_resource type="Script" path="res://rules/features/spellcasting_feature.gd" id="1_feature"]
 [ext_resource type="Script" path="res://data/defs/spell_def.gd" id="2_spell"]
-[ext_resource type="Resource" path="res://data/spells/magic_missile.tres" id="3_magic_missile"]
+[ext_resource type="Resource" path="res://data/spells/fire_bolt.tres" id="3_fire_bolt"]
+[ext_resource type="Resource" path="res://data/spells/ray_of_frost.tres" id="4_ray_of_frost"]
+[ext_resource type="Resource" path="res://data/spells/shocking_grasp.tres" id="5_shocking_grasp"]
+[ext_resource type="Resource" path="res://data/spells/magic_missile.tres" id="6_magic_missile"]
 
 [resource]
 script = ExtResource("1_feature")
-spells = Array[ExtResource("2_spell")]([ExtResource("3_magic_missile")])
+spells = Array[ExtResource("2_spell")]([ExtResource("3_fire_bolt"), ExtResource("4_ray_of_frost"), ExtResource("5_shocking_grasp"), ExtResource("6_magic_missile")])
+ability = 5
 id = &"spellcasting"
 display_name = "Incantation"
-description = "lance ses sorts préparés en dépensant un emplacement de sort ; le repos long les rend tous."
+description = "lance ses sorts mineurs à volonté ; ses autres sorts dépensent un emplacement de sort, que le repos long rend."
 uses = 2

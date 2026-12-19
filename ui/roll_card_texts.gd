@@ -52,7 +52,7 @@ static func attack(result: AttackResult) -> RollCardContent:
 	return content
 
 
-static func concentration(event: ConcentrationSaveRolledEvent) -> RollCardContent:
+static func concentration(event: SavingThrowRolledEvent) -> RollCardContent:
 	var name := "%s (concentration)" % Texts.TEST_NAMES[D20Test.CONSTITUTION_SAVE]
 	var content := _check(event.combatant, name, event.roll, event.total(), event.lucky)
 	_against(content, DIFFICULTY, event.dc, null)

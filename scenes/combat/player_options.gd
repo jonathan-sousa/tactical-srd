@@ -164,16 +164,16 @@ static func magic_for_button(session: CombatSession) -> Action:
 	return MagicAction.new(player, item, 1, targets)
 
 
-## Pour la ligne d'un sort : une action valide (toutes les fléchettes sur le
-## premier ennemi possible) s'il y en a une, sinon une action refusée avec
-## sa raison.
+## Pour la ligne d'un sort : une action valide (toutes les fléchettes, ou
+## le jet d'attaque, sur le premier ennemi possible) s'il y en a une, sinon
+## une action refusée avec sa raison.
 static func spell_for_button(session: CombatSession, spell: SpellDef) -> CastSpellAction:
 	var state := session.state
 	var player := session.player
 	var targets: Array[Combatant] = []
 	for enemy in state.living_enemies_of(player):
-		if MagicMissile.validate_target(state, player, spell, enemy).is_empty():
-			for i in CastSpellAction.darts_for(spell):
+		if CastSpellAction.validate_target(state, player, spell, enemy).is_empty():
+			for i in CastSpellAction.targets_for(spell):
 				targets.append(enemy)
 			break
 	return CastSpellAction.new(player, spell, targets)
@@ -187,10 +187,11 @@ static func aimed_spell(session: CombatSession) -> SpellDef:
 	return MagicAction.magic_item_of(session.player).spell
 
 
-## Fléchettes à viser en mode MAGIC.
+## Fléchettes à viser en mode MAGIC (une seule cible pour un jet
+## d'attaque).
 static func aimed_darts(session: CombatSession) -> int:
 	if session.magic_spell != null:
-		return CastSpellAction.darts_for(session.magic_spell)
+		return CastSpellAction.targets_for(session.magic_spell)
 	return MagicAction.darts_for(MagicAction.magic_item_of(session.player), session.magic_charges)
 
 

@@ -1,6 +1,7 @@
 ## Page Sorts du menu de commandes : seulement pour un lanceur de sorts ; un
 ## sort se lance d'une ligne (ou de sa touche), puis d'un clic par
-## fléchette ; la fiche du personnage compte ses emplacements.
+## fléchette, ou d'un seul clic pour un sort à jet d'attaque ; la fiche du
+## personnage compte ses emplacements.
 extends "res://tests/helpers/combat_scene_suite.gd"
 
 
@@ -18,8 +19,10 @@ func _sorcerer() -> Combatant:
 	return _state().party()[1]
 
 
-func _spell_button() -> Button:
-	return _scene.session.spell_buttons.values()[0]
+## Ligne d'un sort : Trait de feu, Rayon de givre, Poigne électrique, puis
+## Projectile magique (3, par défaut).
+func _spell_button(index: int = 3) -> Button:
+	return _scene.session.spell_buttons.values()[index]
 
 
 func _resources_text() -> String:
@@ -35,8 +38,11 @@ func test_the_spells_page_is_only_for_a_spellcaster() -> void:
 	_hud().refresh()
 	assert_bool(menu.spells_button.visible).is_true()
 	assert_bool(menu.is_in_page(_spell_button())).is_true()
-	assert_str(_spell_button().text).is_equal("Projectile magique")
-	assert_str(_badge(_spell_button())).is_equal(KeyMap.physical_label(KeyMap.SPELL_KEYS[0]))
+	var names: Array[String] = []
+	for index in 4:
+		names.append(_spell_button(index).text)
+		assert_str(_badge(_spell_button(index))).is_equal(KeyMap.physical_label(KeyMap.SPELL_KEYS[index]))
+	assert_array(names).contains_exactly(["Trait de feu", "Rayon de givre", "Poigne électrique", "Projectile magique"])
 	assert_str(_resources_text()).contains("%s : 2 / 2" % Texts.SPELL_SLOTS)
 
 
@@ -44,7 +50,7 @@ func test_a_spell_is_cast_from_its_key_then_one_click_per_dart() -> void:
 	# Trois fléchettes de 1d4 + 1 : 2 + 1 chacune, 9 dégâts.
 	await _start_with_sorcerer(true, [2, 2, 2])
 	assert_object(_scene.session.player).is_same(_sorcerer())
-	_runner.simulate_key_pressed(KeyMap.SPELL_KEYS[0])
+	_runner.simulate_key_pressed(KeyMap.SPELL_KEYS[3])
 	await _runner.simulate_frames(2)
 	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.MAGIC)
 	assert_str(_hint()).contains("Projectile magique : fléchette 1 / 3")
@@ -73,6 +79,43 @@ func test_without_a_slot_the_line_is_greyed_with_its_reason() -> void:
 	_spell_button().mouse_entered.emit()
 	await _runner.simulate_frames(1)
 	assert_str(_action_tip().text()).contains(Texts.reason(Action.NO_USES_LEFT))
+	# Les sorts mineurs restent : ils ne dépensent pas d'emplacement.
+	assert_bool(_spell_button(0).disabled).is_false()
+
+
+## Trait de feu : sa touche, puis un seul clic ; la bulle de la cible donne
+## la chance de toucher, comme pour une arme.
+func test_a_cantrip_is_cast_from_its_key_then_one_click() -> void:
+	# Jet d'attaque 15 (+4 = 19 contre CA 15), 1d10 : 7.
+	await _start_with_sorcerer(true, [15, 7])
+	_runner.simulate_key_pressed(KeyMap.SPELL_KEYS[0])
+	await _runner.simulate_frames(2)
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.MAGIC)
+	assert_str(_hint()).contains("Trait de feu : cliquez une cible")
+	var goblin := _state().combatant_at(Vector2i(11, 7))
+	_hover().on_cell_hovered(goblin.cell)
+	await _runner.simulate_frames(1)
+	assert_str(_tooltip().text()).contains("pour toucher")
+	assert_str(_tooltip().text()).contains("Trait de feu")
+	_flows().on_cell_clicked(goblin.cell)
+	await _settle()
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.NONE)
+	assert_int(goblin.hp).is_equal(33)
+	assert_int(_sorcerer().uses_left(Feature.SPELLCASTING)).is_equal(2)
+	assert_str((_scene.get_node("%CombatLog") as RichTextLabel).get_parsed_text()).contains(
+		"Ensorceleur lance (Trait de feu)"
+	)
+
+
+## Poigne électrique sans ennemi au contact : la ligne est grisée, et sa
+## bulle dit pourquoi.
+func test_a_touch_spell_without_an_enemy_in_reach_is_greyed() -> void:
+	await _start_with_sorcerer(true)
+	assert_bool(_spell_button(2).disabled).is_true()
+	_spell_button(2).mouse_entered.emit()
+	await _runner.simulate_frames(1)
+	assert_str(_action_tip().text()).contains(Texts.SPELL_NO_TARGET)
+	assert_str(_action_tip().text()).contains("au contact")
 
 
 ## Ses deux dagues lancées, l'Ensorceleur n'a plus d'arme : il attaquera à

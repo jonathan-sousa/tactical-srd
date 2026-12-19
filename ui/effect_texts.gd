@@ -128,6 +128,13 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				"%s n'est plus agrippé.",
 				"",
 			),
+			Effect.SHOCKED:
+			_entry(
+				"Électrocuté",
+				"%s est électrocuté : pas d'attaque d'opportunité avant son prochain tour.",
+				"%s n'est plus électrocuté.",
+				"ne peut pas faire d'attaque d'opportunité jusqu'au début de son prochain tour (Poigne électrique).",
+			),
 			Effect.READIED:
 			_entry(
 				"Préparé",

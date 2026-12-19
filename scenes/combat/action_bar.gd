@@ -338,13 +338,15 @@ func _add_spell_button(spell: SpellDef, index: int) -> void:
 
 
 ## Survol d'un sort : ce qu'il fait, ses emplacements, et la raison d'un
-## refus.
+## refus (aucun ennemi à portée, plus d'emplacement, pas de main libre).
 func _on_spell_hovered(spell: SpellDef, button: Button) -> void:
 	clear_action_preview()
 	var body := HudTexts.spell_tooltip(session.player, spell)
 	var reason := PlayerOptions.spell_for_button(session, spell).validate(session.state)
 	if PlayerOptions.is_player_turn(session) and not reason.is_empty():
-		body += "\n" + HudTexts.refusal(reason)
+		# Aucune cible possible : pas d'ennemi à portée.
+		var refusal := Texts.colored(Texts.SPELL_NO_TARGET, Palette.DANGER)
+		body += "\n" + (refusal if reason == Action.INVALID_CHOICE else HudTexts.refusal(reason))
 	var title := HudTexts.action_tip_title(spell.display_name, Texts.COST_ACTION, Palette.ACTION)
 	_show_button_tip(title, body, button)
 

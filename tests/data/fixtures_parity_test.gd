@@ -61,6 +61,9 @@ func test_fixture_items_match_the_game_items() -> void:
 		Fixtures.leather_armor(),
 		Fixtures.wand_of_magic_missiles(),
 		Fixtures.magic_missile(),
+		Fixtures.fire_bolt(),
+		Fixtures.ray_of_frost(),
+		Fixtures.shocking_grasp(),
 	]:
 		built[item.get(&"id")] = item
 	var written: Dictionary[StringName, Resource] = {}
@@ -138,6 +141,7 @@ func _feature_values(feature: Feature) -> Dictionary:
 		for spell in (feature as SpellcastingFeature).spells:
 			spells.append(spell.id)
 		values["spells"] = spells
+		values["ability"] = (feature as SpellcastingFeature).ability
 	elif feature is GreatWeaponFightingFeature:
 		values["die_floor"] = (feature as GreatWeaponFightingFeature).die_floor
 	return values

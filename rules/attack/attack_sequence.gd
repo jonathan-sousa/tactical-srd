@@ -1,5 +1,5 @@
-## Déroulé complet d'une attaque, partagé par l'action Attaque et l'attaque
-## d'opportunité :
+## Déroulé complet d'une attaque, partagé par l'action Attaque, l'attaque
+## d'opportunité et les sorts à jet d'attaque (SpellDef.as_weapon) :
 ##
 ## 1. `begin` : munition dépensée, avantage ou désavantage, jet d'attaque.
 ##    Un attaquant caché est révélé par son jet. Le jet est un test d20
@@ -7,7 +7,7 @@
 ##    suspendre l'attaque sur une décision.
 ## 2. `finish` : dégâts (Great Weapon Fighting, Savage Attacker, qui attend
 ##    le choix du jet gardé), maîtrises (Graze sur un échec, Sap et Slow sur
-##    une touche), chute de la cible.
+##    une touche), effet du sort (SpellAttacks.on_hit), chute de la cible.
 ##
 ## L'événement du jet d'attaque n'est émis qu'une fois les dégâts connus :
 ## le journal décrit l'attaque définitive.
@@ -162,6 +162,8 @@ static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> 
 						state, Effect.new(Effect.VEXED, target, attacker, Effect.Expiry.END_OF_SOURCE_NEXT_TURN)
 					)
 				)
+	if weapon.spell != null:
+		events.append_array(SpellAttacks.on_hit(state, attacker, target, weapon.spell))
 	return events
 
 

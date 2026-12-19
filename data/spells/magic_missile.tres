@@ -12,5 +12,5 @@ level = 1
 range_feet = 120
 darts = 3
 darts_per_level = 1
-dart_damage = "1d4+1"
+damage_dice = "1d4+1"
 damage_type = 4

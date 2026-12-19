@@ -68,6 +68,10 @@ static var _unarmed: WeaponDef
 ## (CharacterDef.weapon_masteries). Vide si aucune.
 @export var mastery: StringName = &""
 
+## Sort dont cette arme joue le jet d'attaque (SpellDef.as_weapon), `null`
+## pour une vraie arme.
+var spell: SpellDef
+
 
 func has_property(property: StringName) -> bool:
 	return properties.has(property)

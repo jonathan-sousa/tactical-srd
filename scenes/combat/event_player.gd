@@ -130,7 +130,6 @@ func _register_handlers() -> void:
 				MagicMissileCastEvent: _on_magic_missile_cast,
 				ChargesSpentEvent: _on_charges_spent,
 				SpellSlotSpentEvent: _on_spell_slot_spent,
-				ConcentrationSaveRolledEvent: _on_concentration_save_rolled,
 				ConcentrationLostEvent: _on_concentration_lost,
 				CheckAssistedEvent: _on_check_assisted,
 			}
@@ -181,12 +180,6 @@ func _on_charges_spent(event: ChargesSpentEvent) -> void:
 
 func _on_spell_slot_spent(event: SpellSlotSpentEvent) -> void:
 	_log.add_line(LogTexts.spell_slot_spent_line(event))
-	view_changed.emit()
-
-
-func _on_concentration_save_rolled(event: ConcentrationSaveRolledEvent) -> void:
-	_log.add_line(LogTexts.concentration_save_rolled_line(event))
-	_roll_card.show_roll(RollCardTexts.concentration(event))
 	view_changed.emit()
 
 
@@ -256,8 +249,14 @@ func _on_items_dropped(event: ItemsDroppedEvent) -> void:
 	_log.add_line(LogTexts.items_dropped_line(event), LOG_MUTED_COLOR)
 
 
-## Agripper ou Pousser : l'attaquant s'élance, la cible fait son jet.
+## Agripper ou Pousser : l'attaquant s'élance, la cible fait son jet. La
+## sauvegarde de Concentration n'a que sa ligne et sa carte.
 func _on_saving_throw_rolled(event: SavingThrowRolledEvent) -> void:
+	if event.reason == Concentration.REASON:
+		_log.add_line(LogTexts.concentration_save_rolled_line(event))
+		_roll_card.show_roll(RollCardTexts.concentration(event))
+		view_changed.emit()
+		return
 	_log.add_line(LogTexts.saving_throw_rolled_line(event))
 	_roll_card.show_roll(RollCardTexts.saving_throw(event))
 	AudioManager.play(AudioManager.SWING)

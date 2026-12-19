@@ -164,7 +164,7 @@ func _ask_readied(window: ReadyWindow, prefix: String) -> Action:
 			return decline
 		var spell := plan.spell if plan.spell != null else plan.item.spell
 		var count := (
-			CastSpellAction.darts_for(spell) if plan.spell != null else MagicAction.darts_for(plan.item, plan.charges)
+			CastSpellAction.targets_for(spell) if plan.spell != null else MagicAction.darts_for(plan.item, plan.charges)
 		)
 		var darts := await _pick_readied_darts(readier, spell, count)
 		if darts.is_empty():
@@ -229,8 +229,9 @@ func _pick_ready_cell(readier: Combatant, refused: bool = false) -> Vector2i:
 	return cell
 
 
-## Sort préparé, au déclencheur : une cible par fléchette, d'un clic sur le
-## plateau. Clic droit : garder le sort (liste vide).
+## Sort préparé, au déclencheur : une cible par fléchette (une seule pour
+## un jet d'attaque), d'un clic sur le plateau. Clic droit : garder le sort
+## (liste vide).
 func _pick_readied_darts(readier: Combatant, spell: SpellDef, darts: int) -> Array[Combatant]:
 	var targets: Array[Combatant] = []
 	var previous := session.mode
@@ -238,7 +239,10 @@ func _pick_readied_darts(readier: Combatant, spell: SpellDef, darts: int) -> Arr
 	session.action_tip.hide_content()
 	var candidates: Array[Combatant] = []
 	for combatant in session.state.combatants:
-		if combatant != readier and MagicMissile.validate_target(session.state, readier, spell, combatant).is_empty():
+		if (
+			combatant != readier
+			and CastSpellAction.validate_target(session.state, readier, spell, combatant).is_empty()
+		):
 			candidates.append(combatant)
 	session.board.aim_cells = PlayerOptions.token_cells(session, candidates)
 	while targets.size() < darts:

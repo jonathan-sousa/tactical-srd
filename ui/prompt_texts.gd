@@ -20,7 +20,11 @@ static func ready_response(plan: ReadiedPlan) -> String:
 			return Texts.UNARMED_MODE_NAMES[plan.unarmed_mode].to_lower()
 		return "attaquer (%s)" % plan.weapon.display_name
 	if plan.response == CastSpellAction.ID:
-		return "%s (%s)" % [plan.spell.display_name, HudTexts.count(CastSpellAction.darts_for(plan.spell), "fléchette")]
+		if plan.spell.has_attack_roll():
+			return plan.spell.display_name
+		return (
+			"%s (%s)" % [plan.spell.display_name, HudTexts.count(CastSpellAction.targets_for(plan.spell), "fléchette")]
+		)
 	if plan.response == MagicAction.ID:
 		return (
 			"Projectile magique (%s, %s)"
@@ -55,7 +59,7 @@ static func ready_trigger(plan: ReadiedPlan) -> String:
 		ReadyAction.ADJACENT:
 			return "si un ennemi arrive à son contact"
 		ReadyAction.IN_RANGE:
-			return "si un ennemi entre à portée (%s)" % plan.weapon.display_name
+			return "si un ennemi entre à portée (%s)" % plan.range_weapon().display_name
 	return "si un ennemi apparaît"
 
 
