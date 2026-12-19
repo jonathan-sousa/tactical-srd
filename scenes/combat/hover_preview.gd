@@ -30,6 +30,9 @@ func on_cell_hovered(cell: Vector2i) -> void:
 	if ActionFlows.TARGETING_HINTS.has(session.mode):
 		hud.set_hint(ActionFlows.TARGETING_HINTS[session.mode])
 		return
+	if session.mode == CombatSession.TargetingMode.AREA:
+		_hover_area(cell)
+		return
 	if session.mode == CombatSession.TargetingMode.MAGIC:
 		var spell := PlayerOptions.aimed_spell(session)
 		hud.set_hint(HudTexts.magic_aim_hint(spell, session.magic_targets, PlayerOptions.aimed_darts(session)))
@@ -204,6 +207,32 @@ func _hover_spell_target(spell: SpellDef, target: Combatant) -> void:
 	session.board.cover_marks = estimate.cover_cells
 	session.tooltip.keep_clear = _cells_rect([session.player.cell, target.cell])
 	_show_unit_tooltip(target, body, true)
+
+
+## Visée d'un sort de zone : la case survolée donne la direction ; la zone
+## s'allume, et la bulle dit qui elle prend, avec la chance de chacun de
+## rater sa sauvegarde et ses dégâts moyens (AreaSpells).
+func _hover_area(cell: Vector2i) -> void:
+	var spell := session.magic_spell
+	hud.set_hint(Texts.AREA_AIM_HINT % spell.display_name)
+	var direction := Area.direction_toward(session.player.cell, cell)
+	if direction == Vector2i.ZERO:
+		session.board.area_cells = []
+		_set_cursor(Input.CURSOR_ARROW)
+		return
+	_set_cursor(Input.CURSOR_POINTING_HAND)
+	var cells := AreaSpells.cells(session.state, session.player, spell, direction)
+	session.board.area_cells = cells
+	# Un ennemi caché est pris aussi, mais la bulle ne le trahit pas.
+	var caught: Array[Combatant] = []
+	for target in AreaSpells.targets(session.state, session.player, spell, direction):
+		if not Stealth.is_hidden_from(session.state, target, session.player):
+			caught.append(target)
+	var body := HudTexts.area_aim_lines(session.state, session.player, spell, caught)
+	var keep: Array[Vector2i] = [session.player.cell]
+	keep.append_array(cells)
+	session.tooltip.keep_clear = _cells_rect(keep)
+	session.tooltip.show_content(spell.display_name, body)
 
 
 ## Prévision d'Agripper ou de Pousser : chance que la cible rate sa

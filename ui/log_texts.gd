@@ -121,6 +121,8 @@ static func turn_line(event: TurnStartedEvent) -> String:
 
 
 static func combatant_moved_line(event: CombatantMovedEvent) -> String:
+	if event.pushed and event.path.size() > 1:
+		return "%s est repoussé de %s." % [event.combatant.display_name, Texts.squares(event.path.size())]
 	if event.pushed:
 		return "%s est repoussé d'une case." % event.combatant.display_name
 	if event.forced:
@@ -129,10 +131,13 @@ static func combatant_moved_line(event: CombatantMovedEvent) -> String:
 
 
 ## « Guerrier tente d'agripper Gobelin guerrier : Dextérité 5 + 2 = 7
-## contre DD 13, raté. »
+## contre DD 13, raté. » Contre une zone d'effet : « Gobelin 1 : sauvegarde
+## de Dextérité 9 + 4 = 13 (abri partiel, +2) contre DD 12, réussie. »
 static func saving_throw_rolled_line(event: SavingThrowRolledEvent) -> String:
 	var verb := "d'agripper" if event.reason == UnarmedStrikeAction.GRAPPLE_ID else "de pousser"
 	var head := "%s tente %s %s" % [event.source.display_name, verb, event.combatant.display_name]
+	if event.reason == AreaSpells.REASON:
+		head = event.combatant.display_name
 	if event.auto_failed:
 		return "%s : inconscient, sa sauvegarde échoue d'office." % head
 	var roll := str(event.roll.natural)
@@ -140,14 +145,16 @@ static func saving_throw_rolled_line(event: SavingThrowRolledEvent) -> String:
 		roll = "%d [%s]" % [event.roll.natural, ", ".join(event.roll.rolls.map(str))]
 	if event.lucky:
 		roll += Texts.LUCK_NOTE
+	var cover := " (%s)" % HudTexts.save_cover_text(event.cover) if event.cover > 0 else ""
 	return (
-		"%s : sauvegarde de %s %s %s = %d contre DD %d, %s."
+		"%s : sauvegarde de %s %s %s = %d%s contre DD %d, %s."
 		% [
 			head,
 			Texts.SAVE_NAMES[event.ability],
 			roll,
 			signed(event.bonus),
 			event.total(),
+			cover,
 			event.dc,
 			"réussie" if event.success else "ratée",
 		]
@@ -424,6 +431,43 @@ static func _spell_cast_line(event: MagicMissileCastEvent, hits: String) -> Stri
 			hits,
 			HudTexts.count(event.slots_left, "emplacement"),
 		]
+	)
+
+
+## Sort de zone : « Ensorceleur lance Mains brûlantes (emplacement de
+## niveau 1) : 2 créatures dans la zone, sauvegarde de Dextérité DD 12.
+## Reste 1 emplacement. »
+static func area_spell_cast_line(event: AreaSpellCastEvent) -> String:
+	var caught := (
+		"personne dans la zone"
+		if event.targets.is_empty()
+		else (
+			"%s dans la zone, sauvegarde de %s DD %d"
+			% [HudTexts.count(event.targets.size(), "créature"), Texts.SAVE_NAMES[event.spell.save_ability], event.dc]
+		)
+	)
+	return (
+		"%s lance %s (emplacement de niveau %d) : %s. Reste %s."
+		% [
+			event.combatant.display_name,
+			event.spell.display_name,
+			event.spell.level,
+			caught,
+			HudTexts.count(event.slots_left, "emplacement"),
+		]
+	)
+
+
+## « Mains brûlantes : 4 + 5 + 6 = 15 dégâts de feu, 7 sur une sauvegarde
+## réussie. »
+static func spell_damage_rolled_line(event: SpellDamageRolledEvent) -> String:
+	var dice := " + ".join(event.rolls.map(str))
+	var modifier := DiceExpression.parse(event.spell.damage_dice).modifier
+	if modifier != 0:
+		dice += " %s" % signed(modifier)
+	return (
+		"%s : %s = %d dégâts %s, %d sur une sauvegarde réussie."
+		% [event.spell.display_name, dice, event.total, Texts.damage_type(event.spell.damage_type), event.half()]
 	)
 
 

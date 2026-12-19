@@ -1,5 +1,6 @@
 ## Un combattant a fait un jet de sauvegarde, contre Agripper ou Pousser
-## (`reason`) de `source`, ou pour garder sa Concentration
+## (`reason`) de `source`, contre la zone d'effet d'un sort de `source`
+## (AreaSpells.REASON), ou pour garder sa Concentration
 ## (Concentration.REASON, sans `source`).
 class_name SavingThrowRolledEvent
 extends CombatEvent
@@ -8,6 +9,7 @@ var combatant: Combatant
 var ability: Abilities.Ability
 ## Dé retenu, ou `null` pour un échec automatique (inconscient).
 var roll: D20Roll
+## Bonus total, abri compris.
 var bonus: int
 var dc: int
 var success: bool
@@ -20,6 +22,9 @@ var reason: StringName
 var source: Combatant
 ## Un 1 a été relancé grâce à la Chance du Halfelin.
 var lucky: bool = false
+## Bonus d'abri compris dans `bonus` (zone d'effet, sauvegarde de
+## Dextérité).
+var cover: int = 0
 
 
 func _init(

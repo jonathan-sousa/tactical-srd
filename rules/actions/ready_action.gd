@@ -111,11 +111,13 @@ static func available_responses(state: CombatState, actor: Combatant) -> Array[S
 
 
 ## Sorts que `actor` peut préparer maintenant : ceux qu'il pourrait lancer
-## (un emplacement libre pour un sort de niveau 1, une main libre).
+## (un emplacement libre pour un sort de niveau 1, une main libre), sauf
+## les sorts de zone (voir docs/rules-deviations.md : il faudrait choisir
+## leur direction au déclencheur).
 static func ready_spells(state: CombatState, actor: Combatant) -> Array[SpellDef]:
 	var found: Array[SpellDef] = []
 	for known in CastSpellAction.spells_of(actor):
-		if CastSpellAction.cast_reason(state, actor, known).is_empty():
+		if not known.has_area() and CastSpellAction.cast_reason(state, actor, known).is_empty():
 			found.append(known)
 	return found
 
@@ -134,6 +136,8 @@ func _validate(state: CombatState) -> StringName:
 	if response == MagicAction.ID:
 		return _validate_magic(state)
 	if response == CastSpellAction.ID:
+		if spell != null and spell.has_area():
+			return INVALID_CHOICE
 		return CastSpellAction.cast_reason(state, actor, spell)
 	return &""
 

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"area_of_effect"
+display_name = "Zone d'effet"
+forms = PackedStringArray("zone d'effet", "zones d'effet", "cône", "cube")
+description = "Un sort qui couvre une zone (un cône, un cube) touche toutes les créatures dedans, alliées comme ennemies, sauf le lanceur. Sur la grille, une case est dans la zone si la moitié au moins y est. Un décor qui coupe la vue arrête la zone ; un abri partiel donne +2 aux sauvegardes de Dextérité. Chacune fait sa sauvegarde ; les dégâts se lancent une fois pour toutes."

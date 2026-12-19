@@ -25,18 +25,25 @@ static func save_dc(damage: int) -> int:
 
 ## Après des dégâts subis par `target` : s'il se concentre, la Concentration
 ## cesse s'il est tombé, sinon il fait sa sauvegarde de Constitution (avec
-## les dés de l'action en cours).
-static func after_damage(state: CombatState, target: Combatant, amount: int) -> Array[CombatEvent]:
+## les dés de l'action en cours). `then`, s'il est donné, est la suite une
+## fois la Concentration réglée : Callable(dice: Dice) -> Array[CombatEvent]
+## (une zone d'effet blesse ses créatures l'une après l'autre, et chaque
+## sauvegarde peut attendre une décision).
+static func after_damage(
+	state: CombatState, target: Combatant, amount: int, then: Callable = Callable()
+) -> Array[CombatEvent]:
+	var events: Array[CombatEvent] = []
 	if not Effects.has_effect(state, target, Effect.CONCENTRATING):
-		return []
+		return _then(then, events, state.current_dice)
 	if target.is_down() or target.dead:
-		return lose(state, target, ConcentrationLostEvent.DOWN)
+		return _then(then, lose(state, target, ConcentrationLostEvent.DOWN), state.current_dice)
 	if amount <= 0:
-		return []
-	var keep := func(success: bool, _dice: Dice) -> Array[CombatEvent]:
-		if success:
-			return []
-		return lose(state, target, ConcentrationLostEvent.DAMAGE)
+		return _then(then, events, state.current_dice)
+	var keep := func(success: bool, next_dice: Dice) -> Array[CombatEvent]:
+		var lost: Array[CombatEvent] = []
+		if not success:
+			lost = lose(state, target, ConcentrationLostEvent.DAMAGE)
+		return _then(then, lost, next_dice)
 	return SavingThrows.roll(
 		state, target, Abilities.Ability.CONSTITUTION, save_dc(amount), REASON, null, keep, state.current_dice
 	)
@@ -48,3 +55,9 @@ static func lose(state: CombatState, combatant: Combatant, reason: StringName) -
 		return []
 	Ready.clear_readied(state, combatant)
 	return [ConcentrationLostEvent.new(combatant, reason)]
+
+
+static func _then(then: Callable, events: Array[CombatEvent], dice: Dice) -> Array[CombatEvent]:
+	if then.is_valid():
+		events.append_array(then.call(dice))
+	return events

@@ -14,6 +14,9 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 - Nouvel effet « Électrocuté » (Poigne électrique), avec son pictogramme : l'ennemi électrocuté ne menace plus les cases autour de lui.
 - Un sort mineur se prépare aussi (action Préparer) : la Concentration le garde jusqu'au prochain tour, sans emplacement, et « un ennemi entre à portée » compte alors la portée du sort.
 - Glossaire : « Sort mineur » et « Attaque de sort ».
+- Sorts de zone de l'Ensorceleur : Mains brûlantes (cône de 15 ft, sauvegarde de Dextérité, 3d6 de feu) et Vague tonnante (cube de 15 ft, sauvegarde de Constitution, 2d8 de tonnerre, et 10 ft de poussée sur un échec). Ils se lancent par K et L, ou de leur ligne de la page Sorts, puis on pointe une direction : la zone s'allume sur le plateau (8 directions), la bulle dit qui elle prend, avec la chance de chacun de rater sa sauvegarde et ses dégâts moyens ; un clic lance le sort, un clic sur soi annule. Le DD des sorts de l'Ensorceleur est 12 (8 + Charisme + maîtrise). Chaque créature de la zone, alliés compris, fait sa sauvegarde dans l'ordre d'initiative, et la Chance du Halfelin peut s'intercaler ; les dégâts se lancent une fois pour tous, la moitié sur une réussite. Un décor qui coupe la vue arrête la zone ; un muret ou une créature devant donne +2 aux sauvegardes de Dextérité. Conventions de grille dans `docs/rules-deviations.md`.
+- Malevir prépare trois sorts de niveau 1 (le SRD en donne deux) jusqu'aux prétirés, pour que chaque forme de sort se joue. Un sort de zone ne se prépare pas (action Préparer).
+- Glossaire : « Zone d'effet » ; « Jet de sauvegarde » donne le DD d'un sort.
 
 ### Corrigé
 
@@ -26,6 +29,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 - `SpellDef` gagne ses composantes (`verbal`, `somatic`).
 - `SpellDef` gagne son jet d'attaque (`attack`, `effect_on_hit`) et `as_weapon`, qui joue le jet comme une attaque d'arme (`WeaponDef.spell`) ; `dart_damage` devient `damage_dice` ; un niveau 0 est un sort mineur. `SpellcastingFeature` gagne sa caractéristique d'incantation (`ability`). Nouvelle classe `SpellAttacks` (cible, effet d'une touche) ; `CastSpellAction.darts_for` devient `targets_for`, `spend_slot` devient `begin_casting`. Les enregistrements ne gardent que l'identifiant du sort : ils ne changent pas.
 - Jets de sauvegarde des six caractéristiques : `SavingThrows.roll` n'est plus limité à la Force et à la Dextérité. La sauvegarde de Concentration y passe : `ConcentrationSaveRolledEvent` disparaît au profit de `SavingThrowRolledEvent` (raison `Concentration.REASON`) ; son journal et sa carte de jet ne changent pas.
+- Zones d'effet sur la grille : `Area` (`rules/board/`) donne les cases d'un cône ou d'un cube par la règle de la demi-case ; `AreaSpells` (`rules/magic/`) joue un sort de zone (sauvegardes enchaînées, dégâts, poussée). `SpellDef` gagne `area_shape`, `area_feet`, `save_ability`, `push_feet` ; `SpellcastingFeature.save_dc` ; événements `AreaSpellCastEvent` et `SpellDamageRolledEvent` ; `SavingThrowRolledEvent.cover`. `CastSpellAction` gagne une direction, écrite dans l'enregistrement pour un sort de zone seulement (champ facultatif : les anciens enregistrements se relisent tels quels). `Grappling.push` prend un chemin, `Concentration.after_damage` et `HitPoints.apply_damage_then` une suite, pour enchaîner les créatures d'une zone.
 
 ## [1.10.0] - 2026-12-18
 

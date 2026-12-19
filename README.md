@@ -95,6 +95,7 @@ Commandes du combat :
 - chaque action garde sa touche, quel que soit le personnage, page ouverte ou non, rappelée à droite de sa ligne : **1** Foncer, **2** Se désengager, **3** Esquiver, **4** Se cacher, **5** Chercher, **6** Aider, **7** Second souffle (Guerrier), **8** Se relever, **9** Préparer, **0** Se libérer, **F** Lâcher prise, **X** Assommer (position de la touche, comme les armes) ;
 - trois premières lettres de la rangée du haut (**A Z E** en AZERTY) : choisir une arme du personnage commandé, page ouverte ou non ;
 - trois premières lettres de la rangée du milieu (**Q S D** en AZERTY) : mains nues, Agripper, Pousser ; puis clic sur l'ennemi ;
+- **C**, **B**, **Z**, **M**, puis **K** et **L** (positions physiques) : les sorts de la page Sorts, dans l'ordre ; puis clic sur la cible, ou, pour un sort de zone, une direction (la case pointée) et un clic ;
 - **R** : Ramasser une arme à portée de main quand il y en a une, sinon Interagir (sortir ou ranger une arme ; une question s'il y a plusieurs gestes possibles) ;
 - **O** / **N** : répondre à une question (relance, Chance, échange d'initiative d'Alert) ; **1**, **2**… quand il y a plusieurs réponses (attaque d'opportunité : une arme, mains nues, Agripper ou Pousser ; repousser ou mettre à terre ; jet gardé de Savage Attacker ; qui joue en premier), **N** pour ne pas réagir ;
 - **Espace** : finir le tour ;
@@ -143,7 +144,7 @@ Une rencontre peut aussi se lancer directement, hors de l'histoire, avec le grou
 godot --path . -- --encounter=goblin_band --party=fighter_lvl1,rogue_lvl1
 ```
 
-Fiches disponibles : `fighter_lvl1` (Guerrier), `rogue_lvl1` (Roublard) et `sorcerer_lvl1` (Ensorceleur, qui lance trois sorts mineurs à volonté et Projectile magique avec ses emplacements de sort ; il ne joue encore qu'en escarmouche). Par exemple, `--party=fighter_lvl1,sorcerer_lvl1`.
+Fiches disponibles : `fighter_lvl1` (Guerrier), `rogue_lvl1` (Roublard) et `sorcerer_lvl1` (Ensorceleur, qui lance trois sorts mineurs à volonté, et Projectile magique, Mains brûlantes et Vague tonnante avec ses emplacements de sort ; il ne joue encore qu'en escarmouche). Par exemple, `--party=fighter_lvl1,sorcerer_lvl1`.
 
 Le joueur commande alors le groupe. Avec `--autoplay`, l'IA joue les deux camps et le jeu se ferme à la fin du combat.
 
@@ -212,7 +213,7 @@ data/
   weapons/
   armor/       armures des personnages
   magic_items/ objets magiques (la baguette)
-  spells/      sorts lancés par les objets magiques
+  spells/      sorts (ceux des lanceurs de sorts et des objets magiques)
   encounters/
   campaigns/   les campagnes du récit, une par dossier (campaign.tres, passages/, handouts/)
   unarmed_strike.tres  la frappe à mains nues, commune à tous

@@ -6,10 +6,12 @@
 [ext_resource type="Resource" path="res://data/spells/ray_of_frost.tres" id="4_ray_of_frost"]
 [ext_resource type="Resource" path="res://data/spells/shocking_grasp.tres" id="5_shocking_grasp"]
 [ext_resource type="Resource" path="res://data/spells/magic_missile.tres" id="6_magic_missile"]
+[ext_resource type="Resource" path="res://data/spells/burning_hands.tres" id="7_burning_hands"]
+[ext_resource type="Resource" path="res://data/spells/thunderwave.tres" id="8_thunderwave"]
 
 [resource]
 script = ExtResource("1_feature")
-spells = Array[ExtResource("2_spell")]([ExtResource("3_fire_bolt"), ExtResource("4_ray_of_frost"), ExtResource("5_shocking_grasp"), ExtResource("6_magic_missile")])
+spells = Array[ExtResource("2_spell")]([ExtResource("3_fire_bolt"), ExtResource("4_ray_of_frost"), ExtResource("5_shocking_grasp"), ExtResource("6_magic_missile"), ExtResource("7_burning_hands"), ExtResource("8_thunderwave")])
 ability = 5
 id = &"spellcasting"
 display_name = "Incantation"

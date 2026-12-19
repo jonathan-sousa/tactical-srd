@@ -17,9 +17,11 @@ extends RefCounted
 ## - MAGIC : une cible par fléchette de Projectile magique (baguette ou
 ##   emplacement de sort) ;
 ## - READY_CELL : la case d'un déplacement préparé, ou les cibles d'un sort
-##   préparé, au déclencheur.
+##   préparé, au déclencheur ;
+## - AREA : la direction d'un sort de zone (`magic_spell`), montrée par la
+##   case survolée.
 ## NONE : un clic agit normalement (déplacement, attaque).
-enum TargetingMode { NONE, HELP, STUDY, INFLUENCE, MAGIC, READY_CELL }
+enum TargetingMode { NONE, HELP, STUDY, INFLUENCE, MAGIC, READY_CELL, AREA }
 
 # --- État du combat -------------------------------------------------------------
 
@@ -47,7 +49,7 @@ var chosen_unarmed: Dictionary[Combatant, StringName] = {}
 var mode := TargetingMode.NONE
 ## Projectile magique (mode MAGIC) : le sort lancé avec un emplacement
 ## (`null` pour la baguette), les charges choisies de la baguette, et les
-## cibles des fléchettes déjà désignées.
+## cibles des fléchettes déjà désignées. Sort de zone (mode AREA) : le sort.
 var magic_spell: SpellDef
 var magic_charges: int = 0
 var magic_targets: Array[Combatant] = []

@@ -152,7 +152,29 @@ func on_spell_pressed(spell: SpellDef) -> void:
 	if not reason.is_empty() and reason != Action.INVALID_CHOICE:
 		hud.set_hint(Texts.reason(reason), true)
 		return
+	if spell.has_area():
+		_start_area(spell)
+		return
 	_start_aiming(spell, 0)
+
+
+## Visée d'un sort de zone : la case survolée donne sa direction (voir
+## HoverPreview), le clic le lance.
+func _start_area(spell: SpellDef) -> void:
+	session.mode = CombatSession.TargetingMode.AREA
+	session.magic_spell = spell
+	hud.set_hint(Texts.AREA_AIM_HINT % spell.display_name)
+
+
+## Lance le sort de zone vers la case cliquée ; un clic sur soi annule.
+func _cast_area(cell: Vector2i) -> void:
+	var direction := Area.direction_toward(session.player.cell, cell)
+	var spell := session.magic_spell
+	stop_aiming()
+	if direction == Vector2i.ZERO:
+		return
+	var none: Array[Combatant] = []
+	controller.try_action(CastSpellAction.new(session.player, spell, none, direction))
 
 
 ## Visée des fléchettes de Projectile magique : `spell` lancé avec un
@@ -286,7 +308,8 @@ func on_end_turn_pressed() -> void:
 
 
 ## Quitte la visée en cours (Aider, Étudier, Influencer, Magie, un sort) :
-## le mode, le sort, les charges et les fléchettes choisies, leurs anneaux et la ligne d'aide.
+## le mode, le sort, les charges et les fléchettes choisies, leurs anneaux,
+## la zone et la ligne d'aide.
 ## Jamais la case d'une action préparée : elle appartient à une question en
 ## cours, qui attend son clic.
 func stop_aiming() -> void:
@@ -297,6 +320,7 @@ func stop_aiming() -> void:
 	session.magic_charges = 0
 	session.magic_targets.clear()
 	session.board.aim_cells = []
+	session.board.area_cells = []
 	hud.set_hint("")
 
 
@@ -309,6 +333,9 @@ func on_cell_clicked(cell: Vector2i) -> void:
 	var mode := session.mode
 	if mode == CombatSession.TargetingMode.MAGIC:
 		_aim_dart(cell)
+		return
+	if mode == CombatSession.TargetingMode.AREA:
+		_cast_area(cell)
 		return
 	if mode != CombatSession.TargetingMode.NONE:
 		session.mode = CombatSession.TargetingMode.NONE
