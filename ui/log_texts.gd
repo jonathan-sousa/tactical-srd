@@ -208,8 +208,8 @@ static func attack_summary(result: AttackResult) -> String:
 	return "%s : %s" % [attack_headline(result), outcome]
 
 
-## « Gobelin guerrier attaque (Cimeterre) », « Tobin tire (Arc court) » :
-## qui attaque, comment, avec quoi.
+## « Gobelin guerrier attaque (Cimeterre) », « Tobin tire (Arc court) »,
+## « Malevir lance (Trait de feu) » : qui attaque, comment, avec quoi.
 static func attack_headline(result: AttackResult) -> String:
 	var verb := "attaque"
 	if result.advantage != null and result.advantage.disadvantages.has(AdvantageResolver.TARGET_UNSEEN):
@@ -220,6 +220,8 @@ static func attack_headline(result: AttackResult) -> String:
 		verb = "attaque de la main libre"
 	elif result.readied:
 		verb = "attaque préparée"
+	elif result.weapon.spell != null:
+		verb = "lance"
 	elif result.ranged:
 		verb = "lance" if result.weapon.has_property(WeaponDef.THROWN) else "tire"
 	return "%s %s (%s)" % [result.attacker.display_name, verb, result.weapon.display_name]
@@ -464,7 +466,7 @@ static func charges_spent_line(event: ChargesSpentEvent) -> String:
 
 
 ## « Roublard garde sa Concentration (Constitution 9 + 2 = 11 contre DD 10). »
-static func concentration_save_rolled_line(event: ConcentrationSaveRolledEvent) -> String:
+static func concentration_save_rolled_line(event: SavingThrowRolledEvent) -> String:
 	var roll := (
 		"Constitution %d%s %s = %d contre DD %d"
 		% [event.roll.natural, Texts.LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total(), event.dc]

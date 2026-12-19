@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"spell_attack"
+display_name = "Attaque de sort"
+forms = PackedStringArray("attaque de sort", "attaques de sort")
+description = "Un sort qui demande un jet d'attaque se joue comme une attaque : d20 + modificateur de la caractéristique d'incantation (le Charisme de l'Ensorceleur) + bonus de maîtrise, contre la CA. Avantage, désavantage, abri et coup critique s'y appliquent ; à distance, un ennemi au contact donne le désavantage. Les capacités qui demandent une arme (Attaque sournoise, maîtrises) ne s'y ajoutent pas."

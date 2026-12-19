@@ -91,7 +91,7 @@ func test_the_item_and_its_spell_decide_the_casting() -> void:
 	_fight([Vector2i(6, 2)])
 	_wand.max_charges_per_use = 1
 	_wand.spell.darts = 2
-	_wand.spell.dart_damage = "1d6"
+	_wand.spell.damage_dice = "1d6"
 	_wand.spell.range_feet = 30
 	assert_int(MagicAction.darts_for(_wand, 1)).is_equal(2)
 	assert_str(_cast(1, [_goblin(), _goblin(), _goblin()]).validate(_state)).is_equal(Action.INVALID_CHOICE)

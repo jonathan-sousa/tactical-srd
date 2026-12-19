@@ -26,7 +26,7 @@ func _fight(goblin_cell: Vector2i = Vector2i(6, 2)) -> void:
 	_fighter = _state.combatants[0]
 	_sorcerer = _state.combatants[1]
 	assert_object(_state.active()).is_same(_sorcerer)
-	_spell = CastSpellAction.spells_of(_sorcerer)[0]
+	_spell = CastSpellAction.spells_of(_sorcerer)[3]
 	_goblin().definition.max_hp = 40
 	_goblin().hp = 40
 
@@ -61,7 +61,7 @@ func test_the_sorcerer_knows_magic_missile_with_two_slots() -> void:
 	_fight()
 	assert_str(_spell.id).is_equal(&"magic_missile")
 	assert_int(_sorcerer.uses_left(Feature.SPELLCASTING)).is_equal(2)
-	assert_int(CastSpellAction.darts_for(_spell)).is_equal(3)
+	assert_int(CastSpellAction.targets_for(_spell)).is_equal(3)
 	assert_array(CastSpellAction.spells_of(_fighter)).is_empty()
 
 
@@ -172,11 +172,13 @@ func test_lost_concentration_loses_the_slot() -> void:
 	assert_int(_sorcerer.uses_left(Feature.SPELLCASTING)).is_equal(1)
 
 
+## Sans emplacement, Projectile magique ne se prépare plus ; les sorts
+## mineurs, si (voir cantrips_test.gd).
 func test_readying_needs_a_slot() -> void:
 	_fight()
 	_sorcerer.spend_use(Feature.SPELLCASTING)
 	_sorcerer.spend_use(Feature.SPELLCASTING)
-	assert_array(ReadyAction.available_responses(_state, _sorcerer)).not_contains([CastSpellAction.ID])
+	assert_array(ReadyAction.ready_spells(_state, _sorcerer)).not_contains([_spell])
 	assert_str(_ready_spell().validate(_state)).is_equal(Action.NO_USES_LEFT)
 
 

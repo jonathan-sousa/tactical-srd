@@ -29,7 +29,7 @@ static func validate_target(state: CombatState, caster: Combatant, spell: SpellD
 ## Les dégâts de `darts` fléchettes, une valeur par fléchette, dans l'ordre.
 static func roll(spell: SpellDef, darts: int, dice: Dice) -> Array[int]:
 	var damage: Array[int] = []
-	var dart_damage := DiceExpression.parse(spell.dart_damage)
+	var dart_damage := DiceExpression.parse(spell.damage_dice)
 	for i in darts:
 		var dart := dart_damage.modifier
 		for die in dart_damage.count:

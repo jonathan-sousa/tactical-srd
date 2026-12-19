@@ -10,6 +10,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 - Préparer un sort : la réponse « Projectile magique » de Préparer dépense l'emplacement tout de suite ; la Concentration garde le sort jusqu'au prochain tour, et le libérer au déclencheur ne coûte que la réaction.
 - Ensorceleur de niveau 1, en avance sur les prétirés : deux emplacements de niveau 1, Projectile magique, deux dagues, pas d'armure (CA 11). Il ne joue encore qu'en escarmouche (`--party=fighter_lvl1,sorcerer_lvl1`) ; sa fiche complète (espèce, historique, sorts mineurs) viendra avec les quatre prétirés.
 - Glossaire : « Emplacement de sort » et « Composantes ».
+- Sorts mineurs de l'Ensorceleur, lancés à volonté, sans emplacement : Trait de feu (attaque de sort à distance, 120 ft, 1d10 de feu), Rayon de givre (60 ft, 1d8 de froid, et 10 ft de vitesse en moins jusqu'au début de son prochain tour) et Poigne électrique (attaque de sort au contact, 1d8 de foudre, et la cible ne peut plus faire d'attaque d'opportunité jusqu'au début de son prochain tour). Ils sont en tête de la page Sorts, avant Projectile magique ; les quatre sorts se lancent aussi par C, B, Z et M. Le jet d'attaque de sort (Charisme + maîtrise : +4) suit les règles d'une attaque : avantage, désavantage (un ennemi au contact pour un sort à distance), abri, coup critique. Au survol d'une cible, la bulle donne la chance de toucher et les dégâts, comme pour une arme.
+- Nouvel effet « Électrocuté » (Poigne électrique), avec son pictogramme : l'ennemi électrocuté ne menace plus les cases autour de lui.
+- Un sort mineur se prépare aussi (action Préparer) : la Concentration le garde jusqu'au prochain tour, sans emplacement, et « un ennemi entre à portée » compte alors la portée du sort.
+- Glossaire : « Sort mineur » et « Attaque de sort ».
 
 ### Corrigé
 
@@ -20,6 +24,8 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 - L'effet de Projectile magique sort de l'action Magie vers `rules/magic/` (`MagicMissile`) ; la baguette garde ses règles d'objet (charges, main, poussière). Ses jets de dés restent dans le même ordre : les enregistrements et les journaux de la démo ne changent pas.
 - Capacité `SpellcastingFeature` (Incantation : les sorts préparés, et les emplacements comptés comme ses utilisations) ; action `CastSpellAction` (enregistrée sous le type `cast_spell`) ; `ReadyAction` et `ReadiedPlan` gardent un sort d'emplacement préparé (`spell`, `release_spell`) ; événement `SpellSlotSpentEvent` ; raison `cast` de `CombatantRevealedEvent`. Les enregistrements gagnent un type d'action et un champ facultatif (`spell` de Préparer) : un ancien enregistrement se relit tel quel, sans changer de version. Le passage aux formats v8 (sauvegarde et enregistrement) attend les prétirés (G6).
 - `SpellDef` gagne ses composantes (`verbal`, `somatic`).
+- `SpellDef` gagne son jet d'attaque (`attack`, `effect_on_hit`) et `as_weapon`, qui joue le jet comme une attaque d'arme (`WeaponDef.spell`) ; `dart_damage` devient `damage_dice` ; un niveau 0 est un sort mineur. `SpellcastingFeature` gagne sa caractéristique d'incantation (`ability`). Nouvelle classe `SpellAttacks` (cible, effet d'une touche) ; `CastSpellAction.darts_for` devient `targets_for`, `spend_slot` devient `begin_casting`. Les enregistrements ne gardent que l'identifiant du sort : ils ne changent pas.
+- Jets de sauvegarde des six caractéristiques : `SavingThrows.roll` n'est plus limité à la Force et à la Dextérité. La sauvegarde de Concentration y passe : `ConcentrationSaveRolledEvent` disparaît au profit de `SavingThrowRolledEvent` (raison `Concentration.REASON`) ; son journal et sa carte de jet ne changent pas.
 
 ## [1.10.0] - 2026-12-18
 

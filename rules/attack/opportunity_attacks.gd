@@ -69,8 +69,9 @@ static func opportunity_reactor(
 
 
 ## Ennemis qui pourraient faire une attaque d'opportunité contre `mover` :
-## conscients, réaction disponible, une arme de corps à corps en main, et `mover`
-## n'est ni caché d'eux ni désengagé.
+## conscients, réaction disponible, une arme de corps à corps en main, pas
+## électrocutés (Poigne électrique), et `mover` n'est ni caché d'eux ni
+## désengagé.
 static func _opportunity_attackers_of(state: CombatState, mover: Combatant) -> Array[Combatant]:
 	var found: Array[Combatant] = []
 	if Effects.has_effect(state, mover, Effect.DISENGAGED):
@@ -79,6 +80,8 @@ static func _opportunity_attackers_of(state: CombatState, mover: Combatant) -> A
 		if other.side == mover.side or other.is_down() or not other.reaction_available:
 			continue
 		if opportunity_weapon(state, other) == null or Stealth.is_hidden_from(state, mover, other):
+			continue
+		if Effects.has_effect(state, other, Effect.SHOCKED):
 			continue
 		found.append(other)
 	return found

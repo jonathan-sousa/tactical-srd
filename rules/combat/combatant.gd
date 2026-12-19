@@ -116,8 +116,18 @@ func attack_bonus(weapon: WeaponDef) -> int:
 
 ## Le détail du bonus d'attaque : la caractéristique de l'arme (la meilleure
 ## des deux pour une arme de finesse), puis la maîtrise si l'arme est
-## maîtrisée.
+## maîtrisée. Jet d'attaque de sort (WeaponDef.spell) : la caractéristique
+## d'incantation, puis la maîtrise (SRD « Spell attack modifier = your
+## spellcasting ability modifier + your Proficiency Bonus »).
 func attack_bonus_parts(weapon: WeaponDef) -> Array[BonusPart]:
+	if weapon.spell != null:
+		var spellcasting := definition.feature(Feature.SPELLCASTING) as SpellcastingFeature
+		var ability := spellcasting.ability
+		var spell_parts: Array[BonusPart] = [
+			BonusPart.of_ability(ability, Abilities.modifier(definition.ability_score(ability))),
+			BonusPart.new(BonusPart.Source.PROFICIENCY, definition.proficiency_bonus),
+		]
+		return spell_parts
 	var parts: Array[BonusPart] = [BonusPart.of_ability(_damage_ability(weapon), damage_modifier(weapon))]
 	if definition.is_proficient(weapon):
 		parts.append(BonusPart.new(BonusPart.Source.PROFICIENCY, definition.proficiency_bonus))
@@ -127,8 +137,11 @@ func attack_bonus_parts(weapon: WeaponDef) -> Array[BonusPart]:
 ## Modificateur ajouté aux dégâts : celui de la caractéristique de l'arme.
 ## Finesse : la Force ou la Dextérité, au choix (SRD « use your choice of
 ## your Strength or Dexterity modifier ») ; on prend la meilleure, le même
-## modificateur servant au jet et aux dégâts.
+## modificateur servant au jet et aux dégâts. Un sort n'en ajoute aucun :
+## ses dégâts sont ceux qu'il dit.
 func damage_modifier(weapon: WeaponDef) -> int:
+	if weapon.spell != null:
+		return 0
 	return Abilities.modifier(definition.ability_score(_damage_ability(weapon)))
 
 

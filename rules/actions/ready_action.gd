@@ -67,8 +67,8 @@ var unarmed_mode: StringName
 ## charges de la baguette, dépensées tout de suite ; la Concentration garde
 ## le sort (voir Concentration).
 var charges: int = 0
-## Sort d'emplacement préparé (réponse Lancer un sort) : son emplacement est
-## dépensé tout de suite, comme les charges.
+## Sort préparé (réponse Lancer un sort) : son emplacement est dépensé tout
+## de suite, comme les charges ; un sort mineur n'en demande pas.
 var spell: SpellDef
 
 
@@ -94,7 +94,8 @@ func _init(
 
 ## Réponses que `actor` peut préparer maintenant, dans l'ordre de RESPONSES :
 ## Se libérer seulement s'il est agrippé, Magie seulement avec une baguette
-## qui a encore des charges, Lancer un sort seulement avec un emplacement.
+## qui a encore des charges, Lancer un sort seulement avec un sort qu'il
+## peut lancer.
 static func available_responses(state: CombatState, actor: Combatant) -> Array[StringName]:
 	var found: Array[StringName] = []
 	var wand := MagicAction.magic_item_of(actor)
@@ -103,12 +104,19 @@ static func available_responses(state: CombatState, actor: Combatant) -> Array[S
 			continue
 		if id == MagicAction.ID and (wand == null or actor.quantity_of(wand.id) <= 0):
 			continue
-		if (
-			id == CastSpellAction.ID
-			and (CastSpellAction.spells_of(actor).is_empty() or actor.uses_left(Feature.SPELLCASTING) <= 0)
-		):
+		if id == CastSpellAction.ID and ready_spells(state, actor).is_empty():
 			continue
 		found.append(id)
+	return found
+
+
+## Sorts que `actor` peut préparer maintenant : ceux qu'il pourrait lancer
+## (un emplacement libre pour un sort de niveau 1, une main libre).
+static func ready_spells(state: CombatState, actor: Combatant) -> Array[SpellDef]:
+	var found: Array[SpellDef] = []
+	for known in CastSpellAction.spells_of(actor):
+		if CastSpellAction.cast_reason(state, actor, known).is_empty():
+			found.append(known)
 	return found
 
 
@@ -154,8 +162,9 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		events.append(MagicAction.spend_charges(state, actor, item, charges, dice))
 	if response == CastSpellAction.ID:
 		plan.spell = spell
-		events.append_array(CastSpellAction.spend_slot(state, actor, spell))
-		events.append(SpellSlotSpentEvent.new(actor, spell, actor.uses_left(Feature.SPELLCASTING)))
+		events.append_array(CastSpellAction.begin_casting(state, actor, spell))
+		if not spell.is_cantrip():
+			events.append(SpellSlotSpentEvent.new(actor, spell, actor.uses_left(Feature.SPELLCASTING)))
 	events.append_array(Ready.ready(state, plan))
 	if response == MagicAction.ID or response == CastSpellAction.ID:
 		Effects.add_effect(state, Effect.new(Effect.CONCENTRATING, actor, actor, Effect.Expiry.START_OF_SOURCE_TURN))

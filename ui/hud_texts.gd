@@ -34,7 +34,7 @@ static func action_description(state: CombatState, combatant: Combatant, id: Str
 					item.max_charges_per_use,
 					MagicAction.darts_for(item, 1),
 					MagicAction.darts_for(item, item.max_charges_per_use),
-					_spaced(DiceExpression.parse(item.spell.dart_damage)),
+					_spaced(DiceExpression.parse(item.spell.damage_dice)),
 					Texts.squares(Movement.squares(item.spell.range_feet)),
 				]
 			)
@@ -42,34 +42,69 @@ static func action_description(state: CombatState, combatant: Combatant, id: Str
 
 
 ## Bulle d'un sort de la page Sorts : « Sort de niveau 1 · composantes V,
-## S », ce qu'il fait avec un emplacement de niveau 1, puis les emplacements
-## qui restent à `combatant`.
+## S » (ou « Sort mineur »), ce qu'il fait, puis les emplacements qui
+## restent à `combatant` (ou « à volonté » pour un sort mineur).
 static func spell_tooltip(combatant: Combatant, spell: SpellDef) -> String:
 	var components: PackedStringArray = []
 	if spell.verbal:
 		components.append("V")
 	if spell.somatic:
 		components.append("S")
-	var lines: PackedStringArray = [
-		"Sort de niveau %d · composantes %s" % [spell.level, ", ".join(components)],
+	var kind := "Sort mineur" if spell.is_cantrip() else "Sort de niveau %d" % spell.level
+	var lines: PackedStringArray = ["%s · composantes %s" % [kind, ", ".join(components)]]
+	if spell.has_attack_roll():
 		(
-			"%s de %s dégâts %s, qui touchent toujours, à répartir entre les créatures en vue (%s)."
-			% [
-				count(CastSpellAction.darts_for(spell), "fléchette"),
-				_spaced(DiceExpression.parse(spell.dart_damage)),
-				Texts.damage_type(spell.damage_type),
-				Texts.squares(Movement.squares(spell.range_feet)),
-			]
-		),
+			lines
+			. append(
+				(
+					"%s (%s) : %s dégâts %s, %s."
+					% [
+						Texts.SPELL_ATTACK_NAMES[spell.attack],
+						Texts.compact_signed(combatant.attack_bonus(spell.as_weapon())),
+						_spaced(DiceExpression.parse(spell.damage_dice)),
+						Texts.damage_type(spell.damage_type),
+						(
+							Texts.SPELL_TOUCH
+							if spell.attack == SpellDef.Attack.MELEE
+							else "jusqu'à %s" % Texts.squares(Movement.squares(spell.range_feet))
+						),
+					]
+				)
+			)
+		)
+		if Texts.SPELL_EFFECT_ON_HIT.has(spell.effect_on_hit):
+			lines.append(Texts.SPELL_EFFECT_ON_HIT[spell.effect_on_hit])
+	else:
 		(
-			"%s : %d / %d."
-			% [
-				Texts.SPELL_SLOTS,
-				combatant.uses_left(Feature.SPELLCASTING),
-				combatant.definition.feature(Feature.SPELLCASTING).uses,
-			]
-		),
-	]
+			lines
+			. append(
+				(
+					"%s de %s dégâts %s, qui touchent toujours, à répartir entre les créatures en vue (%s)."
+					% [
+						count(CastSpellAction.targets_for(spell), "fléchette"),
+						_spaced(DiceExpression.parse(spell.damage_dice)),
+						Texts.damage_type(spell.damage_type),
+						Texts.squares(Movement.squares(spell.range_feet)),
+					]
+				)
+			)
+		)
+	if spell.is_cantrip():
+		lines.append(Texts.SPELL_AT_WILL)
+	else:
+		(
+			lines
+			. append(
+				(
+					"%s : %d / %d."
+					% [
+						Texts.SPELL_SLOTS,
+						combatant.uses_left(Feature.SPELLCASTING),
+						combatant.definition.feature(Feature.SPELLCASTING).uses,
+					]
+				)
+			)
+		)
 	return "\n".join(lines)
 
 
@@ -519,29 +554,28 @@ static func tactical_label(combatant: Combatant, exact: bool) -> String:
 
 
 ## Visée des fléchettes : « Projectile magique : fléchette 2 / 4, cliquez
-## une cible (Gobelin 1) ; clic ailleurs pour annuler. »
+## une cible (Gobelin 1) ; clic ailleurs pour annuler. » Un sort à jet
+## d'attaque n'a qu'une cible : « Trait de feu : cliquez une cible ; … ».
 ## Sort préparé, au déclencheur : « fléchette 1 / 3, cliquez une cible ;
 ## clic droit pour garder le sort ».
 static func readied_magic_hint(spell: SpellDef, targets: Array[Combatant], darts: int) -> String:
-	var chosen: PackedStringArray = []
-	for target in targets:
-		chosen.append(target.short_name())
-	var so_far := " (%s)" % ", ".join(chosen) if not chosen.is_empty() else ""
-	return (
-		"%s préparé : fléchette %d / %d, cliquez une cible%s ; clic droit pour garder le sort."
-		% [spell.display_name, targets.size() + 1, darts, so_far]
-	)
+	return "%s préparé : %s ; clic droit pour garder le sort." % [spell.display_name, _aim_step(spell, targets, darts)]
 
 
 static func magic_aim_hint(spell: SpellDef, targets: Array[Combatant], darts: int) -> String:
+	return "%s : %s ; clic ailleurs pour annuler." % [spell.display_name, _aim_step(spell, targets, darts)]
+
+
+# « fléchette 2 / 4, cliquez une cible (Gobelin 1) », ou « cliquez une
+# cible » pour un sort à jet d'attaque.
+static func _aim_step(spell: SpellDef, targets: Array[Combatant], darts: int) -> String:
+	if spell.has_attack_roll():
+		return "cliquez une cible"
 	var chosen: PackedStringArray = []
 	for target in targets:
 		chosen.append(target.short_name())
 	var so_far := " (%s)" % ", ".join(chosen) if not chosen.is_empty() else ""
-	return (
-		"%s : fléchette %d / %d, cliquez une cible%s ; clic ailleurs pour annuler."
-		% [spell.display_name, targets.size() + 1, darts, so_far]
-	)
+	return "fléchette %d / %d, cliquez une cible%s" % [targets.size() + 1, darts, so_far]
 
 
 ## Aide au survol d'un allié mourant au contact.

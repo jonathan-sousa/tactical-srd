@@ -177,7 +177,7 @@ func _magic_candidates() -> Array[Combatant]:
 	for combatant in session.state.combatants:
 		if combatant == session.player:
 			continue
-		if MagicMissile.validate_target(session.state, session.player, spell, combatant).is_empty():
+		if CastSpellAction.validate_target(session.state, session.player, spell, combatant).is_empty():
 			found.append(combatant)
 	return found
 
@@ -190,7 +190,7 @@ func _aim_dart(cell: Vector2i) -> void:
 	if (
 		target == null
 		or target == session.player
-		or not MagicMissile.validate_target(session.state, session.player, spell, target).is_empty()
+		or not CastSpellAction.validate_target(session.state, session.player, spell, target).is_empty()
 	):
 		stop_aiming()
 		return
@@ -361,15 +361,12 @@ func _choose_ready() -> void:
 			continue
 		var spells: Array[SpellDef] = [null]
 		if id == CastSpellAction.ID:
-			spells = CastSpellAction.spells_of(session.player)
+			spells = ReadyAction.ready_spells(session.state, session.player)
 		for spell in spells:
 			responses.append(id)
 			labels.append(Texts.READY_RESPONSE_NAMES[id] if spell == null else spell.display_name)
 			icons.append(Icons.of(id) if Icons.has_icon(id) else null)
 			ready_spells.append(spell)
-	var triggers: PackedStringArray = []
-	for trigger: StringName in ReadyAction.TRIGGERS:
-		triggers.append(PromptTexts.ready_trigger_option(trigger, weapon))
 	# Pendant la question, le plateau ne répond plus aux clics.
 	var was_busy := session.busy
 	session.busy = true
@@ -415,6 +412,12 @@ func _choose_ready() -> void:
 				continue
 			charges = count_picked + 1
 			chosen_label = charge_labels[count_picked]
+		# « À portée » : celle du sort préparé s'il a un jet d'attaque, sinon
+		# celle de l'arme (voir ReadiedPlan.range_weapon).
+		var range_weapon := spell.as_weapon() if spell != null and spell.has_attack_roll() else weapon
+		var triggers: PackedStringArray = []
+		for trigger: StringName in ReadyAction.TRIGGERS:
+			triggers.append(PromptTexts.ready_trigger_option(trigger, range_weapon))
 		hud.set_hint(PromptTexts.ready_trigger_prompt(chosen_label))
 		when = await session.command_menu.choose(triggers, no_icons, Texts.CHOICE_BACK)
 		if when >= 0:

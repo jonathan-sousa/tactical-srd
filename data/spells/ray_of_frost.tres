@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpellDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/spell_def.gd" id="1_spell"]
+
+[resource]
+script = ExtResource("1_spell")
+id = &"ray_of_frost"
+display_name = "Rayon de givre"
+verbal = true
+somatic = true
+level = 0
+range_feet = 60
+attack = 2
+darts = 1
+darts_per_level = 0
+damage_dice = "1d8"
+damage_type = 2
+effect_on_hit = &"slowed"

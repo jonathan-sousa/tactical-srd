@@ -109,8 +109,61 @@ static func magic_missile() -> SpellDef:
 	spell.range_feet = 120
 	spell.darts = 3
 	spell.darts_per_level = 1
-	spell.dart_damage = "1d4+1"
+	spell.damage_dice = "1d4+1"
 	spell.damage_type = DamageType.Type.FORCE
+	return spell
+
+
+## Trait de feu, conforme à data/spells/fire_bolt.tres : sort mineur,
+## attaque de sort à distance, 120 ft, 1d10 de feu.
+static func fire_bolt() -> SpellDef:
+	return _cantrip(&"fire_bolt", "Trait de feu", 120, SpellDef.Attack.RANGED, "1d10", DamageType.Type.FIRE, &"")
+
+
+## Rayon de givre, conforme à data/spells/ray_of_frost.tres : 60 ft, 1d8 de
+## froid, vitesse réduite.
+static func ray_of_frost() -> SpellDef:
+	return _cantrip(
+		&"ray_of_frost", "Rayon de givre", 60, SpellDef.Attack.RANGED, "1d8", DamageType.Type.COLD, Effect.SLOWED
+	)
+
+
+## Poigne électrique, conforme à data/spells/shocking_grasp.tres : attaque
+## de sort au corps à corps, 1d8 de foudre, plus d'attaque d'opportunité.
+static func shocking_grasp() -> SpellDef:
+	return _cantrip(
+		&"shocking_grasp",
+		"Poigne électrique",
+		5,
+		SpellDef.Attack.MELEE,
+		"1d8",
+		DamageType.Type.LIGHTNING,
+		Effect.SHOCKED
+	)
+
+
+static func _cantrip(
+	id: StringName,
+	display_name: String,
+	range_feet: int,
+	attack: SpellDef.Attack,
+	damage_dice: String,
+	damage_type: DamageType.Type,
+	effect_on_hit: StringName
+) -> SpellDef:
+	var spell := SpellDef.new()
+	spell.id = id
+	spell.display_name = display_name
+	spell.verbal = true
+	spell.somatic = true
+	spell.level = 0
+	spell.range_feet = range_feet
+	spell.attack = attack
+	spell.darts = 1
+	spell.darts_per_level = 0
+	spell.damage_dice = damage_dice
+	spell.damage_type = damage_type
+	spell.effect_on_hit = effect_on_hit
 	return spell
 
 
@@ -193,7 +246,8 @@ static func feature(id: StringName) -> Feature:
 		Feature.SPELLCASTING:
 			var spellcasting := SpellcastingFeature.new()
 			spellcasting.uses = 2
-			spellcasting.spells = [magic_missile()]
+			spellcasting.spells = [fire_bolt(), ray_of_frost(), shocking_grasp(), magic_missile()]
+			spellcasting.ability = Abilities.Ability.CHARISMA
 			built = spellcasting
 		Feature.GREAT_WEAPON_FIGHTING:
 			var great_weapon_fighting := GreatWeaponFightingFeature.new()
@@ -396,8 +450,8 @@ static func rogue_lvl1() -> CharacterDef:
 
 
 ## Ensorceleur, conforme à data/characters/sorcerer_lvl1.tres : tableau
-## standard du SRD pour l'Ensorceleur, deux dagues, Incantation (deux
-## emplacements de niveau 1, Projectile magique). Ni espèce ni historique :
+## standard du SRD pour l'Ensorceleur, deux dagues, Incantation (trois
+## sorts mineurs, deux emplacements de niveau 1, Projectile magique). Ni espèce ni historique :
 ## la fiche complète vient avec les prétirés (G6).
 static func sorcerer_lvl1() -> CharacterDef:
 	var definition := CharacterDef.new()

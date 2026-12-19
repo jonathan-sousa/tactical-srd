@@ -57,6 +57,9 @@ const CONCENTRATING := &"concentrating"
 ## contre un autre que `source`, son agrippeur, qui peut le traîner.
 ## `value` garde le DD pour se libérer.
 const GRAPPLED := &"grappled"
+## Poigne électrique : pas d'attaque d'opportunité jusqu'au début de son
+## prochain tour (`source` est la cible elle-même).
+const SHOCKED := &"shocked"
 ## Action Préparer : une action est prête, jusqu'au début de son prochain
 ## tour (le détail est dans Ready.readied_plan).
 const READIED := &"readied"

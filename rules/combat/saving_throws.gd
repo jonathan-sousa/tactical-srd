@@ -1,5 +1,7 @@
 ## Jets de sauvegarde (SRD 5.2.1 « Saving Throws ») : d20 + modificateur
 ## de la caractéristique, + maîtrise si ce jet est maîtrisé, contre un DD.
+## Les six caractéristiques : Force ou Dextérité contre Agripper et Pousser,
+## Constitution pour garder sa Concentration (voir Concentration).
 ##
 ## - Esquiver donne l'avantage aux jets de Dextérité, sauf neutralisé ou à
 ##   vitesse 0 (« You lose these benefits if you have the Incapacitated
@@ -60,12 +62,13 @@ static func fail_chance(state: CombatState, combatant: Combatant, dc: int) -> fl
 	return 1.0 - success_chance(state, combatant, choice(state, combatant, dc), dc)
 
 
-## Jet de sauvegarde de `combatant` en Force ou en Dextérité contre `dc`,
-## demandé par `source` (`reason` : Agripper, Pousser). `then` est la suite,
-## selon la réussite : Callable(success: bool, dice: Dice) ->
-## Array[CombatEvent]. C'est un test d20 : la Chance du Halfelin et
-## l'Inspiration héroïque peuvent le suspendre. Inconscient, l'échec est
-## automatique, sans jet.
+## Jet de sauvegarde de `combatant` dans `ability` contre `dc`, demandé par
+## `source` (`reason` : Agripper, Pousser, Concentration ; `source` nul pour
+## la Concentration). `then` est la suite, selon la réussite :
+## Callable(success: bool, dice: Dice) -> Array[CombatEvent]. C'est un test
+## d20 : la Chance du Halfelin et l'Inspiration héroïque peuvent le
+## suspendre. Inconscient, l'échec en Force et en Dextérité est automatique,
+## sans jet.
 static func roll(
 	state: CombatState,
 	combatant: Combatant,
@@ -76,19 +79,19 @@ static func roll(
 	then: Callable,
 	dice: Dice,
 ) -> Array[CombatEvent]:
-	assert(
-		ability == Abilities.Ability.STRENGTH or ability == Abilities.Ability.DEXTERITY,
-		"Jet de sauvegarde non prévu : %d" % ability
-	)
 	if auto_fails(combatant, ability):
 		var failed: Array[CombatEvent] = [
 			SavingThrowRolledEvent.new(combatant, ability, null, 0, dc, false, reason, source)
 		]
 		failed.append_array(then.call(false, dice))
 		return failed
-	var label := D20Test.STRENGTH_SAVE if ability == Abilities.Ability.STRENGTH else D20Test.DEXTERITY_SAVE
 	var test := D20Test.new(
-		combatant, D20Test.Kind.SAVING_THROW, label, mode(state, combatant, ability), bonus(combatant, ability), dc
+		combatant,
+		D20Test.Kind.SAVING_THROW,
+		D20Test.SAVE_LABELS[ability],
+		mode(state, combatant, ability),
+		bonus(combatant, ability),
+		dc
 	)
 	test.finish = func(rolled: D20Test, next_dice: Dice) -> Array[CombatEvent]:
 		var success := rolled.is_success()

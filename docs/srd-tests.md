@@ -14,6 +14,7 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Avantage et désavantage s'annulent, sans se cumuler | `standard_actions_test` › `advantage_and_disadvantage_cancel_out` ; `goblin_features_test` › `no_bonus_die_when_advantage_is_cancelled` |
 | Bonus de maîtrise aux tests de compétence, Expertise | `character_values_test` › `fighter_has_every_level_1_feature`, `goblin_has_its_full_stat_block` ; `goblin_features_test` › `an_unlisted_skill_uses_its_ability_modifier` ; `help_check_test` › `sheets_list_their_skill_proficiencies` |
 | Jets de sauvegarde : maîtrises de classe, meilleure sauvegarde choisie par la cible | `unarmed_strike_test` › `saving_throw_bonus_adds_proficiency`, `the_target_picks_its_best_save` |
+| Jets de sauvegarde des six caractéristiques ; inconscient : échec d'office en Force et Dextérité seulement | `saving_throws_test` |
 | Perception passive (10 + bonus) | `hide_test` › `passive_perception_is_10_plus_the_perception_bonus` |
 | Inspiration héroïque : relancer un dé | `fighter_features_test` ; `player_choices_test` ; `death_saves_test` › `failed_death_save_offers_heroic_inspiration` |
 
@@ -49,6 +50,7 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Étudier (Intelligence, Arcanes pour les Fées) | `study_test` |
 | Influencer (Charisme, Intimidation ou Persuasion, contre un hostile) | `influence_test` |
 | Magie : lancer un sort d'un objet magique | `magic_test` |
+| Magie : lancer un sort avec un emplacement, composantes V et S | `spellcasting_test` |
 | Utiliser un objet : interaction gratuite, puis l'action Utiliser | `hands_test` › `picking_up_takes_the_free_interaction_then_the_utilize_action` ; `weapon_pickup_test` |
 | Actions proposées seulement quand la situation s'y prête | `situational_actions_test` |
 
@@ -108,6 +110,15 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Expertise (Discrétion, Perception) | `rogue_test` |
 | Weapon Mastery : Vex | `rogue_test` › `vex_gives_advantage_on_the_next_attack_against_that_target` |
 | Maîtrise des armes (courantes, de guerre Finesse ou Légères) | `weapon_pickup_test` › `rogue_is_proficient_with_martial_finesse_or_light_weapons` |
+
+## Ensorceleur (classe)
+
+| Règle | Tests |
+|---|---|
+| Incantation : emplacements de sort de niveau 1, rendus au repos long | `spellcasting_test` |
+| Sorts mineurs : à volonté, sans emplacement | `cantrips_test` › `cantrips_need_no_slot`, `a_readied_cantrip_needs_no_slot_and_uses_the_spell_range` |
+| Jet d'attaque de sort : Charisme + maîtrise, règles d'une attaque, sans capacités d'arme | `cantrips_test` › `the_spell_attack_bonus_is_charisma_and_proficiency`, `a_ranged_spell_attack_next_to_an_enemy_has_disadvantage`, `a_critical_hit_doubles_the_spell_dice`, `weapon_features_do_not_apply_to_spells` |
+| Trait de feu, Rayon de givre, Poigne électrique | `cantrips_test` › `fire_bolt_hits_without_spending_a_slot`, `ray_of_frost_slows_until_the_casters_next_turn`, `a_shocked_enemy_makes_no_opportunity_attack` |
 
 ## Origines : espèces, historiques, dons
 

@@ -1,7 +1,7 @@
-## Lancer un sort avec un emplacement de sort (SRD « Casting Spells », par
-## l'action Magie : « you cast a spell that has a casting time of an
-## action »). Le lanceur a l'Incantation (SpellcastingFeature) : le sort est
-## l'un de ses sorts préparés, et il dépense un emplacement de niveau 1.
+## Lancer un sort (SRD « Casting Spells », par l'action Magie : « you cast
+## a spell that has a casting time of an action »). Le lanceur a
+## l'Incantation (SpellcastingFeature) : le sort est l'un des siens. Un sort
+## de niveau 1 dépense un emplacement ; un sort mineur se lance à volonté.
 ##
 ## Composantes (SRD « Components ») :
 ## - verbale : on prononce des mots ; un lanceur caché sort de sa cachette
@@ -9,9 +9,10 @@
 ## - somatique : « a spellcaster must have a hand free to perform these
 ##   gestures ».
 ##
-## Seul sort jouable : Projectile magique (MagicMissile), une cible par
-## fléchette. Un sort préparé (action Préparer) a déjà dépensé son
-## emplacement : libéré par la réaction (`readied`), il n'en dépense pas.
+## Deux formes : Projectile magique (MagicMissile), une cible par
+## fléchette ; un sort à jet d'attaque (SpellAttacks), une seule cible. Un
+## sort préparé (action Préparer) a déjà dépensé son emplacement : libéré
+## par la réaction (`readied`), il n'en dépense pas.
 class_name CastSpellAction
 extends Action
 
@@ -22,6 +23,7 @@ const RECORD := "cast_spell"
 
 var spell: SpellDef
 ## Une cible par fléchette, dans l'ordre ; la même autant de fois qu'on veut.
+## Une seule pour un sort à jet d'attaque.
 var targets: Array[Combatant] = []
 
 
@@ -31,7 +33,8 @@ func _init(p_actor: Combatant, p_spell: SpellDef, p_targets: Array[Combatant]) -
 	targets = p_targets
 
 
-## Sorts préparés de `combatant` (vide s'il n'a pas l'Incantation).
+## Sorts mineurs et sorts préparés de `combatant`, dans l'ordre de sa
+## fiche (vide s'il n'a pas l'Incantation).
 static func spells_of(combatant: Combatant) -> Array[SpellDef]:
 	var feature := combatant.definition.feature(Feature.SPELLCASTING) as SpellcastingFeature
 	if feature == null:
@@ -40,28 +43,38 @@ static func spells_of(combatant: Combatant) -> Array[SpellDef]:
 	return feature.spells
 
 
-## Fléchettes de `spell` lancé avec un emplacement de niveau 1.
-static func darts_for(p_spell: SpellDef) -> int:
-	return p_spell.darts_at(p_spell.level)
+## Cibles à choisir pour `spell` lancé à son niveau : une par fléchette, ou
+## une seule pour un jet d'attaque.
+static func targets_for(p_spell: SpellDef) -> int:
+	return 1 if p_spell.has_attack_roll() else p_spell.darts_at(p_spell.level)
 
 
-## Refus de lancer `p_spell` maintenant, ou vide : un sort préparé, un
-## emplacement libre, une main libre pour la composante somatique. Vaut pour
-## Lancer un sort et pour le sort préparé (ReadyAction).
+## Créature que `p_spell` peut viser (voir MagicMissile, SpellAttacks).
+static func validate_target(state: CombatState, caster: Combatant, p_spell: SpellDef, target: Combatant) -> StringName:
+	if p_spell.has_attack_roll():
+		return SpellAttacks.validate_target(state, caster, p_spell, target)
+	return MagicMissile.validate_target(state, caster, p_spell, target)
+
+
+## Refus de lancer `p_spell` maintenant, ou vide : un de ses sorts, un
+## emplacement libre (sauf sort mineur), une main libre pour la composante
+## somatique. Vaut pour Lancer un sort et pour le sort préparé
+## (ReadyAction).
 static func cast_reason(state: CombatState, caster: Combatant, p_spell: SpellDef) -> StringName:
 	if p_spell == null or not spells_of(caster).has(p_spell):
 		return INVALID_CHOICE
-	if caster.uses_left(Feature.SPELLCASTING) <= 0:
+	if not p_spell.is_cantrip() and caster.uses_left(Feature.SPELLCASTING) <= 0:
 		return NO_USES_LEFT
 	if p_spell.somatic and Grappling.free_hands(state, caster) <= 0:
 		return NO_FREE_HAND
 	return &""
 
 
-## Dépense l'emplacement ; la composante verbale fait sortir de sa
-## cachette.
-static func spend_slot(state: CombatState, caster: Combatant, p_spell: SpellDef) -> Array[CombatEvent]:
-	caster.spend_use(Feature.SPELLCASTING)
+## Le sort part : son emplacement est dépensé (aucun pour un sort mineur),
+## et la composante verbale fait sortir de sa cachette.
+static func begin_casting(state: CombatState, caster: Combatant, p_spell: SpellDef) -> Array[CombatEvent]:
+	if not p_spell.is_cantrip():
+		caster.spend_use(Feature.SPELLCASTING)
 	if p_spell.verbal:
 		return Stealth.reveal(state, caster, CombatantRevealedEvent.CAST)
 	var none: Array[CombatEvent] = []
@@ -81,10 +94,10 @@ func _validate(state: CombatState) -> StringName:
 		var reason := cast_reason(state, actor, spell)
 		if not reason.is_empty():
 			return reason
-	if targets.size() != darts_for(spell):
+	if targets.size() != targets_for(spell):
 		return INVALID_CHOICE
 	for target in targets:
-		var target_reason := MagicMissile.validate_target(state, actor, spell, target)
+		var target_reason := validate_target(state, actor, spell, target)
 		if not target_reason.is_empty():
 			return target_reason
 	return &""
@@ -97,7 +110,11 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		# L'énergie gardée part : la Concentration n'a plus d'objet.
 		Effects.remove_effect(state, actor, Effect.CONCENTRATING)
 	else:
-		events.append_array(spend_slot(state, actor, spell))
+		events.append_array(begin_casting(state, actor, spell))
+	if spell.has_attack_roll():
+		var weapon := spell.as_weapon()
+		events.append_array(AttackSequence.begin(state, actor, targets[0], weapon, dice, false, null, false, readied))
+		return events
 	var damage := MagicMissile.roll(spell, targets.size(), dice)
 	var missile := MagicMissileCastEvent.new(actor, null, 0, targets, damage, 0)
 	missile.spell = spell
