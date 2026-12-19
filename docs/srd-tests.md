@@ -119,6 +119,11 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Sorts mineurs : à volonté, sans emplacement | `cantrips_test` › `cantrips_need_no_slot`, `a_readied_cantrip_needs_no_slot_and_uses_the_spell_range` |
 | Jet d'attaque de sort : Charisme + maîtrise, règles d'une attaque, sans capacités d'arme | `cantrips_test` › `the_spell_attack_bonus_is_charisma_and_proficiency`, `a_ranged_spell_attack_next_to_an_enemy_has_disadvantage`, `a_critical_hit_doubles_the_spell_dice`, `weapon_features_do_not_apply_to_spells` |
 | Trait de feu, Rayon de givre, Poigne électrique | `cantrips_test` › `fire_bolt_hits_without_spending_a_slot`, `ray_of_frost_slows_until_the_casters_next_turn`, `a_shocked_enemy_makes_no_opportunity_attack` |
+| DD des sorts : 8 + Charisme + maîtrise | `area_spells_test` › `the_sorcerers_spell_save_dc_is_twelve` |
+| Zones d'effet : cône et cube sur la grille, sans la case d'origine | `area_test` › `cone_straight_ahead_covers_five_cells`, `cone_on_the_diagonal_covers_six_cells`, `cube_straight_ahead_has_the_caster_at_the_middle_of_a_face`, `area_never_includes_the_casters_cell` |
+| Zone arrêtée par l'abri total, abri partiel en Dextérité | `area_spells_test` › `an_obstacle_shelters_the_cells_behind_it`, `the_chance_to_fail_counts_half_cover_against_dexterity` |
+| Mains brûlantes : sauvegarde de Dextérité, moitié sur une réussite, alliés compris | `area_spells_test` › `burning_hands_saves_in_initiative_order_then_rolls_damage_once`, `burning_hands_hits_allies_in_the_cone_too` |
+| Vague tonnante : sauvegarde de Constitution, poussée de 10 ft | `area_spells_test` › `thunderwave_pushes_the_farthest_first`, `thunderwave_pushes_diagonally_and_stops_at_an_obstacle` |
 
 ## Origines : espèces, historiques, dons
 

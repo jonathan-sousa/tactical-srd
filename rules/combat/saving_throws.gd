@@ -40,12 +40,15 @@ static func auto_fails(combatant: Combatant, ability: Abilities.Ability) -> bool
 	return combatant.is_down() and (ability == Abilities.Ability.STRENGTH or ability == Abilities.Ability.DEXTERITY)
 
 
-## Chance de réussir, de 0.0 à 1.0. Pas de réussite ni d'échec automatique
-## sur un 20 ou un 1 : seul le jet d'attaque en a.
-static func success_chance(state: CombatState, combatant: Combatant, ability: Abilities.Ability, dc: int) -> float:
+## Chance de réussir, de 0.0 à 1.0, avec `cover` en plus (abri contre une
+## zone d'effet). Pas de réussite ni d'échec automatique sur un 20 ou un 1 :
+## seul le jet d'attaque en a.
+static func success_chance(
+	state: CombatState, combatant: Combatant, ability: Abilities.Ability, dc: int, cover: int = 0
+) -> float:
 	if auto_fails(combatant, ability):
 		return 0.0
-	return D20Test.success_chance(bonus(combatant, ability), dc, mode(state, combatant, ability))
+	return D20Test.success_chance(bonus(combatant, ability) + cover, dc, mode(state, combatant, ability))
 
 
 ## Force ou Dextérité : celui des deux qui réussit le plus souvent (Force à
@@ -63,8 +66,9 @@ static func fail_chance(state: CombatState, combatant: Combatant, dc: int) -> fl
 
 
 ## Jet de sauvegarde de `combatant` dans `ability` contre `dc`, demandé par
-## `source` (`reason` : Agripper, Pousser, Concentration ; `source` nul pour
-## la Concentration). `then` est la suite, selon la réussite :
+## `source` (`reason` : Agripper, Pousser, Concentration, zone d'effet ;
+## `source` nul pour la Concentration). `cover` : le bonus d'abri, ajouté
+## aux sauvegardes de Dextérité contre une zone d'effet (SRD « Cover »). `then` est la suite, selon la réussite :
 ## Callable(success: bool, dice: Dice) -> Array[CombatEvent]. C'est un test
 ## d20 : la Chance du Halfelin et l'Inspiration héroïque peuvent le
 ## suspendre. Inconscient, l'échec en Force et en Dextérité est automatique,
@@ -78,6 +82,7 @@ static func roll(
 	source: Combatant,
 	then: Callable,
 	dice: Dice,
+	cover: int = 0,
 ) -> Array[CombatEvent]:
 	if auto_fails(combatant, ability):
 		var failed: Array[CombatEvent] = [
@@ -90,7 +95,7 @@ static func roll(
 		D20Test.Kind.SAVING_THROW,
 		D20Test.SAVE_LABELS[ability],
 		mode(state, combatant, ability),
-		bonus(combatant, ability),
+		bonus(combatant, ability) + cover,
 		dc
 	)
 	test.finish = func(rolled: D20Test, next_dice: Dice) -> Array[CombatEvent]:
@@ -99,6 +104,7 @@ static func roll(
 			combatant, ability, rolled.roll, rolled.bonus, dc, success, reason, source
 		)
 		event.lucky = rolled.is_lucky()
+		event.cover = cover
 		var events: Array[CombatEvent] = [event]
 		events.append_array(then.call(success, next_dice))
 		return events

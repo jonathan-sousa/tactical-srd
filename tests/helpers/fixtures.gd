@@ -114,6 +114,54 @@ static func magic_missile() -> SpellDef:
 	return spell
 
 
+## Mains brûlantes, conforme à data/spells/burning_hands.tres : cône de
+## 15 ft, sauvegarde de Dextérité, 3d6 de feu.
+static func burning_hands() -> SpellDef:
+	return _area_spell(
+		&"burning_hands", "Mains brûlantes", Area.Shape.CONE, Abilities.Ability.DEXTERITY, "3d6", DamageType.Type.FIRE
+	)
+
+
+## Vague tonnante, conforme à data/spells/thunderwave.tres : cube de 15 ft,
+## sauvegarde de Constitution, 2d8 de tonnerre, poussée de 10 ft.
+static func thunderwave() -> SpellDef:
+	var spell := _area_spell(
+		&"thunderwave",
+		"Vague tonnante",
+		Area.Shape.CUBE,
+		Abilities.Ability.CONSTITUTION,
+		"2d8",
+		DamageType.Type.THUNDER
+	)
+	spell.push_feet = 10
+	return spell
+
+
+static func _area_spell(
+	id: StringName,
+	display_name: String,
+	shape: Area.Shape,
+	save_ability: Abilities.Ability,
+	damage_dice: String,
+	damage_type: DamageType.Type
+) -> SpellDef:
+	var spell := SpellDef.new()
+	spell.id = id
+	spell.display_name = display_name
+	spell.verbal = true
+	spell.somatic = true
+	spell.level = 1
+	spell.range_feet = 0
+	spell.darts = 0
+	spell.darts_per_level = 0
+	spell.damage_dice = damage_dice
+	spell.damage_type = damage_type
+	spell.area_shape = shape
+	spell.area_feet = 15
+	spell.save_ability = save_ability
+	return spell
+
+
 ## Trait de feu, conforme à data/spells/fire_bolt.tres : sort mineur,
 ## attaque de sort à distance, 120 ft, 1d10 de feu.
 static func fire_bolt() -> SpellDef:
@@ -246,7 +294,9 @@ static func feature(id: StringName) -> Feature:
 		Feature.SPELLCASTING:
 			var spellcasting := SpellcastingFeature.new()
 			spellcasting.uses = 2
-			spellcasting.spells = [fire_bolt(), ray_of_frost(), shocking_grasp(), magic_missile()]
+			spellcasting.spells = [
+				fire_bolt(), ray_of_frost(), shocking_grasp(), magic_missile(), burning_hands(), thunderwave()
+			]
 			spellcasting.ability = Abilities.Ability.CHARISMA
 			built = spellcasting
 		Feature.GREAT_WEAPON_FIGHTING:

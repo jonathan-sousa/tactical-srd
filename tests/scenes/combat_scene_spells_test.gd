@@ -20,7 +20,7 @@ func _sorcerer() -> Combatant:
 
 
 ## Ligne d'un sort : Trait de feu, Rayon de givre, Poigne électrique, puis
-## Projectile magique (3, par défaut).
+## Projectile magique (3, par défaut), Mains brûlantes, Vague tonnante.
 func _spell_button(index: int = 3) -> Button:
 	return _scene.session.spell_buttons.values()[index]
 
@@ -39,10 +39,22 @@ func test_the_spells_page_is_only_for_a_spellcaster() -> void:
 	assert_bool(menu.spells_button.visible).is_true()
 	assert_bool(menu.is_in_page(_spell_button())).is_true()
 	var names: Array[String] = []
-	for index in 4:
+	for index in 6:
 		names.append(_spell_button(index).text)
 		assert_str(_badge(_spell_button(index))).is_equal(KeyMap.physical_label(KeyMap.SPELL_KEYS[index]))
-	assert_array(names).contains_exactly(["Trait de feu", "Rayon de givre", "Poigne électrique", "Projectile magique"])
+	(
+		assert_array(names)
+		. contains_exactly(
+			[
+				"Trait de feu",
+				"Rayon de givre",
+				"Poigne électrique",
+				"Projectile magique",
+				"Mains brûlantes",
+				"Vague tonnante",
+			]
+		)
+	)
 	assert_str(_resources_text()).contains("%s : 2 / 2" % Texts.SPELL_SLOTS)
 
 
@@ -126,3 +138,72 @@ func test_without_any_weapon_left_the_attack_is_unarmed() -> void:
 	_sorcerer().quantities[&"dagger"] = 0
 	_hud().refresh()
 	assert_bool(_scene.session.weapon.is_unarmed()).is_true()
+
+
+## Le gobelin, déplacé dans le moteur et son pion avec lui.
+func _place_enemy(cell: Vector2i) -> Combatant:
+	var goblin := _state().combatant_at(Vector2i(11, 7))
+	goblin.cell = cell
+	var token: TokenView = _scene.session.tokens[goblin]
+	token.cell = cell
+	token.position = _board().cell_center(cell)
+	return goblin
+
+
+func _log_text() -> String:
+	return (_scene.get_node("%CombatLog") as RichTextLabel).get_parsed_text()
+
+
+func test_an_area_spell_shows_its_zone_and_who_it_catches() -> void:
+	# Sauvegarde du gobelin : 2 + 2 = 4, ratée ; 3d6 : 3 + 3 + 3.
+	await _start_with_sorcerer(true, [2, 3, 3, 3])
+	var goblin := _place_enemy(Vector2i(3, 0))
+	_runner.simulate_key_pressed(KeyMap.SPELL_KEYS[4])
+	await _runner.simulate_frames(2)
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.AREA)
+	assert_str(_hint()).contains("Mains brûlantes : pointez une direction")
+	# L'Ensorceleur est en (1, 0) : le cône vers l'est, coupé par le bord.
+	_hover().on_cell_hovered(Vector2i(5, 0))
+	await _runner.simulate_frames(1)
+	assert_array(_board().area_cells).contains_exactly_in_any_order(
+		[Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(4, 1)]
+	)
+	assert_str(_tooltip().text()).contains("rate sa sauvegarde à 45 %")
+	# Vers le sud-ouest, personne : la bulle le dit.
+	_hover().on_cell_hovered(Vector2i(0, 3))
+	await _runner.simulate_frames(1)
+	assert_str(_tooltip().text()).contains(Texts.AREA_NOBODY)
+	_flows().on_cell_clicked(Vector2i(6, 0))
+	await _settle()
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.NONE)
+	assert_array(_board().area_cells).is_empty()
+	assert_int(goblin.hp).is_equal(31)
+	assert_int(_sorcerer().uses_left(Feature.SPELLCASTING)).is_equal(1)
+	var log := _log_text()
+	assert_str(log).contains("Ensorceleur lance Mains brûlantes (emplacement de niveau 1) : 1 créature dans la zone")
+	assert_str(log).contains("sauvegarde de Dextérité 2 + 2 = 4 contre DD 12, ratée.")
+	assert_str(log).contains("Mains brûlantes : 3 + 3 + 3 = 9 dégâts de feu, 4 sur une sauvegarde réussie.")
+
+
+func test_thunderwave_pushes_a_creature_that_fails() -> void:
+	# Sauvegarde : 2 + 0 = 2, ratée ; 2d8 : 4 + 4.
+	await _start_with_sorcerer(true, [2, 4, 4])
+	var goblin := _place_enemy(Vector2i(2, 0))
+	_runner.simulate_key_pressed(KeyMap.SPELL_KEYS[5])
+	await _runner.simulate_frames(2)
+	_flows().on_cell_clicked(Vector2i(4, 0))
+	await _settle()
+	assert_int(goblin.hp).is_equal(32)
+	assert_object(goblin.cell).is_equal(Vector2i(4, 0))
+	assert_object(_scene.session.tokens[goblin].cell).is_equal(Vector2i(4, 0))
+	assert_str(_log_text()).contains("est repoussé de 2 cases.")
+
+
+func test_a_click_on_oneself_cancels_an_area_spell() -> void:
+	await _start_with_sorcerer(true)
+	_runner.simulate_key_pressed(KeyMap.SPELL_KEYS[4])
+	await _runner.simulate_frames(2)
+	_flows().on_cell_clicked(_sorcerer().cell)
+	await _runner.simulate_frames(1)
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.NONE)
+	assert_int(_sorcerer().uses_left(Feature.SPELLCASTING)).is_equal(2)

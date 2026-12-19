@@ -3,7 +3,9 @@
 ##   SRD « Magic Missile », voir MagicMissile) ;
 ## - un jet d'attaque de sort contre une créature (Trait de feu, Rayon de
 ##   givre, Poigne électrique), joué comme une attaque d'arme (voir
-##   `as_weapon` et SpellAttacks).
+##   `as_weapon` et SpellAttacks) ;
+## - une zone d'effet où chaque créature fait un jet de sauvegarde (Mains
+##   brûlantes, Vague tonnante, voir AreaSpells).
 ## Un sort d'une autre forme apportera ses champs et ses règles.
 class_name SpellDef
 extends Resource
@@ -39,6 +41,17 @@ enum Attack { NONE, MELEE, RANGED }
 ## Effect.SHOCKED), vide s'il n'y en a pas. Sa durée est une règle de
 ## SpellAttacks.
 @export var effect_on_hit: StringName = &""
+## Zone d'effet qui part du lanceur (SRD « Areas of Effect ») : sa forme et
+## sa taille en pieds ; 0 pour un sort sans zone.
+@export var area_shape: Area.Shape = Area.Shape.CONE
+@export var area_feet: int = 0
+## Sauvegarde des créatures dans la zone, contre le DD des sorts du lanceur
+## (SpellcastingFeature.save_dc) : un échec, tous les dégâts ; une réussite,
+## la moitié.
+@export var save_ability: Abilities.Ability = Abilities.Ability.DEXTERITY
+## Poussée en pieds, en s'éloignant du lanceur, d'une créature qui rate sa
+## sauvegarde (Vague tonnante) ; 0 pour aucune.
+@export var push_feet: int = 0
 
 
 ## Fléchettes du sort lancé à ce niveau.
@@ -52,6 +65,10 @@ func is_cantrip() -> bool:
 
 func has_attack_roll() -> bool:
 	return attack != Attack.NONE
+
+
+func has_area() -> bool:
+	return area_feet > 0
 
 
 ## Le jet d'attaque de sort se joue comme une attaque d'arme (même jet,

@@ -122,6 +122,8 @@ const CHOICE_AUTOMATIC := "Décider pour moi"
 const COMBAT_CHOICES_TOOLTIP := "Les petites décisions au milieu d'un jet, en combat comme dans le récit, pour tous les personnages. Décider pour moi : relancer un 1, garder le meilleur jet de dégâts, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration."
 ## Textes flottants au-dessus des pions.
 const FLOAT_MISS := "Raté !"
+## Sauvegarde réussie contre une zone d'effet : la moitié des dégâts.
+const FLOAT_SAVED := "Réussi !"
 const FLOAT_CRITICAL := "Critique !"
 
 const DAMAGE_TYPES: Dictionary[DamageType.Type, String] = {
@@ -374,6 +376,10 @@ const TEST_NAMES: Dictionary[StringName, String] = {
 const SAVE_NAMES: Dictionary[Abilities.Ability, String] = {
 	Abilities.Ability.STRENGTH: "Force",
 	Abilities.Ability.DEXTERITY: "Dextérité",
+	Abilities.Ability.CONSTITUTION: "Constitution",
+	Abilities.Ability.INTELLIGENCE: "Intelligence",
+	Abilities.Ability.WISDOM: "Sagesse",
+	Abilities.Ability.CHARISMA: "Charisme",
 }
 const SKILL_NAMES: Dictionary[StringName, String] = {
 	CharacterDef.ATHLETICS: "Athlétisme",
@@ -449,6 +455,16 @@ const SPELL_EFFECT_ON_HIT: Dictionary[StringName, String] = {
 	Effect.SLOWED: "Touchée, la cible perd 10 ft (2 cases) de vitesse jusqu'au début de votre prochain tour.",
 	Effect.SHOCKED: "Touchée, la cible ne peut plus faire d'attaque d'opportunité jusqu'au début de son prochain tour.",
 }
+## Forme d'une zone d'effet (Area.Shape), dans la bulle d'un sort.
+const AREA_SHAPE_NAMES: Dictionary[Area.Shape, String] = {
+	Area.Shape.CONE: "Cône",
+	Area.Shape.CUBE: "Cube",
+}
+## Bulle d'un sort de zone : elle ne trie pas.
+const AREA_ALLIES := "Touche aussi les alliés pris dans la zone."
+## Visée d'un sort de zone.
+const AREA_AIM_HINT := "%s : pointez une direction, cliquez pour lancer (cliquez sur vous pour annuler)."
+const AREA_NOBODY := "Personne dans la zone."
 const MENU_FEATURES := "Capacités"
 const MENU_ACTIONS := "Actions"
 const MENU_BACK := "< %s"

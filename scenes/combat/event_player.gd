@@ -28,6 +28,8 @@ const FLOAT_CRITICAL_COLOR := Palette.GOLD
 ## Secousse du plateau sur un coup critique : amplitude en pixels, durée.
 const SHAKE_STRENGTH := 6.0
 const SHAKE_DURATION := 0.25
+## Durée d'affichage d'une zone de sort où personne n'est pris.
+const AREA_EMPTY_SECONDS := 0.6
 
 ## Aiguillage : type d'événement → méthode qui le rejoue.
 var handlers: Dictionary[Script, Callable] = {}
@@ -128,6 +130,8 @@ func _register_handlers() -> void:
 				StudyAttemptedEvent: _on_study_attempted,
 				InfluenceAttemptedEvent: _on_influence_attempted,
 				MagicMissileCastEvent: _on_magic_missile_cast,
+				AreaSpellCastEvent: _on_area_spell_cast,
+				SpellDamageRolledEvent: _on_spell_damage_rolled,
 				ChargesSpentEvent: _on_charges_spent,
 				SpellSlotSpentEvent: _on_spell_slot_spent,
 				ConcentrationLostEvent: _on_concentration_lost,
@@ -199,6 +203,31 @@ func _on_magic_missile_cast(event: MagicMissileCastEvent) -> void:
 	view_changed.emit()
 
 
+## Sort de zone : la zone s'allume sur le plateau jusqu'aux dégâts (les
+## sauvegardes, et les décisions qu'elles attendent, se jouent dessous).
+## Une zone vide s'éteint tout de suite après.
+func _on_area_spell_cast(event: AreaSpellCastEvent) -> void:
+	_log.add_line(LogTexts.area_spell_cast_line(event))
+	_roll_card.show_roll(RollCardTexts.line_only(LogTexts.area_spell_cast_line(event), _is_ours(event.combatant)))
+	AudioManager.play(AudioManager.SWING)
+	_board.area_cells = event.cells
+	if event.targets.is_empty():
+		get_tree().create_timer(AREA_EMPTY_SECONDS).timeout.connect(_clear_area)
+	view_changed.emit()
+
+
+func _clear_area() -> void:
+	_board.area_cells = []
+
+
+## Les dégâts du sort de zone, une fois pour tous ; la zone s'éteint.
+func _on_spell_damage_rolled(event: SpellDamageRolledEvent) -> void:
+	_log.add_line(LogTexts.spell_damage_rolled_line(event))
+	_roll_card.show_roll(RollCardTexts.line_only(LogTexts.spell_damage_rolled_line(event), _is_ours(event.combatant)))
+	_board.area_cells = []
+	view_changed.emit()
+
+
 ## Influencer : réussi, l'ennemi quitte le combat ; son pion et sa pastille
 ## disparaissent.
 func _on_influence_attempted(event: InfluenceAttemptedEvent) -> void:
@@ -250,11 +279,19 @@ func _on_items_dropped(event: ItemsDroppedEvent) -> void:
 
 
 ## Agripper ou Pousser : l'attaquant s'élance, la cible fait son jet. La
-## sauvegarde de Concentration n'a que sa ligne et sa carte.
+## sauvegarde de Concentration n'a que sa ligne et sa carte ; celle contre
+## une zone d'effet, sa ligne, sa carte, et « Réussi ! » sur le pion.
 func _on_saving_throw_rolled(event: SavingThrowRolledEvent) -> void:
 	if event.reason == Concentration.REASON:
 		_log.add_line(LogTexts.concentration_save_rolled_line(event))
 		_roll_card.show_roll(RollCardTexts.concentration(event))
+		view_changed.emit()
+		return
+	if event.reason == AreaSpells.REASON:
+		_log.add_line(LogTexts.saving_throw_rolled_line(event))
+		_roll_card.show_roll(RollCardTexts.saving_throw(event))
+		if event.success:
+			_float(_tokens[event.combatant].position, Texts.FLOAT_SAVED, FLOAT_MISS_COLOR)
 		view_changed.emit()
 		return
 	_log.add_line(LogTexts.saving_throw_rolled_line(event))

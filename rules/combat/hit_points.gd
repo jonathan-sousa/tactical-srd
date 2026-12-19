@@ -39,6 +39,17 @@ static func apply_damage(
 	return events
 
 
+## Comme `apply_damage` (sans critique ni Graze), mais la suite `then`
+## attend la sauvegarde de Concentration de `target` : voir
+## Concentration.after_damage.
+static func apply_damage_then(
+	state: CombatState, target: Combatant, amount: int, type: DamageType.Type, then: Callable
+) -> Array[CombatEvent]:
+	var events := _apply_damage(state, target, amount, type, false, false, false)
+	events.append_array(Concentration.after_damage(state, target, amount, then))
+	return events
+
+
 static func _apply_damage(
 	state: CombatState,
 	target: Combatant,

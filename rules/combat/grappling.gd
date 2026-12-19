@@ -90,12 +90,12 @@ static func push_cell(state: CombatState, pusher: Combatant, target: Combatant) 
 	return best
 
 
-## Repousse `target` sur `cell` : un déplacement forcé, qui ne provoque pas
+## Repousse `target` le long de `path` (Pousser : une case ; Vague
+## tonnante : jusqu'à deux) : un déplacement forcé, qui ne provoque pas
 ## d'attaque d'opportunité. Une prise désormais hors de portée prend fin.
-static func push(state: CombatState, target: Combatant, cell: Vector2i) -> Array[CombatEvent]:
+static func push(state: CombatState, target: Combatant, path: Array[Vector2i]) -> Array[CombatEvent]:
 	var from := target.cell
-	target.cell = cell
-	var path: Array[Vector2i] = [cell]
+	target.cell = path.back()
 	var moved := CombatantMovedEvent.new(target, from, path, false, true)
 	moved.pushed = true
 	var events: Array[CombatEvent] = [moved]

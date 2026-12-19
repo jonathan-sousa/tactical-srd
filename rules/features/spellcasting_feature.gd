@@ -15,5 +15,11 @@ extends Feature
 ## Sorts mineurs et sorts préparés, dans l'ordre du menu.
 @export var spells: Array[SpellDef] = []
 ## Caractéristique d'incantation (le Charisme de l'Ensorceleur) : elle donne
-## le bonus des jets d'attaque de sort.
+## le bonus des jets d'attaque de sort et le DD de ses sorts.
 @export var ability: Abilities.Ability = Abilities.Ability.CHARISMA
+
+
+## DD des sauvegardes contre les sorts de `caster` (SRD « Spell save DC = 8
+## + your spellcasting ability modifier + your Proficiency Bonus »).
+func save_dc(caster: CharacterDef) -> int:
+	return 8 + Abilities.modifier(caster.ability_score(ability)) + caster.proficiency_bonus

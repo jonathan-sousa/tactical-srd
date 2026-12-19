@@ -70,6 +70,13 @@ const REACH_PREVIEW_BORDER := Color(0.6, 0.85, 1.0, 0.7)
 const HIDING_COLOR := Color(0.45, 0.3, 0.75, 0.35)
 const HIDING_BORDER := Color(0.75, 0.6, 1.0, 0.85)
 const RING_COLOR := Palette.GOLD
+## Zone d'un sort (visée, puis le sort qui part) : un fond, un semis de
+## points et un contour épais, des formes en plus de la couleur.
+const AREA_COLOR := Color(1.0, 0.6, 0.25, 0.3)
+const AREA_DOT_COLOR := Color(1.0, 0.75, 0.4, 0.9)
+const AREA_BORDER_COLOR := Palette.GOLD
+const AREA_BORDER_WIDTH := 4.0
+const AREA_DOTS := 4
 ## Cible ou destination annoncée par un combattant de l'ordinateur.
 const INTENT_COLOR := Palette.DANGER
 ## Vue tactique : chaque case colorée selon ce qu'elle est.
@@ -157,6 +164,11 @@ var ring_cells: Array[Vector2i] = []:
 var aim_cells: Array[Vector2i] = []:
 	set(value):
 		aim_cells = value
+		queue_redraw()
+## Zone d'un sort : celle que l'on vise, puis celle du sort lancé.
+var area_cells: Array[Vector2i] = []:
+	set(value):
+		area_cells = value
 		queue_redraw()
 ## Ce que vise l'ordinateur avant d'agir (sa cible, sa destination) : un
 ## anneau épais, à part des aperçus du joueur.
@@ -382,6 +394,8 @@ func _draw() -> void:
 			draw_rect(threat_rect.grow(-3), Color(THREAT_COLOR, 0.35), false, 2.0)
 			continue
 		_draw_threat(threat_rect)
+	for cell in area_cells:
+		_draw_area_cell(cell)
 	for cell in ring_cells + aim_cells:
 		draw_arc(cell_center(cell), cell_size * 0.45, 0.0, TAU, 48, RING_COLOR, 3.0)
 	for cell in intent_cells:
@@ -571,6 +585,27 @@ func _draw_hatching(rect: Rect2) -> void:
 		var end := Vector2(maxf(offset - rect.size.y, 0.0), minf(offset, rect.size.y))
 		draw_line(rect.position + start, rect.position + end, HATCH_COLOR, 1.5)
 		offset += HATCH_SPACING
+
+
+## Case d'une zone de sort : un fond, un semis de points en quinconce, et le
+## contour de la zone sur les côtés qui la bordent.
+func _draw_area_cell(cell: Vector2i) -> void:
+	var rect := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size)
+	draw_rect(rect, AREA_COLOR)
+	var step := rect.size.x / AREA_DOTS
+	for row in AREA_DOTS:
+		for column in AREA_DOTS:
+			var shift := 0.25 if row % 2 == 0 else 0.75
+			draw_circle(rect.position + Vector2((column + shift) * step, (row + 0.5) * step), 2.0, AREA_DOT_COLOR)
+	var inset := AREA_BORDER_WIDTH / 2.0
+	var inner := rect.grow(-inset)
+	var corners: Array[Vector2] = [
+		inner.position, Vector2(inner.end.x, inner.position.y), inner.end, Vector2(inner.position.x, inner.end.y)
+	]
+	var sides: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+	for i in sides.size():
+		if not area_cells.has(cell + sides[i]):
+			draw_line(corners[i], corners[(i + 1) % 4], AREA_BORDER_COLOR, AREA_BORDER_WIDTH)
 
 
 ## Vrai pour un appui du bouton `button` de la souris.

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/spell_def.gd" id="1_spell"]
+
+[resource]
+script = ExtResource("1_spell")
+id = &"thunderwave"
+display_name = "Vague tonnante"
+verbal = true
+somatic = true
+level = 1
+range_feet = 0
+darts = 0
+darts_per_level = 0
+damage_dice = "2d8"
+damage_type = 12
+area_shape = 1
+area_feet = 15
+save_ability = 2
+push_feet = 10

@@ -9,8 +9,9 @@
 ## - somatique : « a spellcaster must have a hand free to perform these
 ##   gestures ».
 ##
-## Deux formes : Projectile magique (MagicMissile), une cible par
-## fléchette ; un sort à jet d'attaque (SpellAttacks), une seule cible. Un
+## Trois formes : Projectile magique (MagicMissile), une cible par
+## fléchette ; un sort à jet d'attaque (SpellAttacks), une seule cible ; un
+## sort de zone (AreaSpells), lancé dans une direction, sans cible. Un
 ## sort préparé (action Préparer) a déjà dépensé son emplacement : libéré
 ## par la réaction (`readied`), il n'en dépense pas.
 class_name CastSpellAction
@@ -23,14 +24,20 @@ const RECORD := "cast_spell"
 
 var spell: SpellDef
 ## Une cible par fléchette, dans l'ordre ; la même autant de fois qu'on veut.
-## Une seule pour un sort à jet d'attaque.
+## Une seule pour un sort à jet d'attaque, aucune pour un sort de zone.
 var targets: Array[Combatant] = []
+## Direction d'un sort de zone (l'une de Area.DIRECTIONS), Vector2i.ZERO
+## pour un autre sort.
+var direction := Vector2i.ZERO
 
 
-func _init(p_actor: Combatant, p_spell: SpellDef, p_targets: Array[Combatant]) -> void:
+func _init(
+	p_actor: Combatant, p_spell: SpellDef, p_targets: Array[Combatant], p_direction: Vector2i = Vector2i.ZERO
+) -> void:
 	super(p_actor)
 	spell = p_spell
 	targets = p_targets
+	direction = p_direction
 
 
 ## Sorts mineurs et sorts préparés de `combatant`, dans l'ordre de sa
@@ -43,9 +50,11 @@ static func spells_of(combatant: Combatant) -> Array[SpellDef]:
 	return feature.spells
 
 
-## Cibles à choisir pour `spell` lancé à son niveau : une par fléchette, ou
-## une seule pour un jet d'attaque.
+## Cibles à choisir pour `spell` lancé à son niveau : une par fléchette,
+## une seule pour un jet d'attaque, aucune pour un sort de zone.
 static func targets_for(p_spell: SpellDef) -> int:
+	if p_spell.has_area():
+		return 0
 	return 1 if p_spell.has_attack_roll() else p_spell.darts_at(p_spell.level)
 
 
@@ -96,6 +105,8 @@ func _validate(state: CombatState) -> StringName:
 			return reason
 	if targets.size() != targets_for(spell):
 		return INVALID_CHOICE
+	if spell.has_area() != Area.DIRECTIONS.has(direction):
+		return INVALID_CHOICE
 	for target in targets:
 		var target_reason := validate_target(state, actor, spell, target)
 		if not target_reason.is_empty():
@@ -111,6 +122,9 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		Effects.remove_effect(state, actor, Effect.CONCENTRATING)
 	else:
 		events.append_array(begin_casting(state, actor, spell))
+	if spell.has_area():
+		events.append_array(AreaSpells.cast(state, actor, spell, direction, dice))
+		return events
 	if spell.has_attack_roll():
 		var weapon := spell.as_weapon()
 		events.append_array(AttackSequence.begin(state, actor, targets[0], weapon, dice, false, null, false, readied))
@@ -130,16 +144,27 @@ func to_dict() -> Dictionary:
 	var cells: Array = []
 	for dart_target in targets:
 		cells.append(RecordFields.cell_to_array(dart_target.cell))
-	return {"type": RECORD, "spell": str(spell.id), "targets": cells}
+	var entry := {"type": RECORD, "spell": str(spell.id), "targets": cells}
+	if spell.has_area():
+		entry["direction"] = RecordFields.cell_to_array(direction)
+	return entry
 
 
 ## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
-## invalide (sort que le lanceur n'a pas, case sans créature).
+## invalide (sort que le lanceur n'a pas, case sans créature). La
+## direction n'est écrite que pour un sort de zone (depuis la 2.0) : sans
+## elle, elle vaut Vector2i.ZERO.
 static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var spell_id: Variant = entry.get("spell")
 	var cells: Variant = entry.get("targets")
 	if typeof(spell_id) != TYPE_STRING or typeof(cells) != TYPE_ARRAY:
 		return null
+	var cast_direction := Vector2i.ZERO
+	if entry.has("direction"):
+		var raw_direction: Variant = RecordFields.array_to_cell(entry["direction"])
+		if raw_direction == null:
+			return null
+		cast_direction = raw_direction
 	var found: SpellDef = null
 	for known in spells_of(actor):
 		if known.id == StringName(spell_id):
@@ -152,4 +177,4 @@ static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -
 		if cast_target == null:
 			return null
 		cast_targets.append(cast_target)
-	return CastSpellAction.new(actor, found, cast_targets)
+	return CastSpellAction.new(actor, found, cast_targets, cast_direction)

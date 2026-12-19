@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/spell_def.gd" id="1_spell"]
+
+[resource]
+script = ExtResource("1_spell")
+id = &"burning_hands"
+display_name = "Mains brûlantes"
+verbal = true
+somatic = true
+level = 1
+range_feet = 0
+darts = 0
+darts_per_level = 0
+damage_dice = "3d6"
+damage_type = 3
+area_shape = 0
+area_feet = 15
+save_ability = 1
+push_feet = 0

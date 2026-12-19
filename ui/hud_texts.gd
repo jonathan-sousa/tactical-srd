@@ -52,7 +52,9 @@ static func spell_tooltip(combatant: Combatant, spell: SpellDef) -> String:
 		components.append("S")
 	var kind := "Sort mineur" if spell.is_cantrip() else "Sort de niveau %d" % spell.level
 	var lines: PackedStringArray = ["%s · composantes %s" % [kind, ", ".join(components)]]
-	if spell.has_attack_roll():
+	if spell.has_area():
+		lines.append_array(_area_lines(combatant, spell))
+	elif spell.has_attack_roll():
 		(
 			lines
 			. append(
@@ -101,6 +103,60 @@ static func spell_tooltip(combatant: Combatant, spell: SpellDef) -> String:
 						Texts.SPELL_SLOTS,
 						combatant.uses_left(Feature.SPELLCASTING),
 						combatant.definition.feature(Feature.SPELLCASTING).uses,
+					]
+				)
+			)
+		)
+	return "\n".join(lines)
+
+
+## Ce que fait un sort de zone : « Cône de 15 ft (3 cases) depuis vous :
+## sauvegarde de Dextérité DD 12, 3d6 dégâts de feu, la moitié si elle est
+## réussie. », la poussée, et qu'il touche aussi les alliés.
+static func _area_lines(combatant: Combatant, spell: SpellDef) -> PackedStringArray:
+	var lines: PackedStringArray = [
+		(
+			"%s de %d ft (%s) depuis vous : sauvegarde de %s DD %d, %s dégâts %s, la moitié si elle est réussie."
+			% [
+				Texts.AREA_SHAPE_NAMES[spell.area_shape],
+				spell.area_feet,
+				Texts.squares(Movement.squares(spell.area_feet)),
+				Texts.SAVE_NAMES[spell.save_ability],
+				AreaSpells.save_dc(combatant),
+				_spaced(DiceExpression.parse(spell.damage_dice)),
+				Texts.damage_type(spell.damage_type),
+			]
+		)
+	]
+	if spell.push_feet > 0:
+		lines.append(
+			(
+				"Ratée, la créature est repoussée de %d ft (%s) en s'éloignant de vous."
+				% [spell.push_feet, Texts.squares(Movement.squares(spell.push_feet))]
+			)
+		)
+	lines.append(Texts.AREA_ALLIES)
+	return lines
+
+
+## Visée d'un sort de zone : qui est pris dedans, et pour chacun la chance
+## de rater sa sauvegarde et les dégâts moyens.
+static func area_aim_lines(state: CombatState, caster: Combatant, spell: SpellDef, caught: Array[Combatant]) -> String:
+	if caught.is_empty():
+		return Texts.colored(Texts.AREA_NOBODY, Palette.MUTED)
+	var lines: PackedStringArray = []
+	for target in caught:
+		var cover := AreaSpells.cover(state, caster, spell, target)
+		(
+			lines
+			. append(
+				(
+					"%s : rate sa sauvegarde à %s%s, ~%d dégâts"
+					% [
+						target.short_name(),
+						Texts.percent(AreaSpells.fail_chance(state, caster, spell, target)),
+						" (%s)" % save_cover_text(cover) if cover > 0 else "",
+						roundi(AreaSpells.expected_damage(state, caster, spell, target)),
 					]
 				)
 			)
@@ -344,6 +400,12 @@ static func chip_status(combatant: Combatant, exact: bool, hidden: bool) -> Stri
 ## « abri partiel, +2 CA ».
 static func cover_text(bonus: int) -> String:
 	return "abri partiel, +%d %s" % [bonus, Texts.ARMOR_CLASS]
+
+
+## « abri partiel, +2 » : l'abri contre une zone d'effet, sur la
+## sauvegarde de Dextérité.
+static func save_cover_text(bonus: int) -> String:
+	return "abri partiel, +%d" % bonus
 
 
 static func range_text(low: int, high: int) -> String:

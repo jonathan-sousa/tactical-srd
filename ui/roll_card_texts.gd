@@ -17,6 +17,8 @@ const LUCK := "Chance du Halfelin : le 1 est relancé."
 const HELPED := "Aidé par %s : avantage."
 ## Un bonus que les règles ne détaillent pas : une seule ligne.
 const BONUS := "bonus"
+## Abri partiel contre une zone d'effet (sauvegarde de Dextérité).
+const COVER := "abri"
 const ABILITY_NAMES: Dictionary[Abilities.Ability, String] = {
 	Abilities.Ability.STRENGTH: "Force",
 	Abilities.Ability.DEXTERITY: "Dextérité",
@@ -79,8 +81,8 @@ static func escape(event: EscapeAttemptedEvent) -> RollCardContent:
 	return _outcome(content, event.combatant, event.success)
 
 
-## Agripper, Pousser : la cible fait son jet de sauvegarde, ou le rate
-## d'office (inconsciente) sans lancer de dé.
+## Agripper, Pousser, zone d'effet : la cible fait son jet de sauvegarde,
+## ou le rate d'office (inconsciente) sans lancer de dé.
 static func saving_throw(event: SavingThrowRolledEvent) -> RollCardContent:
 	var name := "Sauvegarde de %s" % ABILITY_NAMES[event.ability]
 	var content := RollCardContent.new()
@@ -90,7 +92,10 @@ static func saving_throw(event: SavingThrowRolledEvent) -> RollCardContent:
 		content.detail_lines.append(AUTO_FAILED)
 	else:
 		_roll(content, event.roll, event.total(), event.lucky)
-		_bonus(content, event.combatant.definition.saving_throw_bonus_parts(event.ability), event.bonus)
+		var parts := event.combatant.definition.saving_throw_bonus_parts(event.ability)
+		_bonus(content, parts, event.bonus - event.cover)
+		if event.cover > 0:
+			content.bonus_lines.append("%s %s" % [LogTexts.signed(event.cover), COVER])
 	return _outcome(content, event.combatant, event.success)
 
 
