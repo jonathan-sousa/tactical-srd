@@ -112,6 +112,8 @@ Publiée le 18 décembre 2026 (tag `v1.10.0`, release « Projet Phénix 1.10.0 �
 
 Sauvegarde v8 et enregistrement v8, par migration. La liste des sorts suit les prétirés et l'aventure (M0) ; visée : une dizaine au niveau 1.
 
+Publiée le 20 décembre 2026 (tag `v1.11.0`, release « Projet Phénix 1.11.0 »), décidé seul une fois G7 fini. Aucun format n'a changé : sauvegarde et enregistrements restent en version 7 ; la sauvegarde v8 vient avec F1 (la campagne jouée).
+
 - [x] **G1 Cœur des sorts** (PR #120). L'effet du sort sort de `rules/actions/magic_action.gd` vers `rules/magic/` ; la baguette garde ses règles d'objet, `CastSpellAction` dépense des emplacements. Les traces de dés de la baguette restent identiques.
   - Décisions du 2026-12-18 : le lanceur est l'Ensorceleur, en avance sur les prétirés (escarmouche seulement) ; Préparer un sort dès G1 ; une page « Sorts » dans le menu de commandes, entre Attaquer et Capacités.
   - Réalisé : `rules/magic/` (`MagicMissile`, partagé par la baguette et l'emplacement) ; `SpellcastingFeature` (sorts préparés, emplacements comptés comme ses utilisations, rendus par le repos long) ; `CastSpellAction` ; composantes verbale (révèle un lanceur caché) et somatique (main libre) ; Préparer un sort ; fiche `sorcerer_lvl1`. Écart au plan : pas de format v8 dans ce jalon, l'enregistrement gagne seulement un type d'action et un champ facultatif, que l'ancien format relit ; v8 vient avec les prétirés (G6).
