@@ -437,7 +437,7 @@ static func on_hit_condition_line(weapon: WeaponDef) -> String:
 
 static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
 	var dice := WeaponDamage.dice(combatant, weapon, weapon.kind == WeaponDef.Kind.RANGED)
-	var expression := dice.with_modifier(combatant.damage_modifier(weapon))
+	var expression := dice.with_modifier(WeaponDamage.modifier(combatant, weapon, false))
 	var lines: PackedStringArray = [
 		(
 			"%s : %s au toucher, %s dégâts %s"

@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
 const TestAttacks := preload("res://tests/helpers/test_attacks.gd")
+const TreasureFixtures := preload("res://tests/helpers/treasure_fixtures.gd")
 
 
 func _goblin_attacks(values: Array[int], mode: Dice.RollMode = Dice.RollMode.NORMAL) -> AttackResult:
@@ -95,3 +96,14 @@ func test_an_automatic_failure_rolls_no_die() -> void:
 	assert_str(card.stamp).is_equal(RollCardTexts.FAILURE)
 	assert_int(card.mood).is_equal(RollCardContent.Mood.GOOD)
 	assert_str(card.detail()).is_equal(RollCardTexts.AUTO_FAILED)
+
+
+## Une arme magique : son bonus a sa ligne, et compte dans les dégâts.
+func test_a_magic_weapon_shows_its_bonus() -> void:
+	var fighter := Combatant.new(Fixtures.bare_fighter(), Combatant.Side.PLAYER)
+	var goblin := Combatant.new(Fixtures.bare_goblin(), Combatant.Side.ENEMY)
+	var result := TestAttacks.resolve(fighter, goblin, TreasureFixtures.spear_plus_one(), FixedDice.new([14, 4]))
+	var card := RollCardTexts.attack(result)
+	assert_array(Array(card.bonus_lines)).is_equal(["+ 3 Force", "+ 2 maîtrise", "+ 1 magie"])
+	assert_int(card.total).is_equal(20)
+	assert_str(card.detail()).is_equal("8 dégâts perforants (1d6+4 : 4 + 4).")

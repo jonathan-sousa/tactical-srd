@@ -7,6 +7,8 @@
 ##   Fighting, voir docs/rules-deviations.md).
 ## - Attaque de la main libre (propriété Légère) : pas de modificateur, sauf
 ##   s'il est négatif, ou si une capacité l'ajoute (Combat à deux armes).
+## - Arme magique (« Weapon, +1 ») : son bonus s'ajoute aux dégâts, main
+##   libre comprise.
 ##
 ## Le moteur pose ces questions pour prévoir une attaque (AttackEstimate) et
 ## pour la résoudre (AttackResolver), et la fiche les affiche : une seule
@@ -23,12 +25,13 @@ static func dice(attacker: Combatant, weapon: WeaponDef, ranged: bool) -> DiceEx
 
 
 ## Modificateur ajouté aux dégâts de `weapon` (`off_hand` : attaque de la
-## main libre).
+## main libre) : celui de la caractéristique, plus le bonus d'une arme
+## magique, qui compte aussi pour la main libre.
 static func modifier(attacker: Combatant, weapon: WeaponDef, off_hand: bool) -> int:
 	var value := attacker.damage_modifier(weapon)
 	if off_hand and not Features.adds_off_hand_modifier(attacker):
-		return mini(value, 0)
-	return value
+		value = mini(value, 0)
+	return value + weapon.magic_bonus
 
 
 ## L'arme est-elle tenue à deux mains : une arme Deux mains ou Polyvalente,

@@ -6,7 +6,7 @@ extends Resource
 
 ## Légère : CA de base + modificateur de Dextérité. Intermédiaire : + le
 ## modificateur de Dextérité, 2 au plus. Lourde : la CA de base seule.
-## Bouclier : `base_armor_class` est ce qu'il ajoute à la CA (+2).
+## Bouclier : ce qu'il ajoute à la CA (+2), sans la Dextérité.
 enum Category { LIGHT, MEDIUM, HEAVY, SHIELD }
 
 ## Modificateur de Dextérité au plus, sous une armure intermédiaire.
@@ -21,13 +21,17 @@ const MEDIUM_DEXTERITY_CAP := 2
 @export var stealth_disadvantage: bool = false
 ## Force nécessaire pour la porter sans perdre de vitesse (0 : aucune).
 @export var strength_required: int = 0
+## Bonus d'une armure ou d'un bouclier magiques (SRD « Armor, +1 »,
+## « Shield, +1 ») : il s'ajoute à la CA, en plus de la leur. 0 sinon.
+@export var magic_bonus: int = 0
 
 
-## CA de qui la porte, selon son modificateur de Dextérité.
+## CA de qui la porte, selon son modificateur de Dextérité ; pour un
+## bouclier, ce qu'il ajoute.
 func armor_class_for(dexterity_modifier: int) -> int:
 	match category:
 		Category.LIGHT:
-			return base_armor_class + dexterity_modifier
+			return base_armor_class + dexterity_modifier + magic_bonus
 		Category.MEDIUM:
-			return base_armor_class + mini(dexterity_modifier, MEDIUM_DEXTERITY_CAP)
-	return base_armor_class
+			return base_armor_class + mini(dexterity_modifier, MEDIUM_DEXTERITY_CAP) + magic_bonus
+	return base_armor_class + magic_bonus

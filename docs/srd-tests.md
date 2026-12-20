@@ -173,6 +173,7 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Armure : CA de base, plus la Dextérité selon la catégorie (légère, intermédiaire, lourde) ; sans armure, 10 + Dextérité | `combatant_test` › `armor_class_comes_from_the_armor_or_the_stat_block`, `armor_categories_add_dexterity_differently` |
 | Armure : désavantage en Discrétion (cotte de mailles) | `help_check_test` › `help_cancels_the_armor_disadvantage_on_stealth` |
 | Bouclier : +2 à la CA (le sort Bouclier s'y ajoute), une main occupée : une arme Polyvalente d'une main, pas d'arme à Deux mains ; agripper range l'arme, jamais le bouclier ; le symbole sacré sur le bouclier fait les gestes des sorts | `shields_test` › `a_shield_adds_two_to_armor_class`, `the_shield_spell_adds_to_the_shield`, `a_shield_takes_a_hand`, `a_versatile_weapon_stays_one_handed_with_a_shield`, `no_two_handed_weapon_with_a_shield`, `the_holy_symbol_on_the_shield_performs_the_gestures`, `grappling_stows_the_weapon_never_the_shield` ; `texts_test` › `the_hands_line_shows_the_shield` |
+| Arme +1 : bonus aux jets d'attaque et de dégâts (main libre comprise) ; bouclier +1 : bonus à la CA | `magic_bonus_test` › `a_magic_weapon_adds_its_bonus_to_the_attack_roll`, `a_magic_weapon_adds_its_bonus_to_the_damage`, `a_magic_weapon_hits_and_deals_its_bonus`, `a_magic_shield_adds_its_bonus_to_armor_class` ; `roll_card_texts_test` › `a_magic_weapon_shows_its_bonus` |
 | Baguette de projectiles magiques : charges, dernière charge | `magic_test` ; `concentration_test` |
 
 ## Monstres

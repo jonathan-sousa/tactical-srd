@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ArmorDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/armor_def.gd" id="1_armor"]
+
+[resource]
+script = ExtResource("1_armor")
+id = &"shield_plus_one"
+display_name = "Bouclier +1"
+category = 3
+base_armor_class = 2
+magic_bonus = 1

@@ -5,6 +5,7 @@
 extends GdUnitTestSuite
 
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
+const TreasureFixtures := preload("res://tests/helpers/treasure_fixtures.gd")
 ## Champs que les règles ne lisent pas : noms et images.
 const PRESENTATION: Array[StringName] = [&"display_name", &"short_name", &"description", &"icon", &"ground_icon"]
 
@@ -84,6 +85,9 @@ func test_fixture_items_match_the_game_items() -> void:
 		Fixtures.mace(),
 		Fixtures.chain_mail(),
 		Fixtures.shield_armor(),
+		TreasureFixtures.shield_plus_one(),
+		TreasureFixtures.spear(),
+		TreasureFixtures.spear_plus_one(),
 		Fixtures.leather_armor(),
 		Fixtures.studded_leather_armor(),
 		Fixtures.wand_of_magic_missiles(),

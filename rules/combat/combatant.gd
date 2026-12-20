@@ -108,12 +108,13 @@ func armor_class() -> int:
 	elif definition.monster:
 		armor_class = definition.armor_class
 	if definition.shield != null:
-		armor_class += definition.shield.base_armor_class
+		armor_class += definition.shield.armor_class_for(0)
 	return armor_class
 
 
 ## Bonus au jet d'attaque : modificateur de la caractéristique de l'arme,
-## plus le bonus de maîtrise s'il maîtrise l'arme.
+## plus le bonus de maîtrise s'il maîtrise l'arme, plus celui d'une arme
+## magique.
 func attack_bonus(weapon: WeaponDef) -> int:
 	return BonusPart.total(attack_bonus_parts(weapon))
 
@@ -134,6 +135,8 @@ func attack_bonus_parts(weapon: WeaponDef) -> Array[BonusPart]:
 	var parts: Array[BonusPart] = [BonusPart.of_ability(_damage_ability(weapon), damage_modifier(weapon))]
 	if definition.is_proficient(weapon):
 		parts.append(BonusPart.new(BonusPart.Source.PROFICIENCY, definition.proficiency_bonus))
+	if weapon.magic_bonus != 0:
+		parts.append(BonusPart.new(BonusPart.Source.MAGIC, weapon.magic_bonus))
 	return parts
 
 
