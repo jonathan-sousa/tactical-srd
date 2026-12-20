@@ -124,6 +124,17 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Zone arrêtée par l'abri total, abri partiel en Dextérité | `area_spells_test` › `an_obstacle_shelters_the_cells_behind_it`, `the_chance_to_fail_counts_half_cover_against_dexterity` |
 | Mains brûlantes : sauvegarde de Dextérité, moitié sur une réussite, alliés compris | `area_spells_test` › `burning_hands_saves_in_initiative_order_then_rolls_damage_once`, `burning_hands_hits_allies_in_the_cone_too` |
 | Vague tonnante : sauvegarde de Constitution, poussée de 10 ft | `area_spells_test` › `thunderwave_pushes_the_farthest_first`, `thunderwave_pushes_diagonally_and_stops_at_an_obstacle` |
+| Un seul emplacement de sort par tour ; un sort mineur reste possible | `healing_spells_test` › `only_one_spell_slot_per_turn`, `a_cantrip_still_follows_a_spell_slot`, `the_slot_comes_back_on_the_next_turn` |
+
+## Clerc (classe)
+
+| Règle | Tests |
+|---|---|
+| Incantation par la Sagesse : Épargner les mourants, Soins, Mot de guérison | `healing_spells_test` › `the_cleric_prepares_spare_the_dying_cure_wounds_and_healing_word` |
+| Soins : 2d8 + Sagesse au contact, sans dépasser le maximum, soi-même compris | `healing_spells_test` › `cure_wounds_heals_two_d8_plus_wisdom_and_spends_a_slot`, `healing_never_goes_past_the_maximum`, `cure_wounds_needs_a_touch`, `the_cleric_can_cure_their_own_wounds` |
+| Mot de guérison : action bonus, 60 ft, 2d4 + Sagesse, sans composante somatique | `healing_spells_test` › `healing_word_is_a_bonus_action_at_sixty_feet`, `healing_word_reaches_no_farther_than_sixty_feet`, `healing_word_needs_the_bonus_action`, `healing_word_needs_no_free_hand` |
+| Regagner des PV à 0 PV fait reprendre connaissance ; on reste à terre | `healing_spells_test` › `healing_wakes_a_dying_creature_who_stays_prone` |
+| Épargner les mourants : 15 ft, une créature mourante devient stable | `healing_spells_test` › `spare_the_dying_stabilizes_without_a_slot`, `spare_the_dying_reaches_fifteen_feet`, `spare_the_dying_needs_a_dying_creature` |
 
 ## Origines : espèces, historiques, dons
 

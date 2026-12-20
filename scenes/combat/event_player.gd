@@ -132,6 +132,8 @@ func _register_handlers() -> void:
 				MagicMissileCastEvent: _on_magic_missile_cast,
 				AreaSpellCastEvent: _on_area_spell_cast,
 				SpellDamageRolledEvent: _on_spell_damage_rolled,
+				SpellHealedEvent: _on_spell_healed,
+				SpellStabilizedEvent: _on_spell_stabilized,
 				ChargesSpentEvent: _on_charges_spent,
 				SpellSlotSpentEvent: _on_spell_slot_spent,
 				ConcentrationLostEvent: _on_concentration_lost,
@@ -391,6 +393,29 @@ func _on_combatant_healed(event: CombatantHealedEvent) -> void:
 	_float(_tokens[event.combatant].position, "+%d" % event.amount, FLOAT_HEAL_COLOR)
 	AudioManager.play(AudioManager.HEAL)
 	_tokens[event.combatant].refresh()
+	view_changed.emit()
+
+
+## Un sort de soins : les PV remontent ; à 0 PV, le pion se relève (la
+## créature reste à terre : son effet le dit).
+func _on_spell_healed(event: SpellHealedEvent) -> void:
+	var line := LogTexts.spell_healed_line(event)
+	_log.add_line(line, LOG_HEAL_COLOR)
+	_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
+	_float(_tokens[event.target].position, "+%d" % event.amount, FLOAT_HEAL_COLOR)
+	AudioManager.play(AudioManager.HEAL)
+	if event.woke():
+		await _tokens[event.target].rise()
+	_tokens[event.target].refresh()
+	view_changed.emit()
+
+
+func _on_spell_stabilized(event: SpellStabilizedEvent) -> void:
+	var line := LogTexts.spell_stabilized_line(event)
+	_log.add_line(line, LOG_HEAL_COLOR)
+	_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
+	AudioManager.play(AudioManager.HEAL)
+	_tokens[event.target].refresh()
 	view_changed.emit()
 
 

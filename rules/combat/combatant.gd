@@ -121,8 +121,7 @@ func attack_bonus(weapon: WeaponDef) -> int:
 ## spellcasting ability modifier + your Proficiency Bonus »).
 func attack_bonus_parts(weapon: WeaponDef) -> Array[BonusPart]:
 	if weapon.spell != null:
-		var spellcasting := definition.feature(Feature.SPELLCASTING) as SpellcastingFeature
-		var ability := spellcasting.ability
+		var ability := definition.spellcasting_ability
 		var spell_parts: Array[BonusPart] = [
 			BonusPart.of_ability(ability, Abilities.modifier(definition.ability_score(ability))),
 			BonusPart.new(BonusPart.Source.PROFICIENCY, definition.proficiency_bonus),

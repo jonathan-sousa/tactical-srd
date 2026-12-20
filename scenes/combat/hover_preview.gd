@@ -38,6 +38,8 @@ func on_cell_hovered(cell: Vector2i) -> void:
 		hud.set_hint(HudTexts.magic_aim_hint(spell, session.magic_targets, PlayerOptions.aimed_darts(session)))
 		if spell.has_attack_roll():
 			_hover_spell_target(spell, session.state.combatant_at(cell))
+		elif spell.is_healing():
+			_hover_healing_target(spell, session.state.combatant_at(cell))
 		return
 	var shown := PlayerOptions.enemy_token_at(session, cell)
 	if shown != null:
@@ -205,6 +207,21 @@ func _hover_spell_target(spell: SpellDef, target: Combatant) -> void:
 	if GridPathfinder.chebyshev(session.player.cell, target.cell) > 1:
 		session.board.aim = [session.player.cell, target.cell]
 	session.board.cover_marks = estimate.cover_cells
+	session.tooltip.keep_clear = _cells_rect([session.player.cell, target.cell])
+	_show_unit_tooltip(target, body, true)
+
+
+## Visée d'un sort de soins : la bulle de la créature dit ce qu'elle
+## regagnerait (HealingSpells).
+func _hover_healing_target(spell: SpellDef, target: Combatant) -> void:
+	if target == null or not CastSpellAction.validate_target(session.state, session.player, spell, target).is_empty():
+		_set_cursor(Input.CURSOR_FORBIDDEN)
+		return
+	_set_cursor(Input.CURSOR_POINTING_HAND)
+	var body := Texts.unit_body(
+		target, Effects.effects_on(session.state, target), GridPathfinder.chebyshev(session.player.cell, target.cell)
+	)
+	body += "\n" + HudTexts.healing_preview(session.player, spell)
 	session.tooltip.keep_clear = _cells_rect([session.player.cell, target.cell])
 	_show_unit_tooltip(target, body, true)
 

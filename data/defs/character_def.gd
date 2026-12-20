@@ -126,6 +126,13 @@ const KNOWLEDGE_SKILLS: Dictionary[StringName, StringName] = {
 ## Capacités (style de combat, dons, traits, capacités de classe), dans
 ## l'ordre de la fiche affichée : voir Feature.
 @export var features: Array[Feature] = []
+## Sorts d'un lanceur de sorts (capacité Incantation) : ses sorts mineurs et
+## ses sorts préparés, dans l'ordre du menu.
+@export var spells: Array[SpellDef] = []
+## Caractéristique d'incantation : le Charisme de l'Ensorceleur, la Sagesse
+## du Clerc. Elle donne le bonus des jets d'attaque de sort, le DD de ses
+## sorts et ce qu'ajoutent ses soins.
+@export var spellcasting_ability: Abilities.Ability = Abilities.Ability.CHARISMA
 ## Armes maîtrisées, par catégorie (constantes ci-dessus) : le bonus de
 ## maîtrise s'ajoute au jet d'attaque. Les armes de la fiche sont toujours
 ## maîtrisées (un monstre maîtrise celles de son bloc de statistiques).

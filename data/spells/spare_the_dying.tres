@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SpellDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/spell_def.gd" id="1_spell"]
+
+[resource]
+script = ExtResource("1_spell")
+id = &"spare_the_dying"
+display_name = "Épargner les mourants"
+verbal = true
+somatic = true
+level = 0
+range_feet = 15
+darts = 0
+darts_per_level = 0
+damage_dice = ""
+stabilizes = true

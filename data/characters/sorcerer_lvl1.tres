@@ -6,6 +6,13 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/sorcerer.png" id="9_sprite"]
 [ext_resource type="Script" path="res://rules/features/feature.gd" id="20_feature"]
 [ext_resource type="Resource" path="res://data/features/spellcasting.tres" id="21_spellcas"]
+[ext_resource type="Script" path="res://data/defs/spell_def.gd" id="30_spell"]
+[ext_resource type="Resource" path="res://data/spells/fire_bolt.tres" id="31_fire_bolt"]
+[ext_resource type="Resource" path="res://data/spells/ray_of_frost.tres" id="32_ray_of_frost"]
+[ext_resource type="Resource" path="res://data/spells/shocking_grasp.tres" id="33_shocking_grasp"]
+[ext_resource type="Resource" path="res://data/spells/magic_missile.tres" id="34_magic_missile"]
+[ext_resource type="Resource" path="res://data/spells/burning_hands.tres" id="35_burning_hands"]
+[ext_resource type="Resource" path="res://data/spells/thunderwave.tres" id="36_thunderwave"]
 
 [resource]
 script = ExtResource("1_sorcerer")
@@ -26,6 +33,8 @@ weapon_quantities = Dictionary[StringName, int]({
 &"dagger": 2
 })
 features = Array[ExtResource("20_feature")]([ExtResource("21_spellcas")])
+spells = Array[ExtResource("30_spell")]([ExtResource("31_fire_bolt"), ExtResource("32_ray_of_frost"), ExtResource("33_shocking_grasp"), ExtResource("34_magic_missile"), ExtResource("35_burning_hands"), ExtResource("36_thunderwave")])
+spellcasting_ability = 5
 weapon_training = Array[StringName]([&"simple"])
 skill_bonuses = Dictionary[StringName, int]({
 &"insight": 3,

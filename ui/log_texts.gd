@@ -684,6 +684,36 @@ static func combatant_healed_line(event: CombatantHealedEvent) -> String:
 	)
 
 
+## « Clerc lance Soins sur Guerrier (emplacement de niveau 1) : +9 PV (2d8 :
+## 3 + 4 + 2), 10 PV. Reste 1 emplacement. » ; à 0 PV, la créature reprend
+## connaissance.
+static func spell_healed_line(event: SpellHealedEvent) -> String:
+	var line := (
+		"%s lance %s sur %s (emplacement de niveau %d) : +%d PV (%s), %d PV."
+		% [
+			event.combatant.display_name,
+			event.spell.display_name,
+			"soi" if event.target == event.combatant else event.target.display_name,
+			event.spell.level,
+			event.amount,
+			damage_detail(event.roll),
+			event.hp_after,
+		]
+	)
+	if event.woke():
+		line += " %s reprend connaissance, à terre." % event.target.display_name
+	return line + " Reste %s." % HudTexts.count(event.slots_left, "emplacement")
+
+
+## « Clerc lance Épargner les mourants sur Guerrier : stabilisé, mais
+## toujours inconscient. »
+static func spell_stabilized_line(event: SpellStabilizedEvent) -> String:
+	return (
+		"%s lance %s sur %s : stabilisé, mais toujours inconscient."
+		% [event.combatant.display_name, event.spell.display_name, event.target.display_name]
+	)
+
+
 static func inspiration_used_line(event: InspirationUsedEvent) -> String:
 	return (
 		"%s dépense son %s : le %d devient %d."

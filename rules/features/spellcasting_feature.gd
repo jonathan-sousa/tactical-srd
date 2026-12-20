@@ -1,8 +1,11 @@
 ## Incantation d'un lanceur de sorts (SRD « Spellcasting », capacité de
-## classe de l'Ensorceleur) : les sorts qu'il a préparés, et ses emplacements
-## de sort de niveau 1, comptés comme les utilisations d'une capacité
+## classe de l'Ensorceleur et du Clerc) : ses emplacements de sort de niveau
+## 1, comptés comme les utilisations d'une capacité
 ## (`uses`) : un sort lancé en dépense un, le repos long les rend tous
 ## (« You regain all expended spell slots when you finish a Long Rest »).
+## Ses sorts et sa caractéristique d'incantation sont sur sa fiche
+## (CharacterDef.spells, `spellcasting_ability`) : ils changent d'une classe
+## et d'un personnage à l'autre.
 ##
 ## Les sorts mineurs (niveau 0) se lancent à volonté, sans emplacement.
 ##
@@ -12,14 +15,8 @@
 class_name SpellcastingFeature
 extends Feature
 
-## Sorts mineurs et sorts préparés, dans l'ordre du menu.
-@export var spells: Array[SpellDef] = []
-## Caractéristique d'incantation (le Charisme de l'Ensorceleur) : elle donne
-## le bonus des jets d'attaque de sort et le DD de ses sorts.
-@export var ability: Abilities.Ability = Abilities.Ability.CHARISMA
-
 
 ## DD des sauvegardes contre les sorts de `caster` (SRD « Spell save DC = 8
 ## + your spellcasting ability modifier + your Proficiency Bonus »).
 func save_dc(caster: CharacterDef) -> int:
-	return 8 + Abilities.modifier(caster.ability_score(ability)) + caster.proficiency_bonus
+	return 8 + Abilities.modifier(caster.ability_score(caster.spellcasting_ability)) + caster.proficiency_bonus

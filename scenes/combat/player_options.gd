@@ -166,13 +166,24 @@ static func magic_for_button(session: CombatSession) -> Action:
 
 ## Pour la ligne d'un sort : une action valide (toutes les fléchettes, ou
 ## le jet d'attaque, sur le premier ennemi possible ; une direction pour un
-## sort de zone) s'il y en a une, sinon une action refusée avec sa raison.
+## sort de zone ; des soins sur la première créature possible, soi-même
+## d'abord) s'il y en a une, sinon une action refusée avec sa raison.
 static func spell_for_button(session: CombatSession, spell: SpellDef) -> CastSpellAction:
 	var state := session.state
 	var player := session.player
 	if spell.has_area():
 		var none: Array[Combatant] = []
 		return CastSpellAction.new(player, spell, none, Area.DIRECTIONS[0])
+	if spell.is_healing():
+		var patient: Combatant = player
+		var candidates: Array[Combatant] = [player]
+		candidates.append_array(state.combatants)
+		for combatant in candidates:
+			if CastSpellAction.validate_target(state, player, spell, combatant).is_empty():
+				patient = combatant
+				break
+		var single: Array[Combatant] = [patient]
+		return CastSpellAction.new(player, spell, single)
 	var targets: Array[Combatant] = []
 	for enemy in state.living_enemies_of(player):
 		if CastSpellAction.validate_target(state, player, spell, enemy).is_empty():

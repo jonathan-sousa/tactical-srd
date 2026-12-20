@@ -7,4 +7,4 @@ script = ExtResource("1_def")
 id = &"spell_slot"
 display_name = "Emplacement de sort"
 forms = PackedStringArray("emplacement de sort", "emplacements de sort", "emplacement", "emplacements")
-description = "La réserve d'un lanceur de sorts : lancer un sort de niveau 1 par l'action Magie en dépense un ; un sort mineur n'en demande pas. Un Ensorceleur de niveau 1 en a deux ; le repos long les rend tous."
+description = "La réserve d'un lanceur de sorts : lancer un sort de niveau 1 par l'action Magie en dépense un ; un sort mineur n'en demande pas. Un seul par tour : après Mot de guérison, pas de Soins au même tour, mais un sort mineur reste possible. Un lanceur de sorts de niveau 1 en a deux ; le repos long les rend tous."

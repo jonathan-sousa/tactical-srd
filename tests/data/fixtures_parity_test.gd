@@ -27,6 +27,10 @@ func test_sorcerer_lvl1_matches_the_game_sheet() -> void:
 	_assert_same(Fixtures.sorcerer_lvl1(), _registry.character(&"sorcerer_lvl1"))
 
 
+func test_cleric_lvl1_matches_the_game_sheet() -> void:
+	_assert_same(Fixtures.cleric_lvl1(), _registry.character(&"cleric_lvl1"))
+
+
 func test_goblin_warrior_matches_the_game_sheet() -> void:
 	_assert_same(Fixtures.goblin_warrior(), _registry.character(&"goblin_warrior"))
 
@@ -66,6 +70,9 @@ func test_fixture_items_match_the_game_items() -> void:
 		Fixtures.shocking_grasp(),
 		Fixtures.burning_hands(),
 		Fixtures.thunderwave(),
+		Fixtures.cure_wounds(),
+		Fixtures.healing_word(),
+		Fixtures.spare_the_dying(),
 	]:
 		built[item.get(&"id")] = item
 	var written: Dictionary[StringName, Resource] = {}
@@ -119,6 +126,8 @@ func _sheet_values(definition: CharacterDef) -> Dictionary:
 		"skill_proficiencies": definition.skill_proficiencies,
 		"saving_throws": definition.saving_throws,
 		"monster": definition.monster,
+		"spells": _spell_ids(definition.spells),
+		"spellcasting_ability": definition.spellcasting_ability,
 	}
 
 
@@ -138,12 +147,6 @@ func _feature_values(feature: Feature) -> Dictionary:
 		values["dice"] = (feature as SecondWindFeature).healing_dice
 	elif feature is BonusActionsFeature:
 		values["actions"] = (feature as BonusActionsFeature).actions
-	elif feature is SpellcastingFeature:
-		var spells: Array[StringName] = []
-		for spell in (feature as SpellcastingFeature).spells:
-			spells.append(spell.id)
-		values["spells"] = spells
-		values["ability"] = (feature as SpellcastingFeature).ability
 	elif feature is GreatWeaponFightingFeature:
 		values["die_floor"] = (feature as GreatWeaponFightingFeature).die_floor
 	return values
@@ -153,6 +156,13 @@ func _ids(weapons: Array[WeaponDef]) -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for weapon in weapons:
 		ids.append(weapon.id)
+	return ids
+
+
+func _spell_ids(spells: Array[SpellDef]) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for spell in spells:
+		ids.append(spell.id)
 	return ids
 
 

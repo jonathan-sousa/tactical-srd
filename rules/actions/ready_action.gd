@@ -111,15 +111,22 @@ static func available_responses(state: CombatState, actor: Combatant) -> Array[S
 
 
 ## Sorts que `actor` peut préparer maintenant : ceux qu'il pourrait lancer
-## (un emplacement libre pour un sort de niveau 1, une main libre), sauf
-## les sorts de zone (voir docs/rules-deviations.md : il faudrait choisir
-## leur direction au déclencheur).
+## (un emplacement libre pour un sort de niveau 1, une main libre) et que
+## l'on prépare (`can_ready`).
 static func ready_spells(state: CombatState, actor: Combatant) -> Array[SpellDef]:
 	var found: Array[SpellDef] = []
 	for known in CastSpellAction.spells_of(actor):
-		if not known.has_area() and CastSpellAction.cast_reason(state, actor, known).is_empty():
+		if can_ready(known) and CastSpellAction.cast_reason(state, actor, known).is_empty():
 			found.append(known)
 	return found
+
+
+## Un sort se prépare s'il se lance par une action (SRD « Ready » : « a
+## casting time of an action ») et vise l'ennemi qui déclenche : ni sort de
+## zone (il faudrait choisir sa direction au déclencheur), ni soins (les
+## déclencheurs sont ceux d'un ennemi). Voir docs/rules-deviations.md.
+static func can_ready(p_spell: SpellDef) -> bool:
+	return p_spell.casting_time == SpellDef.CastingTime.ACTION and not p_spell.has_area() and not p_spell.is_healing()
 
 
 func _cost(_state: CombatState) -> Cost:
@@ -136,7 +143,7 @@ func _validate(state: CombatState) -> StringName:
 	if response == MagicAction.ID:
 		return _validate_magic(state)
 	if response == CastSpellAction.ID:
-		if spell != null and spell.has_area():
+		if spell != null and not can_ready(spell):
 			return INVALID_CHOICE
 		return CastSpellAction.cast_reason(state, actor, spell)
 	return &""

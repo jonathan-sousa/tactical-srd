@@ -173,7 +173,8 @@ func refresh() -> void:
 		var spell_button := session.spell_buttons[spell]
 		var cast := PlayerOptions.spell_for_button(session, spell)
 		spell_button.disabled = not player_turn or not cast.validate(session.state).is_empty()
-		session.command_menu.set_cost(spell_button, Action.Cost.ACTION, player_turn and _is_spent(Action.Cost.ACTION))
+		var spell_cost := cast.cost(session.state)
+		session.command_menu.set_cost(spell_button, spell_cost, player_turn and _is_spent(spell_cost))
 
 	# Armes : plus de javelots, on revient à l'arme de corps à corps.
 	session.weapon = PlayerOptions.usable_weapon(session)
@@ -342,12 +343,14 @@ func _add_spell_button(spell: SpellDef, index: int) -> void:
 func _on_spell_hovered(spell: SpellDef, button: Button) -> void:
 	clear_action_preview()
 	var body := HudTexts.spell_tooltip(session.player, spell)
-	var reason := PlayerOptions.spell_for_button(session, spell).validate(session.state)
+	var cast := PlayerOptions.spell_for_button(session, spell)
+	var reason := cast.validate(session.state)
 	if PlayerOptions.is_player_turn(session) and not reason.is_empty():
 		# Aucune cible possible : pas d'ennemi à portée.
 		var refusal := Texts.colored(Texts.SPELL_NO_TARGET, Palette.DANGER)
 		body += "\n" + (refusal if reason == Action.INVALID_CHOICE else HudTexts.refusal(reason))
-	var title := HudTexts.action_tip_title(spell.display_name, Texts.COST_ACTION, Palette.ACTION)
+	var cost := cast.cost(session.state)
+	var title := HudTexts.action_tip_title(spell.display_name, Texts.COST_NAMES[cost], _cost_color(cost))
 	_show_button_tip(title, body, button)
 
 
