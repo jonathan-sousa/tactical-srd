@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="HandoutDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/handout_def.gd" id="1_handout"]
+
+[resource]
+script = ExtResource("1_handout")
+id = &"lucius_diary"
+title = "Le journal de Lucius"
+text = "Il y a six ans :
+Encore ces rêves. Une cité sous la mer, des tours qui ne sont pas droites, une voix qui m'appelle par un nom qui n'est pas le mien.
+
+Cinq ans plus tard :
+Je me suis réveillé sur un quai de Freeport, maigre, en haillons, avec cinq années de moins dans la tête. Personne ne veut me dire ce que j'ai fait.
+
+Il y a six mois :
+Thuron m'a repris. Il a accepté les livres que j'ai rapportés sans les ouvrir devant moi. D'où viennent-ils ? Je ne me rappelle pas les avoir achetés.
+
+Il y a quatre mois :
+Les carnets sont de ma main. Je n'en lis pas un mot.
+
+Il y a deux mois :
+J'ai posé des questions au temple sur l'année d'avant mon renvoi. On me regarde de travers. Thuron m'a conseillé d'oublier.
+
+Il y a un mois :
+Un docker m'a reconnu sur le port : il dit que j'ai navigué sur le Bloody Vengeance, un navire orque. Moi ?
+
+Il y a une semaine :
+Le capitaine Scarbelly boit parfois à la taverne du quai. Je lui ai parlé. Je dors de moins en moins. Je crois qu'on me suit."

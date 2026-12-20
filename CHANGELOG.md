@@ -6,6 +6,8 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Ajouté
 
+- Freeport, l'enquête : une journée pour visiter, dans l'ordre qu'on veut, la maison de Lucius, le *Bloody Vengeance* et le temple du dieu du Savoir (et le phare de Drac, où il n'y a rien). Chez Lucius, des tests d'Investigation trouvent sa liste « à faire » (DD 15) puis son journal caché (DD 20), et la Perception (DD 15) remarque, à la cave, des meubles trop neufs. Au port, la Persuasion (DD 15) fait parler les quais ; on peut épier le navire, y monter en douce (Discrétion DD 15, des flèches si l'on est vu), renoncer à l'assaut, ou payer 10 po au capitaine Scarbelly, qui raconte Lucius et donne son billet. Au temple, Milos refuse l'accès au grand prêtre mais répond à neuf questions ; insister auprès des habitués fait reconduire le groupe dehors. Trois aides de jeu nouvelles se relisent à tout moment. L'histoire s'arrête au coucher du soleil, une fois les trois lieux vus.
+- Compétence Investigation (Intelligence), pour les tests du récit ; la fiche du personnage la liste.
 - Freeport, la suite : l'offre de frère Egil se discute. On l'accepte (dix pièces d'or chacun), on pose d'abord des questions, ou on refuse, et on va l'accepter le lendemain au temple. Egil raconte l'histoire de Lucius, puis répond une fois à chacune de cinq questions ; un test d'Intuition (DD 10) dit s'il est sincère. À la Plume du Lettré, l'auberge qu'il conseille, une tournée (1 po) et un test de Persuasion (DD 10) font entendre les rumeurs de la ville, et une chambre (1 po) offre un repos long. L'histoire s'arrête au départ de l'enquête.
 - Deux histoires : Nouvelle partie demande laquelle jouer, avec son résumé. « La route de Pierrefeu » est l'histoire des gobelins. « Le bibliothécaire disparu » se passe à Freeport, avec les quatre prétirés de niveau 1. Ils débarquent sans le sou ; un test de Perception (DD 15) leur fait remarquer, dans la foule, un jeune homme en robe, et la presse les attaque. Gagné, le prêtre Egil s'approche ; perdu, ils se réveillent dans la cale d'un navire et s'en évadent. Les deux chemins mènent à l'offre d'Egil, à la taverne du Rat de cale, où l'histoire s'arrête pour cette version.
 - Licences : l'aventure de Freeport est adaptée d'un texte publié sous Open Game License 1.0a. Le texte de la licence et ses mentions de copyright sont livrés avec le jeu (`LICENSES/OGL-1.0a.txt`) et affichés par l'écran Crédits, avec la source de l'aventure.
@@ -13,12 +15,14 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Modifié
 
+- Mode démo, dans le récit : au lieu du premier choix permis, la démo prend celui qui mène au passage lu le moins récemment (un passage jamais lu d'abord), pour explorer un lieu sans tourner en rond. Les parties des gobelins ne changent pas.
 - La sauvegarde passe en version 8 : elle retient l'histoire jouée. Une sauvegarde plus ancienne est une partie des gobelins.
 
 ### Technique
 
 - `CampaignDef` gagne `title`, `summary`, `order`, `credits` et `license_file` ; `DataRegistry.campaigns` (toutes les campagnes, dans l'ordre du menu) et `DataRegistry.campaign(id)` remplacent la campagne unique ; `GameState.new_game(campaign)` et `GameState.restore(…, campaign_id)` ; `ScenarioRunner.story(passage, campaign)`.
 - Sauvegarde de référence `save-v8-1.12.0.json`, sur Freeport.
+- Les drapeaux d'un lieu de l'enquête s'effacent quand on le quitte : StoryCheck parcourt 2 553 situations pour Freeport (moins d'une demi-seconde au lancement du jeu).
 
 ## [1.11.0] - 2026-12-20
 

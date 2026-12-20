@@ -111,6 +111,25 @@ func _start_replay(path: String, replay_speed: float) -> void:
 	SceneRouter.go_to.call_deferred(SceneRouter.COMBAT)
 
 
+## Le choix du récit que prend la démo, parmi ceux que la bourse permet :
+## celui qui mène au passage lu le moins récemment (un passage jamais lu
+## d'abord ; pour un test, celui de la réussite), le premier à égalité. La
+## démo explore ainsi un lieu sans tourner en rond. `null` si aucun n'est
+## permis.
+static func story_choice(run: StoryRun) -> ChoiceDef:
+	var found: ChoiceDef = null
+	var found_seen := 0
+	for choice in run.choices():
+		if not run.can_afford(choice):
+			continue
+		var target := choice.success_passage if choice.has_test() else choice.target
+		var seen := run.history.rfind(target)
+		if found == null or seen < found_seen:
+			found = choice
+			found_seen = seen
+	return found
+
+
 ## Le mode démo traverse-t-il les menus (écran titre, nouvelle partie) ?
 ## Pas pour une escarmouche, qui ouvre directement son combat.
 func drives_menus() -> bool:

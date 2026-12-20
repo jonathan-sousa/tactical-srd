@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/handouts/lucius_note.tres" id="8_lucius_note"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Scarbelly fait disparaître les pièces et vous détaille de ses petits yeux."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Capitaine Scarbelly"
+text = "Le gratte-papier ? Je l'ai reconnu tout de suite. Il a navigué avec nous, il y a quatre ans. Il m'a payé une jolie somme pour voyager à bord, nous regarder faire et prendre des notes. Bizarre, mais son or était bon, et il ne gênait personne. Au bout de quelques mois, il est parti."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Capitaine Scarbelly"
+text = "Et voilà qu'il y a quelques jours, il me paie à boire et me pose des tas de questions sur ce temps-là. Comme s'il n'y avait pas été ! Les humains…"
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Le capitaine tire de sa bourse un billet froissé, que son second lui a remis, et vous le jette sur la table."
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+flag = &"scarbelly_met"
+
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("3_effect")
+kind = 8
+handout = ExtResource("8_lucius_note")
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"scarbelly_tavern"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"scarbelly_story"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1"), SubResource("Effect_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

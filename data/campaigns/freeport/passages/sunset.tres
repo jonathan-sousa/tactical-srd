@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Le soleil se couche sur Freeport. Fourbus, vous reprenez le chemin de la Plume du Lettré."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Ici s'arrête, pour cette version, l'histoire du bibliothécaire disparu. La suite viendra : ceux que votre enquête dérange."
+
+[resource]
+script = ExtResource("1_passage")
+id = &"sunset"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])

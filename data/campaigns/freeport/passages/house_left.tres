@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Frère Egil"
+text = "Je retourne au temple. Si vous y venez, faites comme si vous ne me connaissiez pas."
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"room_searched"
+
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"list_found"
+
+[sub_resource type="Resource" id="Effect_3"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"desk_searched"
+
+[sub_resource type="Resource" id="Effect_4"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"basement_examined"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"investigation"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"house_left"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1"), SubResource("Effect_2"), SubResource("Effect_3"), SubResource("Effect_4")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

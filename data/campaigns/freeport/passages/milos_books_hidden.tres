@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Milos"
+text = "Ils ne sont pas encore ouverts au public. Nos spécialistes les étudient et s'assurent de leur authenticité. Ils devraient être consultables l'an prochain."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Autre chose"
+target = &"milos_questions"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"milos_books_hidden"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

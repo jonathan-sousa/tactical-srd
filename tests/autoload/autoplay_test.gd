@@ -45,3 +45,39 @@ func test_reads_the_campaign() -> void:
 	assert_str(Autoplay.parse(PackedStringArray(["--autoplay"]))["campaign"]).is_empty()
 	var options := Autoplay.parse(PackedStringArray(["--autoplay", "--campaign=freeport"]))
 	assert_str(options["campaign"]).is_equal("freeport")
+
+
+func _go(target: StringName, cost: int = 0) -> ChoiceDef:
+	var choice := ChoiceDef.new()
+	choice.text = str(target)
+	choice.target = target
+	choice.cost = cost
+	return choice
+
+
+func _passage(id: StringName, choices: Array[ChoiceDef] = []) -> PassageDef:
+	var passage := PassageDef.new()
+	passage.id = id
+	passage.choices = choices
+	return passage
+
+
+## Dans le récit, la démo prend le choix permis qui mène au passage lu le
+## moins récemment : jamais lu d'abord, puis le plus ancien.
+func test_the_story_choice_goes_where_the_story_has_not_been_lately() -> void:
+	var campaign := CampaignDef.new()
+	campaign.party = [&"fighter_lvl1"]
+	campaign.first_passage = &"hub"
+	campaign.passages = [_passage(&"hub", [_go(&"ferry", 15), _go(&"road")]), _passage(&"ferry"), _passage(&"road")]
+	var definitions: Array[CharacterDef] = [DataRegistry.default().character(&"fighter_lvl1")]
+	var run := StoryRun.start(campaign, definitions)
+	assert_str(Autoplay.story_choice(run).target).is_equal("road")
+	run.gold = 20
+	assert_str(Autoplay.story_choice(run).target).is_equal("ferry")
+	run.history.append(&"ferry")
+	assert_str(Autoplay.story_choice(run).target).is_equal("road")
+	run.history.append(&"road")
+	assert_str(Autoplay.story_choice(run).target).is_equal("ferry")
+	run.gold = 0
+	run.passage().choices.pop_back()
+	assert_object(Autoplay.story_choice(run)).is_null()

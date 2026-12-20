@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HandoutDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/handout_def.gd" id="1_handout"]
+
+[resource]
+script = ExtResource("1_handout")
+id = &"lucius_note"
+title = "Le billet de Lucius"
+text = "Capitaine,
+
+Je m'appelle Lucius, et je crois que vous me connaissez. J'aimerais vous parler du temps que j'ai passé sur votre navire. Dites à votre second de me laisser monter à bord la prochaine fois que je viendrai."

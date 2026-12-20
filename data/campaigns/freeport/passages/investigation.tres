@@ -2,18 +2,84 @@
 
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
 [ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Script" path="res://data/defs/story_condition.gd" id="7_condition"]
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
 speaker = "Narrateur"
-text = "Lucius a disparu depuis deux jours. Sa maison, le port, le temple : l'enquête commence."
+text = "Lucius a disparu depuis deux jours. Sa maison, le port, le temple : par où chercher ?"
 
-[sub_resource type="Resource" id="Line_2"]
-script = ExtResource("2_line")
-speaker = "Narrateur"
-text = "Ici s'arrête, pour cette version, l'histoire du bibliothécaire disparu. La suite viendra : la maison de Lucius, le Bloody Vengeance et le temple du dieu du Savoir."
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"rumors_asked"
+
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"room_taken"
+
+[sub_resource type="Resource" id="Condition_1"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"house_visited"
+
+[sub_resource type="Resource" id="Condition_2"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"ship_visited"
+
+[sub_resource type="Resource" id="Condition_3"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"temple_visited"
+
+[sub_resource type="Resource" id="Condition_4"]
+script = ExtResource("7_condition")
+flag = &"house_visited"
+
+[sub_resource type="Resource" id="Condition_5"]
+script = ExtResource("7_condition")
+flag = &"ship_visited"
+
+[sub_resource type="Resource" id="Condition_6"]
+script = ExtResource("7_condition")
+flag = &"temple_visited"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Visiter la maison de Lucius avec Egil"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_1")])
+target = &"lucius_house"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Aller voir le Bloody Vengeance, au port"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_2")])
+target = &"vengeance"
+
+[sub_resource type="Resource" id="Choice_3"]
+script = ExtResource("4_choice")
+text = "Se rendre au temple du dieu du Savoir"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_3")])
+target = &"temple"
+
+[sub_resource type="Resource" id="Choice_4"]
+script = ExtResource("4_choice")
+text = "Jeter un œil au phare de Drac"
+target = &"lighthouse"
+
+[sub_resource type="Resource" id="Choice_5"]
+script = ExtResource("4_choice")
+text = "Le soleil se couche : rentrer à la Plume du Lettré"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_4"), SubResource("Condition_5"), SubResource("Condition_6")])
+target = &"sunset"
 
 [resource]
 script = ExtResource("1_passage")
 id = &"investigation"
-lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1"), SubResource("Effect_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2"), SubResource("Choice_3"), SubResource("Choice_4"), SubResource("Choice_5")])

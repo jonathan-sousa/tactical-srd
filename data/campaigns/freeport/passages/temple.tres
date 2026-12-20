@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Le temple est un édifice imposant, dont les voûtes s'élèvent à trente mètres. De grandes portes de bronze ouvrent sur un atrium dallé. Les statues du dieu en font le cœur du culte, mais des balcons chargés de livres montent jusqu'au plafond peint de fresques : autant bibliothèque que temple, à voir les rangées de lettrés en robe qui travaillent en silence."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Un jeune homme s'approche de vous."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Norton"
+text = "Je m'appelle Norton, novice du temple. Que puis-je pour vous ?"
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+flag = &"temple_visited"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Demander à voir le grand prêtre"
+target = &"milos"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"temple"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

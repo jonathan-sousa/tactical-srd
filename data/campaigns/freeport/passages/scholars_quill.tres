@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
 [ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
 [ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
 
 [sub_resource type="Resource" id="Line_1"]
@@ -24,6 +25,46 @@ script = ExtResource("2_line")
 speaker = "Frère Egil"
 text = "Je dois être au temple pour la prière du soir. Venez me chercher quand vous voudrez voir la maison de Lucius."
 
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"hired"
+
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"story_heard"
+
+[sub_resource type="Resource" id="Effect_3"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"egil_judged"
+
+[sub_resource type="Resource" id="Effect_4"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"asked_travels"
+
+[sub_resource type="Resource" id="Effect_5"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"asked_high_priest"
+
+[sub_resource type="Resource" id="Effect_6"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"asked_house"
+
+[sub_resource type="Resource" id="Effect_7"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"asked_temple"
+
+[sub_resource type="Resource" id="Effect_8"]
+script = ExtResource("3_effect")
+kind = 1
+flag = &"asked_lodging"
+
 [sub_resource type="Resource" id="Choice_1"]
 script = ExtResource("4_choice")
 text = "Continuer"
@@ -33,4 +74,5 @@ target = &"inn"
 script = ExtResource("1_passage")
 id = &"scholars_quill"
 lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1"), SubResource("Effect_2"), SubResource("Effect_3"), SubResource("Effect_4"), SubResource("Effect_5"), SubResource("Effect_6"), SubResource("Effect_7"), SubResource("Effect_8")])
 choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

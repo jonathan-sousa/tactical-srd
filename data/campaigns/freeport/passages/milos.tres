@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Norton vous mène un étage plus bas, au bureau du grand prêtre. Vous y êtes reçus par un homme frêle aux lunettes cerclées de corne : Milos, l'assistant du grand prêtre Thuron. Vous n'irez pas plus loin."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Milos"
+text = "Je crains qu'une telle entrevue ne soit impossible. Le grand prêtre est fort occupé à préparer l'inauguration du phare de Drac : on ne peut le déranger. Mais je suis les yeux et les oreilles de Thuron dans ce temple : posez-moi vos questions."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"milos_questions"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"milos"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

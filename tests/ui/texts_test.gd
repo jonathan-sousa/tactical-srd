@@ -655,3 +655,9 @@ func test_potion_lines() -> void:
 			+ " Guerrier reprend connaissance, à terre. Plus de potion."
 		)
 	)
+
+
+## Chaque compétence a son nom, pour la fiche et les tests du récit.
+func test_every_skill_has_a_name() -> void:
+	for skill: StringName in CharacterDef.SKILL_ABILITIES:
+		assert_bool(Texts.SKILL_NAMES.has(skill)).override_failure_message(skill).is_true()

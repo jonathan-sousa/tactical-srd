@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Le Bloody Vengeance est un navire orque grossièrement bâti, long d'une trentaine de mètres, couturé de cicatrices mais bon pour la mer. Aucun autre bateau n'a jeté l'ancre à côté."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "La voile est ferlée ; dans le nid-de-pie, une vigie orque tient un arc court. Deux orcs gardent la passerelle : leurs mines et leurs épées ébréchées invitent les passants à passer leur chemin."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Les gardes vous ordonnent de déguerpir. Comme vous insistez, l'un d'eux appelle le second. Aggro sort du gaillard d'avant, une carcasse énorme ; il renifle, se racle la gorge et crache pendant que vous l'interrogez sur Lucius."
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+speaker = "Aggro"
+text = "Il est venu la semaine dernière, à pleurnicher pour voir le capitaine. Je lui ai dit ce que je vous dis : du vent !"
+
+[sub_resource type="Resource" id="Line_5"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "La vigie a encoché une flèche. Aggro et les gardes tripotent le pommeau de leurs cimeterres : ils ne demandent qu'à se battre. Ils cachent quelque chose à bord, c'est sûr. Mais est-ce Lucius ?"
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+flag = &"ship_visited"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"wharf"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"vengeance"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4"), SubResource("Line_5")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])
