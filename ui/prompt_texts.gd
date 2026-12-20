@@ -106,7 +106,15 @@ static func shield_prompt(window: ShieldWindow) -> String:
 	var cost := "un emplacement de sort" if free_cast == null else LogTexts.spell_slot_text(spell, free_cast)
 	return (
 		"%s vous touche (%d contre CA %d).\nLancer %s (réaction, %s) ? CA %d jusqu'à votre prochain tour : %s"
-		% [result.attacker.display_name, result.total(), result.target_armor_class, spell.display_name, cost, raised, outcome]
+		% [
+			result.attacker.display_name,
+			result.total(),
+			result.target_armor_class,
+			spell.display_name,
+			cost,
+			raised,
+			outcome
+		]
 	)
 
 
