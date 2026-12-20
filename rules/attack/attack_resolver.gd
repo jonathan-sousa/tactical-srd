@@ -8,11 +8,12 @@ extends RefCounted
 
 
 ## Attaque prête à recevoir son d20 (voir `with_roll`) : bonus d'attaque, CA
-## de la cible, abri.
+## de la cible (`armor_class`, voir ArmorClass), abri.
 static func prepare_attack(
 	attacker: Combatant,
 	target: Combatant,
 	weapon: WeaponDef,
+	armor_class: int,
 	automatic_critical: bool = false,
 	cover_bonus: int = 0,
 ) -> AttackResult:
@@ -25,7 +26,7 @@ static func prepare_attack(
 	# Jet d'attaque : d20 + modificateur de caractéristique + maîtrise.
 	result.bonus = attacker.attack_bonus(weapon)
 	result.cover_bonus = cover_bonus
-	result.target_armor_class = target.armor_class() + cover_bonus
+	result.target_armor_class = armor_class + cover_bonus
 	return result
 
 
@@ -48,6 +49,16 @@ static func with_roll(previous: AttackResult, roll: D20Roll) -> AttackResult:
 	result.automatic_critical = previous.automatic_critical
 	_apply_roll(result, roll)
 	return result
+
+
+## La même attaque contre une CA relevée de `bonus` (Bouclier, lancé par la
+## cible touchée) : le même d20, touché ou raté de nouveau. Un 20 naturel
+## touche toujours.
+static func with_armor_bonus(previous: AttackResult, bonus: int) -> AttackResult:
+	var raised := with_roll(previous, previous.roll)
+	raised.target_armor_class += bonus
+	_apply_roll(raised, previous.roll)
+	return raised
 
 
 ## Lance les dés de l'arme d'une touche, modificateur compris (doublés au

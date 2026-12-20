@@ -74,6 +74,7 @@ func _register_askers() -> void:
 		SavageAttackerWindow: _ask_savage_attacker,
 		ReadyWindow: _ask_readied,
 		ShoveWindow: _ask_shove,
+		ShieldWindow: _ask_shield,
 		ReactionWindow: _ask_reaction,
 	}
 
@@ -122,6 +123,12 @@ func _ask_savage_attacker(savage: SavageAttackerWindow, prefix: String) -> Actio
 	]
 	var kept := await ask_choice(prefix + PromptTexts.savage_attacker_prompt(savage), rolls)
 	return KeepDamageRollAction.new(savage.decider, maxi(kept, 0))
+
+
+func _ask_shield(window: ShieldWindow, prefix: String) -> Action:
+	if await _ask(prefix + PromptTexts.shield_prompt(window)):
+		return CastShieldAction.new(window.decider)
+	return window.decline()
 
 
 func _ask_shove(window: ShoveWindow, prefix: String) -> Action:

@@ -48,5 +48,7 @@ static func strike(
 		totals[targets[i]] = totals.get(targets[i], 0) + damage[i]
 	var events: Array[CombatEvent] = []
 	for target: Combatant in totals:
-		events.append_array(HitPoints.apply_damage(state, target, totals[target], spell.damage_type))
+		# Bouclier : « you take no damage from Magic Missile ».
+		var amount := 0 if Effects.has_effect(state, target, Effect.SHIELDED) else totals[target]
+		events.append_array(HitPoints.apply_damage(state, target, amount, spell.damage_type))
 	return events

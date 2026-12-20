@@ -22,6 +22,8 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 - Un seul emplacement de sort par tour (Mot de guérison puis Soins, c'est non) : la ligne du second sort est grisée, et sa bulle dit pourquoi. Un sort mineur reste possible.
 - La ligne d'un sort et sa bulle donnent son coût : « Action bonus » pour Mot de guérison.
 - Glossaire : « Emplacement de sort » dit la règle d'un par tour ; « Stable » cite Épargner les mourants.
+- Bouclier, sort de réaction de l'Ensorceleur : quand une attaque le touche, le jeu lui propose de le lancer (O / N), en disant si l'attaque manquerait alors. +5 à la CA jusqu'au début de son prochain tour, contre l'attaque qui l'a touché aussi (un 20 naturel touche quand même), et aucun dégât de Projectile magique. Il dépense la réaction et un emplacement de sort. Nouvel effet « Bouclier », avec son pictogramme ; la CA affichée (fiche, bulles) le compte. Sa ligne dans la page Sorts est grisée : il ne se lance que par la réaction. « Décider pour moi » le lance s'il fait rater l'attaque.
+- Malevir prépare Bouclier en plus de ses trois sorts de niveau 1, jusqu'aux prétirés.
 
 ### Corrigé
 
@@ -29,6 +31,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Technique
 
+- La CA du combat est une question posée à l'état (`ArmorClass.of`), pour compter les effets du moment ; `AttackResolver.prepare_attack` la reçoit, `with_armor_bonus` rejoue le même d20 contre une CA relevée. Bouclier : `ShieldSpell`, fenêtre `ShieldWindow`, réponses `CastShieldAction` et `DeclineShieldAction` (enregistrées sous `cast_shield` et `decline_shield` : de nouveaux types, que l'ancien format relit), événement `ShieldCastEvent`, effet `shielded`, `SpellDef.CastingTime.REACTION`, raison `cast_as_reaction`.
 - Les sorts et la caractéristique d'incantation passent de la capacité Incantation à la fiche (`CharacterDef.spells`, `spellcasting_ability`) : la capacité est partagée entre les classes, ses sorts ne le sont pas. `SpellDef` gagne `casting_time`, `healing_dice`, `stabilizes` ; nouvelle classe `HealingSpells` (`rules/magic/`) ; événements `SpellHealedEvent` et `SpellStabilizedEvent` ; raison `spell_slot_already_used`. `DiceExpression.average`. Les enregistrements ne changent pas : un sort de soins s'écrit comme un sort à une cible.
 - L'effet de Projectile magique sort de l'action Magie vers `rules/magic/` (`MagicMissile`) ; la baguette garde ses règles d'objet (charges, main, poussière). Ses jets de dés restent dans le même ordre : les enregistrements et les journaux de la démo ne changent pas.
 - Capacité `SpellcastingFeature` (Incantation : les sorts préparés, et les emplacements comptés comme ses utilisations) ; action `CastSpellAction` (enregistrée sous le type `cast_spell`) ; `ReadyAction` et `ReadiedPlan` gardent un sort d'emplacement préparé (`spell`, `release_spell`) ; événement `SpellSlotSpentEvent` ; raison `cast` de `CombatantRevealedEvent`. Les enregistrements gagnent un type d'action et un champ facultatif (`spell` de Préparer) : un ancien enregistrement se relit tel quel, sans changer de version. Le passage aux formats v8 (sauvegarde et enregistrement) attend les prétirés (G6).

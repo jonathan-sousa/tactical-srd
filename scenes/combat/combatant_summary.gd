@@ -32,7 +32,7 @@ func _init() -> void:
 
 ## Montre ce combattant ; `exact` : ses PV en chiffres, sinon son état.
 func show_combatant(state: CombatState, combatant: Combatant, exact: bool) -> void:
-	_shield.armor_class = combatant.armor_class()
+	_shield.armor_class = ArmorClass.of(state, combatant)
 	_health_label.text = Texts.health_text(combatant, exact)
 	_bar.fraction = HitPointsBar.fraction_of(combatant, exact)
 	for child in _pictos.get_children():

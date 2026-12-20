@@ -133,6 +133,7 @@ func _register_handlers() -> void:
 				AreaSpellCastEvent: _on_area_spell_cast,
 				SpellDamageRolledEvent: _on_spell_damage_rolled,
 				SpellHealedEvent: _on_spell_healed,
+				ShieldCastEvent: _on_shield_cast,
 				SpellStabilizedEvent: _on_spell_stabilized,
 				ChargesSpentEvent: _on_charges_spent,
 				SpellSlotSpentEvent: _on_spell_slot_spent,
@@ -407,6 +408,17 @@ func _on_spell_healed(event: SpellHealedEvent) -> void:
 	if event.woke():
 		await _tokens[event.target].rise()
 	_tokens[event.target].refresh()
+	view_changed.emit()
+
+
+## Bouclier : la CA monte avant que l'attaque ne se termine.
+func _on_shield_cast(event: ShieldCastEvent) -> void:
+	var line := LogTexts.shield_cast_line(event)
+	_log.add_line(line, LOG_TURN_COLOR)
+	_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
+	_float(_tokens[event.combatant].position, Texts.FLOAT_SHIELD, FLOAT_CRITICAL_COLOR)
+	AudioManager.play(AudioManager.INSPIRATION)
+	_tokens[event.combatant].refresh()
 	view_changed.emit()
 
 

@@ -107,15 +107,26 @@ static func begin_casting(state: CombatState, caster: Combatant, p_spell: SpellD
 	return none
 
 
-func _cost(_state: CombatState) -> Cost:
-	if spell != null and spell.casting_time == SpellDef.CastingTime.BONUS_ACTION:
-		return Cost.BONUS_ACTION
+## Ce que coûte `p_spell` : l'action, l'action bonus ou la réaction de son
+## temps d'incantation.
+static func cost_of(p_spell: SpellDef) -> Cost:
+	match p_spell.casting_time:
+		SpellDef.CastingTime.BONUS_ACTION:
+			return Cost.BONUS_ACTION
+		SpellDef.CastingTime.REACTION:
+			return Cost.REACTION
 	return Cost.ACTION
+
+
+func _cost(_state: CombatState) -> Cost:
+	return cost_of(spell) if spell != null else Cost.ACTION
 
 
 func _validate(state: CombatState) -> StringName:
 	if spell == null:
 		return INVALID_CHOICE
+	if spell.casting_time == SpellDef.CastingTime.REACTION:
+		return CAST_AS_REACTION
 	if spell.casting_time == SpellDef.CastingTime.BONUS_ACTION:
 		if state.bonus_action_used:
 			return BONUS_ACTION_ALREADY_USED

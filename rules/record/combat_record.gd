@@ -79,12 +79,14 @@ static func _decoders() -> Dictionary[String, Callable]:
 	if _decoder_table.is_empty():
 		_decoder_table = {
 			AttackAction.RECORD: AttackAction.from_dict,
+			CastShieldAction.RECORD: CastShieldAction.from_dict,
 			CastSpellAction.RECORD: CastSpellAction.from_dict,
 			ChooseShoveAction.RECORD: ChooseShoveAction.from_dict,
 			DeclineInspirationAction.RECORD: DeclineInspirationAction.from_dict,
 			DeclineLuckAction.RECORD: DeclineLuckAction.from_dict,
 			DeclineReactionAction.RECORD: DeclineReactionAction.from_dict,
 			DeclineReadiedAction.RECORD: DeclineReadiedAction.from_dict,
+			DeclineShieldAction.RECORD: DeclineShieldAction.from_dict,
 			DeclineSwapAction.RECORD: DeclineSwapAction.from_dict,
 			EndTurnAction.RECORD: EndTurnAction.from_dict,
 			EscapeGrappleAction.RECORD: EscapeGrappleAction.from_dict,

@@ -51,13 +51,15 @@ static func spell_tooltip(combatant: Combatant, spell: SpellDef) -> String:
 	if spell.somatic:
 		components.append("S")
 	var kind := "Sort mineur" if spell.is_cantrip() else "Sort de niveau %d" % spell.level
-	if spell.casting_time == SpellDef.CastingTime.BONUS_ACTION:
-		kind += " · %s" % Texts.COST_BONUS.to_lower()
+	if spell.casting_time != SpellDef.CastingTime.ACTION:
+		kind += " · %s" % Texts.COST_NAMES[CastSpellAction.cost_of(spell)].to_lower()
 	var lines: PackedStringArray = ["%s · composantes %s" % [kind, ", ".join(components)]]
 	if spell.has_area():
 		lines.append_array(_area_lines(combatant, spell))
 	elif spell.is_healing():
 		lines.append(_healing_line(combatant, spell))
+	elif spell.casting_time == SpellDef.CastingTime.REACTION:
+		lines.append(Texts.SHIELD_SPELL_LINE % ShieldSpell.ARMOR_CLASS_BONUS)
 	elif spell.has_attack_roll():
 		(
 			lines

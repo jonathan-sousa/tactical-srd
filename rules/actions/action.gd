@@ -49,6 +49,9 @@ const NO_FREE_HAND := &"no_free_hand"
 ## Lancer un sort : un emplacement de sort a déjà été dépensé pendant ce
 ## tour (SRD « One Spell with a Spell Slot per Turn »).
 const SPELL_SLOT_ALREADY_USED := &"spell_slot_already_used"
+## Lancer un sort : celui-ci se lance par une réaction, quand son
+## déclencheur se produit (Bouclier).
+const CAST_AS_REACTION := &"cast_as_reaction"
 const TOO_MANY_HAND_STEPS := &"too_many_hand_steps"
 const NOT_HELD := &"not_held"
 const NOTHING_TO_PICK_UP := &"nothing_to_pick_up"
