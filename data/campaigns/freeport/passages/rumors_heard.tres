@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "La tournée délie les langues. Les nouvelles de Freeport vont bon train."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "« Le phare de Drac est presque fini : plus que trois mois. On dit que le seigneur de la mer prépare une grande fête. »"
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "« Ce n'est pas pour rien qu'on l'appelle la Folie de Milton, ce phare de malheur. Dix ans de travaux, et les caisses de la ville sont vides. »"
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "« La garde du seigneur de la mer a tant fondu que les voleurs font la loi. Il n'y a plus que la vieille ville pour être vraiment protégée. »"
+
+[sub_resource type="Resource" id="Line_5"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "« Les pirates ne prennent même plus la peine de se cacher. Il y a des navires pirates au port en ce moment, et certains équipages sont des orques ! »"
+
+[sub_resource type="Resource" id="Line_6"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "« Le Conseil des capitaines en a assez de Milton Drac. Il pourrait bien lui arriver un malheureux accident avant que son phare chéri soit fini. »"
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+flag = &"rumors_asked"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"inn"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"rumors_heard"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4"), SubResource("Line_5"), SubResource("Line_6")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

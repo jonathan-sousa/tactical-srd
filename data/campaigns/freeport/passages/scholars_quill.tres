@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Frère Egil vous conduit à la Plume du Lettré, une auberge tranquille à l'écart de la grand-rue, que fréquentent les érudits. En bas, une salle à manger ; à l'étage, huit chambres de deux lits."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "L'aubergiste, Desi, une matrone à l'œil vif, loge au dernier étage avec ses deux servantes. Egil vous obtient un bon prix : une pièce d'or par jour pour tout le groupe, petit déjeuner et dîner compris."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Desi"
+text = "Petit déjeuner à huit heures précises, dîner à cinq heures. Qui manque l'heure se débrouille."
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+speaker = "Frère Egil"
+text = "Je dois être au temple pour la prière du soir. Venez me chercher quand vous voudrez voir la maison de Lucius."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"inn"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"scholars_quill"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

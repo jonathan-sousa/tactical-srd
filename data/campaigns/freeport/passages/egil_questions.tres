@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Script" path="res://data/defs/story_condition.gd" id="7_condition"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Frère Egil"
+text = "Que voulez-vous savoir d'autre ?"
+
+[sub_resource type="Resource" id="Condition_1"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"asked_travels"
+
+[sub_resource type="Resource" id="Condition_2"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"asked_high_priest"
+
+[sub_resource type="Resource" id="Condition_3"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"asked_house"
+
+[sub_resource type="Resource" id="Condition_4"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"asked_temple"
+
+[sub_resource type="Resource" id="Condition_5"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"asked_lodging"
+
+[sub_resource type="Resource" id="Condition_6"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"egil_judged"
+
+[sub_resource type="Resource" id="Condition_7"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"hired"
+
+[sub_resource type="Resource" id="Condition_8"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"hired"
+
+[sub_resource type="Resource" id="Condition_9"]
+script = ExtResource("7_condition")
+flag = &"hired"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Où Lucius est-il allé en quittant Freeport ?"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_1")])
+target = &"answer_travels"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Pourquoi le grand prêtre l'a-t-il repris au temple ?"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_2")])
+target = &"answer_high_priest"
+
+[sub_resource type="Resource" id="Choice_3"]
+script = ExtResource("4_choice")
+text = "Pouvons-nous fouiller sa maison ?"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_3")])
+target = &"answer_house"
+
+[sub_resource type="Resource" id="Choice_4"]
+script = ExtResource("4_choice")
+text = "Pouvons-nous parler à Thuron, ou à d'autres gens du temple ?"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_4")])
+target = &"answer_temple"
+
+[sub_resource type="Resource" id="Choice_5"]
+script = ExtResource("4_choice")
+text = "Où pouvons-nous loger ?"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_5")])
+target = &"answer_lodging"
+
+[sub_resource type="Resource" id="Choice_6"]
+script = ExtResource("4_choice")
+text = "Jauger la sincérité d'Egil"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_6")])
+skill = &"insight"
+dc = 10
+success_passage = &"egil_sincere"
+failure_passage = &"egil_unreadable"
+
+[sub_resource type="Resource" id="Choice_7"]
+script = ExtResource("4_choice")
+text = "Accepter l'offre"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_7")])
+target = &"offer_accepted"
+
+[sub_resource type="Resource" id="Choice_8"]
+script = ExtResource("4_choice")
+text = "Refuser"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_8")])
+target = &"offer_declined"
+
+[sub_resource type="Resource" id="Choice_9"]
+script = ExtResource("4_choice")
+text = "Suivre Egil jusqu'à la Plume du Lettré"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_9")])
+target = &"scholars_quill"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"egil_questions"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2"), SubResource("Choice_3"), SubResource("Choice_4"), SubResource("Choice_5"), SubResource("Choice_6"), SubResource("Choice_7"), SubResource("Choice_8"), SubResource("Choice_9")])
