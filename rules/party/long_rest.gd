@@ -20,9 +20,10 @@ static func take(member: PartyMember, definition: CharacterDef, dice: Dice) -> L
 	member.hp = definition.max_hp
 	member.hit_dice = definition.level
 	for feature in definition.features:
-		var left: int = member.resources.get(feature.id, feature.uses)
-		if feature.uses > 0 and left < feature.uses:
-			member.resources[feature.id] = feature.uses
+		var uses := feature.uses_at(definition.level)
+		var left: int = member.resources.get(feature.id, uses)
+		if uses > 0 and left < uses:
+			member.resources[feature.id] = uses
 			result.regained.append(feature)
 	for id: StringName in member.item_charges.keys():
 		var item := DataRegistry.default().item(id) as MagicItemDef

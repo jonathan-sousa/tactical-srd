@@ -103,8 +103,9 @@ func clamp_to(definition: CharacterDef) -> void:
 	# une capacité absente du fichier les a toutes.
 	var uses_kept: Dictionary[StringName, int] = {}
 	for feature in definition.features:
-		if feature.uses > 0:
-			uses_kept[feature.id] = clampi(resources.get(feature.id, feature.uses), 0, feature.uses)
+		var uses := feature.uses_at(definition.level)
+		if uses > 0:
+			uses_kept[feature.id] = clampi(resources.get(feature.id, uses), 0, uses)
 	resources = uses_kept
 	hit_dice = definition.level if hit_dice < 0 else clampi(hit_dice, 0, definition.level)
 	var kept: Dictionary[StringName, int] = {}
@@ -126,6 +127,27 @@ func clamp_to(definition: CharacterDef) -> void:
 		if magic_item != null:
 			charges_kept[id] = clampi(item_charges[id], 0, magic_item.charges)
 	item_charges = charges_kept
+
+
+## Montée de niveau (SRD « Level Advancement ») : le personnage passe de la
+## fiche `from` à la fiche `to`. Ses PV et ses PV maximum gagnent autant
+## (« Hit Point maximum increases »), il gagne un dé de vie par niveau, et
+## chaque capacité gagne ce que la nouvelle fiche lui donne de plus (un
+## emplacement de sort au niveau 2) ; une capacité nouvelle arrive avec
+## toutes ses utilisations. Les objets trouvés restent.
+func level_up(from: CharacterDef, to: CharacterDef) -> void:
+	id = to.id
+	hp += maxi(to.max_hp - from.max_hp, 0)
+	hit_dice = (from.level if hit_dice < 0 else hit_dice) + maxi(to.level - from.level, 0)
+	for feature in to.features:
+		var before := from.feature(feature.id)
+		var uses := feature.uses_at(to.level)
+		if before == null:
+			resources[feature.id] = uses
+		else:
+			var gained := maxi(uses - before.uses_at(from.level), 0)
+			resources[feature.id] = resources.get(feature.id, before.uses_at(from.level)) + gained
+	clamp_to(to)
 
 
 ## Objet trouvé dans l'histoire : il rejoint les objets gardés

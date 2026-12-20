@@ -67,9 +67,11 @@ func setup(p_registry: DataRegistry) -> void:
 			push_error("Campagne %s : %s" % [checked.id, problem])
 
 
-## Fiches du groupe, dans l'ordre de la campagne. Vide si l'une manque.
+## Fiches du groupe, dans l'ordre de la campagne : celles de la partie en
+## cours (un personnage qui a monté de niveau a changé de fiche), sinon
+## celles de départ. Vide si l'une manque.
 func party_definitions() -> Array[CharacterDef]:
-	return _definitions_of(campaign)
+	return run.definitions if run != null else _definitions_of(campaign)
 
 
 func _definitions_of(of_campaign: CampaignDef) -> Array[CharacterDef]:
@@ -98,7 +100,7 @@ func passage() -> PassageDef:
 func new_game(p_campaign: CampaignDef = null) -> void:
 	if p_campaign != null:
 		campaign = p_campaign
-	run = StoryRun.start(campaign, party_definitions())
+	run = StoryRun.start(campaign, _definitions_of(campaign))
 	story_completed = false
 	known_monsters.clear()
 	story_dice = null

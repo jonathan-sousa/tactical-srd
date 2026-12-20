@@ -15,6 +15,18 @@
 class_name SpellcastingFeature
 extends Feature
 
+## Emplacements de sort de niveau 1 par niveau de personnage, des niveaux 1
+## et 2 (tableaux du Clerc et de l'Ensorceleur, « Spell Slots per Spell
+## Level ») ; `uses`, écrit dans la fiche de la capacité, vaut celui du
+## niveau 1.
+const SLOTS_BY_LEVEL: Array[int] = [2, 3]
+
+
+## Emplacements de sort d'un personnage de ce niveau ; au-delà du niveau 2,
+## ceux du niveau 2 (la 2.0 s'y arrête).
+func uses_at(level: int) -> int:
+	return SLOTS_BY_LEVEL[clampi(level, 1, SLOTS_BY_LEVEL.size()) - 1]
+
 
 ## DD des sauvegardes contre les sorts de `caster` (SRD « Spell save DC = 8
 ## + your spellcasting ability modifier + your Proficiency Bonus »).

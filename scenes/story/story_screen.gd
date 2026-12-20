@@ -121,6 +121,9 @@ func _play_passage() -> void:
 		var gold_line := StoryTexts.gold_line(effect)
 		if not gold_line.is_empty():
 			told.append(_narration(gold_line))
+		var level_line := StoryTexts.level_up_line(effect)
+		if not level_line.is_empty():
+			told.append(_narration(level_line))
 		if effect.kind == StoryEffect.Kind.GIVE_HANDOUT:
 			told.append(_narration(StoryTexts.handout_found_line(effect.handout)))
 			found = effect.handout

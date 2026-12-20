@@ -30,8 +30,9 @@ static func take(
 		member.hp = mini(member.hp + total, definition.max_hp)
 		result.healed = member.hp - before
 	for feature in definition.features:
-		var left: int = member.resources.get(feature.id, feature.uses)
-		if feature.short_rest_regain > 0 and left < feature.uses:
-			member.resources[feature.id] = mini(left + feature.short_rest_regain, feature.uses)
+		var uses := feature.uses_at(definition.level)
+		var left: int = member.resources.get(feature.id, uses)
+		if feature.short_rest_regain > 0 and left < uses:
+			member.resources[feature.id] = mini(left + feature.short_rest_regain, uses)
 			result.regained.append(feature)
 	return result

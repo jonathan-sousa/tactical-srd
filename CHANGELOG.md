@@ -4,6 +4,20 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Ajouté
+
+- Freeport, le niveau 2 : la nuit qui suit l'embuscade des Boucliers jaunes, à la Plume du Lettré, les quatre héros passent au niveau 2 (Thorgrim 17 PV, Rollo 20, Alaina 17, Malevir 16), puis se reposent. Thorgrim et Malevir ont trois emplacements de sort ; Malevir prépare aussi Vague tonnante. Les capacités de niveau 2 des classes viendront ensuite.
+- Escarmouche : les fiches de niveau 2 des prétirés (`thorgrim_lvl2`, `rollo_lvl2`, `alaina_lvl2`, `malevir_lvl2`).
+
+### Corrigé
+
+- Un ennemi qui s'enfuit au milieu d'un sort de zone ou d'une volée de Projectile magique (la presse, dès que le troisième racoleur tombe) ne subit plus la suite du sort : il a quitté le combat. Avant, il la subissait quand même, et l'écran de combat signalait une erreur.
+
+### Technique
+
+- `StoryEffect.Kind.LEVEL_UP` (avec `StoryEffect.character`, la fiche du niveau suivant) et `PartyMember.level_up` : un personnage change de fiche ; `StoryRun.definitions` suit, et `GameState.party_definitions()` rend celles de la partie, que le combat du récit reprend. Une sauvegarde relit la fiche de niveau 2 par la campagne (`CampaignDef.sheet_of`) : son format ne change pas.
+- `Feature.uses_at(level)` : les utilisations d'une capacité au niveau du personnage ; les emplacements de sort suivent le tableau du SRD (`SpellcastingFeature.SLOTS_BY_LEVEL`).
+
 ## [1.12.0] - 2026-12-20
 
 Le bibliothécaire disparu, parties I et II : une seconde histoire, adaptée d'une aventure publiée sous Open Game License, se joue à Freeport avec les quatre prétirés de niveau 1. Nouvelle partie demande laquelle jouer. Le groupe débarque, affronte la presse, accepte l'offre de frère Egil, s'installe à la Plume du Lettré, enquête dans la maison de Lucius, sur le port et au temple, puis tombe dans l'embuscade des Boucliers jaunes ; l'histoire s'arrête au soir du premier jour. Le texte de la licence et ses mentions sont livrés avec le jeu et affichés par l'écran Crédits. La sauvegarde passe en version 8 (elle retient l'histoire jouée) ; une sauvegarde plus ancienne se relit comme une partie des gobelins, dont l'histoire ne change pas.

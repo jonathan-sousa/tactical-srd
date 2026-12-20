@@ -204,7 +204,26 @@ func test_rittoro_carries_an_address_and_lucius_dagger() -> void:
 	assert_bool(run.flags.has(&"enzo_named")).is_true()
 	run.enter(&"ambush_aftermath")
 	assert_array(_targets(run)).contains_exactly(["part_two_end"])
-	assert_bool(_campaign.passage(&"part_two_end").is_end()).is_true()
+
+
+## Après les Boucliers jaunes, une nuit à l'auberge : les quatre prétirés
+## passent au niveau 2 (une fiche par niveau), puis prennent un repos long.
+func test_the_party_reaches_level_two_after_the_yellow_shields() -> void:
+	var run := _start()
+	run.party[3].resources[Feature.SPELLCASTING] = 0
+	run.enter(&"part_two_end")
+	var ids: Array[StringName] = []
+	for definition in run.definitions:
+		ids.append(definition.id)
+		assert_int(definition.level).is_equal(2)
+	assert_array(ids).contains_exactly([&"thorgrim_lvl2", &"rollo_lvl2", &"alaina_lvl2", &"malevir_lvl2"])
+	assert_bool(run.long_rest_pending).is_true()
+	assert_int(run.party[3].resources[Feature.SPELLCASTING]).is_equal(1)
+	run.long_rest(Dice.seeded(1))
+	assert_int(run.party[3].resources[Feature.SPELLCASTING]).is_equal(3)
+	assert_int(run.party[1].hp).is_equal(20)
+	assert_array(_targets(run)).contains_exactly(["morning"])
+	assert_bool(_campaign.passage(&"morning").is_end()).is_true()
 
 
 ## Scène 8 : Milos refuse l'accès au grand prêtre, mais répond à neuf

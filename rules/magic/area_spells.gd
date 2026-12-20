@@ -180,6 +180,10 @@ static func _damage_from(
 		events.append_array(state.check_end())
 		return events
 	var target := caught[index]
+	# Pris dans la zone, il a fui pendant le sort (seuil de fuite de la
+	# rencontre, CombatState.check_end) : il a quitté le combat.
+	if not state.combatants.has(target):
+		return _damage_from(state, caster, spell, caught, failed, total, index + 1)
 	var amount := total if failed.has(target) else half(total)
 	# Les dés d'une sauvegarde de Concentration sont ceux de l'action en
 	# cours (CombatState.current_dice) : la suite n'en lance aucun.
@@ -199,7 +203,7 @@ static func _push(
 		return events
 	var order: Array[Combatant] = []
 	for target in failed:
-		if not target.dead:
+		if not target.dead and state.combatants.has(target):
 			order.append(target)
 	var distance := func(combatant: Combatant) -> int: return GridPathfinder.chebyshev(caster.cell, combatant.cell)
 	# Tri stable à la main : sort_custom ne garde pas l'ordre des égalités.

@@ -100,11 +100,15 @@ static func _structure_problems(campaign: CampaignDef) -> Array[String]:
 				if effect.handout == null or campaign.handout(effect.handout.id) != effect.handout:
 					found.append("Aide de jeu hors de la campagne au passage %s." % passage.id)
 				continue
+			if effect.kind == StoryEffect.Kind.LEVEL_UP:
+				if effect.character == null or not _sheet_ids(campaign).has(effect.to):
+					found.append("Montée de niveau sans fiche, ou hors du groupe, au passage %s." % passage.id)
+				continue
 			if effect.kind != StoryEffect.Kind.SAVING_THROW:
 				continue
 			if not effect.damage.is_empty() and DiceExpression.parse(effect.damage) == null:
 				found.append("Dégâts illisibles au passage %s : %s." % [passage.id, effect.damage])
-			if not effect.to.is_empty() and not campaign.party.has(effect.to):
+			if not effect.to.is_empty() and not _sheet_ids(campaign).has(effect.to):
 				found.append("Personnage hors du groupe au passage %s : %s." % [passage.id, effect.to])
 		for choice in passage.choices:
 			if choice.has_test():
@@ -118,6 +122,17 @@ static func _structure_problems(campaign: CampaignDef) -> Array[String]:
 			elif target.is_empty() and passage.encounter == null:
 				found.append("Choix sans passage suivant au passage %s." % passage.id)
 	return found
+
+
+## Les fiches du groupe : celles de départ, et celles qu'il prend en montant
+## de niveau.
+static func _sheet_ids(campaign: CampaignDef) -> Array[StringName]:
+	var ids: Array[StringName] = campaign.party.duplicate()
+	for passage in campaign.passages:
+		for effect in passage.effects:
+			if effect.kind == StoryEffect.Kind.LEVEL_UP and effect.character != null:
+				ids.append(effect.character.id)
+	return ids
 
 
 ## Les suites possibles d'une situation : chaque passage où mènent les choix

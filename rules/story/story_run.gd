@@ -279,7 +279,9 @@ func to_dict() -> Dictionary:
 
 ## Relit une partie écrite par `to_dict`, ou `null` si le fichier ne
 ## convient pas : passage inconnu de la campagne, groupe qui n'est pas le
-## sien (mêmes fiches, même ordre), champ manquant ou mal typé. Les valeurs
+## sien (mêmes personnages, même ordre, chacun avec la fiche de départ
+## `p_definitions` ou une fiche que la campagne lui donne en montant de
+## niveau, CampaignDef.sheet_of), champ manquant ou mal typé. Les valeurs
 ## sont ramenées dans ce que permettent les fiches. Une aide de jeu inconnue
 ## de la campagne refuse le fichier, comme un passage inconnu. On n'écrit
 ## qu'entre deux passages : jamais au milieu d'un test.
@@ -306,13 +308,16 @@ static func from_dict(raw: Variant, p_campaign: CampaignDef, p_definitions: Arra
 	var members := PartyMember.from_dict_list(dict.get("party"))
 	if members.size() != p_definitions.size():
 		return null
+	var sheets: Array[CharacterDef] = []
 	for i in members.size():
-		if members[i].id != p_definitions[i].id:
+		var sheet := p_campaign.sheet_of(p_definitions[i], members[i].id)
+		if sheet == null:
 			return null
-		members[i].clamp_to(p_definitions[i])
+		members[i].clamp_to(sheet)
+		sheets.append(sheet)
 	var run := StoryRun.new()
 	run.campaign = p_campaign
-	run.definitions = p_definitions
+	run.definitions = sheets
 	run.party = members
 	run.passage_id = StringName(dict["passage"])
 	run.flags.assign(flag_names as Array)
@@ -373,6 +378,19 @@ func enter(id: StringName) -> void:
 			StoryEffect.Kind.GIVE_HANDOUT:
 				if not handouts.has(effect.handout.id):
 					handouts.append(effect.handout.id)
+			StoryEffect.Kind.LEVEL_UP:
+				_level_up(effect)
+
+
+## Le personnage `effect.to` prend sa fiche du niveau suivant. Les fiches
+## sont une nouvelle liste : une copie de la partie (StoryCheck) garde les
+## siennes.
+func _level_up(effect: StoryEffect) -> void:
+	for i in party.size():
+		if party[i].id == effect.to:
+			party[i].level_up(definitions[i], effect.character)
+			definitions = definitions.duplicate()
+			definitions[i] = effect.character
 
 
 ## Une liste de noms écrite par `to_dict`, ou `null` si elle n'en est pas
