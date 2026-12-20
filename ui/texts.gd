@@ -194,6 +194,7 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.ALREADY_KNOWN: "Ce type de monstre est déjà connu.",
 	Action.UNWILLING: "Il ne cèdera pas : ni en sang, ni le dernier debout.",
 	Action.ALREADY_TRIED: "Cette façon a déjà échoué sur lui pendant ce combat.",
+	Action.CHARMED_BY_TARGET: "Charmé par lui : vous ne pouvez ni l'attaquer, ni le viser d'un sort.",
 	Action.NOT_PROFICIENT: "On n'aide qu'avec une compétence que l'on maîtrise.",
 }
 
@@ -351,6 +352,8 @@ const ADVANTAGE_REASONS: Dictionary[StringName, String] = {
 	AdvantageResolver.TARGET_DISTRACTED: "cible distraite (Aider)",
 	AdvantageResolver.ATTACKER_GRAPPLED: "attaquant agrippé",
 	AdvantageResolver.HEAVY_WEAPON: "arme trop lourde",
+	AdvantageResolver.ATTACKER_POISONED: "attaquant empoisonné",
+	AdvantageResolver.ATTACKER_FRIGHTENED: "attaquant effrayé, la source de sa peur en vue",
 }
 
 ## Raisons de mort, pour le journal.

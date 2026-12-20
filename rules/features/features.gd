@@ -115,6 +115,15 @@ static func saving_throw_advantage(combatant: Combatant, ability: Abilities.Abil
 	return null
 
 
+## La capacité qui lui donne l'avantage aux sauvegardes contre cette
+## condition, ou `null`.
+static func condition_save_advantage(combatant: Combatant, condition: StringName) -> Feature:
+	for feature in combatant.definition.features:
+		if feature.grants_condition_save_advantage(condition):
+			return feature
+	return null
+
+
 ## Le sort qu'une de ses capacités lui laisse lancer sans emplacement
 ## (Initié à la magie), s'il lui en reste l'usage : cette capacité, ou
 ## `null`.

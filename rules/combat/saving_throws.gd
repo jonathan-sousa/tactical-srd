@@ -7,7 +7,8 @@
 ##   vitesse 0 (« You lose these benefits if you have the Incapacitated
 ##   condition or if your Speed is 0 »).
 ## - Une capacité peut donner l'avantage (Ruse gnome : Intelligence, Sagesse
-##   et Charisme).
+##   et Charisme ; Résistance naine contre l'état Empoisonné, Fey Ancestry
+##   contre l'état Charmé).
 ## - Inconscient : échec automatique en Force et en Dextérité.
 ##
 ## Contre Agripper et Pousser, la cible choisit entre Force et Dextérité
@@ -25,8 +26,11 @@ static func bonus(combatant: Combatant, ability: Abilities.Ability) -> int:
 	return combatant.definition.saving_throw_bonus(ability)
 
 
-## Avantage ou désavantage du jet.
-static func mode(state: CombatState, combatant: Combatant, ability: Abilities.Ability) -> Dice.RollMode:
+## Avantage ou désavantage du jet. `reason` : ce que le jet évite (une
+## condition de Conditions.ON_HIT…), vide si cela ne change rien.
+static func mode(
+	state: CombatState, combatant: Combatant, ability: Abilities.Ability, reason: StringName = &""
+) -> Dice.RollMode:
 	if (
 		ability == Abilities.Ability.DEXTERITY
 		and Effects.has_effect(state, combatant, Effect.DODGING)
@@ -34,6 +38,8 @@ static func mode(state: CombatState, combatant: Combatant, ability: Abilities.Ab
 	):
 		return Dice.RollMode.ADVANTAGE
 	if Features.saving_throw_advantage(combatant, ability) != null:
+		return Dice.RollMode.ADVANTAGE
+	if not reason.is_empty() and Features.condition_save_advantage(combatant, reason) != null:
 		return Dice.RollMode.ADVANTAGE
 	return Dice.RollMode.NORMAL
 
@@ -98,7 +104,7 @@ static func roll(
 		combatant,
 		D20Test.Kind.SAVING_THROW,
 		D20Test.SAVE_LABELS[ability],
-		mode(state, combatant, ability),
+		mode(state, combatant, ability, reason),
 		bonus(combatant, ability) + cover,
 		dc
 	)

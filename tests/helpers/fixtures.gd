@@ -457,6 +457,14 @@ static func feature(id: StringName) -> Feature:
 			var cunning := SavingThrowAdvantageFeature.new()
 			cunning.abilities = [Abilities.Ability.INTELLIGENCE, Abilities.Ability.WISDOM, Abilities.Ability.CHARISMA]
 			built = cunning
+		Feature.DWARVEN_RESILIENCE:
+			var resilience := SavingThrowAdvantageFeature.new()
+			resilience.conditions = [Effect.POISONED]
+			built = resilience
+		Feature.FEY_ANCESTRY:
+			var ancestry := SavingThrowAdvantageFeature.new()
+			ancestry.conditions = [Effect.CHARMED]
+			built = ancestry
 		Feature.MAGIC_INITIATE_CLERIC:
 			var cleric_initiate := MagicInitiateFeature.new()
 			cleric_initiate.uses = 1
@@ -726,7 +734,13 @@ static func malevir_lvl1() -> CharacterDef:
 	definition.background = "Sage"
 	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS]
 	definition.features = features(
-		[Feature.SPELLCASTING, Feature.INNATE_SORCERY, Feature.MAGIC_INITIATE_WIZARD, Feature.KEEN_SENSES]
+		[
+			Feature.SPELLCASTING,
+			Feature.INNATE_SORCERY,
+			Feature.MAGIC_INITIATE_WIZARD,
+			Feature.KEEN_SENSES,
+			Feature.FEY_ANCESTRY,
+		]
 	)
 	definition.spells = [fire_bolt(), ray_of_frost(), shocking_grasp(), magic_missile(), burning_hands(), shield()]
 	definition.spellcasting_ability = Abilities.Ability.CHARISMA

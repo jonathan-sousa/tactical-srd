@@ -77,6 +77,16 @@ const GUIDED := &"guided"
 ## au DD de ses sorts, pendant une minute (`value` : le round où elle prend
 ## fin, au début de son tour).
 const INNATE_SORCERY := &"innate_sorcery"
+## Condition Empoisonné (Poisoned) : désavantage à ses attaques et à ses
+## tests de caractéristique. Voir Conditions.
+const POISONED := &"poisoned"
+## Condition Charmé (Charmed) : ne peut ni attaquer `source`, le charmeur,
+## ni le viser d'un sort.
+const CHARMED := &"charmed"
+## Condition Effrayé (Frightened) : désavantage à ses attaques et à ses
+## tests tant que `source`, la source de sa peur, est en vue ; ne s'en
+## approche pas.
+const FRIGHTENED := &"frightened"
 
 var id: StringName
 ## Combattant qui subit l'effet.

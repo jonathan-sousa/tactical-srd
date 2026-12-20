@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"charmed"
+display_name = "Charmé"
+forms = PackedStringArray("charmé", "charmée", "charmés", "charmées")
+description = "Condition. La créature ne peut ni attaquer son charmeur, ni le viser d'un sort ; son charmeur a l'avantage pour l'influencer."

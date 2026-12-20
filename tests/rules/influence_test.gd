@@ -270,3 +270,16 @@ func test_influencing_is_recorded_and_read_back() -> void:
 	assert_object(decoded).is_not_null()
 	assert_object(decoded.target).is_same(_goblin())
 	assert_str(decoded.skill).is_equal(CharacterDef.INTIMIDATION)
+
+
+## Condition Charmé : son charmeur a l'avantage pour l'influencer, qui
+## annule le désavantage d'une créature hostile.
+func test_the_charmer_influences_without_disadvantage() -> void:
+	_fight([Vector2i(6, 2), Vector2i(8, 4)])
+	var goblin := _goblin()
+	goblin.hp = 4
+	Effects.add_effect(_state, Effect.new(Effect.CHARMED, goblin, _rogue, Effect.Expiry.START_OF_SOURCE_TURN))
+	# Un seul d20 : 14 ; Persuasion + 2 = 16 contre DD 15.
+	var influenced := _influenced(_run(InfluenceAction.new(_rogue, goblin, CharacterDef.PERSUASION), [14]))
+	assert_int(influenced.roll.mode).is_equal(Dice.RollMode.NORMAL)
+	assert_bool(influenced.success).is_true()

@@ -41,6 +41,10 @@ const TARGET_GUIDED := &"target_guided"
 const TARGET_DISTRACTED := &"target_distracted"
 ## L'attaquant est agrippé et vise un autre que son agrippeur.
 const ATTACKER_GRAPPLED := &"attacker_grappled"
+## L'attaquant est empoisonné (condition Empoisonné).
+const ATTACKER_POISONED := &"attacker_poisoned"
+## L'attaquant est effrayé et voit la source de sa peur (condition Effrayé).
+const ATTACKER_FRIGHTENED := &"attacker_frightened"
 ## Arme Lourde sans la caractéristique : Force sous 13 pour une arme de
 ## corps à corps, Dextérité sous 13 pour une arme à distance.
 const HEAVY_WEAPON := &"heavy_weapon"
@@ -87,6 +91,10 @@ static func for_attack(
 		result.disadvantages.append(ATTACKER_GRAPPLED)
 	if Effects.has_effect(state, attacker, Effect.SAPPED):
 		result.disadvantages.append(ATTACKER_SAPPED)
+	if Effects.has_effect(state, attacker, Effect.POISONED):
+		result.disadvantages.append(ATTACKER_POISONED)
+	if Conditions.sees_fear_source(state, attacker):
+		result.disadvantages.append(ATTACKER_FRIGHTENED)
 	if is_too_heavy(attacker, weapon):
 		result.disadvantages.append(HEAVY_WEAPON)
 	if Targeting.attack_kind(attacker, target, weapon) == Targeting.AttackKind.RANGED:

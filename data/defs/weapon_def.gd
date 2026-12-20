@@ -74,6 +74,12 @@ static var _unarmed: WeaponDef
 ## Maîtrise de l'arme, utilisable seulement par qui la maîtrise
 ## (CharacterDef.weapon_masteries). Vide si aucune.
 @export var mastery: StringName = &""
+## Condition infligée sur une touche (une morsure venimeuse : Effect.POISONED),
+## vide si aucune ; la cible l'évite par un jet de sauvegarde (voir
+## Conditions.on_hit).
+@export var on_hit_condition: StringName = &""
+@export var on_hit_save_ability: Abilities.Ability = Abilities.Ability.CONSTITUTION
+@export var on_hit_save_dc: int = 10
 
 ## Sort dont cette arme joue le jet d'attaque (SpellDef.as_weapon), `null`
 ## pour une vraie arme.

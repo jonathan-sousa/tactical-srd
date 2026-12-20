@@ -65,12 +65,13 @@ static func next_ready_trigger(state: CombatState) -> ReadyTrigger:
 
 ## Ennemis qui remplissent le déclencheur de `plan` en ce moment : vus du
 ## combattant prêt, et au contact (ADJACENT), à portée de son arme ou de
-## son sort (IN_RANGE), ou simplement vus (APPEARS).
+## son sort (IN_RANGE), ou simplement vus (APPEARS). Charmé, il ne vise
+## pas son charmeur.
 static func _ready_targets(state: CombatState, plan: ReadiedPlan) -> Array[Combatant]:
 	var readier := plan.combatant
 	var found: Array[Combatant] = []
 	for enemy in state.living_enemies_of(readier):
-		if not Targeting.can_see(state, readier, enemy):
+		if not Targeting.can_see(state, readier, enemy) or Conditions.is_charmed_by(state, readier, enemy):
 			continue
 		match plan.trigger:
 			ReadyAction.ADJACENT:

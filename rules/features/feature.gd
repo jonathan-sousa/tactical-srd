@@ -68,6 +68,8 @@ const DWARVEN_TOUGHNESS := &"dwarven_toughness"
 ## Trait du Nain : résistance aux dégâts de poison (comptée dans
 ## `CharacterDef.damage_resistances`).
 const DWARVEN_RESILIENCE := &"dwarven_resilience"
+## Fey Ancestry (Elfe) : avantage aux sauvegardes contre l'état Charmé.
+const FEY_ANCESTRY := &"fey_ancestry"
 ## Trait de l'Elfe : une compétence maîtrisée en plus, Perception ici
 ## (comptée dans `CharacterDef.skill_bonuses`).
 const KEEN_SENSES := &"keen_senses"
@@ -150,4 +152,10 @@ func adds_off_hand_modifier() -> bool:
 
 ## Donne-t-elle l'avantage aux jets de sauvegarde de cette caractéristique ?
 func grants_saving_throw_advantage(_ability: Abilities.Ability) -> bool:
+	return false
+
+
+## Donne-t-elle l'avantage aux jets de sauvegarde qui évitent cette condition
+## (Effect.POISONED…) ?
+func grants_condition_save_advantage(_condition: StringName) -> bool:
 	return false

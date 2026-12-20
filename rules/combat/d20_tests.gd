@@ -13,6 +13,15 @@ extends RefCounted
 ## le test (`resume`).
 static func roll(state: CombatState, test: D20Test, dice: Dice) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
+	if (
+		test.kind == D20Test.Kind.ABILITY_CHECK
+		and test.combatant != null
+		and Conditions.has_check_disadvantage(state, test.combatant)
+	):
+		# Empoisonné, ou effrayé en vue de sa peur : un désavantage de plus,
+		# qui annule un avantage.
+		var advantage := 1 if test.mode == Dice.RollMode.ADVANTAGE else 0
+		test.mode = AdvantageResolver.combine(advantage, 1)
 	var assist := (
 		Effects.assist_for(state, test.combatant, test.label) if test.kind == D20Test.Kind.ABILITY_CHECK else null
 	)
