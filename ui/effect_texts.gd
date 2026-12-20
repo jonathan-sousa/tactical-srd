@@ -194,6 +194,13 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				"%s n'est plus charmé.",
 				"",
 			),
+			Effect.BLESSED:
+			_entry(
+				"Béni",
+				"%s est béni : +1d4 à ses jets d'attaque et de sauvegarde.",
+				"%s n'est plus béni.",
+				"+1d4 à ses jets d'attaque et de sauvegarde, tant que dure la Concentration du lanceur, une minute au plus (Bénédiction).",
+			),
 			Effect.FRIGHTENED:
 			_entry(
 				"Effrayé",

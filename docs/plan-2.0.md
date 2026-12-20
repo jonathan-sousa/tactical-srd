@@ -130,7 +130,7 @@ Sauvegarde v8 et enregistrement v8, par migration. La liste des sorts suit les p
   - Découpage décidé seul le 2026-12-20 : une PR par règle.
     - [x] **G7.1 Résistances, vulnérabilités, immunités** (PR #130). `DamageDefenses`, appliquées avant tout le reste ; le journal et la fiche les disent ; Résistance naine de Thorgrim (poison).
     - [x] **G7.2 Conditions Empoisonné, Charmé, Effrayé**, et l'avantage de la Résistance naine et de Fey Ancestry (PR #131). Décisions du 2026-12-20, prises seul : une arme inflige sa condition sur une touche, contre une sauvegarde, jusqu'au début du prochain tour de l'attaquant ; effrayé, on n'entre dans aucune case plus proche de sa peur ; charmé, ni attaque ni sort contre le charmeur, une zone peut le prendre.
-    - [ ] **G7.3 Concentration généralisée** et Bénédiction.
+    - [x] **G7.3 Concentration généralisée** et Bénédiction (PR à venir). Décidé seul : la Concentration tient un sort (`ConcentrationLostEvent.spell`) ou une action préparée, une seule à la fois ; Bénédiction se lance sur 1 à 3 créatures (une de plus par niveau d'emplacement) et dure 10 rounds au plus ; le d4 se jette avant le d20 et s'affiche à part dans le journal et la carte ; le jet contre la mort en profite (c'est un jet de sauvegarde) ; l'IA du Clerc bénit d'abord (au moins deux alliés à portée, s'il lui reste un emplacement au-delà de sa réserve de soins).
     - [ ] **G7.4 Boucliers** : l'écart consigné disparaît.
     - [ ] **G7.5 Potion de soins et objets +1.**
 

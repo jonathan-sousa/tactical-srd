@@ -5,6 +5,8 @@
 ## 1. Soigner : un allié mourant à portée reçoit Mot de guérison (action
 ##    bonus), à défaut Épargner les mourants, à défaut Soins.
 ## 2. Sorcellerie innée, par l'action bonus, dès qu'un ennemi est en vue.
+## 2 bis. Bénédiction, sans Concentration en cours, sur lui et les alliés
+##    les plus proches (deux au moins), en gardant l'emplacement du soigneur.
 ## 3. Un sort de zone qui prend au moins deux ennemis debout et aucun allié.
 ## 4. Un sort d'emplacement sur la cible : Éclair traçant, ou Projectile
 ##    magique s'il l'achève à coup sûr en moyenne. Un soigneur garde un
@@ -52,6 +54,9 @@ static func attack_step(state: CombatState, actor: Combatant, target: Combatant,
 	var spells := CastSpellAction.spells_of(actor)
 	if spells.is_empty():
 		return null
+	var bless := _bless_step(state, actor, spells)
+	if bless != null:
+		return bless
 	var area := _area_step(state, actor, spells)
 	if area != null:
 		return area
@@ -104,11 +109,44 @@ static func _area_step(state: CombatState, actor: Combatant, spells: Array[Spell
 	return null
 
 
+## Règle 2 bis : Bénédiction, sur le lanceur et ses alliés les plus proches.
+static func _bless_step(state: CombatState, actor: Combatant, spells: Array[SpellDef]) -> Action:
+	if Effects.has_effect(state, actor, Effect.CONCENTRATING):
+		return null
+	for spell in spells:
+		if not spell.has_target_effect():
+			continue
+		var free := CastSpellAction.free_cast_of(actor, spell) != null
+		if not free and actor.uses_left(Feature.SPELLCASTING) <= _slot_reserve(actor):
+			continue
+		var allies: Array[Combatant] = []
+		for ally in state.combatants:
+			if ally.side == actor.side and CastSpellAction.validate_target(state, actor, spell, ally).is_empty():
+				allies.append(ally)
+		allies.sort_custom(
+			func(a: Combatant, b: Combatant) -> bool:
+				return Targeting.distance_feet(actor, a) < Targeting.distance_feet(actor, b)
+		)
+		var targets := allies.slice(0, CastSpellAction.targets_for(spell))
+		if targets.size() < 2:
+			continue
+		var action := CastSpellAction.new(actor, spell, targets)
+		if action.validate(state).is_empty():
+			return action
+	return null
+
+
+## Emplacements qu'un soigneur garde pour Mot de guérison : 1 s'il connaît un
+## sort de soins de niveau 1, 0 sinon.
+static func _slot_reserve(actor: Combatant) -> int:
+	return 1 if _healing_spells(actor).any(func(s: SpellDef) -> bool: return not s.is_cantrip()) else 0
+
+
 ## Règle 4 : Éclair traçant, ou Projectile magique qui achève la cible.
 static func _slot_step(state: CombatState, actor: Combatant, target: Combatant, spells: Array[SpellDef]) -> Action:
-	var reserve := 1 if _healing_spells(actor).any(func(s: SpellDef) -> bool: return not s.is_cantrip()) else 0
+	var reserve := _slot_reserve(actor)
 	for spell in spells:
-		if spell.is_cantrip() or spell.is_healing() or spell.has_area():
+		if spell.is_cantrip() or spell.is_healing() or spell.has_area() or spell.has_target_effect():
 			continue
 		if spell.casting_time == SpellDef.CastingTime.REACTION:
 			continue

@@ -58,7 +58,15 @@ static func success_chance(
 ) -> float:
 	if auto_fails(combatant, ability):
 		return 0.0
-	return D20Test.success_chance(bonus(combatant, ability) + cover, dc, mode(state, combatant, ability))
+	# Béni : la moyenne sur les quatre faces du d4 de Bénédiction.
+	var faces := BlessSpell.bonus_faces(state, combatant)
+	var chance := 0.0
+	for blessing in faces:
+		chance += (
+			D20Test.success_chance(bonus(combatant, ability) + cover + blessing, dc, mode(state, combatant, ability))
+			/ faces.size()
+		)
+	return chance
 
 
 ## Force ou Dextérité : celui des deux qui réussit le plus souvent (Force à
@@ -100,12 +108,14 @@ static func roll(
 		]
 		failed.append_array(then.call(false, dice))
 		return failed
+	# Bénédiction : son d4 s'ajoute au jet, lancé avant le d20.
+	var blessing := BlessSpell.bonus(state, combatant, dice)
 	var test := D20Test.new(
 		combatant,
 		D20Test.Kind.SAVING_THROW,
 		D20Test.SAVE_LABELS[ability],
 		mode(state, combatant, ability, reason),
-		bonus(combatant, ability) + cover,
+		bonus(combatant, ability) + cover + blessing,
 		dc
 	)
 	test.finish = func(rolled: D20Test, next_dice: Dice) -> Array[CombatEvent]:
@@ -115,6 +125,7 @@ static func roll(
 		)
 		event.lucky = rolled.is_lucky()
 		event.cover = cover
+		event.blessing = blessing
 		var events: Array[CombatEvent] = [event]
 		events.append_array(then.call(success, next_dice))
 		return events

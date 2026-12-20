@@ -330,6 +330,22 @@ static func guiding_bolt() -> SpellDef:
 	return spell
 
 
+## Bénédiction : jusqu'à trois créatures à 30 ft, +1d4 aux jets d'attaque et
+## de sauvegarde, Concentration une minute.
+static func bless() -> SpellDef:
+	var spell := SpellDef.new()
+	spell.id = &"bless"
+	spell.display_name = "Bénédiction"
+	spell.level = 1
+	spell.range_feet = 30
+	spell.darts = 3
+	spell.darts_per_level = 1
+	spell.damage_dice = ""
+	spell.target_effect = Effect.BLESSED
+	spell.concentration_rounds = 10
+	return spell
+
+
 static func _cantrip(
 	id: StringName,
 	display_name: String,
@@ -792,7 +808,7 @@ static func thorgrim_lvl1() -> CharacterDef:
 		[Feature.SPELLCASTING, Feature.MAGIC_INITIATE_CLERIC, Feature.DWARVEN_TOUGHNESS, Feature.DWARVEN_RESILIENCE]
 	)
 	definition.damage_resistances = [DamageType.Type.POISON]
-	definition.spells = [spare_the_dying(), sacred_flame(), cure_wounds(), healing_word(), guiding_bolt()]
+	definition.spells = [spare_the_dying(), sacred_flame(), cure_wounds(), healing_word(), guiding_bolt(), bless()]
 	definition.spellcasting_ability = Abilities.Ability.WISDOM
 	definition.skill_bonuses = {
 		CharacterDef.INSIGHT: 5, CharacterDef.MEDICINE: 5, CharacterDef.PERSUASION: 3, CharacterDef.RELIGION: 2

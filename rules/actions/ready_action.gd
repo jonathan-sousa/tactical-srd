@@ -125,13 +125,15 @@ static func ready_spells(state: CombatState, actor: Combatant) -> Array[SpellDef
 ## casting time of an action ») et vise l'ennemi qui déclenche : ni sort de
 ## zone (il faudrait choisir sa direction au déclencheur), ni soins (les
 ## déclencheurs sont ceux d'un ennemi), ni sort à sauvegarde sur une cible
-## (Flamme sacrée). Voir docs/rules-deviations.md.
+## (Flamme sacrée), ni sort qui bénit des alliés (Bénédiction). Voir
+## docs/rules-deviations.md.
 static func can_ready(p_spell: SpellDef) -> bool:
 	return (
 		p_spell.casting_time == SpellDef.CastingTime.ACTION
 		and not p_spell.has_area()
 		and not p_spell.is_healing()
 		and not p_spell.has_target_save()
+		and not p_spell.has_target_effect()
 	)
 
 
@@ -183,9 +185,12 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		events.append_array(CastSpellAction.begin_casting(state, actor, spell))
 		if slot_spent:
 			events.append(SpellSlotSpentEvent.new(actor, spell, actor.uses_left(Feature.SPELLCASTING)))
+	# Préparer un sort demande la Concentration : celle d'un autre sort cesse.
+	if response == MagicAction.ID or response == CastSpellAction.ID:
+		events.append_array(Concentration.lose(state, actor, ConcentrationLostEvent.REPLACED))
 	events.append_array(Ready.ready(state, plan))
 	if response == MagicAction.ID or response == CastSpellAction.ID:
-		Effects.add_effect(state, Effect.new(Effect.CONCENTRATING, actor, actor, Effect.Expiry.START_OF_SOURCE_TURN))
+		events.append_array(Concentration.begin(state, actor, null, 0))
 	return events
 
 

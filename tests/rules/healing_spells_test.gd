@@ -53,13 +53,13 @@ func _down_fighter(failures: int = 0) -> void:
 # --- Soins -------------------------------------------------------------------
 
 
-func test_the_cleric_knows_two_cantrips_and_three_level_one_spells() -> void:
+func test_the_cleric_knows_two_cantrips_and_four_level_one_spells() -> void:
 	_fight()
 	var ids: Array[StringName] = []
 	for spell in CastSpellAction.spells_of(_cleric):
 		ids.append(spell.id)
 	assert_array(ids).contains_exactly(
-		[&"spare_the_dying", &"sacred_flame", &"cure_wounds", &"healing_word", &"guiding_bolt"]
+		[&"spare_the_dying", &"sacred_flame", &"cure_wounds", &"healing_word", &"guiding_bolt", &"bless"]
 	)
 
 

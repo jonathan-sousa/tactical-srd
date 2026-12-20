@@ -41,7 +41,8 @@ static func attack(result: AttackResult) -> RollCardContent:
 	_against(content, Texts.ARMOR_CLASS, result.target_armor_class, result.target)
 	if result.cover_bonus > 0:
 		content.against_name += " (%s)" % HudTexts.cover_text(result.cover_bonus)
-	_bonus(content, result.attacker.attack_bonus_parts(result.weapon), result.bonus)
+	_bonus(content, result.attacker.attack_bonus_parts(result.weapon), result.bonus - result.blessing)
+	_blessing(content, result.blessing)
 	content.stamp = MISS
 	if result.hit:
 		content.stamp = CRITICAL if result.critical else HIT
@@ -59,7 +60,8 @@ static func concentration(event: SavingThrowRolledEvent) -> RollCardContent:
 	var content := _check(event.combatant, name, event.roll, event.total(), event.lucky)
 	_against(content, DIFFICULTY, event.dc, null)
 	var ability := Abilities.Ability.CONSTITUTION
-	_bonus(content, event.combatant.definition.saving_throw_bonus_parts(ability), event.bonus)
+	_bonus(content, event.combatant.definition.saving_throw_bonus_parts(ability), event.bonus - event.blessing)
+	_blessing(content, event.blessing)
 	return _outcome(content, event.combatant, event.success)
 
 
@@ -93,9 +95,10 @@ static func saving_throw(event: SavingThrowRolledEvent) -> RollCardContent:
 	else:
 		_roll(content, event.roll, event.total(), event.lucky)
 		var parts := event.combatant.definition.saving_throw_bonus_parts(event.ability)
-		_bonus(content, parts, event.bonus - event.cover)
+		_bonus(content, parts, event.bonus - event.cover - event.blessing)
 		if event.cover > 0:
 			content.bonus_lines.append("%s %s" % [LogTexts.signed(event.cover), COVER])
+		_blessing(content, event.blessing)
 	return _outcome(content, event.combatant, event.success)
 
 
@@ -110,9 +113,14 @@ static func stabilize(event: StabilizeAttemptedEvent) -> RollCardContent:
 
 static func death_save(event: DeathSaveRolledEvent) -> RollCardContent:
 	var content := _check(
-		event.combatant, Texts.TEST_NAMES[D20Test.DEATH_SAVE], event.roll, event.roll.natural, event.lucky
+		event.combatant,
+		Texts.TEST_NAMES[D20Test.DEATH_SAVE],
+		event.roll,
+		event.roll.natural + event.blessing,
+		event.lucky
 	)
 	_against(content, DIFFICULTY, HitPoints.DEATH_SAVE_DC, null)
+	_blessing(content, event.blessing)
 	_outcome(content, event.combatant, event.success)
 	if event.revived:
 		content.stamp = CRITICAL
@@ -218,6 +226,12 @@ static func _bonus(content: RollCardContent, parts: Array[BonusPart], bonus: int
 		return
 	for part in parts:
 		content.bonus_lines.append(bonus_line(part))
+
+
+## « +3 Bénédiction » : le d4 de Bénédiction, s'il y en a un.
+static func _blessing(content: RollCardContent, blessing: int) -> void:
+	if blessing > 0:
+		content.bonus_lines.append("%s %s" % [LogTexts.signed(blessing), Texts.BLESSING])
 
 
 static func _outcome(content: RollCardContent, combatant: Combatant, success: bool) -> RollCardContent:

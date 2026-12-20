@@ -25,6 +25,8 @@ var lucky: bool = false
 ## Bonus d'abri compris dans `bonus` (zone d'effet, sauvegarde de
 ## Dextérité).
 var cover: int = 0
+## Le d4 de Bénédiction, compris dans `bonus` ; 0 sans Bénédiction.
+var blessing: int = 0
 
 
 func _init(

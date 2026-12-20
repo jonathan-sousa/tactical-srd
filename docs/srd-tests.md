@@ -140,7 +140,7 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 
 | Règle | Tests |
 |---|---|
-| Incantation par la Sagesse : Épargner les mourants, Flamme sacrée, Soins, Mot de guérison, Éclair traçant | `healing_spells_test` › `the_cleric_knows_two_cantrips_and_three_level_one_spells` |
+| Incantation par la Sagesse : Épargner les mourants, Flamme sacrée, Soins, Mot de guérison, Éclair traçant, Bénédiction | `healing_spells_test` › `the_cleric_knows_two_cantrips_and_four_level_one_spells` |
 | Soins : 2d8 + Sagesse au contact, sans dépasser le maximum, soi-même compris | `healing_spells_test` › `cure_wounds_heals_two_d8_plus_wisdom_and_spends_a_slot`, `healing_never_goes_past_the_maximum`, `cure_wounds_needs_a_touch`, `the_cleric_can_cure_their_own_wounds` |
 | Mot de guérison : action bonus, 60 ft, 2d4 + Sagesse, sans composante somatique | `healing_spells_test` › `healing_word_is_a_bonus_action_at_sixty_feet`, `healing_word_reaches_no_farther_than_sixty_feet`, `healing_word_needs_the_bonus_action`, `healing_word_needs_no_free_hand` |
 | Regagner des PV à 0 PV fait reprendre connaissance ; on reste à terre | `healing_spells_test` › `healing_wakes_a_dying_creature_who_stays_prone` |
@@ -160,6 +160,7 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Gnome : Ruse gnome (avantage aux sauvegardes d'Intelligence, de Sagesse et de Charisme) | `pregenerated_test` › `gnomish_cunning_gives_advantage_on_mental_saving_throws` |
 | Nain : Robustesse naine ; Elfe : Sens aiguisés ; historiques Acolyte, Soldat, Criminel, Sage | `fixtures_parity_test` (les fiches des quatre prétirés) |
 | Magic Initiate : un sort de niveau 1 lancé une fois sans emplacement, rendu par le repos long ; il se lance aussi avec un emplacement | `healing_spells_test` › `magic_initiate_casts_cure_wounds_once_without_a_slot`, `the_free_cast_is_not_the_spell_slot_of_the_turn`, `once_the_free_cast_is_used_cure_wounds_takes_a_slot`, `the_free_cast_only_works_for_its_spell`, `a_long_rest_restores_the_free_cast` ; `shield_test` › `magic_initiate_casts_shield_once_without_a_slot` |
+| Bénédiction : jusqu'à trois créatures à 30 ft, +1d4 aux jets d'attaque et de sauvegarde, Concentration jusqu'à une minute ; une nouvelle Concentration, une sauvegarde ratée ou la chute y mettent fin | `bless_test` › `bless_blesses_up_to_three_creatures_under_concentration`, `targets_are_distinct_within_range_and_at_most_three`, `a_blessed_attack_adds_a_d4`, `a_blessed_saving_throw_adds_a_d4`, `a_blessed_death_save_adds_a_d4_but_a_natural_1_still_fails_twice`, `losing_concentration_ends_the_blessing`, `the_blessing_ends_when_the_caster_drops`, `the_blessing_lasts_one_minute`, `readying_a_spell_ends_the_blessing`, `a_blessed_attacker_hits_more_often`, `the_ai_blesses_itself_and_its_nearest_allies` |
 
 ## Équipement : armes, armures, objets
 

@@ -17,6 +17,8 @@ var revived: bool
 var success: bool = false
 ## Un 1 a été relancé grâce à la Chance du Halfelin (`roll` est le nouveau jet).
 var lucky: bool = false
+## Le d4 de Bénédiction ajouté au d20 ; 0 sans Bénédiction.
+var blessing: int = 0
 
 
 func _init(p_combatant: Combatant, p_roll: D20Roll, p_critical: bool = false, p_revived: bool = false) -> void:

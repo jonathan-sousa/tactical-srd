@@ -38,12 +38,23 @@ func test_the_cleric_brings_a_dying_ally_back_with_healing_word() -> void:
 	assert_array((action as CastSpellAction).targets).contains_exactly([rollo])
 
 
-func test_the_cleric_spends_a_slot_on_guiding_bolt_but_keeps_one_for_healing() -> void:
+func test_the_cleric_blesses_first_then_keeps_a_slot_for_healing() -> void:
 	var cleric := _fight(Fixtures.thorgrim_lvl1(), [Vector2i(12, 3)])
-	assert_str(_spell_id(_next(cleric))).is_equal("guiding_bolt")
-	cleric.spend_use(Feature.SPELLCASTING)
+	var bless := _next(cleric)
+	assert_str(_spell_id(bless)).is_equal("bless")
+	assert_array((bless as CastSpellAction).targets).contains_exactly_in_any_order(_state.party())
+	_run(bless)
+	_end_turns_until_next(cleric)
 	# Un seul emplacement : gardé ; le gobelin est trop loin pour l'épée.
 	assert_str(_spell_id(_next(cleric))).is_equal("sacred_flame")
+
+
+func test_the_cleric_spends_a_slot_on_guiding_bolt_while_concentrating() -> void:
+	var cleric := _fight(Fixtures.thorgrim_lvl1(), [Vector2i(12, 3)])
+	var concentrating := Effect.new(Effect.CONCENTRATING, cleric, cleric, Effect.Expiry.ROUND_REACHED, 11)
+	concentrating.spell = Fixtures.bless()
+	Effects.add_effect(_state, concentrating)
+	assert_str(_spell_id(_next(cleric))).is_equal("guiding_bolt")
 
 
 func test_the_cleric_prefers_his_sword_within_reach() -> void:

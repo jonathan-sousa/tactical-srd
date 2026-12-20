@@ -87,6 +87,9 @@ const CHARMED := &"charmed"
 ## tests tant que `source`, la source de sa peur, est en vue ; ne s'en
 ## approche pas.
 const FRIGHTENED := &"frightened"
+## Bénédiction : +1d4 à ses jets d'attaque et de sauvegarde, tant que dure
+## la Concentration de `source`, le lanceur (voir BlessSpell).
+const BLESSED := &"blessed"
 
 var id: StringName
 ## Combattant qui subit l'effet.
@@ -98,6 +101,9 @@ var expiry: Expiry
 var value: int
 ## Compétence concernée (aide à un test), vide sinon.
 var skill: StringName = &""
+## Sort tenu par la Concentration (CONCENTRATING), hors action préparée ;
+## `null` sinon.
+var spell: SpellDef = null
 
 
 func _init(p_id: StringName, p_target: Combatant, p_source: Combatant, p_expiry: Expiry, p_value: int = 0) -> void:

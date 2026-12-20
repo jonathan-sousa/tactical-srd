@@ -37,8 +37,13 @@ static func of(
 	var mode := estimate.advantage.mode
 	estimate.cover_cells = Cover.cover_cells(state, attacker, target)
 	estimate.cover_bonus = Cover.HALF_COVER_BONUS if not estimate.cover_cells.is_empty() else 0
-	var single := _single_hit_chance(attacker.attack_bonus(weapon), ArmorClass.of(state, target) + estimate.cover_bonus)
-	estimate.hit_chance = _with_mode(single, mode)
+	var armor_class := ArmorClass.of(state, target) + estimate.cover_bonus
+	# Béni : la moyenne sur les quatre faces du d4 de Bénédiction.
+	var blessing_faces := BlessSpell.bonus_faces(state, attacker)
+	estimate.hit_chance = 0.0
+	for blessing in blessing_faces:
+		var single := _single_hit_chance(attacker.attack_bonus(weapon) + blessing, armor_class)
+		estimate.hit_chance += _with_mode(single, mode) / blessing_faces.size()
 	var always_critical := AttackSequence.is_automatic_critical(attacker, target)
 	estimate.critical_chance = estimate.hit_chance if always_critical else _with_mode(1.0 / 20.0, mode)
 

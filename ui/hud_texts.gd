@@ -66,6 +66,20 @@ static func spell_tooltip(state: CombatState, combatant: Combatant, spell: Spell
 		lines.append_array(_area_lines(state, combatant, spell))
 	elif spell.is_healing():
 		lines.append(_healing_line(combatant, spell))
+	elif spell.has_target_effect():
+		(
+			lines
+			. append(
+				(
+					Texts.BLESS_SPELL_LINE
+					% [
+						count(CastSpellAction.targets_for(spell), "créature"),
+						Texts.squares(Movement.squares(spell.range_feet)),
+						BlessSpell.DIE,
+					]
+				)
+			)
+		)
 	elif spell.casting_time == SpellDef.CastingTime.REACTION:
 		lines.append(Texts.SHIELD_SPELL_LINE % ShieldSpell.ARMOR_CLASS_BONUS)
 	elif spell.has_target_save():
@@ -757,6 +771,8 @@ static func _aim_step(spell: SpellDef, targets: Array[Combatant], darts: int) ->
 	for target in targets:
 		chosen.append(target.short_name())
 	var so_far := " (%s)" % ", ".join(chosen) if not chosen.is_empty() else ""
+	if spell.has_target_effect():
+		return "créature %d / %d, cliquez un allié ou vous-même%s" % [targets.size() + 1, darts, so_far]
 	return "fléchette %d / %d, cliquez une cible%s" % [targets.size() + 1, darts, so_far]
 
 

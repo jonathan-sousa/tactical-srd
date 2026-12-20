@@ -150,6 +150,8 @@ static func saving_throw_rolled_line(event: SavingThrowRolledEvent) -> String:
 	if event.lucky:
 		roll += Texts.LUCK_NOTE
 	var cover := " (%s)" % HudTexts.save_cover_text(event.cover) if event.cover > 0 else ""
+	if event.blessing > 0:
+		cover += " (%s)" % blessing_text(event.blessing)
 	return (
 		"%s : sauvegarde de %s %s %s = %d%s contre DD %d, %s."
 		% [
@@ -249,6 +251,8 @@ static func attack_detail(result: AttackResult) -> String:
 		"%s %s = %d contre %s %d"
 		% [roll, signed(result.bonus), result.total(), Texts.ARMOR_CLASS, result.target_armor_class]
 	)
+	if result.blessing > 0:
+		line += " (%s)" % blessing_text(result.blessing)
 	if result.cover_bonus > 0:
 		line += " (%s)" % HudTexts.cover_text(result.cover_bonus)
 	if result.hit:
@@ -552,15 +556,54 @@ static func concentration_save_rolled_line(event: SavingThrowRolledEvent) -> Str
 		"Constitution %d%s %s = %d contre DD %d"
 		% [event.roll.natural, Texts.LUCK_NOTE if event.lucky else "", signed(event.bonus), event.total(), event.dc]
 	)
+	if event.blessing > 0:
+		roll += ", %s" % blessing_text(event.blessing)
 	if event.success:
 		return "%s garde sa Concentration (%s)." % [event.combatant.display_name, roll]
 	return "%s perd sa Concentration (%s)." % [event.combatant.display_name, roll]
 
 
+## « Thorgrim tombe : sa Concentration cesse, Bénédiction prend fin. » Pour
+## un sort préparé : « le sort préparé se dissipe ».
 static func concentration_lost_line(event: ConcentrationLostEvent) -> String:
-	if event.reason == ConcentrationLostEvent.DOWN:
-		return "%s tombe : sa Concentration cesse, le sort préparé se dissipe." % event.combatant.display_name
-	return "Le sort préparé de %s se dissipe." % event.combatant.display_name
+	var name := event.combatant.display_name
+	var ended := "le sort préparé se dissipe"
+	if event.spell != null:
+		ended = "%s prend fin" % event.spell.display_name
+	match event.reason:
+		ConcentrationLostEvent.DOWN:
+			return "%s tombe : sa Concentration cesse, %s." % [name, ended]
+		ConcentrationLostEvent.REPLACED:
+			return "%s se concentre sur un autre sort : %s." % [name, ended]
+	if event.spell != null:
+		return "%s de %s prend fin." % [event.spell.display_name, name]
+	return "Le sort préparé de %s se dissipe." % name
+
+
+## « Bénédiction, +3 ».
+static func blessing_text(blessing: int) -> String:
+	return "%s %s" % [Texts.BLESSING, signed(blessing)]
+
+
+## « Thorgrim lance Bénédiction (emplacement de niveau 1) sur Thorgrim, Rollo
+## et Alaina : +1d4 à leurs jets d'attaque et de sauvegarde, tant qu'il garde
+## sa Concentration (une minute au plus). Reste 1 emplacement. »
+static func bless_cast_line(event: BlessCastEvent) -> String:
+	var names: PackedStringArray = []
+	for target in event.targets:
+		names.append(target.display_name)
+	return (
+		"%s lance %s (%s) sur %s : +%s à %s jets d'attaque et de sauvegarde, tant qu'il garde sa Concentration (une minute au plus). Reste %s."
+		% [
+			event.combatant.display_name,
+			event.spell.display_name,
+			spell_slot_text(event.spell, event.free_cast),
+			join_names(names),
+			BlessSpell.DIE,
+			"leurs" if names.size() > 1 else "ses",
+			HudTexts.count(event.slots_left, "emplacement"),
+		]
+	)
 
 
 static func search_attempted_line(event: SearchAttemptedEvent) -> String:
@@ -596,12 +639,12 @@ static func death_save_rolled_line(event: DeathSaveRolledEvent) -> String:
 	var natural := event.roll.natural
 	if natural == 1:
 		outcome = "1 naturel, deux échecs"
-	elif natural < HitPoints.DEATH_SAVE_DC:
+	elif not event.success:
 		outcome = "échec"
-	return (
-		"Jet contre la mort de %s : %d%s, %s (%s)."
-		% [name, natural, Texts.LUCK_NOTE if event.lucky else "", outcome, tally]
-	)
+	var roll := "%d%s" % [natural, Texts.LUCK_NOTE if event.lucky else ""]
+	if event.blessing > 0:
+		roll += " %s = %d (%s)" % [signed(event.blessing), natural + event.blessing, Texts.BLESSING]
+	return "Jet contre la mort de %s : %s, %s (%s)." % [name, roll, outcome, tally]
 
 
 static func stabilized_line(event: CombatantStabilizedEvent) -> String:
@@ -699,9 +742,15 @@ static func enemies_fled_line(event: EnemiesFledEvent) -> String:
 		names.append(combatant.display_name)
 	if names.size() == 1:
 		return "%s prend la fuite et quitte le combat." % names[0]
-	var last := names[names.size() - 1]
-	names.remove_at(names.size() - 1)
-	return "%s et %s prennent la fuite et quittent le combat." % [", ".join(names), last]
+	return "%s prennent la fuite et quittent le combat." % join_names(names)
+
+
+## « A », « A et B », « A, B et C ».
+static func join_names(names: PackedStringArray) -> String:
+	if names.size() <= 1:
+		return "".join(names)
+	var head := names.slice(0, names.size() - 1)
+	return "%s et %s" % [", ".join(head), names[names.size() - 1]]
 
 
 static func died_line(event: CombatantDiedEvent) -> String:

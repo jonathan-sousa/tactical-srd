@@ -39,6 +39,7 @@ static func with_roll(previous: AttackResult, roll: D20Roll) -> AttackResult:
 	result.weapon = previous.weapon
 	result.damage_type = previous.damage_type
 	result.bonus = previous.bonus
+	result.blessing = previous.blessing
 	result.target_armor_class = previous.target_armor_class
 	result.cover_bonus = previous.cover_bonus
 	result.advantage = previous.advantage

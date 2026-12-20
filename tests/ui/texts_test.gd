@@ -583,3 +583,37 @@ func test_condition_save_and_weapon_lines() -> void:
 	assert_str(HudTexts.on_hit_condition_line(weapon)).is_equal(
 		"Touché : sauvegarde de Constitution DD 11, ou Empoisonné jusqu'au début du prochain tour de l'attaquant."
 	)
+
+
+func test_bless_lines() -> void:
+	var thorgrim := Combatant.new(Fixtures.thorgrim_lvl1(), Combatant.Side.PLAYER, Vector2i.ZERO)
+	var rollo := Combatant.new(Fixtures.rollo_lvl1(), Combatant.Side.PLAYER, Vector2i.ONE)
+	var targets: Array[Combatant] = [thorgrim, rollo]
+	var cast := BlessCastEvent.new(thorgrim, Fixtures.bless(), targets, 1)
+	var expected := (
+		"Thorgrim lance Bénédiction (emplacement de niveau 1) sur Thorgrim et Rollo : +1d4 à leurs jets "
+		+ "d'attaque et de sauvegarde, tant qu'il garde sa Concentration (une minute au plus). Reste 1 emplacement."
+	)
+	assert_str(LogTexts.bless_cast_line(cast)).is_equal(expected)
+	(
+		assert_str(
+			LogTexts.concentration_lost_line(
+				ConcentrationLostEvent.new(thorgrim, ConcentrationLostEvent.DOWN, Fixtures.bless())
+			)
+		)
+		. is_equal("Thorgrim tombe : sa Concentration cesse, Bénédiction prend fin.")
+	)
+	(
+		assert_str(
+			LogTexts.concentration_lost_line(ConcentrationLostEvent.new(thorgrim, ConcentrationLostEvent.DAMAGE))
+		)
+		. is_equal("Le sort préparé de Thorgrim se dissipe.")
+	)
+	var rolls: Array[int] = [8]
+	var save := DeathSaveRolledEvent.new(rollo, D20Roll.new(Dice.RollMode.NORMAL, rolls, 8))
+	save.success = true
+	save.blessing = 2
+	assert_str(LogTexts.death_save_rolled_line(save)).is_equal(
+		"Jet contre la mort de Rollo : 8 + 2 = 10 (Bénédiction), réussite (0 réussite, 0 échec)."
+	)
+	assert_str(LogTexts.join_names(PackedStringArray(["A", "B", "C"]))).is_equal("A, B et C")
