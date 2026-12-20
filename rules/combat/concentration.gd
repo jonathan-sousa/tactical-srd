@@ -1,18 +1,25 @@
-## Concentration (SRD « Concentration ») : garder un sort préparé (action
-## Préparer avec Magie). Elle cesse :
+## Concentration (SRD « Concentration ») : garder un sort actif. Deux sorts
+## la demandent : un sort préparé (action Préparer avec Magie), gardé
+## jusqu'au début de son prochain tour (« which you can maintain up to the
+## start of your next turn »), et un sort à Concentration (Bénédiction,
+## SpellDef.concentration_rounds), gardé jusqu'à sa durée. Elle cesse :
+## - « Another Concentration Effect » : en lançant un autre sort qui la
+##   demande, ou en préparant un sort ;
 ## - « Damage. If you take damage, you must succeed on a Constitution saving
 ##   throw to maintain Concentration. The DC equals 10 or half the damage
 ##   taken (round down), whichever number is higher, up to a maximum DC of
 ##   30. » ;
 ## - « Incapacitated or Dead » : quand on tombe inconscient ou meurt ;
-## - au début de son prochain tour, pour un sort préparé (« which you can
-##   maintain up to the start of your next turn », voir Effect.CONCENTRATING).
-## Brisée, le sort préparé se dissipe : l'action préparée disparaît.
+## - à la fin de sa durée (Effect.CONCENTRATING expire).
+## Brisée, le sort se dissipe : l'action préparée disparaît, ou les effets du
+## sort sur ses cibles (EFFECTS) prennent fin.
 class_name Concentration
 extends RefCounted
 
 ## Raison de la sauvegarde de Constitution (SavingThrowRolledEvent.reason).
 const REASON := &"concentration"
+## Effets qui durent tant que dure la Concentration de leur `source`.
+const EFFECTS: Array[StringName] = [Effect.BLESSED]
 const MIN_DC := 10
 const MAX_DC := 30
 
@@ -49,12 +56,42 @@ static func after_damage(
 	)
 
 
-## La Concentration cesse : le sort préparé se dissipe.
+## `caster` commence à se concentrer sur `spell` (nul pour un sort préparé,
+## gardé jusqu'au début de son prochain tour) pendant `rounds` rounds : une
+## Concentration en cours cesse d'abord.
+static func begin(state: CombatState, caster: Combatant, spell: SpellDef, rounds: int) -> Array[CombatEvent]:
+	var events := lose(state, caster, ConcentrationLostEvent.REPLACED)
+	var effect: Effect
+	if rounds > 0:
+		effect = Effect.new(Effect.CONCENTRATING, caster, caster, Effect.Expiry.ROUND_REACHED, end_round(state, rounds))
+	else:
+		effect = Effect.new(Effect.CONCENTRATING, caster, caster, Effect.Expiry.START_OF_SOURCE_TURN)
+	effect.spell = spell
+	Effects.add_effect(state, effect)
+	return events
+
+
+## Le round où finit une Concentration de `rounds` rounds commencée
+## maintenant (au début du tour du lanceur ; voir Effects.expire_rounds).
+static func end_round(state: CombatState, rounds: int) -> int:
+	return state.round + rounds
+
+
+## La Concentration cesse : le sort préparé se dissipe, ou les effets du sort
+## sur ses cibles prennent fin.
 static func lose(state: CombatState, combatant: Combatant, reason: StringName) -> Array[CombatEvent]:
-	if not Effects.remove_effect(state, combatant, Effect.CONCENTRATING):
+	var concentrating := Effects.effect_on(state, combatant, Effect.CONCENTRATING)
+	if concentrating == null:
 		return []
-	Ready.clear_readied(state, combatant)
-	return [ConcentrationLostEvent.new(combatant, reason)]
+	Effects.remove_effect(state, combatant, Effect.CONCENTRATING)
+	if concentrating.spell == null:
+		Ready.clear_readied(state, combatant)
+	var events: Array[CombatEvent] = [ConcentrationLostEvent.new(combatant, reason, concentrating.spell)]
+	for effect: Effect in state.effects.duplicate():
+		if effect.source == combatant and EFFECTS.has(effect.id):
+			state.effects.erase(effect)
+			events.append(EffectEndedEvent.new(effect.target, effect.id))
+	return events
 
 
 static func _then(then: Callable, events: Array[CombatEvent], dice: Dice) -> Array[CombatEvent]:

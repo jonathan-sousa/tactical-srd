@@ -70,6 +70,13 @@ enum CastingTime { ACTION, BONUS_ACTION, REACTION }
 @export var healing_dice: String = ""
 ## Épargner les mourants : la cible, mourante, devient stable.
 @export var stabilizes: bool = false
+## Effet posé sur chaque créature visée, distinctes, tant que dure la
+## Concentration du lanceur (Bénédiction : Effect.BLESSED, voir BlessSpell) ;
+## vide pour un autre sort. Le nombre de cibles est celui des fléchettes.
+@export var target_effect: StringName = &""
+## Durée de la Concentration en rounds (une minute : 10), 0 pour un sort
+## sans Concentration.
+@export var concentration_rounds: int = 0
 
 
 ## Fléchettes du sort lancé à ce niveau.
@@ -92,6 +99,11 @@ func has_area() -> bool:
 ## Une créature visée fait une sauvegarde (voir SaveSpells).
 func has_target_save() -> bool:
 	return targeted and not has_attack_roll() and not has_area()
+
+
+## Un sort qui pose un effet sur ses cibles (voir BlessSpell).
+func has_target_effect() -> bool:
+	return not target_effect.is_empty()
 
 
 ## Un sort qui rend des PV ou stabilise (voir HealingSpells) : une seule

@@ -127,6 +127,7 @@ const FLOAT_MISS := "Raté !"
 ## Sauvegarde réussie contre une zone d'effet : la moitié des dégâts.
 const FLOAT_SAVED := "Réussi !"
 const FLOAT_SHIELD := "Bouclier !"
+const FLOAT_BLESSED := "Béni !"
 const FLOAT_CRITICAL := "Critique !"
 
 const DAMAGE_TYPES: Dictionary[DamageType.Type, String] = {
@@ -456,6 +457,9 @@ const MENU_SPELLS := "Sorts"
 const SPELL_SLOTS := "Emplacements de sort"
 ## Bulle d'un sort mineur (SRD « Cantrips »).
 const SPELL_AT_WILL := "À volonté, sans emplacement de sort."
+## Le d4 de Bénédiction, dans le détail d'un jet.
+const BLESSING := "Bénédiction"
+const BLESS_SPELL_LINE := "Jusqu'à %s en vue à %s, vous compris : +%s à leurs jets d'attaque et de sauvegarde. Concentration, une minute au plus."
 ## Le sort de niveau 1 d'Initié à la magie, tant que son usage reste.
 const SPELL_FREE_CAST := "%s : une fois sans emplacement (revient au repos long)."
 ## Bulle d'un sort sans ennemi à viser.

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpellDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/spell_def.gd" id="1_spell"]
+
+[resource]
+script = ExtResource("1_spell")
+id = &"bless"
+display_name = "Bénédiction"
+verbal = true
+somatic = true
+level = 1
+casting_time = 0
+range_feet = 30
+darts = 3
+darts_per_level = 1
+damage_dice = ""
+target_effect = &"blessed"
+concentration_rounds = 10

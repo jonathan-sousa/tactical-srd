@@ -25,10 +25,14 @@ static func readied_plan(state: CombatState, combatant: Combatant) -> ReadiedPla
 	return state.readied_plans.get(combatant)
 
 
-## L'action préparée est jouée : elle n'est plus prête.
+## L'action préparée est jouée : elle n'est plus prête, ni la
+## Concentration qui gardait son sort (pas celle d'un autre sort, comme
+## Bénédiction).
 static func clear_readied(state: CombatState, combatant: Combatant) -> void:
 	Effects.remove_effect(state, combatant, Effect.READIED)
-	Effects.remove_effect(state, combatant, Effect.CONCENTRATING)
+	var concentrating := Effects.effect_on(state, combatant, Effect.CONCENTRATING)
+	if concentrating != null and concentrating.spell == null:
+		Effects.remove_effect(state, combatant, Effect.CONCENTRATING)
 	state.readied_plans.erase(combatant)
 
 

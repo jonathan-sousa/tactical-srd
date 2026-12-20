@@ -59,7 +59,7 @@ static func spells_of(combatant: Combatant) -> Array[SpellDef]:
 
 ## Cibles à choisir pour `spell` lancé à son niveau : une par fléchette,
 ## une seule pour un jet d'attaque ou des soins, aucune pour un sort de
-## zone.
+## zone ; pour un sort qui pose un effet (Bénédiction), c'est un maximum.
 static func targets_for(p_spell: SpellDef) -> int:
 	if p_spell.has_area():
 		return 0
@@ -69,10 +69,14 @@ static func targets_for(p_spell: SpellDef) -> int:
 
 
 ## Créature que `p_spell` peut viser (voir MagicMissile, SpellAttacks,
-## HealingSpells, SaveSpells).
+## HealingSpells, SaveSpells, BlessSpell). Charmé, on ne vise pas son
+## charmeur d'un sort qui nuit.
 static func validate_target(state: CombatState, caster: Combatant, p_spell: SpellDef, target: Combatant) -> StringName:
-	if target != null and Conditions.is_charmed_by(state, caster, target):
+	var harmful := not p_spell.is_healing() and not p_spell.has_target_effect()
+	if target != null and harmful and Conditions.is_charmed_by(state, caster, target):
 		return CHARMED_BY_TARGET
+	if p_spell.has_target_effect():
+		return BlessSpell.validate_target(state, caster, p_spell, target)
 	if p_spell.has_attack_roll():
 		return SpellAttacks.validate_target(state, caster, p_spell, target)
 	if p_spell.is_healing():
@@ -156,7 +160,14 @@ func _validate(state: CombatState) -> StringName:
 		var reason := cast_reason(state, actor, spell)
 		if not reason.is_empty():
 			return reason
-	if targets.size() != targets_for(spell):
+	if spell.has_target_effect():
+		# Jusqu'à `targets_for` créatures, chacune une seule fois.
+		if targets.is_empty() or targets.size() > targets_for(spell):
+			return INVALID_CHOICE
+		for i in targets.size():
+			if targets.find(targets[i]) != i:
+				return INVALID_CHOICE
+	elif targets.size() != targets_for(spell):
 		return INVALID_CHOICE
 	if spell.has_area() != Area.DIRECTIONS.has(direction):
 		return INVALID_CHOICE
@@ -185,6 +196,9 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		return events
 	if spell.is_healing():
 		events.append_array(HealingSpells.cast(state, actor, spell, targets[0], free_cast, dice))
+		return events
+	if spell.has_target_effect():
+		events.append_array(BlessSpell.cast(state, actor, spell, targets, free_cast))
 		return events
 	if spell.has_target_save():
 		events.append_array(SaveSpells.cast(state, actor, spell, targets[0], dice))

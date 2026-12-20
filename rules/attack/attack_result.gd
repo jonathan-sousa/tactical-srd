@@ -10,6 +10,8 @@ var weapon: WeaponDef
 ## Jet d'attaque : le d20, et le bonus qui s'y ajoute (total()).
 var roll: D20Roll
 var bonus: int
+## Le d4 de Bénédiction, compris dans `bonus` ; 0 sans Bénédiction.
+var blessing: int = 0
 ## CA de la cible, abri compris.
 var target_armor_class: int
 ## Bonus d'abri ajouté à la CA de la cible (0 ou +2).

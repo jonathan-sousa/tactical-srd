@@ -194,13 +194,17 @@ func _start_aiming(spell: SpellDef, charges: int) -> void:
 
 ## Créatures que les fléchettes peuvent viser maintenant. Les soins
 ## peuvent viser le lanceur, et n'entourent que les alliés blessés ou à
-## terre : on peut soigner un ennemi, mais on ne le propose pas.
+## terre : on peut soigner un ennemi, mais on ne le propose pas. Bénédiction
+## entoure les alliés, le lanceur compris, pas encore choisis.
 func _magic_candidates() -> Array[Combatant]:
 	var found: Array[Combatant] = []
 	var spell := PlayerOptions.aimed_spell(session)
 	for combatant in session.state.combatants:
 		if spell.is_healing():
 			if combatant.side != session.player.side or combatant.hp >= combatant.definition.max_hp:
+				continue
+		elif spell.has_target_effect():
+			if combatant.side != session.player.side or session.magic_targets.has(combatant):
 				continue
 		elif combatant == session.player:
 			continue
@@ -214,17 +218,16 @@ func _magic_candidates() -> Array[Combatant]:
 func _aim_dart(cell: Vector2i) -> void:
 	var target := session.state.combatant_at(cell)
 	var spell := PlayerOptions.aimed_spell(session)
-	if (
-		target == null
-		or (target == session.player and not spell.is_healing())
-		or not CastSpellAction.validate_target(session.state, session.player, spell, target).is_empty()
-	):
+	if target == null or not _magic_candidates().has(target):
 		stop_aiming()
 		return
 	session.magic_targets.append(target)
 	var darts := PlayerOptions.aimed_darts(session)
-	if session.magic_targets.size() < darts:
+	# Bénédiction part aussi quand il ne reste plus personne à bénir.
+	var more := not spell.has_target_effect() or not _magic_candidates().is_empty()
+	if session.magic_targets.size() < darts and more:
 		hud.set_hint(HudTexts.magic_aim_hint(spell, session.magic_targets, darts))
+		session.board.aim_cells = PlayerOptions.token_cells(session, _magic_candidates())
 		return
 	var cast: Action
 	if session.magic_spell != null:

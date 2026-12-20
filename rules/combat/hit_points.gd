@@ -141,9 +141,12 @@ static func _take_damage(
 
 ## Jet contre la mort au début du tour d'un combattant mourant. Avec
 ## l'Inspiration héroïque, un échec ouvre une décision : relancer ou non.
+## Béni, il ajoute le d4 de Bénédiction (un jet de sauvegarde) ; le 1 et le
+## 20 se lisent sur le d20.
 static func roll_death_save(state: CombatState, combatant: Combatant, dice: Dice) -> Array[CombatEvent]:
+	var blessing := BlessSpell.bonus(state, combatant, dice)
 	var test := D20Test.new(
-		combatant, D20Test.Kind.SAVING_THROW, D20Test.DEATH_SAVE, Dice.RollMode.NORMAL, 0, DEATH_SAVE_DC
+		combatant, D20Test.Kind.SAVING_THROW, D20Test.DEATH_SAVE, Dice.RollMode.NORMAL, blessing, DEATH_SAVE_DC
 	)
 	test.finish = func(rolled: D20Test, _dice: Dice) -> Array[CombatEvent]:
 		return resolve_death_save(state, combatant, rolled)
@@ -167,7 +170,7 @@ static func resolve_death_save(state: CombatState, combatant: Combatant, test: D
 		revived.append_array(state.check_end())
 		return revived
 
-	var success := natural >= DEATH_SAVE_DC
+	var success := natural != 1 and test.total() >= DEATH_SAVE_DC
 	if success:
 		combatant.death_save_successes += 1
 	else:
@@ -175,6 +178,7 @@ static func resolve_death_save(state: CombatState, combatant: Combatant, test: D
 	var save := DeathSaveRolledEvent.new(combatant, roll)
 	save.success = success
 	save.lucky = test.is_lucky()
+	save.blessing = test.bonus
 	var events: Array[CombatEvent] = [save]
 	events.append_array(_check_death_saves(state, combatant))
 	return events
@@ -205,8 +209,10 @@ static func _die(state: CombatState, combatant: Combatant, reason: StringName) -
 	combatant.stable = false
 	# Ceux qu'il agrippait sont libres ; on l'annonce avant sa mort.
 	var released := Grappling.release_grapples_of(state, combatant, GrappleEndedEvent.GRAPPLER_DOWN)
-	# Les effets sur un mort, ou qui devaient finir à son tour, n'ont plus
+	# Sa Concentration cesse (Bénédiction prend fin pour tous) ; les autres
+	# effets sur un mort, ou qui devaient finir à son tour, n'ont plus
 	# d'objet.
+	released.append_array(Concentration.lose(state, combatant, ConcentrationLostEvent.DOWN))
 	Effects.remove_all_of(state, combatant)
 	var events := released
 	events.append(CombatantDiedEvent.new(combatant, reason))

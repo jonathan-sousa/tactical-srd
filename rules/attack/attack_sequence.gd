@@ -65,6 +65,9 @@ static func begin(
 	):
 		events.append(EffectEndedEvent.new(target, Effect.HELPED))
 
+	# Bénédiction : son d4 s'ajoute au jet, lancé avant le d20.
+	prepared.blessing = BlessSpell.bonus(state, attacker, dice)
+	prepared.bonus += prepared.blessing
 	var test := D20Test.new(
 		attacker, D20Test.Kind.ATTACK, D20Test.ATTACK, advantage.mode, prepared.bonus, prepared.target_armor_class
 	)
