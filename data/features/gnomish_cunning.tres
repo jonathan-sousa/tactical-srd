@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SavingThrowAdvantageFeature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/saving_throw_advantage_feature.gd" id="1_feature"]
+
+[resource]
+script = ExtResource("1_feature")
+id = &"gnomish_cunning"
+display_name = "Ruse gnome"
+description = "avantage aux jets de sauvegarde d'Intelligence, de Sagesse et de Charisme."
+abilities = Array[int]([3, 4, 5])

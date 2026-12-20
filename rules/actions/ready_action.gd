@@ -173,8 +173,9 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		events.append(MagicAction.spend_charges(state, actor, item, charges, dice))
 	if response == CastSpellAction.ID:
 		plan.spell = spell
+		var slot_spent := not spell.is_cantrip() and CastSpellAction.free_cast_of(actor, spell) == null
 		events.append_array(CastSpellAction.begin_casting(state, actor, spell))
-		if not spell.is_cantrip():
+		if slot_spent:
 			events.append(SpellSlotSpentEvent.new(actor, spell, actor.uses_left(Feature.SPELLCASTING)))
 	events.append_array(Ready.ready(state, plan))
 	if response == MagicAction.ID or response == CastSpellAction.ID:

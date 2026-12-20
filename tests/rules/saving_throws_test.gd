@@ -24,7 +24,7 @@ func _fight() -> void:
 	var fighter := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
 	Fixtures.remove_feature(fighter, Feature.HEROIC_INSPIRATION)
-	var party: Array[CharacterDef] = [fighter, Fixtures.sorcerer_lvl1()]
+	var party: Array[CharacterDef] = [fighter, Fixtures.malevir_lvl1()]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblins), party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	_state.start(_dice([20, 2, 2]))
@@ -58,10 +58,10 @@ func test_each_ability_adds_its_own_bonus() -> void:
 
 func test_proficient_saves_add_the_proficiency_bonus() -> void:
 	_fight()
-	# Ensorceleur : Constitution 14 (+2) et Charisme 15 (+2), maîtrisés (+2).
-	assert_int(SavingThrows.bonus(_sorcerer, Abilities.Ability.CONSTITUTION)).is_equal(4)
+	# Malevir : Constitution 16 (+3) et Charisme 15 (+2), maîtrisés (+2).
+	assert_int(SavingThrows.bonus(_sorcerer, Abilities.Ability.CONSTITUTION)).is_equal(5)
 	assert_int(SavingThrows.bonus(_sorcerer, Abilities.Ability.CHARISMA)).is_equal(4)
-	# Sagesse 12 (+1), non maîtrisée.
+	# Sagesse 13 (+1), non maîtrisée.
 	assert_int(SavingThrows.bonus(_sorcerer, Abilities.Ability.WISDOM)).is_equal(1)
 
 

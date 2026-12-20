@@ -1,29 +1,33 @@
 ## Sorts de soins du Clerc (HealingSpells) : Soins (au contact, 2d8 +
 ## Sagesse), Mot de guérison (action bonus, 60 ft, 2d4 + Sagesse),
-## Épargner les mourants (sort mineur, 15 ft, stabilise). Sagesse du Clerc :
-## 15, soit +2. Un seul emplacement de sort par tour (SRD « One Spell with a
-## Spell Slot per Turn »).
+## Épargner les mourants (sort mineur, 15 ft, stabilise). Sagesse de
+## Thorgrim : 17, soit +3. Un seul emplacement de sort par tour (SRD « One
+## Spell with a Spell Slot per Turn »). Thorgrim lance aussi Soins une fois
+## sans emplacement (Magic Initiate) : sauf dans les tests de ce don, cet
+## usage est déjà pris.
 extends "res://tests/helpers/rules_suite.gd"
 
 var _fighter: Combatant
 var _cleric: Combatant
 
 
-## Clerc (joue en premier) en (1, 2), Guerrier en `fighter_cell`, un
-## gobelin loin.
-func _fight(fighter_cell: Vector2i = Vector2i(1, 1)) -> void:
+## Thorgrim (joue en premier) en (1, 2), Guerrier en `fighter_cell`, un
+## gobelin loin. `free_cast` : l'usage de Magic Initiate reste.
+func _fight(fighter_cell: Vector2i = Vector2i(1, 1), free_cast: bool = false) -> void:
 	var starts: Array[Vector2i] = [fighter_cell, Vector2i(1, 2)]
 	var goblins: Array[Vector2i] = [Vector2i(28, 7)]
 	var fighter := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
 	Fixtures.remove_feature(fighter, Feature.HEROIC_INSPIRATION)
-	var party: Array[CharacterDef] = [fighter, Fixtures.cleric_lvl1()]
+	var party: Array[CharacterDef] = [fighter, Fixtures.thorgrim_lvl1()]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(30, 8), starts, goblins), party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	_state.start(_dice([2, 20, 2]))
 	_fighter = _state.combatants[0]
 	_cleric = _state.combatants[1]
 	assert_object(_state.active()).is_same(_cleric)
+	if not free_cast:
+		_cleric.spend_use(Feature.MAGIC_INITIATE_CLERIC)
 
 
 func _spell(id: StringName) -> SpellDef:
@@ -62,10 +66,10 @@ func test_cure_wounds_heals_two_d8_plus_wisdom_and_spends_a_slot() -> void:
 	_fighter.hp = 1
 	var events := _run(_cast(&"cure_wounds", _fighter), [3, 4])
 	var healed := _events_of(events, SpellHealedEvent)[0] as SpellHealedEvent
-	assert_int(healed.amount).is_equal(9)
-	assert_int(healed.roll.total).is_equal(9)
-	assert_int(_fighter.hp).is_equal(10)
-	assert_int(healed.hp_after).is_equal(10)
+	assert_int(healed.amount).is_equal(10)
+	assert_int(healed.roll.total).is_equal(10)
+	assert_int(_fighter.hp).is_equal(11)
+	assert_int(healed.hp_after).is_equal(11)
 	assert_object(healed.target).is_same(_fighter)
 	assert_int(healed.slots_left).is_equal(1)
 	assert_int(_cleric.uses_left(Feature.SPELLCASTING)).is_equal(1)
@@ -78,7 +82,7 @@ func test_healing_never_goes_past_the_maximum() -> void:
 	_fighter.hp = 10
 	var events := _run(_cast(&"cure_wounds", _fighter), [8, 8])
 	var healed := _events_of(events, SpellHealedEvent)[0] as SpellHealedEvent
-	assert_int(healed.roll.total).is_equal(18)
+	assert_int(healed.roll.total).is_equal(19)
 	assert_int(healed.amount).is_equal(2)
 	assert_int(_fighter.hp).is_equal(12)
 
@@ -93,7 +97,7 @@ func test_the_cleric_can_cure_their_own_wounds() -> void:
 	_fight()
 	_cleric.hp = 2
 	_run(_cast(&"cure_wounds", _cleric), [1, 1])
-	assert_int(_cleric.hp).is_equal(6)
+	assert_int(_cleric.hp).is_equal(7)
 
 
 func test_a_healing_spell_can_target_an_enemy() -> void:
@@ -108,7 +112,7 @@ func test_healing_wakes_a_dying_creature_who_stays_prone() -> void:
 	_fight()
 	_down_fighter(2)
 	_run(_cast(&"cure_wounds", _fighter), [1, 2])
-	assert_int(_fighter.hp).is_equal(5)
+	assert_int(_fighter.hp).is_equal(6)
 	assert_bool(_fighter.is_down()).is_false()
 	assert_int(_fighter.death_save_failures).is_equal(0)
 	assert_bool(Effects.has_effect(_state, _fighter, Effect.PRONE)).is_true()
@@ -121,9 +125,9 @@ func test_a_dead_creature_cannot_be_healed() -> void:
 	assert_str(_cast(&"cure_wounds", _fighter).validate(_state)).is_equal(Action.TARGET_DEAD)
 
 
-func test_the_average_of_cure_wounds_is_eleven() -> void:
+func test_the_average_of_cure_wounds_is_twelve() -> void:
 	_fight()
-	assert_float(HealingSpells.expected_healing(_cleric, _spell(&"cure_wounds"))).is_equal(11.0)
+	assert_float(HealingSpells.expected_healing(_cleric, _spell(&"cure_wounds"))).is_equal(12.0)
 
 
 # --- Mot de guérison ---------------------------------------------------------
@@ -135,7 +139,7 @@ func test_healing_word_is_a_bonus_action_at_sixty_feet() -> void:
 	var cast := _cast(&"healing_word", _fighter)
 	assert_int(cast.cost(_state)).is_equal(Action.Cost.BONUS_ACTION)
 	var events := _run(cast, [2, 3])
-	assert_int((_events_of(events, SpellHealedEvent)[0] as SpellHealedEvent).amount).is_equal(7)
+	assert_int((_events_of(events, SpellHealedEvent)[0] as SpellHealedEvent).amount).is_equal(8)
 	assert_bool(_state.bonus_action_used).is_true()
 	assert_bool(_state.action_used).is_false()
 
@@ -230,3 +234,52 @@ func test_a_healing_spell_is_recorded_and_read_back() -> void:
 	assert_object(read.spell).is_same(_spell(&"cure_wounds"))
 	assert_object(read.targets[0]).is_same(_fighter)
 	assert_dict(entry).not_contains_keys(["direction"])
+
+
+# --- Magic Initiate (Clerc) --------------------------------------------------
+
+
+func test_magic_initiate_casts_cure_wounds_once_without_a_slot() -> void:
+	_fight(Vector2i(1, 1), true)
+	_fighter.hp = 1
+	var events := _run(_cast(&"cure_wounds", _fighter), [1, 1])
+	var healed := _events_of(events, SpellHealedEvent)[0] as SpellHealedEvent
+	assert_str(healed.free_cast.id).is_equal(Feature.MAGIC_INITIATE_CLERIC)
+	assert_int(healed.slots_left).is_equal(2)
+	assert_int(_cleric.uses_left(Feature.MAGIC_INITIATE_CLERIC)).is_equal(0)
+	assert_int(_cleric.uses_left(Feature.SPELLCASTING)).is_equal(2)
+
+
+func test_the_free_cast_is_not_the_spell_slot_of_the_turn() -> void:
+	_fight(Vector2i(1, 1), true)
+	_fighter.hp = 1
+	_run(_cast(&"healing_word", _fighter), [1, 1])
+	assert_str(_cast(&"cure_wounds", _fighter).validate(_state)).is_empty()
+	_run(_cast(&"cure_wounds", _fighter), [1, 1])
+	assert_int(_cleric.uses_left(Feature.SPELLCASTING)).is_equal(1)
+
+
+func test_once_the_free_cast_is_used_cure_wounds_takes_a_slot() -> void:
+	_fight(Vector2i(1, 1), true)
+	_fighter.hp = 1
+	_run(_cast(&"cure_wounds", _fighter), [1, 1])
+	_state.action_used = false
+	var events := _run(_cast(&"cure_wounds", _fighter), [1, 1])
+	assert_object((_events_of(events, SpellHealedEvent)[0] as SpellHealedEvent).free_cast).is_null()
+	assert_int(_cleric.uses_left(Feature.SPELLCASTING)).is_equal(1)
+
+
+func test_the_free_cast_only_works_for_its_spell() -> void:
+	_fight(Vector2i(1, 1), true)
+	_fighter.hp = 1
+	var events := _run(_cast(&"healing_word", _fighter), [1, 1])
+	assert_object((_events_of(events, SpellHealedEvent)[0] as SpellHealedEvent).free_cast).is_null()
+	assert_int(_cleric.uses_left(Feature.MAGIC_INITIATE_CLERIC)).is_equal(1)
+
+
+func test_a_long_rest_restores_the_free_cast() -> void:
+	var thorgrim := Fixtures.thorgrim_lvl1()
+	var member := PartyMember.fresh(thorgrim)
+	member.resources[Feature.MAGIC_INITIATE_CLERIC] = 0
+	LongRest.take(member, thorgrim, _dice([]))
+	assert_int(member.resources[Feature.MAGIC_INITIATE_CLERIC]).is_equal(1)

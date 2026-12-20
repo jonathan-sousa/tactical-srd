@@ -20,6 +20,8 @@ const SECOND_WIND := "Second souffle"
 const HEROIC_INSPIRATION := "Inspiration héroïque"
 const LUCK_NOTE := " (Chance : 1 relancé)"
 const OFF_HAND_HINT := "Main libre (action bonus) : "
+## L'attaque de la main libre faite dans l'action Attaque (maîtrise Nick).
+const OFF_HAND_NICK_HINT := "Main libre (Nick, sans action bonus) : "
 const HELP_ARMED_HINT := "Aider : cliquez un ennemi ou un allié mourant au contact, ou un allié en vue (clic ailleurs pour annuler)."
 const DEATH_SAVES := "Jets contre la mort"
 const UNCONSCIOUS_TURN := "Inconscient : jet contre la mort au début de chaque tour."
@@ -324,6 +326,7 @@ const PROPERTY_NAMES: Dictionary[StringName, String] = {
 	WeaponDef.TWO_HANDED: "Deux mains",
 	WeaponDef.VERSATILE: "Polyvalente",
 	WeaponDef.AMMUNITION: "Munitions",
+	WeaponDef.LOADING: "Chargement",
 }
 
 ## Raisons d'avantage ou de désavantage, affichées après le jet.
@@ -444,6 +447,8 @@ const MENU_SPELLS := "Sorts"
 const SPELL_SLOTS := "Emplacements de sort"
 ## Bulle d'un sort mineur (SRD « Cantrips »).
 const SPELL_AT_WILL := "À volonté, sans emplacement de sort."
+## Le sort de niveau 1 d'Initié à la magie, tant que son usage reste.
+const SPELL_FREE_CAST := "%s : une fois sans emplacement (revient au repos long)."
 ## Bulle d'un sort sans ennemi à viser.
 const SPELL_NO_TARGET := "Aucun ennemi à portée."
 ## Portée d'un sort de contact (Poigne électrique).
@@ -507,7 +512,7 @@ const COST_NAMES: Dictionary[Action.Cost, String] = {
 	Action.Cost.MOVEMENT: COST_MOVEMENT,
 	Action.Cost.FREE: COST_FREE,
 }
-const OFF_HAND_REMINDER_TOOLTIP := "Après une attaque avec une arme légère, cliquez à nouveau sur l'ennemi : attaque de la main libre, par une action bonus."
+const OFF_HAND_REMINDER_TOOLTIP := "Après une attaque avec une arme légère, cliquez à nouveau sur l'ennemi : attaque de la main libre, par une action bonus (sans elle avec la maîtrise Nick)."
 const PREVIEW_HIDE_CELLS := "Cases violettes : hors de vue de tous les ennemis."
 const PREVIEW_HIDE_HERE := "Ici, personne ne vous voit : vous pouvez vous cacher."
 const PREVIEW_HELP := "Cibles possibles entourées."
@@ -768,9 +773,12 @@ static func unit_body(combatant: Combatant, effect_ids: Array[StringName], dista
 
 ## Prévision d'une attaque, d'après le moteur, en lignes courtes :
 ## « 55 % pour toucher · 9 à 15 dégâts », puis ce qui la modifie.
-static func attack_tooltip(weapon: WeaponDef, estimate: AttackEstimate, off_hand: bool) -> String:
+static func attack_tooltip(weapon: WeaponDef, estimate: AttackEstimate, off_hand: bool, nick: bool = false) -> String:
 	var lines: PackedStringArray = []
-	lines.append(colored((OFF_HAND_HINT if off_hand else "") + weapon.display_name, Palette.MUTED))
+	var hint := ""
+	if off_hand:
+		hint = OFF_HAND_NICK_HINT if nick else OFF_HAND_HINT
+	lines.append(colored(hint + weapon.display_name, Palette.MUTED))
 	(
 		lines
 		. append(

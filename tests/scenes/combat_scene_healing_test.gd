@@ -5,11 +5,15 @@
 extends "res://tests/helpers/combat_scene_suite.gd"
 
 
-## Le Guerrier en (0, 0), le Clerc en (1, 0), qui joue d'abord ; le
-## gobelin au loin.
-func _start_with_cleric(dice: Array = []) -> void:
-	await _start_party([&"fighter_lvl1", &"cleric_lvl1"], [15, 20, 1] + dice)
+## Le Guerrier en (0, 0), Thorgrim en (1, 0), qui joue d'abord ; le
+## gobelin au loin. `free_cast` : il garde son Soins sans emplacement
+## (Magic Initiate), sinon déjà pris.
+func _start_with_cleric(dice: Array = [], free_cast: bool = false) -> void:
+	await _start_party([&"fighter_lvl1", &"thorgrim_lvl1"], [15, 20, 1] + dice)
 	assert_object(_scene.session.player).is_same(_cleric())
+	if not free_cast:
+		_cleric().spend_use(Feature.MAGIC_INITIATE_CLERIC)
+		_hud().refresh()
 
 
 func _cleric() -> Combatant:
@@ -26,7 +30,7 @@ func _log_text() -> String:
 
 
 func test_cure_wounds_heals_the_ally_who_is_clicked() -> void:
-	# 2d8 : 4 + 4, + 2 de Sagesse.
+	# 2d8 : 4 + 4, + 3 de Sagesse.
 	await _start_with_cleric([4, 4])
 	var fighter := _fighter()
 	fighter.hp = 2
@@ -39,17 +43,17 @@ func test_cure_wounds_heals_the_ally_who_is_clicked() -> void:
 	assert_array(_board().aim_cells).contains_exactly([fighter.cell])
 	_hover().on_cell_hovered(fighter.cell)
 	await _runner.simulate_frames(1)
-	assert_str(_tooltip().text()).contains("Soins : regagne 2d8 + 2 PV (11 en moyenne).")
+	assert_str(_tooltip().text()).contains("Soins : regagne 2d8 + 3 PV (12 en moyenne).")
 	_flows().on_cell_clicked(fighter.cell)
 	await _settle()
 	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.NONE)
 	assert_int(fighter.hp).is_equal(12)
 	assert_int(_cleric().uses_left(Feature.SPELLCASTING)).is_equal(1)
-	assert_str(_log_text()).contains("Clerc lance Soins sur Guerrier (emplacement de niveau 1) : +10 PV")
+	assert_str(_log_text()).contains("Thorgrim lance Soins sur Guerrier (emplacement de niveau 1) : +10 PV")
 
 
 func test_the_cleric_can_heal_their_own_wounds() -> void:
-	# 2d4 : 1 + 1, + 2.
+	# 2d4 : 1 + 1, + 3.
 	await _start_with_cleric([1, 1])
 	_cleric().hp = 3
 	_hud().refresh()
@@ -58,8 +62,8 @@ func test_the_cleric_can_heal_their_own_wounds() -> void:
 	assert_array(_board().aim_cells).contains_exactly([_cleric().cell])
 	_flows().on_cell_clicked(_cleric().cell)
 	await _settle()
-	assert_int(_cleric().hp).is_equal(7)
-	assert_str(_log_text()).contains("Clerc lance Mot de guérison sur soi")
+	assert_int(_cleric().hp).is_equal(8)
+	assert_str(_log_text()).contains("Thorgrim lance Mot de guérison sur soi")
 
 
 func test_healing_a_downed_ally_wakes_them_up() -> void:
@@ -71,7 +75,7 @@ func test_healing_a_downed_ally_wakes_them_up() -> void:
 	await _runner.simulate_frames(1)
 	_flows().on_cell_clicked(fighter.cell)
 	await _settle()
-	assert_int(fighter.hp).is_equal(6)
+	assert_int(fighter.hp).is_equal(7)
 	assert_str(_log_text()).contains("Guerrier reprend connaissance, à terre.")
 
 
@@ -116,4 +120,21 @@ func test_spare_the_dying_stabilizes_a_dying_ally() -> void:
 	await _settle()
 	assert_bool(fighter.stable).is_true()
 	assert_int(_cleric().uses_left(Feature.SPELLCASTING)).is_equal(2)
-	assert_str(_log_text()).contains("Clerc lance Épargner les mourants sur Guerrier : stabilisé")
+	assert_str(_log_text()).contains("Thorgrim lance Épargner les mourants sur Guerrier : stabilisé")
+
+
+## Magic Initiate : le premier Soins part sans emplacement ; le journal et
+## la bulle du sort le disent.
+func test_the_first_cure_wounds_takes_no_slot() -> void:
+	await _start_with_cleric([1, 1], true)
+	_fighter().hp = 2
+	_hud().refresh()
+	_spell_button(1).mouse_entered.emit()
+	await _runner.simulate_frames(1)
+	assert_str(_action_tip().text()).contains(Texts.SPELL_FREE_CAST % "Magic Initiate (Clerc)")
+	_spell_button(1).pressed.emit()
+	await _runner.simulate_frames(1)
+	_flows().on_cell_clicked(_fighter().cell)
+	await _settle()
+	assert_int(_cleric().uses_left(Feature.SPELLCASTING)).is_equal(2)
+	assert_str(_log_text()).contains("Thorgrim lance Soins sur Guerrier (Magic Initiate, sans emplacement) : +5 PV")

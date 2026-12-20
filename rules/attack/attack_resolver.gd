@@ -122,12 +122,9 @@ static func _apply_roll(result: AttackResult, roll: D20Roll) -> void:
 
 
 static func _weapon_damage_expression(result: AttackResult) -> DiceExpression:
-	var weapon_dice := result.weapon.base_damage()
+	var weapon_dice := WeaponDamage.dice(result.attacker, result.weapon, result.ranged)
 	assert(weapon_dice != null, "Dés de dégâts invalides pour %s : %s" % [result.weapon.id, result.weapon.damage_dice])
-	var modifier := result.attacker.damage_modifier(result.weapon)
-	# Main libre : pas de modificateur, sauf s'il est négatif.
-	if result.off_hand:
-		modifier = mini(modifier, 0)
+	var modifier := WeaponDamage.modifier(result.attacker, result.weapon, result.off_hand)
 	var expression := weapon_dice.with_modifier(modifier)
 	if result.critical:
 		expression = expression.with_doubled_dice()

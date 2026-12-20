@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MagicInitiateFeature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/magic_initiate_feature.gd" id="1_feature"]
+[ext_resource type="Resource" path="res://data/spells/shield.tres" id="2_spell"]
+
+[resource]
+script = ExtResource("1_feature")
+id = &"magic_initiate_wizard"
+display_name = "Magic Initiate (Magicien)"
+short_name = "Magic Initiate"
+description = "lance Bouclier une fois sans emplacement de sort ; l'usage revient au repos long."
+uses = 1
+spell = ExtResource("2_spell")

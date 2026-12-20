@@ -22,6 +22,10 @@ const THROWN := &"thrown"
 const TWO_HANDED := &"two_handed"
 const VERSATILE := &"versatile"
 const AMMUNITION := &"ammunition"
+## Chargement : un seul projectile par action, action bonus ou réaction.
+## Sans effet tant qu'une action ne donne qu'une attaque (la 2.0 s'arrête au
+## niveau 2, avant l'Attaque supplémentaire).
+const LOADING := &"loading"
 
 # Maîtrises d'arme (Weapon Mastery) du SRD 5.2.1.
 ## Écorchure : un échec inflige quand même le modificateur de caractéristique.
@@ -53,6 +57,9 @@ static var _unarmed: WeaponDef
 @export var category: Category = Category.SIMPLE
 ## Dés de dégâts sans modificateur, par exemple "2d6".
 @export var damage_dice: String = "1d4"
+## Dés de la propriété Polyvalente, maniée à deux mains au corps à corps
+## (« 1d10 » pour l'épée longue), vide sinon (voir WeaponDamage).
+@export var versatile_damage_dice: String = ""
 @export var damage_type: DamageType.Type = DamageType.Type.BLUDGEONING
 ## Caractéristique utilisée pour l'attaque et les dégâts.
 @export var ability: Abilities.Ability = Abilities.Ability.STRENGTH

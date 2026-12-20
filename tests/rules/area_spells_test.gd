@@ -12,7 +12,7 @@ const EAST := Vector2i(1, 0)
 var _sorcerer: Combatant
 
 
-## L'Ensorceleur en (2, 3), qui joue en premier (20 à l'initiative), puis
+## Malevir en (2, 3), qui joue en premier (20 à l'initiative), puis
 ## `allies` (dés d'initiative `ally_rolls`), puis les gobelins de
 ## `goblin_cells` (dés `goblin_rolls`), tous à 40 PV.
 func _fight(
@@ -23,7 +23,11 @@ func _fight(
 	ally_rolls: Array = [],
 	blocked: Array[Vector2i] = [],
 ) -> void:
-	var party: Array[CharacterDef] = [Fixtures.sorcerer_lvl1()]
+	# Malevir prépare Mains brûlantes ; Vague tonnante, ajoutée ici, est
+	# l'autre forme de zone du jeu.
+	var sorcerer := Fixtures.malevir_lvl1()
+	sorcerer.spells.append(Fixtures.thunderwave())
+	var party: Array[CharacterDef] = [sorcerer]
 	party.append_array(allies)
 	var starts: Array[Vector2i] = [SORCERER_CELL]
 	starts.append_array(ally_cells)

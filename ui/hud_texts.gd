@@ -113,6 +113,9 @@ static func spell_tooltip(combatant: Combatant, spell: SpellDef) -> String:
 				)
 			)
 		)
+		var free_cast := Features.free_cast_feature(combatant, spell)
+		if free_cast != null:
+			lines.append(Texts.SPELL_FREE_CAST % free_cast.display_name)
 	return "\n".join(lines)
 
 
@@ -364,7 +367,8 @@ static func attack_detail(weapon_name: String, knock_out: bool) -> String:
 ## Fiche d'une arme pour l'infobulle : bonus, dégâts, portée, propriétés,
 ## maîtrise, et ce qui la gêne (non maîtrisée, trop lourde).
 static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
-	var expression := weapon.base_damage().with_modifier(combatant.damage_modifier(weapon))
+	var dice := WeaponDamage.dice(combatant, weapon, weapon.kind == WeaponDef.Kind.RANGED)
+	var expression := dice.with_modifier(combatant.damage_modifier(weapon))
 	var lines: PackedStringArray = [
 		(
 			"%s : %s au toucher, %s dégâts %s"
@@ -393,7 +397,10 @@ static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
 		)
 	var properties: PackedStringArray = []
 	for property in weapon.properties:
-		properties.append(Texts.PROPERTY_NAMES.get(property, str(property)))
+		var property_name: String = Texts.PROPERTY_NAMES.get(property, str(property))
+		if property == WeaponDef.VERSATILE and not weapon.versatile_damage_dice.is_empty():
+			property_name += " (%s à deux mains)" % weapon.versatile_damage_dice
+		properties.append(property_name)
 	if not properties.is_empty():
 		lines.append("Propriétés : %s" % ", ".join(properties))
 	if combatant.definition.masters(weapon):

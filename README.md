@@ -144,7 +144,7 @@ Une rencontre peut aussi se lancer directement, hors de l'histoire, avec le grou
 godot --path . -- --encounter=goblin_band --party=fighter_lvl1,rogue_lvl1
 ```
 
-Fiches disponibles : `fighter_lvl1` (Guerrier), `rogue_lvl1` (Roublard) `sorcerer_lvl1` (Ensorceleur, qui lance trois sorts mineurs à volonté, et Projectile magique, Mains brûlantes et Vague tonnante avec ses emplacements de sort, et Bouclier par sa réaction quand une attaque le touche) et `cleric_lvl1` (Clerc, qui stabilise un mourant à volonté, et soigne par Soins et Mot de guérison) ; ces deux-là ne jouent encore qu'en escarmouche. Par exemple, `--party=fighter_lvl1,sorcerer_lvl1,cleric_lvl1`.
+Fiches disponibles : `fighter_lvl1` (Guerrier), `rogue_lvl1` (Roublard), et les quatre prétirés de *Mort à Freeport*, qui ne jouent encore qu'en escarmouche : `thorgrim_lvl1` (Thorgrim, Clerc nain, qui stabilise un mourant à volonté et soigne par Soins et Mot de guérison), `rollo_lvl1` (Rollo, Guerrier gnome, deux marteaux légers et Combat à deux armes), `alaina_lvl1` (Alaina, Roublarde humaine, deux épées courtes et une arbalète légère) et `malevir_lvl1` (Malevir, Ensorceleur elfe, trois sorts mineurs à volonté, Projectile magique et Mains brûlantes avec ses emplacements, et Bouclier par sa réaction). Par exemple, `--party=thorgrim_lvl1,rollo_lvl1,alaina_lvl1,malevir_lvl1`.
 
 Le joueur commande alors le groupe. Avec `--autoplay`, l'IA joue les deux camps et le jeu se ferme à la fin du combat.
 

@@ -52,7 +52,18 @@ func is_blind() -> bool:
 
 
 func _cost(_state: CombatState) -> Cost:
-	return Cost.BONUS_ACTION if off_hand else Cost.ACTION
+	if not off_hand:
+		return Cost.ACTION
+	return Cost.FREE if uses_nick() else Cost.BONUS_ACTION
+
+
+## Attaque de la main libre faite dans l'action Attaque, sans action bonus
+## (maîtrise Nick de l'arme qui frappe, SRD « When you make the extra attack
+## of the Light property, you can make it as part of the Attack action
+## instead of as a Bonus Action »). Toujours, quand on le peut : c'est un
+## choix sans perte, l'action bonus reste libre.
+func uses_nick() -> bool:
+	return off_hand and weapon != null and weapon.mastery == WeaponDef.NICK and actor.definition.masters(weapon)
 
 
 func _validate(state: CombatState) -> StringName:
@@ -110,7 +121,7 @@ func hands_plan(state: CombatState) -> HandsPlan:
 func _validate_off_hand(state: CombatState) -> StringName:
 	if actor.definition.monster or not is_off_hand_open(state):
 		return NO_OFF_HAND_ATTACK
-	if state.bonus_action_used:
+	if state.bonus_action_used and not uses_nick():
 		return BONUS_ACTION_ALREADY_USED
 	if weapon == null or not weapon.has_property(WeaponDef.LIGHT):
 		return OFF_HAND_WEAPON
@@ -129,7 +140,11 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 			# bloc de statistiques) : seules celles du Roublard s'épuisent.
 			actor.quantities[weapon.id] = actor.quantity(weapon) - 1
 	if off_hand:
-		state.bonus_action_used = true
+		if not uses_nick():
+			state.bonus_action_used = true
+		# Une seule attaque en plus par tour, en action bonus ou par Nick.
+		state.light_attack_weapon = null
+		state.light_attack_thrown = false
 	else:
 		_spend_action(state)
 		# Une attaque préparée se joue hors du tour : elle n'ouvre pas

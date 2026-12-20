@@ -19,7 +19,7 @@ func _fight(goblin_cell: Vector2i = Vector2i(6, 2)) -> void:
 	var fighter := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
 	Fixtures.remove_feature(fighter, Feature.HEROIC_INSPIRATION)
-	var party: Array[CharacterDef] = [fighter, Fixtures.sorcerer_lvl1()]
+	var party: Array[CharacterDef] = [fighter, Fixtures.malevir_lvl1()]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(30, 8), starts, goblins), party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	_state.start(_dice([2, 20, 2]))
@@ -58,15 +58,7 @@ func test_the_sorcerer_knows_three_cantrips_before_magic_missile() -> void:
 	for known in CastSpellAction.spells_of(_sorcerer):
 		ids.append(known.id)
 	assert_array(ids).contains_exactly(
-		[
-			&"fire_bolt",
-			&"ray_of_frost",
-			&"shocking_grasp",
-			&"magic_missile",
-			&"burning_hands",
-			&"thunderwave",
-			&"shield"
-		]
+		[&"fire_bolt", &"ray_of_frost", &"shocking_grasp", &"magic_missile", &"burning_hands", &"shield"]
 	)
 	for id: StringName in [&"fire_bolt", &"ray_of_frost", &"shocking_grasp"]:
 		assert_bool(_spell(id).is_cantrip()).is_true()

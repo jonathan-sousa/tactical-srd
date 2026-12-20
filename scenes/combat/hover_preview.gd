@@ -180,7 +180,7 @@ func _hover_enemy(enemy: Combatant, cell: Vector2i) -> void:
 		body += "\n" + HudTexts.blind_attack_hint(attack.weapon)
 	else:
 		var estimate := AttackEstimate.of(session.state, session.player, attack.target, attack.weapon, attack.off_hand)
-		body += "\n" + Texts.attack_tooltip(attack.weapon, estimate, attack.off_hand)
+		body += "\n" + Texts.attack_tooltip(attack.weapon, estimate, attack.off_hand, attack.uses_nick())
 		var plan := attack.hands_plan(session.state)
 		if not plan.steps.is_empty():
 			body += "\n" + Texts.colored(HudTexts.hands_plan_line(plan), Palette.MUTED)

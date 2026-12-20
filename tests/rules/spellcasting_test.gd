@@ -19,7 +19,7 @@ func _fight(goblin_cell: Vector2i = Vector2i(6, 2)) -> void:
 	var fighter := Fixtures.fighter_lvl1()
 	Fixtures.remove_feature(fighter, Feature.SAVAGE_ATTACKER)
 	Fixtures.remove_feature(fighter, Feature.HEROIC_INSPIRATION)
-	var party: Array[CharacterDef] = [fighter, Fixtures.sorcerer_lvl1()]
+	var party: Array[CharacterDef] = [fighter, Fixtures.malevir_lvl1()]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(30, 8), starts, goblins), party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	_state.start(_dice([2, 20, 2]))
@@ -183,7 +183,7 @@ func test_readying_needs_a_slot() -> void:
 
 
 func test_a_long_rest_restores_every_slot() -> void:
-	var sorcerer := Fixtures.sorcerer_lvl1()
+	var sorcerer := Fixtures.malevir_lvl1()
 	var member := PartyMember.fresh(sorcerer)
 	member.resources[Feature.SPELLCASTING] = 0
 	var result := LongRest.take(member, sorcerer, _dice([]))

@@ -44,9 +44,12 @@ static func turns_into_miss(result: AttackResult) -> bool:
 static func cast(state: CombatState, caster: Combatant) -> Array[CombatEvent]:
 	var spell := spell_of(caster)
 	caster.reaction_available = false
+	var free_cast := CastSpellAction.free_cast_of(caster, spell)
 	var events := CastSpellAction.begin_casting(state, caster, spell)
 	Effects.add_effect(state, Effect.new(Effect.SHIELDED, caster, caster, Effect.Expiry.START_OF_SOURCE_TURN))
-	events.append(
-		ShieldCastEvent.new(caster, spell, ArmorClass.of(state, caster), caster.uses_left(Feature.SPELLCASTING))
+	var cast_event := ShieldCastEvent.new(
+		caster, spell, ArmorClass.of(state, caster), caster.uses_left(Feature.SPELLCASTING)
 	)
+	cast_event.free_cast = free_cast
+	events.append(cast_event)
 	return events

@@ -11,6 +11,9 @@ var targets: Array[Combatant] = []
 var dc: int
 ## Emplacements de sort restants après celui-ci.
 var slots_left: int
+## Capacité qui l'a fait lancer sans emplacement (Magic Initiate), `null`
+## s'il a pris un emplacement.
+var free_cast: Feature = null
 
 
 func _init(
