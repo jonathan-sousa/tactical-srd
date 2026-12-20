@@ -11,15 +11,17 @@ class_name DataRegistry
 extends RefCounted
 
 const DATA_ROOT := "res://data"
-## La campagne jouée : la seule pour l'instant. Chaque campagne a son
-## dossier dans `campaigns/` (CampaignDef, passages/).
-const CAMPAIGN_FILE := "campaigns/goblins/campaign.tres"
+## Chaque campagne a son dossier dans `campaigns/`, du nom de son id :
+## `campaign.tres` (CampaignDef), `passages/`, `handouts/`.
+const CAMPAIGNS_FOLDER := "campaigns"
+const CAMPAIGN_FILE := "campaign.tres"
 
 # Note GDScript : une variable `static` est partagée par toute la classe
 # (comme une variable de classe Ruby `@@x`).
 static var _default: DataRegistry
 
-var campaign: CampaignDef
+## Les campagnes, dans l'ordre du menu (CampaignDef.order, puis id).
+var campaigns: Array[CampaignDef] = []
 
 var _characters: Dictionary[StringName, CharacterDef] = {}
 ## Armes et objets magiques, dans une seule table : un id désigne un seul
@@ -40,7 +42,7 @@ static func load_from(root: String = DATA_ROOT) -> DataRegistry:
 	registry._load_folder(root.path_join("magic_items"), registry._items, "MagicItemDef", "PotionDef")
 	registry._load_folder(root.path_join("encounters"), registry._encounters, "EncounterDef")
 	registry._load_folder(root.path_join("glossary"), registry._glossary, "GlossaryEntryDef")
-	registry._load_campaign(root.path_join(CAMPAIGN_FILE))
+	registry._load_campaigns(root.path_join(CAMPAIGNS_FOLDER))
 	return registry
 
 
@@ -73,6 +75,14 @@ func weapon(id: StringName) -> WeaponDef:
 
 func encounter(id: StringName) -> EncounterDef:
 	return _encounters.get(id)
+
+
+## La campagne `id`, ou `null`.
+func campaign(id: StringName) -> CampaignDef:
+	for found in campaigns:
+		if found.id == id:
+			return found
+	return null
 
 
 ## Un mot du glossaire des règles, ou `null`.
@@ -127,17 +137,37 @@ func _load_folder(folder: String, into: Dictionary, expected_class: StringName, 
 		into[id] = resource
 
 
-## Charge la campagne. Qu'elle se termine toujours, GameState le vérifie
-## au démarrage (StoryCheck) : la vérifier ici bouclerait, car les copies
-## de partie de StoryCheck relisent les objets dans le registre par défaut.
-func _load_campaign(path: String) -> void:
+## Charge les campagnes, une par dossier. Qu'elles se terminent toujours,
+## GameState le vérifie au démarrage (StoryCheck) : le vérifier ici
+## bouclerait, car les copies de partie de StoryCheck relisent les objets
+## dans le registre par défaut.
+func _load_campaigns(folder: String) -> void:
+	if DirAccess.dir_exists_absolute(folder):
+		for entry in ResourceLoader.list_directory(folder):
+			# Note Godot : list_directory marque un sous-dossier d'un « / » final.
+			if entry.ends_with("/"):
+				var id := entry.trim_suffix("/")
+				_load_campaign(folder.path_join(id).path_join(CAMPAIGN_FILE), StringName(id))
+	if campaigns.is_empty():
+		_errors.append("Campagne introuvable dans %s" % folder)
+		return
+	campaigns.sort_custom(
+		func(a: CampaignDef, b: CampaignDef) -> bool: return a.order < b.order or (a.order == b.order and a.id < b.id)
+	)
+
+
+func _load_campaign(path: String, folder_id: StringName) -> void:
 	if not ResourceLoader.exists(path):
 		_errors.append("Campagne introuvable : %s" % path)
 		return
-	campaign = ResourceLoader.load(path) as CampaignDef
-	if campaign == null:
+	var loaded := ResourceLoader.load(path) as CampaignDef
+	if loaded == null:
 		_errors.append("%s n'est pas un CampaignDef." % path)
 		return
-	for id in campaign.party:
+	if loaded.id != folder_id:
+		_errors.append("%s : id « %s » différent du dossier « %s »." % [path, loaded.id, folder_id])
+		return
+	for id in loaded.party:
 		if character(id) == null:
-			_errors.append("Campagne %s : fiche du groupe « %s » introuvable." % [campaign.id, id])
+			_errors.append("Campagne %s : fiche du groupe « %s » introuvable." % [loaded.id, id])
+	campaigns.append(loaded)

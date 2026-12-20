@@ -13,6 +13,7 @@ const SAVE_1_4_0 := "res://tests/fixtures/saves/save-v4-1.4.0.json"
 const SAVE_1_7_3 := "res://tests/fixtures/saves/save-v5-1.7.3.json"
 const SAVE_1_8_0 := "res://tests/fixtures/saves/save-v6-1.8.0.json"
 const SAVE_1_10_0 := "res://tests/fixtures/saves/save-v7-1.10.0.json"
+const SAVE_1_12_0 := "res://tests/fixtures/saves/save-v8-1.12.0.json"
 ## Sauvegardes invalides, un champ mal formé chacune : toutes doivent être
 ## refusées. Pas un test paramétré de gdUnit4 : il relit lui-même le texte
 ## des paramètres et ne comprend pas la mise en forme de gdformat.
@@ -378,7 +379,7 @@ func test_save_written_by_1_7_3_is_restored() -> void:
 func test_save_written_by_1_7_3_is_migrated_to_resources() -> void:
 	_write_raw(FileAccess.get_file_as_string(SAVE_1_7_3))
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(7)
+	assert_int(_saves.data["version"]).is_equal(SaveManagerScript.CURRENT_VERSION)
 	var fighter: Dictionary = _story()["party"][0]
 	var rogue: Dictionary = _story()["party"][1]
 	assert_dict(fighter["resources"]).is_equal({"second_wind": 2, "heroic_inspiration": 1})
@@ -410,8 +411,8 @@ func test_save_written_by_1_8_0_is_restored_at_the_same_passage() -> void:
 	assert_int(game.party[1].extra_items[&"wand_of_magic_missiles"]).is_equal(1)
 
 
-## Sauvegarde v7 écrite par cette version : elle se relit et se réécrit à
-## l'identique (seule l'heure change).
+## Sauvegarde v7 écrite par la 1.10.0 : elle se relit, et se réécrit à
+## l'identique (seule l'heure change), en v8 avec la campagne des gobelins.
 func test_save_written_by_1_10_0_is_restored_and_written_back_identically() -> void:
 	var text := FileAccess.get_file_as_string(SAVE_1_10_0)
 	_write_raw(text)
@@ -419,10 +420,63 @@ func test_save_written_by_1_10_0_is_restored_and_written_back_identically() -> v
 	var game: GameStateScript = auto_free(GameStateScript.new())
 	game.setup(DataRegistry.load_from())
 	assert_bool(_saves.restore_into(game)).is_true()
+	assert_str(game.campaign.id).is_equal("goblins")
+	var original: Dictionary = JSON.parse_string(text)
+	# JSON ne connaît que des nombres à virgule.
+	original["version"] = 8.0
+	original["campaign"] = "goblins"
+	var rewritten: Dictionary = JSON.parse_string(JSON.stringify(SaveManagerScript.snapshot(game)))
+	rewritten["saved_at"] = original["saved_at"]
+	assert_dict(rewritten).is_equal(original)
+
+
+## Sauvegarde v8 sur Freeport (le jeune homme en robe remarqué, la presse à
+## combattre) : elle reprend la campagne de Freeport, et se réécrit à
+## l'identique.
+func test_save_on_freeport_is_restored_and_written_back_identically() -> void:
+	var text := FileAccess.get_file_as_string(SAVE_1_12_0)
+	_write_raw(text)
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
+	var game: GameStateScript = auto_free(GameStateScript.new())
+	game.setup(DataRegistry.load_from())
+	assert_str(game.campaign.id).is_equal("goblins")
+	assert_bool(_saves.restore_into(game)).is_true()
+	assert_str(game.campaign.id).is_equal("freeport")
+	assert_str(game.run.passage_id).is_equal("stranger_seen")
+	assert_int(game.party.size()).is_equal(4)
 	var original: Dictionary = JSON.parse_string(text)
 	var rewritten: Dictionary = JSON.parse_string(JSON.stringify(SaveManagerScript.snapshot(game)))
 	rewritten["saved_at"] = original["saved_at"]
 	assert_dict(rewritten).is_equal(original)
+
+
+## v8 : une campagne absente, vide ou d'un autre type rend la sauvegarde
+## illisible ; une campagne disparue du jeu ne se reprend pas.
+func test_the_campaign_of_a_v8_save_is_validated() -> void:
+	var valid: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE_1_12_0))
+	var missing := valid.duplicate(true)
+	missing.erase("campaign")
+	for raw: Dictionary in [missing, _with(valid, "campaign", 3), _with(valid, "campaign", "")]:
+		_write_raw(JSON.stringify(raw))
+		assert_int(_saves.reload()).override_failure_message(str(raw.get("campaign"))).is_equal(
+			SaveManagerScript.Status.CORRUPT
+		)
+	_write_raw(JSON.stringify(_with(valid, "campaign", "dragons")))
+	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
+	var game: GameStateScript = auto_free(GameStateScript.new())
+	game.setup(DataRegistry.load_from())
+	assert_bool(_saves.restore_into(game)).is_false()
+	assert_int(_saves.status).is_equal(SaveManagerScript.Status.CORRUPT)
+	# Le passage d'une campagne n'existe pas dans l'autre.
+	_write_raw(JSON.stringify(_with(valid, "campaign", "goblins")))
+	_saves.reload()
+	assert_bool(_saves.restore_into(game)).is_false()
+
+
+func _with(raw: Dictionary, key: String, value: Variant) -> Dictionary:
+	var changed := raw.duplicate(true)
+	changed[key] = value
+	return changed
 
 
 ## v6 → v7 : l'étape devient le passage de même nom (l'embuscade se joue à
@@ -494,7 +548,7 @@ func test_saves_written_by_1_0_0_1_2_0_and_1_4_0_are_restored() -> void:
 	for path: String in [SAVE_1_0_0, SAVE_1_2_0, SAVE_1_4_0]:
 		_write_raw(FileAccess.get_file_as_string(path))
 		assert_int(_saves.reload()).override_failure_message(path).is_equal(SaveManagerScript.Status.OK)
-		assert_int(_saves.data["version"]).is_equal(7)
+		assert_int(_saves.data["version"]).is_equal(SaveManagerScript.CURRENT_VERSION)
 		var game: GameStateScript = auto_free(GameStateScript.new())
 		game.setup(DataRegistry.load_from())
 		assert_bool(_saves.restore_into(game)).override_failure_message(path).is_true()
@@ -525,7 +579,7 @@ func test_version_1_save_is_migrated_with_full_resources() -> void:
 		)
 	)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(7)
+	assert_int(_saves.data["version"]).is_equal(SaveManagerScript.CURRENT_VERSION)
 	assert_int(_story()["party"][0]["hp_current"]).is_equal(9)
 	assert_dict(_story()["party"][0]["resources"]).is_equal({"second_wind": 2, "heroic_inspiration": 1})
 
@@ -547,7 +601,7 @@ func test_version_2_save_becomes_the_fighter_and_a_fresh_rogue() -> void:
 		)
 	)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(7)
+	assert_int(_saves.data["version"]).is_equal(SaveManagerScript.CURRENT_VERSION)
 	assert_bool(_saves.data.has("player")).is_false()
 	assert_int((_story()["party"] as Array).size()).is_equal(2)
 	assert_str(_story()["party"][1]["def_id"]).is_equal("rogue_lvl1")
@@ -628,7 +682,7 @@ func test_version_3_save_gets_the_rogue_and_the_new_story() -> void:
 		)
 	)
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(7)
+	assert_int(_saves.data["version"]).is_equal(SaveManagerScript.CURRENT_VERSION)
 	# L'ancienne fin, juste après l'embuscade, mène maintenant à la bande.
 	assert_str(_story()["passage"]).is_equal("after_ambush")
 	var game: GameStateScript = auto_free(GameStateScript.new())
@@ -646,7 +700,7 @@ func test_v4_save_is_migrated_without_a_pending_rest() -> void:
 	v4.erase("pending_rest")
 	_write_raw(JSON.stringify(v4))
 	assert_int(_saves.reload()).is_equal(SaveManagerScript.Status.OK)
-	assert_int(_saves.data["version"]).is_equal(7)
+	assert_int(_saves.data["version"]).is_equal(SaveManagerScript.CURRENT_VERSION)
 	assert_bool(_story()["rest_pending"]).is_false()
 
 

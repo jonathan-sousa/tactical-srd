@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CampaignDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/campaign_def.gd" id="1_campaign"]
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="2_passage"]
+[ext_resource type="Script" path="res://data/defs/handout_def.gd" id="3_handout"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/docks.tres" id="4_docks"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/stranger_seen.tres" id="5_stranger_seen"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/press_gang.tres" id="6_press_gang"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/press_routed.tres" id="7_press_routed"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/ship_hold.tres" id="8_ship_hold"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/egil_offer.tres" id="9_egil_offer"]
+
+[resource]
+script = ExtResource("1_campaign")
+id = &"freeport"
+title = "Le bibliothécaire disparu"
+summary = "Freeport, cité marchande. Débarqués sans le sou, quatre aventuriers croisent un jeune prêtre inquiet pour un ami disparu. Quatre héros de niveau 1 ; pour l'instant, l'histoire s'arrête à l'offre du prêtre."
+order = 1
+credits = "D'après « Death in Freeport », de Chris Pramas (© 2000, 2004, 2006 Green Ronin Publishing), édition True20. Le texte de l'aventure y est déclaré contenu ouvert (Open Game Content) et se reprend sous l'Open Game License 1.0a, dont le texte et les mentions de copyright suivent.\n\nNotre adaptation est elle aussi du contenu ouvert sous cette licence : les passages de la campagne (data/campaigns/freeport/), traduits et convertis aux règles du SRD 5.2.1, et les fiches tirées de l'aventure (la presse, ses racoleurs et leur chef). « Death in Freeport » et « Freeport: The City of Adventure » sont des marques de Green Ronin Publishing ; ce jeu n'est pas un produit de Green Ronin et n'est pas approuvé par elle."
+license_file = "res://LICENSES/OGL-1.0a.txt"
+party = Array[StringName]([&"thorgrim_lvl1", &"rollo_lvl1", &"alaina_lvl1", &"malevir_lvl1"])
+first_passage = &"docks"
+passages = Array[ExtResource("2_passage")]([ExtResource("4_docks"), ExtResource("5_stranger_seen"), ExtResource("6_press_gang"), ExtResource("7_press_routed"), ExtResource("8_ship_hold"), ExtResource("9_egil_offer")])
+handouts = Array[ExtResource("3_handout")]([])
+defeat_message = "Les racoleurs ont eu raison de Thorgrim, Rollo, Alaina et Malevir. Freeport ne leur aura pas réussi… pour cette fois."

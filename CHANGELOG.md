@@ -4,6 +4,21 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Ajouté
+
+- Deux histoires : Nouvelle partie demande laquelle jouer, avec son résumé. « La route de Pierrefeu » est l'histoire des gobelins. « Le bibliothécaire disparu » se passe à Freeport, avec les quatre prétirés de niveau 1. Ils débarquent sans le sou ; un test de Perception (DD 15) leur fait remarquer, dans la foule, un jeune homme en robe, et la presse les attaque. Gagné, le prêtre Egil s'approche ; perdu, ils se réveillent dans la cale d'un navire et s'en évadent. Les deux chemins mènent à l'offre d'Egil, à la taverne du Rat de cale, où l'histoire s'arrête pour cette version.
+- Licences : l'aventure de Freeport est adaptée d'un texte publié sous Open Game License 1.0a. Le texte de la licence et ses mentions de copyright sont livrés avec le jeu (`LICENSES/OGL-1.0a.txt`) et affichés par l'écran Crédits, avec la source de l'aventure.
+- Mode démo : `--campaign=freeport` joue l'histoire de Freeport ; sans l'option, la première du menu (les gobelins).
+
+### Modifié
+
+- La sauvegarde passe en version 8 : elle retient l'histoire jouée. Une sauvegarde plus ancienne est une partie des gobelins.
+
+### Technique
+
+- `CampaignDef` gagne `title`, `summary`, `order`, `credits` et `license_file` ; `DataRegistry.campaigns` (toutes les campagnes, dans l'ordre du menu) et `DataRegistry.campaign(id)` remplacent la campagne unique ; `GameState.new_game(campaign)` et `GameState.restore(…, campaign_id)` ; `ScenarioRunner.story(passage, campaign)`.
+- Sauvegarde de référence `save-v8-1.12.0.json`, sur Freeport.
+
 ## [1.11.0] - 2026-12-20
 
 Magie et groupe de quatre : les quatre prétirés de l'aventure à venir (Thorgrim, Clerc nain ; Rollo, Guerrier gnome ; Alaina, Roublarde humaine ; Malevir, Ensorceleur elfe) se jouent en escarmouche, niveau 1, sorts compris. Le jeu gagne les sorts (emplacements, sorts mineurs, zones d'effet, soins, réaction, Concentration), les jets de sauvegarde des six caractéristiques, les conditions Empoisonné, Charmé et Effrayé, les résistances, les boucliers, les objets +1 et la potion de soins ; l'IA lance des sorts, et la presse, première rencontre de l'aventure, frappe pour assommer et fuit. L'histoire des gobelins ne change pas : les parties de démo des graines 42, 7 et 1234 restent identiques. Sauvegarde et enregistrements gardent leur format (version 7).

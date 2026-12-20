@@ -16,6 +16,8 @@
 [resource]
 script = ExtResource("1_campaign")
 id = &"goblins"
+title = "La route de Pierrefeu"
+summary = "Une caravane renversée au détour d'un col, une bande de gobelins dans les collines. Une courte histoire pour deux héros de niveau 1 : le Guerrier et Tobin, Roublard halfelin."
 party = Array[StringName]([&"fighter_lvl1", &"rogue_lvl1"])
 first_passage = &"intro"
 passages = Array[ExtResource("2_passage")]([ExtResource("3_intro"), ExtResource("4_after_ambush"), ExtResource("5_wand_found"), ExtResource("6_nothing_found"), ExtResource("7_goblin_band"), ExtResource("8_ridge_unseen"), ExtResource("9_ridge_seen"), ExtResource("10_victory")])

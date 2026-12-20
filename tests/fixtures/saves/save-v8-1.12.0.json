@@ -1,0 +1,81 @@
+{
+  "campaign": "freeport",
+  "known_monsters": [
+    "press_ganger"
+  ],
+  "saved_at": "2026-12-20T18:00:00Z",
+  "story": {
+    "flags": [
+      "stranger_seen"
+    ],
+    "gold": 0,
+    "handouts": [],
+    "history": [
+      "docks",
+      "stranger_seen"
+    ],
+    "long_rest_pending": false,
+    "party": [
+      {
+        "ammunition": {},
+        "def_id": "thorgrim_lvl1",
+        "extra_items": {},
+        "hit_dice": 1,
+        "hp_current": 10,
+        "item_charges": {},
+        "lethal": true,
+        "resources": {
+          "magic_initiate_cleric": 1,
+          "spellcasting": 2
+        }
+      },
+      {
+        "ammunition": {
+          "shortbow": 20
+        },
+        "def_id": "rollo_lvl1",
+        "extra_items": {},
+        "hit_dice": 1,
+        "hp_current": 12,
+        "item_charges": {},
+        "lethal": true,
+        "resources": {
+          "second_wind": 2
+        }
+      },
+      {
+        "ammunition": {
+          "light_crossbow": 20
+        },
+        "def_id": "alaina_lvl1",
+        "extra_items": {},
+        "hit_dice": 1,
+        "hp_current": 10,
+        "item_charges": {},
+        "lethal": true,
+        "resources": {
+          "heroic_inspiration": 1
+        }
+      },
+      {
+        "ammunition": {},
+        "def_id": "malevir_lvl1",
+        "extra_items": {},
+        "hit_dice": 1,
+        "hp_current": 9,
+        "item_charges": {},
+        "lethal": true,
+        "resources": {
+          "innate_sorcery": 2,
+          "magic_initiate_wizard": 1,
+          "spellcasting": 2
+        }
+      }
+    ],
+    "passage": "stranger_seen",
+    "rest_pending": false
+  },
+  "story_completed": false,
+  "story_dice": "-4236811974108762808",
+  "version": 8
+}

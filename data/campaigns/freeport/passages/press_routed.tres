@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Les derniers racoleurs s'enfuient dans la foule. Un jeune homme en robe s'approche, en riant."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Frère Egil"
+text = "Voilà qui leur apprendra à s'en prendre aux nouveaux venus ! Mais où ai-je la tête ? Je suis frère Egil, et je cherche justement des gens capables de se défendre. Si vous me laissez vous offrir à boire, j'aimerais vous parler d'un travail. Qu'en dites-vous ?"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Suivre frère Egil"
+target = &"egil_offer"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"press_routed"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

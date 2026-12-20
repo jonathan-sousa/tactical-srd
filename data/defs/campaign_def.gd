@@ -1,10 +1,24 @@
 ## Une campagne du récit : le groupe, le premier passage, tous les
 ## passages (PassageDef, un par fichier) et les aides de jeu (HandoutDef),
-## dans son dossier de `res://data/campaigns/`.
+## dans son dossier de `res://data/campaigns/`. Le menu propose chaque
+## campagne par son titre ; la sauvegarde retient son id.
 class_name CampaignDef
 extends Resource
 
+## Identifiant stable : le nom du dossier, retenu par la sauvegarde.
 @export var id: StringName
+## Titre proposé au menu (Nouvelle partie).
+@export var title: String = ""
+## Une ou deux phrases sous le titre, au menu.
+@export_multiline var summary: String = ""
+## Rang au menu, du plus petit au plus grand ; la première campagne est
+## celle du mode démo quand il n'en nomme pas.
+@export var order: int = 0
+## Mentions de l'écran Crédits (source, auteurs, licence) ; vide : aucune.
+@export_multiline var credits: String = ""
+## Texte de licence livré avec le jeu (`res://LICENSES/…`), affiché par
+## l'écran Crédits ; vide : aucun.
+@export var license_file: String = ""
 ## Fiches du groupe (CharacterDef.id), dans l'ordre.
 @export var party: Array[StringName] = []
 @export var first_passage: StringName

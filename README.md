@@ -4,7 +4,11 @@
 
 Mini jeu tactique au tour par tour pour PC, en 2D vue de dessus sur grille, basé sur les règles publiées dans le SRD 5.2.1. « Projet Phénix » est un titre provisoire.
 
-Le jeu enchaîne un écran titre, un menu et une histoire en livre-jeu (des passages, des choix, des tests de compétence) avec deux combats, puis une fin, avec options et sauvegarde. Le joueur commande un groupe de deux personnages de niveau 1, un Guerrier et Tobin, un Roublard halfelin. Ils tombent d'abord dans l'embuscade d'un gobelin, prennent un repos court, peuvent fouiller les caisses de la caravane (une baguette, un registre), puis montent tout droit ou longent la crête pour affronter une bande (un gobelin guerrier et deux sbires) retranchée derrière des palissades.
+Le jeu enchaîne un écran titre, un menu et une histoire en livre-jeu (des passages, des choix, des tests de compétence) avec ses combats, puis une fin, avec options et sauvegarde. Nouvelle partie propose deux histoires.
+
+La première, « La route de Pierrefeu », est courte. Le joueur commande un groupe de deux personnages de niveau 1, un Guerrier et Tobin, un Roublard halfelin. Ils tombent d'abord dans l'embuscade d'un gobelin, prennent un repos court, peuvent fouiller les caisses de la caravane (une baguette, un registre), puis montent tout droit ou longent la crête pour affronter une bande (un gobelin guerrier et deux sbires) retranchée derrière des palissades.
+
+La seconde, « Le bibliothécaire disparu », adapte une aventure publiée sous Open Game License (voir « Licence et attribution ») : quatre héros de niveau 1, Thorgrim, Rollo, Alaina et Malevir, débarquent sans le sou dans la cité marchande de Freeport. Pour l'instant, elle va de leur arrivée sur les quais à l'offre de frère Egil, en passant par la presse : une bande de racoleurs qui les assomme pour les vendre comme équipage, et qui fuit dès que trois des siens sont tombés. Battus, ils se réveillent dans la cale d'un navire.
 
 Le sprint 2 a peaufiné le combat 1v1 du départ (règles complètes du Guerrier et du Gobelin, prévisions, graphismes, son, export Windows). Le sprint 3 « Escouade » a ajouté le groupe, le Roublard, la bande, l'abri partiel et l'action Aider. Le sprint 4 « Lisibilité » a rendu le combat lisible : bulles au survol, fiche des combattants, vue tactique, panneau d'actions par coût, et le terrain difficile. Le sprint 5 « Zéro écart » a rapproché le jeu du SRD : choix du joueur, armes en main et au sol, frappe à mains nues (Agripper, Pousser), jets de sauvegarde, action Préparer. Le sprint 6 « Clarté » a rangé l'interface : une barre de commandes en bas avec des icônes, les actions en trois niveaux (courantes, de situation, dans un volet), une barre d'initiative avec les PV, le bandeau du dernier jet, Préparer dans la barre et une aide qui ne parle que quand c'est utile. La version 1.7 a couvert les derniers écarts au SRD (la 1.7.1 y ajoute la préparation d'un sort, avec la Concentration, et une vitesse des combats réglable : Lente, Normale, Rapide ou Pas à pas ; la 1.7.2 range et outille le code sans changer le jeu) : ramasser n'importe quelle arme (maîtrise, Finesse, Lourde), aider un allié à un test, étudier un monstre pour connaître sa fiche, influencer un gobelin pour qu'il fuie ou se rende, et l'action Magie avec une Baguette de projectiles magiques. La version 1.8 fait du contenu des fiches qu'on ajoute sans toucher au moteur (objets, armures, sort, capacités) et donne au code des noms homogènes ; les 1.8.1 à 1.8.4 corrigent ce qu'une revue complète a trouvé : sécurité, écarts au SRD, interface, puis tests et dette ; la 1.8.5 range le code pour que chaque responsabilité soit à sa place, sans changer le jeu, et la 1.8.6 fait quitter le jeu proprement, sans son retenu à la fermeture. La 1.9.0 change le visage du jeu sans toucher aux règles : un rendu à l'encre en deux tons (cinq palettes au choix), du pixel art, un écran de combat en deux colonnes, une carte de jet, des tours lisibles et un glossaire au survol. La 1.10.0 fait de l'histoire un livre-jeu : des choix, des tests de compétence, des dangers, une bourse, un repos long et des documents à relire. La 1.11.0 apporte la magie et le groupe de quatre : les prétirés de l'aventure à venir, leurs sorts, leurs boucliers et leurs potions, en escarmouche.
 
@@ -130,6 +134,7 @@ godot --path . -- --autoplay --seed=42 --speed=2
 
 - `--seed=N` : graine des dés. Même graine, même code, même partie, à chaque fois.
 - `--speed=N` : accélère le jeu (de 0,25 à 16, 1 par défaut).
+- `--campaign=id` : l'histoire jouée, `goblins` (par défaut, la première du menu) ou `freeport`.
 - Le groupe est conduit par la même IA que les gobelins. Le journal du combat est recopié dans la console (lignes `[démo]`), avec un résumé à la fin.
 - La partie du joueur n'est pas touchée : le mode démo sauvegarde dans `user://autoplay_save.json`.
 - Sans fenêtre, pour ne lire que le journal : ajouter `--headless` avant `--path`.
@@ -278,13 +283,14 @@ Le combat se rejoue sous les yeux, puis la console dit s'il aboutit au même ré
 ## Enchaînement des écrans
 
 - `SceneRouter` (autoload) est le seul point d'entrée pour changer de scène, avec un fondu au noir.
-- `GameState` (autoload) tient la partie du récit (`StoryRun`, sur la campagne de `data/campaigns/goblins/`) : le passage en cours, l'état du groupe (PV, ressources, flèches, dés de vie) et les monstres étudiés. L'écran du récit joue les répliques du passage, puis ses choix, son combat ou la fin ; un passage peut offrir un repos, court ou long, et remplir ou vider la bourse, ce que le narrateur raconte après ses répliques. Les dés du récit sont sauvegardés : recharger ne change pas l'issue d'un test.
+- `GameState` (autoload) tient la partie du récit (`StoryRun`, sur la campagne choisie au menu parmi celles de `data/campaigns/`) : le passage en cours, l'état du groupe (PV, ressources, flèches, dés de vie) et les monstres étudiés. L'écran du récit joue les répliques du passage, puis ses choix, son combat ou la fin ; un passage peut offrir un repos, court ou long, et remplir ou vider la bourse, ce que le narrateur raconte après ses répliques. Les dés du récit sont sauvegardés : recharger ne change pas l'issue d'un test.
 - Une défaite sans passage de défaite mène à l'écran de défaite : « Réessayer le combat » relance le combat à l'identique.
 - Quitter un combat en cours le fait recommencer au prochain « Continuer ».
 
 ## Sauvegarde et options
 
 - Sauvegarde automatique à chaque nouveau passage du récit, dans `user://save_1.json` (sous Windows : `%APPDATA%\Godot\app_userdata\Projet Phénix\`). Pas de sauvegarde en plein combat ni au milieu d'un test.
+- La sauvegarde retient la campagne jouée (version 8 ; une sauvegarde plus ancienne est une partie des gobelins).
 - Écriture atomique (fichier `.tmp` puis renommage) et champ `version` avec migrations. Un fichier illisible ou d'une version inconnue affiche un message et grise « Continuer ».
 - Seul du JSON validé champ par champ est lu depuis `user://`, jamais une Resource.
 - Les options (volumes général, musique et effets, plein écran, texte agrandi, palette, vitesse des combats, choix en combat) sont dans `user://settings.cfg`, indépendamment de la sauvegarde. Le fichier porte sa version : celui d'avant la 1.9.0 est relu par migration (le jeu décide pour le joueur seulement si aucun de ses anciens choix ne demandait) ; un réglage absent prend sa valeur par défaut.
@@ -320,7 +326,7 @@ Les simplifications de règles sont listées dans `docs/rules-deviations.md`.
 
 ## Licence et attribution
 
-Le code du jeu (scripts GDScript, scènes, outils et tests) est publié sous licence MIT : voir `LICENSE`. Les contenus repris d'ailleurs gardent leur propre licence, détaillée ci-dessous et dans `assets/CREDITS.md` : règles du SRD 5.2.1 (CC-BY-4.0), graphismes et sons (CC0), polices Press Start 2P et Silkscreen (OFL) et Pixel Operator (CC0), gdUnit4 (MIT).
+Le code du jeu (scripts GDScript, scènes, outils et tests) est publié sous licence MIT : voir `LICENSE`. Les contenus repris d'ailleurs gardent leur propre licence, détaillée ci-dessous et dans `assets/CREDITS.md` : règles du SRD 5.2.1 (CC-BY-4.0), graphismes et sons (CC0), polices Press Start 2P et Silkscreen (OFL) et Pixel Operator (CC0), gdUnit4 (MIT), aventure de Freeport (Open Game License 1.0a).
 
 Le projet n'accepte pas de contributions pour l'instant. Les rapports de bug sont les bienvenus dans les issues ; une faille de sécurité se signale en privé (voir `SECURITY.md`).
 
@@ -331,3 +337,5 @@ Les règles proviennent du System Reference Document 5.2.1, publié sous licence
 Elle est aussi affichée dans l'écran Crédits, avec la licence de Godot Engine et de ses composants tiers.
 
 gdUnit4 est distribué sous licence MIT (voir `addons/gdUnit4/LICENSE`).
+
+L'histoire de Freeport, « Le bibliothécaire disparu », est adaptée de *Death in Freeport*, de Chris Pramas (© 2000, 2004, 2006 Green Ronin Publishing), édition True20. Son éditeur déclare contenu ouvert tout le texte de l'aventure, qui se reprend donc sous l'Open Game License 1.0a. Le texte de la licence et ses mentions de copyright (section 15), complétées pour notre adaptation, sont dans `LICENSES/OGL-1.0a.txt`, livré avec le jeu et affiché par l'écran Crédits. Notre adaptation est elle aussi du contenu ouvert sous cette licence : les passages de `data/campaigns/freeport/`, traduits et convertis aux règles du SRD 5.2.1, et les fiches tirées de l'aventure (la rencontre `press_gang`, les racoleurs `press_ganger` et leur chef `press_boss`). « Death in Freeport » et « Freeport: The City of Adventure » sont des marques de Green Ronin Publishing : le jeu ne s'en sert ni comme titre ni comme argument, et n'est ni un produit de Green Ronin ni approuvé par elle.
