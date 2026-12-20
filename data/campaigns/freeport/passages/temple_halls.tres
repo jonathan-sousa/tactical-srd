@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "L'atrium, ses statues, ses balcons de livres. Prêtres, bibliothécaires, lettrés et fidèles vont et viennent à voix basse."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Interroger les habitués sur Lucius"
+target = &"temple_regulars"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Forcer le passage jusqu'au grand prêtre"
+target = &"temple_force"
+
+[sub_resource type="Resource" id="Choice_3"]
+script = ExtResource("4_choice")
+text = "Quitter le temple"
+target = &"investigation"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"temple_halls"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2"), SubResource("Choice_3")])

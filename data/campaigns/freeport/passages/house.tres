@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Script" path="res://data/defs/story_condition.gd" id="7_condition"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "La maison de Lucius : la pièce principale, l'arrière-salle, la trappe de la cave."
+
+[sub_resource type="Resource" id="Condition_1"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"room_searched"
+
+[sub_resource type="Resource" id="Condition_2"]
+script = ExtResource("7_condition")
+flag = &"list_found"
+
+[sub_resource type="Resource" id="Condition_3"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"desk_searched"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Fouiller la pièce principale"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_1")])
+skill = &"investigation"
+dc = 15
+success_passage = &"house_list"
+failure_passage = &"house_nothing"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Examiner le bureau de plus près"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_2"), SubResource("Condition_3")])
+skill = &"investigation"
+dc = 20
+success_passage = &"house_diary"
+failure_passage = &"desk_nothing"
+
+[sub_resource type="Resource" id="Choice_3"]
+script = ExtResource("4_choice")
+text = "Passer dans l'arrière-salle"
+target = &"house_backroom"
+
+[sub_resource type="Resource" id="Choice_4"]
+script = ExtResource("4_choice")
+text = "Descendre à la cave"
+target = &"house_basement"
+
+[sub_resource type="Resource" id="Choice_5"]
+script = ExtResource("4_choice")
+text = "Quitter la maison"
+target = &"house_left"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"house"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2"), SubResource("Choice_3"), SubResource("Choice_4"), SubResource("Choice_5")])

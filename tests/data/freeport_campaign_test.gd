@@ -1,6 +1,7 @@
-## La campagne de Freeport (docs/freeport-decoupage.md), partie I : l'arrivée
-## sur les quais, la presse, la défaite qui mène à la cale, l'offre d'Egil,
-## ses réponses et la Plume du Lettré.
+## La campagne de Freeport (docs/freeport-decoupage.md), parties I et II :
+## l'arrivée sur les quais, la presse, la défaite qui mène à la cale, l'offre
+## d'Egil, ses réponses, la Plume du Lettré, puis l'enquête (la maison de
+## Lucius, le Bloody Vengeance, le temple).
 extends GdUnitTestSuite
 
 var _registry: DataRegistry
@@ -93,7 +94,93 @@ func test_the_inn_sells_rumors_and_a_long_rest() -> void:
 	var rest := _campaign.passage(&"inn_night").effects
 	assert_bool(rest.any(func(effect: StoryEffect) -> bool: return effect.kind == StoryEffect.Kind.LONG_REST)).is_true()
 	assert_int(_campaign.passage(&"rumors_heard").lines.size()).is_equal(6)
-	assert_bool(_campaign.passage(&"investigation").is_end()).is_true()
+
+
+## L'enquête : trois lieux, une visite chacun, et le phare, où il n'y a rien.
+## Le soir ne tombe qu'une fois les trois lieux vus.
+func test_the_investigation_visits_three_places_before_sunset() -> void:
+	var run := _start()
+	run.enter(&"investigation")
+	var places := ["lucius_house", "vengeance", "temple"]
+	assert_array(_targets(run)).contains_exactly(places + ["lighthouse"])
+	for place: String in places:
+		run.enter(StringName(place))
+		run.enter(&"investigation")
+		assert_bool(_targets(run).has(place)).override_failure_message(place).is_false()
+	assert_array(_targets(run)).contains_exactly(["lighthouse", "sunset"])
+	assert_bool(_campaign.passage(&"sunset").is_end()).is_true()
+	assert_str(_campaign.passage(&"lighthouse").choices[0].target).is_equal("investigation")
+
+
+## Scène 6 : Investigation DD 15, la liste « à faire » ; DD 20 au bureau, une
+## fois la liste trouvée, le journal ; Perception DD 15 à la cave. Les
+## drapeaux de la fouille s'effacent en sortant.
+func test_lucius_house_hides_a_list_and_a_diary() -> void:
+	var run := _start()
+	run.enter(&"lucius_house")
+	run.enter(&"house")
+	var search := run.choices()[0]
+	assert_str(search.skill).is_equal(CharacterDef.INVESTIGATION)
+	assert_int(search.dc).is_equal(15)
+	assert_str(search.success_passage).is_equal("house_list")
+	run.enter(&"house_list")
+	assert_array(run.handouts).contains_exactly([&"lucius_list"])
+	run.enter(&"house")
+	var desk := run.choices()[0]
+	assert_str(desk.skill).is_equal(CharacterDef.INVESTIGATION)
+	assert_int(desk.dc).is_equal(20)
+	run.enter(StringName(desk.success_passage))
+	assert_array(run.handouts).contains_exactly([&"lucius_list", &"lucius_diary"])
+	var cellar := _campaign.passage(&"house_basement").choices[0]
+	assert_str(cellar.skill).is_equal(CharacterDef.PERCEPTION)
+	assert_int(cellar.dc).is_equal(15)
+	run.enter(&"house_left")
+	assert_array(run.flags).contains_exactly([&"house_visited"])
+
+
+## Scène 7 : Persuasion DD 15 sur les quais ; Discrétion DD 15 pour monter à
+## bord, des flèches (Dextérité DD 12, 1d6 perforants) si l'on est vu ;
+## l'assaut reste du récit ; Scarbelly parle pour 10 po et donne le billet.
+func test_the_bloody_vengeance_stays_a_story() -> void:
+	var wharf := _campaign.passage(&"wharf").choices
+	assert_str(wharf[0].skill).is_equal(CharacterDef.PERSUASION)
+	assert_int(wharf[0].dc).is_equal(15)
+	assert_str(wharf[3].skill).is_equal(CharacterDef.STEALTH)
+	assert_int(wharf[3].dc).is_equal(15)
+	var arrows := _campaign.passage(&"board_failure").effects[1]
+	assert_int(arrows.kind).is_equal(StoryEffect.Kind.SAVING_THROW)
+	assert_int(arrows.ability).is_equal(Abilities.Ability.DEXTERITY)
+	assert_int(arrows.dc).is_equal(12)
+	assert_str(arrows.damage).is_equal("1d6")
+	assert_int(arrows.damage_type).is_equal(DamageType.Type.PIERCING)
+	for passage in _campaign.passages:
+		if passage.id in [&"vengeance", &"wharf_assault", &"board_failure"]:
+			assert_object(passage.encounter).is_null()
+	var run := _start()
+	run.gold = 40
+	run.enter(&"scarbelly_tavern")
+	var bribe := run.choices()[0]
+	assert_int(bribe.cost).is_equal(10)
+	run.choose(bribe, 0, Dice.seeded(1))
+	assert_int(run.gold).is_equal(30)
+	assert_array(run.handouts).contains_exactly([&"lucius_note"])
+	run.enter(&"scarbelly_tavern")
+	assert_array(_targets(run)).contains_exactly(["wharf"])
+	run.enter(&"wharf_left")
+	assert_array(run.flags).is_empty()
+
+
+## Scène 8 : Milos refuse l'accès au grand prêtre, mais répond à neuf
+## questions (celle des livres suit celle du retour de Lucius) ; les habitués
+## se taisent, insister fait expulser le groupe ; forcer le passage aussi.
+func test_milos_answers_nine_questions() -> void:
+	var run := _start()
+	run.enter(&"milos_questions")
+	assert_int(_questions(run).size()).is_equal(8)
+	assert_str(_campaign.passage(&"milos_books").choices[0].target).is_equal("milos_books_hidden")
+	assert_str(_campaign.passage(&"temple_regulars").choices[0].target).is_equal("temple_expelled")
+	for id: StringName in [&"temple_expelled", &"temple_force"]:
+		assert_str(_campaign.passage(id).choices[0].target).is_equal("investigation")
 
 
 func _start() -> StoryRun:
@@ -108,6 +195,13 @@ func _texts(run: StoryRun) -> Array[String]:
 	for choice in run.choices():
 		texts.append(choice.text)
 	return texts
+
+
+func _targets(run: StoryRun) -> Array[String]:
+	var targets: Array[String] = []
+	for choice in run.choices():
+		targets.append(str(choice.target))
+	return targets
 
 
 func _questions(run: StoryRun) -> Array[String]:

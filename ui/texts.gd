@@ -414,6 +414,7 @@ const SKILL_NAMES: Dictionary[StringName, String] = {
 	CharacterDef.SLEIGHT_OF_HAND: "Escamotage",
 	CharacterDef.ARCANA: "Arcanes",
 	CharacterDef.HISTORY: "Histoire",
+	CharacterDef.INVESTIGATION: "Investigation",
 	CharacterDef.NATURE: "Nature",
 	CharacterDef.RELIGION: "Religion",
 }

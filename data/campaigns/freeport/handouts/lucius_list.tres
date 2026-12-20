@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HandoutDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/handout_def.gd" id="1_handout"]
+
+[resource]
+script = ExtResource("1_handout")
+id = &"lucius_list"
+title = "Une liste « à faire »"
+text = "Griffonnée à la hâte, de la main de Lucius :
+
+– Le capitaine Scarbelly : son navire, le Bloody Vengeance, est au port. Il m'a vu, il y a quatre ans. Que sait-il ?
+– Son second refuse de me laisser monter à bord. Lui écrire, faire porter un billet au capitaine.
+– Mes journaux de voyage : donnés au temple avec les autres livres. Écrits de ma main, dans un chiffre que je ne sais pas lire. Qui me l'a appris ?
+– Redemander à Thuron ce que j'ai fait avant d'être chassé.
+– Dormir."

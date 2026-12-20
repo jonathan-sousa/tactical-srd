@@ -26,17 +26,61 @@
 [ext_resource type="Resource" path="res://data/campaigns/freeport/passages/rumors_missed.tres" id="24_rumors_missed"]
 [ext_resource type="Resource" path="res://data/campaigns/freeport/passages/inn_night.tres" id="25_inn_night"]
 [ext_resource type="Resource" path="res://data/campaigns/freeport/passages/investigation.tres" id="26_investigation"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/lighthouse.tres" id="27_lighthouse"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/lucius_house.tres" id="28_lucius_house"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/house.tres" id="29_house"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/house_list.tres" id="30_house_list"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/house_nothing.tres" id="31_house_nothing"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/house_diary.tres" id="32_house_diary"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/desk_nothing.tres" id="33_desk_nothing"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/house_backroom.tres" id="34_house_backroom"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/house_basement.tres" id="35_house_basement"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/basement_new.tres" id="36_basement_new"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/basement_plain.tres" id="37_basement_plain"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/house_left.tres" id="38_house_left"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/vengeance.tres" id="39_vengeance"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/wharf.tres" id="40_wharf"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/wharf_gossip.tres" id="41_wharf_gossip"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/wharf_gossip_thin.tres" id="42_wharf_gossip_thin"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/wharf_watch.tres" id="43_wharf_watch"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/scarbelly_tavern.tres" id="44_scarbelly_tavern"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/scarbelly_refuses.tres" id="45_scarbelly_refuses"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/scarbelly_story.tres" id="46_scarbelly_story"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/board_success.tres" id="47_board_success"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/board_failure.tres" id="48_board_failure"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/wharf_assault.tres" id="49_wharf_assault"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/wharf_left.tres" id="50_wharf_left"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/temple.tres" id="51_temple"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/milos.tres" id="52_milos"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/milos_questions.tres" id="53_milos_questions"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/milos_lighthouse.tres" id="54_milos_lighthouse"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/milos_lucius.tres" id="55_milos_lucius"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/milos_strange.tres" id="56_milos_strange"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/milos_lucius_questions.tres" id="57_milos_lucius_questions"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/milos_thuron.tres" id="58_milos_thuron"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/milos_enemies.tres" id="59_milos_enemies"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/milos_books.tres" id="60_milos_books"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/milos_search.tres" id="61_milos_search"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/milos_books_hidden.tres" id="62_milos_books_hidden"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/temple_halls.tres" id="63_temple_halls"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/temple_regulars.tres" id="64_temple_regulars"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/temple_expelled.tres" id="65_temple_expelled"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/temple_force.tres" id="66_temple_force"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/sunset.tres" id="67_sunset"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/handouts/lucius_list.tres" id="68_lucius_list"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/handouts/lucius_diary.tres" id="69_lucius_diary"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/handouts/lucius_note.tres" id="70_lucius_note"]
 
 [resource]
 script = ExtResource("1_campaign")
 id = &"freeport"
 title = "Le bibliothécaire disparu"
-summary = "Freeport, cité marchande. Débarqués sans le sou, quatre aventuriers croisent un jeune prêtre inquiet pour un ami disparu. Quatre héros de niveau 1 ; pour l'instant, l'histoire s'arrête au seuil de l'enquête."
+summary = "Freeport, cité marchande. Débarqués sans le sou, quatre aventuriers croisent un jeune prêtre inquiet pour un ami disparu. Quatre héros de niveau 1 ; pour l'instant, l'histoire s'arrête au soir du premier jour d'enquête."
 order = 1
 credits = "D'après « Death in Freeport », de Chris Pramas (© 2000, 2004, 2006 Green Ronin Publishing), édition True20. Le texte de l'aventure y est déclaré contenu ouvert (Open Game Content) et se reprend sous l'Open Game License 1.0a, dont le texte et les mentions de copyright suivent.\n\nNotre adaptation est elle aussi du contenu ouvert sous cette licence : les passages de la campagne (data/campaigns/freeport/), traduits et convertis aux règles du SRD 5.2.1, et les fiches tirées de l'aventure (la presse, ses racoleurs et leur chef). « Death in Freeport » et « Freeport: The City of Adventure » sont des marques de Green Ronin Publishing ; ce jeu n'est pas un produit de Green Ronin et n'est pas approuvé par elle."
 license_file = "res://LICENSES/OGL-1.0a.txt"
 party = Array[StringName]([&"thorgrim_lvl1", &"rollo_lvl1", &"alaina_lvl1", &"malevir_lvl1"])
 first_passage = &"docks"
-passages = Array[ExtResource("2_passage")]([ExtResource("4_docks"), ExtResource("5_stranger_seen"), ExtResource("6_press_gang"), ExtResource("7_press_routed"), ExtResource("8_ship_hold"), ExtResource("9_egil_offer"), ExtResource("10_offer_accepted"), ExtResource("11_lucius_story"), ExtResource("12_egil_questions"), ExtResource("13_answer_travels"), ExtResource("14_answer_high_priest"), ExtResource("15_answer_house"), ExtResource("16_answer_temple"), ExtResource("17_answer_lodging"), ExtResource("18_egil_sincere"), ExtResource("19_egil_unreadable"), ExtResource("20_offer_declined"), ExtResource("21_scholars_quill"), ExtResource("22_inn"), ExtResource("23_rumors_heard"), ExtResource("24_rumors_missed"), ExtResource("25_inn_night"), ExtResource("26_investigation")])
-handouts = Array[ExtResource("3_handout")]([])
+passages = Array[ExtResource("2_passage")]([ExtResource("4_docks"), ExtResource("5_stranger_seen"), ExtResource("6_press_gang"), ExtResource("7_press_routed"), ExtResource("8_ship_hold"), ExtResource("9_egil_offer"), ExtResource("10_offer_accepted"), ExtResource("11_lucius_story"), ExtResource("12_egil_questions"), ExtResource("13_answer_travels"), ExtResource("14_answer_high_priest"), ExtResource("15_answer_house"), ExtResource("16_answer_temple"), ExtResource("17_answer_lodging"), ExtResource("18_egil_sincere"), ExtResource("19_egil_unreadable"), ExtResource("20_offer_declined"), ExtResource("21_scholars_quill"), ExtResource("22_inn"), ExtResource("23_rumors_heard"), ExtResource("24_rumors_missed"), ExtResource("25_inn_night"), ExtResource("26_investigation"), ExtResource("27_lighthouse"), ExtResource("28_lucius_house"), ExtResource("29_house"), ExtResource("30_house_list"), ExtResource("31_house_nothing"), ExtResource("32_house_diary"), ExtResource("33_desk_nothing"), ExtResource("34_house_backroom"), ExtResource("35_house_basement"), ExtResource("36_basement_new"), ExtResource("37_basement_plain"), ExtResource("38_house_left"), ExtResource("39_vengeance"), ExtResource("40_wharf"), ExtResource("41_wharf_gossip"), ExtResource("42_wharf_gossip_thin"), ExtResource("43_wharf_watch"), ExtResource("44_scarbelly_tavern"), ExtResource("45_scarbelly_refuses"), ExtResource("46_scarbelly_story"), ExtResource("47_board_success"), ExtResource("48_board_failure"), ExtResource("49_wharf_assault"), ExtResource("50_wharf_left"), ExtResource("51_temple"), ExtResource("52_milos"), ExtResource("53_milos_questions"), ExtResource("54_milos_lighthouse"), ExtResource("55_milos_lucius"), ExtResource("56_milos_strange"), ExtResource("57_milos_lucius_questions"), ExtResource("58_milos_thuron"), ExtResource("59_milos_enemies"), ExtResource("60_milos_books"), ExtResource("61_milos_search"), ExtResource("62_milos_books_hidden"), ExtResource("63_temple_halls"), ExtResource("64_temple_regulars"), ExtResource("65_temple_expelled"), ExtResource("66_temple_force"), ExtResource("67_sunset")])
+handouts = Array[ExtResource("3_handout")]([ExtResource("68_lucius_list"), ExtResource("69_lucius_diary"), ExtResource("70_lucius_note")])
 defeat_message = "Les racoleurs ont eu raison de Thorgrim, Rollo, Alaina et Malevir. Freeport ne leur aura pas réussi… pour cette fois."

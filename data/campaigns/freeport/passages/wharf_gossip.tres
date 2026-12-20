@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Sur les quais, le Bloody Vengeance fait jaser, pour peu qu'on paie à boire. Son capitaine, Scarbelly, est un pirate orque notoire, qui sait qui soudoyer à Freeport."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Le navire est entré au port il y a onze jours. L'équipage reste à bord, nerveux et hargneux. Dix orcs, dit-on, dont un second brutal."
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+flag = &"port_asked"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"wharf"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"wharf_gossip"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

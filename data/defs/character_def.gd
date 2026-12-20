@@ -33,6 +33,8 @@ const DECEPTION := &"deception"
 const SLEIGHT_OF_HAND := &"sleight_of_hand"
 ## Connaissances (action Étudier) : table « Areas of Knowledge » du SRD.
 const ARCANA := &"arcana"
+## Hors du combat seulement : fouiller un lieu, dans le récit.
+const INVESTIGATION := &"investigation"
 const HISTORY := &"history"
 const NATURE := &"nature"
 const RELIGION := &"religion"
@@ -48,6 +50,7 @@ const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 	DECEPTION: Abilities.Ability.CHARISMA,
 	SLEIGHT_OF_HAND: Abilities.Ability.DEXTERITY,
 	ARCANA: Abilities.Ability.INTELLIGENCE,
+	INVESTIGATION: Abilities.Ability.INTELLIGENCE,
 	HISTORY: Abilities.Ability.INTELLIGENCE,
 	NATURE: Abilities.Ability.INTELLIGENCE,
 	RELIGION: Abilities.Ability.INTELLIGENCE,

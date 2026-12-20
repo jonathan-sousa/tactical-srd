@@ -333,8 +333,9 @@ func _show_choices() -> void:
 		if first < 0 and not button.disabled:
 			first = i
 	_open_choices(maxi(first, 0))
-	if Autoplay.enabled and first >= 0:
-		Autoplay.later(self, func() -> void: _on_choice_pressed(choices[first]))
+	var demo := Autoplay.story_choice(run) if Autoplay.enabled else null
+	if demo != null:
+		Autoplay.later(self, func() -> void: _on_choice_pressed(demo))
 
 
 ## Le texte des boutons proposés (choix, ou qui tente le test).
