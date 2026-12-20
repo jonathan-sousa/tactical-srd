@@ -50,3 +50,27 @@ func handouts_of(ids: Array[StringName]) -> Array[HandoutDef]:
 	for id in ids:
 		found.append(handout(id))
 	return found
+
+
+## La fiche `sheet_id` d'un personnage du groupe parti avec la fiche
+## `first` : `first` elle-même, ou une fiche que les montées de niveau de la
+## campagne lui donnent (StoryEffect LEVEL_UP), l'une après l'autre ; `null`
+## si aucune ne porte cet id.
+func sheet_of(first: CharacterDef, sheet_id: StringName) -> CharacterDef:
+	var sheet := first
+	# Une montée par passage au plus : de quoi arrêter une boucle mal écrite.
+	for _step in passages.size() + 1:
+		if sheet == null or sheet.id == sheet_id:
+			return sheet
+		sheet = next_sheet(sheet.id)
+	return null
+
+
+## La fiche que prend en montant de niveau le personnage qui a la fiche
+## `sheet_id`, ou `null`.
+func next_sheet(sheet_id: StringName) -> CharacterDef:
+	for found in passages:
+		for effect in found.effects:
+			if effect.kind == StoryEffect.Kind.LEVEL_UP and effect.to == sheet_id:
+				return effect.character
+	return null

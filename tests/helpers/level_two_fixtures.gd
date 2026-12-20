@@ -1,0 +1,39 @@
+## Les quatre prétirés au niveau 2 (Mort à Freeport, après les Boucliers
+## jaunes), construits dans le code depuis leur fiche de niveau 1, et
+## conformes à leur fiche (ce que vérifie fixtures_parity_test). PV du
+## niveau 2 : la valeur fixe du dé de vie + le modificateur de
+## Constitution (SRD « Fixed Hit Points by Class »), +1 pour Thorgrim
+## (Robustesse naine).
+extends RefCounted
+
+const Fixtures := preload("res://tests/helpers/fixtures.gd")
+
+
+## Thorgrim, Clerc : 10 + 5 + 1 + 1 = 17 PV ; trois emplacements de sort.
+static func thorgrim_lvl2() -> CharacterDef:
+	return _level_two(Fixtures.thorgrim_lvl1(), &"thorgrim_lvl2", 17)
+
+
+## Rollo, Guerrier : 12 + 6 + 2 = 20 PV.
+static func rollo_lvl2() -> CharacterDef:
+	return _level_two(Fixtures.rollo_lvl1(), &"rollo_lvl2", 20)
+
+
+## Alaina, Roublarde : 10 + 5 + 2 = 17 PV.
+static func alaina_lvl2() -> CharacterDef:
+	return _level_two(Fixtures.alaina_lvl1(), &"alaina_lvl2", 17)
+
+
+## Malevir, Ensorceleur : 9 + 4 + 3 = 16 PV ; trois emplacements de sort, et
+## Vague tonnante en plus de ses sorts préparés.
+static func malevir_lvl2() -> CharacterDef:
+	var definition := _level_two(Fixtures.malevir_lvl1(), &"malevir_lvl2", 16)
+	definition.spells.append(Fixtures.thunderwave())
+	return definition
+
+
+static func _level_two(definition: CharacterDef, id: StringName, max_hp: int) -> CharacterDef:
+	definition.id = id
+	definition.level = 2
+	definition.max_hp = max_hp
+	return definition

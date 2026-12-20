@@ -135,6 +135,24 @@ func test_burning_hands_saves_in_initiative_order_then_rolls_damage_once() -> vo
 	assert_int(_sorcerer.uses_left(Feature.SPELLCASTING)).is_equal(1)
 
 
+## Le premier pris dans le cône tombe, et les autres fuient (seuil de
+## fuite de la rencontre) : un fuyard a quitté le combat, la suite du sort
+## ne le touche plus.
+func test_an_enemy_fleeing_in_the_middle_of_the_spell_takes_no_more_damage() -> void:
+	_fight([Vector2i(3, 3), Vector2i(5, 3)], [19, 5])
+	_state.encounter.flee_threshold = 1
+	var front := _goblins()[0]
+	var back := _goblins()[1]
+	front.hp = 1
+	# Devant : 5 + 2 = 7, raté ; fond : 9 + 2 + 2 = 13, réussi ; 15 dégâts.
+	var events := _run(_cast(&"burning_hands", EAST), [5, 9, 4, 5, 6])
+	assert_bool(_has_event(events, EnemiesFledEvent)).is_true()
+	assert_bool(_state.combatants.has(back)).is_false()
+	assert_int(back.hp).is_equal(40)
+	for event in _events_of(events, DamageDealtEvent):
+		assert_object((event as DamageDealtEvent).target).is_not_same(back)
+
+
 func test_burning_hands_hits_allies_in_the_cone_too() -> void:
 	var allies: Array[CharacterDef] = [_fighter()]
 	var cells: Array[Vector2i] = [Vector2i(4, 3)]

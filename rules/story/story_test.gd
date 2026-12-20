@@ -146,4 +146,4 @@ func _inspiration_left() -> int:
 	var feature := definition.feature(Feature.HEROIC_INSPIRATION)
 	if feature == null:
 		return 0
-	return member.resources.get(Feature.HEROIC_INSPIRATION, feature.uses)
+	return member.resources.get(Feature.HEROIC_INSPIRATION, feature.uses_at(definition.level))

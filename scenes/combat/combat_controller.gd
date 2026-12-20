@@ -195,9 +195,11 @@ func _choose_setup() -> CombatSetup:
 	if not Autoplay.encounter_id.is_empty():
 		return CombatSetup.for_skirmish(registry, Autoplay.encounter_id, Autoplay.party_ids, party_ids)
 	if passage != null and passage.encounter != null:
-		return CombatSetup.for_story(
-			registry, passage.encounter, GameState.campaign.party, GameState.party, GameState.known_monsters
-		)
+		# Les fiches de la partie : celles d'un personnage qui a monté de niveau.
+		var ids: Array[StringName] = []
+		for definition in GameState.party_definitions():
+			ids.append(definition.id)
+		return CombatSetup.for_story(registry, passage.encounter, ids, GameState.party, GameState.known_monsters)
 	return CombatSetup.standalone(registry, encounter_id, encounter_override, party_ids)
 
 

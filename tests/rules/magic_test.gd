@@ -85,6 +85,18 @@ func test_extra_charges_add_darts_shared_between_targets() -> void:
 	assert_int(_rogue.quantity_of(_wand.id)).is_equal(5)
 
 
+## Le premier gobelin tombe, et l'autre fuit (seuil de fuite de la
+## rencontre) : les fléchettes qui lui étaient destinées ne le touchent plus.
+func test_darts_spare_an_enemy_who_fled_in_the_meantime() -> void:
+	_fight([Vector2i(6, 2), Vector2i(8, 4)])
+	_state.encounter.flee_threshold = 1
+	_goblin(0).hp = 1
+	var fleeing := _goblin(1)
+	_run(_cast(1, [_goblin(0), fleeing, fleeing]), [1, 2, 3])
+	assert_bool(_state.combatants.has(fleeing)).is_false()
+	assert_int(fleeing.hp).is_equal(40)
+
+
 ## Le sort et les charges se lisent sur les fiches de l'objet et de son
 ## sort : d'autres valeurs, un autre sort.
 func test_the_item_and_its_spell_decide_the_casting() -> void:

@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/character_def.gd" id="1_malevir"]
+[ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="2_malevir"]
+[ext_resource type="Resource" path="res://data/weapons/dagger.tres" id="3_dagger"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sorcerer.png" id="9_sprite"]
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="20_feature"]
+[ext_resource type="Resource" path="res://data/features/spellcasting.tres" id="21_spellcas"]
+[ext_resource type="Resource" path="res://data/features/magic_initiate_wizard.tres" id="22_initiate"]
+[ext_resource type="Resource" path="res://data/features/keen_senses.tres" id="23_senses"]
+[ext_resource type="Resource" path="res://data/features/innate_sorcery.tres" id="24_sorcery"]
+[ext_resource type="Resource" path="res://data/features/fey_ancestry.tres" id="25_fey"]
+[ext_resource type="Script" path="res://data/defs/spell_def.gd" id="30_spell"]
+[ext_resource type="Resource" path="res://data/spells/fire_bolt.tres" id="31_fire_bolt"]
+[ext_resource type="Resource" path="res://data/spells/ray_of_frost.tres" id="32_ray_of_frost"]
+[ext_resource type="Resource" path="res://data/spells/shocking_grasp.tres" id="33_shocking_grasp"]
+[ext_resource type="Resource" path="res://data/spells/magic_missile.tres" id="34_magic_missile"]
+[ext_resource type="Resource" path="res://data/spells/burning_hands.tres" id="35_burning_hands"]
+[ext_resource type="Resource" path="res://data/spells/shield.tres" id="36_shield"]
+[ext_resource type="Resource" path="res://data/spells/thunderwave.tres" id="37_thunderwave"]
+
+[resource]
+script = ExtResource("1_malevir")
+id = &"malevir_lvl2"
+sprite = ExtResource("9_sprite")
+display_name = "Malevir"
+strength = 10
+dexterity = 13
+constitution = 16
+intelligence = 8
+wisdom = 13
+charisma = 15
+max_hp = 16
+level = 2
+hit_die = 6
+initiative_bonus = 1
+weapons = Array[ExtResource("2_malevir")]([ExtResource("3_dagger")])
+weapon_quantities = Dictionary[StringName, int]({
+&"dagger": 2
+})
+species = "Elfe"
+background = "Sage"
+features = Array[ExtResource("20_feature")]([ExtResource("21_spellcas"), ExtResource("24_sorcery"), ExtResource("22_initiate"), ExtResource("23_senses"), ExtResource("25_fey")])
+spells = Array[ExtResource("30_spell")]([ExtResource("31_fire_bolt"), ExtResource("32_ray_of_frost"), ExtResource("33_shocking_grasp"), ExtResource("34_magic_missile"), ExtResource("35_burning_hands"), ExtResource("36_shield"), ExtResource("37_thunderwave")])
+spellcasting_ability = 5
+weapon_training = Array[StringName]([&"simple"])
+skill_bonuses = Dictionary[StringName, int]({
+&"arcana": 1,
+&"history": 1,
+&"insight": 3,
+&"perception": 3,
+&"persuasion": 4
+})
+skill_proficiencies = Array[StringName]([&"arcana", &"history", &"persuasion", &"insight", &"perception"])
+saving_throws = Array[int]([2, 5])

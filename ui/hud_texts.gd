@@ -20,7 +20,7 @@ static func action_description(state: CombatState, combatant: Combatant, id: Str
 			if feature == null:
 				return ""
 			var healing := DiceExpression.parse(feature.healing_dice).with_modifier(combatant.definition.level)
-			return text % [_spaced(healing), feature.uses, feature.short_rest_regain]
+			return text % [_spaced(healing), feature.uses_at(combatant.definition.level), feature.short_rest_regain]
 		InnateSorceryAction.ID:
 			var sorcery := combatant.definition.feature(Feature.INNATE_SORCERY)
 			if sorcery == null:
@@ -28,7 +28,7 @@ static func action_description(state: CombatState, combatant: Combatant, id: Str
 			var dc := AreaSpells.save_dc(state, combatant)
 			if not Effects.has_effect(state, combatant, Effect.INNATE_SORCERY):
 				dc += 1
-			return text % [dc, sorcery.uses]
+			return text % [dc, sorcery.uses_at(combatant.definition.level)]
 		StandUpAction.ID:
 			return text % Texts.squares(StandUpAction.squares_needed(state, combatant))
 		MagicAction.ID:
@@ -159,7 +159,7 @@ static func spell_tooltip(state: CombatState, combatant: Combatant, spell: Spell
 					% [
 						Texts.SPELL_SLOTS,
 						combatant.uses_left(Feature.SPELLCASTING),
-						combatant.definition.feature(Feature.SPELLCASTING).uses,
+						combatant.definition.feature(Feature.SPELLCASTING).uses_at(combatant.definition.level),
 					]
 				)
 			)
@@ -321,9 +321,11 @@ static func resources_line(combatant: Combatant, sneak_attack_used: bool = false
 			# Une seule utilisation : « oui » ou « non », sous un nom court.
 			parts.append("%s : %s" % ["Inspiration", "oui" if combatant.uses_left(feature.id) > 0 else "non"])
 		elif feature is SpellcastingFeature:
-			parts.append("%s : %d / %d" % [Texts.SPELL_SLOTS, combatant.uses_left(feature.id), feature.uses])
+			var slots := feature.uses_at(combatant.definition.level)
+			parts.append("%s : %d / %d" % [Texts.SPELL_SLOTS, combatant.uses_left(feature.id), slots])
 		elif feature.uses > 0:
-			parts.append("%s : %d / %d" % [feature.display_name, combatant.uses_left(feature.id), feature.uses])
+			var uses := feature.uses_at(combatant.definition.level)
+			parts.append("%s : %d / %d" % [feature.display_name, combatant.uses_left(feature.id), uses])
 	for item in combatant.items:
 		if item is MagicItemDef and Inventory.carried(combatant, item) > 0:
 			parts.append("%s : %s" % [item.short_name, count(combatant.quantity_of(item.id), "charge")])

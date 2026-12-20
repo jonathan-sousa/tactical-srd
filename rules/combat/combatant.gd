@@ -78,8 +78,8 @@ func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_cell: Vector2i 
 	cell = p_cell
 	hp = p_definition.max_hp
 	for feature in p_definition.features:
-		if feature.uses > 0:
-			resources[feature.id] = feature.uses
+		if feature.uses_at(p_definition.level) > 0:
+			resources[feature.id] = feature.uses_at(p_definition.level)
 	hit_dice = p_definition.level
 	items.assign(p_definition.weapons)
 	quantities.assign(p_definition.weapon_quantities)

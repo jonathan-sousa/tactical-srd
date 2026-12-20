@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
 const TreasureFixtures := preload("res://tests/helpers/treasure_fixtures.gd")
 const FreeportFixtures := preload("res://tests/helpers/freeport_fixtures.gd")
+const LevelTwo := preload("res://tests/helpers/level_two_fixtures.gd")
 ## Champs que les règles ne lisent pas : noms et images.
 const PRESENTATION: Array[StringName] = [&"display_name", &"short_name", &"description", &"icon", &"ground_icon"]
 
@@ -39,6 +40,13 @@ func test_alaina_lvl1_matches_the_game_sheet() -> void:
 
 func test_malevir_lvl1_matches_the_game_sheet() -> void:
 	_assert_same(Fixtures.malevir_lvl1(), _registry.character(&"malevir_lvl1"))
+
+
+func test_the_level_two_sheets_match_the_game_sheets() -> void:
+	_assert_same(LevelTwo.thorgrim_lvl2(), _registry.character(&"thorgrim_lvl2"))
+	_assert_same(LevelTwo.rollo_lvl2(), _registry.character(&"rollo_lvl2"))
+	_assert_same(LevelTwo.alaina_lvl2(), _registry.character(&"alaina_lvl2"))
+	_assert_same(LevelTwo.malevir_lvl2(), _registry.character(&"malevir_lvl2"))
 
 
 func test_goblin_warrior_matches_the_game_sheet() -> void:

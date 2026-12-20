@@ -2,6 +2,12 @@
 
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
 [ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Resource" path="res://data/characters/thorgrim_lvl2.tres" id="4_thorgrim"]
+[ext_resource type="Resource" path="res://data/characters/rollo_lvl2.tres" id="5_rollo"]
+[ext_resource type="Resource" path="res://data/characters/alaina_lvl2.tres" id="6_alaina"]
+[ext_resource type="Resource" path="res://data/characters/malevir_lvl2.tres" id="7_malevir"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="8_choice"]
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
@@ -11,9 +17,44 @@ text = "Vous laissez Rittoro à la garde, qui arrive enfin, et rentrez à la Plu
 [sub_resource type="Resource" id="Line_2"]
 script = ExtResource("2_line")
 speaker = "Narrateur"
-text = "Ici s'arrête, pour cette version, l'histoire du bibliothécaire disparu. La suite viendra : le Goéland noir, une maison murée, et ce qu'elle cache."
+text = "La nuit passe sans un bruit. Au matin, chacun sent que ces deux journées l'ont changé : la presse sur les quais, la maison fouillée, la rue où l'on a voulu vous tuer. Vous êtes plus sûrs de vos gestes, et plus durs à abattre."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("8_choice")
+text = "Continuer"
+target = &"morning"
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+kind = 9
+to = &"thorgrim_lvl1"
+character = ExtResource("4_thorgrim")
+
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("3_effect")
+kind = 9
+to = &"rollo_lvl1"
+character = ExtResource("5_rollo")
+
+[sub_resource type="Resource" id="Effect_3"]
+script = ExtResource("3_effect")
+kind = 9
+to = &"alaina_lvl1"
+character = ExtResource("6_alaina")
+
+[sub_resource type="Resource" id="Effect_4"]
+script = ExtResource("3_effect")
+kind = 9
+to = &"malevir_lvl1"
+character = ExtResource("7_malevir")
+
+[sub_resource type="Resource" id="Effect_5"]
+script = ExtResource("3_effect")
+kind = 4
 
 [resource]
 script = ExtResource("1_passage")
 id = &"part_two_end"
 lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1"), SubResource("Effect_2"), SubResource("Effect_3"), SubResource("Effect_4"), SubResource("Effect_5")])
+choices = Array[ExtResource("8_choice")]([SubResource("Choice_1")])

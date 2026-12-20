@@ -89,7 +89,7 @@ const PACK_TACTICS := &"pack_tactics"
 ## Ce qu'elle fait, en une phrase, pour la fiche du combattant.
 @export var description: String
 ## Utilisations entre deux repos, 0 si elle n'en compte pas (Second
-## souffle : 2 au niveau 1).
+## souffle : 2 au niveau 1). Au niveau du personnage : `uses_at`.
 @export var uses: int = 0
 ## Utilisations rendues par un repos court (ShortRest), 0 si aucune.
 @export var short_rest_regain: int = 0
@@ -97,6 +97,13 @@ const PACK_TACTICS := &"pack_tactics"
 ## Features ne la consulte plus une fois servie, et le moteur note le tour
 ## où elle sert (Combatant.turn_uses).
 @export var once_per_turn: bool = false
+
+
+## Utilisations entre deux repos pour un personnage de ce niveau : `uses`,
+## sauf pour une capacité dont le compte suit le niveau (les emplacements de
+## sort, SpellcastingFeature).
+func uses_at(_level: int) -> int:
+	return uses
 
 
 ## Plus petite valeur que compte un dé de dégâts de cette arme (1 : aucun

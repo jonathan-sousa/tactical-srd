@@ -49,6 +49,15 @@ static func gold_line(effect: StoryEffect) -> String:
 	return ""
 
 
+## Ce que dit le narrateur d'une montée de niveau : « Thorgrim passe au
+## niveau 2 (17 PV maximum). » ; vide pour un autre effet.
+static func level_up_line(effect: StoryEffect) -> String:
+	if effect.kind != StoryEffect.Kind.LEVEL_UP:
+		return ""
+	var sheet := effect.character
+	return "%s passe au niveau %d (%d PV maximum)." % [sheet.display_name, sheet.level, sheet.max_hp]
+
+
 ## Le bouton d'un personnage qui peut tenter le test : « Roublard : 75 % »,
 ## puis l'allié qui l'aide, « aidé par Guerrier ».
 static func roller_option(roller: CharacterDef, chance: float, helper: CharacterDef) -> String:

@@ -123,6 +123,7 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Règle | Tests |
 |---|---|
 | Incantation : emplacements de sort de niveau 1, rendus au repos long | `spellcasting_test` |
+| Emplacements selon le niveau (3 au niveau 2) ; montée de niveau par changement de fiche : PV, dé de vie, emplacement en plus, capacité nouvelle complète, relue par la sauvegarde | `level_up_test` |
 | Sorts mineurs : à volonté, sans emplacement | `cantrips_test` › `cantrips_need_no_slot`, `a_readied_cantrip_needs_no_slot_and_uses_the_spell_range` |
 | Jet d'attaque de sort : Charisme + maîtrise, règles d'une attaque, sans capacités d'arme | `cantrips_test` › `the_spell_attack_bonus_is_charisma_and_proficiency`, `a_ranged_spell_attack_next_to_an_enemy_has_disadvantage`, `a_critical_hit_doubles_the_spell_dice`, `weapon_features_do_not_apply_to_spells` |
 | Trait de feu, Rayon de givre, Poigne électrique | `cantrips_test` › `fire_bolt_hits_without_spending_a_slot`, `ray_of_frost_slows_until_the_casters_next_turn`, `a_shocked_enemy_makes_no_opportunity_attack` |
