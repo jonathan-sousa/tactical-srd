@@ -16,6 +16,9 @@ var dart_damage: Array[int] = []
 var charges_left: int
 ## Emplacements de sort restants après celui-ci (sort d'emplacement).
 var slots_left: int = 0
+## Capacité qui l'a fait lancer sans emplacement (Magic Initiate), `null`
+## s'il a pris un emplacement.
+var free_cast: Feature = null
 ## Dernière charge dépensée : le d20 de la baguette (0 sinon) ; sur un 1,
 ## elle tombe en poussière.
 var last_charge_roll: int = 0

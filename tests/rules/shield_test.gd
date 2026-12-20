@@ -1,31 +1,35 @@
-## Bouclier (ShieldSpell) : touché par un jet d'attaque, l'Ensorceleur peut
-## le lancer par sa réaction (ShieldWindow). +5 à la CA jusqu'au début de
-## son prochain tour, contre l'attaque qui l'a touché aussi ; un 20 naturel
-## touche quand même ; aucun dégât de Projectile magique. CA de
-## l'Ensorceleur : 11 (10 + Dextérité). Gobelin : cimeterre, +4 au toucher,
-## 1d6 + 2.
+## Bouclier (ShieldSpell) : touché par un jet d'attaque, Malevir peut le
+## lancer par sa réaction (ShieldWindow). +5 à la CA jusqu'au début de son
+## prochain tour, contre l'attaque qui l'a touché aussi ; un 20 naturel
+## touche quand même ; aucun dégât de Projectile magique. CA de Malevir : 11
+## (10 + Dextérité), 9 PV. Gobelin : cimeterre, +4 au toucher, 1d6 + 2.
+## Malevir lance aussi Bouclier une fois sans emplacement (Magic Initiate) :
+## sauf dans le test de ce don, cet usage est déjà pris.
 extends "res://tests/helpers/rules_suite.gd"
 
 var _sorcerer: Combatant
 var _goblin: Combatant
 
 
-## L'Ensorceleur en (1, 1), un gobelin au contact en (2, 1) qui joue
-## d'abord, un second en `second_goblin` s'il est donné.
-func _fight(second_goblin: Vector2i = Vector2i(-1, -1)) -> void:
+## Malevir en (1, 1), un gobelin au contact en (2, 1) qui joue d'abord, un
+## second en `second_goblin` s'il est donné. `free_cast` : l'usage de Magic
+## Initiate reste.
+func _fight(second_goblin: Vector2i = Vector2i(-1, -1), free_cast: bool = false) -> void:
 	var goblins: Array[Vector2i] = [Vector2i(2, 1)]
 	var rolls := [1, 20]
 	if second_goblin.x >= 0:
 		goblins.append(second_goblin)
 		rolls.append(19)
 	var starts: Array[Vector2i] = [Vector2i(1, 1)]
-	var party: Array[CharacterDef] = [Fixtures.sorcerer_lvl1()]
+	var party: Array[CharacterDef] = [Fixtures.malevir_lvl1()]
 	_state = CombatState.create_party(Fixtures.party_encounter(Vector2i(12, 8), starts, goblins), party)
 	_state.inspiration_offer = CombatState.InspirationOffer.NEVER
 	_state.start(_dice(rolls))
 	_sorcerer = _state.combatants[0]
 	_goblin = _state.combatants[1]
 	assert_object(_state.active()).is_same(_goblin)
+	if not free_cast:
+		_sorcerer.spend_use(Feature.MAGIC_INITIATE_WIZARD)
 
 
 func after_test() -> void:
@@ -33,7 +37,7 @@ func after_test() -> void:
 		_state.release()
 
 
-## Le gobelin attaque l'Ensorceleur avec ce d20 (et ces dés de dégâts).
+## Le gobelin attaque Malevir avec ce d20 (et ces dés de dégâts).
 func _goblin_attacks(rolls: Array, attacker: Combatant = null) -> Array[CombatEvent]:
 	return _run(AttackAction.new(attacker if attacker != null else _goblin, _sorcerer), rolls)
 
@@ -63,7 +67,7 @@ func test_shield_raises_the_armor_class_against_the_triggering_attack() -> void:
 	var attack := _attack_of(events)
 	assert_bool(attack.hit).is_false()
 	assert_int(attack.target_armor_class).is_equal(16)
-	assert_int(_sorcerer.hp).is_equal(8)
+	assert_int(_sorcerer.hp).is_equal(9)
 	assert_bool(_sorcerer.reaction_available).is_false()
 	assert_int(ArmorClass.of(_state, _sorcerer)).is_equal(16)
 	assert_int(_sorcerer.armor_class()).is_equal(11)
@@ -76,7 +80,7 @@ func test_a_hit_that_beats_the_new_armor_class_still_hits() -> void:
 	assert_bool(ShieldSpell.turns_into_miss((_state.pending as ShieldWindow).result)).is_false()
 	var events := _run(CastShieldAction.new(_sorcerer), [3])
 	assert_bool(_attack_of(events).hit).is_true()
-	assert_int(_sorcerer.hp).is_equal(3)
+	assert_int(_sorcerer.hp).is_equal(4)
 
 
 func test_a_natural_twenty_still_hits() -> void:
@@ -92,7 +96,7 @@ func test_declining_lets_the_attack_hit() -> void:
 	_goblin_attacks([10])
 	var events := _run(DeclineShieldAction.new(_sorcerer), [4])
 	assert_bool(_attack_of(events).hit).is_true()
-	assert_int(_sorcerer.hp).is_equal(2)
+	assert_int(_sorcerer.hp).is_equal(3)
 	assert_int(_sorcerer.uses_left(Feature.SPELLCASTING)).is_equal(2)
 	assert_bool(_sorcerer.reaction_available).is_true()
 
@@ -162,7 +166,7 @@ func test_a_shielded_creature_takes_no_damage_from_magic_missile() -> void:
 	var targets: Array[Combatant] = [_sorcerer, _goblin]
 	var damage: Array[int] = [3, 3]
 	MagicMissile.strike(_state, _spell(&"magic_missile"), targets, damage)
-	assert_int(_sorcerer.hp).is_equal(8)
+	assert_int(_sorcerer.hp).is_equal(9)
 	assert_int(_goblin.hp).is_equal(7)
 
 
@@ -191,3 +195,17 @@ func _spell(id: StringName) -> SpellDef:
 		if known.id == id:
 			return known
 	return null
+
+
+func test_magic_initiate_casts_shield_once_without_a_slot() -> void:
+	_fight(Vector2i(-1, -1), true)
+	_goblin_attacks([10])
+	assert_str(PromptTexts.shield_prompt(_state.pending as ShieldWindow)).contains("(réaction, ")
+	assert_str(PromptTexts.shield_prompt(_state.pending as ShieldWindow)).contains(", sans emplacement) ?")
+	var events := _run(CastShieldAction.new(_sorcerer))
+	var cast := _events_of(events, ShieldCastEvent)[0] as ShieldCastEvent
+	assert_str(cast.free_cast.id).is_equal(Feature.MAGIC_INITIATE_WIZARD)
+	assert_int(cast.slots_left).is_equal(2)
+	assert_str(LogTexts.shield_cast_line(cast)).contains(", sans emplacement) : CA 16")
+	assert_int(_sorcerer.uses_left(Feature.MAGIC_INITIATE_WIZARD)).is_equal(0)
+	assert_int(_sorcerer.uses_left(Feature.SPELLCASTING)).is_equal(2)

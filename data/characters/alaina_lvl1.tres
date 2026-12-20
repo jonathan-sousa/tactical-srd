@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/character_def.gd" id="1_alaina"]
+[ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="2_alaina"]
+[ext_resource type="Resource" path="res://data/weapons/shortsword.tres" id="3_shortsword"]
+[ext_resource type="Resource" path="res://data/weapons/light_crossbow.tres" id="4_crossbow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/alaina.png" id="9_sprite"]
+[ext_resource type="Resource" path="res://data/armor/leather_armor.tres" id="10_armor"]
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="20_feature"]
+[ext_resource type="Resource" path="res://data/features/alert.tres" id="21_alert"]
+[ext_resource type="Resource" path="res://data/features/sneak_attack.tres" id="22_sneak_at"]
+[ext_resource type="Resource" path="res://data/features/skilled.tres" id="23_skilled"]
+[ext_resource type="Resource" path="res://data/features/heroic_inspiration.tres" id="24_heroic_i"]
+
+[resource]
+script = ExtResource("1_alaina")
+id = &"alaina_lvl1"
+sprite = ExtResource("9_sprite")
+display_name = "Alaina"
+strength = 12
+dexterity = 17
+constitution = 14
+intelligence = 14
+wisdom = 10
+charisma = 8
+max_hp = 10
+hit_die = 8
+armor = ExtResource("10_armor")
+initiative_bonus = 5
+weapons = Array[ExtResource("2_alaina")]([ExtResource("3_shortsword"), ExtResource("4_crossbow")])
+weapon_quantities = Dictionary[StringName, int]({
+&"light_crossbow": 20,
+&"shortsword": 2
+})
+held_at_start = Array[ExtResource("2_alaina")]([ExtResource("3_shortsword"), ExtResource("3_shortsword")])
+species = "Humaine"
+background = "Criminelle"
+features = Array[ExtResource("20_feature")]([ExtResource("21_alert"), ExtResource("22_sneak_at"), ExtResource("23_skilled"), ExtResource("24_heroic_i")])
+weapon_training = Array[StringName]([&"simple", &"martial_finesse_or_light"])
+weapon_masteries = Array[StringName]([&"shortsword", &"light_crossbow"])
+skill_bonuses = Dictionary[StringName, int]({
+&"acrobatics": 5,
+&"athletics": 3,
+&"deception": 1,
+&"insight": 2,
+&"intimidation": 1,
+&"medicine": 2,
+&"perception": 2,
+&"persuasion": 1,
+&"sleight_of_hand": 7,
+&"stealth": 7
+})
+skill_proficiencies = Array[StringName]([&"sleight_of_hand", &"stealth", &"acrobatics", &"deception", &"perception", &"insight", &"persuasion", &"athletics", &"intimidation", &"medicine"])
+saving_throws = Array[int]([1, 3])

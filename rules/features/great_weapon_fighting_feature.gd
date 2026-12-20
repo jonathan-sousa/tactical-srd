@@ -11,8 +11,6 @@ extends Feature
 
 
 func weapon_die_floor(attacker: Combatant, weapon: WeaponDef, ranged: bool) -> int:
-	if ranged or not (weapon.has_property(WeaponDef.TWO_HANDED) or weapon.has_property(WeaponDef.VERSATILE)):
-		return 1
-	if attacker.held.any(func(item: ItemDef) -> bool: return item.id != weapon.id):
+	if ranged or not WeaponDamage.is_held_in_two_hands(attacker, weapon):
 		return 1
 	return die_floor

@@ -51,6 +51,23 @@ const ADVANTAGE_DAMAGE := &"advantage_damage"
 ## Incantation (SpellcastingFeature) : sorts préparés et emplacements de
 ## sort, dépensés par CastSpellAction.
 const SPELLCASTING := &"spellcasting"
+## Style de combat du Guerrier : le modificateur s'ajoute aux dégâts de
+## l'attaque de la main libre (TwoWeaponFightingFeature).
+const TWO_WEAPON_FIGHTING := &"two_weapon_fighting"
+## Trait du Gnome : avantage aux jets de sauvegarde d'Intelligence, de
+## Sagesse et de Charisme (SavingThrowAdvantageFeature).
+const GNOMISH_CUNNING := &"gnomish_cunning"
+## Don d'origine (historiques Acolyte et Sage), un par liste de sorts : deux
+## sorts mineurs et un sort de niveau 1, lancé une fois sans emplacement
+## entre deux repos longs (MagicInitiateFeature).
+const MAGIC_INITIATE_CLERIC := &"magic_initiate_cleric"
+const MAGIC_INITIATE_WIZARD := &"magic_initiate_wizard"
+## Trait du Nain : +1 PV maximum par niveau (compté dans
+## `CharacterDef.max_hp`).
+const DWARVEN_TOUGHNESS := &"dwarven_toughness"
+## Trait de l'Elfe : une compétence maîtrisée en plus, Perception ici
+## (comptée dans `CharacterDef.skill_bonuses`).
+const KEEN_SENSES := &"keen_senses"
 
 ## Identifiant stable, écrit dans la sauvegarde (utilisations restantes) ; une
 ## règle qui cherche une capacité précise le nomme par les constantes ci-dessus.
@@ -114,3 +131,14 @@ func d20_decision(_state: CombatState, _test: D20Test) -> PendingDecision:
 ## (Alert : échanger son initiative avec un allié), ou `null`.
 func initiative_decision(_state: CombatState, _owner: Combatant) -> PendingDecision:
 	return null
+
+
+## Ajoute-t-elle le modificateur de caractéristique aux dégâts de l'attaque
+## de la main libre ?
+func adds_off_hand_modifier() -> bool:
+	return false
+
+
+## Donne-t-elle l'avantage aux jets de sauvegarde de cette caractéristique ?
+func grants_saving_throw_advantage(_ability: Abilities.Ability) -> bool:
+	return false

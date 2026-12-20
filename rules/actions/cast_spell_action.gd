@@ -79,32 +79,47 @@ static func validate_target(state: CombatState, caster: Combatant, p_spell: Spel
 
 ## Refus de lancer `p_spell` maintenant, ou vide : un de ses sorts, un
 ## emplacement libre et aucun autre dépensé pendant ce tour (sauf sort
-## mineur), une main libre pour la composante somatique. Vaut pour Lancer
-## un sort et pour le sort préparé (ReadyAction). L'action ou l'action bonus
-## que coûte le sort se vérifie à part (`_validate`).
+## mineur, ou lancé sans emplacement grâce à Initié à la magie), une main
+## libre pour la composante somatique. Vaut pour Lancer un sort et pour le
+## sort préparé (ReadyAction). L'action ou l'action bonus que coûte le sort
+## se vérifie à part (`_validate`).
 static func cast_reason(state: CombatState, caster: Combatant, p_spell: SpellDef) -> StringName:
 	if p_spell == null or not spells_of(caster).has(p_spell):
 		return INVALID_CHOICE
-	if not p_spell.is_cantrip() and caster.uses_left(Feature.SPELLCASTING) <= 0:
-		return NO_USES_LEFT
-	if not p_spell.is_cantrip() and caster.has_used_on_turn(Feature.SPELLCASTING, state.turn_count):
-		return SPELL_SLOT_ALREADY_USED
+	if not p_spell.is_cantrip() and Features.free_cast_feature(caster, p_spell) == null:
+		if caster.uses_left(Feature.SPELLCASTING) <= 0:
+			return NO_USES_LEFT
+		if caster.has_used_on_turn(Feature.SPELLCASTING, state.turn_count):
+			return SPELL_SLOT_ALREADY_USED
 	if p_spell.somatic and Grappling.free_hands(state, caster) <= 0:
 		return NO_FREE_HAND
 	return &""
 
 
-## Le sort part : son emplacement est dépensé (aucun pour un sort mineur),
-## noté au tour en cours, et la composante verbale fait sortir de sa
-## cachette.
+## Le sort part : l'usage sans emplacement de Magic Initiate s'il en reste
+## un pour ce sort (voir `free_cast_of`, à demander avant), sinon un
+## emplacement, noté au tour en cours (aucun pour un sort mineur) ; la
+## composante verbale fait sortir de sa cachette.
 static func begin_casting(state: CombatState, caster: Combatant, p_spell: SpellDef) -> Array[CombatEvent]:
 	if not p_spell.is_cantrip():
-		caster.spend_use(Feature.SPELLCASTING)
-		caster.turn_uses[Feature.SPELLCASTING] = state.turn_count
+		var free_cast := free_cast_of(caster, p_spell)
+		if free_cast != null:
+			caster.spend_use(free_cast.id)
+		else:
+			caster.spend_use(Feature.SPELLCASTING)
+			caster.turn_uses[Feature.SPELLCASTING] = state.turn_count
 	if p_spell.verbal:
 		return Stealth.reveal(state, caster, CombatantRevealedEvent.CAST)
 	var none: Array[CombatEvent] = []
 	return none
+
+
+## La capacité qui ferait lancer `p_spell` sans emplacement (Magic
+## Initiate), ou `null` : un emplacement, ou rien pour un sort mineur.
+static func free_cast_of(caster: Combatant, p_spell: SpellDef) -> Feature:
+	if p_spell.is_cantrip():
+		return null
+	return Features.free_cast_feature(caster, p_spell)
 
 
 ## Ce que coûte `p_spell` : l'action, l'action bonus ou la réaction de son
@@ -153,16 +168,18 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	else:
 		_spend_action(state)
 	var events: Array[CombatEvent] = []
+	var free_cast: Feature = null
 	if readied:
 		# L'énergie gardée part : la Concentration n'a plus d'objet.
 		Effects.remove_effect(state, actor, Effect.CONCENTRATING)
 	else:
+		free_cast = free_cast_of(actor, spell)
 		events.append_array(begin_casting(state, actor, spell))
 	if spell.has_area():
-		events.append_array(AreaSpells.cast(state, actor, spell, direction, dice))
+		events.append_array(AreaSpells.cast(state, actor, spell, direction, free_cast, dice))
 		return events
 	if spell.is_healing():
-		events.append_array(HealingSpells.cast(state, actor, spell, targets[0], dice))
+		events.append_array(HealingSpells.cast(state, actor, spell, targets[0], free_cast, dice))
 		return events
 	if spell.has_attack_roll():
 		var weapon := spell.as_weapon()
@@ -172,6 +189,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	var missile := MagicMissileCastEvent.new(actor, null, 0, targets, damage, 0)
 	missile.spell = spell
 	missile.slots_left = actor.uses_left(Feature.SPELLCASTING)
+	missile.free_cast = free_cast
 	missile.readied = readied
 	events.append(missile)
 	events.append_array(MagicMissile.strike(state, spell, targets, damage))

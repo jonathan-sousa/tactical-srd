@@ -51,7 +51,7 @@ static func expected_healing(caster: Combatant, spell: SpellDef) -> float:
 
 ## Le sort fait son effet sur `target` ; l'emplacement est déjà dépensé.
 static func cast(
-	state: CombatState, caster: Combatant, spell: SpellDef, target: Combatant, dice: Dice
+	state: CombatState, caster: Combatant, spell: SpellDef, target: Combatant, free_cast: Feature, dice: Dice
 ) -> Array[CombatEvent]:
 	var slots_left := caster.uses_left(Feature.SPELLCASTING)
 	var events: Array[CombatEvent] = []
@@ -61,5 +61,7 @@ static func cast(
 		return events
 	var roll := dice.roll(healing_expression(caster, spell))
 	var healed := target.heal(maxi(0, roll.total))
-	events.append(SpellHealedEvent.new(caster, target, spell, roll, healed, slots_left))
+	var healed_event := SpellHealedEvent.new(caster, target, spell, roll, healed, slots_left)
+	healed_event.free_cast = free_cast
+	events.append(healed_event)
 	return events

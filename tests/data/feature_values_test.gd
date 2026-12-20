@@ -23,7 +23,7 @@ func test_each_file_is_a_feature_named_after_its_id() -> void:
 		assert_object(feature).override_failure_message("Pas une capacité : %s" % file).is_not_null()
 		if feature != null:
 			assert_str(str(feature.id)).is_equal(file.get_basename())
-	assert_int(count).is_equal(12)
+	assert_int(count).is_equal(18)
 
 
 func test_each_rule_id_has_its_file() -> void:

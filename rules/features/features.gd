@@ -100,6 +100,32 @@ static func initiative_decision(state: CombatState, owner: Combatant) -> Pending
 	return null
 
 
+## Une de ses capacités ajoute-t-elle le modificateur aux dégâts de
+## l'attaque de la main libre (Combat à deux armes) ?
+static func adds_off_hand_modifier(combatant: Combatant) -> bool:
+	return combatant.definition.features.any(func(feature: Feature) -> bool: return feature.adds_off_hand_modifier())
+
+
+## La capacité qui lui donne l'avantage aux jets de sauvegarde de cette
+## caractéristique (Ruse gnome), ou `null`.
+static func saving_throw_advantage(combatant: Combatant, ability: Abilities.Ability) -> Feature:
+	for feature in combatant.definition.features:
+		if feature.grants_saving_throw_advantage(ability):
+			return feature
+	return null
+
+
+## Le sort qu'une de ses capacités lui laisse lancer sans emplacement
+## (Initié à la magie), s'il lui en reste l'usage : cette capacité, ou
+## `null`.
+static func free_cast_feature(combatant: Combatant, spell: SpellDef) -> MagicInitiateFeature:
+	for feature in combatant.definition.features:
+		var initiate := feature as MagicInitiateFeature
+		if initiate != null and initiate.spell.id == spell.id and combatant.uses_left(initiate.id) > 0:
+			return initiate
+	return null
+
+
 # Déjà servie ce tour-ci, pour une capacité d'une fois par tour.
 static func _is_spent(state: CombatState, combatant: Combatant, feature: Feature) -> bool:
 	return feature.once_per_turn and combatant.has_used_on_turn(feature.id, state.turn_count)

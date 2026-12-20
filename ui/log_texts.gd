@@ -422,11 +422,11 @@ static func _spell_cast_line(event: MagicMissileCastEvent, hits: String) -> Stri
 	if event.readied:
 		return "%s libère %s (%s) : %s." % [event.combatant.display_name, event.spell.display_name, darts, hits]
 	return (
-		"%s lance %s (emplacement de niveau %d, %s) : %s. Reste %s."
+		"%s lance %s (%s, %s) : %s. Reste %s."
 		% [
 			event.combatant.display_name,
 			event.spell.display_name,
-			event.spell.level,
+			spell_slot_text(event.spell, event.free_cast),
 			darts,
 			hits,
 			HudTexts.count(event.slots_left, "emplacement"),
@@ -447,11 +447,11 @@ static func area_spell_cast_line(event: AreaSpellCastEvent) -> String:
 		)
 	)
 	return (
-		"%s lance %s (emplacement de niveau %d) : %s. Reste %s."
+		"%s lance %s (%s) : %s. Reste %s."
 		% [
 			event.combatant.display_name,
 			event.spell.display_name,
-			event.spell.level,
+			spell_slot_text(event.spell, event.free_cast),
 			caught,
 			HudTexts.count(event.slots_left, "emplacement"),
 		]
@@ -483,6 +483,18 @@ static func spell_slot_spent_line(event: SpellSlotSpentEvent) -> String:
 			HudTexts.count(event.slots_left, "emplacement"),
 		]
 	)
+
+
+## Ce qu'a coûté un sort : « emplacement de niveau 1 », ou « Magic
+## Initiate, sans emplacement ».
+static func spell_slot_text(spell: SpellDef, free_cast: Feature) -> String:
+	if free_cast != null:
+		return "%s, sans emplacement" % _short_name(free_cast)
+	return "emplacement de niveau %d" % spell.level
+
+
+static func _short_name(feature: Feature) -> String:
+	return feature.short_name if not feature.short_name.is_empty() else feature.display_name
 
 
 static func wand_crumbled_line(event: MagicMissileCastEvent) -> String:
@@ -688,11 +700,11 @@ static func combatant_healed_line(event: CombatantHealedEvent) -> String:
 ## jusqu'à son prochain tour. Reste 1 emplacement. »
 static func shield_cast_line(event: ShieldCastEvent) -> String:
 	return (
-		"%s lance %s (réaction, emplacement de niveau %d) : CA %d jusqu'à son prochain tour. Reste %s."
+		"%s lance %s (réaction, %s) : CA %d jusqu'à son prochain tour. Reste %s."
 		% [
 			event.combatant.display_name,
 			event.spell.display_name,
-			event.spell.level,
+			spell_slot_text(event.spell, event.free_cast),
 			event.armor_class,
 			HudTexts.count(event.slots_left, "emplacement"),
 		]
@@ -704,12 +716,12 @@ static func shield_cast_line(event: ShieldCastEvent) -> String:
 ## connaissance.
 static func spell_healed_line(event: SpellHealedEvent) -> String:
 	var line := (
-		"%s lance %s sur %s (emplacement de niveau %d) : +%d PV (%s), %d PV."
+		"%s lance %s sur %s (%s) : +%d PV (%s), %d PV."
 		% [
 			event.combatant.display_name,
 			event.spell.display_name,
 			"soi" if event.target == event.combatant else event.target.display_name,
-			event.spell.level,
+			spell_slot_text(event.spell, event.free_cast),
 			event.amount,
 			damage_detail(event.roll),
 			event.hp_after,

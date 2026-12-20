@@ -28,7 +28,7 @@ var extra_damage: Array[Feature] = []
 var advantage: AdvantageResult
 
 
-## `off_hand` : attaque de la main libre, sans modificateur aux dégâts.
+## `off_hand` : attaque de la main libre (voir WeaponDamage.modifier).
 static func of(
 	state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef, off_hand: bool = false
 ) -> AttackEstimate:
@@ -43,12 +43,10 @@ static func of(
 	estimate.critical_chance = estimate.hit_chance if always_critical else _with_mode(1.0 / 20.0, mode)
 
 	var ranged := Targeting.attack_kind(attacker, target, weapon) == Targeting.AttackKind.RANGED
-	var dice := weapon.base_damage()
+	var dice := WeaponDamage.dice(attacker, weapon, ranged)
 	var count := dice.count * (2 if always_critical else 1)
 	var lowest_die := mini(Features.weapon_die_floor(attacker, weapon, ranged), dice.sides)
-	var modifier := attacker.damage_modifier(weapon)
-	if off_hand:
-		modifier = mini(modifier, 0)
+	var modifier := WeaponDamage.modifier(attacker, weapon, off_hand)
 	estimate.damage_min = count * lowest_die + dice.modifier + modifier
 	estimate.damage_max = count * dice.sides + dice.modifier + modifier
 

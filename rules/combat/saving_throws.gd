@@ -6,6 +6,8 @@
 ## - Esquiver donne l'avantage aux jets de Dextérité, sauf neutralisé ou à
 ##   vitesse 0 (« You lose these benefits if you have the Incapacitated
 ##   condition or if your Speed is 0 »).
+## - Une capacité peut donner l'avantage (Ruse gnome : Intelligence, Sagesse
+##   et Charisme).
 ## - Inconscient : échec automatique en Force et en Dextérité.
 ##
 ## Contre Agripper et Pousser, la cible choisit entre Force et Dextérité
@@ -30,6 +32,8 @@ static func mode(state: CombatState, combatant: Combatant, ability: Abilities.Ab
 		and Effects.has_effect(state, combatant, Effect.DODGING)
 		and Movement.speed_in_squares(state, combatant) > 0
 	):
+		return Dice.RollMode.ADVANTAGE
+	if Features.saving_throw_advantage(combatant, ability) != null:
 		return Dice.RollMode.ADVANTAGE
 	return Dice.RollMode.NORMAL
 

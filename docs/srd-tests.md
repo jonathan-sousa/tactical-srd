@@ -66,7 +66,9 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Attaque d'opportunité en quittant l'allonge ; Se désengager l'évite | `opportunity_attack_test` ; `attack_estimate_test` › `path_leaving_reach_lists_the_opportunity_attacker` |
 | Armes lancées et munitions | `hands_test` › `a_javelin_is_drawn_and_thrown_with_the_free_hand` ; `fighter_features_test` › `throwing_a_javelin_uses_one_but_stabbing_does_not` ; `goblin_band_test` |
 | Frappe à mains nues, Agripper, Pousser | `unarmed_strike_test` |
-| Combat à deux armes (attaque de la main libre en action bonus) | `rogue_test` ; `hands_test` › `off_hand_attack_can_only_use_the_free_interaction` |
+| Combat à deux armes (attaque de la main libre en action bonus) | `rogue_test` ; `hands_test` › `off_hand_attack_can_only_use_the_free_interaction` ; `pregenerated_test` › `without_nick_the_off_hand_attack_takes_the_bonus_action` |
+| Two-Weapon Fighting : le modificateur s'ajoute aux dégâts de la main libre | `pregenerated_test` › `two_weapon_fighting_adds_the_modifier_to_the_off_hand_damage`, `the_estimate_counts_two_weapon_fighting` |
+| Botte Nick : l'attaque de la main libre sans action bonus, une fois par tour | `pregenerated_test` › `nick_makes_the_off_hand_attack_without_the_bonus_action`, `nick_still_works_after_the_bonus_action`, `only_one_extra_attack_per_turn_even_with_nick` |
 | Attaquer une créature invisible : à l'aveugle, sur une case | `hide_test` |
 | Prévision de l'attaque (chances, dégâts) calculée par le moteur | `attack_estimate_test` |
 
@@ -147,11 +149,15 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Halfelin : Chance, Discrétion naturelle | `rogue_test` › `a_one_on_an_attack_asks_for_luck`, `rogue_can_hide_behind_a_larger_ally` |
 | Savage Attacker | `fighter_features_test` › `savage_attacker_lets_the_attacker_pick_a_roll` |
 | Alert : échange d'initiative avec un allié | `rogue_test` › `swapping_exchanges_the_two_initiatives` |
+| Gnome : Ruse gnome (avantage aux sauvegardes d'Intelligence, de Sagesse et de Charisme) | `pregenerated_test` › `gnomish_cunning_gives_advantage_on_mental_saving_throws` |
+| Nain : Robustesse naine ; Elfe : Sens aiguisés ; historiques Acolyte, Soldat, Criminel, Sage | `fixtures_parity_test` (les fiches des quatre prétirés) |
+| Magic Initiate : un sort de niveau 1 lancé une fois sans emplacement, rendu par le repos long ; il se lance aussi avec un emplacement | `healing_spells_test` › `magic_initiate_casts_cure_wounds_once_without_a_slot`, `the_free_cast_is_not_the_spell_slot_of_the_turn`, `once_the_free_cast_is_used_cure_wounds_takes_a_slot`, `the_free_cast_only_works_for_its_spell`, `a_long_rest_restores_the_free_cast` ; `shield_test` › `magic_initiate_casts_shield_once_without_a_slot` |
 
 ## Équipement : armes, armures, objets
 
 | Règle | Tests |
 |---|---|
+| Propriété Polyvalente : le dé entre parenthèses à deux mains, au corps à corps | `pregenerated_test` › `a_versatile_weapon_deals_its_two_handed_die_with_a_free_hand`, `a_versatile_weapon_with_the_other_hand_busy_deals_its_one_handed_die` |
 | Propriétés des armes : Finesse, Lourde, Deux mains, Lancer, Munitions, Légère | `weapon_pickup_test` › `finesse_keeps_dexterity_when_it_is_better`, `a_heavy_weapon_under_strength_13_has_disadvantage` ; `hands_test` |
 | Mains : tenir, sortir et ranger une arme | `hands_test` |
 | Ramasser n'importe quelle arme ; une arme trouvée est gardée | `weapon_pickup_test` |

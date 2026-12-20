@@ -95,21 +95,18 @@ static func shove_prompt(window: ShoveWindow) -> String:
 
 ## Bouclier : « Gobelin 1 vous touche (15 contre CA 11). Lancer Bouclier
 ## (réaction, un emplacement de sort) ? CA 16 jusqu'à votre prochain tour :
-## l'attaque manquerait. »
+## l'attaque manquerait. » Par Magic Initiate : « (réaction, Magic Initiate,
+## sans emplacement) ».
 static func shield_prompt(window: ShieldWindow) -> String:
 	var result := window.result
 	var raised := result.target_armor_class + ShieldSpell.ARMOR_CLASS_BONUS
 	var outcome := Texts.SHIELD_MISSES if ShieldSpell.turns_into_miss(result) else Texts.SHIELD_STILL_HITS
+	var spell := ShieldSpell.spell_of(window.decider)
+	var free_cast := CastSpellAction.free_cast_of(window.decider, spell)
+	var cost := "un emplacement de sort" if free_cast == null else LogTexts.spell_slot_text(spell, free_cast)
 	return (
-		"%s vous touche (%d contre CA %d).\nLancer %s (réaction, un emplacement de sort) ? CA %d jusqu'à votre prochain tour : %s"
-		% [
-			result.attacker.display_name,
-			result.total(),
-			result.target_armor_class,
-			ShieldSpell.spell_of(window.decider).display_name,
-			raised,
-			outcome,
-		]
+		"%s vous touche (%d contre CA %d).\nLancer %s (réaction, %s) ? CA %d jusqu'à votre prochain tour : %s"
+		% [result.attacker.display_name, result.total(), result.target_armor_class, spell.display_name, cost, raised, outcome]
 	)
 
 

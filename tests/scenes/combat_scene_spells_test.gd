@@ -5,14 +5,25 @@
 extends "res://tests/helpers/combat_scene_suite.gd"
 
 
-## Le Guerrier et l'Ensorceleur ; `sorcerer_first` : l'Ensorceleur joue
-## d'abord. Le gobelin, au loin, a 40 PV.
+## Le Guerrier et Malevir, qui prépare ici aussi Vague tonnante (une copie
+## de sa fiche : la page Sorts se teste avec chaque forme de sort) ;
+## `sorcerer_first` : Malevir joue d'abord. Le gobelin, au loin, a 40 PV.
 func _start_with_sorcerer(sorcerer_first: bool, dice: Array = []) -> void:
 	var initiative: Array = [15, 20, 1] if sorcerer_first else [20, 15, 1]
-	await _start_party([&"fighter_lvl1", &"sorcerer_lvl1"], initiative + dice)
+	await _start_party([&"fighter_lvl1", &"malevir_lvl1"], initiative + dice)
 	var goblin := _state().combatant_at(Vector2i(11, 7))
 	goblin.definition.max_hp = 40
 	goblin.hp = 40
+	var sorcerer := _sorcerer()
+	var sheet := sorcerer.definition.duplicate() as CharacterDef
+	var spells := sheet.spells.duplicate()
+	spells.insert(5, load("res://data/spells/thunderwave.tres") as SpellDef)
+	sheet.spells = spells
+	sorcerer.definition = sheet
+	if sorcerer_first:
+		_scene.take_command(sorcerer)
+		_hud().refresh()
+		await _settle()
 
 
 func _sorcerer() -> Combatant:
@@ -20,7 +31,8 @@ func _sorcerer() -> Combatant:
 
 
 ## Ligne d'un sort : Trait de feu, Rayon de givre, Poigne électrique, puis
-## Projectile magique (3, par défaut), Mains brûlantes, Vague tonnante.
+## Projectile magique (3, par défaut), Mains brûlantes, Vague tonnante,
+## Bouclier.
 func _spell_button(index: int = 3) -> Button:
 	return _scene.session.spell_buttons.values()[index]
 
@@ -115,7 +127,7 @@ func test_a_cantrip_is_cast_from_its_key_then_one_click() -> void:
 	assert_int(goblin.hp).is_equal(33)
 	assert_int(_sorcerer().uses_left(Feature.SPELLCASTING)).is_equal(2)
 	assert_str((_scene.get_node("%CombatLog") as RichTextLabel).get_parsed_text()).contains(
-		"Ensorceleur lance (Trait de feu)"
+		"Malevir lance (Trait de feu)"
 	)
 
 
@@ -180,7 +192,7 @@ func test_an_area_spell_shows_its_zone_and_who_it_catches() -> void:
 	assert_int(goblin.hp).is_equal(31)
 	assert_int(_sorcerer().uses_left(Feature.SPELLCASTING)).is_equal(1)
 	var log := _log_text()
-	assert_str(log).contains("Ensorceleur lance Mains brûlantes (emplacement de niveau 1) : 1 créature dans la zone")
+	assert_str(log).contains("Malevir lance Mains brûlantes (emplacement de niveau 1) : 1 créature dans la zone")
 	assert_str(log).contains("sauvegarde de Dextérité 2 + 2 = 4 contre DD 12, ratée.")
 	assert_str(log).contains("Mains brûlantes : 3 + 3 + 3 = 9 dégâts de feu, 4 sur une sauvegarde réussie.")
 

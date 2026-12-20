@@ -90,7 +90,7 @@ static func half(damage: int) -> int:
 ## Le sort part vers `direction` : les sauvegardes, puis les dégâts, puis
 ## la poussée, et la fin du combat s'il est fini.
 static func cast(
-	state: CombatState, caster: Combatant, spell: SpellDef, direction: Vector2i, dice: Dice
+	state: CombatState, caster: Combatant, spell: SpellDef, direction: Vector2i, free_cast: Feature, dice: Dice
 ) -> Array[CombatEvent]:
 	var caught := targets(state, caster, spell, direction)
 	var cast_event := AreaSpellCastEvent.new(
@@ -102,6 +102,7 @@ static func cast(
 		save_dc(caster),
 		caster.uses_left(Feature.SPELLCASTING)
 	)
+	cast_event.free_cast = free_cast
 	var events: Array[CombatEvent] = [cast_event]
 	var failed: Array[Combatant] = []
 	events.append_array(_save_from(state, caster, spell, caught, failed, 0, dice))

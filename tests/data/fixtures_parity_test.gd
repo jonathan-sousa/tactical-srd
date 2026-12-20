@@ -23,12 +23,20 @@ func test_rogue_lvl1_matches_the_game_sheet() -> void:
 	_assert_same(Fixtures.rogue_lvl1(), _registry.character(&"rogue_lvl1"))
 
 
-func test_sorcerer_lvl1_matches_the_game_sheet() -> void:
-	_assert_same(Fixtures.sorcerer_lvl1(), _registry.character(&"sorcerer_lvl1"))
+func test_thorgrim_lvl1_matches_the_game_sheet() -> void:
+	_assert_same(Fixtures.thorgrim_lvl1(), _registry.character(&"thorgrim_lvl1"))
 
 
-func test_cleric_lvl1_matches_the_game_sheet() -> void:
-	_assert_same(Fixtures.cleric_lvl1(), _registry.character(&"cleric_lvl1"))
+func test_rollo_lvl1_matches_the_game_sheet() -> void:
+	_assert_same(Fixtures.rollo_lvl1(), _registry.character(&"rollo_lvl1"))
+
+
+func test_alaina_lvl1_matches_the_game_sheet() -> void:
+	_assert_same(Fixtures.alaina_lvl1(), _registry.character(&"alaina_lvl1"))
+
+
+func test_malevir_lvl1_matches_the_game_sheet() -> void:
+	_assert_same(Fixtures.malevir_lvl1(), _registry.character(&"malevir_lvl1"))
 
 
 func test_goblin_warrior_matches_the_game_sheet() -> void:
@@ -61,8 +69,12 @@ func test_fixture_items_match_the_game_items() -> void:
 		Fixtures.scimitar(),
 		Fixtures.shortsword(),
 		Fixtures.dagger(),
+		Fixtures.longsword(),
+		Fixtures.light_hammer(),
+		Fixtures.light_crossbow(),
 		Fixtures.chain_mail(),
 		Fixtures.leather_armor(),
+		Fixtures.studded_leather_armor(),
 		Fixtures.wand_of_magic_missiles(),
 		Fixtures.magic_missile(),
 		Fixtures.fire_bolt(),
@@ -129,6 +141,8 @@ func _sheet_values(definition: CharacterDef) -> Dictionary:
 		"monster": definition.monster,
 		"spells": _spell_ids(definition.spells),
 		"spellcasting_ability": definition.spellcasting_ability,
+		"species": definition.species,
+		"background": definition.background,
 	}
 
 
@@ -150,6 +164,10 @@ func _feature_values(feature: Feature) -> Dictionary:
 		values["actions"] = (feature as BonusActionsFeature).actions
 	elif feature is GreatWeaponFightingFeature:
 		values["die_floor"] = (feature as GreatWeaponFightingFeature).die_floor
+	elif feature is SavingThrowAdvantageFeature:
+		values["abilities"] = (feature as SavingThrowAdvantageFeature).abilities
+	elif feature is MagicInitiateFeature:
+		values["spell"] = (feature as MagicInitiateFeature).spell.id
 	return values
 
 

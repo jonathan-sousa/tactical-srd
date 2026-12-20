@@ -71,6 +71,47 @@ static func scimitar() -> WeaponDef:
 	return weapon
 
 
+static func longsword() -> WeaponDef:
+	var weapon := WeaponDef.new()
+	weapon.category = WeaponDef.Category.MARTIAL
+	weapon.id = &"longsword"
+	weapon.display_name = "Épée longue"
+	weapon.damage_dice = "1d8"
+	weapon.versatile_damage_dice = "1d10"
+	weapon.damage_type = DamageType.Type.SLASHING
+	weapon.properties = [WeaponDef.VERSATILE]
+	weapon.mastery = WeaponDef.SAP
+	return weapon
+
+
+static func light_hammer() -> WeaponDef:
+	var weapon := WeaponDef.new()
+	weapon.id = &"light_hammer"
+	weapon.display_name = "Marteau léger"
+	weapon.damage_dice = "1d4"
+	weapon.damage_type = DamageType.Type.BLUDGEONING
+	weapon.range_normal_feet = 20
+	weapon.range_long_feet = 60
+	weapon.properties = [WeaponDef.LIGHT, WeaponDef.THROWN]
+	weapon.mastery = WeaponDef.NICK
+	return weapon
+
+
+static func light_crossbow() -> WeaponDef:
+	var weapon := WeaponDef.new()
+	weapon.id = &"light_crossbow"
+	weapon.display_name = "Arbalète légère"
+	weapon.kind = WeaponDef.Kind.RANGED
+	weapon.damage_dice = "1d8"
+	weapon.damage_type = DamageType.Type.PIERCING
+	weapon.ability = Abilities.Ability.DEXTERITY
+	weapon.range_normal_feet = 80
+	weapon.range_long_feet = 320
+	weapon.properties = [WeaponDef.AMMUNITION, WeaponDef.LOADING, WeaponDef.TWO_HANDED]
+	weapon.mastery = WeaponDef.SLOW
+	return weapon
+
+
 static func shortsword() -> WeaponDef:
 	var weapon := WeaponDef.new()
 	weapon.category = WeaponDef.Category.MARTIAL
@@ -301,6 +342,15 @@ static func chain_mail() -> ArmorDef:
 
 
 ## Armure de cuir, conforme à data/armor/leather_armor.tres.
+static func studded_leather_armor() -> ArmorDef:
+	var armor := ArmorDef.new()
+	armor.id = &"studded_leather_armor"
+	armor.display_name = "Armure de cuir clouté"
+	armor.category = ArmorDef.Category.LIGHT
+	armor.base_armor_class = 12
+	return armor
+
+
 static func leather_armor() -> ArmorDef:
 	var armor := ArmorDef.new()
 	armor.id = &"leather_armor"
@@ -356,6 +406,22 @@ static func feature(id: StringName) -> Feature:
 			var great_weapon_fighting := GreatWeaponFightingFeature.new()
 			great_weapon_fighting.die_floor = 3
 			built = great_weapon_fighting
+		Feature.TWO_WEAPON_FIGHTING:
+			built = TwoWeaponFightingFeature.new()
+		Feature.GNOMISH_CUNNING:
+			var cunning := SavingThrowAdvantageFeature.new()
+			cunning.abilities = [Abilities.Ability.INTELLIGENCE, Abilities.Ability.WISDOM, Abilities.Ability.CHARISMA]
+			built = cunning
+		Feature.MAGIC_INITIATE_CLERIC:
+			var cleric_initiate := MagicInitiateFeature.new()
+			cleric_initiate.uses = 1
+			cleric_initiate.spell = cure_wounds()
+			built = cleric_initiate
+		Feature.MAGIC_INITIATE_WIZARD:
+			var wizard_initiate := MagicInitiateFeature.new()
+			wizard_initiate.uses = 1
+			wizard_initiate.spell = shield()
+			built = wizard_initiate
 		_:
 			built = Feature.new()
 	built.id = id
@@ -552,68 +618,188 @@ static func rogue_lvl1() -> CharacterDef:
 	return definition
 
 
-## Ensorceleur, conforme à data/characters/sorcerer_lvl1.tres : tableau
-## standard du SRD pour l'Ensorceleur, deux dagues, Incantation (trois
-## sorts mineurs, deux emplacements de niveau 1, Projectile magique). Ni espèce ni historique :
-## la fiche complète vient avec les prétirés (G6).
-static func sorcerer_lvl1() -> CharacterDef:
+## Malevir, Ensorceleur elfe (haut-elfe), historique Sage, conforme à
+## data/characters/malevir_lvl1.tres : tableau standard de l'Ensorceleur,
+## +2 CON et +1 SAG (Sage), deux dagues ; quatre sorts mineurs dont trois
+## joués, deux sorts préparés (Projectile magique, Mains brûlantes) et
+## Bouclier par Magic Initiate (Magicien) ; Perception par Sens aiguisés.
+static func malevir_lvl1() -> CharacterDef:
 	var definition := CharacterDef.new()
-	definition.id = &"sorcerer_lvl1"
-	definition.display_name = "Ensorceleur"
+	definition.id = &"malevir_lvl1"
+	definition.display_name = "Malevir"
 	definition.strength = 10
 	definition.dexterity = 13
-	definition.constitution = 14
+	definition.constitution = 16
 	definition.intelligence = 8
-	definition.wisdom = 12
+	definition.wisdom = 13
 	definition.charisma = 15
-	definition.max_hp = 8
+	definition.max_hp = 9
 	definition.hit_die = 6
 	definition.speed_feet = 30
 	definition.proficiency_bonus = 2
 	definition.initiative_bonus = 1
 	definition.weapons = [dagger()]
 	definition.weapon_quantities = {&"dagger": 2}
+	definition.species = "Elfe"
+	definition.background = "Sage"
 	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS]
-	definition.features = features([Feature.SPELLCASTING])
-	definition.spells = [
-		fire_bolt(), ray_of_frost(), shocking_grasp(), magic_missile(), burning_hands(), thunderwave(), shield()
-	]
+	definition.features = features([Feature.SPELLCASTING, Feature.MAGIC_INITIATE_WIZARD, Feature.KEEN_SENSES])
+	definition.spells = [fire_bolt(), ray_of_frost(), shocking_grasp(), magic_missile(), burning_hands(), shield()]
 	definition.spellcasting_ability = Abilities.Ability.CHARISMA
-	definition.skill_bonuses = {CharacterDef.PERSUASION: 4, CharacterDef.INSIGHT: 3}
-	definition.skill_proficiencies = [CharacterDef.PERSUASION, CharacterDef.INSIGHT]
+	definition.skill_bonuses = {
+		CharacterDef.ARCANA: 1,
+		CharacterDef.HISTORY: 1,
+		CharacterDef.INSIGHT: 3,
+		CharacterDef.PERCEPTION: 3,
+		CharacterDef.PERSUASION: 4,
+	}
+	definition.skill_proficiencies = [
+		CharacterDef.ARCANA,
+		CharacterDef.HISTORY,
+		CharacterDef.PERSUASION,
+		CharacterDef.INSIGHT,
+		CharacterDef.PERCEPTION
+	]
 	definition.saving_throws = [Abilities.Ability.CONSTITUTION, Abilities.Ability.CHARISMA]
 	return definition
 
 
-## Clerc, conforme à data/characters/cleric_lvl1.tres : tableau standard du
-## SRD pour le Clerc, cotte de mailles et fléau (Ordre divin : Protecteur),
-## Incantation par la Sagesse (Épargner les mourants, Soins, Mot de
-## guérison). Ni espèce ni historique : la fiche complète vient avec les
-## prétirés (G6).
-static func cleric_lvl1() -> CharacterDef:
+## Thorgrim, Clerc nain (Ordre divin : Protecteur), historique Acolyte,
+## conforme à data/characters/thorgrim_lvl1.tres : tableau standard du Clerc,
+## +2 SAG et +1 CHA (Acolyte), cotte de mailles et épée longue ; Épargner les
+## mourants, Mot de guérison, et Soins par Magic Initiate (Clerc) ; +1 PV
+## (Robustesse naine).
+static func thorgrim_lvl1() -> CharacterDef:
 	var definition := CharacterDef.new()
-	definition.id = &"cleric_lvl1"
-	definition.display_name = "Clerc"
+	definition.id = &"thorgrim_lvl1"
+	definition.display_name = "Thorgrim"
 	definition.strength = 14
 	definition.dexterity = 8
 	definition.constitution = 13
 	definition.intelligence = 10
-	definition.wisdom = 15
-	definition.charisma = 12
-	definition.max_hp = 9
+	definition.wisdom = 17
+	definition.charisma = 13
+	definition.max_hp = 10
 	definition.hit_die = 8
 	definition.armor = chain_mail()
 	definition.speed_feet = 30
 	definition.proficiency_bonus = 2
 	definition.initiative_bonus = -1
-	definition.weapons = [flail()]
+	definition.weapons = [longsword()]
+	definition.species = "Nain"
+	definition.background = "Acolyte"
 	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS, CharacterDef.MARTIAL_WEAPONS]
-	definition.features = features([Feature.SPELLCASTING])
+	definition.features = features([Feature.SPELLCASTING, Feature.MAGIC_INITIATE_CLERIC, Feature.DWARVEN_TOUGHNESS])
 	definition.spells = [spare_the_dying(), cure_wounds(), healing_word()]
 	definition.spellcasting_ability = Abilities.Ability.WISDOM
-	definition.skill_bonuses = {CharacterDef.MEDICINE: 4, CharacterDef.INSIGHT: 4}
-	definition.skill_proficiencies = [CharacterDef.MEDICINE, CharacterDef.INSIGHT]
+	definition.skill_bonuses = {
+		CharacterDef.INSIGHT: 5, CharacterDef.MEDICINE: 5, CharacterDef.PERSUASION: 3, CharacterDef.RELIGION: 2
+	}
+	definition.skill_proficiencies = [
+		CharacterDef.INSIGHT, CharacterDef.RELIGION, CharacterDef.MEDICINE, CharacterDef.PERSUASION
+	]
 	definition.saving_throws = [Abilities.Ability.WISDOM, Abilities.Ability.CHARISMA]
+	return definition
+
+
+## Rollo, Guerrier gnome, historique Soldat, conforme à
+## data/characters/rollo_lvl1.tres : tableau standard du Guerrier, +2 FOR et
+## +1 CON (Soldat), cuir clouté, deux marteaux légers en main et un arc
+## court ; Two-Weapon Fighting, Savage Attacker, Second souffle, Ruse gnome.
+static func rollo_lvl1() -> CharacterDef:
+	var definition := CharacterDef.new()
+	definition.id = &"rollo_lvl1"
+	definition.display_name = "Rollo"
+	definition.strength = 17
+	definition.dexterity = 14
+	definition.constitution = 14
+	definition.intelligence = 8
+	definition.wisdom = 10
+	definition.charisma = 12
+	definition.size = CharacterDef.Size.SMALL
+	definition.max_hp = 12
+	definition.hit_die = 10
+	definition.armor = studded_leather_armor()
+	definition.speed_feet = 30
+	definition.proficiency_bonus = 2
+	definition.initiative_bonus = 2
+	var hammer := light_hammer()
+	definition.weapons = [hammer, shortbow()]
+	definition.weapon_quantities = {&"light_hammer": 2, &"shortbow": 20}
+	definition.held_at_start = [hammer, hammer]
+	definition.species = "Gnome"
+	definition.background = "Soldat"
+	definition.features = features(
+		[Feature.TWO_WEAPON_FIGHTING, Feature.SAVAGE_ATTACKER, Feature.SECOND_WIND, Feature.GNOMISH_CUNNING]
+	)
+	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS, CharacterDef.MARTIAL_WEAPONS]
+	definition.weapon_masteries = [&"light_hammer", &"shortbow", &"dagger"]
+	definition.skill_bonuses = {
+		CharacterDef.ACROBATICS: 4, CharacterDef.ATHLETICS: 5, CharacterDef.INTIMIDATION: 3, CharacterDef.PERCEPTION: 2
+	}
+	definition.skill_proficiencies = [
+		CharacterDef.ATHLETICS, CharacterDef.INTIMIDATION, CharacterDef.ACROBATICS, CharacterDef.PERCEPTION
+	]
+	definition.saving_throws = [Abilities.Ability.STRENGTH, Abilities.Ability.CONSTITUTION]
+	return definition
+
+
+## Alaina, Roublarde humaine, historique Criminelle, conforme à
+## data/characters/alaina_lvl1.tres : tableau standard du Roublard, +2 DEX et
+## +1 CON (Criminelle), armure de cuir, deux épées courtes en main et une
+## arbalète légère ; Alert, Attaque sournoise, Skilled (Polyvalente de
+## l'Humain) et Inspiration héroïque (Ingénieuse) ; Expertise en Discrétion
+## et Escamotage.
+static func alaina_lvl1() -> CharacterDef:
+	var definition := CharacterDef.new()
+	definition.id = &"alaina_lvl1"
+	definition.display_name = "Alaina"
+	definition.strength = 12
+	definition.dexterity = 17
+	definition.constitution = 14
+	definition.intelligence = 14
+	definition.wisdom = 10
+	definition.charisma = 8
+	definition.max_hp = 10
+	definition.hit_die = 8
+	definition.armor = leather_armor()
+	definition.speed_feet = 30
+	definition.proficiency_bonus = 2
+	definition.initiative_bonus = 5
+	var sword := shortsword()
+	definition.weapons = [sword, light_crossbow()]
+	definition.weapon_quantities = {&"light_crossbow": 20, &"shortsword": 2}
+	definition.held_at_start = [sword, sword]
+	definition.species = "Humaine"
+	definition.background = "Criminelle"
+	definition.features = features([Feature.ALERT, Feature.SNEAK_ATTACK, Feature.SKILLED, Feature.HEROIC_INSPIRATION])
+	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS, CharacterDef.MARTIAL_FINESSE_OR_LIGHT]
+	definition.weapon_masteries = [&"shortsword", &"light_crossbow"]
+	definition.skill_bonuses = {
+		CharacterDef.ACROBATICS: 5,
+		CharacterDef.ATHLETICS: 3,
+		CharacterDef.DECEPTION: 1,
+		CharacterDef.INSIGHT: 2,
+		CharacterDef.INTIMIDATION: 1,
+		CharacterDef.MEDICINE: 2,
+		CharacterDef.PERCEPTION: 2,
+		CharacterDef.PERSUASION: 1,
+		CharacterDef.SLEIGHT_OF_HAND: 7,
+		CharacterDef.STEALTH: 7,
+	}
+	definition.skill_proficiencies = [
+		CharacterDef.SLEIGHT_OF_HAND,
+		CharacterDef.STEALTH,
+		CharacterDef.ACROBATICS,
+		CharacterDef.DECEPTION,
+		CharacterDef.PERCEPTION,
+		CharacterDef.INSIGHT,
+		CharacterDef.PERSUASION,
+		CharacterDef.ATHLETICS,
+		CharacterDef.INTIMIDATION,
+		CharacterDef.MEDICINE,
+	]
+	definition.saving_throws = [Abilities.Ability.DEXTERITY, Abilities.Ability.INTELLIGENCE]
 	return definition
 
 
