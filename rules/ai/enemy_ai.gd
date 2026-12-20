@@ -7,7 +7,8 @@
 ## termine toujours.
 ##
 ## Le Guerrier joué par l'IA (mode démo, tests) prend Second Wind à la
-## moitié de ses PV.
+## moitié de ses PV. Un lanceur de sorts soigne, se renforce et lance ses
+## sorts selon SpellTactics, avant de prendre ses armes.
 ##
 ## Face à un groupe, chacun vise le personnage debout qu'il peut attaquer
 ## ce tour-ci, le plus proche en longueur de chemin. Un personnage à terre
@@ -57,6 +58,10 @@ static func next_action(state: CombatState, actor: Combatant) -> Action:
 	if actor.hp * 2 <= actor.definition.max_hp and second_wind.validate(state).is_empty():
 		return second_wind
 
+	var healing := SpellTactics.healing_step(state, actor)
+	if healing != null:
+		return healing
+
 	var first_aid := _first_aid_step(state, actor)
 	if first_aid != null:
 		return first_aid
@@ -71,11 +76,17 @@ static func next_action(state: CombatState, actor: Combatant) -> Action:
 		var search := SearchAction.new(actor)
 		return search if search.validate(state).is_empty() else end_turn
 
+	var buff := SpellTactics.buff_step(state, actor)
+	if buff != null:
+		return buff
 	if not state.action_used and not target.is_down():
 		var hide := HideAction.new(actor, true)
 		if hide.validate(state).is_empty():
 			return hide
 	if not state.action_used:
+		var spell := SpellTactics.attack_step(state, actor, target, _can_reach_melee(state, actor, target))
+		if spell != null:
+			return spell
 		var attack := _attack_step(state, actor, target)
 		if attack != null:
 			return attack
@@ -144,6 +155,19 @@ static func _attack_step(state: CombatState, actor: Combatant, target: Combatant
 	if cell == CombatState.NO_CELL:
 		return null
 	return MoveAction.new(actor, cell)
+
+
+## Peut-il frapper `target` au contact ce tour-ci, d'ici ou après un
+## déplacement ?
+static func _can_reach_melee(state: CombatState, actor: Combatant, target: Combatant) -> bool:
+	if _melee_weapon(state, actor) == null:
+		return false
+	if GridPathfinder.chebyshev(actor.cell, target.cell) <= 1:
+		return true
+	for cell: Vector2i in Movement.reachable_cells(state):
+		if GridPathfinder.chebyshev(cell, target.cell) <= 1:
+			return true
+	return false
 
 
 ## Arme pour attaquer `target` sans bouger : au contact, l'arme de corps à
