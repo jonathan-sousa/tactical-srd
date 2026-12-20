@@ -71,6 +71,9 @@ static var _unarmed: WeaponDef
 @export var range_long_feet: int = 0
 ## Propriétés d'arme (voir les constantes ci-dessus).
 @export var properties: Array[StringName] = []
+## Bonus d'une arme magique (SRD « Weapon, +1, +2, or +3 ») : il s'ajoute à
+## ses jets d'attaque et de dégâts. 0 pour une arme ordinaire.
+@export var magic_bonus: int = 0
 ## Maîtrise de l'arme, utilisable seulement par qui la maîtrise
 ## (CharacterDef.weapon_masteries). Vide si aucune.
 @export var mastery: StringName = &""

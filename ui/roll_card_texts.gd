@@ -31,6 +31,7 @@ const SOURCE_NAMES: Dictionary[BonusPart.Source, String] = {
 	BonusPart.Source.PROFICIENCY: "maîtrise",
 	BonusPart.Source.EXPERTISE: "expertise",
 	BonusPart.Source.OTHER: "autre",
+	BonusPart.Source.MAGIC: "magie",
 }
 
 

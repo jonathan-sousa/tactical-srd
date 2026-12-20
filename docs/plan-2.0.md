@@ -132,7 +132,8 @@ Sauvegarde v8 et enregistrement v8, par migration. La liste des sorts suit les p
     - [x] **G7.2 Conditions Empoisonné, Charmé, Effrayé**, et l'avantage de la Résistance naine et de Fey Ancestry (PR #131). Décisions du 2026-12-20, prises seul : une arme inflige sa condition sur une touche, contre une sauvegarde, jusqu'au début du prochain tour de l'attaquant ; effrayé, on n'entre dans aucune case plus proche de sa peur ; charmé, ni attaque ni sort contre le charmeur, une zone peut le prendre.
     - [x] **G7.3 Concentration généralisée** et Bénédiction (PR #132). Décidé seul : la Concentration tient un sort (`ConcentrationLostEvent.spell`) ou une action préparée, une seule à la fois ; Bénédiction se lance sur 1 à 3 créatures (une de plus par niveau d'emplacement) et dure 10 rounds au plus ; le d4 se jette avant le d20 et s'affiche à part dans le journal et la carte ; le jet contre la mort en profite (c'est un jet de sauvegarde) ; l'IA du Clerc bénit d'abord (au moins deux alliés à portée, s'il lui reste un emplacement au-delà de sa réserve de soins).
     - [x] **G7.4 Boucliers** : l'écart consigné disparaît (PR #133). Décidé seul : le bouclier est une armure (`ArmorDef.Category.SHIELD`) portée tout le combat, sans action pour l'ôter ; seul Thorgrim en porte un, et son symbole sacré, peint dessus, fait les gestes de ses sorts (sinon il rangerait son épée avant chaque sort).
-    - [ ] **G7.5 Potion de soins et objets +1.**
+    - [x] **G7.5 Objets +1** (PR à venir) : armes, armures et boucliers magiques (`magic_bonus`), la lance +1 et le bouclier +1 du trésor (scène 15), et la lance ordinaire. Décidé seul : la potion de soins passe dans un jalon à part (G7.6), puisqu'elle demande une action nouvelle ; personne ne porte encore ces objets, le trésor les donnera en F1 ; la lance reprend le pictogramme du javelot.
+    - [ ] **G7.6 Potion de soins.**
 
 ### 2.0.0 — Mort à Freeport
 
