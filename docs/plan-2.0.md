@@ -128,7 +128,7 @@ Sauvegarde v8 et enregistrement v8, par migration. La liste des sorts suit les p
     - [x] **G6.5 L'IA lance des sorts** (PR #129). Le mode démo joue les quatre prétirés ; un ennemi lanceur de sorts, s'il y en a un dans la partie I. Décisions du 2026-12-20, prises seul : `SpellTactics`, des règles simples avant les armes (soigner un mourant, Sorcellerie innée, zone sur deux ennemis sans allié, Éclair traçant en gardant un emplacement de soin, Projectile magique qui achève, sort mineur s'il vaut l'arme) ; quatre cases de départ dans les rencontres des gobelins ; pas d'ennemi lanceur dans la partie I (Belko, partie II, en F1).
 - [ ] **G7 Ce que demande l'aventure, en règles du SRD.** Concentration généralisée (Bénédiction ; Sommeil attend le niveau 2 de Malevir, qui préparera quatre sorts, en F2) ; conditions Empoisonné, Charmé, Effrayé ; résistances, vulnérabilités, immunités ; boucliers (l'écart consigné disparaît) ; potion et objets +1. Chacune pour elle-même, testée sans l'aventure.
   - Découpage décidé seul le 2026-12-20 : une PR par règle.
-    - [x] **G7.1 Résistances, vulnérabilités, immunités** (PR à venir). `DamageDefenses`, appliquées avant tout le reste ; le journal et la fiche les disent ; Résistance naine de Thorgrim (poison).
+    - [x] **G7.1 Résistances, vulnérabilités, immunités** (PR #130). `DamageDefenses`, appliquées avant tout le reste ; le journal et la fiche les disent ; Résistance naine de Thorgrim (poison).
     - [ ] **G7.2 Conditions Empoisonné, Charmé, Effrayé**, et l'avantage de la Résistance naine et de Fey Ancestry.
     - [ ] **G7.3 Concentration généralisée** et Bénédiction.
     - [ ] **G7.4 Boucliers** : l'écart consigné disparaît.
