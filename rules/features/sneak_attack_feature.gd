@@ -16,18 +16,6 @@ func extra_damage_dice(
 		return null
 	if mode == Dice.RollMode.DISADVANTAGE:
 		return null
-	if mode == Dice.RollMode.ADVANTAGE or _has_ally_next_to(state, attacker, target):
+	if mode == Dice.RollMode.ADVANTAGE or state.has_ally_next_to(attacker, target):
 		return DiceExpression.parse(dice)
 	return null
-
-
-func _has_ally_next_to(state: CombatState, attacker: Combatant, target: Combatant) -> bool:
-	for ally in state.combatants:
-		if (
-			ally != attacker
-			and ally.side == attacker.side
-			and not ally.is_down()
-			and GridPathfinder.chebyshev(ally.cell, target.cell) <= 1
-		):
-			return true
-	return false

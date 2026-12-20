@@ -119,6 +119,7 @@ static func create_party(
 		state.combatants.append(member)
 	for placement in p_encounter.enemies:
 		var enemy := Combatant.new(placement.character, Combatant.Side.ENEMY, placement.cell)
+		enemy.lethal = p_encounter.lethal
 		if not placement.held.is_empty():
 			enemy.held.clear()
 			for weapon in placement.held:
@@ -241,6 +242,20 @@ func enemies_next_to(combatant: Combatant) -> Array[Combatant]:
 	return enemies
 
 
+## Un allié de `combatant`, debout (pas neutralisé), est-il à 5 ft de
+## `target` ? (Attaque sournoise, Pack Tactics.)
+func has_ally_next_to(combatant: Combatant, target: Combatant) -> bool:
+	for ally in combatants:
+		if (
+			ally != combatant
+			and ally.side == combatant.side
+			and not ally.is_down()
+			and GridPathfinder.chebyshev(ally.cell, target.cell) <= 1
+		):
+			return true
+	return false
+
+
 ## Ennemis vivants (debout, inconscients ou cachés) de `combatant`.
 func living_enemies_of(combatant: Combatant) -> Array[Combatant]:
 	var enemies: Array[Combatant] = []
@@ -342,6 +357,40 @@ func check_end() -> Array[CombatEvent]:
 	for member in party():
 		if member.dead:
 			return _end(Combatant.Side.ENEMY)
+	var turn_of := active()
+	var events := _rout()
+	var active_fled := turn_of != null and not combatants.has(turn_of)
+	events.append_array(_check_sides())
+	# Le fuyard dont c'était le tour : le tour passe au suivant, si le combat
+	# continue (des personnages mourants à stabiliser).
+	if active_fled and not over:
+		events.append_array(pass_turn(current_dice))
+	return events
+
+
+## Moral (`EncounterDef.flee_threshold`) : assez d'ennemis hors de combat,
+## ceux qui tiennent encore debout s'enfuient.
+func _rout() -> Array[CombatEvent]:
+	if encounter.flee_threshold <= 0:
+		return []
+	var down := 0
+	var standing: Array[Combatant] = []
+	for combatant in combatants:
+		if combatant.side != Combatant.Side.ENEMY:
+			continue
+		if combatant.is_down():
+			down += 1
+		else:
+			standing.append(combatant)
+	if down < encounter.flee_threshold or standing.is_empty():
+		return []
+	for combatant in standing:
+		remove_combatant(combatant)
+	return [EnemiesFledEvent.new(standing)]
+
+
+## Suite de `check_end` : un camp a-t-il encore quelqu'un en lice ?
+func _check_sides() -> Array[CombatEvent]:
 	var enemy_standing := false
 	for combatant in combatants:
 		if combatant.side == Combatant.Side.ENEMY and not combatant.is_down():

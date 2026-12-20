@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/character_def.gd" id="1_boss"]
+[ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="2_boss"]
+[ext_resource type="Resource" path="res://data/weapons/mace.tres" id="3_boss"]
+[ext_resource type="Texture2D" path="res://assets/sprites/press_boss.png" id="9_sprite"]
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="20_feature"]
+[ext_resource type="Resource" path="res://data/features/pack_tactics.tres" id="21_pack"]
+
+[resource]
+script = ExtResource("1_boss")
+id = &"press_boss"
+sprite = ExtResource("9_sprite")
+display_name = "Chef des racoleurs"
+short_name = "Chef"
+strength = 15
+dexterity = 12
+constitution = 14
+charisma = 11
+max_hp = 32
+armor_class = 12
+initiative_bonus = 1
+weapons = Array[ExtResource("2_boss")]([ExtResource("3_boss")])
+monster = true
+features = Array[ExtResource("20_feature")]([ExtResource("21_pack")])

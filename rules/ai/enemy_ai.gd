@@ -22,6 +22,9 @@
 ## 3. Au contact d'un ennemi, il se désengage avant de reculer.
 ## 4. Il recule à l'abri d'un obstacle, puis s'y cache s'il le peut encore.
 ##
+## Les racoleurs de la presse frappent pour assommer (`EncounterDef.lethal`) :
+## ils ne s'en prennent pas à un personnage déjà à terre.
+##
 ## Le Sbire lance ses dagues de loin, mais garde la dernière pour le
 ## contact. Après son attaque, il ramasse une dague à portée de main.
 ##
@@ -404,6 +407,7 @@ static func _retreat_step(state: CombatState, actor: Combatant) -> Action:
 ##    terre qu'on peut attaquer ; à défaut, un ennemi debout ;
 ## 2. le plus proche en longueur de chemin ;
 ## 3. le moins de PV, puis l'ordre des combattants (choix reproductible).
+## Qui frappe pour assommer (la presse) ne vise jamais un ennemi à terre.
 static func _choose_target(state: CombatState, actor: Combatant) -> Combatant:
 	var reachable := Movement.reachable_from(state, actor, actor.cell, state.movement_left)
 	var everywhere := Movement.reachable_from(
@@ -413,6 +417,9 @@ static func _choose_target(state: CombatState, actor: Combatant) -> Combatant:
 	var best_score: Array[int] = []
 	for enemy in state.living_enemies_of(actor):
 		if Stealth.is_hidden_from(state, enemy, actor):
+			continue
+		# Qui frappe pour assommer laisse en paix un ennemi déjà à terre.
+		if enemy.is_down() and not actor.lethal:
 			continue
 		var attackable := _can_attack_this_turn(state, actor, enemy, reachable)
 		var tier := 0 if attackable else 2

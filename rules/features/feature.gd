@@ -71,6 +71,9 @@ const KEEN_SENSES := &"keen_senses"
 ## Ensorceleur niveau 1 : action bonus, une minute d'avantage aux attaques
 ## de sort et +1 au DD des sorts (InnateSorceryAction).
 const INNATE_SORCERY := &"innate_sorcery"
+## Trait du Tough (chef des racoleurs) : avantage à une attaque si un de
+## ses alliés, debout, est à 5 ft de la cible.
+const PACK_TACTICS := &"pack_tactics"
 
 ## Identifiant stable, écrit dans la sauvegarde (utilisations restantes) ; une
 ## règle qui cherche une capacité précise le nomme par les constantes ci-dessus.

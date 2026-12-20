@@ -33,6 +33,8 @@ const ATTACKER_PRONE := &"attacker_prone"
 const TARGET_VEXED := &"target_vexed"
 ## Attaque de sort sous Sorcellerie innée.
 const INNATE_SORCERY := &"innate_sorcery"
+## Pack Tactics : un allié de l'attaquant, debout, est à 5 ft de la cible.
+const PACK_TACTICS := &"pack_tactics"
 ## La cible a été touchée par Éclair traçant.
 const TARGET_GUIDED := &"target_guided"
 ## Un allié de l'attaquant a distrait la cible (action Aider).
@@ -78,6 +80,8 @@ static func for_attack(
 		result.advantages.append(TARGET_GUIDED)
 	if weapon.spell != null and Effects.has_effect(state, attacker, Effect.INNATE_SORCERY):
 		result.advantages.append(INNATE_SORCERY)
+	if attacker.definition.has_feature(Feature.PACK_TACTICS) and state.has_ally_next_to(attacker, target):
+		result.advantages.append(PACK_TACTICS)
 	var grapplers := Grappling.grapplers_of(state, attacker)
 	if not grapplers.is_empty() and not grapplers.has(target):
 		result.disadvantages.append(ATTACKER_GRAPPLED)

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/character_def.gd" id="1_ganger"]
+[ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="2_ganger"]
+[ext_resource type="Resource" path="res://data/weapons/club.tres" id="3_ganger"]
+[ext_resource type="Texture2D" path="res://assets/sprites/press_ganger.png" id="9_sprite"]
+
+[resource]
+script = ExtResource("1_ganger")
+id = &"press_ganger"
+sprite = ExtResource("9_sprite")
+display_name = "Racoleur"
+dexterity = 12
+constitution = 12
+strength = 11
+max_hp = 11
+armor_class = 12
+initiative_bonus = 1
+weapons = Array[ExtResource("2_ganger")]([ExtResource("3_ganger")])
+monster = true

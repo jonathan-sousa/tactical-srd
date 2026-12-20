@@ -529,3 +529,16 @@ func test_a_long_rest_line_tells_what_came_back() -> void:
 	assert_str(LogTexts.long_rest_line("Guerrier", result)).is_equal(
 		"Repos long : Guerrier regagne 6 PV et retrouve Second souffle. À l'aube : Baguette +4 charges."
 	)
+
+
+func test_enemies_fled_line_names_the_runaways() -> void:
+	var ganger := Combatant.new(Fixtures.press_ganger(), Combatant.Side.ENEMY, Vector2i.ZERO)
+	var boss := Combatant.new(Fixtures.press_boss(), Combatant.Side.ENEMY, Vector2i.ONE)
+	var alone: Array[Combatant] = [boss]
+	assert_str(LogTexts.enemies_fled_line(EnemiesFledEvent.new(alone))).is_equal(
+		"Chef des racoleurs prend la fuite et quitte le combat."
+	)
+	var both: Array[Combatant] = [ganger, boss]
+	assert_str(LogTexts.enemies_fled_line(EnemiesFledEvent.new(both))).is_equal(
+		"Racoleur et Chef des racoleurs prennent la fuite et quittent le combat."
+	)

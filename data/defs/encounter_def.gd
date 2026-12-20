@@ -26,4 +26,12 @@ extends Resource
 ## Embuscade : au début du combat, chaque ennemi hors de vue du joueur tente
 ## de se cacher. S'il y parvient, le joueur est surpris (SRD « Surprise »).
 @export var ambush: bool = false
+## Faux : les ennemis frappent pour assommer, au corps à corps (SRD
+## « Knocking Out a Creature ») ; un personnage qu'ils font tomber reste à
+## 1 PV, inconscient. La presse veut des recrues vivantes.
+@export var lethal: bool = true
+## Les ennemis encore debout s'enfuient dès que ce nombre d'entre eux est
+## hors de combat (mort, assommé) : le combat est gagné. 0 : ils se battent
+## jusqu'au dernier. Décision de MJ (le SRD laisse le moral au MJ).
+@export var flee_threshold: int = 0
 @export var enemies: Array[EnemyPlacement] = []
