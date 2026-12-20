@@ -118,6 +118,7 @@ func _register_handlers() -> void:
 				CombatantRecoveredEvent: _on_combatant_recovered,
 				CombatantKnockedOutEvent: _on_combatant_knocked_out,
 				AftermathStartedEvent: _on_aftermath_started,
+				EnemiesFledEvent: _on_enemies_fled,
 				CombatantDiedEvent: _on_combatant_died,
 				StabilizeAttemptedEvent: _on_stabilize_attempted,
 				InitiativeSwappedEvent: _on_initiative_swapped,
@@ -471,6 +472,21 @@ func _on_combatant_knocked_out(event: CombatantKnockedOutEvent) -> void:
 	_log.add_line(LogTexts.knocked_out_line(event), LOG_DOWN_COLOR)
 	_tokens[event.combatant].refresh()
 	await _tokens[event.combatant].fall()
+
+
+## Les ennemis encore debout s'enfuient (EncounterDef.flee_threshold) : leurs
+## pions quittent le plateau, comme après Influencer.
+func _on_enemies_fled(event: EnemiesFledEvent) -> void:
+	_log.add_line(LogTexts.enemies_fled_line(event), LOG_TURN_COLOR)
+	for combatant in event.combatants:
+		if not _tokens.has(combatant):
+			continue
+		var token: TokenView = _tokens[combatant]
+		_float(token.position, Texts.FLOAT_FLED, FLOAT_HEAL_COLOR)
+		_tokens.erase(combatant)
+		token.queue_free()
+	_initiative_bar.set_order(state.initiative)
+	view_changed.emit()
 
 
 func _on_aftermath_started(event: AftermathStartedEvent) -> void:

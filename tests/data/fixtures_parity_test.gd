@@ -47,6 +47,14 @@ func test_goblin_minion_matches_the_game_sheet() -> void:
 	_assert_same(Fixtures.goblin_minion(), _registry.character(&"goblin_minion"))
 
 
+func test_press_ganger_matches_the_game_sheet() -> void:
+	_assert_same(Fixtures.press_ganger(), _registry.character(&"press_ganger"))
+
+
+func test_press_boss_matches_the_game_sheet() -> void:
+	_assert_same(Fixtures.press_boss(), _registry.character(&"press_boss"))
+
+
 ## Chaque capacité construite dans le code a les valeurs que lisent les
 ## règles : identifiant, script, utilisations, dés.
 func test_fixture_features_match_the_game_features() -> void:
@@ -72,6 +80,8 @@ func test_fixture_items_match_the_game_items() -> void:
 		Fixtures.longsword(),
 		Fixtures.light_hammer(),
 		Fixtures.light_crossbow(),
+		Fixtures.club(),
+		Fixtures.mace(),
 		Fixtures.chain_mail(),
 		Fixtures.leather_armor(),
 		Fixtures.studded_leather_armor(),

@@ -347,6 +347,7 @@ const ADVANTAGE_REASONS: Dictionary[StringName, String] = {
 	AdvantageResolver.TARGET_VEXED: "Vex",
 	AdvantageResolver.TARGET_GUIDED: "cible éclairée (Éclair traçant)",
 	AdvantageResolver.INNATE_SORCERY: "Sorcellerie innée",
+	AdvantageResolver.PACK_TACTICS: "allié au contact de la cible (Pack Tactics)",
 	AdvantageResolver.TARGET_DISTRACTED: "cible distraite (Aider)",
 	AdvantageResolver.ATTACKER_GRAPPLED: "attaquant agrippé",
 	AdvantageResolver.HEAVY_WEAPON: "arme trop lourde",

@@ -688,6 +688,18 @@ static func aftermath_line(event: AftermathStartedEvent) -> String:
 	)
 
 
+## « Racoleur 4, Racoleur 5 et Chef des racoleurs prennent la fuite. »
+static func enemies_fled_line(event: EnemiesFledEvent) -> String:
+	var names: PackedStringArray = []
+	for combatant in event.combatants:
+		names.append(combatant.display_name)
+	if names.size() == 1:
+		return "%s prend la fuite et quitte le combat." % names[0]
+	var last := names[names.size() - 1]
+	names.remove_at(names.size() - 1)
+	return "%s et %s prennent la fuite et quittent le combat." % [", ".join(names), last]
+
+
 static func died_line(event: CombatantDiedEvent) -> String:
 	return Texts.DEATH_REASONS[event.reason] % event.combatant.display_name
 

@@ -112,6 +112,27 @@ static func light_crossbow() -> WeaponDef:
 	return weapon
 
 
+static func club() -> WeaponDef:
+	var weapon := WeaponDef.new()
+	weapon.id = &"club"
+	weapon.display_name = "Gourdin"
+	weapon.damage_dice = "1d4"
+	weapon.damage_type = DamageType.Type.BLUDGEONING
+	weapon.properties = [WeaponDef.LIGHT]
+	weapon.mastery = WeaponDef.SLOW
+	return weapon
+
+
+static func mace() -> WeaponDef:
+	var weapon := WeaponDef.new()
+	weapon.id = &"mace"
+	weapon.display_name = "Masse d'armes"
+	weapon.damage_dice = "1d6"
+	weapon.damage_type = DamageType.Type.BLUDGEONING
+	weapon.mastery = WeaponDef.SAP
+	return weapon
+
+
 static func shortsword() -> WeaponDef:
 	var weapon := WeaponDef.new()
 	weapon.category = WeaponDef.Category.MARTIAL
@@ -545,6 +566,42 @@ static func goblin_minion() -> CharacterDef:
 	definition.weapon_quantities = {&"dagger": 3}
 	definition.skill_bonuses = {CharacterDef.STEALTH: 6}
 	definition.features = features([Feature.NIMBLE_ESCAPE])
+	return definition
+
+
+## Racoleur de la presse, conforme à data/characters/press_ganger.tres :
+## bloc du Bandit (SRD 5.2.1), CA 12, 11 PV, armé d'un gourdin.
+static func press_ganger() -> CharacterDef:
+	var definition := CharacterDef.new()
+	definition.id = &"press_ganger"
+	definition.display_name = "Racoleur"
+	definition.strength = 11
+	definition.dexterity = 12
+	definition.constitution = 12
+	definition.max_hp = 11
+	definition.armor_class = 12
+	definition.initiative_bonus = 1
+	definition.weapons = [club()]
+	definition.monster = true
+	return definition
+
+
+## Chef des racoleurs, conforme à data/characters/press_boss.tres : bloc du
+## Tough (SRD 5.2.1), CA 12, 32 PV, masse d'armes, Pack Tactics.
+static func press_boss() -> CharacterDef:
+	var definition := CharacterDef.new()
+	definition.id = &"press_boss"
+	definition.display_name = "Chef des racoleurs"
+	definition.strength = 15
+	definition.dexterity = 12
+	definition.constitution = 14
+	definition.charisma = 11
+	definition.max_hp = 32
+	definition.armor_class = 12
+	definition.initiative_bonus = 1
+	definition.weapons = [mace()]
+	definition.monster = true
+	definition.features = features([Feature.PACK_TACTICS])
 	return definition
 
 
