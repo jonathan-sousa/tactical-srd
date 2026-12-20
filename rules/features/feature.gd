@@ -65,6 +65,9 @@ const MAGIC_INITIATE_WIZARD := &"magic_initiate_wizard"
 ## Trait du Nain : +1 PV maximum par niveau (compté dans
 ## `CharacterDef.max_hp`).
 const DWARVEN_TOUGHNESS := &"dwarven_toughness"
+## Trait du Nain : résistance aux dégâts de poison (comptée dans
+## `CharacterDef.damage_resistances`).
+const DWARVEN_RESILIENCE := &"dwarven_resilience"
 ## Trait de l'Elfe : une compétence maîtrisée en plus, Perception ici
 ## (comptée dans `CharacterDef.skill_bonuses`).
 const KEEN_SENSES := &"keen_senses"

@@ -81,6 +81,7 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Jets contre la mort : 1 naturel, 20 naturel, trois réussites ou trois échecs, dégâts à 0 PV | `death_saves_test` |
 | Attaque à 5 ft d'un inconscient : avantage et critique | `attack_sequence_test` › `a_hit_on_an_unconscious_target_within_5_feet_is_critical` ; `death_saves_test` |
 | Assommer plutôt que tuer (attaque au corps à corps) | `knock_out_test` ; `attack_sequence_test` › `a_non_lethal_melee_attack_knocks_out` |
+| Résistance (moitié, arrondie en bas), vulnérabilité (double), immunité (rien) ; la résistance avant la vulnérabilité ; seuls les dégâts subis comptent | `damage_defenses_test` › `resistance_halves_rounding_down`, `vulnerability_doubles`, `resistance_comes_before_vulnerability`, `immunity_ignores_the_damage`, `only_the_damage_taken_counts`, `thorgrim_resists_poison` |
 | La presse frappe pour assommer, et laisse en paix un personnage à terre ; tout le groupe assommé, c'est la défaite | `press_gang_test` › `the_press_gang_strikes_to_knock_out`, `other_encounters_still_strike_to_kill`, `the_press_gang_leaves_a_knocked_out_character_alone`, `everyone_knocked_out_is_a_defeat` |
 | Fuite des ennemis (décision de MJ) : au seuil de la rencontre, les ennemis debout quittent le combat | `press_gang_test` › `the_rest_flee_once_three_are_down`, `without_a_threshold_they_fight_to_the_last`, `a_ganger_fleeing_during_its_turn_hands_the_turn_over` |
 | Pack Tactics : avantage si un allié debout est à 5 ft de la cible | `press_gang_test` › `the_boss_has_pack_tactics` |

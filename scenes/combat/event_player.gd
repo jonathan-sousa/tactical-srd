@@ -389,6 +389,8 @@ func _on_damage_dealt(event: DamageDealtEvent) -> void:
 		_log.add_line(LogTexts.graze_line(event))
 		AudioManager.play(AudioManager.GRAZE)
 		await _tokens[event.target].flash()
+	if event.defense != DamageDefenses.Defense.NONE:
+		_log.add_line(LogTexts.damage_defense_line(event))
 	_float(_tokens[event.target].position, "−%d" % event.amount, FLOAT_DAMAGE_COLOR)
 	_tokens[event.target].refresh()
 	view_changed.emit()
