@@ -659,6 +659,15 @@ static func sheet_details(combatant: Combatant, is_enemy: bool, known: bool) -> 
 	var skills := skills_line(combatant.definition)
 	if not skills.is_empty():
 		lines.append("%s : %s" % [Texts.colored("[b]%s[/b]" % Texts.SHEET_SKILLS, Palette.GOLD), skills])
+	var definition := combatant.definition
+	for row: Array in [
+		[Texts.SHEET_RESISTANCES, definition.damage_resistances],
+		[Texts.SHEET_VULNERABILITIES, definition.damage_vulnerabilities],
+		[Texts.SHEET_IMMUNITIES, definition.damage_immunities],
+	]:
+		var types: Array = row[1]
+		if not types.is_empty():
+			lines.append("%s : %s" % [Texts.colored("[b]%s[/b]" % row[0], Palette.GOLD), damage_types_line(types)])
 	if not combatant.definition.features.is_empty():
 		lines.append("")
 		lines.append(Texts.colored("[b]%s[/b]" % Texts.SHEET_TRAITS, Palette.GOLD))
@@ -670,6 +679,15 @@ static func sheet_details(combatant: Combatant, is_enemy: bool, known: bool) -> 
 			lines.append("")
 			lines.append("%s : %s" % [Texts.colored("[b]%s[/b]" % Texts.SHEET_RESOURCES, Palette.GOLD), resources])
 	return "\n".join(lines).strip_edges()
+
+
+## « dégâts de poison, contondants » : les types de dégâts d'une
+## résistance, d'une vulnérabilité ou d'une immunité.
+static func damage_types_line(types: Array) -> String:
+	var names: PackedStringArray = []
+	for type: DamageType.Type in types:
+		names.append(Texts.damage_type(type))
+	return "dégâts " + ", ".join(names)
 
 
 ## Une ligne des effets sur la fiche : « À terre : … » ; l'état d'un

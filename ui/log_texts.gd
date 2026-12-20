@@ -717,6 +717,26 @@ static func graze_line(event: DamageDealtEvent) -> String:
 	)
 
 
+## Résistance, vulnérabilité ou immunité de la cible : ce qu'elle subit
+## vraiment, à côté des dégâts lancés. Vide sans rien de tel.
+static func damage_defense_line(event: DamageDealtEvent) -> String:
+	var name := event.target.display_name
+	var type := Texts.damage_type(event.damage_type)
+	match event.defense:
+		DamageDefenses.Defense.IMMUNE:
+			return "%s est immunisé contre les dégâts %s : aucun dégât." % [name, type]
+		DamageDefenses.Defense.RESISTANT:
+			return "%s résiste aux dégâts %s : %d au lieu de %d." % [name, type, event.amount, event.rolled]
+		DamageDefenses.Defense.VULNERABLE:
+			return "%s est vulnérable aux dégâts %s : %d au lieu de %d." % [name, type, event.amount, event.rolled]
+		DamageDefenses.Defense.BOTH:
+			return (
+				"%s résiste aux dégâts %s, mais y est aussi vulnérable : %d au lieu de %d."
+				% [name, type, event.amount, event.rolled]
+			)
+	return ""
+
+
 static func combatant_healed_line(event: CombatantHealedEvent) -> String:
 	return (
 		"%s reprend son souffle : +%d PV (%s), %d PV."

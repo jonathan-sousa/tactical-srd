@@ -153,6 +153,12 @@ const KNOWLEDGE_SKILLS: Dictionary[StringName, StringName] = {
 ## pour le Guerrier, Dextérité et Intelligence pour le Roublard). Un
 ## gobelin n'en a aucun.
 @export var saving_throws: Array[Abilities.Ability] = []
+## Types de dégâts divisés par deux (résistance), doublés (vulnérabilité)
+## ou ignorés (immunité) : voir DamageDefenses. La Résistance naine de
+## Thorgrim y compte le poison.
+@export var damage_resistances: Array[DamageType.Type] = []
+@export var damage_vulnerabilities: Array[DamageType.Type] = []
+@export var damage_immunities: Array[DamageType.Type] = []
 ## Monstre : meurt dès qu'il tombe à 0 PV (SRD « Monster Death »). Un
 ## personnage, lui, perd connaissance et fait des jets contre la mort.
 @export var monster: bool = false

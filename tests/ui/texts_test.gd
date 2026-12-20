@@ -542,3 +542,25 @@ func test_enemies_fled_line_names_the_runaways() -> void:
 	assert_str(LogTexts.enemies_fled_line(EnemiesFledEvent.new(both))).is_equal(
 		"Racoleur et Chef des racoleurs prennent la fuite et quittent le combat."
 	)
+
+
+func test_damage_defense_lines() -> void:
+	var goblin := Combatant.new(Fixtures.goblin_warrior(), Combatant.Side.ENEMY, Vector2i.ZERO)
+	var dealt := DamageDealtEvent.new(goblin, 3, DamageType.Type.FIRE, 7)
+	dealt.rolled = 7
+	dealt.defense = DamageDefenses.Defense.RESISTANT
+	assert_str(LogTexts.damage_defense_line(dealt)).is_equal(
+		"Gobelin guerrier résiste aux dégâts de feu : 3 au lieu de 7."
+	)
+	dealt.defense = DamageDefenses.Defense.IMMUNE
+	assert_str(LogTexts.damage_defense_line(dealt)).is_equal(
+		"Gobelin guerrier est immunisé contre les dégâts de feu : aucun dégât."
+	)
+	dealt.defense = DamageDefenses.Defense.NONE
+	assert_str(LogTexts.damage_defense_line(dealt)).is_empty()
+
+
+func test_the_sheet_lists_damage_resistances() -> void:
+	var thorgrim := Combatant.new(Fixtures.thorgrim_lvl1(), Combatant.Side.PLAYER, Vector2i.ZERO)
+	assert_str(HudTexts.sheet_details(thorgrim, false, true)).contains("Résistances[/b]")
+	assert_str(HudTexts.sheet_details(thorgrim, false, true)).contains("dégâts de poison")

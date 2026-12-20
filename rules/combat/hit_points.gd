@@ -35,7 +35,7 @@ static func apply_damage(
 ) -> Array[CombatEvent]:
 	var events := _apply_damage(state, target, amount, type, graze, critical, knock_out)
 	# Un sort préparé : les dégâts mettent la Concentration à l'épreuve.
-	events.append_array(Concentration.after_damage(state, target, amount))
+	events.append_array(Concentration.after_damage(state, target, DamageDefenses.adjust(target, amount, type)))
 	return events
 
 
@@ -46,11 +46,32 @@ static func apply_damage_then(
 	state: CombatState, target: Combatant, amount: int, type: DamageType.Type, then: Callable
 ) -> Array[CombatEvent]:
 	var events := _apply_damage(state, target, amount, type, false, false, false)
-	events.append_array(Concentration.after_damage(state, target, amount, then))
+	events.append_array(Concentration.after_damage(state, target, DamageDefenses.adjust(target, amount, type), then))
 	return events
 
 
+## Les dégâts `rolled` passent d'abord par la résistance, la vulnérabilité
+## ou l'immunité de la cible (DamageDefenses) ; le reste ne voit que ce
+## qu'elle subit vraiment.
 static func _apply_damage(
+	state: CombatState,
+	target: Combatant,
+	rolled: int,
+	type: DamageType.Type,
+	graze: bool,
+	critical: bool,
+	knock_out: bool,
+) -> Array[CombatEvent]:
+	var events := _take_damage(
+		state, target, DamageDefenses.adjust(target, rolled, type), type, graze, critical, knock_out
+	)
+	var dealt := events[0] as DamageDealtEvent
+	dealt.rolled = rolled
+	dealt.defense = DamageDefenses.of(target, type)
+	return events
+
+
+static func _take_damage(
 	state: CombatState,
 	target: Combatant,
 	amount: int,
@@ -60,6 +81,10 @@ static func _apply_damage(
 	knock_out: bool,
 ) -> Array[CombatEvent]:
 	var max_hp := target.definition.max_hp
+	# Immunité : aucun dégât, et donc rien de ce qui en découle.
+	if amount <= 0:
+		var none: Array[CombatEvent] = [DamageDealtEvent.new(target, 0, type, maxi(target.hp, 0), graze)]
+		return none
 	if target.dead or target.hp <= 0:
 		var at_zero: Array[CombatEvent] = [DamageDealtEvent.new(target, amount, type, 0, graze)]
 		if target.dead:

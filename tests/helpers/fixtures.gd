@@ -774,7 +774,10 @@ static func thorgrim_lvl1() -> CharacterDef:
 	definition.species = "Nain"
 	definition.background = "Acolyte"
 	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS, CharacterDef.MARTIAL_WEAPONS]
-	definition.features = features([Feature.SPELLCASTING, Feature.MAGIC_INITIATE_CLERIC, Feature.DWARVEN_TOUGHNESS])
+	definition.features = features(
+		[Feature.SPELLCASTING, Feature.MAGIC_INITIATE_CLERIC, Feature.DWARVEN_TOUGHNESS, Feature.DWARVEN_RESILIENCE]
+	)
+	definition.damage_resistances = [DamageType.Type.POISON]
 	definition.spells = [spare_the_dying(), sacred_flame(), cure_wounds(), healing_word(), guiding_bolt()]
 	definition.spellcasting_ability = Abilities.Ability.WISDOM
 	definition.skill_bonuses = {
