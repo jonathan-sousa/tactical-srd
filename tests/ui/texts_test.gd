@@ -564,3 +564,22 @@ func test_the_sheet_lists_damage_resistances() -> void:
 	var thorgrim := Combatant.new(Fixtures.thorgrim_lvl1(), Combatant.Side.PLAYER, Vector2i.ZERO)
 	assert_str(HudTexts.sheet_details(thorgrim, false, true)).contains("Résistances[/b]")
 	assert_str(HudTexts.sheet_details(thorgrim, false, true)).contains("dégâts de poison")
+
+
+func test_condition_save_and_weapon_lines() -> void:
+	var thorgrim := Combatant.new(Fixtures.thorgrim_lvl1(), Combatant.Side.PLAYER, Vector2i.ZERO)
+	var goblin := Combatant.new(Fixtures.goblin_warrior(), Combatant.Side.ENEMY, Vector2i.ONE)
+	var rolls: Array[int] = [7, 15]
+	var roll := D20Roll.new(Dice.RollMode.ADVANTAGE, rolls, 15)
+	var event := SavingThrowRolledEvent.new(
+		thorgrim, Abilities.Ability.CONSTITUTION, roll, 4, 11, true, Effect.POISONED, goblin
+	)
+	assert_str(LogTexts.saving_throw_rolled_line(event)).is_equal(
+		"Thorgrim, contre l'état Empoisonné : sauvegarde de Constitution 15 [7, 15] + 4 = 19 contre DD 11, réussie."
+	)
+	var weapon := Fixtures.scimitar()
+	weapon.on_hit_condition = Effect.POISONED
+	weapon.on_hit_save_dc = 11
+	assert_str(HudTexts.on_hit_condition_line(weapon)).is_equal(
+		"Touché : sauvegarde de Constitution DD 11, ou Empoisonné jusqu'au début du prochain tour de l'attaquant."
+	)

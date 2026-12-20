@@ -60,7 +60,8 @@ static func opportunity_reactor(
 ) -> Combatant:
 	var dragged := Grappling.grappled_by(state, mover)
 	for other in _opportunity_attackers_of(state, mover):
-		if skip.has(other) or dragged.has(other):
+		# Charmé par celui qui s'éloigne, il ne peut pas l'attaquer.
+		if skip.has(other) or dragged.has(other) or Conditions.is_charmed_by(state, other, mover):
 			continue
 		var weapon := opportunity_weapon(state, other)
 		if _threatens(state, other, weapon, from) and not Targeting.is_cell_within_reach(other, next, weapon):

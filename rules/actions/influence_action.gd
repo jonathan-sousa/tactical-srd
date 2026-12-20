@@ -77,7 +77,11 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	_spend_action(state)
 	var bonus := actor.definition.skill_bonus(skill)
 	var dc := dc_for(target)
-	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, skill, Dice.RollMode.DISADVANTAGE, bonus, dc)
+	# Hostile : désavantage. Charmé par celui qui l'influence : l'avantage du
+	# charmeur l'annule (condition Charmé, « Social Advantage »).
+	var advantage := 1 if Conditions.is_charmed_by(state, target, actor) else 0
+	var mode := AdvantageResolver.combine(advantage, 1)
+	var test := D20Test.new(actor, D20Test.Kind.ABILITY_CHECK, skill, mode, bonus, dc)
 	test.finish = func(rolled: D20Test, next_dice: Dice) -> Array[CombatEvent]:
 		var success := rolled.is_success()
 		var event := InfluenceAttemptedEvent.new(actor, target, skill, rolled.roll, bonus, dc, success)

@@ -69,7 +69,8 @@ static func stop_movement(state: CombatState) -> void:
 
 
 ## Cases que `mover` ne peut pas traverser : celles des ennemis vivants et
-## conscients qu'il sait là. Un ennemi caché n'y figure pas : on ignore où il
+## conscients qu'il sait là, et, effrayé, celles qui le rapprocheraient de
+## la source de sa peur. Un ennemi caché n'y figure pas : on ignore où il
 ## est, et on peut le heurter en entrant dans sa case (voir `walk`).
 static func blocking_cells(state: CombatState, mover: Combatant) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
@@ -80,6 +81,8 @@ static func blocking_cells(state: CombatState, mover: Combatant) -> Array[Vector
 	# finirait dans la case d'un autre (décision de MJ).
 	if not Grappling.grappled_by(state, mover).is_empty():
 		cells.append_array(pass_through_cells(state, mover))
+	# Effrayé : il ne s'approche pas de la source de sa peur.
+	cells.append_array(Conditions.feared_cells(state, mover))
 	return cells
 
 

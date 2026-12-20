@@ -71,6 +71,8 @@ static func targets_for(p_spell: SpellDef) -> int:
 ## Créature que `p_spell` peut viser (voir MagicMissile, SpellAttacks,
 ## HealingSpells, SaveSpells).
 static func validate_target(state: CombatState, caster: Combatant, p_spell: SpellDef, target: Combatant) -> StringName:
+	if target != null and Conditions.is_charmed_by(state, caster, target):
+		return CHARMED_BY_TARGET
 	if p_spell.has_attack_roll():
 		return SpellAttacks.validate_target(state, caster, p_spell, target)
 	if p_spell.is_healing():

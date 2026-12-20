@@ -181,6 +181,7 @@ func _feature_values(feature: Feature) -> Dictionary:
 		values["die_floor"] = (feature as GreatWeaponFightingFeature).die_floor
 	elif feature is SavingThrowAdvantageFeature:
 		values["abilities"] = (feature as SavingThrowAdvantageFeature).abilities
+		values["conditions"] = (feature as SavingThrowAdvantageFeature).conditions
 	elif feature is MagicInitiateFeature:
 		values["spell"] = (feature as MagicInitiateFeature).spell.id
 	return values

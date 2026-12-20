@@ -4,8 +4,9 @@
 class_name Effects
 extends RefCounted
 
-## Effets tenus par source : un par source et par cible.
-const PER_SOURCE: Array[StringName] = [Effect.GRAPPLED, Effect.VEXED]
+## Effets tenus par source : un par source et par cible (deux charmeurs,
+## deux sources de peur valent chacun pour soi).
+const PER_SOURCE: Array[StringName] = [Effect.GRAPPLED, Effect.VEXED, Effect.CHARMED, Effect.FRIGHTENED]
 
 
 ## Applique un effet et prévient la présentation. Le Ralentissement réduit

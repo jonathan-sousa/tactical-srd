@@ -405,6 +405,19 @@ static func attack_detail(weapon_name: String, knock_out: bool) -> String:
 
 ## Fiche d'une arme pour l'infobulle : bonus, dégâts, portée, propriétés,
 ## maîtrise, et ce qui la gêne (non maîtrisée, trop lourde).
+## « Touché : sauvegarde de Constitution DD 11, ou Empoisonné jusqu'au
+## début du prochain tour de l'attaquant. »
+static func on_hit_condition_line(weapon: WeaponDef) -> String:
+	return (
+		"Touché : sauvegarde de %s DD %d, ou %s jusqu'au début du prochain tour de l'attaquant."
+		% [
+			Texts.SAVE_NAMES[weapon.on_hit_save_ability],
+			weapon.on_hit_save_dc,
+			EffectTexts.of(weapon.on_hit_condition).name,
+		]
+	)
+
+
 static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
 	var dice := WeaponDamage.dice(combatant, weapon, weapon.kind == WeaponDef.Kind.RANGED)
 	var expression := dice.with_modifier(combatant.damage_modifier(weapon))
@@ -444,6 +457,8 @@ static func weapon_tooltip(combatant: Combatant, weapon: WeaponDef) -> String:
 		lines.append("Propriétés : %s" % ", ".join(properties))
 	if combatant.definition.masters(weapon):
 		lines.append(Texts.MASTERY_DESCRIPTIONS.get(weapon.mastery, str(weapon.mastery)))
+	if not weapon.on_hit_condition.is_empty():
+		lines.append(on_hit_condition_line(weapon))
 	if not combatant.definition.is_proficient(weapon):
 		lines.append(Texts.WEAPON_NOT_PROFICIENT)
 	if AdvantageResolver.is_too_heavy(combatant, weapon):

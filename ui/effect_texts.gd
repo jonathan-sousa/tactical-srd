@@ -15,6 +15,9 @@ const GLOSSARY_IDS: Dictionary[StringName, StringName] = {
 	Effect.GRAPPLED: &"grappled",
 	Effect.HIDDEN: &"hidden",
 	Effect.CONCENTRATING: &"concentration",
+	Effect.POISONED: &"poisoned",
+	Effect.CHARMED: &"charmed",
+	Effect.FRIGHTENED: &"frightened",
 }
 
 ## Voir _entries.
@@ -175,6 +178,27 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				"Concentration",
 				"%s se concentre sur son sort préparé.",
 				"%s relâche sa Concentration : le sort préparé se dissipe.",
+				"",
+			),
+			Effect.POISONED:
+			_entry(
+				"Empoisonné",
+				"%s est empoisonné : désavantage à ses attaques et à ses tests.",
+				"%s n'est plus empoisonné.",
+				"",
+			),
+			Effect.CHARMED:
+			_entry(
+				"Charmé",
+				"%s est charmé : il ne peut plus attaquer son charmeur.",
+				"%s n'est plus charmé.",
+				"",
+			),
+			Effect.FRIGHTENED:
+			_entry(
+				"Effrayé",
+				"%s est effrayé : désavantage tant qu'il voit la source de sa peur, dont il ne s'approche plus.",
+				"%s n'est plus effrayé.",
 				"",
 			),
 		}

@@ -442,8 +442,9 @@ static func _choose_target(state: CombatState, actor: Combatant) -> Combatant:
 	for enemy in state.living_enemies_of(actor):
 		if Stealth.is_hidden_from(state, enemy, actor):
 			continue
-		# Qui frappe pour assommer laisse en paix un ennemi déjà à terre.
-		if enemy.is_down() and not actor.lethal:
+		# Qui frappe pour assommer laisse en paix un ennemi déjà à terre ;
+		# charmé, on n'attaque pas son charmeur.
+		if (enemy.is_down() and not actor.lethal) or Conditions.is_charmed_by(state, actor, enemy):
 			continue
 		var attackable := _can_attack_this_turn(state, actor, enemy, reachable)
 		var tier := 0 if attackable else 2

@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="Feature" format=3]
+[gd_resource type="Resource" script_class="SavingThrowAdvantageFeature" format=3]
 
-[ext_resource type="Script" path="res://rules/features/feature.gd" id="1_feature"]
+[ext_resource type="Script" path="res://rules/features/saving_throw_advantage_feature.gd" id="1_feature"]
 
 [resource]
 script = ExtResource("1_feature")
 id = &"dwarven_resilience"
 display_name = "Résistance naine"
-description = "résistance aux dégâts de poison (comptée dans sa fiche)."
+description = "résistance aux dégâts de poison (comptée dans sa fiche), avantage aux jets de sauvegarde contre l'état Empoisonné."
+conditions = Array[StringName]([&"poisoned"])

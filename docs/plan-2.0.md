@@ -129,7 +129,7 @@ Sauvegarde v8 et enregistrement v8, par migration. La liste des sorts suit les p
 - [ ] **G7 Ce que demande l'aventure, en règles du SRD.** Concentration généralisée (Bénédiction ; Sommeil attend le niveau 2 de Malevir, qui préparera quatre sorts, en F2) ; conditions Empoisonné, Charmé, Effrayé ; résistances, vulnérabilités, immunités ; boucliers (l'écart consigné disparaît) ; potion et objets +1. Chacune pour elle-même, testée sans l'aventure.
   - Découpage décidé seul le 2026-12-20 : une PR par règle.
     - [x] **G7.1 Résistances, vulnérabilités, immunités** (PR #130). `DamageDefenses`, appliquées avant tout le reste ; le journal et la fiche les disent ; Résistance naine de Thorgrim (poison).
-    - [ ] **G7.2 Conditions Empoisonné, Charmé, Effrayé**, et l'avantage de la Résistance naine et de Fey Ancestry.
+    - [x] **G7.2 Conditions Empoisonné, Charmé, Effrayé**, et l'avantage de la Résistance naine et de Fey Ancestry (PR à venir). Décisions du 2026-12-20, prises seul : une arme inflige sa condition sur une touche, contre une sauvegarde, jusqu'au début du prochain tour de l'attaquant ; effrayé, on n'entre dans aucune case plus proche de sa peur ; charmé, ni attaque ni sort contre le charmeur, une zone peut le prendre.
     - [ ] **G7.3 Concentration généralisée** et Bénédiction.
     - [ ] **G7.4 Boucliers** : l'écart consigné disparaît.
     - [ ] **G7.5 Potion de soins et objets +1.**

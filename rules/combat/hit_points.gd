@@ -32,10 +32,13 @@ static func apply_damage(
 	graze: bool = false,
 	critical: bool = false,
 	knock_out: bool = false,
+	then: Callable = Callable(),
 ) -> Array[CombatEvent]:
 	var events := _apply_damage(state, target, amount, type, graze, critical, knock_out)
-	# Un sort préparé : les dégâts mettent la Concentration à l'épreuve.
-	events.append_array(Concentration.after_damage(state, target, DamageDefenses.adjust(target, amount, type)))
+	# Un sort préparé : les dégâts mettent la Concentration à l'épreuve ;
+	# `then`, s'il est donné, est la suite une fois la sauvegarde jouée (voir
+	# Concentration.after_damage).
+	events.append_array(Concentration.after_damage(state, target, DamageDefenses.adjust(target, amount, type), then))
 	return events
 
 

@@ -294,14 +294,15 @@ func _on_items_dropped(event: ItemsDroppedEvent) -> void:
 
 ## Agripper ou Pousser : l'attaquant s'élance, la cible fait son jet. La
 ## sauvegarde de Concentration n'a que sa ligne et sa carte ; celle contre
-## une zone d'effet, sa ligne, sa carte, et « Réussi ! » sur le pion.
+## une zone d'effet ou contre la condition d'une touche, sa ligne, sa carte,
+## et « Réussi ! » sur le pion.
 func _on_saving_throw_rolled(event: SavingThrowRolledEvent) -> void:
 	if event.reason == Concentration.REASON:
 		_log.add_line(LogTexts.concentration_save_rolled_line(event))
 		_roll_card.show_roll(RollCardTexts.concentration(event))
 		view_changed.emit()
 		return
-	if event.reason == AreaSpells.REASON:
+	if event.reason == AreaSpells.REASON or Conditions.ON_HIT.has(event.reason):
 		_log.add_line(LogTexts.saving_throw_rolled_line(event))
 		_roll_card.show_roll(RollCardTexts.saving_throw(event))
 		if event.success:

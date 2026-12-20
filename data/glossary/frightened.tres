@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"frightened"
+display_name = "Effrayé"
+forms = PackedStringArray("effrayé", "effrayée", "effrayés", "effrayées")
+description = "Condition. Tant que la source de sa peur est en vue, désavantage à ses jets d'attaque et à ses tests de caractéristique. Elle ne s'approche jamais volontairement de la source de sa peur."

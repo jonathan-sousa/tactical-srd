@@ -133,11 +133,15 @@ static func combatant_moved_line(event: CombatantMovedEvent) -> String:
 ## « Guerrier tente d'agripper Gobelin guerrier : Dextérité 5 + 2 = 7
 ## contre DD 13, raté. » Contre une zone d'effet : « Gobelin 1 : sauvegarde
 ## de Dextérité 9 + 4 = 13 (abri partiel, +2) contre DD 12, réussie. »
+## Contre une condition : « Thorgrim, contre l'état Empoisonné : sauvegarde
+## de Constitution… »
 static func saving_throw_rolled_line(event: SavingThrowRolledEvent) -> String:
 	var verb := "d'agripper" if event.reason == UnarmedStrikeAction.GRAPPLE_ID else "de pousser"
 	var head := "%s tente %s %s" % [event.source.display_name, verb, event.combatant.display_name]
 	if event.reason == AreaSpells.REASON:
 		head = event.combatant.display_name
+	elif Conditions.ON_HIT.has(event.reason):
+		head = "%s, contre l'état %s" % [event.combatant.display_name, EffectTexts.of(event.reason).name]
 	if event.auto_failed:
 		return "%s : inconscient, sa sauvegarde échoue d'office." % head
 	var roll := str(event.roll.natural)

@@ -140,23 +140,36 @@ static func _after_weapon_damage(
 	return _apply_hit(state, result, dice)
 
 
-# Dés en plus (avantage, Attaque sournoise), dégâts appliqués, maîtrises.
+# Dés en plus (avantage, Attaque sournoise), puis les dégâts appliqués.
 static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> Array[CombatEvent]:
 	var attacker := result.attacker
 	var target := result.target
 	var weapon := result.weapon
-	var mastery := weapon.mastery if attacker.definition.masters(weapon) else &""
 	var extra_damage := Features.extra_damage_dice(state, attacker, target, weapon, result.roll.mode)
 	for feature in extra_damage:
 		if feature.once_per_turn:
 			attacker.turn_uses[feature.id] = state.turn_count
 		AttackResolver.roll_extra_damage(result, feature, extra_damage[feature], dice)
 	var events: Array[CombatEvent] = [AttackRolledEvent.new(result)]
+	# Les suites de la touche attendent la sauvegarde de Concentration de la
+	# cible, qui peut suspendre le combat (Chance du Halfelin).
+	var after := func(next_dice: Dice) -> Array[CombatEvent]: return _after_hit_damage(state, result, next_dice)
 	events.append_array(
 		HitPoints.apply_damage(
-			state, target, result.damage, result.damage_type, false, result.critical, knocks_out(result)
+			state, target, result.damage, result.damage_type, false, result.critical, knocks_out(result), after
 		)
 	)
+	return events
+
+
+# Les dégâts de la touche subis : maîtrises, effet du sort, condition de
+# l'arme.
+static func _after_hit_damage(state: CombatState, result: AttackResult, dice: Dice) -> Array[CombatEvent]:
+	var attacker := result.attacker
+	var target := result.target
+	var weapon := result.weapon
+	var mastery := weapon.mastery if attacker.definition.masters(weapon) else &""
+	var events: Array[CombatEvent] = []
 	if target.is_down():
 		return events
 
@@ -183,6 +196,7 @@ static func _apply_hit(state: CombatState, result: AttackResult, dice: Dice) -> 
 				)
 	if weapon.spell != null:
 		events.append_array(SpellAttacks.on_hit(state, attacker, target, weapon.spell))
+	events.append_array(Conditions.on_hit(state, attacker, target, weapon, dice))
 	return events
 
 

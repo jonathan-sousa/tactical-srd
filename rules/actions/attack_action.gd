@@ -91,6 +91,8 @@ func _validate(state: CombatState) -> StringName:
 			return TARGET_DEAD
 		if Stealth.is_hidden_from(state, target, actor):
 			return NO_TARGET
+		if Conditions.is_charmed_by(state, actor, target):
+			return CHARMED_BY_TARGET
 	if Targeting.attack_kind_at(actor, cell, weapon) == Targeting.AttackKind.NONE:
 		return TARGET_OUT_OF_RANGE if weapon.has_range() else TARGET_OUT_OF_REACH
 	# Un obstacle entre les deux est un abri total : on ne peut pas viser.

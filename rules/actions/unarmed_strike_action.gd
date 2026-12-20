@@ -101,6 +101,8 @@ func _validate(state: CombatState) -> StringName:
 		return TARGET_DEAD
 	if Stealth.is_hidden_from(state, actual_target, actor):
 		return NO_TARGET
+	if Conditions.is_charmed_by(state, actor, actual_target):
+		return CHARMED_BY_TARGET
 	# Au contact, la ligne de vue est toujours dégagée (voir LineOfSight) :
 	# rien à vérifier de plus.
 	if GridPathfinder.chebyshev(actor.cell, actual_target.cell) > 1:

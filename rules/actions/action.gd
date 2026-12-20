@@ -72,6 +72,9 @@ const ALREADY_KNOWN := &"already_known"
 const UNWILLING := &"unwilling"
 ## Influencer : cette façon a déjà échoué sur lui pendant ce combat.
 const ALREADY_TRIED := &"already_tried"
+## Condition Charmé : on ne peut ni attaquer son charmeur, ni le viser d'un
+## sort.
+const CHARMED_BY_TARGET := &"charmed_by_target"
 
 var actor: Combatant
 ## Jouée en réaction, comme action préparée (voir ReadyAction) : elle ne
