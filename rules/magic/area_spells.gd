@@ -75,8 +75,7 @@ static func fail_chance(state: CombatState, caster: Combatant, spell: SpellDef, 
 
 ## Dégâts moyens que subira `target`, selon sa chance de rater.
 static func expected_damage(state: CombatState, caster: Combatant, spell: SpellDef, target: Combatant) -> float:
-	var dice := DiceExpression.parse(spell.damage_dice)
-	var average := dice.count * (dice.sides + 1) / 2.0 + dice.modifier
+	var average := DiceExpression.parse(spell.damage_dice).average()
 	var fail := fail_chance(state, caster, spell, target)
 	return fail * average + (1.0 - fail) * average / 2.0
 

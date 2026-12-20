@@ -7,4 +7,4 @@ script = ExtResource("1_def")
 id = &"stable"
 display_name = "Stable"
 forms = PackedStringArray("stable", "stabiliser", "stabilisé", "stabilisée", "stabilise")
-description = "Un personnage à 0 PV qui ne fait plus de jets contre la mort. Il reste inconscient, puis regagne 1 PV au bout de 1d4 heures. On stabilise un mourant par l'action Aider (Médecine DD 10), ou il le devient seul après trois succès."
+description = "Un personnage à 0 PV qui ne fait plus de jets contre la mort. Il reste inconscient, puis regagne 1 PV au bout de 1d4 heures. On stabilise un mourant par l'action Aider (Médecine DD 10) ou le sort Épargner les mourants, ou il le devient seul après trois succès. Regagner des PV le réveille aussitôt."

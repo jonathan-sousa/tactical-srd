@@ -5,7 +5,9 @@
 ##   givre, Poigne électrique), joué comme une attaque d'arme (voir
 ##   `as_weapon` et SpellAttacks) ;
 ## - une zone d'effet où chaque créature fait un jet de sauvegarde (Mains
-##   brûlantes, Vague tonnante, voir AreaSpells).
+##   brûlantes, Vague tonnante, voir AreaSpells) ;
+## - des soins sur une créature (Soins, Mot de guérison, Épargner les
+##   mourants, voir HealingSpells).
 ## Un sort d'une autre forme apportera ses champs et ses règles.
 class_name SpellDef
 extends Resource
@@ -13,6 +15,9 @@ extends Resource
 ## Jet d'attaque de sort (SRD « Attack Rolls ») : aucun (fléchettes), au
 ## corps à corps ou à distance.
 enum Attack { NONE, MELEE, RANGED }
+## Temps d'incantation (SRD « Casting Time ») : une action (l'action
+## Magie), ou une action bonus (Mot de guérison).
+enum CastingTime { ACTION, BONUS_ACTION }
 
 ## Identifiant stable (le nom du fichier dans `res://data/spells`).
 @export var id: StringName
@@ -25,6 +30,7 @@ enum Attack { NONE, MELEE, RANGED }
 ## Niveau du sort (1 : lancé avec un emplacement de niveau 1). 0 : un sort
 ## mineur (SRD « Cantrips »), lancé à volonté, sans emplacement.
 @export var level: int = 1
+@export var casting_time: CastingTime = CastingTime.ACTION
 ## Portée en pieds : chaque cible doit être vue et à cette distance (5 pour
 ## un sort de contact).
 @export var range_feet: int = 120
@@ -52,6 +58,12 @@ enum Attack { NONE, MELEE, RANGED }
 ## Poussée en pieds, en s'éloignant du lanceur, d'une créature qui rate sa
 ## sauvegarde (Vague tonnante) ; 0 pour aucune.
 @export var push_feet: int = 0
+## Soins (Soins, Mot de guérison) : la cible regagne ces dés de PV, plus le
+## modificateur de caractéristique d'incantation du lanceur ; vide pour un
+## sort qui ne soigne pas.
+@export var healing_dice: String = ""
+## Épargner les mourants : la cible, mourante, devient stable.
+@export var stabilizes: bool = false
 
 
 ## Fléchettes du sort lancé à ce niveau.
@@ -69,6 +81,12 @@ func has_attack_roll() -> bool:
 
 func has_area() -> bool:
 	return area_feet > 0
+
+
+## Un sort qui rend des PV ou stabilise (voir HealingSpells) : une seule
+## cible, sans jet.
+func is_healing() -> bool:
+	return not healing_dice.is_empty() or stabilizes
 
 
 ## Le jet d'attaque de sort se joue comme une attaque d'arme (même jet,

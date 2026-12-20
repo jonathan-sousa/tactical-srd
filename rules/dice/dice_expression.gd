@@ -51,6 +51,11 @@ func with_modifier(extra: int) -> DiceExpression:
 	return DiceExpression.new(count, sides, modifier + extra)
 
 
+## Valeur moyenne d'un jet (3d6 : 10,5).
+func average() -> float:
+	return count * (sides + 1) / 2.0 + modifier
+
+
 # Note Godot : _to_string() est l'équivalent de `to_s` ; str() et print()
 # l'appellent automatiquement.
 func _to_string() -> String:

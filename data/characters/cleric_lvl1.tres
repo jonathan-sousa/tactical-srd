@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/character_def.gd" id="1_cleric"]
+[ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="2_cleric"]
+[ext_resource type="Resource" path="res://data/weapons/flail.tres" id="3_flail"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cleric.png" id="9_sprite"]
+[ext_resource type="Resource" path="res://data/armor/chain_mail.tres" id="10_armor"]
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="20_feature"]
+[ext_resource type="Resource" path="res://data/features/spellcasting.tres" id="21_spellcas"]
+[ext_resource type="Script" path="res://data/defs/spell_def.gd" id="30_spell"]
+[ext_resource type="Resource" path="res://data/spells/spare_the_dying.tres" id="31_spare"]
+[ext_resource type="Resource" path="res://data/spells/cure_wounds.tres" id="32_cure"]
+[ext_resource type="Resource" path="res://data/spells/healing_word.tres" id="33_word"]
+
+[resource]
+script = ExtResource("1_cleric")
+id = &"cleric_lvl1"
+sprite = ExtResource("9_sprite")
+display_name = "Clerc"
+strength = 14
+dexterity = 8
+constitution = 13
+intelligence = 10
+wisdom = 15
+charisma = 12
+max_hp = 9
+hit_die = 8
+armor = ExtResource("10_armor")
+initiative_bonus = -1
+weapons = Array[ExtResource("2_cleric")]([ExtResource("3_flail")])
+features = Array[ExtResource("20_feature")]([ExtResource("21_spellcas")])
+spells = Array[ExtResource("30_spell")]([ExtResource("31_spare"), ExtResource("32_cure"), ExtResource("33_word")])
+spellcasting_ability = 4
+weapon_training = Array[StringName]([&"simple", &"martial"])
+skill_bonuses = Dictionary[StringName, int]({
+&"insight": 4,
+&"medicine": 4
+})
+skill_proficiencies = Array[StringName]([&"medicine", &"insight"])
+saving_throws = Array[int]([4, 5])

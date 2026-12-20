@@ -144,7 +144,7 @@ Une rencontre peut aussi se lancer directement, hors de l'histoire, avec le grou
 godot --path . -- --encounter=goblin_band --party=fighter_lvl1,rogue_lvl1
 ```
 
-Fiches disponibles : `fighter_lvl1` (Guerrier), `rogue_lvl1` (Roublard) et `sorcerer_lvl1` (Ensorceleur, qui lance trois sorts mineurs à volonté, et Projectile magique, Mains brûlantes et Vague tonnante avec ses emplacements de sort ; il ne joue encore qu'en escarmouche). Par exemple, `--party=fighter_lvl1,sorcerer_lvl1`.
+Fiches disponibles : `fighter_lvl1` (Guerrier), `rogue_lvl1` (Roublard) `sorcerer_lvl1` (Ensorceleur, qui lance trois sorts mineurs à volonté, et Projectile magique, Mains brûlantes et Vague tonnante avec ses emplacements de sort) et `cleric_lvl1` (Clerc, qui stabilise un mourant à volonté, et soigne par Soins et Mot de guérison) ; ces deux-là ne jouent encore qu'en escarmouche. Par exemple, `--party=fighter_lvl1,sorcerer_lvl1,cleric_lvl1`.
 
 Le joueur commande alors le groupe. Avec `--autoplay`, l'IA joue les deux camps et le jeu se ferme à la fin du combat.
 

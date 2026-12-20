@@ -170,7 +170,8 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.NOT_PRONE: "Vous n'êtes pas à terre.",
 	Action.NO_OFF_HAND_ATTACK: "Attaque de la main libre : attaquez d'abord avec une arme Légère (action Attaque).",
 	Action.OFF_HAND_WEAPON: "Main libre : il faut une autre arme Légère que celle qui a déjà frappé.",
-	Action.NOT_DYING: "Aider un allié : seulement s'il est mourant (à 0 PV, pas encore stabilisé).",
+	Action.NOT_DYING: "Seulement sur une créature mourante (à 0 PV, pas encore stabilisée).",
+	Action.SPELL_SLOT_ALREADY_USED: "Un seul emplacement de sort par tour : vous en avez déjà dépensé un.",
 	Action.NO_FREE_HAND: "Pas de main libre.",
 	Action.TOO_MANY_HAND_STEPS:
 	"Trop de gestes pour ce tour : une arme sortie ou rangée pendant l'attaque, plus une interaction gratuite (Interagir).",
@@ -445,6 +446,13 @@ const SPELL_AT_WILL := "À volonté, sans emplacement de sort."
 const SPELL_NO_TARGET := "Aucun ennemi à portée."
 ## Portée d'un sort de contact (Poigne électrique).
 const SPELL_TOUCH := "au contact"
+## Sorts de soins (HudTexts.spell_tooltip, healing_preview, magic_aim_hint).
+const HEALING_TOUCH := "Une créature au contact (vous compris)"
+const HEALING_IN_SIGHT := "Une créature en vue à %s ou moins (vous compris)"
+const STABILIZE_SPELL_LINE := "Une créature mourante à %s ou moins devient stable : plus de jet contre la mort."
+const STABILIZE_SPELL_PREVIEW := "devient stable, plus de jet contre la mort."
+const HEALING_AIM_STEP := "cliquez la créature à soigner (vous compris)"
+const STABILIZE_AIM_STEP := "cliquez une créature mourante"
 ## Jet d'attaque d'un sort, par forme (SpellDef.Attack).
 const SPELL_ATTACK_NAMES: Dictionary[SpellDef.Attack, String] = {
 	SpellDef.Attack.MELEE: "Attaque de sort au corps à corps",

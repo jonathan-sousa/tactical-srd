@@ -192,12 +192,17 @@ func _start_aiming(spell: SpellDef, charges: int) -> void:
 	session.board.aim_cells = PlayerOptions.token_cells(session, _magic_candidates())
 
 
-## Créatures que les fléchettes peuvent viser maintenant.
+## Créatures que les fléchettes peuvent viser maintenant. Les soins
+## peuvent viser le lanceur, et n'entourent que les alliés blessés ou à
+## terre : on peut soigner un ennemi, mais on ne le propose pas.
 func _magic_candidates() -> Array[Combatant]:
 	var found: Array[Combatant] = []
 	var spell := PlayerOptions.aimed_spell(session)
 	for combatant in session.state.combatants:
-		if combatant == session.player:
+		if spell.is_healing():
+			if combatant.side != session.player.side or combatant.hp >= combatant.definition.max_hp:
+				continue
+		elif combatant == session.player:
 			continue
 		if CastSpellAction.validate_target(session.state, session.player, spell, combatant).is_empty():
 			found.append(combatant)
@@ -211,7 +216,7 @@ func _aim_dart(cell: Vector2i) -> void:
 	var spell := PlayerOptions.aimed_spell(session)
 	if (
 		target == null
-		or target == session.player
+		or (target == session.player and not spell.is_healing())
 		or not CastSpellAction.validate_target(session.state, session.player, spell, target).is_empty()
 	):
 		stop_aiming()

@@ -1,7 +1,13 @@
 ## Lancer un sort (SRD « Casting Spells », par l'action Magie : « you cast
-## a spell that has a casting time of an action »). Le lanceur a
-## l'Incantation (SpellcastingFeature) : le sort est l'un des siens. Un sort
-## de niveau 1 dépense un emplacement ; un sort mineur se lance à volonté.
+## a spell that has a casting time of an action » ; par l'action bonus pour
+## un sort qui le dit, comme Mot de guérison). Le lanceur a l'Incantation
+## (SpellcastingFeature) : le sort est l'un des siens. Un sort de niveau 1
+## dépense un emplacement ; un sort mineur se lance à volonté.
+##
+## Un seul emplacement par tour (SRD « One Spell with a Spell Slot per
+## Turn » : « On a turn, you can expend only one spell slot to cast a
+## spell ») : Mot de guérison puis Soins au même tour, c'est non ; un sort
+## mineur reste possible.
 ##
 ## Composantes (SRD « Components ») :
 ## - verbale : on prononce des mots ; un lanceur caché sort de sa cachette
@@ -9,9 +15,10 @@
 ## - somatique : « a spellcaster must have a hand free to perform these
 ##   gestures ».
 ##
-## Trois formes : Projectile magique (MagicMissile), une cible par
+## Quatre formes : Projectile magique (MagicMissile), une cible par
 ## fléchette ; un sort à jet d'attaque (SpellAttacks), une seule cible ; un
-## sort de zone (AreaSpells), lancé dans une direction, sans cible. Un
+## sort de zone (AreaSpells), lancé dans une direction, sans cible ; un
+## sort de soins (HealingSpells), une seule cible. Un
 ## sort préparé (action Préparer) a déjà dépensé son emplacement : libéré
 ## par la réaction (`readied`), il n'en dépense pas.
 class_name CastSpellAction
@@ -43,47 +50,57 @@ func _init(
 ## Sorts mineurs et sorts préparés de `combatant`, dans l'ordre de sa
 ## fiche (vide s'il n'a pas l'Incantation).
 static func spells_of(combatant: Combatant) -> Array[SpellDef]:
-	var feature := combatant.definition.feature(Feature.SPELLCASTING) as SpellcastingFeature
-	if feature == null:
+	if not combatant.definition.has_feature(Feature.SPELLCASTING):
 		var none: Array[SpellDef] = []
 		return none
-	return feature.spells
+	return combatant.definition.spells
 
 
 ## Cibles à choisir pour `spell` lancé à son niveau : une par fléchette,
-## une seule pour un jet d'attaque, aucune pour un sort de zone.
+## une seule pour un jet d'attaque ou des soins, aucune pour un sort de
+## zone.
 static func targets_for(p_spell: SpellDef) -> int:
 	if p_spell.has_area():
 		return 0
-	return 1 if p_spell.has_attack_roll() else p_spell.darts_at(p_spell.level)
+	if p_spell.has_attack_roll() or p_spell.is_healing():
+		return 1
+	return p_spell.darts_at(p_spell.level)
 
 
-## Créature que `p_spell` peut viser (voir MagicMissile, SpellAttacks).
+## Créature que `p_spell` peut viser (voir MagicMissile, SpellAttacks,
+## HealingSpells).
 static func validate_target(state: CombatState, caster: Combatant, p_spell: SpellDef, target: Combatant) -> StringName:
 	if p_spell.has_attack_roll():
 		return SpellAttacks.validate_target(state, caster, p_spell, target)
+	if p_spell.is_healing():
+		return HealingSpells.validate_target(state, caster, p_spell, target)
 	return MagicMissile.validate_target(state, caster, p_spell, target)
 
 
 ## Refus de lancer `p_spell` maintenant, ou vide : un de ses sorts, un
-## emplacement libre (sauf sort mineur), une main libre pour la composante
-## somatique. Vaut pour Lancer un sort et pour le sort préparé
-## (ReadyAction).
+## emplacement libre et aucun autre dépensé pendant ce tour (sauf sort
+## mineur), une main libre pour la composante somatique. Vaut pour Lancer
+## un sort et pour le sort préparé (ReadyAction). L'action ou l'action bonus
+## que coûte le sort se vérifie à part (`_validate`).
 static func cast_reason(state: CombatState, caster: Combatant, p_spell: SpellDef) -> StringName:
 	if p_spell == null or not spells_of(caster).has(p_spell):
 		return INVALID_CHOICE
 	if not p_spell.is_cantrip() and caster.uses_left(Feature.SPELLCASTING) <= 0:
 		return NO_USES_LEFT
+	if not p_spell.is_cantrip() and caster.has_used_on_turn(Feature.SPELLCASTING, state.turn_count):
+		return SPELL_SLOT_ALREADY_USED
 	if p_spell.somatic and Grappling.free_hands(state, caster) <= 0:
 		return NO_FREE_HAND
 	return &""
 
 
 ## Le sort part : son emplacement est dépensé (aucun pour un sort mineur),
-## et la composante verbale fait sortir de sa cachette.
+## noté au tour en cours, et la composante verbale fait sortir de sa
+## cachette.
 static func begin_casting(state: CombatState, caster: Combatant, p_spell: SpellDef) -> Array[CombatEvent]:
 	if not p_spell.is_cantrip():
 		caster.spend_use(Feature.SPELLCASTING)
+		caster.turn_uses[Feature.SPELLCASTING] = state.turn_count
 	if p_spell.verbal:
 		return Stealth.reveal(state, caster, CombatantRevealedEvent.CAST)
 	var none: Array[CombatEvent] = []
@@ -91,14 +108,19 @@ static func begin_casting(state: CombatState, caster: Combatant, p_spell: SpellD
 
 
 func _cost(_state: CombatState) -> Cost:
+	if spell != null and spell.casting_time == SpellDef.CastingTime.BONUS_ACTION:
+		return Cost.BONUS_ACTION
 	return Cost.ACTION
 
 
 func _validate(state: CombatState) -> StringName:
-	if _is_action_spent(state):
-		return ACTION_ALREADY_USED
 	if spell == null:
 		return INVALID_CHOICE
+	if spell.casting_time == SpellDef.CastingTime.BONUS_ACTION:
+		if state.bonus_action_used:
+			return BONUS_ACTION_ALREADY_USED
+	elif _is_action_spent(state):
+		return ACTION_ALREADY_USED
 	if not readied:
 		var reason := cast_reason(state, actor, spell)
 		if not reason.is_empty():
@@ -115,7 +137,10 @@ func _validate(state: CombatState) -> StringName:
 
 
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
-	_spend_action(state)
+	if spell.casting_time == SpellDef.CastingTime.BONUS_ACTION:
+		state.bonus_action_used = true
+	else:
+		_spend_action(state)
 	var events: Array[CombatEvent] = []
 	if readied:
 		# L'énergie gardée part : la Concentration n'a plus d'objet.
@@ -124,6 +149,9 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		events.append_array(begin_casting(state, actor, spell))
 	if spell.has_area():
 		events.append_array(AreaSpells.cast(state, actor, spell, direction, dice))
+		return events
+	if spell.is_healing():
+		events.append_array(HealingSpells.cast(state, actor, spell, targets[0], dice))
 		return events
 	if spell.has_attack_roll():
 		var weapon := spell.as_weapon()

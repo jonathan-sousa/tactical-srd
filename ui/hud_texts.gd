@@ -51,9 +51,13 @@ static func spell_tooltip(combatant: Combatant, spell: SpellDef) -> String:
 	if spell.somatic:
 		components.append("S")
 	var kind := "Sort mineur" if spell.is_cantrip() else "Sort de niveau %d" % spell.level
+	if spell.casting_time == SpellDef.CastingTime.BONUS_ACTION:
+		kind += " · %s" % Texts.COST_BONUS.to_lower()
 	var lines: PackedStringArray = ["%s · composantes %s" % [kind, ", ".join(components)]]
 	if spell.has_area():
 		lines.append_array(_area_lines(combatant, spell))
+	elif spell.is_healing():
+		lines.append(_healing_line(combatant, spell))
 	elif spell.has_attack_roll():
 		(
 			lines
@@ -108,6 +112,37 @@ static func spell_tooltip(combatant: Combatant, spell: SpellDef) -> String:
 			)
 		)
 	return "\n".join(lines)
+
+
+## Ce que fait un sort de soins : « Une créature au contact regagne 2d8 + 2
+## PV (11 en moyenne). », « Une créature mourante à 3 cases ou moins devient
+## stable : plus de jet contre la mort. »
+static func _healing_line(combatant: Combatant, spell: SpellDef) -> String:
+	var reach := (
+		Texts.HEALING_TOUCH
+		if spell.range_feet <= Movement.FEET_PER_SQUARE
+		else Texts.HEALING_IN_SIGHT % Texts.squares(Movement.squares(spell.range_feet))
+	)
+	if spell.stabilizes:
+		return Texts.STABILIZE_SPELL_LINE % Texts.squares(Movement.squares(spell.range_feet))
+	return "%s regagne %s." % [reach, _healing_amount(combatant, spell)]
+
+
+## « 2d8 + 2 PV (11 en moyenne) ».
+static func _healing_amount(caster: Combatant, spell: SpellDef) -> String:
+	var expression := HealingSpells.healing_expression(caster, spell)
+	return (
+		"%s %s (%d en moyenne)"
+		% [_spaced(expression), Texts.HIT_POINTS, roundi(HealingSpells.expected_healing(caster, spell))]
+	)
+
+
+## Bulle d'une créature visée par un sort de soins : « Soins : regagne 2d8
+## + 2 PV (11 en moyenne). », « Épargner les mourants : devient stable. »
+static func healing_preview(caster: Combatant, spell: SpellDef) -> String:
+	if spell.stabilizes:
+		return "%s : %s" % [spell.display_name, Texts.STABILIZE_SPELL_PREVIEW]
+	return "%s : regagne %s." % [spell.display_name, _healing_amount(caster, spell)]
 
 
 ## Ce que fait un sort de zone : « Cône de 15 ft (3 cases) depuis vous :
@@ -631,6 +666,10 @@ static func magic_aim_hint(spell: SpellDef, targets: Array[Combatant], darts: in
 # « fléchette 2 / 4, cliquez une cible (Gobelin 1) », ou « cliquez une
 # cible » pour un sort à jet d'attaque.
 static func _aim_step(spell: SpellDef, targets: Array[Combatant], darts: int) -> String:
+	if spell.stabilizes:
+		return Texts.STABILIZE_AIM_STEP
+	if spell.is_healing():
+		return Texts.HEALING_AIM_STEP
 	if spell.has_attack_roll():
 		return "cliquez une cible"
 	var chosen: PackedStringArray = []

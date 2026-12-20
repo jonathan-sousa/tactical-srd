@@ -46,6 +46,9 @@ const NO_OFF_HAND_ATTACK := &"no_off_hand_attack"
 const OFF_HAND_WEAPON := &"off_hand_weapon"
 const NOT_DYING := &"not_dying"
 const NO_FREE_HAND := &"no_free_hand"
+## Lancer un sort : un emplacement de sort a déjà été dépensé pendant ce
+## tour (SRD « One Spell with a Spell Slot per Turn »).
+const SPELL_SLOT_ALREADY_USED := &"spell_slot_already_used"
 const TOO_MANY_HAND_STEPS := &"too_many_hand_steps"
 const NOT_HELD := &"not_held"
 const NOTHING_TO_PICK_UP := &"nothing_to_pick_up"

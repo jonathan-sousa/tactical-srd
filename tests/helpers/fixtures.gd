@@ -162,6 +162,47 @@ static func _area_spell(
 	return spell
 
 
+## Soins, conforme à data/spells/cure_wounds.tres : au contact, 2d8 PV plus
+## le modificateur d'incantation.
+static func cure_wounds() -> SpellDef:
+	return _healing_spell(&"cure_wounds", "Soins", 1, 5, "2d8")
+
+
+## Mot de guérison, conforme à data/spells/healing_word.tres : action bonus,
+## 60 ft, 2d4 PV plus le modificateur d'incantation, sans composante
+## somatique.
+static func healing_word() -> SpellDef:
+	var spell := _healing_spell(&"healing_word", "Mot de guérison", 1, 60, "2d4")
+	spell.somatic = false
+	spell.casting_time = SpellDef.CastingTime.BONUS_ACTION
+	return spell
+
+
+## Épargner les mourants, conforme à data/spells/spare_the_dying.tres : sort
+## mineur, 15 ft, stabilise un mourant.
+static func spare_the_dying() -> SpellDef:
+	var spell := _healing_spell(&"spare_the_dying", "Épargner les mourants", 0, 15, "")
+	spell.stabilizes = true
+	return spell
+
+
+static func _healing_spell(
+	id: StringName, display_name: String, level: int, range_feet: int, healing_dice: String
+) -> SpellDef:
+	var spell := SpellDef.new()
+	spell.id = id
+	spell.display_name = display_name
+	spell.verbal = true
+	spell.somatic = true
+	spell.level = level
+	spell.range_feet = range_feet
+	spell.darts = 0
+	spell.darts_per_level = 0
+	spell.damage_dice = ""
+	spell.healing_dice = healing_dice
+	return spell
+
+
 ## Trait de feu, conforme à data/spells/fire_bolt.tres : sort mineur,
 ## attaque de sort à distance, 120 ft, 1d10 de feu.
 static func fire_bolt() -> SpellDef:
@@ -294,10 +335,6 @@ static func feature(id: StringName) -> Feature:
 		Feature.SPELLCASTING:
 			var spellcasting := SpellcastingFeature.new()
 			spellcasting.uses = 2
-			spellcasting.spells = [
-				fire_bolt(), ray_of_frost(), shocking_grasp(), magic_missile(), burning_hands(), thunderwave()
-			]
-			spellcasting.ability = Abilities.Ability.CHARISMA
 			built = spellcasting
 		Feature.GREAT_WEAPON_FIGHTING:
 			var great_weapon_fighting := GreatWeaponFightingFeature.new()
@@ -522,9 +559,43 @@ static func sorcerer_lvl1() -> CharacterDef:
 	definition.weapon_quantities = {&"dagger": 2}
 	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS]
 	definition.features = features([Feature.SPELLCASTING])
+	definition.spells = [fire_bolt(), ray_of_frost(), shocking_grasp(), magic_missile(), burning_hands(), thunderwave()]
+	definition.spellcasting_ability = Abilities.Ability.CHARISMA
 	definition.skill_bonuses = {CharacterDef.PERSUASION: 4, CharacterDef.INSIGHT: 3}
 	definition.skill_proficiencies = [CharacterDef.PERSUASION, CharacterDef.INSIGHT]
 	definition.saving_throws = [Abilities.Ability.CONSTITUTION, Abilities.Ability.CHARISMA]
+	return definition
+
+
+## Clerc, conforme à data/characters/cleric_lvl1.tres : tableau standard du
+## SRD pour le Clerc, cotte de mailles et fléau (Ordre divin : Protecteur),
+## Incantation par la Sagesse (Épargner les mourants, Soins, Mot de
+## guérison). Ni espèce ni historique : la fiche complète vient avec les
+## prétirés (G6).
+static func cleric_lvl1() -> CharacterDef:
+	var definition := CharacterDef.new()
+	definition.id = &"cleric_lvl1"
+	definition.display_name = "Clerc"
+	definition.strength = 14
+	definition.dexterity = 8
+	definition.constitution = 13
+	definition.intelligence = 10
+	definition.wisdom = 15
+	definition.charisma = 12
+	definition.max_hp = 9
+	definition.hit_die = 8
+	definition.armor = chain_mail()
+	definition.speed_feet = 30
+	definition.proficiency_bonus = 2
+	definition.initiative_bonus = -1
+	definition.weapons = [flail()]
+	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS, CharacterDef.MARTIAL_WEAPONS]
+	definition.features = features([Feature.SPELLCASTING])
+	definition.spells = [spare_the_dying(), cure_wounds(), healing_word()]
+	definition.spellcasting_ability = Abilities.Ability.WISDOM
+	definition.skill_bonuses = {CharacterDef.MEDICINE: 4, CharacterDef.INSIGHT: 4}
+	definition.skill_proficiencies = [CharacterDef.MEDICINE, CharacterDef.INSIGHT]
+	definition.saving_throws = [Abilities.Ability.WISDOM, Abilities.Ability.CHARISMA]
 	return definition
 
 
