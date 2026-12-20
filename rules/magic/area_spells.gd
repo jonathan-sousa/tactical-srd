@@ -52,10 +52,12 @@ static func targets(state: CombatState, caster: Combatant, spell: SpellDef, dire
 	return found
 
 
-## DD des sorts de `caster` (SpellcastingFeature.save_dc).
-static func save_dc(caster: Combatant) -> int:
+## DD des sorts de `caster` (SpellcastingFeature.save_dc), +1 sous
+## Sorcellerie innée.
+static func save_dc(state: CombatState, caster: Combatant) -> int:
 	var feature := caster.definition.feature(Feature.SPELLCASTING) as SpellcastingFeature
-	return feature.save_dc(caster.definition)
+	var bonus := 1 if Effects.has_effect(state, caster, Effect.INNATE_SORCERY) else 0
+	return feature.save_dc(caster.definition) + bonus
 
 
 ## Bonus d'abri de `target` à sa sauvegarde : seulement en Dextérité.
@@ -68,7 +70,7 @@ static func cover(state: CombatState, caster: Combatant, spell: SpellDef, target
 ## Chance que `target` rate sa sauvegarde, de 0.0 à 1.0.
 static func fail_chance(state: CombatState, caster: Combatant, spell: SpellDef, target: Combatant) -> float:
 	var success := SavingThrows.success_chance(
-		state, target, spell.save_ability, save_dc(caster), cover(state, caster, spell, target)
+		state, target, spell.save_ability, save_dc(state, caster), cover(state, caster, spell, target)
 	)
 	return 1.0 - success
 
@@ -99,7 +101,7 @@ static func cast(
 		direction,
 		cells(state, caster, spell, direction),
 		caught,
-		save_dc(caster),
+		save_dc(state, caster),
 		caster.uses_left(Feature.SPELLCASTING)
 	)
 	cast_event.free_cast = free_cast
@@ -130,7 +132,7 @@ static func _save_from(
 		state,
 		target,
 		spell.save_ability,
-		save_dc(caster),
+		save_dc(state, caster),
 		REASON,
 		caster,
 		then,

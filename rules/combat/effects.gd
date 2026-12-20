@@ -96,6 +96,20 @@ static func expire_effects(state: CombatState, source: Combatant, expiry: Effect
 	return events
 
 
+## Retire les effets comptés en rounds dont `source` est le combattant qui
+## commence son tour, quand leur round est venu.
+static func expire_rounds(state: CombatState, source: Combatant) -> Array[CombatEvent]:
+	var events: Array[CombatEvent] = []
+	var kept: Array[Effect] = []
+	for effect in state.effects:
+		if effect.source == source and effect.expiry == Effect.Expiry.ROUND_REACHED and state.round >= effect.value:
+			events.append(EffectEndedEvent.new(effect.target, effect.id))
+		else:
+			kept.append(effect)
+	state.effects = kept
+	return events
+
+
 ## Aide (action Aider) qui vaut pour le prochain test de `skill` de ce
 ## combattant, ou `null`.
 static func assist_for(state: CombatState, combatant: Combatant, skill: StringName) -> Effect:

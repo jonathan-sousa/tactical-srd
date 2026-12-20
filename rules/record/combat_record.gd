@@ -99,6 +99,7 @@ static func _decoders() -> Dictionary[String, Callable]:
 			MoveAction.RECORD: MoveAction.from_dict,
 			OpportunityAttackAction.RECORD: OpportunityAttackAction.from_dict,
 			OrderInitiativeAction.RECORD: OrderInitiativeAction.from_dict,
+			InnateSorceryAction.RECORD: InnateSorceryAction.from_dict,
 			ReadyAction.RECORD: ReadyAction.from_dict,
 			ReleaseGrappleAction.RECORD: ReleaseGrappleAction.from_dict,
 			SearchAction.RECORD: SearchAction.from_dict,

@@ -68,6 +68,9 @@ const DWARVEN_TOUGHNESS := &"dwarven_toughness"
 ## Trait de l'Elfe : une compétence maîtrisée en plus, Perception ici
 ## (comptée dans `CharacterDef.skill_bonuses`).
 const KEEN_SENSES := &"keen_senses"
+## Ensorceleur niveau 1 : action bonus, une minute d'avantage aux attaques
+## de sort et +1 au DD des sorts (InnateSorceryAction).
+const INNATE_SORCERY := &"innate_sorcery"
 
 ## Identifiant stable, écrit dans la sauvegarde (utilisations restantes) ; une
 ## règle qui cherche une capacité précise le nomme par les constantes ci-dessus.

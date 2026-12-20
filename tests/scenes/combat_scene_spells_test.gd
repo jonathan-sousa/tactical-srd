@@ -219,3 +219,18 @@ func test_a_click_on_oneself_cancels_an_area_spell() -> void:
 	await _runner.simulate_frames(1)
 	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.NONE)
 	assert_int(_sorcerer().uses_left(Feature.SPELLCASTING)).is_equal(2)
+
+
+## Sorcellerie innée : une ligne de Capacités (touche 7, comme Second
+## souffle, que Malevir n'a pas) ; activée, Malevir est marqué de l'effet,
+## et la ligne grisée (action bonus dépensée).
+func test_innate_sorcery_is_a_feature_line_on_key_seven() -> void:
+	await _start_with_sorcerer(true)
+	var button := _action_button(InnateSorceryAction.ID)
+	assert_bool(_command_menu().is_in_page(button)).is_true()
+	assert_bool(button.disabled).is_false()
+	_runner.simulate_key_pressed(KEY_7)
+	await _settle()
+	assert_bool(Effects.has_effect(_state(), _sorcerer(), Effect.INNATE_SORCERY)).is_true()
+	assert_int(_sorcerer().uses_left(Feature.INNATE_SORCERY)).is_equal(1)
+	assert_bool(button.disabled).is_true()

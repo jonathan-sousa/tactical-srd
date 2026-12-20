@@ -20,6 +20,14 @@ static func action_description(state: CombatState, combatant: Combatant, id: Str
 				return ""
 			var healing := DiceExpression.parse(feature.healing_dice).with_modifier(combatant.definition.level)
 			return text % [_spaced(healing), feature.uses, feature.short_rest_regain]
+		InnateSorceryAction.ID:
+			var sorcery := combatant.definition.feature(Feature.INNATE_SORCERY)
+			if sorcery == null:
+				return ""
+			var dc := AreaSpells.save_dc(state, combatant)
+			if not Effects.has_effect(state, combatant, Effect.INNATE_SORCERY):
+				dc += 1
+			return text % [dc, sorcery.uses]
 		StandUpAction.ID:
 			return text % Texts.squares(StandUpAction.squares_needed(state, combatant))
 		MagicAction.ID:
@@ -44,7 +52,7 @@ static func action_description(state: CombatState, combatant: Combatant, id: Str
 ## Bulle d'un sort de la page Sorts : « Sort de niveau 1 · composantes V,
 ## S » (ou « Sort mineur »), ce qu'il fait, puis les emplacements qui
 ## restent à `combatant` (ou « à volonté » pour un sort mineur).
-static func spell_tooltip(combatant: Combatant, spell: SpellDef) -> String:
+static func spell_tooltip(state: CombatState, combatant: Combatant, spell: SpellDef) -> String:
 	var components: PackedStringArray = []
 	if spell.verbal:
 		components.append("V")
@@ -55,7 +63,7 @@ static func spell_tooltip(combatant: Combatant, spell: SpellDef) -> String:
 		kind += " · %s" % Texts.COST_NAMES[CastSpellAction.cost_of(spell)].to_lower()
 	var lines: PackedStringArray = ["%s · composantes %s" % [kind, ", ".join(components)]]
 	if spell.has_area():
-		lines.append_array(_area_lines(combatant, spell))
+		lines.append_array(_area_lines(state, combatant, spell))
 	elif spell.is_healing():
 		lines.append(_healing_line(combatant, spell))
 	elif spell.casting_time == SpellDef.CastingTime.REACTION:
@@ -69,7 +77,7 @@ static func spell_tooltip(combatant: Combatant, spell: SpellDef) -> String:
 					% [
 						Texts.squares(Movement.squares(spell.range_feet)),
 						Texts.SAVE_NAMES[spell.save_ability],
-						AreaSpells.save_dc(combatant),
+						AreaSpells.save_dc(state, combatant),
 						_spaced(DiceExpression.parse(spell.damage_dice)),
 						Texts.damage_type(spell.damage_type),
 					]
@@ -169,7 +177,7 @@ static func healing_preview(caster: Combatant, spell: SpellDef) -> String:
 ## Ce que fait un sort de zone : « Cône de 15 ft (3 cases) depuis vous :
 ## sauvegarde de Dextérité DD 12, 3d6 dégâts de feu, la moitié si elle est
 ## réussie. », la poussée, et qu'il touche aussi les alliés.
-static func _area_lines(combatant: Combatant, spell: SpellDef) -> PackedStringArray:
+static func _area_lines(state: CombatState, combatant: Combatant, spell: SpellDef) -> PackedStringArray:
 	var lines: PackedStringArray = [
 		(
 			"%s de %d ft (%s) depuis vous : sauvegarde de %s DD %d, %s dégâts %s, la moitié si elle est réussie."
@@ -178,7 +186,7 @@ static func _area_lines(combatant: Combatant, spell: SpellDef) -> PackedStringAr
 				spell.area_feet,
 				Texts.squares(Movement.squares(spell.area_feet)),
 				Texts.SAVE_NAMES[spell.save_ability],
-				AreaSpells.save_dc(combatant),
+				AreaSpells.save_dc(state, combatant),
 				_spaced(DiceExpression.parse(spell.damage_dice)),
 				Texts.damage_type(spell.damage_type),
 			]
@@ -202,7 +210,7 @@ static func save_spell_preview(state: CombatState, caster: Combatant, spell: Spe
 		Texts.SAVE_SPELL_PREVIEW
 		% [
 			Texts.SAVE_NAMES[spell.save_ability],
-			AreaSpells.save_dc(caster),
+			AreaSpells.save_dc(state, caster),
 			Texts.percent(SaveSpells.fail_chance(state, caster, spell, target)),
 			_spaced(DiceExpression.parse(spell.damage_dice)),
 			Texts.damage_type(spell.damage_type),

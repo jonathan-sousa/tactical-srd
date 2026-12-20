@@ -290,6 +290,7 @@ func _start_next_turn(dice: Dice) -> Array[CombatEvent]:
 	active().reaction_available = true
 	events.append(TurnStartedEvent.new(active(), round))
 	events.append_array(Effects.expire_effects(self, active(), Effect.Expiry.START_OF_SOURCE_TURN))
+	events.append_array(Effects.expire_rounds(self, active()))
 	if active().is_dying():
 		assert(dice != null, "Jet contre la mort : il faut des dés pour changer de tour.")
 		events.append_array(HitPoints.roll_death_save(self, active(), dice))
