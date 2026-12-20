@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.11.0] - 2026-12-20
+
+Magie et groupe de quatre : les quatre prétirés de l'aventure à venir (Thorgrim, Clerc nain ; Rollo, Guerrier gnome ; Alaina, Roublarde humaine ; Malevir, Ensorceleur elfe) se jouent en escarmouche, niveau 1, sorts compris. Le jeu gagne les sorts (emplacements, sorts mineurs, zones d'effet, soins, réaction, Concentration), les jets de sauvegarde des six caractéristiques, les conditions Empoisonné, Charmé et Effrayé, les résistances, les boucliers, les objets +1 et la potion de soins ; l'IA lance des sorts, et la presse, première rencontre de l'aventure, frappe pour assommer et fuit. L'histoire des gobelins ne change pas : les parties de démo des graines 42, 7 et 1234 restent identiques. Sauvegarde et enregistrements gardent leur format (version 7).
+
 ### Ajouté
 
 - Sorts lancés avec un emplacement de sort : un lanceur de sorts a une page « Sorts » dans le menu de commandes, entre Attaquer et Capacités (elle n'apparaît que pour lui). Chaque sort s'y lance d'une ligne (icône du parchemin) ou de sa touche (C, puis B), puis d'un clic par fléchette ; sa bulle dit ce que fait le sort, ses composantes et les emplacements qui restent. Lancer un sort dépense l'action et un emplacement ; la composante verbale fait sortir le lanceur de sa cachette, la composante somatique demande une main libre. Le repos long rend tous les emplacements, et la fiche du personnage les compte (« Emplacements de sort : 1 / 2 »).
@@ -424,7 +428,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.10.0...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.6...v1.9.0
 [1.8.6]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.5...v1.8.6
