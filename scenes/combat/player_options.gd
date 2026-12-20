@@ -267,6 +267,29 @@ static func study_for_button(session: CombatSession) -> Action:
 	return StudyAction.new(session.player, null)
 
 
+## Potions possibles maintenant, une par créature qui peut la boire : soi,
+## puis les créatures vivantes au contact.
+static func potion_targets(session: CombatSession) -> Array[PotionAction]:
+	var found: Array[PotionAction] = []
+	var potion := PotionAction.potion_of(session.player)
+	if potion == null:
+		return found
+	for combatant in session.state.combatants:
+		var action := PotionAction.new(session.player, potion, combatant)
+		if action.validate(session.state).is_empty():
+			if combatant == session.player:
+				found.push_front(action)
+			else:
+				found.append(action)
+	return found
+
+
+## Pour le bouton Potion : soi s'il le peut, sinon une action refusée avec
+## sa raison (action bonus prise, plus de potion).
+static func potion_for_button(session: CombatSession) -> Action:
+	return PotionAction.new(session.player, PotionAction.potion_of(session.player), session.player)
+
+
 ## Actions Aider possibles maintenant, une par créature : distraire un
 ## ennemi ou stabiliser un mourant au contact, ou aider un allié en vue à
 ## un test (avec la première compétence possible).

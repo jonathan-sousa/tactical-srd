@@ -36,7 +36,8 @@ static func load_from(root: String = DATA_ROOT) -> DataRegistry:
 	var registry := DataRegistry.new()
 	registry._load_folder(root.path_join("characters"), registry._characters, "CharacterDef")
 	registry._load_folder(root.path_join("weapons"), registry._items, "WeaponDef")
-	registry._load_folder(root.path_join("magic_items"), registry._items, "MagicItemDef")
+	# Objets magiques : à charges (la baguette) ou à boire (la potion).
+	registry._load_folder(root.path_join("magic_items"), registry._items, "MagicItemDef", "PotionDef")
 	registry._load_folder(root.path_join("encounters"), registry._encounters, "EncounterDef")
 	registry._load_folder(root.path_join("glossary"), registry._glossary, "GlossaryEntryDef")
 	registry._load_campaign(root.path_join(CAMPAIGN_FILE))
@@ -93,7 +94,8 @@ func errors() -> Array[String]:
 # --- Chargement --------------------------------------------------------------
 
 
-func _load_folder(folder: String, into: Dictionary, expected_class: StringName) -> void:
+## `other_class` : un second type admis dans le dossier, s'il y en a un.
+func _load_folder(folder: String, into: Dictionary, expected_class: StringName, other_class: StringName = &"") -> void:
 	if not DirAccess.dir_exists_absolute(folder):
 		_errors.append("Dossier introuvable : %s" % folder)
 		return
@@ -106,7 +108,7 @@ func _load_folder(folder: String, into: Dictionary, expected_class: StringName) 
 		if (
 			resource == null
 			or resource.get_script() == null
-			or (resource.get_script() as Script).get_global_name() != expected_class
+			or not [expected_class, other_class].has((resource.get_script() as Script).get_global_name())
 		):
 			_errors.append("%s n'est pas un %s." % [path, expected_class])
 			continue

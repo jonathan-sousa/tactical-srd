@@ -838,6 +838,24 @@ static func spell_healed_line(event: SpellHealedEvent) -> String:
 	return line + " Reste %s." % HudTexts.count(event.slots_left, "emplacement")
 
 
+## « Thorgrim boit une potion de soins : +7 PV (2d4+2 : 2 + 3 + 2), 8 PV.
+## Reste 1 potion. » ; « Thorgrim fait boire une potion de soins à Rollo :
+## … Rollo reprend connaissance, à terre. Plus de potion. »
+static func potion_drunk_line(event: PotionDrunkEvent) -> String:
+	var potion := event.potion.display_name.to_lower()
+	var head := (
+		"%s boit une %s" % [event.combatant.display_name, potion]
+		if event.target == event.combatant
+		else "%s fait boire une %s à %s" % [event.combatant.display_name, potion, event.target.display_name]
+	)
+	var line := "%s : +%d PV (%s), %d PV." % [head, event.amount, damage_detail(event.roll), event.hp_after]
+	if event.woke():
+		line += " %s reprend connaissance, à terre." % event.target.display_name
+	if event.left == 0:
+		return line + " Plus de potion."
+	return line + " Reste %s." % HudTexts.count(event.left, "potion")
+
+
 ## « Clerc lance Épargner les mourants sur Guerrier : stabilisé, mais
 ## toujours inconscient. »
 static func spell_stabilized_line(event: SpellStabilizedEvent) -> String:

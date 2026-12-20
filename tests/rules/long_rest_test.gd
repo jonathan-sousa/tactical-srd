@@ -69,6 +69,7 @@ func test_every_dawn_recharge_is_a_dice_expression() -> void:
 	for file in DirAccess.get_files_at("res://data/magic_items"):
 		if not file.ends_with(".tres"):
 			continue
+		# Seuls les objets à charges en regagnent (pas la potion).
 		var item := load("res://data/magic_items/" + file) as MagicItemDef
-		if not item.dawn_recharge.is_empty():
+		if item != null and not item.dawn_recharge.is_empty():
 			assert_object(DiceExpression.parse(item.dawn_recharge)).override_failure_message(file).is_not_null()

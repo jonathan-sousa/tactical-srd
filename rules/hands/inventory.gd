@@ -6,10 +6,24 @@ class_name Inventory
 extends RefCounted
 
 
-## Objet qui se compte en exemplaires (javelots, dagues) ? Les munitions
-## d'un arc, elles, ne sont pas l'arc ; les charges d'une baguette non plus.
+## Objet qui se compte en exemplaires (javelots, dagues, potions) ? Les
+## munitions d'un arc, elles, ne sont pas l'arc ; les charges d'une baguette
+## non plus.
 static func stacks(combatant: Combatant, item: ItemDef) -> bool:
-	return _is_thrown(item) and combatant.quantities.has(item.id)
+	return counts(item) and combatant.quantities.has(item.id)
+
+
+## Objet qui se compte en exemplaires, quel que soit celui qui le porte :
+## une arme de lancer ou une potion.
+static func counts(item: ItemDef) -> bool:
+	return _is_thrown(item) or item is PotionDef
+
+
+## Un exemplaire bu (la potion) : il ne revient pas après le combat.
+static func consume(combatant: Combatant, item: ItemDef) -> void:
+	combatant.quantities[item.id] = maxi(combatant.quantity_of(item.id) - 1, 0)
+	if combatant.found.has(item.id):
+		combatant.found[item.id] = maxi(combatant.found[item.id] - 1, 0)
 
 
 ## Exemplaires portés, en main ou rangés.
@@ -130,6 +144,8 @@ static func _adopt(combatant: Combatant, item: ItemDef) -> ItemDef:
 	var weapon := item as WeaponDef
 	if weapon != null and (weapon.has_property(WeaponDef.THROWN) or weapon.has_property(WeaponDef.AMMUNITION)):
 		combatant.quantities[weapon.id] = 0
+	elif item is PotionDef:
+		combatant.quantities[item.id] = 0
 	return item
 
 

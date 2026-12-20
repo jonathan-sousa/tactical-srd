@@ -37,6 +37,7 @@ const INDEX: Dictionary[StringName, int] = {
 	StudyAction.ID: 25,
 	InfluenceAction.ID: 26,
 	MagicAction.ID: 28,
+	PotionAction.ID: 36,
 	CastSpellAction.ID: 29,
 }
 

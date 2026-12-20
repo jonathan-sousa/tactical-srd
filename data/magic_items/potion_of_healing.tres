@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PotionDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/potion_def.gd" id="1_potion"]
+[ext_resource type="Texture2D" uid="uid://dt00v8frm53rx" path="res://assets/icons/commands.png" id="icons_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("icons_sheet")
+region = Rect2(1152, 0, 32, 32)
+
+[resource]
+script = ExtResource("1_potion")
+id = &"potion_of_healing"
+display_name = "Potion de soins"
+short_name = "Potion"
+icon = SubResource("AtlasTexture_icon")
+ground_icon = SubResource("AtlasTexture_icon")
+healing_dice = "2d4+2"

@@ -88,6 +88,7 @@ func test_fixture_items_match_the_game_items() -> void:
 		TreasureFixtures.shield_plus_one(),
 		TreasureFixtures.spear(),
 		TreasureFixtures.spear_plus_one(),
+		TreasureFixtures.potion_of_healing(),
 		Fixtures.leather_armor(),
 		Fixtures.studded_leather_armor(),
 		Fixtures.wand_of_magic_missiles(),

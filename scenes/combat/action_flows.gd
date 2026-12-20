@@ -1,6 +1,6 @@
 ## Parcours des actions du joueur : bouton pressé, clic sur le plateau, et
 ## les actions en plusieurs temps (Magie et Lancer un sort, et leurs
-## fléchettes, Aider, Étudier,
+## fléchettes, Aider, Étudier, Potion,
 ## Influencer, Interagir, Préparer). Nœud enfant de la scène : il lit
 ## l'état partagé (CombatSession) et fait jouer les actions par le
 ## contrôleur ; c'est le moteur (rules/) qui les valide.
@@ -18,6 +18,7 @@ const TARGETING_HINTS: Dictionary[CombatSession.TargetingMode, String] = {
 	CombatSession.TargetingMode.HELP: Texts.HELP_ARMED_HINT,
 	CombatSession.TargetingMode.STUDY: Texts.STUDY_ARMED_HINT,
 	CombatSession.TargetingMode.INFLUENCE: Texts.INFLUENCE_ARMED_HINT,
+	CombatSession.TargetingMode.POTION: Texts.POTION_ARMED_HINT,
 }
 
 # Note Godot : une variable @export d'un type de nœud se règle dans la scène
@@ -87,6 +88,16 @@ func on_action_pressed(id: StringName) -> void:
 		else:
 			_aim_or_explain(
 				not studies.is_empty(), CombatSession.TargetingMode.STUDY, PlayerOptions.study_for_button(session)
+			)
+		return
+	if id == PotionAction.ID:
+		# Seul à pouvoir la boire : il la boit. Sinon, on désigne qui.
+		var drinkers := PlayerOptions.potion_targets(session)
+		if drinkers.size() == 1:
+			controller.try_action(drinkers[0])
+		else:
+			_aim_or_explain(
+				not drinkers.is_empty(), CombatSession.TargetingMode.POTION, PlayerOptions.potion_for_button(session)
 			)
 		return
 	if id == HelpAction.ID:
@@ -359,6 +370,14 @@ func on_cell_clicked(cell: Vector2i) -> void:
 			var studied := PlayerOptions.enemy_token_at(session, cell)
 			if studied != null:
 				controller.try_action(StudyAction.new(session.player, studied))
+			else:
+				hud.set_hint("")
+			return
+		CombatSession.TargetingMode.POTION:
+			var drinker := session.state.combatant_at(cell)
+			var potion := PotionAction.potion_of(session.player)
+			if drinker != null and potion != null:
+				controller.try_action(PotionAction.new(session.player, potion, drinker))
 			else:
 				hud.set_hint("")
 			return
