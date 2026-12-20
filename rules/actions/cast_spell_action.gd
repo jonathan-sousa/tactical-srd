@@ -15,10 +15,11 @@
 ## - somatique : « a spellcaster must have a hand free to perform these
 ##   gestures ».
 ##
-## Quatre formes : Projectile magique (MagicMissile), une cible par
+## Cinq formes : Projectile magique (MagicMissile), une cible par
 ## fléchette ; un sort à jet d'attaque (SpellAttacks), une seule cible ; un
 ## sort de zone (AreaSpells), lancé dans une direction, sans cible ; un
-## sort de soins (HealingSpells), une seule cible. Un
+## sort de soins (HealingSpells), une seule cible ; un sort à sauvegarde
+## sur une créature (SaveSpells), une seule cible. Un
 ## sort préparé (action Préparer) a déjà dépensé son emplacement : libéré
 ## par la réaction (`readied`), il n'en dépense pas.
 class_name CastSpellAction
@@ -62,18 +63,20 @@ static func spells_of(combatant: Combatant) -> Array[SpellDef]:
 static func targets_for(p_spell: SpellDef) -> int:
 	if p_spell.has_area():
 		return 0
-	if p_spell.has_attack_roll() or p_spell.is_healing():
+	if p_spell.has_attack_roll() or p_spell.is_healing() or p_spell.has_target_save():
 		return 1
 	return p_spell.darts_at(p_spell.level)
 
 
 ## Créature que `p_spell` peut viser (voir MagicMissile, SpellAttacks,
-## HealingSpells).
+## HealingSpells, SaveSpells).
 static func validate_target(state: CombatState, caster: Combatant, p_spell: SpellDef, target: Combatant) -> StringName:
 	if p_spell.has_attack_roll():
 		return SpellAttacks.validate_target(state, caster, p_spell, target)
 	if p_spell.is_healing():
 		return HealingSpells.validate_target(state, caster, p_spell, target)
+	if p_spell.has_target_save():
+		return SaveSpells.validate_target(state, caster, p_spell, target)
 	return MagicMissile.validate_target(state, caster, p_spell, target)
 
 
@@ -180,6 +183,9 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		return events
 	if spell.is_healing():
 		events.append_array(HealingSpells.cast(state, actor, spell, targets[0], free_cast, dice))
+		return events
+	if spell.has_target_save():
+		events.append_array(SaveSpells.cast(state, actor, spell, targets[0], dice))
 		return events
 	if spell.has_attack_roll():
 		var weapon := spell.as_weapon()

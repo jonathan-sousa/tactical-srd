@@ -31,6 +31,8 @@ const TARGET_PRONE_FAR := &"target_prone_far"
 const ATTACKER_PRONE := &"attacker_prone"
 ## L'attaquant a touché la cible avec une arme à maîtrise Vex.
 const TARGET_VEXED := &"target_vexed"
+## La cible a été touchée par Éclair traçant.
+const TARGET_GUIDED := &"target_guided"
 ## Un allié de l'attaquant a distrait la cible (action Aider).
 const TARGET_DISTRACTED := &"target_distracted"
 ## L'attaquant est agrippé et vise un autre que son agrippeur.
@@ -70,6 +72,8 @@ static func for_attack(
 		result.advantages.append(TARGET_DISTRACTED)
 	if Effects.has_effect_from(state, target, Effect.VEXED, attacker):
 		result.advantages.append(TARGET_VEXED)
+	if Effects.has_effect(state, target, Effect.GUIDED):
+		result.advantages.append(TARGET_GUIDED)
 	var grapplers := Grappling.grapplers_of(state, attacker)
 	if not grapplers.is_empty() and not grapplers.has(target):
 		result.disadvantages.append(ATTACKER_GRAPPLED)

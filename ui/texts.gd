@@ -342,6 +342,7 @@ const ADVANTAGE_REASONS: Dictionary[StringName, String] = {
 	AdvantageResolver.TARGET_PRONE_FAR: "cible à terre, de loin",
 	AdvantageResolver.ATTACKER_PRONE: "attaquant à terre",
 	AdvantageResolver.TARGET_VEXED: "Vex",
+	AdvantageResolver.TARGET_GUIDED: "cible éclairée (Éclair traçant)",
 	AdvantageResolver.TARGET_DISTRACTED: "cible distraite (Aider)",
 	AdvantageResolver.ATTACKER_GRAPPLED: "attaquant agrippé",
 	AdvantageResolver.HEAVY_WEAPON: "arme trop lourde",
@@ -464,6 +465,10 @@ const STABILIZE_AIM_STEP := "cliquez une créature mourante"
 const SHIELD_MISSES := "l'attaque manquerait."
 const SHIELD_STILL_HITS := "l'attaque toucherait quand même."
 const SHIELD_SPELL_LINE := "Réaction, quand une attaque vous touche : +%d à la CA jusqu'au début de votre prochain tour, contre cette attaque aussi (un 20 naturel touche quand même). Aucun dégât de Projectile magique pendant ce temps."
+## Sort à sauvegarde sur une créature (HudTexts.spell_tooltip,
+## save_spell_preview).
+const SAVE_SPELL_LINE := "Une créature en vue à %s ou moins : sauvegarde de %s DD %d, sans abri ; ratée, %s dégâts %s, réussie, rien."
+const SAVE_SPELL_PREVIEW := "Rate sa sauvegarde de %s (DD %d) à %s : %s dégâts %s."
 ## Jet d'attaque d'un sort, par forme (SpellDef.Attack).
 const SPELL_ATTACK_NAMES: Dictionary[SpellDef.Attack, String] = {
 	SpellDef.Attack.MELEE: "Attaque de sort au corps à corps",
@@ -474,6 +479,7 @@ const SPELL_EFFECT_ON_HIT: Dictionary[StringName, String] = {
 	Effect.SLOWED: "Touchée, la cible perd 10 ft (2 cases) de vitesse jusqu'au début de votre prochain tour.",
 	Effect.SHOCKED: "Touchée, la cible ne peut plus faire d'attaque d'opportunité jusqu'au début de son prochain tour.",
 	Effect.SHIELDED: "+5 à la CA et aucun dégât de Projectile magique, jusqu'au début de son prochain tour.",
+	Effect.GUIDED: "Touchée, la prochaine attaque contre la cible a l'avantage, jusqu'à la fin de votre prochain tour.",
 }
 ## Forme d'une zone d'effet (Area.Shape), dans la bulle d'un sort.
 const AREA_SHAPE_NAMES: Dictionary[Area.Shape, String] = {

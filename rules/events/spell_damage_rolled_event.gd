@@ -1,6 +1,7 @@
 ## Les dégâts d'un sort de zone sont lancés, une fois pour toutes les
 ## créatures prises dedans (voir AreaSpells) : `total` pour celles qui ont
-## raté leur sauvegarde, `half()` pour les autres.
+## raté leur sauvegarde, `half()` pour les autres. Ceux d'un sort à
+## sauvegarde sur une cible (SaveSpells) : seulement si elle l'a ratée.
 class_name SpellDamageRolledEvent
 extends CombatEvent
 

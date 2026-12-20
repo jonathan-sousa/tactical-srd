@@ -434,6 +434,21 @@ static func _spell_cast_line(event: MagicMissileCastEvent, hits: String) -> Stri
 	)
 
 
+## Sort à sauvegarde : « Thorgrim lance Flamme sacrée sur Gobelin 1 :
+## sauvegarde de Dextérité DD 13. »
+static func save_spell_cast_line(event: SaveSpellCastEvent) -> String:
+	return (
+		"%s lance %s sur %s : sauvegarde de %s DD %d."
+		% [
+			event.combatant.display_name,
+			event.spell.display_name,
+			event.target.display_name,
+			Texts.SAVE_NAMES[event.spell.save_ability],
+			event.dc,
+		]
+	)
+
+
 ## Sort de zone : « Ensorceleur lance Mains brûlantes (emplacement de
 ## niveau 1) : 2 créatures dans la zone, sauvegarde de Dextérité DD 12.
 ## Reste 1 emplacement. »
@@ -459,12 +474,18 @@ static func area_spell_cast_line(event: AreaSpellCastEvent) -> String:
 
 
 ## « Mains brûlantes : 4 + 5 + 6 = 15 dégâts de feu, 7 sur une sauvegarde
-## réussie. »
+## réussie. » Sur une cible (Flamme sacrée) : « Flamme sacrée : 5 = 5 dégâts
+## radiants. »
 static func spell_damage_rolled_line(event: SpellDamageRolledEvent) -> String:
 	var dice := " + ".join(event.rolls.map(str))
 	var modifier := DiceExpression.parse(event.spell.damage_dice).modifier
 	if modifier != 0:
 		dice += " %s" % signed(modifier)
+	if event.spell.has_target_save():
+		return (
+			"%s : %s = %d dégâts %s."
+			% [event.spell.display_name, dice, event.total, Texts.damage_type(event.spell.damage_type)]
+		)
 	return (
 		"%s : %s = %d dégâts %s, %d sur une sauvegarde réussie."
 		% [event.spell.display_name, dice, event.total, Texts.damage_type(event.spell.damage_type), event.half()]

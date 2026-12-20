@@ -53,12 +53,14 @@ func _down_fighter(failures: int = 0) -> void:
 # --- Soins -------------------------------------------------------------------
 
 
-func test_the_cleric_prepares_spare_the_dying_cure_wounds_and_healing_word() -> void:
+func test_the_cleric_knows_two_cantrips_and_three_level_one_spells() -> void:
 	_fight()
 	var ids: Array[StringName] = []
 	for spell in CastSpellAction.spells_of(_cleric):
 		ids.append(spell.id)
-	assert_array(ids).contains_exactly([&"spare_the_dying", &"cure_wounds", &"healing_word"])
+	assert_array(ids).contains_exactly(
+		[&"spare_the_dying", &"sacred_flame", &"cure_wounds", &"healing_word", &"guiding_bolt"]
+	)
 
 
 func test_cure_wounds_heals_two_d8_plus_wisdom_and_spends_a_slot() -> void:
@@ -224,7 +226,11 @@ func test_spare_the_dying_needs_a_dying_creature() -> void:
 
 func test_healing_spells_cannot_be_readied() -> void:
 	_fight()
-	assert_array(ReadyAction.ready_spells(_state, _cleric)).is_empty()
+	# Seul Éclair traçant, qui vise un ennemi par un jet d'attaque, se prépare.
+	var ids: Array[StringName] = []
+	for spell in ReadyAction.ready_spells(_state, _cleric):
+		ids.append(spell.id)
+	assert_array(ids).contains_exactly([&"guiding_bolt"])
 
 
 func test_a_healing_spell_is_recorded_and_read_back() -> void:

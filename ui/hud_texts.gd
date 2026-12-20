@@ -60,6 +60,22 @@ static func spell_tooltip(combatant: Combatant, spell: SpellDef) -> String:
 		lines.append(_healing_line(combatant, spell))
 	elif spell.casting_time == SpellDef.CastingTime.REACTION:
 		lines.append(Texts.SHIELD_SPELL_LINE % ShieldSpell.ARMOR_CLASS_BONUS)
+	elif spell.has_target_save():
+		(
+			lines
+			. append(
+				(
+					Texts.SAVE_SPELL_LINE
+					% [
+						Texts.squares(Movement.squares(spell.range_feet)),
+						Texts.SAVE_NAMES[spell.save_ability],
+						AreaSpells.save_dc(combatant),
+						_spaced(DiceExpression.parse(spell.damage_dice)),
+						Texts.damage_type(spell.damage_type),
+					]
+				)
+			)
+		)
 	elif spell.has_attack_roll():
 		(
 			lines
@@ -177,6 +193,21 @@ static func _area_lines(combatant: Combatant, spell: SpellDef) -> PackedStringAr
 		)
 	lines.append(Texts.AREA_ALLIES)
 	return lines
+
+
+## Visée d'un sort à sauvegarde : « Rate sa sauvegarde de Dextérité (DD 13)
+## à 55 % : 1d8 dégâts radiants. »
+static func save_spell_preview(state: CombatState, caster: Combatant, spell: SpellDef, target: Combatant) -> String:
+	return (
+		Texts.SAVE_SPELL_PREVIEW
+		% [
+			Texts.SAVE_NAMES[spell.save_ability],
+			AreaSpells.save_dc(caster),
+			Texts.percent(SaveSpells.fail_chance(state, caster, spell, target)),
+			_spaced(DiceExpression.parse(spell.damage_dice)),
+			Texts.damage_type(spell.damage_type),
+		]
+	)
 
 
 ## Visée d'un sort de zone : qui est pris dedans, et pour chacun la chance
@@ -679,7 +710,7 @@ static func _aim_step(spell: SpellDef, targets: Array[Combatant], darts: int) ->
 		return Texts.STABILIZE_AIM_STEP
 	if spell.is_healing():
 		return Texts.HEALING_AIM_STEP
-	if spell.has_attack_roll():
+	if spell.has_attack_roll() or spell.has_target_save():
 		return "cliquez une cible"
 	var chosen: PackedStringArray = []
 	for target in targets:
