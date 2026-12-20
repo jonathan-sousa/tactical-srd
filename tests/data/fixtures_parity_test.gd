@@ -68,7 +68,7 @@ func test_fixture_features_match_the_game_features() -> void:
 ## Chaque arme, armure, objet magique et sort du jeu a sa fiche construite
 ## dans le code, avec les mêmes valeurs (le sort d'un objet compris).
 func test_fixture_items_match_the_game_items() -> void:
-	var built: Dictionary[StringName, Resource] = {}
+	var built: Dictionary[String, Resource] = {}
 	for item: Resource in [
 		Fixtures.greatsword(),
 		Fixtures.flail(),
@@ -83,6 +83,7 @@ func test_fixture_items_match_the_game_items() -> void:
 		Fixtures.club(),
 		Fixtures.mace(),
 		Fixtures.chain_mail(),
+		Fixtures.shield_armor(),
 		Fixtures.leather_armor(),
 		Fixtures.studded_leather_armor(),
 		Fixtures.wand_of_magic_missiles(),
@@ -100,16 +101,22 @@ func test_fixture_items_match_the_game_items() -> void:
 		Fixtures.guiding_bolt(),
 		Fixtures.bless(),
 	]:
-		built[item.get(&"id")] = item
-	var written: Dictionary[StringName, Resource] = {}
+		built[_item_key(item)] = item
+	var written: Dictionary[String, Resource] = {}
 	for folder: String in ["res://data/weapons", "res://data/armor", "res://data/magic_items", "res://data/spells"]:
 		for path in _tres_in(folder):
 			var resource := load(path)
-			written[resource.get(&"id")] = resource
+			written[_item_key(resource)] = resource
 	assert_array(written.keys()).contains_exactly_in_any_order(built.keys())
-	for id: StringName in written:
-		if built.has(id):
-			assert_dict(_resource_values(built[id])).is_equal(_resource_values(written[id]))
+	for key: String in written:
+		if built.has(key):
+			assert_dict(_resource_values(built[key])).is_equal(_resource_values(written[key]))
+
+
+## Clé d'une fiche : son script et son identifiant (le bouclier et le sort
+## Bouclier ont le même, `shield`).
+func _item_key(item: Resource) -> String:
+	return "%s:%s" % [(item.get_script() as Script).resource_path.get_file(), item.get(&"id")]
 
 
 func _assert_same(built: CharacterDef, written: CharacterDef) -> void:
@@ -137,6 +144,8 @@ func _sheet_values(definition: CharacterDef) -> Dictionary:
 		"max_hp": definition.max_hp,
 		"hit_die": definition.hit_die,
 		"armor": definition.armor.id if definition.armor != null else &"",
+		"shield": definition.shield.id if definition.shield != null else &"",
+		"holy_symbol_on_shield": definition.holy_symbol_on_shield,
 		"armor_class": definition.armor_class if definition.monster else 0,
 		"speed_feet": definition.speed_feet,
 		"proficiency_bonus": definition.proficiency_bonus,

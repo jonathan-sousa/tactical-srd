@@ -617,3 +617,9 @@ func test_bless_lines() -> void:
 		"Jet contre la mort de Rollo : 8 + 2 = 10 (Bénédiction), réussite (0 réussite, 0 échec)."
 	)
 	assert_str(LogTexts.join_names(PackedStringArray(["A", "B", "C"]))).is_equal("A, B et C")
+
+
+func test_the_hands_line_shows_the_shield() -> void:
+	var encounter := Fixtures.encounter(Vector2i(8, 8), Vector2i(0, 0), [Vector2i(5, 5)])
+	var state := Fixtures.solo_combat(encounter, Fixtures.thorgrim_lvl1())
+	assert_str(HudTexts.hands_line(state, state.combatants[0])).is_equal("Mains : Épée longue · Bouclier")

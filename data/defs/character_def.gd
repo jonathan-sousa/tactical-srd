@@ -103,6 +103,14 @@ const KNOWLEDGE_SKILLS: Dictionary[StringName, StringName] = {
 ## Armure portée (cotte de mailles du Guerrier, cuir du Roublard), ou
 ## aucune : elle donne la CA (Combatant.armor_class).
 @export var armor: ArmorDef
+## Bouclier porté au bras (Thorgrim), ou aucun : il ajoute sa CA
+## (Combatant.armor_class) et occupe une main (Combatant.hand_count). Comme
+## l'armure, il est porté d'un bout à l'autre du combat.
+@export var shield: ArmorDef
+## Symbole sacré porté sur le bouclier (SRD « Holy Symbol » : « borne on
+## fabric […] or a Shield ») : la main du bouclier fait les gestes des sorts
+## (décision de MJ, voir docs/rules-deviations.md).
+@export var holy_symbol_on_shield: bool = false
 ## CA du bloc de statistiques d'un monstre, sans armure décrite (décision de
 ## MJ, voir docs/rules-deviations.md). Ignorée pour un personnage.
 @export var armor_class: int = 10

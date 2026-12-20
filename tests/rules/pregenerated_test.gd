@@ -120,8 +120,15 @@ func test_without_nick_the_off_hand_attack_takes_the_bonus_action() -> void:
 # --- Thorgrim : Polyvalente ----------------------------------------------------------
 
 
+## Thorgrim sans son bouclier : l'épée longue a l'autre main pour elle.
+func _thorgrim_without_shield() -> CharacterDef:
+	var definition := Fixtures.thorgrim_lvl1()
+	definition.shield = null
+	return definition
+
+
 func test_a_versatile_weapon_deals_its_two_handed_die_with_a_free_hand() -> void:
-	_fight(Fixtures.thorgrim_lvl1(), [Vector2i(1, 0)])
+	_fight(_thorgrim_without_shield(), [Vector2i(1, 0)])
 	var longsword := _hero.definition.weapon_by_id(&"longsword")
 	assert_bool(WeaponDamage.is_held_in_two_hands(_hero, longsword)).is_true()
 	var estimate := AttackEstimate.of(_state, _hero, _goblin(), longsword)
@@ -132,7 +139,7 @@ func test_a_versatile_weapon_deals_its_two_handed_die_with_a_free_hand() -> void
 
 
 func test_a_versatile_weapon_with_the_other_hand_busy_deals_its_one_handed_die() -> void:
-	_fight(Fixtures.thorgrim_lvl1(), [Vector2i(1, 0)])
+	_fight(_thorgrim_without_shield(), [Vector2i(1, 0)])
 	var longsword := _hero.definition.weapon_by_id(&"longsword")
 	_hero.held.append(Fixtures.dagger())
 	assert_bool(WeaponDamage.is_held_in_two_hands(_hero, longsword)).is_false()
