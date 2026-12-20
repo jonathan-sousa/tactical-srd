@@ -1,5 +1,5 @@
 ## CA d'un combattant pendant le combat : celle de sa fiche (armure,
-## Dextérité ; Combatant.armor_class), plus ce que donnent ses effets
+## Dextérité, bouclier ; Combatant.armor_class), plus ce que donnent ses effets
 ## (Bouclier : +5). Les règles et l'écran la demandent ici, pour qu'un
 ## bonus du moment compte partout.
 class_name ArmorClass

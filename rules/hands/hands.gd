@@ -16,6 +16,9 @@
 ##   peut aider, et seulement pendant son propre tour.
 ## - Une créature agrippée occupe une main (« One Grapple per Hand ») ; la
 ##   frappe à mains nues, elle, n'en demande aucune.
+## - Un bouclier occupe une main tout le combat : on ne l'ôte qu'avec
+##   l'action Utiliser (« Don or Doff: Utilize Action »), ce que le jeu ne
+##   propose pas (Combatant.hand_count).
 class_name Hands
 extends RefCounted
 
@@ -37,8 +40,9 @@ static func for_attack(
 	var plan := HandsPlan.new()
 	if weapon.is_unarmed():
 		return plan
-	# Mains disponibles pour des armes : celles qui n'agrippent personne.
-	var capacity := COUNT - Grappling.grappled_by(state, actor).size()
+	# Mains disponibles pour des armes : celles qui ne tiennent pas le
+	# bouclier et n'agrippent personne.
+	var capacity := actor.hand_count() - Grappling.grappled_by(state, actor).size()
 	var held: Array[ItemDef] = actor.held.duplicate()
 	var locked: Array[ItemDef] = []
 	if busy != null and held.has(busy):
@@ -74,6 +78,10 @@ static func for_attack(
 			held.append(weapon)
 			plan.throws_held = thrown
 	if weapon.has_property(WeaponDef.TWO_HANDED) and not thrown:
+		# Le bouclier ne se range pas en combat : pas d'arme à deux mains.
+		if actor.hand_count() < COUNT:
+			plan.reason = Action.NO_FREE_HAND
+			return plan
 		# L'autre main doit être libre au moment d'attaquer.
 		var others := held.duplicate()
 		others.erase(weapon)

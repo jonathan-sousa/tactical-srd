@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://data/weapons/longsword.tres" id="3_longsword"]
 [ext_resource type="Texture2D" path="res://assets/sprites/cleric.png" id="9_sprite"]
 [ext_resource type="Resource" path="res://data/armor/chain_mail.tres" id="10_armor"]
+[ext_resource type="Resource" path="res://data/armor/shield.tres" id="11_shield"]
 [ext_resource type="Script" path="res://rules/features/feature.gd" id="20_feature"]
 [ext_resource type="Resource" path="res://data/features/spellcasting.tres" id="21_spellcas"]
 [ext_resource type="Resource" path="res://data/features/magic_initiate_cleric.tres" id="22_initiate"]
@@ -32,6 +33,8 @@ charisma = 13
 max_hp = 10
 hit_die = 8
 armor = ExtResource("10_armor")
+shield = ExtResource("11_shield")
+holy_symbol_on_shield = true
 initiative_bonus = -1
 weapons = Array[ExtResource("2_thorgrim")]([ExtResource("3_longsword")])
 species = "Nain"

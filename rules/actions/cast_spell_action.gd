@@ -13,7 +13,8 @@
 ## - verbale : on prononce des mots ; un lanceur caché sort de sa cachette
 ##   (SRD « Hide » : « you cast a spell with a Verbal component ») ;
 ## - somatique : « a spellcaster must have a hand free to perform these
-##   gestures ».
+##   gestures » ; la main du bouclier qui porte le symbole sacré du Clerc
+##   suffit (décision de MJ, Combatant.gestures_with_shield).
 ##
 ## Cinq formes : Projectile magique (MagicMissile), une cible par
 ## fléchette ; un sort à jet d'attaque (SpellAttacks), une seule cible ; un
@@ -100,7 +101,7 @@ static func cast_reason(state: CombatState, caster: Combatant, p_spell: SpellDef
 			return NO_USES_LEFT
 		if caster.has_used_on_turn(Feature.SPELLCASTING, state.turn_count):
 			return SPELL_SLOT_ALREADY_USED
-	if p_spell.somatic and Grappling.free_hands(state, caster) <= 0:
+	if p_spell.somatic and Grappling.free_hands(state, caster) <= 0 and not caster.gestures_with_shield():
 		return NO_FREE_HAND
 	return &""
 

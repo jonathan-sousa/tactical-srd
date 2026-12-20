@@ -318,11 +318,14 @@ static func resources_line(combatant: Combatant, sneak_attack_used: bool = false
 
 
 ## Ce qu'il tient : « Mains : Épée à deux mains · libre », « Mains : Épée
-## à deux mains · agrippe Gobelin guerrier ».
+## à deux mains · agrippe Gobelin guerrier », « Mains : Épée longue ·
+## Bouclier ».
 static func hands_line(state: CombatState, combatant: Combatant) -> String:
 	var names: PackedStringArray = []
 	for weapon in combatant.held:
 		names.append(weapon.display_name)
+	if combatant.definition.shield != null:
+		names.append(combatant.definition.shield.display_name)
 	for target in Grappling.grappled_by(state, combatant):
 		names.append("agrippe %s" % target.display_name)
 	var free := Grappling.free_hands(state, combatant)

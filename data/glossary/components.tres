@@ -7,4 +7,4 @@ script = ExtResource("1_def")
 id = &"components"
 display_name = "Composantes"
 forms = PackedStringArray("composantes", "composante")
-description = "Ce que demande un sort. Verbale (V) : des mots prononcés, qui font sortir un lanceur caché de sa cachette. Somatique (S) : des gestes, qui demandent une main libre."
+description = "Ce que demande un sort. Verbale (V) : des mots prononcés, qui font sortir un lanceur caché de sa cachette. Somatique (S) : des gestes, qui demandent une main libre, ou celle du bouclier qui porte le symbole sacré d'un Clerc."

@@ -99,13 +99,17 @@ func is_dying() -> bool:
 
 ## CA (SRD « Armor Class ») : celle de son armure ; sans armure, celle du
 ## bloc pour un monstre, 10 + Dextérité pour un personnage (« Unarmored »).
+## Un bouclier y ajoute la sienne.
 func armor_class() -> int:
 	var dexterity_modifier := Abilities.modifier(definition.dexterity)
+	var armor_class := UNARMORED_ARMOR_CLASS + dexterity_modifier
 	if definition.armor != null:
-		return definition.armor.armor_class_for(dexterity_modifier)
-	if definition.monster:
-		return definition.armor_class
-	return UNARMORED_ARMOR_CLASS + dexterity_modifier
+		armor_class = definition.armor.armor_class_for(dexterity_modifier)
+	elif definition.monster:
+		armor_class = definition.armor_class
+	if definition.shield != null:
+		armor_class += definition.shield.base_armor_class
+	return armor_class
 
 
 ## Bonus au jet d'attaque : modificateur de la caractéristique de l'arme,
@@ -260,8 +264,20 @@ func melee_weapon() -> WeaponDef:
 	return melee[0] if not melee.is_empty() else null
 
 
-## Mains sans arme : deux, moins les armes tenues. Ce ne sont pas les mains
-## libres, qui dépendent aussi des créatures agrippées : voir
-## Grappling.free_hands.
+## Mains sans arme : celles qui ne tiennent pas le bouclier, moins les armes
+## tenues. Ce ne sont pas les mains libres, qui dépendent aussi des créatures
+## agrippées : voir Grappling.free_hands.
 func hands_without_weapon() -> int:
-	return Hands.COUNT - held.size()
+	return hand_count() - held.size()
+
+
+## Mains pour tenir, agripper ou faire les gestes d'un sort : deux, moins
+## celle du bouclier.
+func hand_count() -> int:
+	return Hands.COUNT - (1 if definition.shield != null else 0)
+
+
+## La main du bouclier fait-elle les gestes des sorts (symbole sacré porté
+## sur le bouclier) ?
+func gestures_with_shield() -> bool:
+	return definition.shield != null and definition.holy_symbol_on_shield

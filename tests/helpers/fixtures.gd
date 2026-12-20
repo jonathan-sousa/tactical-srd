@@ -399,6 +399,16 @@ static func chain_mail() -> ArmorDef:
 	return armor
 
 
+## Bouclier, conforme à data/armor/shield.tres (`shield` est le sort).
+static func shield_armor() -> ArmorDef:
+	var armor := ArmorDef.new()
+	armor.id = &"shield"
+	armor.display_name = "Bouclier"
+	armor.category = ArmorDef.Category.SHIELD
+	armor.base_armor_class = 2
+	return armor
+
+
 ## Armure de cuir, conforme à data/armor/leather_armor.tres.
 static func studded_leather_armor() -> ArmorDef:
 	var armor := ArmorDef.new()
@@ -797,6 +807,8 @@ static func thorgrim_lvl1() -> CharacterDef:
 	definition.max_hp = 10
 	definition.hit_die = 8
 	definition.armor = chain_mail()
+	definition.shield = shield_armor()
+	definition.holy_symbol_on_shield = true
 	definition.speed_feet = 30
 	definition.proficiency_bonus = 2
 	definition.initiative_bonus = -1

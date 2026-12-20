@@ -1,12 +1,13 @@
-## Une armure (SRD « Armor ») : la CA qu'elle donne, et ce qu'elle impose.
-## Elle est portée d'un bout à l'autre du combat : elle ne se range pas
-## dans les objets que l'on tient ou ramasse (ItemDef).
+## Une armure ou un bouclier (SRD « Armor ») : la CA qu'elle donne, et ce
+## qu'elle impose. Elle est portée d'un bout à l'autre du combat : elle ne se
+## range pas dans les objets que l'on tient ou ramasse (ItemDef).
 class_name ArmorDef
 extends Resource
 
 ## Légère : CA de base + modificateur de Dextérité. Intermédiaire : + le
 ## modificateur de Dextérité, 2 au plus. Lourde : la CA de base seule.
-enum Category { LIGHT, MEDIUM, HEAVY }
+## Bouclier : `base_armor_class` est ce qu'il ajoute à la CA (+2).
+enum Category { LIGHT, MEDIUM, HEAVY, SHIELD }
 
 ## Modificateur de Dextérité au plus, sous une armure intermédiaire.
 const MEDIUM_DEXTERITY_CAP := 2

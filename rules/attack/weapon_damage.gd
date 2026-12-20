@@ -32,8 +32,10 @@ static func modifier(attacker: Combatant, weapon: WeaponDef, off_hand: bool) -> 
 
 
 ## L'arme est-elle tenue à deux mains : une arme Deux mains ou Polyvalente,
-## et l'autre main libre ?
+## et l'autre main libre (ni arme, ni bouclier) ?
 static func is_held_in_two_hands(attacker: Combatant, weapon: WeaponDef) -> bool:
 	if not (weapon.has_property(WeaponDef.TWO_HANDED) or weapon.has_property(WeaponDef.VERSATILE)):
+		return false
+	if attacker.hand_count() < Hands.COUNT:
 		return false
 	return not attacker.held.any(func(item: ItemDef) -> bool: return item.id != weapon.id)
