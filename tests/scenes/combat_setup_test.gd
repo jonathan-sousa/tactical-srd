@@ -119,9 +119,9 @@ func test_without_a_chosen_seed_one_is_drawn() -> void:
 
 func test_a_fight_cannot_start_without_everything_it_needs() -> void:
 	var unknown_character: Array[StringName] = [&"fighter_lvl1", &"wizard_lvl1"]
-	var three: Array[StringName] = [&"fighter_lvl1", &"rogue_lvl1", &"fighter_lvl1"]
+	var five: Array[StringName] = [&"fighter_lvl1", &"rogue_lvl1", &"fighter_lvl1", &"rogue_lvl1", &"fighter_lvl1"]
 	assert_bool(CombatSetup.standalone(_registry, &"nowhere", null, FIGHTER).is_valid()).is_false()
 	assert_bool(CombatSetup.standalone(_registry, &"goblin_ambush", null, unknown_character).is_valid()).is_false()
 	assert_bool(CombatSetup.standalone(_registry, &"goblin_ambush", null, NONE).is_valid()).is_false()
-	# Deux cases de départ seulement.
-	assert_bool(CombatSetup.standalone(_registry, &"goblin_ambush", null, three).is_valid()).is_false()
+	# Quatre cases de départ seulement.
+	assert_bool(CombatSetup.standalone(_registry, &"goblin_ambush", null, five).is_valid()).is_false()

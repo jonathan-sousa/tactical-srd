@@ -156,9 +156,10 @@ func test_goblin_ambush_waits_bow_in_hand() -> void:
 	assert_str(state.combatants[1].held[0].id).is_equal("shortsword")
 
 
-func test_goblin_band_is_a_warrior_and_two_minions_against_two_characters() -> void:
+## Deux personnages dans l'histoire, quatre (les prétirés) en escarmouche.
+func test_goblin_band_is_a_warrior_and_two_minions_against_up_to_four_characters() -> void:
 	var encounter := _registry.encounter(&"goblin_band")
-	assert_int(encounter.player_starts.size()).is_equal(2)
+	assert_int(encounter.player_starts.size()).is_equal(4)
 	var ids: Array[StringName] = []
 	for placement in encounter.enemies:
 		ids.append(placement.character.id)
@@ -166,7 +167,7 @@ func test_goblin_band_is_a_warrior_and_two_minions_against_two_characters() -> v
 
 
 func test_goblin_ambush_has_a_start_for_each_character() -> void:
-	assert_int(_registry.encounter(&"goblin_ambush").player_starts.size()).is_equal(2)
+	assert_int(_registry.encounter(&"goblin_ambush").player_starts.size()).is_equal(4)
 
 
 func test_low_walls_are_not_also_obstacles() -> void:

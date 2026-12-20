@@ -148,7 +148,7 @@ Fiches disponibles : `fighter_lvl1` (Guerrier), `rogue_lvl1` (Roublard), et les 
 
 Rencontres disponibles : `goblin_ambush` et `goblin_band` (l'histoire des gobelins), et `press_gang`, la presse de *Mort à Freeport* : sept racoleurs armés de gourdins et leur chef, qui frappent pour assommer et fuient dès que trois d'entre eux sont tombés (par exemple `--encounter=press_gang --party=thorgrim_lvl1,rollo_lvl1,alaina_lvl1,malevir_lvl1`).
 
-Le joueur commande alors le groupe. Avec `--autoplay`, l'IA joue les deux camps et le jeu se ferme à la fin du combat.
+Le joueur commande alors le groupe. Avec `--autoplay`, l'IA joue les deux camps, sorts compris, et le jeu se ferme à la fin du combat.
 
 
 En ligne de commande, en mode headless :
