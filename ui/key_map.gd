@@ -14,6 +14,7 @@ const ACTION_KEYS: Dictionary[StringName, Key] = {
 	SearchAction.ID: KEY_5,
 	HelpAction.ID: KEY_6,
 	SecondWindAction.ID: KEY_7,
+	InnateSorceryAction.ID: KEY_7,
 	StandUpAction.ID: KEY_8,
 	ReadyAction.ID: KEY_9,
 	EscapeGrappleAction.ID: KEY_0,

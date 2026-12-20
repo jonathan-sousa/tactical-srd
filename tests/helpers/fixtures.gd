@@ -406,6 +406,9 @@ static func feature(id: StringName) -> Feature:
 		Feature.HEROIC_INSPIRATION:
 			built = Feature.new()
 			built.uses = 1
+		Feature.INNATE_SORCERY:
+			built = Feature.new()
+			built.uses = 2
 		Feature.NIMBLE_ESCAPE:
 			var nimble_escape := BonusActionsFeature.new()
 			nimble_escape.actions = [StandardAction.DISENGAGE, HideAction.ID]
@@ -642,8 +645,9 @@ static func rogue_lvl1() -> CharacterDef:
 ## Malevir, Ensorceleur elfe (haut-elfe), historique Sage, conforme à
 ## data/characters/malevir_lvl1.tres : tableau standard de l'Ensorceleur,
 ## +2 CON et +1 SAG (Sage), deux dagues ; quatre sorts mineurs dont trois
-## joués, deux sorts préparés (Projectile magique, Mains brûlantes) et
-## Bouclier par Magic Initiate (Magicien) ; Perception par Sens aiguisés.
+## joués, Sorcellerie innée, deux sorts préparés (Projectile magique, Mains
+## brûlantes) et Bouclier par Magic Initiate (Magicien) ; Perception par Sens
+## aiguisés.
 static func malevir_lvl1() -> CharacterDef:
 	var definition := CharacterDef.new()
 	definition.id = &"malevir_lvl1"
@@ -664,7 +668,9 @@ static func malevir_lvl1() -> CharacterDef:
 	definition.species = "Elfe"
 	definition.background = "Sage"
 	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS]
-	definition.features = features([Feature.SPELLCASTING, Feature.MAGIC_INITIATE_WIZARD, Feature.KEEN_SENSES])
+	definition.features = features(
+		[Feature.SPELLCASTING, Feature.INNATE_SORCERY, Feature.MAGIC_INITIATE_WIZARD, Feature.KEEN_SENSES]
+	)
 	definition.spells = [fire_bolt(), ray_of_frost(), shocking_grasp(), magic_missile(), burning_hands(), shield()]
 	definition.spellcasting_ability = Abilities.Ability.CHARISMA
 	definition.skill_bonuses = {

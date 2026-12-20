@@ -21,6 +21,9 @@ enum Expiry {
 	END_OF_SOURCE_NEXT_TURN,
 	## Jamais d'elle-même : une règle la retire (trouvé, relevé…).
 	UNTIL_REMOVED,
+	## Au début du tour de `source` au round `value` : une durée comptée en
+	## rounds (une minute : 10 rounds).
+	ROUND_REACHED,
 }
 
 ## Action Esquiver : les attaques contre ce combattant ont le désavantage
@@ -70,6 +73,10 @@ const SHIELDED := &"shielded"
 ## qui que soit l'attaquant, avant la fin du prochain tour de `source`, le
 ## lanceur.
 const GUIDED := &"guided"
+## Sorcellerie innée : avantage aux attaques de sort de ce combattant et +1
+## au DD de ses sorts, pendant une minute (`value` : le round où elle prend
+## fin, au début de son tour).
+const INNATE_SORCERY := &"innate_sorcery"
 
 var id: StringName
 ## Combattant qui subit l'effet.

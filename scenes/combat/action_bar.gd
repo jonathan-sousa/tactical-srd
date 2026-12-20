@@ -146,6 +146,10 @@ func build_command_menu() -> void:
 	if session.player.definition.has_feature(Feature.SECOND_WIND):
 		session.action_factories[SecondWindAction.ID] = func() -> Action: return SecondWindAction.new(session.player)
 		_add_action_button(SecondWindAction.ID, CommandMenu.Category.FEATURES)
+	if session.player.definition.has_feature(Feature.INNATE_SORCERY):
+		session.action_factories[InnateSorceryAction.ID] = func() -> Action:
+			return InnateSorceryAction.new(session.player)
+		_add_action_button(InnateSorceryAction.ID, CommandMenu.Category.FEATURES)
 	for id in SITUATIONAL_ACTIONS:
 		_add_action_button(id, CommandMenu.Category.ACTIONS, true)
 	for id in COMMON_ACTIONS + MORE_ACTIONS:
@@ -342,7 +346,7 @@ func _add_spell_button(spell: SpellDef, index: int) -> void:
 ## refus (aucun ennemi à portée, plus d'emplacement, pas de main libre).
 func _on_spell_hovered(spell: SpellDef, button: Button) -> void:
 	clear_action_preview()
-	var body := HudTexts.spell_tooltip(session.player, spell)
+	var body := HudTexts.spell_tooltip(session.state, session.player, spell)
 	var cast := PlayerOptions.spell_for_button(session, spell)
 	var reason := cast.validate(session.state)
 	if PlayerOptions.is_player_turn(session) and not reason.is_empty():

@@ -32,7 +32,7 @@ static func validate_target(state: CombatState, caster: Combatant, spell: SpellD
 
 ## Chance que `target` rate sa sauvegarde, de 0.0 à 1.0.
 static func fail_chance(state: CombatState, caster: Combatant, spell: SpellDef, target: Combatant) -> float:
-	return 1.0 - SavingThrows.success_chance(state, target, spell.save_ability, AreaSpells.save_dc(caster))
+	return 1.0 - SavingThrows.success_chance(state, target, spell.save_ability, AreaSpells.save_dc(state, caster))
 
 
 ## Le sort part : la sauvegarde, puis les dégâts si elle est ratée, et la
@@ -40,7 +40,7 @@ static func fail_chance(state: CombatState, caster: Combatant, spell: SpellDef, 
 static func cast(
 	state: CombatState, caster: Combatant, spell: SpellDef, target: Combatant, dice: Dice
 ) -> Array[CombatEvent]:
-	var dc := AreaSpells.save_dc(caster)
+	var dc := AreaSpells.save_dc(state, caster)
 	var events: Array[CombatEvent] = [SaveSpellCastEvent.new(caster, spell, target, dc)]
 	var then := func(success: bool, next_dice: Dice) -> Array[CombatEvent]:
 		if success:

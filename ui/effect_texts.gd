@@ -149,6 +149,13 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				"%s n'est plus éclairé.",
 				"la prochaine attaque contre lui a l'avantage, qui que soit l'attaquant (Éclair traçant).",
 			),
+			Effect.INNATE_SORCERY:
+			_entry(
+				"Sorcellerie innée",
+				"%s libère sa Sorcellerie innée : avantage à ses attaques de sort, +1 au DD de ses sorts.",
+				"La Sorcellerie innée de %s retombe.",
+				"avantage à ses attaques de sort et +1 au DD de ses sorts, pendant une minute (Sorcellerie innée).",
+			),
 			Effect.READIED:
 			_entry(
 				"Préparé",

@@ -20,6 +20,7 @@ const INDEX: Dictionary[StringName, int] = {
 	StandardAction.DODGE: 2,
 	HideAction.ID: 3,
 	SecondWindAction.ID: 4,
+	InnateSorceryAction.ID: 33,
 	SearchAction.ID: 5,
 	InteractAction.PICK_UP_ID: 6,
 	StandUpAction.ID: 7,
@@ -58,6 +59,7 @@ const EFFECT_INDEX: Dictionary[StringName, int] = {
 	Effect.SHOCKED: 12,
 	Effect.SHIELDED: 13,
 	Effect.GUIDED: 14,
+	Effect.INNATE_SORCERY: 15,
 }
 
 static var _cache: Dictionary[StringName, Texture2D] = {}

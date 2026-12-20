@@ -83,7 +83,7 @@ func _fighter() -> CharacterDef:
 
 func test_the_sorcerers_spell_save_dc_is_twelve() -> void:
 	_fight([Vector2i(3, 3)], [10])
-	assert_int(AreaSpells.save_dc(_sorcerer)).is_equal(12)
+	assert_int(AreaSpells.save_dc(_state, _sorcerer)).is_equal(12)
 
 
 func test_the_chance_to_fail_counts_half_cover_against_dexterity() -> void:
