@@ -16,8 +16,9 @@ extends Resource
 ## corps à corps ou à distance.
 enum Attack { NONE, MELEE, RANGED }
 ## Temps d'incantation (SRD « Casting Time ») : une action (l'action
-## Magie), ou une action bonus (Mot de guérison).
-enum CastingTime { ACTION, BONUS_ACTION }
+## Magie), une action bonus (Mot de guérison), ou une réaction à un
+## déclencheur (Bouclier, voir ShieldSpell).
+enum CastingTime { ACTION, BONUS_ACTION, REACTION }
 
 ## Identifiant stable (le nom du fichier dans `res://data/spells`).
 @export var id: StringName

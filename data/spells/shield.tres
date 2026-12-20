@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SpellDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/spell_def.gd" id="1_spell"]
+
+[resource]
+script = ExtResource("1_spell")
+id = &"shield"
+display_name = "Bouclier"
+verbal = true
+somatic = true
+level = 1
+casting_time = 2
+range_feet = 0
+darts = 0
+darts_per_level = 0
+damage_dice = ""

@@ -684,6 +684,21 @@ static func combatant_healed_line(event: CombatantHealedEvent) -> String:
 	)
 
 
+## « Ensorceleur lance Bouclier (réaction, emplacement de niveau 1) : CA 16
+## jusqu'à son prochain tour. Reste 1 emplacement. »
+static func shield_cast_line(event: ShieldCastEvent) -> String:
+	return (
+		"%s lance %s (réaction, emplacement de niveau %d) : CA %d jusqu'à son prochain tour. Reste %s."
+		% [
+			event.combatant.display_name,
+			event.spell.display_name,
+			event.spell.level,
+			event.armor_class,
+			HudTexts.count(event.slots_left, "emplacement"),
+		]
+	)
+
+
 ## « Clerc lance Soins sur Guerrier (emplacement de niveau 1) : +9 PV (2d8 :
 ## 3 + 4 + 2), 10 PV. Reste 1 emplacement. » ; à 0 PV, la créature reprend
 ## connaissance.

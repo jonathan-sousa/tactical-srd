@@ -162,6 +162,22 @@ static func _area_spell(
 	return spell
 
 
+## Bouclier, conforme à data/spells/shield.tres : réaction, +5 à la CA.
+static func shield() -> SpellDef:
+	var spell := SpellDef.new()
+	spell.id = &"shield"
+	spell.display_name = "Bouclier"
+	spell.verbal = true
+	spell.somatic = true
+	spell.level = 1
+	spell.casting_time = SpellDef.CastingTime.REACTION
+	spell.range_feet = 0
+	spell.darts = 0
+	spell.darts_per_level = 0
+	spell.damage_dice = ""
+	return spell
+
+
 ## Soins, conforme à data/spells/cure_wounds.tres : au contact, 2d8 PV plus
 ## le modificateur d'incantation.
 static func cure_wounds() -> SpellDef:
@@ -559,7 +575,9 @@ static func sorcerer_lvl1() -> CharacterDef:
 	definition.weapon_quantities = {&"dagger": 2}
 	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS]
 	definition.features = features([Feature.SPELLCASTING])
-	definition.spells = [fire_bolt(), ray_of_frost(), shocking_grasp(), magic_missile(), burning_hands(), thunderwave()]
+	definition.spells = [
+		fire_bolt(), ray_of_frost(), shocking_grasp(), magic_missile(), burning_hands(), thunderwave(), shield()
+	]
 	definition.spellcasting_ability = Abilities.Ability.CHARISMA
 	definition.skill_bonuses = {CharacterDef.PERSUASION: 4, CharacterDef.INSIGHT: 3}
 	definition.skill_proficiencies = [CharacterDef.PERSUASION, CharacterDef.INSIGHT]

@@ -31,7 +31,12 @@ static func begin(
 
 	var advantage := AdvantageResolver.for_attack(state, attacker, target, weapon)
 	var prepared := AttackResolver.prepare_attack(
-		attacker, target, weapon, is_automatic_critical(attacker, target), Cover.cover_bonus(state, attacker, target)
+		attacker,
+		target,
+		weapon,
+		ArmorClass.of(state, target),
+		is_automatic_critical(attacker, target),
+		Cover.cover_bonus(state, attacker, target)
 	)
 	prepared.advantage = advantage
 	prepared.opportunity = opportunity
@@ -61,6 +66,16 @@ static func begin(
 	)
 	test.finish = func(rolled: D20Test, next_dice: Dice) -> Array[CombatEvent]:
 		var result := AttackResolver.with_roll(prepared, rolled.roll)
+		# Touchée, la cible peut lancer Bouclier par sa réaction : la suite
+		# attend sa réponse, et le déplacement avec elle.
+		if result.hit and ShieldSpell.is_offered(state, target):
+			var rest_of_attack := func(final: AttackResult, after_dice: Dice) -> Array[CombatEvent]:
+				return finish(state, final, after_dice)
+			state.pending = ShieldWindow.new(result, rest_of_attack)
+			if resume != null:
+				state.suspended_moves.append(resume)
+			var none: Array[CombatEvent] = []
+			return none
 		var rest := finish(state, result, next_dice)
 		# Une question encore ouverte (jet gardé de Savage Attacker,
 		# Inspiration sur les dégâts) : les dégâts attendent la réponse, et le

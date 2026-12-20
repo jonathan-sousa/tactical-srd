@@ -119,11 +119,12 @@ const COMBAT_CHOICES := "Choix pendant les jets"
 const LOG_BUTTON := "Journal (J)"
 const CHOICE_ASK := "Me demander"
 const CHOICE_AUTOMATIC := "Décider pour moi"
-const COMBAT_CHOICES_TOOLTIP := "Les petites décisions au milieu d'un jet, en combat comme dans le récit, pour tous les personnages. Décider pour moi : relancer un 1, garder le meilleur jet de dégâts, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration."
+const COMBAT_CHOICES_TOOLTIP := "Les petites décisions au milieu d'un jet, en combat comme dans le récit, pour tous les personnages. Décider pour moi : relancer un 1, garder le meilleur jet de dégâts, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration, lancer Bouclier s'il fait rater l'attaque."
 ## Textes flottants au-dessus des pions.
 const FLOAT_MISS := "Raté !"
 ## Sauvegarde réussie contre une zone d'effet : la moitié des dégâts.
 const FLOAT_SAVED := "Réussi !"
+const FLOAT_SHIELD := "Bouclier !"
 const FLOAT_CRITICAL := "Critique !"
 
 const DAMAGE_TYPES: Dictionary[DamageType.Type, String] = {
@@ -171,6 +172,7 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.NO_OFF_HAND_ATTACK: "Attaque de la main libre : attaquez d'abord avec une arme Légère (action Attaque).",
 	Action.OFF_HAND_WEAPON: "Main libre : il faut une autre arme Légère que celle qui a déjà frappé.",
 	Action.NOT_DYING: "Seulement sur une créature mourante (à 0 PV, pas encore stabilisée).",
+	Action.CAST_AS_REACTION: "Se lance par la réaction, quand une attaque vous touche : le jeu vous le propose alors.",
 	Action.SPELL_SLOT_ALREADY_USED: "Un seul emplacement de sort par tour : vous en avez déjà dépensé un.",
 	Action.NO_FREE_HAND: "Pas de main libre.",
 	Action.TOO_MANY_HAND_STEPS:
@@ -453,6 +455,10 @@ const STABILIZE_SPELL_LINE := "Une créature mourante à %s ou moins devient sta
 const STABILIZE_SPELL_PREVIEW := "devient stable, plus de jet contre la mort."
 const HEALING_AIM_STEP := "cliquez la créature à soigner (vous compris)"
 const STABILIZE_AIM_STEP := "cliquez une créature mourante"
+## Bouclier (PromptTexts.shield_prompt, HudTexts.spell_tooltip).
+const SHIELD_MISSES := "l'attaque manquerait."
+const SHIELD_STILL_HITS := "l'attaque toucherait quand même."
+const SHIELD_SPELL_LINE := "Réaction, quand une attaque vous touche : +%d à la CA jusqu'au début de votre prochain tour, contre cette attaque aussi (un 20 naturel touche quand même). Aucun dégât de Projectile magique pendant ce temps."
 ## Jet d'attaque d'un sort, par forme (SpellDef.Attack).
 const SPELL_ATTACK_NAMES: Dictionary[SpellDef.Attack, String] = {
 	SpellDef.Attack.MELEE: "Attaque de sort au corps à corps",
@@ -462,6 +468,7 @@ const SPELL_ATTACK_NAMES: Dictionary[SpellDef.Attack, String] = {
 const SPELL_EFFECT_ON_HIT: Dictionary[StringName, String] = {
 	Effect.SLOWED: "Touchée, la cible perd 10 ft (2 cases) de vitesse jusqu'au début de votre prochain tour.",
 	Effect.SHOCKED: "Touchée, la cible ne peut plus faire d'attaque d'opportunité jusqu'au début de son prochain tour.",
+	Effect.SHIELDED: "+5 à la CA et aucun dégât de Projectile magique, jusqu'au début de son prochain tour.",
 }
 ## Forme d'une zone d'effet (Area.Shape), dans la bulle d'un sort.
 const AREA_SHAPE_NAMES: Dictionary[Area.Shape, String] = {

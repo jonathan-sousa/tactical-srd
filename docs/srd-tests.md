@@ -124,6 +124,9 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 | Zone arrêtée par l'abri total, abri partiel en Dextérité | `area_spells_test` › `an_obstacle_shelters_the_cells_behind_it`, `the_chance_to_fail_counts_half_cover_against_dexterity` |
 | Mains brûlantes : sauvegarde de Dextérité, moitié sur une réussite, alliés compris | `area_spells_test` › `burning_hands_saves_in_initiative_order_then_rolls_damage_once`, `burning_hands_hits_allies_in_the_cone_too` |
 | Vague tonnante : sauvegarde de Constitution, poussée de 10 ft | `area_spells_test` › `thunderwave_pushes_the_farthest_first`, `thunderwave_pushes_diagonally_and_stops_at_an_obstacle` |
+| Bouclier : réaction quand une attaque touche, +5 à la CA contre elle aussi, un 20 naturel touche quand même | `shield_test` › `a_hit_offers_shield_to_the_target`, `shield_raises_the_armor_class_against_the_triggering_attack`, `a_hit_that_beats_the_new_armor_class_still_hits`, `a_natural_twenty_still_hits` |
+| Bouclier : jusqu'au début du prochain tour du lanceur ; aucun dégât de Projectile magique | `shield_test` › `shield_lasts_until_the_start_of_the_casters_next_turn`, `a_shielded_creature_takes_no_damage_from_magic_missile` |
+| Bouclier demande la réaction et un emplacement ; il compte pour le tour où il est lancé | `shield_test` › `no_shield_without_a_reaction_or_a_slot`, `a_slot_spent_on_the_enemys_turn_leaves_the_casters_own_turn_free` |
 | Un seul emplacement de sort par tour ; un sort mineur reste possible | `healing_spells_test` › `only_one_spell_slot_per_turn`, `a_cantrip_still_follows_a_spell_slot`, `the_slot_comes_back_on_the_next_turn` |
 
 ## Clerc (classe)

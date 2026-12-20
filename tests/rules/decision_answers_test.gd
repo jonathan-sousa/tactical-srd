@@ -49,6 +49,16 @@ func _windows() -> Array[PendingDecision]:
 	reaction.weapon = OpportunityAttacks.opportunity_weapon(_state, _fighter)
 	var inspiration := InspirationWindow.new(_fighter)
 	inspiration.test = test
+	# Bouclier : le Guerrier touché par un 20 naturel (Bouclier n'y peut rien).
+	var hit := AttackResult.new()
+	hit.attacker = _goblin
+	hit.target = _fighter
+	hit.weapon = _goblin.definition.weapons[0]
+	hit.target_armor_class = 16
+	hit.roll = D20Roll.new(Dice.RollMode.NORMAL, [20], 20)
+	hit.hit = true
+	hit.critical = true
+	var rest_of_attack := func(_result: AttackResult, _dice: Dice) -> Array[CombatEvent]: return []
 	return [
 		reaction,
 		ReadyWindow.new(_fighter, _goblin, plan, null),
@@ -58,6 +68,7 @@ func _windows() -> Array[PendingDecision]:
 		SavageAttackerWindow.new(result, low, high, resume, Fixtures.fighter_lvl1().feature(Feature.SAVAGE_ATTACKER)),
 		InitiativeTieWindow.new(tied),
 		InitiativeSwapWindow.new(_fighter),
+		ShieldWindow.new(hit, rest_of_attack),
 	]
 
 
@@ -110,9 +121,9 @@ func test_automatic_answers_are_accepted() -> void:
 			continue
 		automatic.append(_name(window))
 		_assert_answers(window, window.automatic_answer(), "automatic_answer")
-	# Les quatre choix du réglage ; les autres questions se posent toujours.
+	# Les cinq choix du réglage ; les autres questions se posent toujours.
 	assert_array(automatic).contains_exactly_in_any_order(
-		["ReactionWindow", "LuckWindow", "InspirationWindow", "SavageAttackerWindow"]
+		["ReactionWindow", "LuckWindow", "InspirationWindow", "SavageAttackerWindow", "ShieldWindow"]
 	)
 
 

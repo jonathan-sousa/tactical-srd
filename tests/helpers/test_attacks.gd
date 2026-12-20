@@ -14,7 +14,9 @@ static func roll(
 	automatic_critical: bool = false,
 	cover_bonus: int = 0,
 ) -> AttackResult:
-	var prepared := AttackResolver.prepare_attack(attacker, target, weapon, automatic_critical, cover_bonus)
+	var prepared := AttackResolver.prepare_attack(
+		attacker, target, weapon, target.armor_class(), automatic_critical, cover_bonus
+	)
 	return AttackResolver.with_roll(prepared, dice.roll_d20(mode))
 
 

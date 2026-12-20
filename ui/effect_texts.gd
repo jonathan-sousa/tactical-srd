@@ -135,6 +135,13 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				"%s n'est plus électrocuté.",
 				"ne peut pas faire d'attaque d'opportunité jusqu'au début de son prochain tour (Poigne électrique).",
 			),
+			Effect.SHIELDED:
+			_entry(
+				"Bouclier",
+				"%s est protégé par Bouclier : +5 à la CA.",
+				"%s n'est plus protégé par Bouclier.",
+				"+5 à la CA et aucun dégât de Projectile magique, jusqu'au début de son prochain tour (Bouclier).",
+			),
 			Effect.READIED:
 			_entry(
 				"Préparé",

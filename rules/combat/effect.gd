@@ -63,6 +63,9 @@ const SHOCKED := &"shocked"
 ## Action Préparer : une action est prête, jusqu'au début de son prochain
 ## tour (le détail est dans Ready.readied_plan).
 const READIED := &"readied"
+## Bouclier : +5 à la CA (ShieldSpell) et aucun dégât de Projectile
+## magique, jusqu'au début de son prochain tour (`source` est le lanceur).
+const SHIELDED := &"shielded"
 
 var id: StringName
 ## Combattant qui subit l'effet.

@@ -58,7 +58,15 @@ func test_the_sorcerer_knows_three_cantrips_before_magic_missile() -> void:
 	for known in CastSpellAction.spells_of(_sorcerer):
 		ids.append(known.id)
 	assert_array(ids).contains_exactly(
-		[&"fire_bolt", &"ray_of_frost", &"shocking_grasp", &"magic_missile", &"burning_hands", &"thunderwave"]
+		[
+			&"fire_bolt",
+			&"ray_of_frost",
+			&"shocking_grasp",
+			&"magic_missile",
+			&"burning_hands",
+			&"thunderwave",
+			&"shield"
+		]
 	)
 	for id: StringName in [&"fire_bolt", &"ray_of_frost", &"shocking_grasp"]:
 		assert_bool(_spell(id).is_cantrip()).is_true()

@@ -106,7 +106,7 @@ func open(state: CombatState, combatant: Combatant, is_enemy: bool, known: bool,
 	_name_label.text = combatant.display_name
 	_name_label.add_theme_color_override(&"font_color", Palette.DANGER if is_enemy else Palette.ALLY)
 	_kind_label.show_text(Texts.kind_line(combatant.definition, is_enemy))
-	_shield.armor_class = combatant.armor_class()
+	_shield.armor_class = ArmorClass.of(state, combatant)
 	_health_label.show_text(Texts.health_text(combatant, known))
 	_bar.fraction = HitPointsBar.fraction_of(combatant, known)
 	_show_speed(Movement.speed_in_squares(state, combatant))

@@ -7,4 +7,4 @@ script = ExtResource("1_def")
 id = &"armor_class"
 display_name = "Classe d'armure (CA)"
 forms = PackedStringArray("classe d'armure", "CA")
-description = "La difficulté à toucher une créature. Un jet d'attaque touche si son total égale ou dépasse la CA de la cible. Elle vient de l'armure, de la Dextérité, d'un bouclier ; un abri partiel l'augmente de 2, un abri aux trois quarts de 5."
+description = "La difficulté à toucher une créature. Un jet d'attaque touche si son total égale ou dépasse la CA de la cible. Elle vient de l'armure, de la Dextérité, d'un bouclier ; un abri partiel l'augmente de 2, un abri aux trois quarts de 5, le sort Bouclier de 5 jusqu'au prochain tour du lanceur."

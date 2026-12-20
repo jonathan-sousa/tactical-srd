@@ -93,6 +93,26 @@ static func shove_prompt(window: ShoveWindow) -> String:
 	return "%s rate sa sauvegarde.\nLe repousser d'une case, ou le mettre à terre ?" % window.target.display_name
 
 
+## Bouclier : « Gobelin 1 vous touche (15 contre CA 11). Lancer Bouclier
+## (réaction, un emplacement de sort) ? CA 16 jusqu'à votre prochain tour :
+## l'attaque manquerait. »
+static func shield_prompt(window: ShieldWindow) -> String:
+	var result := window.result
+	var raised := result.target_armor_class + ShieldSpell.ARMOR_CLASS_BONUS
+	var outcome := Texts.SHIELD_MISSES if ShieldSpell.turns_into_miss(result) else Texts.SHIELD_STILL_HITS
+	return (
+		"%s vous touche (%d contre CA %d).\nLancer %s (réaction, un emplacement de sort) ? CA %d jusqu'à votre prochain tour : %s"
+		% [
+			result.attacker.display_name,
+			result.total(),
+			result.target_armor_class,
+			ShieldSpell.spell_of(window.decider).display_name,
+			raised,
+			outcome,
+		]
+	)
+
+
 ## Chance du Halfelin : un d20 montre un 1.
 static func luck_prompt(window: LuckWindow) -> String:
 	return (
