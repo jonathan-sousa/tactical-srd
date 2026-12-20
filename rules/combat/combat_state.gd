@@ -368,21 +368,25 @@ func check_end() -> Array[CombatEvent]:
 	return events
 
 
-## Moral (`EncounterDef.flee_threshold`) : assez d'ennemis hors de combat,
-## ceux qui tiennent encore debout s'enfuient.
+## Moral : assez d'ennemis hors de combat (`EncounterDef.flee_threshold`),
+## ou leur chef (`EncounterDef.leader`), et ceux qui tiennent encore debout
+## s'enfuient.
 func _rout() -> Array[CombatEvent]:
-	if encounter.flee_threshold <= 0:
+	if encounter.flee_threshold <= 0 and encounter.leader == null:
 		return []
 	var down := 0
+	var leader_down := false
 	var standing: Array[Combatant] = []
 	for combatant in combatants:
 		if combatant.side != Combatant.Side.ENEMY:
 			continue
 		if combatant.is_down():
 			down += 1
+			leader_down = leader_down or combatant.definition == encounter.leader
 		else:
 			standing.append(combatant)
-	if down < encounter.flee_threshold or standing.is_empty():
+	var routed := leader_down or (encounter.flee_threshold > 0 and down >= encounter.flee_threshold)
+	if not routed or standing.is_empty():
 		return []
 	for combatant in standing:
 		remove_combatant(combatant)

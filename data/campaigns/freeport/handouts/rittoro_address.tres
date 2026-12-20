@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandoutDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/handout_def.gd" id="1_handout"]
+
+[resource]
+script = ExtResource("1_handout")
+id = &"rittoro_address"
+title = "Un bout de parchemin"
+text = "Trouvé sur Rittoro, d'une écriture soignée :
+
+Le Goéland noir, près des quais.
+Le travail fait, venir à la nuit pour la paie."

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Rittoro joue les durs un moment, puis la lame sous sa gorge le fait changer d'avis."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Rittoro"
+text = "Enzo. Un type qui s'appelle Enzo. Il nous a donné votre signalement, et de l'or. L'or, ça me suffisait : je ne lui ai pas demandé qui il était."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Rittoro"
+text = "La dague ? Une avance sur la paie. D'où elle vient, j'en sais rien."
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+flag = &"rittoro_questioned"
+
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("3_effect")
+flag = &"enzo_named"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"ambush_aftermath"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"rittoro_talks"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1"), SubResource("Effect_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

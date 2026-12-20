@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
 const TreasureFixtures := preload("res://tests/helpers/treasure_fixtures.gd")
+const FreeportFixtures := preload("res://tests/helpers/freeport_fixtures.gd")
 ## Champs que les règles ne lisent pas : noms et images.
 const PRESENTATION: Array[StringName] = [&"display_name", &"short_name", &"description", &"icon", &"ground_icon"]
 
@@ -56,6 +57,13 @@ func test_press_boss_matches_the_game_sheet() -> void:
 	_assert_same(Fixtures.press_boss(), _registry.character(&"press_boss"))
 
 
+func test_the_yellow_shields_match_the_game_sheets() -> void:
+	_assert_same(FreeportFixtures.yellow_shield(), _registry.character(&"yellow_shield"))
+	_assert_same(FreeportFixtures.yellow_shield_archer(), _registry.character(&"yellow_shield_archer"))
+	_assert_same(FreeportFixtures.rittoro(), _registry.character(&"rittoro"))
+	_assert_same(FreeportFixtures.belko(), _registry.character(&"belko"))
+
+
 ## Chaque capacité construite dans le code a les valeurs que lisent les
 ## règles : identifiant, script, utilisations, dés.
 func test_fixture_features_match_the_game_features() -> void:
@@ -89,6 +97,8 @@ func test_fixture_items_match_the_game_items() -> void:
 		TreasureFixtures.spear(),
 		TreasureFixtures.spear_plus_one(),
 		TreasureFixtures.potion_of_healing(),
+		FreeportFixtures.battleaxe(),
+		FreeportFixtures.lucius_dagger(),
 		Fixtures.leather_armor(),
 		Fixtures.studded_leather_armor(),
 		Fixtures.wand_of_magic_missiles(),

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/character_def.gd" id="1_shield"]
+[ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="2_shield"]
+[ext_resource type="Resource" path="res://data/weapons/shortsword.tres" id="3_shield"]
+[ext_resource type="Resource" path="res://data/armor/shield.tres" id="4_shield"]
+[ext_resource type="Texture2D" path="res://assets/sprites/yellow_shield.png" id="9_sprite"]
+
+[resource]
+script = ExtResource("1_shield")
+id = &"yellow_shield"
+sprite = ExtResource("9_sprite")
+display_name = "Bouclier jaune"
+strength = 13
+dexterity = 12
+constitution = 12
+wisdom = 11
+max_hp = 11
+shield = ExtResource("4_shield")
+armor_class = 14
+initiative_bonus = 1
+weapons = Array[ExtResource("2_shield")]([ExtResource("3_shield")])
+monster = true
+skill_bonuses = Dictionary[StringName, int]({
+&"perception": 2
+})

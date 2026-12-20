@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="EncounterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/enemy_placement.gd" id="1_placement"]
+[ext_resource type="Script" path="res://data/defs/encounter_def.gd" id="2_encounter"]
+[ext_resource type="Resource" path="res://data/characters/rittoro.tres" id="3_rittoro"]
+[ext_resource type="Resource" path="res://data/characters/yellow_shield.tres" id="4_shield"]
+[ext_resource type="Resource" path="res://data/characters/belko.tres" id="5_belko"]
+[ext_resource type="Resource" path="res://data/characters/yellow_shield_archer.tres" id="6_archer"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1_placement")
+character = ExtResource("3_rittoro")
+cell = Vector2i(10, 1)
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("1_placement")
+character = ExtResource("4_shield")
+cell = Vector2i(10, 0)
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("1_placement")
+character = ExtResource("4_shield")
+cell = Vector2i(11, 4)
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("1_placement")
+character = ExtResource("5_belko")
+cell = Vector2i(1, 6)
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("1_placement")
+character = ExtResource("6_archer")
+cell = Vector2i(1, 7)
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("1_placement")
+character = ExtResource("6_archer")
+cell = Vector2i(8, 0)
+
+[resource]
+script = ExtResource("2_encounter")
+id = &"yellow_shields"
+blocked_cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 6), Vector2i(0, 7), Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 6), Vector2i(2, 7), Vector2i(3, 0), Vector2i(3, 1), Vector2i(3, 6), Vector2i(3, 7), Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 6), Vector2i(4, 7), Vector2i(5, 0), Vector2i(5, 1), Vector2i(5, 6), Vector2i(5, 7), Vector2i(6, 0), Vector2i(6, 1), Vector2i(6, 6), Vector2i(6, 7), Vector2i(7, 6), Vector2i(7, 7), Vector2i(8, 6), Vector2i(8, 7), Vector2i(9, 0), Vector2i(9, 1), Vector2i(9, 6), Vector2i(9, 7), Vector2i(10, 6), Vector2i(10, 7), Vector2i(11, 0), Vector2i(11, 1), Vector2i(11, 6), Vector2i(11, 7), Vector2i(6, 5)])
+low_walls = Array[Vector2i]([Vector2i(7, 1), Vector2i(8, 1), Vector2i(3, 2)])
+difficult_cells = Array[Vector2i]([Vector2i(8, 4), Vector2i(9, 4)])
+player_starts = Array[Vector2i]([Vector2i(4, 3), Vector2i(4, 4), Vector2i(5, 3), Vector2i(5, 4)])
+ambush = true
+leader = ExtResource("3_rittoro")
+enemies = Array[ExtResource("1_placement")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4"), SubResource("Resource_5"), SubResource("Resource_6")])
