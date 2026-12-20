@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Texture2D" path="res://assets/sprites/press_boss.png" id="5_press_boss"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Freeport, la grande cité marchande. Après une longue et pénible traversée, vous voilà enfin à quai, libres de flâner sur les docks."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Libres, mais sans le sou : le marchand qui vous avait engagés a dû vous laisser là, sa cargaison de vivres gâtée en route. Il faudra vous débrouiller à Freeport, au moins un temps."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Des navires de tous les horizons, chargés de marchandises exotiques ; des marins et des marchands de toutes les races ; l'argent change de mains si vite que l'œil peine à le suivre."
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Tant et si bien que vous remarquez à peine les hommes qui se resserrent autour de vous : des marins balafrés, armés de matraques et de cabillots. Leur chef, un édenté aux phalanges tatouées, vous sourit de travers."
+
+[sub_resource type="Resource" id="Line_5"]
+script = ExtResource("2_line")
+speaker = "Chef des racoleurs"
+portrait = ExtResource("5_press_boss")
+text = "Vous venez tous de vous porter volontaires pour une vie passionnante en mer. On fait ça gentiment, ou à la dure ?"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Chercher de l'aide du regard dans la foule"
+skill = &"perception"
+dc = 15
+success_passage = &"stranger_seen"
+failure_passage = &"press_gang"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Choisir la manière dure"
+target = &"press_gang"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"docks"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4"), SubResource("Line_5")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2")])

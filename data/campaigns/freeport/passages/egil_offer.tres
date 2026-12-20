@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Frère Egil vous mène à une taverne voisine, le Rat de cale. L'endroit est aussi charmant que son nom, mais la bière y est meilleure qu'on ne le croirait. Egil paie la première tournée, puis en vient à son offre."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Frère Egil"
+text = "Il y a deux jours, un bibliothécaire de mon temple a disparu. Pour des raisons un peu compliquées, le grand prêtre refuse de s'en occuper. Lucius est un ami très cher, et je crains qu'il ne lui soit arrivé malheur."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Frère Egil"
+text = "Je vous offre cinquante pièces d'or chacun, dix maintenant et quarante une fois la mission accomplie, si vous retrouvez Lucius et le ramenez au temple. Je vous dirai tout ce que je sais, et je vous soignerai s'il le faut. Intéressés ?"
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Ici s'arrête, pour cette version, l'histoire du bibliothécaire disparu. La suite viendra : la réponse à frère Egil, les rumeurs de Freeport et l'enquête."
+
+[resource]
+script = ExtResource("1_passage")
+id = &"egil_offer"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4")])

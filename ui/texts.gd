@@ -46,6 +46,8 @@ const CREDITS := "Crédits"
 const QUIT := "Quitter"
 const COMING_SOON := "Bientôt disponible."
 const NO_SAVE := "Aucune partie à continuer."
+## Choix de la campagne, après « Nouvelle partie ».
+const CHOOSE_CAMPAIGN := "Quelle histoire ?"
 const NEW_GAME_CONFIRM_TITLE := "Nouvelle partie"
 const NEW_GAME_CONFIRM := "Commencer une nouvelle partie ?\nLa progression actuelle sera perdue."
 const CANCEL := "Annuler"

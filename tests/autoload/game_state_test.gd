@@ -67,6 +67,34 @@ func test_the_party_is_the_one_named_by_the_campaign() -> void:
 	assert_array(ids).contains_exactly(_game.campaign.party)
 
 
+## Avant toute partie, la campagne jouée est la première du menu ; une
+## nouvelle partie peut en choisir une autre, avec son groupe.
+func test_new_game_plays_the_chosen_campaign() -> void:
+	assert_str(_game.campaign.id).is_equal("goblins")
+	_game.new_game(_game.registry.campaign(&"freeport"))
+	assert_str(_game.campaign.id).is_equal("freeport")
+	assert_str(_game.run.passage_id).is_equal("docks")
+	assert_int(_game.party.size()).is_equal(4)
+	assert_str(_game.party[0].id).is_equal(&"thorgrim_lvl1")
+	# Sans campagne nommée, la nouvelle partie garde celle qui est jouée.
+	_game.new_game()
+	assert_str(_game.campaign.id).is_equal("freeport")
+
+
+## La reprise retrouve la campagne de la sauvegarde ; une campagne inconnue,
+## ou un passage qui n'est pas le sien, ne se reprend pas.
+func test_restore_plays_the_saved_campaign() -> void:
+	_game.new_game(_game.registry.campaign(&"freeport"))
+	var saved := _game.run.to_dict()
+	_game.new_game(_game.registry.campaign(&"goblins"))
+	assert_bool(_game.restore(saved, false, [], "", &"dragons")).is_false()
+	assert_bool(_game.restore(saved, false, [], "", &"goblins")).is_false()
+	assert_str(_game.campaign.id).is_equal("goblins")
+	assert_bool(_game.restore(saved, false, [], "", &"freeport")).is_true()
+	assert_str(_game.campaign.id).is_equal("freeport")
+	assert_str(_game.run.passage_id).is_equal("docks")
+
+
 func test_no_game_before_new_game() -> void:
 	assert_bool(_game.has_game()).is_false()
 	assert_object(_game.passage()).is_null()

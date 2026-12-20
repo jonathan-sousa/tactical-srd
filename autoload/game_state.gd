@@ -1,5 +1,5 @@
-## Progression de la partie : la partie du récit en cours (StoryRun, sur la
-## campagne de `res://data/campaigns/`) et ce que le groupe sait des
+## Progression de la partie : la partie du récit en cours (StoryRun, sur
+## une campagne de `res://data/campaigns/`) et ce que le groupe sait des
 ## monstres. Prévient quand la progression change (la sauvegarde
 ## automatique s'y abonne).
 ##
@@ -22,6 +22,8 @@ signal progress_changed
 enum Outcome { VICTORY, DEFEAT }
 
 var registry: DataRegistry
+## La campagne jouée : celle de la nouvelle partie ou de la sauvegarde ;
+## la première du menu avant toute partie.
 var campaign: CampaignDef
 ## La partie en cours, `null` avant la première. Elle reste après la fin
 ## de l'histoire (`story_completed`).
@@ -54,21 +56,27 @@ func _ready() -> void:
 ## jeu exporté, elles passeraient sinon inaperçues jusqu'à la partie.
 func setup(p_registry: DataRegistry) -> void:
 	registry = p_registry
-	campaign = registry.campaign
+	campaign = registry.campaigns[0] if not registry.campaigns.is_empty() else null
 	for error in registry.errors():
 		push_error("Données : %s" % error)
-	if campaign == null or party_definitions().is_empty():
-		return
-	for problem in StoryCheck.problems(campaign, party_definitions()):
-		push_error("Campagne %s : %s" % [campaign.id, problem])
+	for checked in registry.campaigns:
+		var definitions := _definitions_of(checked)
+		if definitions.is_empty():
+			continue
+		for problem in StoryCheck.problems(checked, definitions):
+			push_error("Campagne %s : %s" % [checked.id, problem])
 
 
 ## Fiches du groupe, dans l'ordre de la campagne. Vide si l'une manque.
 func party_definitions() -> Array[CharacterDef]:
+	return _definitions_of(campaign)
+
+
+func _definitions_of(of_campaign: CampaignDef) -> Array[CharacterDef]:
 	var definitions: Array[CharacterDef] = []
-	if campaign == null:
+	if of_campaign == null:
 		return definitions
-	for id in campaign.party:
+	for id in of_campaign.party:
 		var definition := registry.character(id)
 		if definition == null:
 			return []
@@ -86,7 +94,10 @@ func passage() -> PassageDef:
 	return run.passage() if has_game() else null
 
 
-func new_game() -> void:
+## Commence `p_campaign` (sans elle : la campagne jouée) au premier passage.
+func new_game(p_campaign: CampaignDef = null) -> void:
+	if p_campaign != null:
+		campaign = p_campaign
 	run = StoryRun.start(campaign, party_definitions())
 	story_completed = false
 	known_monsters.clear()
@@ -98,11 +109,22 @@ func new_game() -> void:
 ## correspond plus aux données du jeu (passage disparu, groupe différent).
 ## Un monstre inconnu du registre est oublié.
 ## `dice_state` : l'état des dés du récit (`dice_state`) ; vide, ils
-## repartent au hasard.
-func restore(saved_run: Dictionary, completed: bool, known: Array[StringName] = [], dice_state: String = "") -> bool:
-	var restored := StoryRun.from_dict(saved_run, campaign, party_definitions())
+## repartent au hasard. `campaign_id` : la campagne de la partie ; vide, la
+## campagne jouée.
+func restore(
+	saved_run: Dictionary,
+	completed: bool,
+	known: Array[StringName] = [],
+	dice_state: String = "",
+	campaign_id: StringName = &"",
+) -> bool:
+	var saved_campaign := campaign if campaign_id.is_empty() else registry.campaign(campaign_id)
+	if saved_campaign == null:
+		return false
+	var restored := StoryRun.from_dict(saved_run, saved_campaign, _definitions_of(saved_campaign))
 	if restored == null:
 		return false
+	campaign = saved_campaign
 	run = restored
 	story_completed = completed
 	story_dice = Dice.from_state(dice_state.to_int()) if dice_state.is_valid_int() else null

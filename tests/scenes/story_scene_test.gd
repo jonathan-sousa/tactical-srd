@@ -30,7 +30,7 @@ func before_test() -> void:
 	SaveManager.path = _save_path
 	SceneRouter.fade_duration = 0.01
 	SceneRouter.on_open = func(scene_path: String) -> void: _opened.append(scene_path)
-	_lines = DataRegistry.load_from().campaign.passage(&"intro").lines
+	_lines = DataRegistry.load_from().campaign(&"goblins").passage(&"intro").lines
 
 
 func after_test() -> void:

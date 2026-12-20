@@ -1,5 +1,6 @@
-## Écran Crédits : attribution du SRD 5.2.1, licence de Godot Engine et de
-## ses composants tiers, outils utilisés.
+## Écran Crédits : attribution du SRD 5.2.1, mentions des campagnes (source,
+## licence), licence de Godot Engine et de ses composants tiers, outils
+## utilisés.
 ##
 ## Les licences de Godot sont lues à l'exécution (`Engine.get_*`) : elles
 ## restent exactes à chaque mise à jour du moteur, sans copie à maintenir.
@@ -39,6 +40,12 @@ func _fill() -> void:
 	_heading(Texts.CREDITS_RULES)
 	_paragraph(Texts.SRD_ATTRIBUTION)
 
+	# Les mentions d'une campagne sont des données de son CampaignDef.
+	for campaign in GameState.registry.campaigns:
+		if not campaign.credits.is_empty():
+			_heading(campaign.title)
+			_paragraph(campaign.credits)
+
 	_heading(Texts.CREDITS_ENGINE)
 	_paragraph("Godot Engine %s — https://godotengine.org" % Engine.get_version_info()["string"])
 	_paragraph(Engine.get_license_text(), MUTED_COLOR)
@@ -64,6 +71,12 @@ func _fill() -> void:
 	for font_license: Array in Texts.CREDITS_FONT_LICENSES:
 		_subheading(font_license[0])
 		_paragraph(FileAccess.get_file_as_string(font_license[1]), MUTED_COLOR)
+	# Licence du contenu d'une campagne (l'OGL 1.0a de Freeport), livrée
+	# avec le jeu comme celles des polices.
+	for campaign in GameState.registry.campaigns:
+		if not campaign.license_file.is_empty():
+			_subheading(campaign.title)
+			_paragraph(FileAccess.get_file_as_string(campaign.license_file), MUTED_COLOR)
 	var licenses: Dictionary = Engine.get_license_info()
 	for name: String in licenses:
 		_subheading(name)

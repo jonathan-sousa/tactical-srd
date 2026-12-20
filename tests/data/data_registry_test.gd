@@ -19,7 +19,7 @@ func test_finds_each_definition_by_id() -> void:
 	assert_str(_registry.weapon(&"scimitar").display_name).is_equal("Cimeterre")
 	assert_str(_registry.item(&"wand_of_magic_missiles").display_name).is_equal("Baguette de projectiles magiques")
 	assert_object(_registry.encounter(&"goblin_ambush")).is_not_null()
-	assert_object(_registry.campaign).is_not_null()
+	assert_object(_registry.campaign(&"goblins")).is_not_null()
 
 
 func test_unknown_id_returns_null() -> void:

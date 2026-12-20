@@ -37,3 +37,11 @@ func test_no_skirmish_by_default() -> void:
 	var options := Autoplay.parse(PackedStringArray(["--autoplay"]))
 	assert_str(options["encounter"]).is_empty()
 	assert_array(options["party"]).is_empty()
+
+
+## La campagne de la démo : nommée par `--campaign`, sinon la première du
+## menu (vide).
+func test_reads_the_campaign() -> void:
+	assert_str(Autoplay.parse(PackedStringArray(["--autoplay"]))["campaign"]).is_empty()
+	var options := Autoplay.parse(PackedStringArray(["--autoplay", "--campaign=freeport"]))
+	assert_str(options["campaign"]).is_equal("freeport")

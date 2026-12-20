@@ -15,6 +15,7 @@ var _real_settings_path: String
 ## Partie en mémoire avant le test : « Continuer » et « Nouvelle partie » la
 ## remplacent.
 var _saved_run: StoryRun
+var _saved_campaign: CampaignDef
 var _saved_completed: bool
 var _saved_known: Array[StringName]
 ## Scènes que SceneRouter aurait ouvertes (voir _record_scene_changes).
@@ -39,6 +40,7 @@ func before_test() -> void:
 	_remove_test_files()
 	SaveManager.reload()
 	_saved_run = GameState.run
+	_saved_campaign = GameState.campaign
 	_saved_completed = GameState.story_completed
 	_saved_known = GameState.known_monsters.duplicate()
 
@@ -48,6 +50,7 @@ func after_test() -> void:
 	SceneRouter.fade_duration = SceneRouter.FADE_DURATION
 	_opened.clear()
 	GameState.run = _saved_run
+	GameState.campaign = _saved_campaign
 	GameState.story_completed = _saved_completed
 	GameState.known_monsters = _saved_known
 	_remove_test_files()
@@ -125,7 +128,7 @@ func test_defeat_by_a_hazard_offers_to_resume_at_the_last_choice() -> void:
 
 func test_escape_opens_and_closes_pause() -> void:
 	var story: StoryScreen = auto_free(StoryScene.instantiate())
-	story.lines = DataRegistry.load_from().campaign.passage(&"intro").lines
+	story.lines = DataRegistry.load_from().campaign(&"goblins").passage(&"intro").lines
 	var runner := scene_runner(story)
 	await runner.simulate_frames(2)
 	var pause: PauseMenu = story.get_node("PauseMenu")
@@ -213,7 +216,7 @@ func test_options_screen_sets_the_palette() -> void:
 
 func test_pause_menu_opens_options_and_escape_comes_back() -> void:
 	var story: StoryScreen = auto_free(StoryScene.instantiate())
-	story.lines = DataRegistry.load_from().campaign.passage(&"intro").lines
+	story.lines = DataRegistry.load_from().campaign(&"goblins").passage(&"intro").lines
 	var runner := scene_runner(story)
 	await runner.simulate_frames(2)
 	var pause: PauseMenu = story.get_node("PauseMenu")
@@ -232,7 +235,7 @@ func test_pause_menu_opens_options_and_escape_comes_back() -> void:
 
 func test_pause_menu_lists_the_controls() -> void:
 	var story: StoryScreen = auto_free(StoryScene.instantiate())
-	story.lines = DataRegistry.load_from().campaign.passage(&"intro").lines
+	story.lines = DataRegistry.load_from().campaign(&"goblins").passage(&"intro").lines
 	var runner := scene_runner(story)
 	await runner.simulate_frames(2)
 	var pause: PauseMenu = story.get_node("PauseMenu")
@@ -256,7 +259,7 @@ func test_pause_menu_shows_the_handouts_once_found() -> void:
 	GameState.run = StoryRun.start(GameState.campaign, GameState.party_definitions())
 	GameState.story_completed = false
 	var story: StoryScreen = auto_free(StoryScene.instantiate())
-	story.lines = DataRegistry.load_from().campaign.passage(&"intro").lines
+	story.lines = DataRegistry.load_from().campaign(&"goblins").passage(&"intro").lines
 	var runner := scene_runner(story)
 	await runner.simulate_frames(2)
 	var pause: PauseMenu = story.get_node("PauseMenu")
@@ -285,6 +288,22 @@ func test_credits_show_srd_attribution_verbatim_and_godot_license() -> void:
 	assert_str(text).contains("https://www.dndbeyond.com/srd")
 	assert_str(text).contains(Engine.get_license_text())
 	assert_str(text).contains("FreeType")
+
+
+## L'OGL 1.0a demande son texte et ses mentions de copyright avec le
+## contenu de Freeport : l'écran Crédits les affiche, avec la source.
+func test_credits_show_the_freeport_source_and_its_license() -> void:
+	var runner := scene_runner("res://scenes/credits/credits.tscn")
+	await runner.simulate_frames(2)
+	var text := (runner.scene().get_node("%CreditsBodyLabel") as RichTextLabel).get_parsed_text()
+	var freeport := GameState.registry.campaign(&"freeport")
+	assert_str(text).contains(freeport.title)
+	assert_str(text).contains(freeport.credits)
+	assert_str(text).contains("OPEN GAME LICENSE Version 1.0a")
+	assert_str(text).contains(
+		"Death in Freeport, Copyright 2000, 2004, 2006, Green Ronin Publishing; Author: Chris Pramas."
+	)
+	assert_str(text).contains("Projet Phénix, Copyright 2026")
 
 
 func test_srd_attribution_matches_readme() -> void:
@@ -338,14 +357,58 @@ func test_continue_with_a_save_the_game_no_longer_knows_explains_it() -> void:
 	assert_bool((scene.get_node("%NewGameButton") as Button).has_focus()).is_true()
 
 
+## Nouvelle partie propose d'abord les campagnes, dans l'ordre du menu,
+## avec le résumé de celle qui a le focus.
+func test_new_game_asks_which_campaign() -> void:
+	var runner := scene_runner("res://scenes/menu/menu.tscn")
+	await runner.simulate_frames(2)
+	var scene := runner.scene()
+	(scene.get_node("%NewGameButton") as Button).pressed.emit()
+	assert_bool((scene.get_node("%Buttons") as Control).visible).is_false()
+	assert_bool((scene.get_node("%CampaignChoice") as Control).visible).is_true()
+	assert_str((scene.get_node("%CampaignChoiceLabel") as Label).text).is_equal(Texts.CHOOSE_CAMPAIGN)
+	var buttons := (scene.get_node("%CampaignButtons") as Control).get_children()
+	var titles: Array[String] = []
+	for button: Button in buttons:
+		titles.append(button.text)
+	var registry := GameState.registry
+	assert_array(titles).contains_exactly([registry.campaign(&"goblins").title, registry.campaign(&"freeport").title])
+	assert_bool((buttons[0] as Button).has_focus()).is_true()
+	await runner.simulate_frames(1)
+	var summary := scene.get_node("%CampaignSummaryLabel") as Label
+	assert_str(summary.text).is_equal(registry.campaign(&"goblins").summary)
+	(buttons[1] as Button).grab_focus()
+	assert_str(summary.text).is_equal(registry.campaign(&"freeport").summary)
+
+
+## Retour (ou Échap) revient au menu, sans rien commencer.
+func test_campaign_choice_goes_back_to_the_menu() -> void:
+	var runner := scene_runner("res://scenes/menu/menu.tscn")
+	await runner.simulate_frames(2)
+	var scene := runner.scene()
+	var run_before := GameState.run
+	(scene.get_node("%NewGameButton") as Button).pressed.emit()
+	(scene.get_node("%CampaignBackButton") as Button).pressed.emit()
+	assert_bool((scene.get_node("%Buttons") as Control).visible).is_true()
+	assert_bool((scene.get_node("%CampaignChoice") as Control).visible).is_false()
+	assert_bool((scene.get_node("%NewGameButton") as Button).has_focus()).is_true()
+	(scene.get_node("%NewGameButton") as Button).pressed.emit()
+	runner.simulate_action_pressed("ui_cancel")
+	await runner.simulate_frames(2)
+	assert_bool((scene.get_node("%CampaignChoice") as Control).visible).is_false()
+	assert_object(GameState.run).is_same(run_before)
+
+
 func test_new_game_without_a_save_starts_at_the_first_passage() -> void:
 	var runner := scene_runner("res://scenes/menu/menu.tscn")
 	await runner.simulate_frames(2)
 	_record_scene_changes()
 	(runner.scene().get_node("%NewGameButton") as Button).pressed.emit()
+	_campaign_button(runner, &"freeport").pressed.emit()
 	# Pas de confirmation : rien à écraser. La partie commence au début.
 	assert_bool((runner.scene().get_node("%ConfirmDialog") as ConfirmationDialog).visible).is_false()
-	assert_str(GameState.run.passage_id).is_equal(GameState.campaign.first_passage)
+	assert_str(GameState.campaign.id).is_equal("freeport")
+	assert_str(GameState.run.passage_id).is_equal("docks")
 	assert_int(GameState.party.size()).is_equal(GameState.party_definitions().size())
 	await _wait_for_scene_change()
 	assert_array(_opened).contains_exactly([SceneRouter.STORY])
@@ -357,6 +420,7 @@ func test_new_game_over_a_save_asks_before_starting() -> void:
 	await runner.simulate_frames(2)
 	_record_scene_changes()
 	(runner.scene().get_node("%NewGameButton") as Button).pressed.emit()
+	_campaign_button(runner, &"goblins").pressed.emit()
 	var confirm: ConfirmationDialog = runner.scene().get_node("%ConfirmDialog")
 	assert_bool(confirm.visible).is_true()
 	assert_object(confirm.theme).is_same(ScreenFilter.window_theme)
@@ -367,3 +431,12 @@ func test_new_game_over_a_save_asks_before_starting() -> void:
 	assert_str(GameState.run.passage_id).is_equal(GameState.campaign.first_passage)
 	await _wait_for_scene_change()
 	assert_array(_opened).contains_exactly([SceneRouter.STORY])
+
+
+## Le bouton de la campagne `id` dans le choix de Nouvelle partie.
+func _campaign_button(runner: GdUnitSceneRunner, id: StringName) -> Button:
+	var title := GameState.registry.campaign(id).title
+	for button: Button in (runner.scene().get_node("%CampaignButtons") as Control).get_children():
+		if button.text == title:
+			return button
+	return null

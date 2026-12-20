@@ -196,12 +196,15 @@ func dice(values: Array) -> void:
 	scripted.queue.assign(values)
 
 
-## Part du récit : une partie neuve de la campagne, arrivée au passage
+## Part du récit : une partie neuve de la campagne `campaign_id` (sans
+## elle, la première du menu), arrivée au passage
 ## `passage_id` (ses effets appliqués : objets, pièces, dangers à venir).
 ## Rend la partie, à régler dans `configure` (PV, bourse, drapeaux) avant
 ## que l'écran ne s'ouvre.
-func story(passage_id: StringName) -> StoryRun:
-	var campaign := DataRegistry.default().campaign
+func story(passage_id: StringName, campaign_id: StringName = &"") -> StoryRun:
+	var registry := DataRegistry.default()
+	var campaign := registry.campaigns[0] if campaign_id.is_empty() else registry.campaign(campaign_id)
+	assert(campaign != null, "Campagne inconnue : %s" % campaign_id)
 	var definitions: Array[CharacterDef] = []
 	for id in campaign.party:
 		definitions.append(DataRegistry.default().character(id))
@@ -219,6 +222,7 @@ func story_run() -> StoryRun:
 func _start_story() -> void:
 	var game_state := root.get_node("GameState")
 	game_state.set("run", _story_run)
+	game_state.set("campaign", _story_run.campaign)
 	game_state.set("story_completed", false)
 	game_state.set("story_dice", scripted)
 	var router := root.get_node("SceneRouter")

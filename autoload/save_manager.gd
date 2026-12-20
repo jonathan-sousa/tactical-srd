@@ -19,7 +19,7 @@ enum Status { NONE, OK, CORRUPT, UNKNOWN_VERSION }
 
 ## Script de l'autoload GameState, pour typer la partie sauvegardée.
 const GameStateScript := preload("res://autoload/game_state.gd")
-const CURRENT_VERSION := 7
+const CURRENT_VERSION := 8
 const DEFAULT_PATH := "user://save_1.json"
 
 ## En v1, seul le Guerrier niveau 1 existait, avec 2 utilisations de Second
@@ -33,6 +33,9 @@ const V4_ROGUE_HP := 10
 ## (étape vide) s'arrête sur le dernier passage.
 const V6_RENAMED_STEPS: Dictionary[String, String] = {"goblin_ambush": "intro"}
 const V6_LAST_PASSAGE := "victory"
+## En v8, la sauvegarde retient sa campagne : avant, il n'y avait que celle
+## des gobelins.
+const V7_CAMPAIGN := "goblins"
 
 var path := DEFAULT_PATH
 var status: Status = Status.NONE
@@ -48,6 +51,7 @@ var _migrations: Dictionary[int, Callable] = {
 	4: _migrate_v4_to_v5,
 	5: _migrate_v5_to_v6,
 	6: _migrate_v6_to_v7,
+	7: _migrate_v7_to_v8,
 }
 
 
@@ -222,12 +226,24 @@ func _migrate_v6_to_v7(raw: Dictionary) -> Dictionary:
 	return migrated
 
 
+## v8 : la campagne de la partie (CampaignDef.id).
+func _migrate_v7_to_v8(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["campaign"] = V7_CAMPAIGN
+	migrated["version"] = 8
+	return migrated
+
+
 ## Renvoie une copie propre et typée, ou un dictionnaire vide si un champ
 ## manque ou n'a pas le bon type. Un personnage sauvegardé est toujours
 ## debout : on sauvegarde entre deux étapes (voir PartyMember.from_dict).
 func _validate(raw: Dictionary) -> Dictionary:
 	var completed: Variant = raw.get("story_completed", false)
 	if typeof(completed) != TYPE_BOOL:
+		return {}
+	# Que la campagne existe encore, GameState.restore le vérifie.
+	var campaign: Variant = raw.get("campaign")
+	if typeof(campaign) != TYPE_STRING or (campaign as String).is_empty():
 		return {}
 	var story := _validate_story(raw.get("story"))
 	if story.is_empty():
@@ -245,6 +261,7 @@ func _validate(raw: Dictionary) -> Dictionary:
 	return {
 		"version": CURRENT_VERSION,
 		"saved_at": saved_at if typeof(saved_at) == TYPE_STRING else "",
+		"campaign": campaign,
 		"story_completed": completed,
 		"story": story,
 		"known_monsters": (known as Array).duplicate(),
@@ -292,7 +309,8 @@ static func _is_name_list(raw: Variant) -> bool:
 
 
 ## Remet la partie sauvegardée dans GameState. Faux si la sauvegarde ne
-## correspond plus aux données du jeu (passage disparu, groupe différent).
+## correspond plus aux données du jeu (campagne ou passage disparu, groupe
+## différent).
 func restore_into(game: GameStateScript) -> bool:
 	if status != Status.OK:
 		return false
@@ -303,6 +321,7 @@ func restore_into(game: GameStateScript) -> bool:
 			data["story_completed"],
 			_known_from(data["known_monsters"]),
 			data["story_dice"],
+			StringName(data["campaign"]),
 		)
 	)
 	if not restored:
@@ -319,6 +338,7 @@ static func snapshot(game: GameStateScript) -> Dictionary:
 	return {
 		"version": CURRENT_VERSION,
 		"saved_at": Time.get_datetime_string_from_system(true) + "Z",
+		"campaign": str(game.campaign.id),
 		"story_completed": game.story_completed,
 		"story": game.run.to_dict(),
 		"known_monsters": _known_to(game.known_monsters),

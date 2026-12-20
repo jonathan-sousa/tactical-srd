@@ -5,6 +5,8 @@
 ##
 ## - `--seed=N` : graine des dés du combat. Même graine, même partie.
 ## - `--speed=N` : accélère tout le jeu (Engine.time_scale), 1 par défaut.
+## - `--campaign=id` : la campagne jouée (CampaignDef.id) ; sans elle, la
+##   première du menu.
 ##
 ## Rejeu d'un combat enregistré (voir CombatRecord) :
 ##
@@ -40,6 +42,8 @@ var seed_value := 0
 ## vides hors escarmouche.
 var encounter_id: StringName = &""
 var party_ids: Array[StringName] = []
+## Campagne de la partie (option `--campaign`) ; vide : la première du menu.
+var campaign_id: StringName = &""
 var speed := 1.0
 ## Vrai une fois la partie lancée : au retour au menu, le mode démo quitte.
 var game_started := false
@@ -59,6 +63,7 @@ func _ready() -> void:
 	if not enabled:
 		return
 	seed_value = options["seed"]
+	campaign_id = options["campaign"]
 	speed = options["speed"]
 	Engine.time_scale = speed
 	SaveManager.path = AUTOPLAY_SAVE_PATH
@@ -71,7 +76,9 @@ func _ready() -> void:
 ## Lit les arguments du mode démo. Sans `--autoplay`, le mode est éteint.
 static func parse(args: PackedStringArray) -> Dictionary:
 	var party: Array[StringName] = []
-	var options := {"enabled": false, "seed": 0, "speed": 1.0, "replay": "", "encounter": &"", "party": party}
+	var options := {
+		"enabled": false, "seed": 0, "speed": 1.0, "replay": "", "encounter": &"", "party": party, "campaign": &""
+	}
 	for arg in args:
 		if arg == "--autoplay":
 			options["enabled"] = true
@@ -79,6 +86,8 @@ static func parse(args: PackedStringArray) -> Dictionary:
 			options["seed"] = arg.trim_prefix("--seed=").to_int()
 		elif arg.begins_with("--encounter="):
 			options["encounter"] = StringName(arg.trim_prefix("--encounter="))
+		elif arg.begins_with("--campaign="):
+			options["campaign"] = StringName(arg.trim_prefix("--campaign="))
 		elif arg.begins_with("--party="):
 			for id in arg.trim_prefix("--party=").split(",", false):
 				party.append(StringName(id))
