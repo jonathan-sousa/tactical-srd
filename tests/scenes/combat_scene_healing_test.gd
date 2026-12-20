@@ -35,7 +35,7 @@ func test_cure_wounds_heals_the_ally_who_is_clicked() -> void:
 	var fighter := _fighter()
 	fighter.hp = 2
 	_hud().refresh()
-	_runner.simulate_key_pressed(KeyMap.SPELL_KEYS[1])
+	_runner.simulate_key_pressed(KeyMap.SPELL_KEYS[2])
 	await _runner.simulate_frames(2)
 	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.MAGIC)
 	assert_str(_hint()).contains("Soins : %s" % Texts.HEALING_AIM_STEP)
@@ -57,7 +57,7 @@ func test_the_cleric_can_heal_their_own_wounds() -> void:
 	await _start_with_cleric([1, 1])
 	_cleric().hp = 3
 	_hud().refresh()
-	_spell_button(2).pressed.emit()
+	_spell_button(3).pressed.emit()
 	await _runner.simulate_frames(1)
 	assert_array(_board().aim_cells).contains_exactly([_cleric().cell])
 	_flows().on_cell_clicked(_cleric().cell)
@@ -71,7 +71,7 @@ func test_healing_a_downed_ally_wakes_them_up() -> void:
 	var fighter := _fighter()
 	fighter.hp = 0
 	_hud().refresh()
-	_spell_button(2).pressed.emit()
+	_spell_button(3).pressed.emit()
 	await _runner.simulate_frames(1)
 	_flows().on_cell_clicked(fighter.cell)
 	await _settle()
@@ -83,18 +83,18 @@ func test_healing_word_costs_the_bonus_action_and_its_slot_is_the_only_one() -> 
 	await _start_with_cleric([1, 1])
 	_fighter().hp = 2
 	_hud().refresh()
-	_spell_button(2).mouse_entered.emit()
+	_spell_button(3).mouse_entered.emit()
 	await _runner.simulate_frames(1)
 	assert_str(_action_tip().text()).contains(Texts.COST_BONUS.to_lower())
-	_spell_button(2).pressed.emit()
+	_spell_button(3).pressed.emit()
 	await _runner.simulate_frames(1)
 	_flows().on_cell_clicked(_fighter().cell)
 	await _settle()
 	assert_bool(_state().bonus_action_used).is_true()
 	assert_bool(_state().action_used).is_false()
 	# L'action reste, mais pas un second emplacement.
-	assert_bool(_spell_button(1).disabled).is_true()
-	_spell_button(1).mouse_entered.emit()
+	assert_bool(_spell_button(2).disabled).is_true()
+	_spell_button(2).mouse_entered.emit()
 	await _runner.simulate_frames(1)
 	assert_str(_action_tip().text()).contains(Texts.reason(Action.SPELL_SLOT_ALREADY_USED))
 
@@ -129,12 +129,34 @@ func test_the_first_cure_wounds_takes_no_slot() -> void:
 	await _start_with_cleric([1, 1], true)
 	_fighter().hp = 2
 	_hud().refresh()
-	_spell_button(1).mouse_entered.emit()
+	_spell_button(2).mouse_entered.emit()
 	await _runner.simulate_frames(1)
 	assert_str(_action_tip().text()).contains(Texts.SPELL_FREE_CAST % "Magic Initiate (Clerc)")
-	_spell_button(1).pressed.emit()
+	_spell_button(2).pressed.emit()
 	await _runner.simulate_frames(1)
 	_flows().on_cell_clicked(_fighter().cell)
 	await _settle()
 	assert_int(_cleric().uses_left(Feature.SPELLCASTING)).is_equal(2)
 	assert_str(_log_text()).contains("Thorgrim lance Soins sur Guerrier (Magic Initiate, sans emplacement) : +5 PV")
+
+
+func test_sacred_flame_aims_at_an_enemy_and_shows_the_chance_to_fail() -> void:
+	# Sauvegarde du gobelin : 5 + 2 = 7 contre DD 13, ratée ; 1d8 : 6.
+	await _start_with_cleric([5, 6])
+	var goblin: Combatant = _state().living_enemies_of(_cleric())[0]
+	# Au loin (65 ft), il est hors de portée : on le rapproche (son pion,
+	# lui, reste où il était).
+	goblin.cell = Vector2i(6, 3)
+	_hud().refresh()
+	_spell_button(1).pressed.emit()
+	await _runner.simulate_frames(1)
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.MAGIC)
+	_hover().on_cell_hovered(goblin.cell)
+	await _runner.simulate_frames(1)
+	assert_str(_tooltip().text()).contains("Rate sa sauvegarde de Dextérité (DD 13) à 50 %")
+	_flows().on_cell_clicked(goblin.cell)
+	await _settle()
+	assert_int(goblin.hp).is_equal(goblin.definition.max_hp - 6)
+	assert_int(_cleric().uses_left(Feature.SPELLCASTING)).is_equal(2)
+	assert_str(_log_text()).contains("Thorgrim lance Flamme sacrée sur Gobelin")
+	assert_str(_log_text()).contains("Flamme sacrée : 6 = 6 dégâts radiants.")

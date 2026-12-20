@@ -124,9 +124,15 @@ static func ready_spells(state: CombatState, actor: Combatant) -> Array[SpellDef
 ## Un sort se prépare s'il se lance par une action (SRD « Ready » : « a
 ## casting time of an action ») et vise l'ennemi qui déclenche : ni sort de
 ## zone (il faudrait choisir sa direction au déclencheur), ni soins (les
-## déclencheurs sont ceux d'un ennemi). Voir docs/rules-deviations.md.
+## déclencheurs sont ceux d'un ennemi), ni sort à sauvegarde sur une cible
+## (Flamme sacrée). Voir docs/rules-deviations.md.
 static func can_ready(p_spell: SpellDef) -> bool:
-	return p_spell.casting_time == SpellDef.CastingTime.ACTION and not p_spell.has_area() and not p_spell.is_healing()
+	return (
+		p_spell.casting_time == SpellDef.CastingTime.ACTION
+		and not p_spell.has_area()
+		and not p_spell.is_healing()
+		and not p_spell.has_target_save()
+	)
 
 
 func _cost(_state: CombatState) -> Cost:

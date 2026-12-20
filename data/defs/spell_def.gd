@@ -7,7 +7,9 @@
 ## - une zone d'effet où chaque créature fait un jet de sauvegarde (Mains
 ##   brûlantes, Vague tonnante, voir AreaSpells) ;
 ## - des soins sur une créature (Soins, Mot de guérison, Épargner les
-##   mourants, voir HealingSpells).
+##   mourants, voir HealingSpells) ;
+## - un jet de sauvegarde d'une créature visée (Flamme sacrée, voir
+##   SaveSpells).
 ## Un sort d'une autre forme apportera ses champs et ses règles.
 class_name SpellDef
 extends Resource
@@ -56,6 +58,9 @@ enum CastingTime { ACTION, BONUS_ACTION, REACTION }
 ## (SpellcastingFeature.save_dc) : un échec, tous les dégâts ; une réussite,
 ## la moitié.
 @export var save_ability: Abilities.Ability = Abilities.Ability.DEXTERITY
+## Une créature visée fait la sauvegarde `save_ability` (Flamme sacrée,
+## voir SaveSpells), sans jet d'attaque ni zone.
+@export var targeted: bool = false
 ## Poussée en pieds, en s'éloignant du lanceur, d'une créature qui rate sa
 ## sauvegarde (Vague tonnante) ; 0 pour aucune.
 @export var push_feet: int = 0
@@ -82,6 +87,11 @@ func has_attack_roll() -> bool:
 
 func has_area() -> bool:
 	return area_feet > 0
+
+
+## Une créature visée fait une sauvegarde (voir SaveSpells).
+func has_target_save() -> bool:
+	return targeted and not has_attack_roll() and not has_area()
 
 
 ## Un sort qui rend des PV ou stabilise (voir HealingSpells) : une seule

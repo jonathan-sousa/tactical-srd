@@ -40,6 +40,8 @@ func on_cell_hovered(cell: Vector2i) -> void:
 			_hover_spell_target(spell, session.state.combatant_at(cell))
 		elif spell.is_healing():
 			_hover_healing_target(spell, session.state.combatant_at(cell))
+		elif spell.has_target_save():
+			_hover_save_target(spell, session.state.combatant_at(cell))
 		return
 	var shown := PlayerOptions.enemy_token_at(session, cell)
 	if shown != null:
@@ -207,6 +209,23 @@ func _hover_spell_target(spell: SpellDef, target: Combatant) -> void:
 	if GridPathfinder.chebyshev(session.player.cell, target.cell) > 1:
 		session.board.aim = [session.player.cell, target.cell]
 	session.board.cover_marks = estimate.cover_cells
+	session.tooltip.keep_clear = _cells_rect([session.player.cell, target.cell])
+	_show_unit_tooltip(target, body, true)
+
+
+## Visée d'un sort à sauvegarde (Flamme sacrée) : la bulle de la créature
+## dit sa chance de rater et les dégâts (SaveSpells).
+func _hover_save_target(spell: SpellDef, target: Combatant) -> void:
+	if target == null or not CastSpellAction.validate_target(session.state, session.player, spell, target).is_empty():
+		_set_cursor(Input.CURSOR_FORBIDDEN)
+		return
+	_set_cursor(Input.CURSOR_POINTING_HAND)
+	var body := Texts.unit_body(
+		target, Effects.effects_on(session.state, target), GridPathfinder.chebyshev(session.player.cell, target.cell)
+	)
+	body += "\n" + HudTexts.save_spell_preview(session.state, session.player, spell, target)
+	if GridPathfinder.chebyshev(session.player.cell, target.cell) > 1:
+		session.board.aim = [session.player.cell, target.cell]
 	session.tooltip.keep_clear = _cells_rect([session.player.cell, target.cell])
 	_show_unit_tooltip(target, body, true)
 

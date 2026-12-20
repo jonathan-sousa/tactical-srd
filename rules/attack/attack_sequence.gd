@@ -54,6 +54,10 @@ static func begin(
 		events.append(EffectEndedEvent.new(attacker, Effect.SAPPED))
 	if Effects.remove_effect_from(state, target, Effect.VEXED, attacker):
 		events.append(EffectEndedEvent.new(target, Effect.VEXED))
+	# Éclair traçant : l'avantage ne sert qu'à la prochaine attaque, de qui
+	# que ce soit.
+	if Effects.remove_effect(state, target, Effect.GUIDED):
+		events.append(EffectEndedEvent.new(target, Effect.GUIDED))
 	# Aider : la distraction ne sert qu'à une attaque.
 	if (
 		advantage.advantages.has(AdvantageResolver.TARGET_DISTRACTED)

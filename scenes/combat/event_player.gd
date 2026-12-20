@@ -131,6 +131,7 @@ func _register_handlers() -> void:
 				InfluenceAttemptedEvent: _on_influence_attempted,
 				MagicMissileCastEvent: _on_magic_missile_cast,
 				AreaSpellCastEvent: _on_area_spell_cast,
+				SaveSpellCastEvent: _on_save_spell_cast,
 				SpellDamageRolledEvent: _on_spell_damage_rolled,
 				SpellHealedEvent: _on_spell_healed,
 				ShieldCastEvent: _on_shield_cast,
@@ -216,6 +217,15 @@ func _on_area_spell_cast(event: AreaSpellCastEvent) -> void:
 	_board.area_cells = event.cells
 	if event.targets.is_empty():
 		get_tree().create_timer(AREA_EMPTY_SECONDS).timeout.connect(_clear_area)
+	view_changed.emit()
+
+
+## Sort à sauvegarde sur une créature : sa ligne et sa carte ; la
+## sauvegarde et les dégâts suivent.
+func _on_save_spell_cast(event: SaveSpellCastEvent) -> void:
+	_log.add_line(LogTexts.save_spell_cast_line(event))
+	_roll_card.show_roll(RollCardTexts.line_only(LogTexts.save_spell_cast_line(event), _is_ours(event.combatant)))
+	AudioManager.play(AudioManager.SWING)
 	view_changed.emit()
 
 

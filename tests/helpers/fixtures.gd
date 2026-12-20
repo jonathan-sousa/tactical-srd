@@ -288,6 +288,27 @@ static func shocking_grasp() -> SpellDef:
 	)
 
 
+## Flamme sacrée, conforme à data/spells/sacred_flame.tres : sort mineur,
+## 60 ft, sauvegarde de Dextérité, 1d8 radiants.
+static func sacred_flame() -> SpellDef:
+	var spell := _cantrip(
+		&"sacred_flame", "Flamme sacrée", 60, SpellDef.Attack.NONE, "1d8", DamageType.Type.RADIANT, &""
+	)
+	spell.targeted = true
+	spell.save_ability = Abilities.Ability.DEXTERITY
+	return spell
+
+
+## Éclair traçant, conforme à data/spells/guiding_bolt.tres : niveau 1,
+## attaque de sort à distance, 120 ft, 4d6 radiants, la cible éclairée.
+static func guiding_bolt() -> SpellDef:
+	var spell := _cantrip(
+		&"guiding_bolt", "Éclair traçant", 120, SpellDef.Attack.RANGED, "4d6", DamageType.Type.RADIANT, Effect.GUIDED
+	)
+	spell.level = 1
+	return spell
+
+
 static func _cantrip(
 	id: StringName,
 	display_name: String,
@@ -667,7 +688,8 @@ static func malevir_lvl1() -> CharacterDef:
 ## Thorgrim, Clerc nain (Ordre divin : Protecteur), historique Acolyte,
 ## conforme à data/characters/thorgrim_lvl1.tres : tableau standard du Clerc,
 ## +2 SAG et +1 CHA (Acolyte), cotte de mailles et épée longue ; Épargner les
-## mourants, Mot de guérison, et Soins par Magic Initiate (Clerc) ; +1 PV
+## mourants, Flamme sacrée, Mot de guérison, Éclair traçant, et Soins par
+## Magic Initiate (Clerc) ; +1 PV
 ## (Robustesse naine).
 static func thorgrim_lvl1() -> CharacterDef:
 	var definition := CharacterDef.new()
@@ -690,7 +712,7 @@ static func thorgrim_lvl1() -> CharacterDef:
 	definition.background = "Acolyte"
 	definition.weapon_training = [CharacterDef.SIMPLE_WEAPONS, CharacterDef.MARTIAL_WEAPONS]
 	definition.features = features([Feature.SPELLCASTING, Feature.MAGIC_INITIATE_CLERIC, Feature.DWARVEN_TOUGHNESS])
-	definition.spells = [spare_the_dying(), cure_wounds(), healing_word()]
+	definition.spells = [spare_the_dying(), sacred_flame(), cure_wounds(), healing_word(), guiding_bolt()]
 	definition.spellcasting_ability = Abilities.Ability.WISDOM
 	definition.skill_bonuses = {
 		CharacterDef.INSIGHT: 5, CharacterDef.MEDICINE: 5, CharacterDef.PERSUASION: 3, CharacterDef.RELIGION: 2

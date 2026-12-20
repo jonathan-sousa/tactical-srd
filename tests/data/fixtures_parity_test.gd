@@ -86,6 +86,8 @@ func test_fixture_items_match_the_game_items() -> void:
 		Fixtures.healing_word(),
 		Fixtures.spare_the_dying(),
 		Fixtures.shield(),
+		Fixtures.sacred_flame(),
+		Fixtures.guiding_bolt(),
 	]:
 		built[item.get(&"id")] = item
 	var written: Dictionary[StringName, Resource] = {}

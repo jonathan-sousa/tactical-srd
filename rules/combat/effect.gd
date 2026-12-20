@@ -66,6 +66,10 @@ const READIED := &"readied"
 ## Bouclier : +5 à la CA (ShieldSpell) et aucun dégât de Projectile
 ## magique, jusqu'au début de son prochain tour (`source` est le lanceur).
 const SHIELDED := &"shielded"
+## Éclair traçant : la prochaine attaque contre ce combattant a l'avantage,
+## qui que soit l'attaquant, avant la fin du prochain tour de `source`, le
+## lanceur.
+const GUIDED := &"guided"
 
 var id: StringName
 ## Combattant qui subit l'effet.
