@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/character_def.gd" id="1_belko"]
+[ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="2_belko"]
+[ext_resource type="Resource" path="res://data/weapons/dagger.tres" id="3_belko"]
+[ext_resource type="Texture2D" path="res://assets/sprites/belko.png" id="9_sprite"]
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="20_feature"]
+[ext_resource type="Resource" path="res://data/features/spellcasting.tres" id="21_spellcasting"]
+[ext_resource type="Script" path="res://data/defs/spell_def.gd" id="30_spell"]
+[ext_resource type="Resource" path="res://data/spells/fire_bolt.tres" id="31_fire_bolt"]
+
+[resource]
+script = ExtResource("1_belko")
+id = &"belko"
+sprite = ExtResource("9_sprite")
+display_name = "Belko"
+strength = 11
+dexterity = 12
+constitution = 10
+wisdom = 11
+charisma = 14
+max_hp = 9
+armor_class = 12
+initiative_bonus = 1
+weapons = Array[ExtResource("2_belko")]([ExtResource("3_belko")])
+monster = true
+features = Array[ExtResource("20_feature")]([ExtResource("21_spellcasting")])
+spells = Array[ExtResource("30_spell")]([ExtResource("31_fire_bolt")])
+spellcasting_ability = 5

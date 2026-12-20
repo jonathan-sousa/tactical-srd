@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/handouts/rittoro_address.tres" id="8_rittoro_address"]
+[ext_resource type="Resource" path="res://data/weapons/lucius_dagger.tres" id="9_item"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Leur chef s'effondre, et les Boucliers jaunes détalent sans demander leur reste, l'arbalétrier du toit le premier. Le chef, lui, gît sur les pavés : il respire encore. Un des siens l'a appelé Rittoro."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Dans ses poches, un bout de parchemin portant une adresse, et une dague au manche d'ivoire, un « L » gravé sur la poignée."
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+kind = 8
+handout = ExtResource("8_rittoro_address")
+
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("3_effect")
+kind = 2
+item = ExtResource("9_item")
+to = &"alaina_lvl1"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"ambush_aftermath"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"shields_routed"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1"), SubResource("Effect_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

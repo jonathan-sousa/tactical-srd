@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Vous laissez Rittoro à la garde, qui arrive enfin, et rentrez à la Plume du Lettré. Votre enquête dérange quelqu'un, et ce quelqu'un a de l'or pour vous faire taire."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Ici s'arrête, pour cette version, l'histoire du bibliothécaire disparu. La suite viendra : le Goéland noir, une maison murée, et ce qu'elle cache."
+
+[resource]
+script = ExtResource("1_passage")
+id = &"part_two_end"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])

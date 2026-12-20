@@ -34,4 +34,8 @@ extends Resource
 ## hors de combat (mort, assommé) : le combat est gagné. 0 : ils se battent
 ## jusqu'au dernier. Décision de MJ (le SRD laisse le moral au MJ).
 @export var flee_threshold: int = 0
+## Le chef : dès qu'un ennemi de cette fiche est hors de combat (mort,
+## assommé), ceux qui tiennent encore debout s'enfuient. Aucun : pas de
+## chef. Les Boucliers jaunes tiennent jusqu'à la chute de Rittoro.
+@export var leader: CharacterDef
 @export var enemies: Array[EnemyPlacement] = []

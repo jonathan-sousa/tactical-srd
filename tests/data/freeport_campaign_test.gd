@@ -1,7 +1,7 @@
 ## La campagne de Freeport (docs/freeport-decoupage.md), parties I et II :
 ## l'arrivée sur les quais, la presse, la défaite qui mène à la cale, l'offre
 ## d'Egil, ses réponses, la Plume du Lettré, puis l'enquête (la maison de
-## Lucius, le Bloody Vengeance, le temple).
+## Lucius, le Bloody Vengeance, le temple) et les Boucliers jaunes.
 extends GdUnitTestSuite
 
 var _registry: DataRegistry
@@ -97,7 +97,7 @@ func test_the_inn_sells_rumors_and_a_long_rest() -> void:
 
 
 ## L'enquête : trois lieux, une visite chacun, et le phare, où il n'y a rien.
-## Le soir ne tombe qu'une fois les trois lieux vus.
+## Le soir, et l'embuscade, ne tombent qu'une fois les trois lieux vus.
 func test_the_investigation_visits_three_places_before_sunset() -> void:
 	var run := _start()
 	run.enter(&"investigation")
@@ -108,7 +108,6 @@ func test_the_investigation_visits_three_places_before_sunset() -> void:
 		run.enter(&"investigation")
 		assert_bool(_targets(run).has(place)).override_failure_message(place).is_false()
 	assert_array(_targets(run)).contains_exactly(["lighthouse", "sunset"])
-	assert_bool(_campaign.passage(&"sunset").is_end()).is_true()
 	assert_str(_campaign.passage(&"lighthouse").choices[0].target).is_equal("investigation")
 
 
@@ -168,6 +167,44 @@ func test_the_bloody_vengeance_stays_a_story() -> void:
 	assert_array(_targets(run)).contains_exactly(["wharf"])
 	run.enter(&"wharf_left")
 	assert_array(run.flags).is_empty()
+
+
+## Scène 9 : au coucher du soleil, les Boucliers jaunes tendent une
+## embuscade ; ils frappent pour tuer et fuient à la chute de Rittoro. Perdu,
+## l'histoire s'arrête (pas de passage de défaite).
+func test_the_yellow_shields_ambush_at_sunset() -> void:
+	var sunset := _campaign.passage(&"sunset")
+	var ambush := _registry.encounter(&"yellow_shields")
+	assert_object(sunset.encounter).is_same(ambush)
+	assert_bool(ambush.ambush).is_true()
+	assert_bool(ambush.lethal).is_true()
+	assert_object(ambush.leader).is_same(_registry.character(&"rittoro"))
+	assert_str(sunset.victory_passage).is_equal("shields_routed")
+	assert_str(sunset.defeat_passage).is_empty()
+	var ids: Array[String] = []
+	for placement in ambush.enemies:
+		ids.append(str(placement.character.id))
+	assert_array(ids).contains_exactly_in_any_order(
+		["rittoro", "yellow_shield", "yellow_shield", "belko", "yellow_shield_archer", "yellow_shield_archer"]
+	)
+
+
+## Sur Rittoro, l'adresse du Goéland noir et la dague de Lucius (une fois) ;
+## Intimidation DD 10 : il nomme Enzo.
+func test_rittoro_carries_an_address_and_lucius_dagger() -> void:
+	var run := _start()
+	run.enter(&"shields_routed")
+	assert_array(run.handouts).contains_exactly([&"rittoro_address"])
+	assert_bool(run.carries(&"lucius_dagger")).is_true()
+	run.enter(&"ambush_aftermath")
+	var question := run.choices()[0]
+	assert_str(question.skill).is_equal(CharacterDef.INTIMIDATION)
+	assert_int(question.dc).is_equal(10)
+	run.enter(StringName(question.success_passage))
+	assert_bool(run.flags.has(&"enzo_named")).is_true()
+	run.enter(&"ambush_aftermath")
+	assert_array(_targets(run)).contains_exactly(["part_two_end"])
+	assert_bool(_campaign.passage(&"part_two_end").is_end()).is_true()
 
 
 ## Scène 8 : Milos refuse l'accès au grand prêtre, mais répond à neuf
