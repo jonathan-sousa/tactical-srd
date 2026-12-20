@@ -1,5 +1,6 @@
 ## La campagne de Freeport (docs/freeport-decoupage.md), partie I : l'arrivée
-## sur les quais, la presse, la défaite qui mène à la cale, l'offre d'Egil.
+## sur les quais, la presse, la défaite qui mène à la cale, l'offre d'Egil,
+## ses réponses et la Plume du Lettré.
 extends GdUnitTestSuite
 
 var _registry: DataRegistry
@@ -44,16 +45,70 @@ func test_the_press_gang_leads_to_egil_win_or_lose() -> void:
 		assert_str(passage.defeat_passage).is_equal("ship_hold")
 	for id: StringName in [&"press_routed", &"ship_hold"]:
 		assert_str(_campaign.passage(id).choices[0].target).override_failure_message(id).is_equal("egil_offer")
-	assert_bool(_campaign.passage(&"egil_offer").is_end()).is_true()
 
 
-## Débarqués sans le sou : la bourse commence vide, et rien ne la remplit
-## avant l'offre d'Egil.
-func test_the_party_arrives_penniless() -> void:
+## Scène 3 : débarqués sans le sou, le groupe ne reçoit d'or que d'Egil, dix
+## pièces chacun quand il accepte. Refuser ne fait que remettre l'offre au
+## lendemain.
+func test_egil_pays_ten_gold_each_on_acceptance() -> void:
+	assert_int(_start().gold).is_equal(0)
+	for passage in _campaign.passages:
+		for effect in passage.effects:
+			if effect.kind == StoryEffect.Kind.GAIN_GOLD:
+				assert_str(passage.id).is_equal("offer_accepted")
+				assert_int(effect.gold).is_equal(40)
+	var declined := _campaign.passage(&"offer_declined").choices
+	assert_int(declined.size()).is_equal(1)
+	assert_str(declined[0].target).is_equal("offer_accepted")
+
+
+## Cinq questions, une réponse chacune, puis elles disparaissent ; Intuition
+## (DD 10) dit qu'Egil est sincère. Une fois engagé, on suit Egil à l'auberge.
+func test_each_question_to_egil_is_asked_once() -> void:
+	var run := _start()
+	run.enter(&"egil_questions")
+	assert_int(_questions(run).size()).is_equal(5)
+	run.choose(run.choices()[0], 0, Dice.seeded(1))
+	run.choose(run.choices()[0], 0, Dice.seeded(1))
+	assert_str(run.passage_id).is_equal("egil_questions")
+	assert_int(_questions(run).size()).is_equal(4)
+	var judge: ChoiceDef = run.choices().filter(func(choice: ChoiceDef) -> bool: return not choice.skill.is_empty())[0]
+	assert_str(judge.skill).is_equal(CharacterDef.INSIGHT)
+	assert_int(judge.dc).is_equal(10)
+	assert_bool(_texts(run).has("Suivre Egil jusqu'à la Plume du Lettré")).is_false()
+	run.flags.append(&"hired")
+	assert_bool(_texts(run).has("Suivre Egil jusqu'à la Plume du Lettré")).is_true()
+	assert_bool(_texts(run).has("Accepter l'offre")).is_false()
+
+
+## Scène 4 et 5 : à l'auberge, une tournée (1 po) pour les rumeurs, une fois
+## (Persuasion DD 10) ; une chambre (1 po) pour un repos long.
+func test_the_inn_sells_rumors_and_a_long_rest() -> void:
+	var choices := _campaign.passage(&"inn").choices
+	assert_str(choices[0].skill).is_equal(CharacterDef.PERSUASION)
+	assert_int(choices[0].dc).is_equal(10)
+	assert_int(choices[0].cost).is_equal(1)
+	assert_int(choices[1].cost).is_equal(1)
+	assert_str(choices[1].target).is_equal("inn_night")
+	var rest := _campaign.passage(&"inn_night").effects
+	assert_bool(rest.any(func(effect: StoryEffect) -> bool: return effect.kind == StoryEffect.Kind.LONG_REST)).is_true()
+	assert_int(_campaign.passage(&"rumors_heard").lines.size()).is_equal(6)
+	assert_bool(_campaign.passage(&"investigation").is_end()).is_true()
+
+
+func _start() -> StoryRun:
 	var definitions: Array[CharacterDef] = []
 	for id in _campaign.party:
 		definitions.append(_registry.character(id))
-	assert_int(StoryRun.start(_campaign, definitions).gold).is_equal(0)
-	for passage in _campaign.passages:
-		for effect in passage.effects:
-			assert_int(effect.kind).is_not_equal(StoryEffect.Kind.GAIN_GOLD)
+	return StoryRun.start(_campaign, definitions)
+
+
+func _texts(run: StoryRun) -> Array[String]:
+	var texts: Array[String] = []
+	for choice in run.choices():
+		texts.append(choice.text)
+	return texts
+
+
+func _questions(run: StoryRun) -> Array[String]:
+	return _texts(run).filter(func(text: String) -> bool: return text.ends_with("?"))

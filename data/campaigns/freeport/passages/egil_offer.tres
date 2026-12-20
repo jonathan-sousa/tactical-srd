@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
 [ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
@@ -18,12 +19,23 @@ script = ExtResource("2_line")
 speaker = "Frère Egil"
 text = "Je vous offre cinquante pièces d'or chacun, dix maintenant et quarante une fois la mission accomplie, si vous retrouvez Lucius et le ramenez au temple. Je vous dirai tout ce que je sais, et je vous soignerai s'il le faut. Intéressés ?"
 
-[sub_resource type="Resource" id="Line_4"]
-script = ExtResource("2_line")
-speaker = "Narrateur"
-text = "Ici s'arrête, pour cette version, l'histoire du bibliothécaire disparu. La suite viendra : la réponse à frère Egil, les rumeurs de Freeport et l'enquête."
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Accepter l'offre"
+target = &"offer_accepted"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Poser des questions d'abord"
+target = &"lucius_story"
+
+[sub_resource type="Resource" id="Choice_3"]
+script = ExtResource("4_choice")
+text = "Refuser"
+target = &"offer_declined"
 
 [resource]
 script = ExtResource("1_passage")
 id = &"egil_offer"
-lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4")])
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2"), SubResource("Choice_3")])

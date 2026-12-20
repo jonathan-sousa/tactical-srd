@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Frère Egil"
+text = "Je connais Lucius depuis toujours : nous avons grandi tous deux au temple. Il est devenu bibliothécaire, moi prêtre. Mais il y a six ans, il a changé du jour au lendemain."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Frère Egil"
+text = "Mon ami de toujours était devenu un inconnu. Il posait d'étranges questions, ne se souvenait plus de notre amitié, et traitait le temple comme sa bibliothèque personnelle. Quelques mois plus tard, surpris à violer le sanctuaire, il en a été chassé. Peu après, il a quitté Freeport, et on ne l'a plus revu pendant quatre ans."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Frère Egil"
+text = "Puis il est revenu, redevenu lui-même. Il a supplié qu'on le reprenne au temple : il ne se souvenait de rien des cinq dernières années. Thuron, le grand prêtre, refusait tout net ; il a changé d'avis après un entretien seul à seul avec lui."
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+speaker = "Frère Egil"
+text = "Pendant huit ou neuf mois, ce fut comme avant. Puis il a pris une mine défaite : il dormait mal, quelque chose le troublait, sans qu'il dise quoi. Il s'est mis à poser mille questions sur ce qu'il était avant d'être chassé."
+
+[sub_resource type="Resource" id="Line_5"]
+script = ExtResource("2_line")
+speaker = "Frère Egil"
+text = "Il semblait au bord de la folie. Il y a deux jours, il n'est pas venu au temple. Sa maison était vide, je l'ai cherché partout. Les prêtres nient qu'il soit arrivé quoi que ce soit, mais je le sais : il est arrivé quelque chose à Lucius. Je veux que vous découvriez quoi."
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+flag = &"story_heard"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"egil_questions"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"lucius_story"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4"), SubResource("Line_5")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

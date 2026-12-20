@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Frère Egil"
+text = "Je comprends. L'offre tient : vous me trouverez au temple du dieu du Savoir."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Sans un sou en poche, la nuit tombe vite à Freeport, et elle est longue. Au matin, vous prenez le chemin du temple."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Accepter l'offre d'Egil"
+target = &"offer_accepted"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"offer_declined"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

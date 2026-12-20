@@ -9,17 +9,34 @@
 [ext_resource type="Resource" path="res://data/campaigns/freeport/passages/press_routed.tres" id="7_press_routed"]
 [ext_resource type="Resource" path="res://data/campaigns/freeport/passages/ship_hold.tres" id="8_ship_hold"]
 [ext_resource type="Resource" path="res://data/campaigns/freeport/passages/egil_offer.tres" id="9_egil_offer"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/offer_accepted.tres" id="10_offer_accepted"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/lucius_story.tres" id="11_lucius_story"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/egil_questions.tres" id="12_egil_questions"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/answer_travels.tres" id="13_answer_travels"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/answer_high_priest.tres" id="14_answer_high_priest"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/answer_house.tres" id="15_answer_house"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/answer_temple.tres" id="16_answer_temple"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/answer_lodging.tres" id="17_answer_lodging"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/egil_sincere.tres" id="18_egil_sincere"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/egil_unreadable.tres" id="19_egil_unreadable"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/offer_declined.tres" id="20_offer_declined"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/scholars_quill.tres" id="21_scholars_quill"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/inn.tres" id="22_inn"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/rumors_heard.tres" id="23_rumors_heard"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/rumors_missed.tres" id="24_rumors_missed"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/inn_night.tres" id="25_inn_night"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/passages/investigation.tres" id="26_investigation"]
 
 [resource]
 script = ExtResource("1_campaign")
 id = &"freeport"
 title = "Le bibliothécaire disparu"
-summary = "Freeport, cité marchande. Débarqués sans le sou, quatre aventuriers croisent un jeune prêtre inquiet pour un ami disparu. Quatre héros de niveau 1 ; pour l'instant, l'histoire s'arrête à l'offre du prêtre."
+summary = "Freeport, cité marchande. Débarqués sans le sou, quatre aventuriers croisent un jeune prêtre inquiet pour un ami disparu. Quatre héros de niveau 1 ; pour l'instant, l'histoire s'arrête au seuil de l'enquête."
 order = 1
 credits = "D'après « Death in Freeport », de Chris Pramas (© 2000, 2004, 2006 Green Ronin Publishing), édition True20. Le texte de l'aventure y est déclaré contenu ouvert (Open Game Content) et se reprend sous l'Open Game License 1.0a, dont le texte et les mentions de copyright suivent.\n\nNotre adaptation est elle aussi du contenu ouvert sous cette licence : les passages de la campagne (data/campaigns/freeport/), traduits et convertis aux règles du SRD 5.2.1, et les fiches tirées de l'aventure (la presse, ses racoleurs et leur chef). « Death in Freeport » et « Freeport: The City of Adventure » sont des marques de Green Ronin Publishing ; ce jeu n'est pas un produit de Green Ronin et n'est pas approuvé par elle."
 license_file = "res://LICENSES/OGL-1.0a.txt"
 party = Array[StringName]([&"thorgrim_lvl1", &"rollo_lvl1", &"alaina_lvl1", &"malevir_lvl1"])
 first_passage = &"docks"
-passages = Array[ExtResource("2_passage")]([ExtResource("4_docks"), ExtResource("5_stranger_seen"), ExtResource("6_press_gang"), ExtResource("7_press_routed"), ExtResource("8_ship_hold"), ExtResource("9_egil_offer")])
+passages = Array[ExtResource("2_passage")]([ExtResource("4_docks"), ExtResource("5_stranger_seen"), ExtResource("6_press_gang"), ExtResource("7_press_routed"), ExtResource("8_ship_hold"), ExtResource("9_egil_offer"), ExtResource("10_offer_accepted"), ExtResource("11_lucius_story"), ExtResource("12_egil_questions"), ExtResource("13_answer_travels"), ExtResource("14_answer_high_priest"), ExtResource("15_answer_house"), ExtResource("16_answer_temple"), ExtResource("17_answer_lodging"), ExtResource("18_egil_sincere"), ExtResource("19_egil_unreadable"), ExtResource("20_offer_declined"), ExtResource("21_scholars_quill"), ExtResource("22_inn"), ExtResource("23_rumors_heard"), ExtResource("24_rumors_missed"), ExtResource("25_inn_night"), ExtResource("26_investigation")])
 handouts = Array[ExtResource("3_handout")]([])
 defeat_message = "Les racoleurs ont eu raison de Thorgrim, Rollo, Alaina et Malevir. Freeport ne leur aura pas réussi… pour cette fois."
