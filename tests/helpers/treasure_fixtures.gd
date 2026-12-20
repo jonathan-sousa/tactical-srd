@@ -1,6 +1,7 @@
 ## Objets du trésor de *Mort à Freeport* (scène 15), construits dans le
 ## code comme ceux de Fixtures, et conformes à leur fiche (ce que vérifie
-## fixtures_parity_test) : la lance, la lance +1 et le bouclier +1.
+## fixtures_parity_test) : la lance, la lance +1, le bouclier +1 et la
+## potion de soins.
 extends RefCounted
 
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
@@ -37,3 +38,13 @@ static func shield_plus_one() -> ArmorDef:
 	armor.display_name = "Bouclier +1"
 	armor.magic_bonus = 1
 	return armor
+
+
+## Potion de soins, conforme à data/magic_items/potion_of_healing.tres.
+static func potion_of_healing() -> PotionDef:
+	var potion := PotionDef.new()
+	potion.id = &"potion_of_healing"
+	potion.display_name = "Potion de soins"
+	potion.short_name = "Potion"
+	potion.healing_dice = "2d4+2"
+	return potion

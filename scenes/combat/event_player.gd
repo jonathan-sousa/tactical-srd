@@ -135,6 +135,7 @@ func _register_handlers() -> void:
 				SaveSpellCastEvent: _on_save_spell_cast,
 				SpellDamageRolledEvent: _on_spell_damage_rolled,
 				SpellHealedEvent: _on_spell_healed,
+				PotionDrunkEvent: _on_potion_drunk,
 				ShieldCastEvent: _on_shield_cast,
 				BlessCastEvent: _on_bless_cast,
 				SpellStabilizedEvent: _on_spell_stabilized,
@@ -416,6 +417,20 @@ func _on_combatant_healed(event: CombatantHealedEvent) -> void:
 ## créature reste à terre : son effet le dit).
 func _on_spell_healed(event: SpellHealedEvent) -> void:
 	var line := LogTexts.spell_healed_line(event)
+	_log.add_line(line, LOG_HEAL_COLOR)
+	_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
+	_float(_tokens[event.target].position, "+%d" % event.amount, FLOAT_HEAL_COLOR)
+	AudioManager.play(AudioManager.HEAL)
+	if event.woke():
+		await _tokens[event.target].rise()
+	_tokens[event.target].refresh()
+	view_changed.emit()
+
+
+## Potion de soins : comme un sort de soins, la créature regagne des PV et
+## se relève si elle était à 0 PV.
+func _on_potion_drunk(event: PotionDrunkEvent) -> void:
+	var line := LogTexts.potion_drunk_line(event)
 	_log.add_line(line, LOG_HEAL_COLOR)
 	_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
 	_float(_tokens[event.target].position, "+%d" % event.amount, FLOAT_HEAL_COLOR)

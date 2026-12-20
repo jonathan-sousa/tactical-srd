@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 const FixedDice := preload("res://tests/helpers/fixed_dice.gd")
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
 const TestAttacks := preload("res://tests/helpers/test_attacks.gd")
+const TreasureFixtures := preload("res://tests/helpers/treasure_fixtures.gd")
 ## Capacité du jeu, pour son nom court dans le journal.
 const NIMBLE_ESCAPE := preload("res://data/features/nimble_escape.tres")
 
@@ -623,3 +624,34 @@ func test_the_hands_line_shows_the_shield() -> void:
 	var encounter := Fixtures.encounter(Vector2i(8, 8), Vector2i(0, 0), [Vector2i(5, 5)])
 	var state := Fixtures.solo_combat(encounter, Fixtures.thorgrim_lvl1())
 	assert_str(HudTexts.hands_line(state, state.combatants[0])).is_equal("Mains : Épée longue · Bouclier")
+
+
+func test_potion_lines() -> void:
+	var encounter := Fixtures.party_encounter(
+		Vector2i(8, 8), [Vector2i(0, 0), Vector2i(1, 0)] as Array[Vector2i], [Vector2i(5, 5)] as Array[Vector2i]
+	)
+	var party: Array[CharacterDef] = [Fixtures.thorgrim_lvl1(), Fixtures.fighter_lvl1()]
+	var state := CombatState.create_party(encounter, party)
+	var thorgrim := state.combatants[0]
+	var fighter := state.combatants[1]
+	var potion := TreasureFixtures.potion_of_healing()
+	Inventory.keep_found(thorgrim, potion, 2)
+	(
+		assert_str(HudTexts.action_description(state, thorgrim, PotionAction.ID))
+		. is_equal(
+			"Boire une potion de soins, ou la faire boire à une créature au contact : elle regagne 2d4 + 2 PV. Reste 2 potions."
+		)
+	)
+	assert_str(HudTexts.action_description(state, fighter, PotionAction.ID)).is_empty()
+	var roll := DiceRoll.new(DiceExpression.parse("2d4+2"), [2, 3])
+	thorgrim.hp = 8
+	assert_str(LogTexts.potion_drunk_line(PotionDrunkEvent.new(thorgrim, thorgrim, potion, roll, 7, 1))).is_equal(
+		"Thorgrim boit une potion de soins : +7 PV (2d4+2 : 2 + 3 + 2), 8 PV. Reste 1 potion."
+	)
+	fighter.hp = 7
+	assert_str(LogTexts.potion_drunk_line(PotionDrunkEvent.new(thorgrim, fighter, potion, roll, 7, 0))).is_equal(
+		(
+			"Thorgrim fait boire une potion de soins à Guerrier : +7 PV (2d4+2 : 2 + 3 + 2), 7 PV."
+			+ " Guerrier reprend connaissance, à terre. Plus de potion."
+		)
+	)

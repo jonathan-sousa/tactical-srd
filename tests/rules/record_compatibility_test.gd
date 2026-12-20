@@ -123,4 +123,4 @@ func test_every_recordable_action_has_a_reader() -> void:
 	for type: String in readable:
 		if not declared.has(type):
 			fail("CombatRecord lit « %s », qu'aucune action ne déclare." % type)
-	assert_int(declared.size()).is_equal(35)
+	assert_int(declared.size()).is_equal(36)

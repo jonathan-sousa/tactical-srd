@@ -30,8 +30,9 @@ var hit_dice: int = -1
 ## Combatant.lethal).
 var lethal: bool = true
 ## Objets trouvés qu'il garde, en plus de sa fiche : nombre d'exemplaires
-## par id d'objet (Combatant.found). Un objet hors de sa fiche qui ne se
-## compte pas (une épée, la baguette) n'en a qu'un.
+## par id d'objet (Combatant.found), pour une arme de lancer ou une potion.
+## Un objet hors de sa fiche qui ne se compte pas (une épée, la baguette)
+## n'en a qu'un.
 var extra_items: Dictionary[StringName, int] = {}
 ## Charges restantes des objets magiques qu'il porte (la baguette), par id.
 var item_charges: Dictionary[StringName, int] = {}
@@ -60,7 +61,7 @@ static func of(combatant: Combatant) -> PartyMember:
 		var item := combatant.item_by_id(id)
 		if item == null or combatant.found[id] <= 0:
 			continue
-		if item is WeaponDef and (item as WeaponDef).has_property(WeaponDef.THROWN):
+		if Inventory.counts(item):
 			member.extra_items[id] = combatant.found[id]
 		elif combatant.definition.weapon_by_id(id) == null:
 			# Une deuxième épée de même sorte ne servirait à rien : une seule.
@@ -114,7 +115,7 @@ func clamp_to(definition: CharacterDef) -> void:
 	var items_kept: Dictionary[StringName, int] = {}
 	for id in extra_items:
 		var item := DataRegistry.default().item(id)
-		if item is WeaponDef and (item as WeaponDef).has_property(WeaponDef.THROWN):
+		if item != null and Inventory.counts(item):
 			items_kept[id] = clampi(extra_items[id], 1, MAX_FOUND_ITEMS)
 		elif item != null:
 			items_kept[id] = 1
@@ -129,8 +130,11 @@ func clamp_to(definition: CharacterDef) -> void:
 
 ## Objet trouvé dans l'histoire : il rejoint les objets gardés
 ## (`extra_items`), avec toutes ses charges pour un objet magique. Une seule
-## fois : un objet déjà gardé ne change pas.
+## fois : un objet déjà gardé ne change pas, sauf une potion, qui se compte.
 func receive(item: ItemDef) -> void:
+	if item is PotionDef:
+		extra_items[item.id] = mini(extra_items.get(item.id, 0) + 1, MAX_FOUND_ITEMS)
+		return
 	if extra_items.has(item.id):
 		return
 	extra_items[item.id] = 1

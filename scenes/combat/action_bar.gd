@@ -15,6 +15,7 @@ const COMMON_ACTIONS: Array[StringName] = [
 ]
 const SITUATIONAL_ACTIONS: Array[StringName] = [
 	MagicAction.ID,
+	PotionAction.ID,
 	SearchAction.ID,
 	InteractAction.PICK_UP_ID,
 	StandUpAction.ID,
@@ -137,6 +138,7 @@ func build_command_menu() -> void:
 	session.action_factories[StudyAction.ID] = func() -> Action: return PlayerOptions.study_for_button(session)
 	session.action_factories[InfluenceAction.ID] = func() -> Action: return PlayerOptions.influence_for_button(session)
 	session.action_factories[MagicAction.ID] = func() -> Action: return PlayerOptions.magic_for_button(session)
+	session.action_factories[PotionAction.ID] = func() -> Action: return PlayerOptions.potion_for_button(session)
 	session.action_factories[ReleaseGrappleAction.ID] = func() -> Action:
 		return PlayerOptions.release_for_button(session)
 	# Préparer : sa réponse et son déclencheur se choisissent ensuite ; le
@@ -477,6 +479,11 @@ func _action_preview_text(id: StringName) -> String:
 				targets.append(help.target)
 			session.board.ring_cells = PlayerOptions.token_cells(session, targets)
 			return Texts.PREVIEW_HELP if not targets.is_empty() else ""
+		PotionAction.ID:
+			var drinkers: Array[Combatant] = []
+			for potion in PlayerOptions.potion_targets(session):
+				drinkers.append(potion.target)
+			session.board.ring_cells = PlayerOptions.token_cells(session, drinkers)
 		SearchAction.ID:
 			var hidden := Stealth.hidden_enemies_of(session.state, session.player)
 			session.board.ring_cells = PlayerOptions.token_cells(session, hidden)

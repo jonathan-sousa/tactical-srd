@@ -1,7 +1,8 @@
 ## Actions de situation : proposées seulement quand la situation s'y prête
 ## (un ennemi caché à chercher, une arme à portée de main, être à terre,
-## une baguette, une prise à rompre ou à lâcher). Les autres actions sont
-## toujours proposées, grisées avec leur raison si elles sont impossibles.
+## une baguette, une potion, une prise à rompre ou à lâcher). Les autres
+## actions sont toujours proposées, grisées avec leur raison si elles sont
+## impossibles.
 class_name SituationalActions
 extends RefCounted
 
@@ -17,6 +18,8 @@ static func applies(state: CombatState, actor: Combatant, id: StringName) -> boo
 			return Effects.has_effect(state, actor, Effect.PRONE)
 		MagicAction.ID:
 			return MagicAction.magic_item_of(actor) != null
+		PotionAction.ID:
+			return PotionAction.potion_of(actor) != null
 		EscapeGrappleAction.ID:
 			return Grappling.is_grappled(state, actor)
 		ReleaseGrappleAction.ID:

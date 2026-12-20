@@ -9,8 +9,9 @@ extends RefCounted
 
 ## Phrase de la bulle d'une action, avec les valeurs de la fiche de
 ## `combatant` : soins et utilisations de Second Wind, coût pour se relever,
-## charges et fléchettes de son objet magique. Vide si la fiche n'a pas ce
-## qu'il faut (Second Wind sans la capacité, Magie sans objet magique).
+## charges et fléchettes de son objet magique, potions qui restent. Vide si
+## la fiche n'a pas ce qu'il faut (Second Wind sans la capacité, Magie sans
+## objet magique, Potion sans potion).
 static func action_description(state: CombatState, combatant: Combatant, id: StringName) -> String:
 	var text: String = Texts.ACTION_DESCRIPTIONS[id]
 	match id:
@@ -44,6 +45,18 @@ static func action_description(state: CombatState, combatant: Combatant, id: Str
 					MagicAction.darts_for(item, item.max_charges_per_use),
 					_spaced(DiceExpression.parse(item.spell.damage_dice)),
 					Texts.squares(Movement.squares(item.spell.range_feet)),
+				]
+			)
+		PotionAction.ID:
+			var potion := PotionAction.potion_of(combatant)
+			if potion == null:
+				return ""
+			return (
+				text
+				% [
+					potion.display_name.to_lower(),
+					_spaced(DiceExpression.parse(potion.healing_dice)),
+					count(combatant.quantity_of(potion.id), "potion"),
 				]
 			)
 	return text

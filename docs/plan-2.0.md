@@ -133,7 +133,7 @@ Sauvegarde v8 et enregistrement v8, par migration. La liste des sorts suit les p
     - [x] **G7.3 Concentration généralisée** et Bénédiction (PR #132). Décidé seul : la Concentration tient un sort (`ConcentrationLostEvent.spell`) ou une action préparée, une seule à la fois ; Bénédiction se lance sur 1 à 3 créatures (une de plus par niveau d'emplacement) et dure 10 rounds au plus ; le d4 se jette avant le d20 et s'affiche à part dans le journal et la carte ; le jet contre la mort en profite (c'est un jet de sauvegarde) ; l'IA du Clerc bénit d'abord (au moins deux alliés à portée, s'il lui reste un emplacement au-delà de sa réserve de soins).
     - [x] **G7.4 Boucliers** : l'écart consigné disparaît (PR #133). Décidé seul : le bouclier est une armure (`ArmorDef.Category.SHIELD`) portée tout le combat, sans action pour l'ôter ; seul Thorgrim en porte un, et son symbole sacré, peint dessus, fait les gestes de ses sorts (sinon il rangerait son épée avant chaque sort).
     - [x] **G7.5 Objets +1** (PR #134) : armes, armures et boucliers magiques (`magic_bonus`), la lance +1 et le bouclier +1 du trésor (scène 15), et la lance ordinaire. Décidé seul : la potion de soins passe dans un jalon à part (G7.6), puisqu'elle demande une action nouvelle ; personne ne porte encore ces objets, le trésor les donnera en F1 ; la lance reprend le pictogramme du javelot.
-    - [ ] **G7.6 Potion de soins.**
+    - [x] **G7.6 Potion de soins** (PR à venir) : action bonus, la boire ou la faire boire à une créature à 5 ft, 2d4 + 2 PV ; les potions se comptent et une potion bue ne revient pas. Décidé seul : ni main libre ni interaction pour sortir la fiole ; l'IA n'en boit pas (personne n'en porte avant le trésor de F1) ; touche P. G7 fini.
 
 ### 2.0.0 — Mort à Freeport
 

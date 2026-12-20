@@ -213,6 +213,7 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	StudyAction.ID: "Étudier",
 	InfluenceAction.ID: "Influencer",
 	MagicAction.ID: "Magie",
+	PotionAction.ID: "Potion",
 	CastSpellAction.ID: "Lancer un sort",
 	InteractAction.ID: "Interagir",
 	InteractAction.PICK_UP_ID: "Ramasser",
@@ -239,6 +240,7 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	"Intelligence (Arcanes) DD 10 sur un ennemi en vue : réussi, ses PV, ses attaques et ses capacités sont connus pour toute la partie.",
 	MagicAction.ID:
 	"%s : %s, 1 à %d charges, %d à %d fléchettes de %s qui touchent toujours, à répartir entre les créatures en vue (%s).",
+	PotionAction.ID: "Boire une %s, ou la faire boire à une créature au contact : elle regagne %s PV. Reste %s.",
 	InfluenceAction.ID:
 	"Pousser un ennemi en sang, ou le dernier debout, à fuir (Intimidation) ou à se rendre (Persuasion) : DD 15, avec le désavantage.",
 	InteractAction.ID: "Sortir, ranger ou ramasser une arme. Gratuit une fois par tour, puis une action.",
@@ -610,6 +612,7 @@ const FLOAT_SURRENDERED := "Se rend !"
 ## Fiche d'un monstre pas encore étudié : ce qui reste caché.
 const SHEET_UNKNOWN := "Inconnu : l'action Étudier (Intelligence (Arcanes) DD 10) révèle ses PV, ses attaques et ses capacités."
 const STUDY_ARMED_HINT := "Étudier : cliquez un ennemi en vue (clic ailleurs pour annuler)."
+const POTION_ARMED_HINT := "Potion : cliquez vous-même ou une créature au contact (clic ailleurs pour annuler)."
 const PREVIEW_STUDY := "Ennemis à étudier entourés."
 
 
@@ -670,6 +673,10 @@ static func controls_text() -> String:
 	row.call(
 		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[MagicAction.ID]),
 		"%s : la baguette (Projectile magique)" % ACTION_NAMES[MagicAction.ID]
+	)
+	row.call(
+		KeyMap.physical_label(KeyMap.PHYSICAL_ACTION_KEYS[PotionAction.ID]),
+		"%s : la boire ou la faire boire" % ACTION_NAMES[PotionAction.ID]
 	)
 	var spell_keys: PackedStringArray = []
 	for key in KeyMap.SPELL_KEYS:
