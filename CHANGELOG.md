@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.12.0] - 2026-12-20
+
+Le bibliothécaire disparu, parties I et II : une seconde histoire, adaptée d'une aventure publiée sous Open Game License, se joue à Freeport avec les quatre prétirés de niveau 1. Nouvelle partie demande laquelle jouer. Le groupe débarque, affronte la presse, accepte l'offre de frère Egil, s'installe à la Plume du Lettré, enquête dans la maison de Lucius, sur le port et au temple, puis tombe dans l'embuscade des Boucliers jaunes ; l'histoire s'arrête au soir du premier jour. Le texte de la licence et ses mentions sont livrés avec le jeu et affichés par l'écran Crédits. La sauvegarde passe en version 8 (elle retient l'histoire jouée) ; une sauvegarde plus ancienne se relit comme une partie des gobelins, dont l'histoire ne change pas.
+
 ### Ajouté
 
 - Freeport, les Boucliers jaunes : au coucher du soleil, une bande de mercenaires tend une embuscade au groupe dans une rue. Deux épéistes au bouclier, deux arbalétriers (dont un sur un toit), l'adepte Belko, qui lance Trait de feu, et leur chef Rittoro, à la hache d'armes et au bouclier. Ils frappent pour tuer et s'enfuient dès que Rittoro tombe. Sur lui : une adresse, le Goéland noir, et une dague marquée d'un « L », que garde Alaina ; un test d'Intimidation (DD 10) lui fait nommer celui qui l'a payé. L'histoire s'arrête là, au soir du premier jour.
@@ -452,7 +456,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.11.0...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.8.6...v1.9.0
