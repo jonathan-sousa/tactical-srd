@@ -194,6 +194,16 @@ func test_a_readied_reaction_needs_the_reaction() -> void:
 	assert_object(_state.pending).is_null()
 
 
+## Neutralisé (paralysé), on ne prend pas de réaction (condition
+## Incapacitated), même si elle est revenue à son tour.
+func test_an_incapacitated_readier_lets_the_trigger_pass() -> void:
+	_fighter_readies(AttackAction.ID, ReadyAction.IN_RANGE)
+	Effects.add_effect(_state, Effect.new(Effect.PARALYZED, _fighter, _goblin(), Effect.Expiry.UNTIL_REMOVED))
+	assert_bool(_fighter.reaction_available).is_true()
+	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
+	assert_object(_state.pending).is_null()
+
+
 func test_the_attack_must_be_the_one_readied() -> void:
 	_fighter_readies(AttackAction.ID, ReadyAction.IN_RANGE)
 	_run(MoveAction.new(_goblin(), Vector2i(3, 0)))
