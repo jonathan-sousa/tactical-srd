@@ -17,7 +17,7 @@ text = "Un frisson vous parcourt l'échine, comme si, quelque part sous vos pied
 [sub_resource type="Resource" id="Choice_1"]
 script = ExtResource("4_choice")
 text = "Descendre"
-target = &"part_three_pause"
+target = &"crossroads"
 
 [resource]
 script = ExtResource("1_passage")

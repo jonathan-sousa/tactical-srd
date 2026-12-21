@@ -22,12 +22,12 @@ static func opportunity_weapon(state: CombatState, combatant: Combatant) -> Weap
 
 ## Ce qu'il peut utiliser pour une attaque d'opportunité (« one melee attack
 ## with a weapon or an Unarmed Strike ») : ses armes de corps à corps en
-## main, puis la frappe à mains nues.
+## main ou naturelles, puis la frappe à mains nues.
 static func opportunity_weapons(state: CombatState, combatant: Combatant) -> Array[WeaponDef]:
 	var found: Array[WeaponDef] = []
 	for weapon in combatant.melee_weapons():
 		if (
-			combatant.held.has(weapon)
+			(combatant.held.has(weapon) or weapon.natural)
 			and Hands.for_attack(state, combatant, weapon, Targeting.AttackKind.MELEE, false).is_possible()
 		):
 			found.append(weapon)

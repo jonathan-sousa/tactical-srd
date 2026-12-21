@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Script" path="res://data/defs/story_condition.gd" id="7_condition"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Les dalles basculent sous les pieds de Rollo : une fosse de dix pieds s'ouvre sous lui."
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+kind = 7
+ability = 1
+dc = 15
+damage = "1d6"
+to = &"rollo_lvl2"
+
+[sub_resource type="Resource" id="Condition_1"]
+script = ExtResource("7_condition")
+flag = &"cult_alerted"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_1")])
+target = &"serpent_ambush"
+
+[sub_resource type="Resource" id="Condition_2"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"cult_alerted"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Continuer"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_2")])
+target = &"serpent_crossroads"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"pit_fall"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2")])

@@ -4,6 +4,7 @@
 extends RefCounted
 
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
+const TreasureFixtures := preload("res://tests/helpers/treasure_fixtures.gd")
 
 
 ## Hache d'armes, conforme à data/weapons/battleaxe.tres.
@@ -101,4 +102,43 @@ static func _guard(id: StringName) -> CharacterDef:
 	definition.initiative_bonus = 1
 	definition.monster = true
 	definition.skill_bonuses = {CharacterDef.PERCEPTION: 2}
+	return definition
+
+
+## Morsure de l'homme-serpent dégénéré, conforme à
+## data/natural_weapons/serpent_bite.tres : 1d4 poison, et la condition
+## Empoisonné (Constitution DD 11).
+static func serpent_bite() -> WeaponDef:
+	var weapon := WeaponDef.new()
+	weapon.id = &"serpent_bite"
+	weapon.display_name = "Morsure"
+	weapon.damage_dice = "1d4"
+	weapon.damage_type = DamageType.Type.POISON
+	weapon.on_hit_condition = Effect.POISONED
+	weapon.on_hit_save_dc = 11
+	weapon.natural = true
+	return weapon
+
+
+## Homme-serpent dégénéré (bloc du Warrior Infantry, bouclier au lieu de la
+## chemise de mailles, morsure), conforme à
+## data/characters/serpent_degenerate.tres.
+static func serpent_degenerate() -> CharacterDef:
+	var definition := CharacterDef.new()
+	definition.id = &"serpent_degenerate"
+	definition.display_name = "Homme-serpent dégénéré"
+	definition.short_name = "Homme-serpent"
+	definition.creature_type = &"monstrosity"
+	definition.strength = 13
+	definition.dexterity = 11
+	definition.constitution = 11
+	definition.intelligence = 6
+	definition.wisdom = 11
+	definition.charisma = 8
+	definition.max_hp = 9
+	definition.shield = Fixtures.shield_armor()
+	definition.armor_class = 11
+	definition.weapons = [serpent_bite(), TreasureFixtures.spear()]
+	definition.monster = true
+	definition.features = [Fixtures.feature(Feature.PACK_TACTICS)]
 	return definition

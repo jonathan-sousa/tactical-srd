@@ -17,7 +17,7 @@ const ID := &"opportunity_attack"
 const RECORD := "opportunity_attack"
 
 ## Arme de corps à corps choisie (ou la frappe à mains nues). Par défaut, la
-## première arme de corps à corps en main ; sans arme en main, la frappe à
+## première arme de corps à corps en main ou naturelle ; sans elle, la frappe à
 ## mains nues, sauf pour un monstre (voir OpportunityAttacks.opportunity_weapon).
 var weapon: WeaponDef
 
@@ -27,7 +27,7 @@ func _init(p_actor: Combatant, p_weapon: WeaponDef = null) -> void:
 	weapon = p_weapon
 	if weapon == null:
 		for candidate in p_actor.melee_weapons():
-			if p_actor.held.has(candidate):
+			if p_actor.held.has(candidate) or candidate.natural:
 				weapon = candidate
 				break
 	if weapon == null and not p_actor.definition.monster:

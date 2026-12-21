@@ -2,7 +2,8 @@
 ## l'arrivée sur les quais, la presse, la défaite qui mène à la cale, l'offre
 ## d'Egil, ses réponses, la Plume du Lettré, puis l'enquête (la maison de
 ## Lucius, le Bloody Vengeance, le temple) et les Boucliers jaunes. Partie
-## III : les deux pistes, la maison murée, la cave à vin.
+## III : les deux pistes, la maison murée, la cave à vin, le carrefour et la
+## grotte des hommes-serpents.
 extends GdUnitTestSuite
 
 var _registry: DataRegistry
@@ -327,6 +328,49 @@ func test_the_wine_cellar_hides_the_passage() -> void:
 	assert_bool(run.flags.has(&"cult_alerted")).is_true()
 	for id: StringName in [&"cellar_tracks", &"cellar_latch", &"cellar_axes"]:
 		assert_str(_campaign.passage(id).choices[0].target).override_failure_message(id).is_equal("cellar_open")
+	assert_str(_campaign.passage(&"cellar_open").choices[0].target).is_equal("crossroads")
+
+
+## Scène 13 : la fosse couverte (Investigation DD 20 pour la voir ; sinon
+## Rollo, en tête, fait une sauvegarde de Dextérité DD 15, 1d6 de chute).
+## Puis les hommes-serpents : cinq, en embuscade, si la secte est alertée ;
+## trois, qui arrivent, sinon.
+func test_the_crossroads_hides_a_pit_and_the_serpent_people() -> void:
+	var look := _campaign.passage(&"crossroads").choices[0]
+	assert_str(look.skill).is_equal(CharacterDef.INVESTIGATION)
+	assert_int(look.dc).is_equal(20)
+	assert_str(look.success_passage).is_equal("pit_found")
+	assert_str(look.failure_passage).is_equal("pit_fall")
+	var pit := _campaign.passage(&"pit_fall").effects[0]
+	assert_int(pit.kind).is_equal(StoryEffect.Kind.SAVING_THROW)
+	assert_int(pit.ability).is_equal(Abilities.Ability.DEXTERITY)
+	assert_int(pit.dc).is_equal(15)
+	assert_str(pit.damage).is_equal("1d6")
+	assert_str(pit.to).is_equal("rollo_lvl2")
+	var run := _start()
+	run.enter(&"pit_found")
+	assert_array(_targets(run)).contains_exactly(["serpent_crossroads"])
+	run.flags.append(&"cult_alerted")
+	assert_array(_targets(run)).contains_exactly(["serpent_ambush"])
+	var ambush := _campaign.passage(&"serpent_ambush").encounter
+	assert_bool(ambush.ambush).is_true()
+	assert_int(ambush.enemies.size()).is_equal(5)
+	var arrival := _campaign.passage(&"serpent_crossroads").encounter
+	assert_bool(arrival.ambush).is_false()
+	assert_int(arrival.enemies.size()).is_equal(3)
+	for encounter: EncounterDef in [ambush, arrival]:
+		assert_object(encounter.enemies[0].character).is_same(_registry.character(&"serpent_degenerate"))
+
+
+## Scène 17 : la grotte des dégénérés, une fois, par leur tunnel ; la suite
+## (les portes du carrefour) attend la prochaine version.
+func test_the_serpent_tunnel_leads_to_their_cave() -> void:
+	var run := _start()
+	run.enter(&"serpents_slain")
+	assert_array(_targets(run)).contains(["degenerate_cave"])
+	run.enter(&"degenerate_cave")
+	run.enter(&"serpents_slain")
+	assert_array(_targets(run)).not_contains(["degenerate_cave"])
 	assert_bool(_campaign.passage(&"part_three_pause").is_end()).is_true()
 
 

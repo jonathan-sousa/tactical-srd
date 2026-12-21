@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
 speaker = "Narrateur"
-text = "Ici s'arrête, pour cette version, l'histoire du bibliothécaire disparu. La suite viendra : ce qui attend sous la maison murée."
+text = "Ici s'arrête, pour cette version, l'histoire du bibliothécaire disparu. La suite viendra : ce que cachent les portes du carrefour."
 
 [resource]
 script = ExtResource("1_passage")

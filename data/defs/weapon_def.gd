@@ -84,6 +84,11 @@ static var _unarmed: WeaponDef
 @export var on_hit_save_ability: Abilities.Ability = Abilities.Ability.CONSTITUTION
 @export var on_hit_save_dc: int = 10
 
+## Arme naturelle d'un monstre (une morsure) : elle fait partie de son
+## corps. Elle ne se tient pas en main, ne tombe pas et ne se ramasse pas ;
+## sa fiche vit dans data/natural_weapons/, hors des objets du jeu.
+@export var natural: bool = false
+
 ## Sort dont cette arme joue le jet d'attaque (SpellDef.as_weapon), `null`
 ## pour une vraie arme.
 var spell: SpellDef
