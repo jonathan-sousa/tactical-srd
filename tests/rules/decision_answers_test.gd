@@ -69,6 +69,7 @@ func _windows() -> Array[PendingDecision]:
 		InitiativeTieWindow.new(tied),
 		InitiativeSwapWindow.new(_fighter),
 		ShieldWindow.new(hit, rest_of_attack),
+		TacticalMindWindow.new(test),
 	]
 
 
@@ -121,9 +122,19 @@ func test_automatic_answers_are_accepted() -> void:
 			continue
 		automatic.append(_name(window))
 		_assert_answers(window, window.automatic_answer(), "automatic_answer")
-	# Les cinq choix du réglage ; les autres questions se posent toujours.
-	assert_array(automatic).contains_exactly_in_any_order(
-		["ReactionWindow", "LuckWindow", "InspirationWindow", "SavageAttackerWindow", "ShieldWindow"]
+	# Les choix du réglage ; les autres questions se posent toujours.
+	(
+		assert_array(automatic)
+		. contains_exactly_in_any_order(
+			[
+				"ReactionWindow",
+				"LuckWindow",
+				"InspirationWindow",
+				"SavageAttackerWindow",
+				"ShieldWindow",
+				"TacticalMindWindow",
+			]
+		)
 	)
 
 

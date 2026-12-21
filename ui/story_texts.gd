@@ -67,13 +67,15 @@ static func roller_option(roller: CharacterDef, chance: float, helper: Character
 	return option
 
 
-## La question d'un test en cours : la Chance du Halfelin sur un 1, ou
-## l'Inspiration héroïque après un échec.
+## La question d'un test en cours : la Chance du Halfelin sur un 1,
+## l'Inspiration héroïque ou l'Esprit tactique après un échec.
 static func check_prompt(check: StoryTest) -> String:
 	var summary := "%s : %s" % [check.definition.display_name, check_summary(check)]
 	if check.question == StoryTest.Question.LUCK:
 		var luck := check.definition.feature(Feature.HALFLING_LUCK)
 		return "%s.\n%s : relancer le 1 ? (le nouveau jet s'impose)" % [summary, luck.display_name]
+	if check.question == StoryTest.Question.TACTICAL_MIND:
+		return "%s.\n%s" % [summary, PromptTexts.TACTICAL_MIND_QUESTION]
 	return "%s.\nRelancer le d20 grâce à l'%s ?" % [summary, Texts.HEROIC_INSPIRATION.to_lower()]
 
 

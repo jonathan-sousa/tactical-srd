@@ -70,6 +70,7 @@ func _register_askers() -> void:
 		InitiativeSwapWindow: _ask_swap,
 		InitiativeTieWindow: _ask_tie,
 		LuckWindow: _ask_luck,
+		TacticalMindWindow: _ask_tactical_mind,
 		InspirationWindow: _ask_inspiration,
 		SavageAttackerWindow: _ask_savage_attacker,
 		ReadyWindow: _ask_readied,
@@ -103,6 +104,12 @@ func _ask_tie(tie: InitiativeTieWindow, _prefix: String) -> Action:
 func _ask_luck(window: LuckWindow, prefix: String) -> Action:
 	if await _ask(prefix + PromptTexts.luck_prompt(window)):
 		return UseLuckAction.new(window.decider)
+	return window.decline()
+
+
+func _ask_tactical_mind(window: TacticalMindWindow, prefix: String) -> Action:
+	if await _ask(prefix + PromptTexts.tactical_mind_prompt(window)):
+		return UseTacticalMindAction.new(window.decider)
 	return window.decline()
 
 

@@ -456,6 +456,8 @@ static func feature(id: StringName) -> Feature:
 		Feature.INNATE_SORCERY:
 			built = Feature.new()
 			built.uses = 2
+		Feature.TACTICAL_MIND:
+			built = TacticalMindFeature.new()
 		Feature.ACTION_SURGE:
 			built = Feature.new()
 			built.uses = 1
