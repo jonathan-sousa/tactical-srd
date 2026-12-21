@@ -142,3 +142,27 @@ static func serpent_degenerate() -> CharacterDef:
 	definition.monster = true
 	definition.features = [Fixtures.feature(Feature.PACK_TACTICS)]
 	return definition
+
+
+## Squelette (bloc du Skeleton), conforme à data/characters/skeleton.tres :
+## vulnérable aux dégâts contondants, immunisé contre le poison, Empoisonné
+## et l'Épuisement.
+static func skeleton() -> CharacterDef:
+	var definition := CharacterDef.new()
+	definition.id = &"skeleton"
+	definition.display_name = "Squelette"
+	definition.creature_type = CharacterDef.UNDEAD
+	definition.dexterity = 16
+	definition.constitution = 15
+	definition.intelligence = 6
+	definition.wisdom = 8
+	definition.charisma = 5
+	definition.max_hp = 13
+	definition.armor_class = 14
+	definition.initiative_bonus = 3
+	definition.weapons = [Fixtures.shortsword(), Fixtures.shortbow()]
+	definition.monster = true
+	definition.damage_vulnerabilities = [DamageType.Type.BLUDGEONING]
+	definition.damage_immunities = [DamageType.Type.POISON]
+	definition.condition_immunities = [Conditions.EXHAUSTION, Effect.POISONED]
+	return definition

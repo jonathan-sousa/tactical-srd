@@ -62,6 +62,7 @@ const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 ## Types de créature (SRD « Creature Type ») utilisés par le jeu.
 const HUMANOID := &"humanoid"
 const FEY := &"fey"
+const UNDEAD := &"undead"
 ## Compétence qui renseigne sur chaque type de créature (table « Areas of
 ## Knowledge » du SRD, action Étudier).
 const KNOWLEDGE_SKILLS: Dictionary[StringName, StringName] = {
@@ -78,7 +79,7 @@ const KNOWLEDGE_SKILLS: Dictionary[StringName, StringName] = {
 	&"plant": NATURE,
 	&"celestial": RELIGION,
 	&"fiend": RELIGION,
-	&"undead": RELIGION,
+	UNDEAD: RELIGION,
 }
 
 ## Identifiant stable, utilisé par la sauvegarde et le registre de données.
@@ -173,6 +174,10 @@ const KNOWLEDGE_SKILLS: Dictionary[StringName, StringName] = {
 @export var damage_resistances: Array[DamageType.Type] = []
 @export var damage_vulnerabilities: Array[DamageType.Type] = []
 @export var damage_immunities: Array[DamageType.Type] = []
+## Conditions qui ne le touchent pas (SRD « Immunities » d'un bloc de
+## statistiques) : le squelette ignore Empoisonné et l'Épuisement, donc le
+## Sommeil. Voir Conditions.is_immune.
+@export var condition_immunities: Array[StringName] = []
 ## Monstre : meurt dès qu'il tombe à 0 PV (SRD « Monster Death »). Un
 ## personnage, lui, perd connaissance et fait des jets contre la mort.
 @export var monster: bool = false

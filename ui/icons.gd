@@ -27,6 +27,7 @@ const INDEX: Dictionary[StringName, int] = {
 	ConvertSpellSlotAction.ID: 41,
 	MetamagicFeature.CAREFUL_SPELL: 42,
 	MetamagicFeature.QUICKENED_SPELL: 43,
+	TurnUndeadAction.ID: 44,
 	SearchAction.ID: 5,
 	InteractAction.PICK_UP_ID: 6,
 	StandUpAction.ID: 7,
@@ -74,6 +75,7 @@ const EFFECT_INDEX: Dictionary[StringName, int] = {
 	Effect.SHIELD_OF_FAITH: 20,
 	Effect.DROWSY: 21,
 	Effect.ASLEEP: 22,
+	Effect.TURNED: 23,
 }
 
 static var _cache: Dictionary[StringName, Texture2D] = {}

@@ -5,6 +5,8 @@
 ## 1. Soigner : un allié mourant à portée reçoit Mot de guérison (action
 ##    bonus), à défaut l'Étincelle divine (Conduit divin), Épargner les
 ##    mourants, Soins.
+## 1 bis. Renvoi des morts-vivants (Conduit divin), dès que deux
+##    morts-vivants ennemis au moins sont à portée.
 ## 2. Sans emplacement, en créer un par la Source de magie (action bonus) ;
 ##    sinon la Sorcellerie innée, par l'action bonus, dès qu'un ennemi est en
 ##    vue.
@@ -45,6 +47,14 @@ static func healing_step(state: CombatState, actor: Combatant) -> Action:
 			if option.validate(state).is_empty():
 				return option
 	return null
+
+
+## Renvoi des morts-vivants (règle 1 bis), ou `null`.
+static func turn_undead_step(state: CombatState, actor: Combatant) -> Action:
+	if TurnUndeadAction.targets(state, actor).size() < 2:
+		return null
+	var turn := TurnUndeadAction.new(actor)
+	return turn if turn.validate(state).is_empty() else null
 
 
 ## Source de magie, plus d'emplacement : en créer un (règle 2) ; sinon la

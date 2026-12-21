@@ -76,6 +76,10 @@ func test_the_degenerate_serpent_person_matches_the_game_sheet() -> void:
 	_assert_same(FreeportFixtures.serpent_degenerate(), _registry.character(&"serpent_degenerate"))
 
 
+func test_the_skeleton_matches_the_game_sheet() -> void:
+	_assert_same(FreeportFixtures.skeleton(), _registry.character(&"skeleton"))
+
+
 ## Chaque capacité construite dans le code a les valeurs que lisent les
 ## règles : identifiant, script, utilisations, dés.
 func test_fixture_features_match_the_game_features() -> void:
@@ -199,6 +203,7 @@ func _sheet_values(definition: CharacterDef) -> Dictionary:
 		"damage_resistances": definition.damage_resistances,
 		"damage_vulnerabilities": definition.damage_vulnerabilities,
 		"damage_immunities": definition.damage_immunities,
+		"condition_immunities": definition.condition_immunities,
 		"monster": definition.monster,
 		"spells": _spell_ids(definition.spells),
 		"spellcasting_ability": definition.spellcasting_ability,

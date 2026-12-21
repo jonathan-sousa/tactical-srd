@@ -53,6 +53,12 @@ static func next_action(state: CombatState, actor: Combatant) -> Action:
 	if stand_up.validate(state).is_empty():
 		return stand_up
 
+	# Renvoyé par un Clerc : il s'éloigne de lui autant qu'il peut, et c'est
+	# tout ce qu'il peut faire.
+	if Effects.has_effect(state, actor, Effect.TURNED):
+		var flee := _flee_step(state, actor)
+		return flee if flee != null else end_turn
+
 	# À la moitié de ses PV ou moins : Second Wind (action bonus).
 	var second_wind := SecondWindAction.new(actor)
 	if actor.hp * 2 <= actor.definition.max_hp and second_wind.validate(state).is_empty():
@@ -61,6 +67,10 @@ static func next_action(state: CombatState, actor: Combatant) -> Action:
 	var healing := SpellTactics.healing_step(state, actor)
 	if healing != null:
 		return healing
+
+	var turn_undead := SpellTactics.turn_undead_step(state, actor)
+	if turn_undead != null:
+		return turn_undead
 
 	var first_aid := _first_aid_step(state, actor)
 	if first_aid != null:
@@ -357,7 +367,7 @@ static func _first_aid_step(state: CombatState, actor: Combatant) -> Action:
 ## sinon. Un dormeur est hors de combat jusqu'à la fin du sort : le
 ## réveiller vaut mieux qu'un coup.
 static func _wake_step(state: CombatState, actor: Combatant) -> Action:
-	if state.action_used or Effects.has_effect(state, actor, Effect.DROWSY):
+	if state.action_used or Conditions.is_incapacitated(state, actor):
 		return null
 	var sleepers: Array[Combatant] = []
 	for ally in state.combatants:
@@ -373,6 +383,28 @@ static func _wake_step(state: CombatState, actor: Combatant) -> Action:
 		if move != null:
 			return move
 	return null
+
+
+## Renvoyé : la case atteignable la plus éloignée du Clerc qui l'a renvoyé
+## (puis la moins chère, puis la première en lisant le plateau) ; `null` si
+## aucune ne l'éloigne davantage.
+static func _flee_step(state: CombatState, actor: Combatant) -> Action:
+	var cleric := Effects.effect_on(state, actor, Effect.TURNED).source
+	var reachable := Movement.reachable_cells(state)
+	var best := CombatState.NO_CELL
+	var best_score: Array[int] = []
+	var here := GridPathfinder.chebyshev(actor.cell, cleric.cell)
+	for cell: Vector2i in reachable:
+		var away := GridPathfinder.chebyshev(cell, cleric.cell)
+		if away <= here:
+			continue
+		var score: Array[int] = [-away, reachable[cell], cell.y, cell.x]
+		if best == CombatState.NO_CELL or score < best_score:
+			best = cell
+			best_score = score
+	if best == CombatState.NO_CELL:
+		return null
+	return MoveAction.new(actor, best)
 
 
 ## Déplacement le moins cher jusqu'au contact de `ally`, s'il est atteignable

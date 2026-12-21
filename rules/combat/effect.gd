@@ -100,6 +100,10 @@ const DROWSY := &"drowsy"
 ## Sommeil, seconde sauvegarde ratée (condition Unconscious) : endormi,
 ## Combatant.asleep, jusqu'à la fin du sort. La source est le lanceur.
 const ASLEEP := &"asleep"
+## Renvoi des morts-vivants, sauvegarde ratée (condition Incapacitated, avec
+## Effrayé) : ni action, ni action bonus, ni réaction ; il fuit `source`, le
+## Clerc, pendant une minute (TurnUndeadAction).
+const TURNED := &"turned"
 
 var id: StringName
 ## Combattant qui subit l'effet.

@@ -222,6 +222,13 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				"%s se réveille.",
 				"inconscient jusqu'à la fin du sort (Sommeil) : à terre, les attaques contre lui ont l'avantage, critiques au contact. Des dégâts le réveillent.",
 			),
+			Effect.TURNED:
+			_entry(
+				"Renvoyé",
+				"%s est renvoyé : effrayé et neutralisé, il fuit le Clerc.",
+				"%s n'est plus renvoyé.",
+				"effrayé et neutralisé par le Renvoi des morts-vivants, pendant une minute : ni action, ni action bonus, ni réaction ; à son tour, il s'éloigne du Clerc autant qu'il peut. Des dégâts y mettent fin, comme un Clerc neutralisé ou mort.",
+			),
 			Effect.FRIGHTENED:
 			_entry(
 				"Effrayé",

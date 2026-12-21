@@ -142,6 +142,8 @@ static func saving_throw_rolled_line(event: SavingThrowRolledEvent) -> String:
 		head = event.combatant.display_name
 	elif event.reason == SleepSpell.REASON:
 		head = "%s, contre Sommeil" % event.combatant.display_name
+	elif event.reason == TurnUndeadAction.REASON:
+		head = "%s, contre le Renvoi" % event.combatant.display_name
 	elif Conditions.ON_HIT.has(event.reason):
 		head = "%s, contre l'état %s" % [event.combatant.display_name, EffectTexts.of(event.reason).name]
 	if event.auto_failed:

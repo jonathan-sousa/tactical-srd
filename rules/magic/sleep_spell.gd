@@ -62,7 +62,10 @@ static func targets(state: CombatState, caster: Combatant, spell: SpellDef, poin
 	var found: Array[Combatant] = []
 	for entry in state.initiative:
 		var target := entry.combatant
-		if not target.dead and target.side != caster.side and area.has(target.cell):
+		# Immunisé contre l'Épuisement (le squelette) : il réussit d'office.
+		if target.dead or target.side == caster.side or Conditions.is_immune(target, Conditions.EXHAUSTION):
+			continue
+		if area.has(target.cell):
 			found.append(target)
 	return found
 
@@ -122,6 +125,8 @@ static func _drowse(state: CombatState, caster: Combatant, spell: SpellDef, targ
 	)
 	target.reaction_available = false
 	events.append_array(Concentration.lose(state, target, ConcentrationLostEvent.DOWN))
+	# Un Clerc neutralisé : ceux qu'il a renvoyés ne le sont plus.
+	events.append_array(TurnUndeadAction.end_from(state, target))
 	return events
 
 

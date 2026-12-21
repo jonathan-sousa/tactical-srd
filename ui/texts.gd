@@ -226,6 +226,7 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	InnateSorceryAction.ID: "Sorcellerie innée",
 	ActionSurgeAction.ID: "Fougue",
 	DivineSparkAction.ID: "Étincelle divine",
+	TurnUndeadAction.ID: "Renvoi des morts-vivants",
 	CreateSpellSlotAction.ID: "Nouvel emplacement",
 	ConvertSpellSlotAction.ID: "Emplacement en point",
 	SearchAction.ID: "Chercher",
@@ -261,6 +262,8 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	"Source de magie, sans action : un emplacement de sort devient 1 point de sorcellerie, jusqu'à %d points. Reste %s.",
 	DivineSparkAction.ID:
 	"Conduit divin, à %d ft (%s) : %s PV rendus à un allié, ou autant de dégâts radiants à un ennemi (sauvegarde de Constitution DD %d, la moitié si elle est réussie). %d utilisations ; un repos court en rend %d.",
+	TurnUndeadAction.ID:
+	"Conduit divin : chaque mort-vivant ennemi à %d ft (%s) fait une sauvegarde de Sagesse DD %d. Ratée, il est effrayé et neutralisé pendant une minute, et vous fuit ; des dégâts y mettent fin. %d utilisations ; un repos court en rend %d.",
 	SearchAction.ID: "Perception contre la Discrétion de chaque ennemi caché : atteinte, il est trouvé.",
 	StandUpAction.ID: "Coûte la moitié de votre vitesse (%s).",
 	HideAction.ID: "Discrétion contre DD 15, hors de vue de tout ennemi.",
