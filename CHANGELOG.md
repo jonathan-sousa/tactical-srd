@@ -4,10 +4,14 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.14.0] - 2026-12-21
+
+Le retour de la couleur, demandé après les premières parties : le jeu s'affiche de nouveau en couleur par défaut, avec les dessins des premières versions, un décor par rencontre et une interface aux cadres d'or brun. Le plateau, le zoom et la mise en page ne changent pas, et les palettes en deux tons restent dans les options. Ni la sauvegarde (version 8) ni les enregistrements de combat (version 7) ne changent de format : une partie commencée en 1.13 se poursuit.
+
 ### Ajouté
 
 - La palette Couleur, désormais celle par défaut : l'écran garde ses couleurs (plus de filtre en deux tons), le décor du plateau vient de Tiny Town, de Kenney, comme aux premières versions, et les icônes des actions et des effets prennent les couleurs du 1-Bit Pack. Les pions et les portraits viennent de Tiny Dungeon, de Kenney, comme aux premières versions : les héros et les gobelins retrouvent leur dessin d'origine, les Boucliers jaunes portent du jaune, Milos une robe noire, et les créatures que le pack n'a pas (l'homme-serpent, le squelette) sont des personnages recolorés. Les palettes en deux tons (Crème, Ambre, Vert phosphore, Sépia, Papier) restent dans les options, avec leurs dessins en noir et blanc ; on passe de l'une à l'autre en plein combat. Un joueur qui avait choisi une palette la garde.
-- Chaque rencontre a son décor, en couleur comme en noir et blanc : la forêt pour les gobelins, les quais pour la presse, la rue pour les Boucliers jaunes, les souterrains (dalles, colonnes, gravats, tonneaux) pour les hommes-serpents, le trésor et le temple. En couleur, l'anneau sous les pieds d'un pion est bleu pour un allié et rouge pour un ennemi, comme la marque de la pastille d'initiative et du bandeau de tour ; il garde ses dents pour l'ennemi.
+- Chaque rencontre a son décor, en couleur comme en noir et blanc : la forêt pour les gobelins, les quais pour la presse, la rue pour les Boucliers jaunes, les souterrains (dalles de sable, blocs de pierre, gravats, murs de briques) pour les hommes-serpents, le trésor et le temple. En couleur, l'anneau sous les pieds d'un pion est bleu pour un allié et rouge pour un ennemi, comme la marque de la pastille d'initiative et du bandeau de tour ; il garde ses dents pour l'ennemi.
 - Avec la palette Couleur, l'interface se réchauffe aussi : les cadres des panneaux et des boutons prennent l'or brun des panneaux de bois des premières versions, le bouton survolé se remplit de cette couleur, et les titres, le nom de celui qui parle et celui du personnage passent en or. Le texte reste clair ; les palettes en deux tons ne changent pas.
 
 ### Technique
@@ -540,7 +544,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.13.1...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.13.1...v1.14.0
 [1.13.1]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.11.0...v1.12.0
