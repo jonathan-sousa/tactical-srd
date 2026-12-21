@@ -66,6 +66,10 @@ static func next_action(state: CombatState, actor: Combatant) -> Action:
 	if first_aid != null:
 		return first_aid
 
+	var wake := _wake_step(state, actor)
+	if wake != null:
+		return wake
+
 	var grappled := _grappled_step(state, actor)
 	if grappled != null:
 		return grappled
@@ -341,19 +345,52 @@ static func _first_aid_step(state: CombatState, actor: Combatant) -> Action:
 		var help := HelpAction.new(actor, ally)
 		if help.validate(state).is_empty():
 			return help
-		var best := CombatState.NO_CELL
-		var best_cost := 0
-		var reachable := Movement.reachable_cells(state)
-		for cell: Vector2i in reachable:
-			if (
-				GridPathfinder.chebyshev(cell, ally.cell) <= 1
-				and (best == CombatState.NO_CELL or reachable[cell] < best_cost)
-			):
-				best = cell
-				best_cost = reachable[cell]
-		if best != CombatState.NO_CELL:
-			return MoveAction.new(actor, best)
+		var move := _move_next_to(state, actor, ally)
+		if move != null:
+			return move
 	return null
+
+
+## Un allié engourdi ou endormi par Sommeil : au contact, le monstre le
+## secoue (WakeAction) ; sinon, s'il n'est pas lui-même au contact d'un
+## ennemi, il va à son contact s'il peut l'atteindre ce tour-ci. `null`
+## sinon. Un dormeur est hors de combat jusqu'à la fin du sort : le
+## réveiller vaut mieux qu'un coup.
+static func _wake_step(state: CombatState, actor: Combatant) -> Action:
+	if state.action_used or Effects.has_effect(state, actor, Effect.DROWSY):
+		return null
+	var sleepers: Array[Combatant] = []
+	for ally in state.combatants:
+		if ally.side == actor.side and ally != actor and not ally.dead and SleepSpell.is_under(state, ally):
+			var wake := WakeAction.new(actor, ally)
+			if wake.validate(state).is_empty():
+				return wake
+			sleepers.append(ally)
+	if _is_threatened(state, actor):
+		return null
+	for sleeper in sleepers:
+		var move := _move_next_to(state, actor, sleeper)
+		if move != null:
+			return move
+	return null
+
+
+## Déplacement le moins cher jusqu'au contact de `ally`, s'il est atteignable
+## ce tour-ci ; `null` sinon.
+static func _move_next_to(state: CombatState, actor: Combatant, ally: Combatant) -> MoveAction:
+	var best := CombatState.NO_CELL
+	var best_cost := 0
+	var reachable := Movement.reachable_cells(state)
+	for cell: Vector2i in reachable:
+		if (
+			GridPathfinder.chebyshev(cell, ally.cell) <= 1
+			and (best == CombatState.NO_CELL or reachable[cell] < best_cost)
+		):
+			best = cell
+			best_cost = reachable[cell]
+	if best == CombatState.NO_CELL:
+		return null
+	return MoveAction.new(actor, best)
 
 
 # --- Action bonus et repli -------------------------------------------------------

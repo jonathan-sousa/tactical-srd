@@ -118,6 +118,7 @@ func _register_handlers() -> void:
 				CombatantRecoveredEvent: _on_combatant_recovered,
 				CombatantKnockedOutEvent: _on_combatant_knocked_out,
 				CombatantFellAsleepEvent: _on_combatant_fell_asleep,
+				CombatantWokenEvent: _on_combatant_woken,
 				AftermathStartedEvent: _on_aftermath_started,
 				EnemiesFledEvent: _on_enemies_fled,
 				ActionSurgedEvent: _on_action_surged,
@@ -554,6 +555,11 @@ func _on_combatant_fell_asleep(event: CombatantFellAsleepEvent) -> void:
 	_log.add_line(LogTexts.fell_asleep_line(event), LOG_DOWN_COLOR)
 	_tokens[event.combatant].refresh()
 	await _tokens[event.combatant].fall()
+
+
+func _on_combatant_woken(event: CombatantWokenEvent) -> void:
+	_log.add_line(LogTexts.woken_line(event))
+	view_changed.emit()
 
 
 func _on_combatant_knocked_out(event: CombatantKnockedOutEvent) -> void:

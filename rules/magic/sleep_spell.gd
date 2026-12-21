@@ -163,9 +163,15 @@ static func _fall_asleep(state: CombatState, drowsy: Effect) -> Array[CombatEven
 	return events
 
 
-## Des dégâts réveillent `target` : le sort cesse pour lui, engourdi ou
-## endormi (il reste à terre).
-static func end_on_damage(state: CombatState, target: Combatant) -> Array[CombatEvent]:
+## Engourdi ou endormi par Sommeil ?
+static func is_under(state: CombatState, target: Combatant) -> bool:
+	return Effects.has_effect(state, target, Effect.DROWSY) or Effects.has_effect(state, target, Effect.ASLEEP)
+
+
+## Des dégâts, ou une créature au contact qui le secoue (WakeAction),
+## réveillent `target` : le sort cesse pour lui, engourdi ou endormi (il
+## reste à terre).
+static func wake(state: CombatState, target: Combatant) -> Array[CombatEvent]:
 	var events: Array[CombatEvent] = []
 	for id: StringName in [Effect.DROWSY, Effect.ASLEEP]:
 		if Effects.remove_effect(state, target, id):

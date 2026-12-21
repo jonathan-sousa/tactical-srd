@@ -69,7 +69,7 @@ static func _apply_damage(
 	# Sommeil : des dégâts le réveillent (SleepSpell), avant de le blesser.
 	var woken: Array[CombatEvent] = []
 	if amount > 0:
-		woken = SleepSpell.end_on_damage(state, target)
+		woken = SleepSpell.wake(state, target)
 	var events := _take_damage(state, target, amount, type, graze, critical, knock_out)
 	var dealt := events[0] as DamageDealtEvent
 	dealt.rolled = rolled

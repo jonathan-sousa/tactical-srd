@@ -729,6 +729,11 @@ static func fell_asleep_line(event: CombatantFellAsleepEvent) -> String:
 	return "%s rate encore sa sauvegarde et s'endort : inconscient, à terre." % event.combatant.display_name
 
 
+## « Gobelin 2 secoue Gobelin 1 pour le tirer du sommeil. »
+static func woken_line(event: CombatantWokenEvent) -> String:
+	return "%s secoue %s pour le tirer du sommeil." % [event.waker.display_name, event.combatant.display_name]
+
+
 static func knocked_out_line(event: CombatantKnockedOutEvent) -> String:
 	return (
 		"%s est assommé : à 1 PV, inconscient, il ne se relèvera pas avant la fin du combat."
