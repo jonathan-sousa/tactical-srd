@@ -64,4 +64,6 @@ static func cast(
 	var healed_event := SpellHealedEvent.new(caster, target, spell, roll, healed, slots_left)
 	healed_event.free_cast = free_cast
 	events.append(healed_event)
+	# Après le combat, le dernier mourant relevé : c'est fini.
+	events.append_array(state.check_end())
 	return events

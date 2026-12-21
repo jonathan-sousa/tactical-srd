@@ -60,7 +60,12 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	Inventory.consume(actor, potion)
 	var roll := dice.roll(DiceExpression.parse(potion.healing_dice))
 	var healed := target.heal(roll.total)
-	return [PotionDrunkEvent.new(actor, target, potion, roll, healed, actor.quantity_of(potion.id))]
+	var events: Array[CombatEvent] = [
+		PotionDrunkEvent.new(actor, target, potion, roll, healed, actor.quantity_of(potion.id))
+	]
+	# Après le combat, le dernier mourant relevé : c'est fini.
+	events.append_array(state.check_end())
+	return events
 
 
 func to_dict() -> Dictionary:
