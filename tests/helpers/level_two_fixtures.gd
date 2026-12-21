@@ -25,9 +25,12 @@ static func rollo_lvl2() -> CharacterDef:
 	return definition
 
 
-## Alaina, Roublarde : 10 + 5 + 2 = 17 PV.
+## Alaina, Roublarde : 10 + 5 + 2 = 17 PV ; la Ruse, après l'Attaque
+## sournoise.
 static func alaina_lvl2() -> CharacterDef:
-	return _level_two(Fixtures.alaina_lvl1(), &"alaina_lvl2", 17)
+	var definition := _level_two(Fixtures.alaina_lvl1(), &"alaina_lvl2", 17)
+	definition.features.insert(2, Fixtures.feature(Feature.CUNNING_ACTION))
+	return definition
 
 
 ## Malevir, Ensorceleur : 9 + 4 + 3 = 16 PV ; trois emplacements de sort, et

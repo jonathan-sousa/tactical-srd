@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BonusActionsFeature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/bonus_actions_feature.gd" id="1_feature"]
+
+[resource]
+script = ExtResource("1_feature")
+id = &"cunning_action"
+display_name = "Ruse"
+description = "foncer, se désengager ou se cacher par une action bonus."
+actions = Array[StringName]([&"dash", &"disengage", &"hide"])

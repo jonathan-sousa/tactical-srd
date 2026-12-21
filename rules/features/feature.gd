@@ -86,6 +86,9 @@ const ACTION_SURGE := &"action_surge"
 ## utilisation de Second souffle, dépensée seulement si le test réussit
 ## alors (TacticalMindFeature).
 const TACTICAL_MIND := &"tactical_mind"
+## Roublard niveau 2 : Foncer, se désengager ou se cacher par une action
+## bonus (BonusActionsFeature).
+const CUNNING_ACTION := &"cunning_action"
 
 ## Identifiant stable, écrit dans la sauvegarde (utilisations restantes) ; une
 ## règle qui cherche une capacité précise le nomme par les constantes ci-dessus.
