@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.13.1] - 2026-12-21
+
+La version à jouer de bout en bout : deux combats qui pouvaient rester bloqués sont corrigés, et deux rencontres de Freeport sont réglées d'après le simulateur (`scripts/balance.gd`). Ni la sauvegarde (version 8) ni les enregistrements de combat (version 7) ne changent de format : une partie commencée en 1.13.0 se poursuit.
+
 ### Modifié
 
 - Les Boucliers jaunes ont un épéiste de moins (celui qui coupait la retraite) : en simulation, le groupe gagnait 62 % des combats, il en gagne 77 %, et les morts sont moins nombreuses.
@@ -525,7 +529,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.13.0...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.13.1...HEAD
+[1.13.1]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.10.0...v1.11.0
