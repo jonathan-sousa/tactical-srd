@@ -73,6 +73,7 @@ static func has_nothing_left(session: CombatSession, attackable: Array[Vector2i]
 		and session.state.action_used
 		and session.state.movement_left == 0
 		and attackable.is_empty()
+		and not ActionSurgeAction.new(session.player).validate(session.state).is_empty()
 	)
 
 

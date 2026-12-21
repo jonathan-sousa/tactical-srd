@@ -90,6 +90,9 @@ static func next_action(state: CombatState, actor: Combatant) -> Action:
 		var attack := _attack_step(state, actor, target)
 		if attack != null:
 			return attack
+	var surge := _surge_step(state, actor, target)
+	if surge != null:
+		return surge
 	var off_hand := _off_hand_step(state, actor, target)
 	if off_hand != null:
 		return off_hand
@@ -113,6 +116,16 @@ static func next_action(state: CombatState, actor: Combatant) -> Action:
 ## laisse passer devant elle le premier allié qui jouait après elle.
 static func decide(state: CombatState) -> Action:
 	return state.pending.ai_answer(state)
+
+
+## Fougue : son action prise, il la reprend pour frapper encore si son
+## ennemi tient debout et qu'il peut l'atteindre. `null` sinon.
+static func _surge_step(state: CombatState, actor: Combatant, target: Combatant) -> Action:
+	var surge := ActionSurgeAction.new(actor)
+	if target.is_down() or not surge.validate(state).is_empty():
+		return null
+	var reachable := _can_reach_melee(state, actor, target) or _weapon_here(state, actor, target) != null
+	return surge if reachable else null
 
 
 # --- Agrippé -------------------------------------------------------------------

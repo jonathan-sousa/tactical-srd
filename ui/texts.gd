@@ -131,6 +131,7 @@ const FLOAT_SAVED := "Réussi !"
 const FLOAT_SHIELD := "Bouclier !"
 const FLOAT_BLESSED := "Béni !"
 const FLOAT_CRITICAL := "Critique !"
+const FLOAT_SURGE := "Fougue !"
 
 const DAMAGE_TYPES: Dictionary[DamageType.Type, String] = {
 	DamageType.Type.ACID: "d'acide",
@@ -198,6 +199,8 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.UNWILLING: "Il ne cèdera pas : ni en sang, ni le dernier debout.",
 	Action.ALREADY_TRIED: "Cette façon a déjà échoué sur lui pendant ce combat.",
 	Action.CHARMED_BY_TARGET: "Charmé par lui : vous ne pouvez ni l'attaquer, ni le viser d'un sort.",
+	Action.ACTION_NOT_USED: "Prenez d'abord l'action du tour : la Fougue en donne une de plus.",
+	Action.SURGED_ACTION_NOT_MAGIC: "L'action de la Fougue ne peut pas être l'action Magie.",
 	Action.NOT_PROFICIENT: "On n'aide qu'avec une compétence que l'on maîtrise.",
 }
 
@@ -208,6 +211,7 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	StandardAction.DODGE: "Esquiver",
 	SecondWindAction.ID: SECOND_WIND,
 	InnateSorceryAction.ID: "Sorcellerie innée",
+	ActionSurgeAction.ID: "Fougue",
 	SearchAction.ID: "Chercher",
 	StandUpAction.ID: "Se relever",
 	HideAction.ID: "Se cacher",
@@ -233,6 +237,8 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	SecondWindAction.ID: "Regagnez %s PV. %d utilisations ; un repos court en rend %d.",
 	InnateSorceryAction.ID:
 	"Pendant une minute (10 rounds) : avantage à vos attaques de sort, +1 au DD de vos sorts (%d). %d utilisations ; un repos long les rend.",
+	ActionSurgeAction.ID:
+	"Une action de plus ce tour-ci, sauf l'action Magie. %d utilisation ; un repos court la rend.",
 	SearchAction.ID: "Perception contre la Discrétion de chaque ennemi caché : atteinte, il est trouvé.",
 	StandUpAction.ID: "Coûte la moitié de votre vitesse (%s).",
 	HideAction.ID: "Discrétion contre DD 15, hors de vue de tout ennemi.",

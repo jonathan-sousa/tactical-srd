@@ -456,6 +456,10 @@ static func feature(id: StringName) -> Feature:
 		Feature.INNATE_SORCERY:
 			built = Feature.new()
 			built.uses = 2
+		Feature.ACTION_SURGE:
+			built = Feature.new()
+			built.uses = 1
+			built.short_rest_regain = 1
 		Feature.NIMBLE_ESCAPE:
 			var nimble_escape := BonusActionsFeature.new()
 			nimble_escape.actions = [StandardAction.DISENGAGE, HideAction.ID]

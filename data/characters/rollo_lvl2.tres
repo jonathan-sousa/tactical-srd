@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/features/savage_attacker.tres" id="22_savage_a"]
 [ext_resource type="Resource" path="res://data/features/second_wind.tres" id="23_second_w"]
 [ext_resource type="Resource" path="res://data/features/gnomish_cunning.tres" id="24_cunning"]
+[ext_resource type="Resource" path="res://data/features/action_surge.tres" id="25_surge"]
 
 [resource]
 script = ExtResource("1_rollo")
@@ -37,7 +38,7 @@ weapon_quantities = Dictionary[StringName, int]({
 held_at_start = Array[ExtResource("2_rollo")]([ExtResource("3_hammer"), ExtResource("3_hammer")])
 species = "Gnome"
 background = "Soldat"
-features = Array[ExtResource("20_feature")]([ExtResource("21_two_weapon"), ExtResource("22_savage_a"), ExtResource("23_second_w"), ExtResource("24_cunning")])
+features = Array[ExtResource("20_feature")]([ExtResource("21_two_weapon"), ExtResource("22_savage_a"), ExtResource("23_second_w"), ExtResource("25_surge"), ExtResource("24_cunning")])
 weapon_training = Array[StringName]([&"simple", &"martial"])
 weapon_masteries = Array[StringName]([&"light_hammer", &"shortbow", &"dagger"])
 skill_bonuses = Dictionary[StringName, int]({

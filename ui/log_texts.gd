@@ -936,3 +936,8 @@ static func damage_detail(roll: DiceRoll) -> String:
 ## Bonus avec son signe : « + 4 » ou « − 1 ».
 static func signed(value: int) -> String:
 	return "+ %d" % value if value >= 0 else "− %d" % -value
+
+
+## « Rollo puise dans sa Fougue : une action de plus. »
+static func action_surged_line(event: ActionSurgedEvent) -> String:
+	return "%s puise dans sa Fougue : une action de plus." % event.combatant.display_name

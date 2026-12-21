@@ -148,6 +148,9 @@ func build_command_menu() -> void:
 	if session.player.definition.has_feature(Feature.SECOND_WIND):
 		session.action_factories[SecondWindAction.ID] = func() -> Action: return SecondWindAction.new(session.player)
 		_add_action_button(SecondWindAction.ID, CommandMenu.Category.FEATURES)
+	if session.player.definition.has_feature(Feature.ACTION_SURGE):
+		session.action_factories[ActionSurgeAction.ID] = func() -> Action: return ActionSurgeAction.new(session.player)
+		_add_action_button(ActionSurgeAction.ID, CommandMenu.Category.FEATURES)
 	if session.player.definition.has_feature(Feature.INNATE_SORCERY):
 		session.action_factories[InnateSorceryAction.ID] = func() -> Action:
 			return InnateSorceryAction.new(session.player)

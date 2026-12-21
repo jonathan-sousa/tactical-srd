@@ -119,6 +119,8 @@ func _cost(_state: CombatState) -> Cost:
 func _validate(state: CombatState) -> StringName:
 	if _is_action_spent(state):
 		return ACTION_ALREADY_USED
+	if state.surged and not readied:
+		return SURGED_ACTION_NOT_MAGIC
 	if readied:
 		# Sort préparé : déjà lancé (charges dépensées), on libère son énergie.
 		if charges < 1 or charges > item.max_charges_per_use or targets.size() != darts_for(item, charges):

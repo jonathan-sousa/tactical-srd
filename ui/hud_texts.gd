@@ -21,6 +21,11 @@ static func action_description(state: CombatState, combatant: Combatant, id: Str
 				return ""
 			var healing := DiceExpression.parse(feature.healing_dice).with_modifier(combatant.definition.level)
 			return text % [_spaced(healing), feature.uses_at(combatant.definition.level), feature.short_rest_regain]
+		ActionSurgeAction.ID:
+			var surge := combatant.definition.feature(Feature.ACTION_SURGE)
+			if surge == null:
+				return ""
+			return text % surge.uses_at(combatant.definition.level)
 		InnateSorceryAction.ID:
 			var sorcery := combatant.definition.feature(Feature.INNATE_SORCERY)
 			if sorcery == null:

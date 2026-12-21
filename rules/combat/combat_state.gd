@@ -48,6 +48,9 @@ var light_attack_thrown: bool = false
 ## Interaction gratuite avec un objet déjà faite ce tour-ci (SRD
 ## « Interacting with Things »).
 var object_interaction_used: bool = false
+## Le combattant actif a pris sa Fougue ce tour-ci : l'action qu'il a
+## regagnée ne peut pas être l'action Magie (ActionSurgeAction).
+var surged: bool = false
 ## Armes au sol : lancées, ou lâchées par un combattant inconscient.
 var ground: Array[GroundItem] = []
 ## Objets d'un personnage du groupe tenus par un autre combattant, dans
@@ -442,3 +445,4 @@ func _reset_turn_budget() -> void:
 	light_attack_weapon = null
 	light_attack_thrown = false
 	object_interaction_used = false
+	surged = false

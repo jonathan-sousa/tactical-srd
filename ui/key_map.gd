@@ -15,6 +15,8 @@ const ACTION_KEYS: Dictionary[StringName, Key] = {
 	HelpAction.ID: KEY_6,
 	SecondWindAction.ID: KEY_7,
 	InnateSorceryAction.ID: KEY_7,
+	# Seul le Guerrier l'a, et son 7 est Second souffle.
+	ActionSurgeAction.ID: KEY_U,
 	StandUpAction.ID: KEY_8,
 	ReadyAction.ID: KEY_9,
 	EscapeGrappleAction.ID: KEY_0,

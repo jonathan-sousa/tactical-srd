@@ -157,6 +157,9 @@ func _validate(state: CombatState) -> StringName:
 			return BONUS_ACTION_ALREADY_USED
 	elif _is_action_spent(state):
 		return ACTION_ALREADY_USED
+	elif state.surged and not readied:
+		# Lancer un sort, c'est l'action Magie : pas celle de la Fougue.
+		return SURGED_ACTION_NOT_MAGIC
 	if not readied:
 		var reason := cast_reason(state, actor, spell)
 		if not reason.is_empty():

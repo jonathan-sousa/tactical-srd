@@ -75,6 +75,11 @@ const ALREADY_TRIED := &"already_tried"
 ## Condition Charmé : on ne peut ni attaquer son charmeur, ni le viser d'un
 ## sort.
 const CHARMED_BY_TARGET := &"charmed_by_target"
+## Fougue : l'action du tour n'est pas encore prise (la Fougue donne une
+## action de plus).
+const ACTION_NOT_USED := &"action_not_used"
+## Fougue : l'action en plus ne peut pas être l'action Magie.
+const SURGED_ACTION_NOT_MAGIC := &"surged_action_not_magic"
 
 var actor: Combatant
 ## Jouée en réaction, comme action préparée (voir ReadyAction) : elle ne
