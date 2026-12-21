@@ -97,7 +97,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	used.dc = AreaSpells.save_dc(state, actor)
 	var events: Array[CombatEvent] = [used]
 	var then := func(success: bool, _next_dice: Dice) -> Array[CombatEvent]:
-		var amount := total / 2 if success else total
+		var amount := AreaSpells.half(total) if success else total
 		var finish := func(_after: Dice) -> Array[CombatEvent]: return state.check_end()
 		return HitPoints.apply_damage_then(state, target, amount, used.damage_type, finish)
 	events.append_array(
