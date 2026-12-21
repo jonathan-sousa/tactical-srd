@@ -123,7 +123,7 @@ const COMBAT_CHOICES := "Choix pendant les jets"
 const LOG_BUTTON := "Journal (J)"
 const CHOICE_ASK := "Me demander"
 const CHOICE_AUTOMATIC := "Décider pour moi"
-const COMBAT_CHOICES_TOOLTIP := "Les petites décisions au milieu d'un jet, en combat comme dans le récit, pour tous les personnages. Décider pour moi : relancer un 1, garder le meilleur jet de dégâts, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration, lancer Bouclier s'il fait rater l'attaque."
+const COMBAT_CHOICES_TOOLTIP := "Les petites décisions au milieu d'un jet, en combat comme dans le récit, pour tous les personnages. Décider pour moi : relancer un 1, garder le meilleur jet de dégâts, frapper l'ennemi qui s'éloigne, relancer un échec grâce à l'Inspiration, lancer Bouclier s'il fait rater l'attaque, ajouter l'Esprit tactique à un test raté."
 ## Textes flottants au-dessus des pions.
 const FLOAT_MISS := "Raté !"
 ## Sauvegarde réussie contre une zone d'effet : la moitié des dégâts.
@@ -470,6 +470,7 @@ const SPELL_SLOTS := "Emplacements de sort"
 const SPELL_AT_WILL := "À volonté, sans emplacement de sort."
 ## Le d4 de Bénédiction, dans le détail d'un jet.
 const BLESSING := "Bénédiction"
+const TACTICAL_MIND := "Esprit tactique"
 const BLESS_SPELL_LINE := "Jusqu'à %s en vue à %s, vous compris : +%s à leurs jets d'attaque et de sauvegarde. Concentration, une minute au plus."
 ## Le sort de niveau 1 d'Initié à la magie, tant que son usage reste.
 const SPELL_FREE_CAST := "%s : une fois sans emplacement (revient au repos long)."

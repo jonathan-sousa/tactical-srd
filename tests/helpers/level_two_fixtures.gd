@@ -14,11 +14,14 @@ static func thorgrim_lvl2() -> CharacterDef:
 	return _level_two(Fixtures.thorgrim_lvl1(), &"thorgrim_lvl2", 17)
 
 
-## Rollo, Guerrier : 12 + 6 + 2 = 20 PV ; Fougue, après Second souffle.
+## Rollo, Guerrier : 12 + 6 + 2 = 20 PV ; Fougue et Esprit tactique, après
+## Second souffle.
 static func rollo_lvl2() -> CharacterDef:
 	var definition := _level_two(Fixtures.rollo_lvl1(), &"rollo_lvl2", 20)
-	# Two-Weapon Fighting, Savage Attacker, Second souffle, puis la Fougue.
+	# Two-Weapon Fighting, Savage Attacker, Second souffle, puis la Fougue et
+	# l'Esprit tactique.
 	definition.features.insert(3, Fixtures.feature(Feature.ACTION_SURGE))
+	definition.features.insert(4, Fixtures.feature(Feature.TACTICAL_MIND))
 	return definition
 
 

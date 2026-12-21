@@ -941,3 +941,14 @@ static func signed(value: int) -> String:
 ## « Rollo puise dans sa Fougue : une action de plus. »
 static func action_surged_line(event: ActionSurgedEvent) -> String:
 	return "%s puise dans sa Fougue : une action de plus." % event.combatant.display_name
+
+
+## « Rollo : Esprit tactique, +7 au test. Réussi : une utilisation de
+## Second souffle dépensée. » ou « Toujours raté : Second souffle gardé. »
+static func tactical_mind_used_line(event: TacticalMindUsedEvent) -> String:
+	var outcome := (
+		"Réussi : une utilisation de %s dépensée." % Texts.SECOND_WIND
+		if event.spent
+		else "Toujours raté : %s gardé." % Texts.SECOND_WIND
+	)
+	return "%s : %s, +%d au test. %s" % [event.combatant.display_name, Texts.TACTICAL_MIND, event.roll, outcome]

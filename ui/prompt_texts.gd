@@ -6,6 +6,9 @@
 class_name PromptTexts
 extends RefCounted
 
+## Esprit tactique : la question, en combat comme dans le récit.
+const TACTICAL_MIND_QUESTION := "Esprit tactique : ajouter 1d10 ? (une utilisation de Second souffle, dépensée seulement si le test réussit)"
+
 
 ## Deuxième étape de Préparer, avec la réponse choisie.
 static func ready_trigger_prompt(response: String) -> String:
@@ -116,6 +119,11 @@ static func shield_prompt(window: ShieldWindow) -> String:
 			outcome
 		]
 	)
+
+
+## Esprit tactique : un test de caractéristique vient d'échouer.
+static func tactical_mind_prompt(window: TacticalMindWindow) -> String:
+	return "%s.\n%s" % [LogTexts.test_summary(window.test), TACTICAL_MIND_QUESTION]
 
 
 ## Chance du Halfelin : un d20 montre un 1.

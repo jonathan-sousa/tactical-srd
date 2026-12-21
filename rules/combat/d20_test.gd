@@ -43,6 +43,10 @@ var roll: D20Roll
 var luck_used := false
 ## L'Inspiration héroïque a été proposée (et prise ou non).
 var inspiration_used := false
+## L'Esprit tactique a été proposé (et pris ou non).
+var tactical_mind_used := false
+## Le d10 de l'Esprit tactique, compté dans `bonus` ; 0 sans lui.
+var tactical_mind_roll := 0
 ## La suite du test, une fois le dé définitif, qui reçoit le test lui-même
 ## (`is_success`, `is_lucky`) : Callable(test: D20Test, dice: Dice) ->
 ## Array[CombatEvent]. Elle ne doit pas garder le test dans sa fermeture :
@@ -111,6 +115,14 @@ func has_a_one_to_reroll() -> bool:
 	if roll.natural != 1:
 		return false
 	return mode != Dice.RollMode.DISADVANTAGE or roll.rolls.count(1) == 1
+
+
+## Ajoute le d10 de l'Esprit tactique au test (« add the number rolled to
+## the ability check »).
+func add_tactical_mind(dice: Dice) -> void:
+	tactical_mind_used = true
+	tactical_mind_roll = dice.roll_die(10)
+	bonus += tactical_mind_roll
 
 
 ## Relance un d20 qui montre 1 (Chance du Halfelin : « you can reroll the

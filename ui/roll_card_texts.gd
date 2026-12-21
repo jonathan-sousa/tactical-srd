@@ -164,7 +164,9 @@ static func story_check(check: StoryTest, helper: CharacterDef) -> RollCardConte
 	var test := check.test
 	content.headline = "%s : %s" % [check.definition.display_name, StoryTexts.test_name(test.label)]
 	_roll(content, test.roll, test.total(), test.roll.luck_rerolls > 0)
-	_bonus(content, check.bonus_parts, test.bonus)
+	_bonus(content, check.bonus_parts, test.bonus - test.tactical_mind_roll)
+	if test.tactical_mind_roll > 0:
+		content.bonus_lines.append("%s %s" % [LogTexts.signed(test.tactical_mind_roll), Texts.TACTICAL_MIND])
 	_against(content, DIFFICULTY, test.target_number, null)
 	if helper != null:
 		content.detail_lines.append(HELPED % helper.display_name)

@@ -82,6 +82,10 @@ const PACK_TACTICS := &"pack_tactics"
 ## Guerrier niveau 2 : une action de plus pendant son tour, sauf l'action
 ## Magie, une fois entre deux repos (ActionSurgeAction).
 const ACTION_SURGE := &"action_surge"
+## Guerrier niveau 2 : un test de caractéristique raté gagne 1d10, pour une
+## utilisation de Second souffle, dépensée seulement si le test réussit
+## alors (TacticalMindFeature).
+const TACTICAL_MIND := &"tactical_mind"
 
 ## Identifiant stable, écrit dans la sauvegarde (utilisations restantes) ; une
 ## règle qui cherche une capacité précise le nomme par les constantes ci-dessus.

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="TacticalMindFeature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/tactical_mind_feature.gd" id="1_feature"]
+
+[resource]
+script = ExtResource("1_feature")
+id = &"tactical_mind"
+display_name = "Esprit tactique"
+description = "un test de caractéristique raté gagne 1d10 ; une utilisation de Second souffle, dépensée seulement s'il réussit alors."

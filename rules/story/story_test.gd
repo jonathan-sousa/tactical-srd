@@ -13,7 +13,10 @@
 ## pour les deux, dans l'ordre du
 ## combat (D20Tests.resume), deux questions au joueur :
 ## - la Chance du Halfelin, sur un 1 que la relance peut changer ;
-## - l'Inspiration héroïque, après un échec.
+## - l'Inspiration héroïque, après un échec ;
+## - l'Esprit tactique du Guerrier, après l'échec d'un test de compétence
+##   (1d10 en plus, pour une utilisation de Second souffle dépensée s'il
+##   réussit alors).
 ## Le test les pose lui-même (`question`, `answer`) : les fenêtres du combat
 ## attendent une action de combat. Hors combat, le temps n'est pas compté :
 ## aider ne coûte pas d'action (docs/rules-deviations.md).
@@ -25,7 +28,7 @@ extends RefCounted
 
 ## La question qui attend une réponse du joueur, ou NONE quand le test est
 ## fini.
-enum Question { NONE, LUCK, INSPIRATION }
+enum Question { NONE, LUCK, INSPIRATION, TACTICAL_MIND }
 
 var member: PartyMember
 var definition: CharacterDef
@@ -117,6 +120,12 @@ func answer(accepted: bool, dice: Dice) -> void:
 		test.luck_used = true
 		if accepted:
 			test.reroll_one(dice)
+	elif question == Question.TACTICAL_MIND:
+		test.tactical_mind_used = true
+		if accepted:
+			test.add_tactical_mind(dice)
+			if test.is_success():
+				member.resources[Feature.SECOND_WIND] = _second_wind_left() - 1
 	else:
 		test.inspiration_used = true
 		if accepted:
@@ -138,6 +147,8 @@ func _ask() -> void:
 		question = Question.LUCK
 	elif not test.inspiration_used and _inspiration_left() > 0 and not test.is_success():
 		question = Question.INSPIRATION
+	elif definition.has_feature(Feature.TACTICAL_MIND) and TacticalMindFeature.offers(test, _second_wind_left()):
+		question = Question.TACTICAL_MIND
 	else:
 		question = Question.NONE
 
@@ -147,3 +158,10 @@ func _inspiration_left() -> int:
 	if feature == null:
 		return 0
 	return member.resources.get(Feature.HEROIC_INSPIRATION, feature.uses_at(definition.level))
+
+
+func _second_wind_left() -> int:
+	var feature := definition.feature(Feature.SECOND_WIND)
+	if feature == null:
+		return 0
+	return member.resources.get(Feature.SECOND_WIND, feature.uses_at(definition.level))
