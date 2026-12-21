@@ -35,11 +35,12 @@ static func is_immune(combatant: Combatant, condition: StringName) -> bool:
 
 
 ## Condition Neutralisé (Incapacitated) : ni action, ni action bonus, ni
-## réaction. Inconscient (`is_down`), engourdi par Sommeil, ou renvoyé par un
-## Clerc ; engourdi ou renvoyé, il peut encore se déplacer.
+## réaction. Inconscient ou paralysé (`is_helpless`), engourdi par Sommeil,
+## ou renvoyé par un Clerc ; engourdi ou renvoyé, il peut encore se
+## déplacer.
 static func is_incapacitated(state: CombatState, combatant: Combatant) -> bool:
 	return (
-		combatant.is_down()
+		combatant.is_helpless()
 		or Effects.has_effect(state, combatant, Effect.DROWSY)
 		or Effects.has_effect(state, combatant, Effect.TURNED)
 	)

@@ -377,8 +377,8 @@ func after_action() -> void:
 		await _play_enemy_turn()
 	elif _replay != null:
 		await _play_replay_turn()
-	elif _session.state.active().is_down():
-		await _play_unconscious_turn()
+	elif _session.state.active().is_helpless():
+		await _play_helpless_turn()
 	elif Autoplay.enabled:
 		# Mode démo : l'IA joue aussi les personnages joueurs.
 		await _play_ai_turn()
@@ -481,11 +481,13 @@ func _save_record() -> void:
 		push_error("Enregistrement du combat impossible (%s)." % error_string(error))
 
 
-## Inconscient, un personnage joueur ne peut rien faire : son jet contre la
-## mort a déjà eu lieu au début du tour, qui se termine tout seul.
-func _play_unconscious_turn() -> void:
+## Inconscient ou paralysé, un personnage joueur ne peut rien faire : son
+## jet contre la mort a déjà eu lieu au début du tour, et sa sauvegarde
+## contre la paralysie vient à la fin ; le tour se termine tout seul.
+func _play_helpless_turn() -> void:
 	_session.busy = true
-	_combat_hud.set_hint(Texts.UNCONSCIOUS_TURN)
+	var paralyzed := not _session.state.active().is_down()
+	_combat_hud.set_hint(Texts.PARALYZED_TURN if paralyzed else Texts.UNCONSCIOUS_TURN)
 	await _wait(enemy_action_delay)
 	_session.busy = false
 	await try_action(EndTurnAction.new(_session.state.active()))

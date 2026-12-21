@@ -23,8 +23,12 @@ const SLOTS_BY_LEVEL: Array[int] = [2, 3]
 
 
 ## Emplacements de sort d'un personnage de ce niveau ; au-delà du niveau 2,
-## ceux du niveau 2 (la 2.0 s'y arrête).
+## ceux du niveau 2 (la 2.0 s'y arrête). Aucun si la fiche de la capacité
+## n'en donne aucun (`uses` à 0) : un monstre qui ne lance ses sorts que
+## « X/Day », chacun par sa MagicInitiateFeature (Milos).
 func uses_at(level: int) -> int:
+	if uses == 0:
+		return 0
 	return SLOTS_BY_LEVEL[clampi(level, 1, SLOTS_BY_LEVEL.size()) - 1]
 
 

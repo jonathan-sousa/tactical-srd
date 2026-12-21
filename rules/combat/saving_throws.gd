@@ -44,10 +44,10 @@ static func mode(
 	return Dice.RollMode.NORMAL
 
 
-## Échec automatique (condition Unconscious : « You automatically fail
-## Strength and Dexterity saving throws ») ?
+## Échec automatique (conditions Unconscious et Paralyzed : « You
+## automatically fail Strength and Dexterity saving throws ») ?
 static func auto_fails(combatant: Combatant, ability: Abilities.Ability) -> bool:
-	return combatant.is_down() and (ability == Abilities.Ability.STRENGTH or ability == Abilities.Ability.DEXTERITY)
+	return combatant.is_helpless() and (ability == Abilities.Ability.STRENGTH or ability == Abilities.Ability.DEXTERITY)
 
 
 ## Chance de réussir, de 0.0 à 1.0, avec `cover` en plus (abri contre une

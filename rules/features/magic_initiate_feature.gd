@@ -9,6 +9,11 @@
 ## sa classe. Ce script ne dit que lequel se lance sans emplacement.
 ## CastSpellAction prend d'abord cet usage, puis un emplacement : l'un et
 ## l'autre reviennent au repos long, rien ne se perd.
+##
+## La même capacité donne à un monstre ses sorts « X/Day » (SRD « Monster
+## Spellcasting » : Milos lance Injonction deux fois par jour, Immobilisation
+## de personne une fois) : `uses` fois sans emplacement, et le monstre n'a
+## pas d'emplacement (SpellcastingFeature, `uses` à 0).
 class_name MagicInitiateFeature
 extends Feature
 

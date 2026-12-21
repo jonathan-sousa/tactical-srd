@@ -209,6 +209,7 @@ static func knocks_out(result: AttackResult) -> bool:
 	return not result.attacker.lethal and not result.ranged
 
 
-## Condition Unconscious : toute touche à 5 ft ou moins est un critique.
+## Conditions Unconscious et Paralyzed : toute touche à 5 ft ou moins est un
+## critique.
 static func is_automatic_critical(attacker: Combatant, target: Combatant) -> bool:
-	return target.is_down() and Targeting.distance_feet(attacker, target) <= Movement.FEET_PER_SQUARE
+	return target.is_helpless() and Targeting.distance_feet(attacker, target) <= Movement.FEET_PER_SQUARE

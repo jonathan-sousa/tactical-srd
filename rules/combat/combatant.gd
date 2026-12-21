@@ -75,6 +75,9 @@ var knocked_out := false
 ## Endormi par Sommeil (condition Unconscious) : l'effet Effect.ASLEEP le
 ## tient à jour (Effects), et `is_down` le compte.
 var asleep := false
+## Paralysé par Immobilisation de personne (condition Paralyzed) : l'effet
+## Effect.PARALYZED le tient à jour (Effects), et `is_helpless` le compte.
+var paralyzed := false
 
 
 func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_cell: Vector2i = Vector2i.ZERO) -> void:
@@ -97,6 +100,14 @@ func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_cell: Vector2i 
 ## (condition Unconscious : Incapacitated, à terre, vitesse 0).
 func is_down() -> bool:
 	return hp <= 0 or dead or knocked_out or asleep
+
+
+## Sans défense : hors de combat (Unconscious) ou paralysé (Paralyzed). Les
+## deux conditions ont en commun : vitesse 0, échec automatique aux
+## sauvegardes de Force et de Dextérité, avantage aux attaques contre lui,
+## et critique pour toute touche à 5 ft ou moins.
+func is_helpless() -> bool:
+	return is_down() or paralyzed
 
 
 ## À 0 PV, vivant et pas stabilisé : jets contre la mort à chaque tour.

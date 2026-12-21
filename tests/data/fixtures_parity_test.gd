@@ -8,6 +8,7 @@ const Fixtures := preload("res://tests/helpers/fixtures.gd")
 const TreasureFixtures := preload("res://tests/helpers/treasure_fixtures.gd")
 const FreeportFixtures := preload("res://tests/helpers/freeport_fixtures.gd")
 const LevelTwo := preload("res://tests/helpers/level_two_fixtures.gd")
+const MilosFixtures := preload("res://tests/helpers/milos_fixtures.gd")
 ## Champs que les règles ne lisent pas : noms et images.
 const PRESENTATION: Array[StringName] = [&"display_name", &"short_name", &"description", &"icon", &"ground_icon"]
 
@@ -80,6 +81,14 @@ func test_the_skeleton_matches_the_game_sheet() -> void:
 	_assert_same(FreeportFixtures.skeleton(), _registry.character(&"skeleton"))
 
 
+func test_milos_matches_the_game_sheet() -> void:
+	_assert_same(FreeportFixtures.milos(), _registry.character(&"milos"))
+
+
+func test_the_temple_servant_matches_the_game_sheet() -> void:
+	_assert_same(FreeportFixtures.temple_servant(), _registry.character(&"temple_servant"))
+
+
 ## Chaque capacité construite dans le code a les valeurs que lisent les
 ## règles : identifiant, script, utilisations, dés.
 func test_fixture_features_match_the_game_features() -> void:
@@ -116,6 +125,8 @@ func test_fixture_items_match_the_game_items() -> void:
 		FreeportFixtures.battleaxe(),
 		FreeportFixtures.lucius_dagger(),
 		FreeportFixtures.serpent_bite(),
+		MilosFixtures.pact_blade(),
+		MilosFixtures.hold_person(),
 		Fixtures.leather_armor(),
 		Fixtures.studded_leather_armor(),
 		Fixtures.wand_of_magic_missiles(),
@@ -235,6 +246,9 @@ func _feature_values(feature: Feature) -> Dictionary:
 		values["conditions"] = (feature as SavingThrowAdvantageFeature).conditions
 	elif feature is MagicInitiateFeature:
 		values["spell"] = (feature as MagicInitiateFeature).spell.id
+	elif feature is WeaponRiderFeature:
+		values["weapon"] = (feature as WeaponRiderFeature).weapon.id
+		values["dice"] = (feature as WeaponRiderFeature).dice
 	return values
 
 

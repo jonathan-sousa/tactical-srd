@@ -23,6 +23,8 @@ const ATTACKER_HIDDEN := &"attacker_hidden"
 const TARGET_UNSEEN := &"target_unseen"
 ## La cible est inconsciente (à 0 PV).
 const TARGET_UNCONSCIOUS := &"target_unconscious"
+## La cible est paralysée (condition Paralyzed).
+const TARGET_PARALYZED := &"target_paralyzed"
 ## La cible est à terre et l'attaquant à 5 ft (avantage) ou plus loin
 ## (désavantage).
 const TARGET_PRONE := &"target_prone"
@@ -60,6 +62,8 @@ static func for_attack(
 		result.disadvantages.append(TARGET_UNSEEN)
 	if target.is_down():
 		result.advantages.append(TARGET_UNCONSCIOUS)
+	elif target.paralyzed:
+		result.advantages.append(TARGET_PARALYZED)
 	if Effects.has_effect(state, target, Effect.PRONE):
 		if Targeting.distance_feet(attacker, target) <= Movement.FEET_PER_SQUARE:
 			result.advantages.append(TARGET_PRONE)
