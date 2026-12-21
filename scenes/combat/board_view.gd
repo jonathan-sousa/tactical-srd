@@ -23,7 +23,10 @@ signal cell_right_clicked(cell: Vector2i)
 ## de moitié (`fit`), pour que leurs pixels restent égaux.
 const MAX_CELL_SIZE := 64
 
-## Planche de tuiles et taille d'une tuile dans la planche.
+## Planche de tuiles et taille d'une tuile dans la planche : une rangée par
+## décor (EncounterDef.SCENERIES), dans l'ordre ; dans chaque rangée, les
+## mêmes rôles aux mêmes colonnes. Les coordonnées ci-dessous sont celles de
+## la forêt, la première rangée.
 const TILES: Texture2D = preload("res://assets/tiles/board.png")
 const TILE_SIZE := 32
 ## Sol : nu, herbe rase, herbe (coordonnées dans la planche).
@@ -100,6 +103,8 @@ var cell_size := MAX_CELL_SIZE
 var blocked_cells: Array[Vector2i] = []
 var low_walls: Array[Vector2i] = []
 var difficult_cells: Array[Vector2i] = []
+## Rangée de la planche : le décor de la rencontre.
+var scenery_row := 0
 ## Cases où le combattant actif peut aller (affichées en bleu).
 var reachable: Dictionary[Vector2i, int] = {}:
 	set(value):
@@ -219,6 +224,7 @@ func setup(encounter: EncounterDef) -> void:
 	blocked_cells = encounter.blocked_cells
 	low_walls = encounter.low_walls
 	difficult_cells = encounter.difficult_cells
+	scenery_row = maxi(EncounterDef.SCENERIES.find(encounter.scenery), 0)
 	_build_tiles()
 	if _items_layer == null:
 		# Note Godot : les enfants d'un Node2D se dessinent après lui, dans
@@ -276,7 +282,7 @@ func _build_tiles() -> void:
 	source.texture = Art.variant(TILES)
 	source.texture_region_size = Vector2i(TILE_SIZE, TILE_SIZE)
 	for coords: Vector2i in FLOOR_TILES + OBSTACLE_TILES + [UNDERGROWTH_TILE, WALL_H_TILE, WALL_V_TILE]:
-		source.create_tile(coords)
+		source.create_tile(_in_scenery(coords))
 	tile_set.add_source(source, 0)
 
 	var floor_layer := _make_layer(tile_set, "Floor")
@@ -285,14 +291,14 @@ func _build_tiles() -> void:
 		for y in grid_size.y:
 			var cell := Vector2i(x, y)
 			var variant := _variant(cell)
-			floor_layer.set_cell(cell, 0, _floor_tile(variant))
+			floor_layer.set_cell(cell, 0, _in_scenery(_floor_tile(variant)))
 			if difficult_cells.has(cell):
-				floor_layer.set_cell(cell, 0, FLOOR_TILES[0])
-				obstacle_layer.set_cell(cell, 0, UNDERGROWTH_TILE)
+				floor_layer.set_cell(cell, 0, _in_scenery(FLOOR_TILES[0]))
+				obstacle_layer.set_cell(cell, 0, _in_scenery(UNDERGROWTH_TILE))
 			elif blocked_cells.has(cell):
-				obstacle_layer.set_cell(cell, 0, OBSTACLE_TILES[variant % OBSTACLE_TILES.size()])
+				obstacle_layer.set_cell(cell, 0, _in_scenery(OBSTACLE_TILES[variant % OBSTACLE_TILES.size()]))
 			elif low_walls.has(cell):
-				obstacle_layer.set_cell(cell, 0, _wall_tile(cell))
+				obstacle_layer.set_cell(cell, 0, _in_scenery(_wall_tile(cell)))
 
 
 ## Les tuiles et les objets au sol passent aux dessins de la palette (Art).
@@ -301,6 +307,12 @@ func on_palette_changed() -> void:
 		_tile_source.texture = Art.variant(TILES)
 	if _items_layer != null:
 		_items_layer.queue_redraw()
+
+
+## Une tuile de la forêt (les coordonnées ci-dessus), dans la rangée du
+## décor de la rencontre.
+func _in_scenery(coords: Vector2i) -> Vector2i:
+	return Vector2i(coords.x, scenery_row)
 
 
 ## Sol d'une case : nu huit fois sur dix, sinon de l'herbe rase, plus

@@ -117,7 +117,7 @@ func shows_enemy() -> bool:
 
 func _on_mark_draw() -> void:
 	var points := TokenView.side_mark(_mark.size / 2.0, MARK_RADIUS, MARK_SQUASH, _enemy, MARK_TEETH, MARK_TOOTH_DEPTH)
-	_mark.draw_polyline(points, Palette.INK, 2.0)
+	_mark.draw_polyline(points, TokenView.side_color(_enemy), 2.0)
 
 
 func _fade_out(tween: Tween) -> void:

@@ -154,15 +154,16 @@ class Chip:
 		var fade := Color(1, 1, 1, DEAD_ALPHA) if combatant.dead else Color.WHITE
 		var sprite := Art.texture(combatant.definition.sprite)
 		var sprite_top := (size.y - SPRITE_SIZE) / 2.0
+		var enemy := combatant.side != Combatant.Side.PLAYER
 		var mark := TokenView.side_mark(
 			Vector2(PADDING + SPRITE_SIZE / 2.0, sprite_top + SPRITE_SIZE - 3.0),
 			MARK_RADIUS,
 			MARK_SQUASH,
-			combatant.side != Combatant.Side.PLAYER,
+			enemy,
 			MARK_TEETH,
 			MARK_TOOTH_DEPTH
 		)
-		draw_polyline(mark, Palette.INK * fade, 2.0)
+		draw_polyline(mark, TokenView.side_color(enemy) * fade, 2.0)
 		if sprite != null:
 			draw_texture_rect(sprite, Rect2(PADDING, sprite_top, SPRITE_SIZE, SPRITE_SIZE), false, fade)
 		var font := get_theme_font(&"font")
