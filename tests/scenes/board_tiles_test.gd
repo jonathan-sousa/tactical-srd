@@ -32,8 +32,28 @@ func test_the_same_map_always_gets_the_same_tiles() -> void:
 	assert_int(bare).is_greater(32)
 
 
-func _board() -> BoardView:
+## Le décor de la rencontre choisit la rangée de la planche : les mêmes
+## rôles, aux mêmes colonnes, dans un autre dessin.
+func test_the_scenery_picks_its_row() -> void:
+	var board := _board(EncounterDef.DUNGEON)
+	var obstacles: TileMapLayer = board.get_node("Obstacles")
+	assert_vector(obstacles.get_cell_atlas_coords(Vector2i(4, 0))).is_equal(Vector2i(BoardView.UNDERGROWTH_TILE.x, 3))
+	assert_vector(obstacles.get_cell_atlas_coords(Vector2i(5, 5))).is_equal(Vector2i(BoardView.WALL_H_TILE.x, 3))
+	var floor_layer: TileMapLayer = board.get_node("Floor")
+	for cell in floor_layer.get_used_cells():
+		assert_int(floor_layer.get_cell_atlas_coords(cell).y).is_equal(3)
+
+
+## La planche a une rangée par décor, en couleur comme en 1-bit.
+func test_the_sheet_has_a_row_per_scenery() -> void:
+	var rows := EncounterDef.SCENERIES.size() * BoardView.TILE_SIZE
+	assert_int(BoardView.TILES.get_height()).is_equal(rows)
+	assert_int((load(Art.COLOR_ROOT + "tiles/board.png") as Texture2D).get_height()).is_equal(rows)
+
+
+func _board(scenery: StringName = EncounterDef.FOREST) -> BoardView:
 	var encounter := EncounterDef.new()
+	encounter.scenery = scenery
 	encounter.grid_size = Vector2i(8, 8)
 	encounter.blocked_cells = [Vector2i(0, 0)]
 	encounter.difficult_cells = [Vector2i(4, 0)]

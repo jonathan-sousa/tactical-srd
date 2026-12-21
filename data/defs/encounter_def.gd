@@ -8,6 +8,15 @@
 class_name EncounterDef
 extends Resource
 
+## Décors du plateau, dans l'ordre des rangées de la planche de tuiles : le
+## sol, les obstacles, le terrain difficile et les murets changent de dessin,
+## pas de règle.
+const FOREST := &"forest"
+const DOCKS := &"docks"
+const STREET := &"street"
+const DUNGEON := &"dungeon"
+const SCENERIES: Array[StringName] = [FOREST, DOCKS, STREET, DUNGEON]
+
 @export var id: StringName
 ## Largeur et hauteur en cases.
 @export var grid_size: Vector2i = Vector2i(12, 8)
@@ -20,6 +29,8 @@ extends Resource
 ## Terrain difficile (broussailles) : on y passe, mais chaque case coûte 2
 ## cases de déplacement (SRD « Difficult Terrain »). Ne gêne pas la vue.
 @export var difficult_cells: Array[Vector2i] = []
+## Décor du plateau (SCENERIES) : la forêt, les quais, la rue, un souterrain.
+@export var scenery: StringName = FOREST
 ## Cases de départ des personnages joueurs, dans l'ordre du groupe : la
 ## première pour le premier personnage, etc.
 @export var player_starts: Array[Vector2i] = []

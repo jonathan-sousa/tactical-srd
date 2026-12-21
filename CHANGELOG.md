@@ -7,10 +7,12 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 ### Ajouté
 
 - La palette Couleur, désormais celle par défaut : l'écran garde ses couleurs (plus de filtre en deux tons), le décor du plateau vient de Tiny Town, de Kenney, comme aux premières versions, et les icônes des actions et des effets prennent les couleurs du 1-Bit Pack. Les pions et les portraits viennent de Tiny Dungeon, de Kenney, comme aux premières versions : les héros et les gobelins retrouvent leur dessin d'origine, les Boucliers jaunes portent du jaune, Milos une robe noire, et les créatures que le pack n'a pas (l'homme-serpent, le squelette) sont des personnages recolorés. Les palettes en deux tons (Crème, Ambre, Vert phosphore, Sépia, Papier) restent dans les options, avec leurs dessins en noir et blanc ; on passe de l'une à l'autre en plein combat. Un joueur qui avait choisi une palette la garde.
+- Chaque rencontre a son décor, en couleur comme en noir et blanc : la forêt pour les gobelins, les quais pour la presse, la rue pour les Boucliers jaunes, les souterrains (dalles, colonnes, gravats, tonneaux) pour les hommes-serpents, le trésor et le temple. En couleur, l'anneau sous les pieds d'un pion est bleu pour un allié et rouge pour un ennemi, comme la marque de la pastille d'initiative et du bandeau de tour ; il garde ses dents pour l'ennemi.
 
 ### Technique
 
 - `Art` (`ui/art.gd`) choisit entre les deux jeux de dessins : chaque image de `assets/` peut avoir sa version en couleur au même chemin sous `assets/color/`, de même taille (vérifié par un test).
+- `EncounterDef.scenery` nomme le décor d'une rencontre (`forest`, `docks`, `street`, `dungeon`, la forêt par défaut) ; la planche du plateau (`tiles/board.png` et sa version en couleur) a une rangée par décor, aux mêmes rôles dans chaque rangée, et `BoardView` y prend la sienne.
 
 ## [1.13.1] - 2026-12-21
 

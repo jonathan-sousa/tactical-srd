@@ -42,7 +42,12 @@ const FOOTING_RADIUS := 28.0
 const FOOTING_SQUASH := 0.35
 const FOOTING_TEETH := 12
 const FOOTING_TOOTH_DEPTH := 5.0
+## Couleur de l'anneau : l'encre sur un écran à deux tons, le bleu des alliés
+## ou le rouge des ennemis en couleur (Art.color), soutenus pour se voir sur
+## l'herbe comme sur le sable.
 const FOOTING_COLOR := Palette.INK
+const ALLY_FOOTING_COLOR := Color(0.2, 0.45, 1.0)
+const ENEMY_FOOTING_COLOR := Color(0.9, 0.15, 0.15)
 ## Léger balancement au repos : amplitude en pixels et durée d'un aller.
 const BOB_HEIGHT := 2.0
 const BOB_DURATION := 0.7
@@ -223,10 +228,17 @@ func _draw_footing() -> void:
 	if playing:
 		var wave := Color(ACTIVE_RING_COLOR, 0.8 * (1.0 - _pulse))
 		draw_polyline(_footing(FOOTING_RADIUS + PULSE_SPREAD * _pulse, false), wave, 2.0)
-	var ring := ACTIVE_RING_COLOR if playing else FOOTING_COLOR
+	var ring := ACTIVE_RING_COLOR if playing else side_color(teeth)
 	if highlighted:
 		ring = HIGHLIGHT_COLOR
 	draw_polyline(_footing(FOOTING_RADIUS, teeth), ring, 4.0 if playing or highlighted else 2.0)
+
+
+## Couleur de la marque d'un camp, reprise par la pastille et le bandeau.
+static func side_color(enemy: bool) -> Color:
+	if not Art.color:
+		return FOOTING_COLOR
+	return ENEMY_FOOTING_COLOR if enemy else ALLY_FOOTING_COLOR
 
 
 ## Contour de l'anneau sous les pieds.

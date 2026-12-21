@@ -196,3 +196,21 @@ func test_goblin_band_archers_start_behind_low_walls() -> void:
 				. override_failure_message("%s sans abri contre %s" % [archer.display_name, member.display_name])
 				. is_equal(Cover.HALF_COVER_BONUS)
 			)
+
+
+## Chaque rencontre du jeu a un décor connu de la planche : la forêt pour
+## les gobelins, les quais, la rue, les souterrains pour Freeport.
+func test_every_encounter_has_a_known_scenery() -> void:
+	var expected: Dictionary[StringName, StringName] = {
+		&"goblin_ambush": EncounterDef.FOREST,
+		&"goblin_band": EncounterDef.FOREST,
+		&"press_gang": EncounterDef.DOCKS,
+		&"yellow_shields": EncounterDef.STREET,
+		&"serpent_crossroads": EncounterDef.DUNGEON,
+		&"serpent_ambush": EncounterDef.DUNGEON,
+		&"skeleton_treasury": EncounterDef.DUNGEON,
+		&"serpent_temple": EncounterDef.DUNGEON,
+	}
+	var registry := DataRegistry.load_from()
+	for id: StringName in expected:
+		assert_str(String(registry.encounter(id).scenery)).is_equal(String(expected[id]))

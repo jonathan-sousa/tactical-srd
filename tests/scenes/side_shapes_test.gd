@@ -36,3 +36,12 @@ func test_a_threatened_cell_has_a_sawtooth_frame_pointing_inward() -> void:
 		else:
 			# Un creux : sur le bord.
 			assert_bool(rect.grow(0.1).has_point(point) and not rect.grow(-0.1).has_point(point)).is_true()
+
+
+func test_the_sides_take_their_colors_only_in_color() -> void:
+	Art.set_color(true)
+	assert_object(TokenView.side_color(false)).is_equal(TokenView.ALLY_FOOTING_COLOR)
+	assert_object(TokenView.side_color(true)).is_equal(TokenView.ENEMY_FOOTING_COLOR)
+	Art.set_color(false)
+	assert_object(TokenView.side_color(true)).is_equal(Palette.INK)
+	Art.set_color(true)
