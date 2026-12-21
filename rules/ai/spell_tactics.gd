@@ -12,6 +12,9 @@
 ##    vue.
 ## 2 bis. Bénédiction, sans Concentration en cours, sur lui et les alliés
 ##    les plus proches (deux au moins), en gardant l'emplacement du soigneur.
+## 2 ter. Un sort qui neutralise sur une sauvegarde ratée (Immobilisation de
+##    personne de Milos), sans Concentration en cours, sur l'ennemi qui a le
+##    plus de chances de rater ; à égalité, sa cible.
 ## 3. Un sort de zone qui prend au moins deux ennemis debout et aucun allié.
 ## 4. Un sort d'emplacement sur la cible : Éclair traçant, ou Projectile
 ##    magique s'il l'achève à coup sûr en moyenne. Un soigneur garde un
@@ -82,6 +85,9 @@ static func attack_step(state: CombatState, actor: Combatant, target: Combatant,
 	var bless := _bless_step(state, actor, spells)
 	if bless != null:
 		return bless
+	var control := _control_step(state, actor, target, spells)
+	if control != null:
+		return control
 	var area := _area_step(state, actor, spells)
 	if area != null:
 		return area
@@ -165,6 +171,34 @@ static func _bless_step(state: CombatState, actor: Combatant, spells: Array[Spel
 		var action := CastSpellAction.new(actor, spell, targets)
 		if action.validate(state).is_empty():
 			return action
+	return null
+
+
+## Règle 2 ter : un sort qui neutralise, sur l'ennemi le plus susceptible
+## de rater sa sauvegarde, qui ne l'est pas déjà.
+static func _control_step(state: CombatState, actor: Combatant, target: Combatant, spells: Array[SpellDef]) -> Action:
+	for spell in spells:
+		if spell.save_effect.is_empty():
+			continue
+		if spell.concentration_rounds > 0 and Effects.has_effect(state, actor, Effect.CONCENTRATING):
+			continue
+		var candidates: Array[Combatant] = [target]
+		for combatant in state.combatants:
+			if combatant.side != actor.side and combatant != target:
+				candidates.append(combatant)
+		var best: Combatant = null
+		var best_chance := 0.0
+		for candidate in candidates:
+			if candidate.is_down() or Effects.has_effect(state, candidate, spell.save_effect):
+				continue
+			if not CastSpellAction.new(actor, spell, [candidate]).validate(state).is_empty():
+				continue
+			var chance := SaveSpells.fail_chance(state, actor, spell, candidate)
+			if best == null or chance > best_chance:
+				best = candidate
+				best_chance = chance
+		if best != null:
+			return CastSpellAction.new(actor, spell, [best])
 	return null
 
 

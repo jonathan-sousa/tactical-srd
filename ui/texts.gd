@@ -25,6 +25,7 @@ const OFF_HAND_NICK_HINT := "Main libre (Nick, sans action bonus) : "
 const HELP_ARMED_HINT := "Aider : cliquez un ennemi ou un allié mourant au contact, ou un allié en vue (clic ailleurs pour annuler)."
 const DEATH_SAVES := "Jets contre la mort"
 const UNCONSCIOUS_TURN := "Inconscient : jet contre la mort au début de chaque tour."
+const PARALYZED_TURN := "Paralysé : il ne peut rien faire ce tour-ci, puis refait sa sauvegarde."
 const EFFECTS := "Effets"
 const YES := "Oui"
 const NO := "Non"
@@ -207,6 +208,7 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.UNWILLING: "Il ne cèdera pas : ni en sang, ni le dernier debout.",
 	Action.ALREADY_TRIED: "Cette façon a déjà échoué sur lui pendant ce combat.",
 	Action.CHARMED_BY_TARGET: "Charmé par lui : vous ne pouvez ni l'attaquer, ni le viser d'un sort.",
+	Action.TARGET_WRONG_TYPE: "Ce sort ne peut pas viser cette créature.",
 	Action.ACTION_NOT_USED: "Prenez d'abord l'action du tour : la Fougue en donne une de plus.",
 	Action.SURGED_ACTION_NOT_MAGIC: "L'action de la Fougue ne peut pas être l'action Magie.",
 	Action.SPELL_SLOTS_FULL: "Tous vos emplacements de sort sont là : dépensez-en un d'abord.",
@@ -378,6 +380,7 @@ const ADVANTAGE_REASONS: Dictionary[StringName, String] = {
 	AdvantageResolver.ATTACKER_HIDDEN: "attaquant caché",
 	AdvantageResolver.TARGET_UNSEEN: "cible invisible",
 	AdvantageResolver.TARGET_UNCONSCIOUS: "cible inconsciente",
+	AdvantageResolver.TARGET_PARALYZED: "cible paralysée",
 	AdvantageResolver.TARGET_PRONE: "cible à terre au contact",
 	AdvantageResolver.TARGET_PRONE_FAR: "cible à terre, de loin",
 	AdvantageResolver.ATTACKER_PRONE: "attaquant à terre",

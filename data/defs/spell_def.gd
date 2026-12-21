@@ -9,7 +9,8 @@
 ## - des soins sur une créature (Soins, Mot de guérison, Épargner les
 ##   mourants, voir HealingSpells) ;
 ## - un jet de sauvegarde d'une créature visée (Flamme sacrée, voir
-##   SaveSpells).
+##   SaveSpells), qui peut poser un effet au lieu de dégâts (Immobilisation
+##   de personne).
 ## Un sort d'une autre forme apportera ses champs et ses règles.
 class_name SpellDef
 extends Resource
@@ -62,6 +63,13 @@ enum CastingTime { ACTION, BONUS_ACTION, REACTION }
 ## Une créature visée fait la sauvegarde `save_ability` (Flamme sacrée,
 ## voir SaveSpells), sans jet d'attaque ni zone.
 @export var targeted: bool = false
+## Effet posé par un sort visé sur une sauvegarde ratée, à la place de
+## dégâts (Immobilisation de personne : Effect.PARALYZED, voir SaveSpells) ;
+## vide pour un autre.
+@export var save_effect: StringName = &""
+## Le seul type de créature que le sort peut viser (Immobilisation de
+## personne : CharacterDef.HUMANOID) ; vide pour tous.
+@export var target_creature_type: StringName = &""
 ## Poussée en pieds, en s'éloignant du lanceur, d'une créature qui rate sa
 ## sauvegarde (Vague tonnante) ; 0 pour aucune.
 @export var push_feet: int = 0

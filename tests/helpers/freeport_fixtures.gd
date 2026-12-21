@@ -5,6 +5,7 @@ extends RefCounted
 
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
 const TreasureFixtures := preload("res://tests/helpers/treasure_fixtures.gd")
+const MilosFixtures := preload("res://tests/helpers/milos_fixtures.gd")
 
 
 ## Hache d'armes, conforme à data/weapons/battleaxe.tres.
@@ -87,6 +88,53 @@ static func belko() -> CharacterDef:
 	definition.features = Fixtures.features([Feature.SPELLCASTING])
 	definition.spells = [Fixtures.fire_bolt()]
 	definition.spellcasting_ability = Abilities.Ability.CHARISMA
+	return definition
+
+
+## Milos (bloc du Cultist Fanatic), conforme à data/characters/milos.tres :
+## sa Lame du pacte, Immobilisation de personne une fois par jour, sans
+## emplacement de sort.
+static func milos() -> CharacterDef:
+	var definition := CharacterDef.new()
+	definition.id = &"milos"
+	definition.display_name = "Milos"
+	definition.strength = 11
+	definition.dexterity = 14
+	definition.constitution = 12
+	definition.wisdom = 14
+	definition.charisma = 13
+	definition.max_hp = 44
+	definition.armor_class = 13
+	definition.initiative_bonus = 2
+	definition.weapons = [MilosFixtures.pact_blade()]
+	definition.monster = true
+	var spellcasting := SpellcastingFeature.new()
+	spellcasting.id = Feature.SPELLCASTING
+	spellcasting.uses = 0
+	definition.features = [spellcasting]
+	definition.features.append_array(Fixtures.features([&"hold_person_per_day", &"pact_blade"]))
+	definition.spells = [MilosFixtures.hold_person()]
+	definition.spellcasting_ability = Abilities.Ability.WISDOM
+	definition.saving_throws = [Abilities.Ability.WISDOM]
+	return definition
+
+
+## Servant du temple (bloc du Cultist, arbalète légère et dague), conforme à
+## data/characters/temple_servant.tres.
+static func temple_servant() -> CharacterDef:
+	var definition := CharacterDef.new()
+	definition.id = &"temple_servant"
+	definition.display_name = "Servant du temple"
+	definition.short_name = "Servant"
+	definition.strength = 11
+	definition.dexterity = 12
+	definition.wisdom = 11
+	definition.max_hp = 9
+	definition.armor_class = 12
+	definition.initiative_bonus = 1
+	definition.weapons = [Fixtures.light_crossbow(), Fixtures.dagger()]
+	definition.monster = true
+	definition.saving_throws = [Abilities.Ability.WISDOM]
 	return definition
 
 

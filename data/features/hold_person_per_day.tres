@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MagicInitiateFeature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/magic_initiate_feature.gd" id="1_feature"]
+[ext_resource type="Resource" path="res://data/spells/hold_person.tres" id="2_spell"]
+
+[resource]
+script = ExtResource("1_feature")
+id = &"hold_person_per_day"
+display_name = "Immobilisation de personne (1/jour)"
+short_name = "Immobilisation"
+description = "lance Immobilisation de personne une fois par jour."
+uses = 1
+spell = ExtResource("2_spell")

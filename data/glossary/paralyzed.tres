@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlossaryEntryDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/glossary_entry_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"paralyzed"
+display_name = "Paralysé"
+forms = PackedStringArray("paralysé", "paralysée", "paralysés", "paralysées")
+description = "Une créature paralysée ne peut ni se déplacer, ni agir, ni réagir. Les attaques contre elle ont l'avantage, et une attaque qui la touche à 5 ft ou moins est un coup critique. Elle rate ses sauvegardes de Force et de Dextérité."

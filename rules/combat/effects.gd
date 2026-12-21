@@ -41,6 +41,8 @@ static func add_effect(state: CombatState, effect: Effect) -> void:
 	state.effects.append(effect)
 	if effect.id == Effect.ASLEEP:
 		effect.target.asleep = true
+	elif effect.id == Effect.PARALYZED:
+		effect.target.paralyzed = true
 
 
 ## Effet de ce nom sur ce combattant, ou `null`.
@@ -143,7 +145,9 @@ static func remove(state: CombatState, effect: Effect) -> void:
 
 ## Ce qui suit la fin d'un effet, par où qu'il finisse : l'effet endormi
 ## (Sommeil) tient à jour Combatant.asleep, que `is_down` lit sans l'état
-## du combat.
+## du combat ; l'effet paralysé, Combatant.paralyzed.
 static func ended(effect: Effect) -> void:
 	if effect.id == Effect.ASLEEP:
 		effect.target.asleep = false
+	elif effect.id == Effect.PARALYZED:
+		effect.target.paralyzed = false

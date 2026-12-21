@@ -19,7 +19,9 @@ extends RefCounted
 ## Raison de la sauvegarde de Constitution (SavingThrowRolledEvent.reason).
 const REASON := &"concentration"
 ## Effets qui durent tant que dure la Concentration de leur `source`.
-const EFFECTS: Array[StringName] = [Effect.BLESSED, Effect.SHIELD_OF_FAITH, Effect.DROWSY, Effect.ASLEEP]
+const EFFECTS: Array[StringName] = [
+	Effect.BLESSED, Effect.SHIELD_OF_FAITH, Effect.DROWSY, Effect.ASLEEP, Effect.PARALYZED
+]
 const MIN_DC := 10
 const MAX_DC := 30
 

@@ -75,6 +75,9 @@ const ALREADY_TRIED := &"already_tried"
 ## Condition Charmé : on ne peut ni attaquer son charmeur, ni le viser d'un
 ## sort.
 const CHARMED_BY_TARGET := &"charmed_by_target"
+## Un sort qui ne vise qu'un type de créature (Immobilisation de personne :
+## un humanoïde, SpellDef.target_creature_type).
+const TARGET_WRONG_TYPE := &"target_wrong_type"
 ## Fougue : l'action du tour n'est pas encore prise (la Fougue donne une
 ## action de plus).
 const ACTION_NOT_USED := &"action_not_used"

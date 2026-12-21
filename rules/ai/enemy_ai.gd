@@ -47,7 +47,8 @@ const MAX_ACTIONS_PER_TURN := 20
 ## Prochaine action de `actor`, dont c'est le tour.
 static func next_action(state: CombatState, actor: Combatant) -> Action:
 	var end_turn := EndTurnAction.new(actor)
-	if actor.is_down():
+	# Inconscient ou paralysé : il ne peut rien faire.
+	if actor.is_helpless():
 		return end_turn
 	var stand_up := StandUpAction.new(actor)
 	if stand_up.validate(state).is_empty():

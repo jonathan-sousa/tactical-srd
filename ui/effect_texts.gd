@@ -229,6 +229,13 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				"%s n'est plus renvoyé.",
 				"effrayé et neutralisé par le Renvoi des morts-vivants, pendant une minute : ni action, ni action bonus, ni réaction ; à son tour, il s'éloigne du Clerc autant qu'il peut. Des dégâts y mettent fin, comme un Clerc neutralisé ou mort.",
 			),
+			Effect.PARALYZED:
+			_entry(
+				"Paralysé",
+				"%s est paralysé : il ne peut plus ni bouger, ni agir.",
+				"%s n'est plus paralysé.",
+				"paralysé (Immobilisation de personne) : ni déplacement, ni action, ni réaction ; il rate ses sauvegardes de Force et de Dextérité, les attaques contre lui ont l'avantage, critiques au contact. À la fin de chacun de ses tours, il refait sa sauvegarde de Sagesse.",
+			),
 			Effect.FRIGHTENED:
 			_entry(
 				"Effrayé",

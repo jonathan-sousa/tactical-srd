@@ -104,6 +104,11 @@ const ASLEEP := &"asleep"
 ## Effrayé) : ni action, ni action bonus, ni réaction ; il fuit `source`, le
 ## Clerc, pendant une minute (TurnUndeadAction).
 const TURNED := &"turned"
+## Immobilisation de personne, sauvegarde ratée (condition Paralyzed) :
+## Combatant.paralyzed, tant que dure la Concentration du lanceur ou
+## jusqu'à ce qu'il réussisse la sauvegarde refaite à la fin de chacun de
+## ses tours (SaveSpells). La source est le lanceur.
+const PARALYZED := &"paralyzed"
 
 var id: StringName
 ## Combattant qui subit l'effet.

@@ -12,9 +12,10 @@ const SLOW_SQUARES := 2
 
 
 ## Vitesse en cases, Ralentissement compris. Nulle pour un combattant
-## inconscient ou agrippé (conditions Unconscious et Grappled : « Speed 0 »).
+## inconscient, paralysé ou agrippé (conditions Unconscious, Paralyzed et
+## Grappled : « Speed 0 »).
 static func speed_in_squares(state: CombatState, combatant: Combatant) -> int:
-	if combatant.is_down() or Grappling.is_grappled(state, combatant):
+	if combatant.is_helpless() or Grappling.is_grappled(state, combatant):
 		return 0
 	var count := squares(combatant.definition.speed_feet)
 	if Effects.has_effect(state, combatant, Effect.SLOWED):

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/character_def.gd" id="1_milos"]
+[ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="2_milos"]
+[ext_resource type="Resource" path="res://data/natural_weapons/pact_blade.tres" id="3_blade"]
+[ext_resource type="Texture2D" path="res://assets/sprites/milos.png" id="9_sprite"]
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="20_feature"]
+[ext_resource type="Script" path="res://rules/features/spellcasting_feature.gd" id="21_spellcasting"]
+[ext_resource type="Resource" path="res://data/features/hold_person_per_day.tres" id="22_hold_person"]
+[ext_resource type="Resource" path="res://data/features/pact_blade.tres" id="23_pact_blade"]
+[ext_resource type="Script" path="res://data/defs/spell_def.gd" id="30_spell"]
+[ext_resource type="Resource" path="res://data/spells/hold_person.tres" id="31_hold_person"]
+
+[sub_resource type="Resource" id="Spellcasting"]
+script = ExtResource("21_spellcasting")
+id = &"spellcasting"
+display_name = "Incantation"
+description = "lance chacun de ses sorts un nombre de fois par jour, sans emplacement de sort."
+uses = 0
+
+[resource]
+script = ExtResource("1_milos")
+id = &"milos"
+sprite = ExtResource("9_sprite")
+display_name = "Milos"
+strength = 11
+dexterity = 14
+constitution = 12
+wisdom = 14
+charisma = 13
+max_hp = 44
+armor_class = 13
+initiative_bonus = 2
+weapons = Array[ExtResource("2_milos")]([ExtResource("3_blade")])
+monster = true
+features = Array[ExtResource("20_feature")]([SubResource("Spellcasting"), ExtResource("22_hold_person"), ExtResource("23_pact_blade")])
+spells = Array[ExtResource("30_spell")]([ExtResource("31_hold_person")])
+spellcasting_ability = 4
+saving_throws = Array[int]([4])
