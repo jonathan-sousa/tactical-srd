@@ -120,6 +120,7 @@ static func _decoders() -> Dictionary[String, Callable]:
 			UnarmedStrikeAction.RECORD: UnarmedStrikeAction.from_dict,
 			UseInspirationAction.RECORD: UseInspirationAction.from_dict,
 			UseLuckAction.RECORD: UseLuckAction.from_dict,
+			WakeAction.RECORD: WakeAction.from_dict,
 		}
 	return _decoder_table
 

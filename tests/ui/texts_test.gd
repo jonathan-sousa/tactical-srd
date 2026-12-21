@@ -788,3 +788,8 @@ func test_sleep_lines() -> void:
 	assert_str(LogTexts.fell_asleep_line(CombatantFellAsleepEvent.new(goblin))).is_equal(
 		"%s rate encore sa sauvegarde et s'endort : inconscient, à terre." % goblin.display_name
 	)
+	var fighter := state.combatants[0]
+	assert_str(LogTexts.woken_line(CombatantWokenEvent.new(goblin, fighter))).is_equal(
+		"%s secoue %s pour le tirer du sommeil." % [fighter.display_name, goblin.display_name]
+	)
+	assert_str(TurnTexts.intent(WakeAction.new(goblin, fighter))).is_equal("Réveille %s" % fighter.short_name())
