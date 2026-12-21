@@ -126,3 +126,15 @@ func test_the_ai_wakes_a_dying_ally_without_a_slot() -> void:
 	var step := EnemyAI.next_action(_state, _thorgrim)
 	assert_object(step).is_instanceof(DivineSparkAction)
 	assert_object((step as DivineSparkAction).target).is_same(_rollo)
+
+
+## Le dernier ennemi tombé, Rollo mourant : le relever finit le combat.
+func test_waking_the_last_dying_after_the_fight_ends_it() -> void:
+	_rollo.hp = 0
+	_goblin.hp = 0
+	_goblin.dead = true
+	_state.check_end()
+	assert_bool(_state.aftermath).is_true()
+	_run(DivineSparkAction.new(_thorgrim, _rollo), [1])
+	assert_bool(_state.over).is_true()
+	assert_int(_state.winner).is_equal(Combatant.Side.PLAYER)

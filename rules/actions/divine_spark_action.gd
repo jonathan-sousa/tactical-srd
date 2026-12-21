@@ -92,7 +92,10 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		used.healing = true
 		used.amount = target.heal(total)
 		used.hp_after = target.hp
-		return [used]
+		# Après le combat, le dernier mourant relevé : c'est fini.
+		var healed: Array[CombatEvent] = [used]
+		healed.append_array(state.check_end())
+		return healed
 	used.damage_type = damage_type(target, total)
 	used.dc = AreaSpells.save_dc(state, actor)
 	var events: Array[CombatEvent] = [used]

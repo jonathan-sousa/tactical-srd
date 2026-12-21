@@ -54,6 +54,20 @@ func test_a_potion_given_to_a_dying_ally_wakes_it() -> void:
 	assert_bool(_fighter.is_dying()).is_false()
 
 
+## Plus d'ennemi debout, le Guerrier mourant : la potion qui le relève finit
+## le combat.
+func test_a_potion_that_wakes_the_last_dying_after_the_fight_ends_it() -> void:
+	_fighter.hp = 0
+	var goblin := _state.combatants[3]
+	goblin.hp = 0
+	goblin.dead = true
+	_state.check_end()
+	assert_bool(_state.aftermath).is_true()
+	_run(PotionAction.new(_thorgrim, _potion, _fighter), [1, 1])
+	assert_bool(_state.over).is_true()
+	assert_int(_state.winner).is_equal(Combatant.Side.PLAYER)
+
+
 func test_a_potion_reaches_no_farther_than_five_feet() -> void:
 	var action := PotionAction.new(_thorgrim, _potion, _rogue)
 	assert_str(action.validate(_state)).is_equal(Action.TARGET_OUT_OF_REACH)

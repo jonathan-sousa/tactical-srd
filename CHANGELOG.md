@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Corrigé
+
+- Plus d'ennemi debout, un allié mourant : le relever par un sort de soins, une potion ou l'Étincelle divine finit maintenant le combat. Jusqu'ici, seule la stabilisation le finissait, et le groupe jouait ses tours sans fin.
+
 ## [1.13.0] - 2026-12-21
 
 Le bibliothécaire disparu, complet : les quatre héros passent au niveau 2 la nuit qui suit les Boucliers jaunes, avec les capacités de leur classe (Fougue et Esprit tactique, Ruse, Conduit divin, Source de magie et Métamagie) et de nouveaux sorts (Bouclier de la foi, Sommeil). La partie III les mène de la maison murée aux souterrains de la secte : le carrefour et ses hommes-serpents, la salle d'initiation, le trésor gardé par des squelettes, la bibliothèque de Milos, puis le temple de l'Innommable, où Milos les attend avec Immobilisation de personne et Injonction. L'histoire finit avec Lucius sauvé et Egil qui paie. Ni la sauvegarde (version 8) ni les enregistrements de combat (version 7) ne changent de format.

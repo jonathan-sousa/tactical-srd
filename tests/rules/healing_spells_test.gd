@@ -63,6 +63,21 @@ func test_the_cleric_knows_two_cantrips_and_four_level_one_spells() -> void:
 	)
 
 
+## Plus d'ennemi debout, le Guerrier mourant : le sort qui le relève finit
+## le combat (sans cela, le groupe jouerait ses tours sans fin).
+func test_healing_the_last_dying_after_the_fight_ends_it() -> void:
+	_fight()
+	_down_fighter()
+	var goblin := _state.combatants[2]
+	goblin.hp = 0
+	goblin.dead = true
+	_state.check_end()
+	assert_bool(_state.aftermath).is_true()
+	_run(_cast(&"healing_word", _fighter), [2, 3])
+	assert_bool(_state.over).is_true()
+	assert_int(_state.winner).is_equal(Combatant.Side.PLAYER)
+
+
 func test_cure_wounds_heals_two_d8_plus_wisdom_and_spends_a_slot() -> void:
 	_fight()
 	_fighter.hp = 1
@@ -179,8 +194,9 @@ func test_a_cantrip_still_follows_a_spell_slot() -> void:
 	_down_fighter()
 	var stranger := _state.combatants[2]
 	stranger.cell = Vector2i(2, 2)
-	stranger.hp = 0
 	_run(_cast(&"healing_word", _fighter), [1, 1])
+	# Tombé ensuite : jusque-là, il tenait le combat ouvert.
+	stranger.hp = 0
 	assert_str(_cast(&"spare_the_dying", stranger).validate(_state)).is_empty()
 
 
