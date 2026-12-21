@@ -140,6 +140,17 @@ func test_no_shield_without_a_reaction_or_a_slot() -> void:
 	assert_object(_state.pending).is_null()
 
 
+## Paralysé, il garde sa réaction (elle revient à son tour) mais ne peut pas
+## la prendre (condition Incapacitated) : rien ne lui est proposé.
+func test_no_shield_while_incapacitated() -> void:
+	_fight()
+	Effects.add_effect(_state, Effect.new(Effect.PARALYZED, _sorcerer, _goblin, Effect.Expiry.UNTIL_REMOVED))
+	assert_bool(_sorcerer.reaction_available).is_true()
+	# Avantage (deux d20), puis coup critique au contact (deux d6).
+	_goblin_attacks([10, 10, 1, 1])
+	assert_object(_state.pending).is_null()
+
+
 func test_a_slot_spent_on_the_enemys_turn_leaves_the_casters_own_turn_free() -> void:
 	_fight()
 	_goblin_attacks([10])

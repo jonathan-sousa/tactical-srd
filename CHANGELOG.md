@@ -11,6 +11,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 ### Corrigé
 
 - Plus d'ennemi debout, un allié mourant : le relever par un sort de soins, une potion ou l'Étincelle divine finit maintenant le combat. Jusqu'ici, seule la stabilisation le finissait, et le groupe jouait ses tours sans fin.
+- Un personnage paralysé (Immobiliser un humanoïde), renvoyé ou somnolent ne se voit plus proposer Bouclier ni sa réaction préparée quand on l'attaque : il récupère sa réaction à son tour, mais neutralisé il ne peut pas la prendre. La fenêtre s'ouvrait, le moteur refusait ensuite les deux réponses, et le combat restait bloqué.
 
 ## [1.13.0] - 2026-12-21
 

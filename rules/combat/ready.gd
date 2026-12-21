@@ -61,7 +61,10 @@ static func next_ready_trigger(state: CombatState) -> ReadyTrigger:
 			if not plan.seen.has(enemy):
 				fresh.append(enemy)
 		plan.seen = current
-		if fresh.is_empty() or readier == state.active() or readier.is_down() or not readier.reaction_available:
+		if fresh.is_empty() or readier == state.active() or not readier.reaction_available:
+			continue
+		# Neutralisé (à terre, paralysé, renvoyé…), on ne prend pas de réaction.
+		if Conditions.is_incapacitated(state, readier):
 			continue
 		return ReadyTrigger.new(readier, fresh[0])
 	return null

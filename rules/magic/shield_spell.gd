@@ -23,11 +23,11 @@ static func spell_of(caster: Combatant) -> SpellDef:
 
 
 ## Bouclier est-il possible pour `target`, que l'on vient de toucher ? Il
-## faut le sort, sa réaction, être conscient, un emplacement (le premier du
+## faut le sort, sa réaction, pouvoir agir (pas neutralisé), un emplacement (le premier du
 ## tour) et une main libre ; pas deux fois de suite.
 static func is_offered(state: CombatState, target: Combatant) -> bool:
 	var spell := spell_of(target)
-	if spell == null or not target.reaction_available or target.is_down():
+	if spell == null or not target.reaction_available or Conditions.is_incapacitated(state, target):
 		return false
 	if Effects.has_effect(state, target, Effect.SHIELDED):
 		return false
