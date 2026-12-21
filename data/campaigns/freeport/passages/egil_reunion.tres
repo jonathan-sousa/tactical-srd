@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Frère Egil"
+text = "Lucius ! Que le dieu du Savoir soit loué… et vous avec lui. Ce que je vous dois ne se paie pas, mais je tiens parole : voici le reste de votre salaire, quarante pièces d'or chacun."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Vous avez sans doute rapporté du temple de la secte bien davantage. Egil et Lucius vous offrent leurs services s'il le faut : leurs recherches dans le temple du dieu du Savoir pourraient vous être précieuses."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Quant à Lucius, son avenir reste incertain. Milos lui a donné quelques réponses, mais il en veut d'autres. Restera-t-il au temple, ou quittera-t-il Freeport pour chercher son passé perdu ? Après le vol de cinq années de sa vie, Lucius ne connaîtra peut-être plus jamais la paix."
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+kind = 5
+gold = 160
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"the_end"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"egil_reunion"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

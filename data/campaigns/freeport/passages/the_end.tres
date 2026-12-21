@@ -6,9 +6,14 @@
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
 speaker = "Narrateur"
-text = "Ici s'arrête, pour cette version, l'histoire du bibliothécaire disparu. La suite viendra : ce que cache la porte double."
+text = "Que cache encore Freeport sous sa surface ? C'est une autre histoire…"
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Fin du bibliothécaire disparu."
 
 [resource]
 script = ExtResource("1_passage")
-id = &"part_three_pause"
-lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+id = &"the_end"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])

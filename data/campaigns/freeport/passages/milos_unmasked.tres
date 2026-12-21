@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Milos s'effondre, son sang se répand sur les dalles du temple impie. Il relève la tête une dernière fois."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Milos"
+text = "Par le Signe jaune… nous régnerons !"
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Et il expire. Ses yeux se voilent, et une terrible transformation commence : sa peau et ses os se réarrangent d'une façon contre nature, et bientôt son visage humain a disparu. Milos gît là, révélé : un homme-serpent, à la peau écailleuse et à la langue fourchue. Seules les lunettes, mal ajustées sur sa tête de reptile, rappellent qui il était."
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Comment a-t-il trompé son monde tant d'années ? Et y en a-t-il d'autres comme lui, dans la cité, au-dessus ?"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Chercher Lucius"
+target = &"lucius_found"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"milos_unmasked"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

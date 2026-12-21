@@ -61,10 +61,16 @@ func test_egil_pays_ten_gold_each_on_acceptance() -> void:
 		for effect in passage.effects:
 			if effect.kind == StoryEffect.Kind.GAIN_GOLD:
 				gains[passage.id] = effect.gold
-	# Puis, dans les souterrains, le butin de la secte (scènes 14 et 15).
-	assert_dict(gains).is_equal(
-		{&"offer_accepted": 40, &"altar_looted": 110, &"chests_unlocked": 1660, &"chests_smashed": 1660}
-	)
+	# Puis, dans les souterrains, le butin de la secte (scènes 14 et 15) ;
+	# à la fin, le reste du salaire (40 po chacun).
+	var expected := {
+		&"offer_accepted": 40,
+		&"altar_looted": 110,
+		&"chests_unlocked": 1660,
+		&"chests_smashed": 1660,
+		&"egil_reunion": 160,
+	}
+	assert_dict(gains).is_equal(expected)
 	var declined := _campaign.passage(&"offer_declined").choices
 	assert_int(declined.size()).is_equal(1)
 	assert_str(declined[0].target).is_equal("offer_accepted")
@@ -481,6 +487,41 @@ func test_the_library_and_the_letter_of_ntal() -> void:
 	assert_array(_targets(run)).contains(["library_after"])
 	assert_array(_targets(run)).not_contains(["library"])
 
+
+
+## Scènes 18 et 19 : la porte double mène au temple et au combat contre
+## Milos ; vaincu, il se révèle homme-serpent. Lucius se soigne (Médecine
+## DD 10, ou une prière de Thorgrim), Egil paie le reste (40 po chacun), et
+## l'histoire finit.
+func test_the_temple_lucius_and_the_end() -> void:
+	var run := _start()
+	run.enter(&"part_two_end")
+	run.rest_pending = false
+	run.long_rest_pending = false
+	run.enter(&"north_corridor")
+	assert_array(_targets(run)).contains(["unspeakable_temple"])
+	var temple := _campaign.passage(&"unspeakable_temple")
+	assert_str(temple.encounter.id).is_equal("serpent_temple")
+	assert_str(temple.victory_passage).is_equal("milos_unmasked")
+	assert_str(temple.defeat_passage).is_empty()
+	run.enter(&"milos_unmasked")
+	assert_array(_targets(run)).contains_exactly(["lucius_found"])
+	run.enter(&"lucius_found")
+	var bandage := _campaign.passage(&"lucius_found").choices[0]
+	assert_str(bandage.skill).is_equal(CharacterDef.MEDICINE)
+	assert_int(bandage.dc).is_equal(10)
+	assert_str(bandage.success_passage).is_equal("lucius_awake")
+	assert_str(bandage.failure_passage).is_equal("lucius_failing")
+	assert_str(_campaign.passage(&"lucius_found").choices[1].target).is_equal("lucius_awake")
+	run.enter(&"lucius_failing")
+	assert_array(_targets(run)).contains_exactly(["lucius_awake"])
+	run.enter(&"lucius_awake")
+	assert_array(_targets(run)).contains_exactly(["egil_reunion"])
+	var gold := run.gold
+	run.enter(&"egil_reunion")
+	assert_int(run.gold).is_equal(gold + 160)
+	run.enter(&"the_end")
+	assert_bool(_campaign.passage(&"the_end").is_end()).is_true()
 
 func _start() -> StoryRun:
 	var definitions: Array[CharacterDef] = []

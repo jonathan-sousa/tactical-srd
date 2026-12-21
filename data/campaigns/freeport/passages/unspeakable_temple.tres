@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Resource" path="res://data/encounters/serpent_temple.tres" id="6_encounter"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "La porte double n'est même pas verrouillée. Elle s'ouvre sur une lumière aveuglante de torches. Quand vos yeux s'y font, vous êtes au cœur du temple : une longue salle, bordée de six piliers, autour desquels s'enroulent des serpents géants sculptés ; le motif court encore sur les fresques des murs."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Au fond, un autel de basalte noir. Derrière, un étrange symbole jaune est peint au mur, sous la statue d'une horreur à tentacules : l'Innommable lui-même. Deux silhouettes en robe guettent derrière les piliers du fond, arbalète chargée. Derrière l'autel se tient un petit homme en robe noire, capuchon rabattu."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "À votre entrée, il rejette son capuchon : des lunettes à monture de corne, que vous connaissez bien. Milos sourit de votre surprise."
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+speaker = "Milos"
+text = "Vous êtes les premiers étrangers à atteindre le temple de l'Innommable. Votre exploit mérite des félicitations. Il sera aussi votre perte !"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"unspeakable_temple"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4")])
+encounter = ExtResource("6_encounter")
+victory_passage = &"milos_unmasked"

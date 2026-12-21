@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Lucius ouvre les yeux, et soupire de soulagement. Il vous remercie, encore et encore : vous l'avez arraché à une mort certaine, et douloureuse. Quand vous lui parlez d'Egil, il s'inquiète aussitôt pour son ami, et veut quitter ce temple sur-le-champ. Mais d'abord, il vous raconte tout."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Sa possession, son retour, ses tourments. Milos l'a envoyé faire une course à la maison murée, où on l'a maîtrisé et traîné sous terre. Milos lui a parlé d'entités venues d'ailleurs, sans les nommer ni dire pourquoi elles étudient d'autres mondes."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "L'homme-serpent l'a torturé, question après question, sur ce dont il se souvenait de l'autre plan. Milos croyait qu'un savoir précieux dormait dans sa tête ; Lucius n'avait presque rien à lui dire. De plus en plus furieux, Milos lui répétait qu'il allait le tuer. Il l'aurait fait, sans vous."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Ramener Lucius au temple du dieu du Savoir"
+target = &"egil_reunion"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"lucius_awake"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

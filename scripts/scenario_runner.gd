@@ -335,11 +335,16 @@ func begin() -> void:
 
 
 ## Attend la fin de ce qui se joue (animations, tour ennemi), puis la main.
-## Dans le récit : ce qui attend le joueur (voir `_is_story_waiting`).
+## Dans le récit : ce qui attend le joueur (voir `_is_story_waiting`) ; au
+## menu, rien.
 func settle() -> void:
 	await frames(3)
 	if is_story():
 		await _until_story_waits()
+		return
+	# Ailleurs que dans un combat (le menu, après la fin de l'histoire) :
+	# rien à attendre.
+	if scene == null or scene.scene_file_path != COMBAT_SCENE:
 		return
 	await until_player_turn()
 
