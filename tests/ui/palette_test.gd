@@ -53,6 +53,26 @@ func test_the_color_palette_lifts_the_filter() -> void:
 	)
 
 
+## Couleur : les cadres du thème passent à l'or brun, les titres à l'or ;
+## une palette en deux tons rend le thème d'origine, à l'encre.
+func test_the_color_palette_warms_the_frames() -> void:
+	var project := ThemeDB.get_project_theme()
+	ScreenFilter.apply_palette("color")
+	var button := project.get_stylebox(&"normal", &"Button") as StyleBoxFlat
+	assert_that(button.border_color).is_equal(Palette.FRAME)
+	assert_that(button.bg_color).is_equal(Palette.PAPER)
+	var hover := project.get_stylebox(&"hover", &"Button") as StyleBoxFlat
+	assert_that(hover.bg_color).is_equal(Palette.FRAME)
+	assert_that(project.get_color(&"font_color", &"TitleLabel")).is_equal(Palette.GOLD)
+	assert_that(project.get_color(&"font_color", &"Label")).is_equal(Palette.INK)
+	assert_that(Palette.frame()).is_equal(Palette.FRAME)
+	ScreenFilter.apply_palette("cream")
+	button = project.get_stylebox(&"normal", &"Button") as StyleBoxFlat
+	assert_that(button.border_color).is_equal(Palette.INK)
+	assert_that(project.get_color(&"font_color", &"TitleLabel")).is_equal(Palette.INK)
+	assert_that(Palette.frame()).is_equal(Palette.INK)
+
+
 ## Les fenêtres échappent au filtre : leurs couleurs sont celles de la
 ## palette, le clair devenant l'encre et le sombre le fond. Les bulles
 ## dessinées dans l'écran gardent le clair sur sombre, que le filtre traduit.

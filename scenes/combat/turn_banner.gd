@@ -71,7 +71,7 @@ func _ready() -> void:
 ## l'ordinateur) ; sinon il s'efface de lui-même.
 func show_turn(combatant: Combatant, lingers: bool) -> void:
 	_title_label.text = TurnTexts.turn_title(combatant)
-	_frame.border_color = Palette.INK
+	_frame.border_color = Palette.frame()
 	_enemy = combatant.side != Combatant.Side.PLAYER
 	_mark.queue_redraw()
 	show_intent("")

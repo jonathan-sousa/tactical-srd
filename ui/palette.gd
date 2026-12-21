@@ -13,6 +13,10 @@ extends RefCounted
 const INK := Color(0.925, 0.894, 0.816)
 ## Fond sombre.
 const PAPER := Color(0.055, 0.051, 0.078)
+## Cadres de l'interface avec la palette Couleur : l'or brun des panneaux de
+## bois des premières versions, à la place de l'encre des traits et des fonds
+## pleins (survol). Le texte garde l'encre.
+const FRAME := Color(0.82, 0.6, 0.34)
 
 ## La palette Couleur : pas de filtre, et les dessins en couleur (Art).
 const COLOR := &"color"
@@ -63,6 +67,12 @@ const TERRAIN := Color(0.85, 0.79, 0.64)
 static func screen(id: String) -> PackedColorArray:
 	var pair: Array = SCREENS.get(StringName(id), SCREENS.values()[0])
 	return PackedColorArray(pair)
+
+
+## Couleur des cadres dessinés en code (bandeau de tour, fiche) : l'or brun
+## en couleur (Art.color), l'encre sinon, comme les cadres du thème.
+static func frame() -> Color:
+	return FRAME if Art.color else INK
 
 
 ## La palette `id` est-elle Couleur (sans filtre) ? Vrai aussi pour `id`
