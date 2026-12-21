@@ -155,8 +155,8 @@ func _show_abilities(definition: CharacterDef, known: bool) -> void:
 static func _ability_cell(abbreviation: String, modifier: String, save: String, proficient: bool) -> PanelContainer:
 	var ink := Palette.PAPER if proficient else Palette.INK
 	var style := StyleBoxFlat.new()
-	style.bg_color = Palette.INK if proficient else Palette.PAPER
-	style.border_color = Palette.INK
+	style.bg_color = Palette.frame() if proficient else Palette.PAPER
+	style.border_color = Palette.frame()
 	style.set_border_width_all(2)
 	style.set_content_margin_all(4)
 	var cell := PanelContainer.new()

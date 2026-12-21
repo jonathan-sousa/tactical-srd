@@ -27,6 +27,9 @@ const SHADER: Shader = preload("res://ui/screen_filter.gdshader")
 ## Ils sont recolorés dans le thème du projet lui-même ; les bulles dessinées
 ## dans l'écran ont leur propre type (Bubble), qui passe par le filtre.
 const WINDOW_TYPES: Array[StringName] = [&"TooltipPanel", &"TooltipLabel", &"PopupMenu"]
+## Types de libellés mis en avant (titres, nom de celui qui parle, du
+## personnage, bourse) : en or avec la palette Couleur, à l'encre sinon.
+const ACCENT_TYPES: Array[StringName] = [&"TitleLabel", &"HeadingLabel", &"AccentLabel"]
 ## Seuils de luminance du shader : en dessous, le fond ; au-dessus, l'encre.
 const BLACK_POINT := 0.12
 const WHITE_POINT := 0.6
@@ -79,8 +82,12 @@ func apply_palette(id: String) -> void:
 	_material.set_shader_parameter(&"light_color", colors[1])
 	window_theme.clear()
 	window_theme.merge_with(_source)
-	# Couleur : les fenêtres gardent le thème tel quel.
-	if not color:
+	# Couleur : les fenêtres gardent le thème, cadres en or brun.
+	if color:
+		for type in window_theme.get_type_list():
+			for name in window_theme.get_stylebox_list(type):
+				window_theme.set_stylebox(name, type, framed(window_theme.get_stylebox(name, type)))
+	else:
 		for type in window_theme.get_type_list():
 			for name in window_theme.get_color_list(type):
 				window_theme.set_color(name, type, recolor(window_theme.get_color(name, type), colors))
@@ -101,6 +108,16 @@ func apply_palette(id: String) -> void:
 	for name: StringName in [&"close", &"close_pressed"]:
 		window_theme.set_icon(name, &"Window", cross)
 	var project := ThemeDB.get_project_theme()
+	# Les autres types : le thème d'origine, ses cadres en or brun en Couleur
+	# (sur deux tons, le filtre les ramène à l'encre de toute façon).
+	for type in _source.get_type_list():
+		if type in WINDOW_TYPES:
+			continue
+		for name in _source.get_stylebox_list(type):
+			var style := _source.get_stylebox(name, type)
+			project.set_stylebox(name, type, framed(style) if color else style)
+	for type in ACCENT_TYPES:
+		project.set_color(&"font_color", type, Palette.GOLD if color else _source.get_color(&"font_color", type))
 	for type in WINDOW_TYPES:
 		for name in window_theme.get_color_list(type):
 			project.set_color(name, type, window_theme.get_color(name, type))
@@ -162,6 +179,20 @@ func _on_node_added(node: Node) -> void:
 ## Couleur que le filtre donnerait à `color`, sans la trame : le fond sous
 ## BLACK_POINT, l'encre au-dessus de WHITE_POINT, un mélange entre les deux.
 ## `colors` : le fond, puis l'encre (Palette.screen).
+## Le cadre `style` avec la palette Couleur : son encre (traits, fonds pleins
+## du survol) passe à l'or brun de Palette.FRAME ; le fond sombre reste.
+static func framed(style: StyleBox) -> StyleBox:
+	var flat := style as StyleBoxFlat
+	if flat == null:
+		return style
+	var copy := flat.duplicate() as StyleBoxFlat
+	if copy.border_color.is_equal_approx(Palette.INK):
+		copy.border_color = Palette.FRAME
+	if copy.bg_color.is_equal_approx(Palette.INK):
+		copy.bg_color = Palette.FRAME
+	return copy
+
+
 static func recolor(color: Color, colors: PackedColorArray) -> Color:
 	var luminance := color.r * 0.299 + color.g * 0.587 + color.b * 0.114
 	var level := clampf((luminance - BLACK_POINT) / (WHITE_POINT - BLACK_POINT), 0.0, 1.0)
