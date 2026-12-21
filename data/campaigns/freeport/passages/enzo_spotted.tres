@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Il n'est pas difficile à repérer : un homme maigre et nerveux, aux mains de tailleur, qui jette des regards inquiets vers la porte. Il n'a rien à faire parmi ces durs à cuire. Il attend quelqu'un : Rittoro, sans doute, qui ne viendra pas."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Au bout d'une heure, il renonce, vide son verre et se glisse dehors."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "L'aborder"
+target = &"enzo_confronted"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Le suivre sans se faire voir"
+skill = &"stealth"
+dc = 10
+success_passage = &"enzo_followed"
+failure_passage = &"enzo_caught"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"enzo_spotted"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2")])

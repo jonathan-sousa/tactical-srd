@@ -445,6 +445,7 @@ const SKILL_NAMES: Dictionary[StringName, String] = {
 	CharacterDef.INVESTIGATION: "Investigation",
 	CharacterDef.NATURE: "Nature",
 	CharacterDef.RELIGION: "Religion",
+	CharacterDef.SURVIVAL: "Survie",
 }
 
 ## Arme qu'il ne maîtrise pas (ramassée) : pas de bonus de maîtrise.

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Il s'effondre aussitôt. Ce n'est pas un combattant : un tailleur, Enzo, que la vie a trop souvent malmené. Il parle avant même que vous ne posiez une question."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Enzo"
+text = "La Confrérie ! Je travaille pour la Confrérie. Je ne suis pas encore digne de connaître le nom de leur dieu. Leur chef, c'est le Maître : un adepte, très puissant."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Enzo"
+text = "Vous l'avez mis en colère, il a dit que vous deviez mourir. Moi, j'ai seulement payé les Boucliers jaunes !"
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+speaker = "Enzo"
+text = "Ils se retrouvent dans une maison murée, sur une rue où personne ne passe. Il y a des salles en dessous, mais je n'y suis jamais descendu. On m'a fait porter des vivres là-bas, deux fois ces jours-ci. D'habitude, ça n'arrive jamais."
+
+[sub_resource type="Resource" id="Line_5"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Des vivres, pour quelqu'un qu'on garde en vie. Lucius ? Enzo vous mène jusqu'à la rue, puis s'enfuit dans la nuit."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"walled_house"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"enzo_confronted"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4"), SubResource("Line_5")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

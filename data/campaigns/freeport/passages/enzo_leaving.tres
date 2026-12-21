@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Des marins, des dockers, des joueurs de dés : personne ne ressemble à un commanditaire. Vous ne remarquez l'homme maigre et nerveux qu'au moment où il se lève pour partir, la mine défaite. Celui-là attendait quelqu'un qui n'est pas venu."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "L'aborder"
+target = &"enzo_confronted"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Le suivre sans se faire voir"
+skill = &"stealth"
+dc = 10
+success_passage = &"enzo_followed"
+failure_passage = &"enzo_caught"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"enzo_leaving"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2")])

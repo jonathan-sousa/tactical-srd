@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Vous le suivez à bonne distance, de ruelle en ruelle, loin des quais. Il ne se retourne pas une fois. Il s'arrête enfin dans une rue déserte, devant une maison aux fenêtres murées, frappe deux coups, laisse un panier sur le seuil et repart, les épaules basses."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"walled_house"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"enzo_followed"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

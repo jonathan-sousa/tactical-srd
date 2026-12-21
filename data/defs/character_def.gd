@@ -38,6 +38,8 @@ const INVESTIGATION := &"investigation"
 const HISTORY := &"history"
 const NATURE := &"nature"
 const RELIGION := &"religion"
+## Pister, dans le récit.
+const SURVIVAL := &"survival"
 const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 	STEALTH: Abilities.Ability.DEXTERITY,
 	PERCEPTION: Abilities.Ability.WISDOM,
@@ -54,6 +56,7 @@ const SKILL_ABILITIES: Dictionary[StringName, Abilities.Ability] = {
 	HISTORY: Abilities.Ability.INTELLIGENCE,
 	NATURE: Abilities.Ability.INTELLIGENCE,
 	RELIGION: Abilities.Ability.INTELLIGENCE,
+	SURVIVAL: Abilities.Ability.WISDOM,
 }
 
 ## Types de créature (SRD « Creature Type ») utilisés par le jeu.

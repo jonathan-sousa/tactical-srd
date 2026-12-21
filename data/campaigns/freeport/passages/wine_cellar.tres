@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Script" path="res://data/defs/story_condition.gd" id="7_condition"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "L'escalier descend dans une vieille cave à vin. Neuf grands tonneaux de chêne, hauts de six pieds et longs de près de huit, bordent les murs. Ils sont là depuis longtemps ; pourtant, il n'y a presque pas de poussière."
+
+[sub_resource type="Resource" id="Condition_1"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"cellar_trodden"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Chercher des traces avant de tout piétiner"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_1")])
+skill = &"survival"
+dc = 20
+success_passage = &"cellar_tracks"
+failure_passage = &"cellar_trampled"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Sonder les tonneaux"
+skill = &"investigation"
+dc = 15
+success_passage = &"cellar_latch"
+failure_passage = &"cellar_axes"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"wine_cellar"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2")])

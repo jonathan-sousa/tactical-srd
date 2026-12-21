@@ -2,13 +2,30 @@
 
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
 [ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
 speaker = "Narrateur"
-text = "Ici s'arrête, pour cette version, l'histoire du bibliothécaire disparu. La suite viendra : le Goéland noir, une maison murée, et ce qu'elle cache."
+text = "Au matin, reposés, vous faites le point. Deux pistes s'offrent à vous."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "L'adresse trouvée sur Rittoro : le Goéland noir, une taverne près des quais, où on devait le payer à la nuit tombée. Et Milos, l'assistant du grand prêtre, qui vous a si poliment fermé la porte de Thuron."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Attendre la nuit au Goéland noir"
+target = &"black_gull"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Guetter Milos à la sortie du temple"
+target = &"milos_tail"
 
 [resource]
 script = ExtResource("1_passage")
 id = &"morning"
-lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2")])

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Derrière le tonneau, un passage de pierre, et un escalier qui s'enfonce plus bas encore. Ces marches sont bien plus vieilles que la maison."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Un frisson vous parcourt l'échine, comme si, quelque part sous vos pieds, quelque chose venait d'ouvrir un œil."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Descendre"
+target = &"part_three_pause"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"cellar_open"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

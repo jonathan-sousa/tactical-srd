@@ -1,7 +1,8 @@
 ## La campagne de Freeport (docs/freeport-decoupage.md), parties I et II :
 ## l'arrivée sur les quais, la presse, la défaite qui mène à la cale, l'offre
 ## d'Egil, ses réponses, la Plume du Lettré, puis l'enquête (la maison de
-## Lucius, le Bloody Vengeance, le temple) et les Boucliers jaunes.
+## Lucius, le Bloody Vengeance, le temple) et les Boucliers jaunes. Partie
+## III : les deux pistes, la maison murée, la cave à vin.
 extends GdUnitTestSuite
 
 var _registry: DataRegistry
@@ -223,7 +224,6 @@ func test_the_party_reaches_level_two_after_the_yellow_shields() -> void:
 	assert_int(run.party[3].resources[Feature.SPELLCASTING]).is_equal(3)
 	assert_int(run.party[1].hp).is_equal(20)
 	assert_array(_targets(run)).contains_exactly(["morning"])
-	assert_bool(_campaign.passage(&"morning").is_end()).is_true()
 
 
 ## Scène 8 : Milos refuse l'accès au grand prêtre, mais répond à neuf
@@ -237,6 +237,97 @@ func test_milos_answers_nine_questions() -> void:
 	assert_str(_campaign.passage(&"temple_regulars").choices[0].target).is_equal("temple_expelled")
 	for id: StringName in [&"temple_expelled", &"temple_force"]:
 		assert_str(_campaign.passage(id).choices[0].target).is_equal("investigation")
+
+
+## Scène 10 : deux pistes vers la maison murée, Enzo au Goéland noir ou
+## Milos au marché.
+func test_two_leads_reach_the_walled_house() -> void:
+	var run := _start()
+	run.enter(&"morning")
+	assert_array(_targets(run)).contains_exactly(["black_gull", "milos_tail"])
+	for id: StringName in [&"enzo_confronted", &"enzo_followed", &"milos_house"]:
+		assert_str(_campaign.passage(id).choices[0].target).override_failure_message(id).is_equal("walled_house")
+	assert_str(_campaign.passage(&"enzo_caught").choices[0].target).is_equal("enzo_confronted")
+	assert_str(_campaign.passage(&"milos_lost").choices[0].target).is_equal("black_gull")
+
+
+## Au Goéland noir : le nom donné par Rittoro suffit à trouver Enzo ; sinon,
+## Perception DD 10. Le suivre : Discrétion contre sa Perception passive
+## (10, un Commoner) ; repéré, il détale et se fait rattraper.
+func test_enzo_is_found_at_the_black_gull() -> void:
+	var run := _start()
+	run.enter(&"black_gull")
+	assert_array(run.choices()).has_size(1)
+	var look := run.choices()[0]
+	assert_str(look.skill).is_equal(CharacterDef.PERCEPTION)
+	assert_int(look.dc).is_equal(10)
+	assert_str(look.success_passage).is_equal("enzo_spotted")
+	run.flags.append(&"enzo_named")
+	assert_array(_targets(run)).contains(["enzo_spotted"])
+	for id: StringName in [&"enzo_spotted", &"enzo_leaving"]:
+		var follow := _campaign.passage(id).choices[1]
+		assert_str(follow.skill).is_equal(CharacterDef.STEALTH)
+		assert_int(follow.dc).is_equal(10)
+		assert_str(follow.failure_passage).is_equal("enzo_caught")
+
+
+## Filer Milos : Discrétion contre sa Perception passive (11, le Cultist
+## Fanatic) ; repéré, il prévient la secte. Puis Perception DD 12 pour ne
+## pas le perdre.
+func test_following_milos_may_alert_the_cult() -> void:
+	var tail := _campaign.passage(&"milos_tail").choices[0]
+	assert_str(tail.skill).is_equal(CharacterDef.STEALTH)
+	assert_int(tail.dc).is_equal(11)
+	assert_str(tail.failure_passage).is_equal("milos_noticed")
+	var run := _start()
+	run.enter(&"milos_noticed")
+	assert_bool(run.flags.has(&"cult_alerted")).is_true()
+	var sight := run.choices()[0]
+	assert_str(sight.skill).is_equal(CharacterDef.PERCEPTION)
+	assert_int(sight.dc).is_equal(12)
+	assert_str(sight.failure_passage).is_equal("milos_lost")
+
+
+## Scène 11 : crocheter la serrure (Escamotage DD 15, comme les outils de
+## voleur du SRD) ou enfoncer la porte, qui alerte la secte ; une fois,
+## Perception DD 20 pour voir les fondations anciennes.
+func test_the_walled_house_opens_quietly_or_loudly() -> void:
+	var run := _start()
+	run.enter(&"walled_house")
+	var lock := run.choices()[0]
+	assert_str(lock.skill).is_equal(CharacterDef.SLEIGHT_OF_HAND)
+	assert_int(lock.dc).is_equal(15)
+	assert_str(lock.success_passage).is_equal("house_inside")
+	assert_str(_campaign.passage(&"lock_resists").choices[0].target).is_equal("door_forced")
+	run.enter(&"door_forced")
+	assert_bool(run.flags.has(&"cult_alerted")).is_true()
+	run.enter(&"house_inside")
+	assert_int(run.choices()[0].dc).is_equal(20)
+	run.enter(&"walls_nothing")
+	run.enter(&"house_inside")
+	assert_array(_targets(run)).contains_exactly(["wine_cellar"])
+
+
+## Scène 12 : Survie DD 20 pour les traces, tant que le groupe n'a pas tout
+## piétiné ; Investigation DD 15 pour le loquet ; à défaut, la hache, qui
+## alerte la secte. Tous les chemins ouvrent le passage.
+func test_the_wine_cellar_hides_the_passage() -> void:
+	var run := _start()
+	run.enter(&"wine_cellar")
+	var tracks := run.choices()[0]
+	assert_str(tracks.skill).is_equal(CharacterDef.SURVIVAL)
+	assert_int(tracks.dc).is_equal(20)
+	var sound := run.choices()[1]
+	assert_str(sound.skill).is_equal(CharacterDef.INVESTIGATION)
+	assert_int(sound.dc).is_equal(15)
+	run.enter(&"cellar_trampled")
+	run.enter(&"wine_cellar")
+	assert_array(run.choices()).has_size(1)
+	run.enter(&"cellar_axes")
+	assert_bool(run.flags.has(&"cult_alerted")).is_true()
+	for id: StringName in [&"cellar_tracks", &"cellar_latch", &"cellar_axes"]:
+		assert_str(_campaign.passage(id).choices[0].target).override_failure_message(id).is_equal("cellar_open")
+	assert_bool(_campaign.passage(&"part_three_pause").is_end()).is_true()
 
 
 func _start() -> StoryRun:

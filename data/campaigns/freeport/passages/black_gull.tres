@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Script" path="res://data/defs/story_condition.gd" id="7_condition"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Le Goéland noir est un bouge enfumé, à deux rues des quais : des marins, des dockers, des gens qui ne posent pas de questions. Vous prenez une table dans un coin, et vous attendez la nuit."
+
+[sub_resource type="Resource" id="Condition_1"]
+script = ExtResource("7_condition")
+flag = &"enzo_named"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Demander Enzo au comptoir"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_1")])
+target = &"enzo_spotted"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Observer la salle"
+skill = &"perception"
+dc = 10
+success_passage = &"enzo_spotted"
+failure_passage = &"enzo_leaving"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"black_gull"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2")])
