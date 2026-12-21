@@ -106,6 +106,7 @@ Les rubriques suivent le SRD : « Playing the Game », « Combat », « Rules Gl
 |---|---|
 | Great Weapon Fighting | `fighter_features_test` › `great_weapon_fighting_turns_ones_and_twos_into_threes` ; `attack_sequence_test` |
 | Second Wind | `fighter_features_test` ; `short_rest_test` › `second_wind_regains_one_use` |
+| Fougue (Action Surge) : une action de plus, sauf l'action Magie, une fois entre deux repos | `action_surge_test` |
 | Weapon Mastery : Graze, Sap, Slow | `fighter_features_test` |
 | Maîtrise des armes selon leur catégorie | `weapon_pickup_test` › `fighter_is_proficient_with_a_dagger_but_has_not_its_mastery` |
 

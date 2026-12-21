@@ -21,6 +21,7 @@ const INDEX: Dictionary[StringName, int] = {
 	HideAction.ID: 3,
 	SecondWindAction.ID: 4,
 	InnateSorceryAction.ID: 33,
+	ActionSurgeAction.ID: 38,
 	SearchAction.ID: 5,
 	InteractAction.PICK_UP_ID: 6,
 	StandUpAction.ID: 7,

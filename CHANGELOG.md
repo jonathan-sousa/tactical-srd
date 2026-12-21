@@ -6,6 +6,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Ajouté
 
+- Fougue (Action Surge), la capacité de niveau 2 du Guerrier : une fois son action prise, Rollo en prend une de plus ce tour-ci, sauf l'action Magie ; un repos court la rend. Bouton dans Capacités, touche U. En mode démo, il s'en sert pour frapper encore.
 - Freeport, le niveau 2 : la nuit qui suit l'embuscade des Boucliers jaunes, à la Plume du Lettré, les quatre héros passent au niveau 2 (Thorgrim 17 PV, Rollo 20, Alaina 17, Malevir 16), puis se reposent. Thorgrim et Malevir ont trois emplacements de sort ; Malevir prépare aussi Vague tonnante. Les capacités de niveau 2 des classes viendront ensuite.
 - Escarmouche : les fiches de niveau 2 des prétirés (`thorgrim_lvl2`, `rollo_lvl2`, `alaina_lvl2`, `malevir_lvl2`).
 
@@ -15,6 +16,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Technique
 
+- `ActionSurgeAction` (enregistrée `action_surge`), `ActionSurgedEvent`, `CombatState.surged`, et deux codes de refus : `ACTION_NOT_USED`, `SURGED_ACTION_NOT_MAGIC`.
 - `StoryEffect.Kind.LEVEL_UP` (avec `StoryEffect.character`, la fiche du niveau suivant) et `PartyMember.level_up` : un personnage change de fiche ; `StoryRun.definitions` suit, et `GameState.party_definitions()` rend celles de la partie, que le combat du récit reprend. Une sauvegarde relit la fiche de niveau 2 par la campagne (`CampaignDef.sheet_of`) : son format ne change pas.
 - `Feature.uses_at(level)` : les utilisations d'une capacité au niveau du personnage ; les emplacements de sort suivent le tableau du SRD (`SpellcastingFeature.SLOTS_BY_LEVEL`).
 

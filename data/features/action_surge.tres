@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Feature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="1_feature"]
+
+[resource]
+script = ExtResource("1_feature")
+id = &"action_surge"
+display_name = "Fougue"
+description = "une action de plus pendant son tour, sauf l'action Magie ; un repos court la rend."
+uses = 1
+short_rest_regain = 1

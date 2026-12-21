@@ -14,9 +14,12 @@ static func thorgrim_lvl2() -> CharacterDef:
 	return _level_two(Fixtures.thorgrim_lvl1(), &"thorgrim_lvl2", 17)
 
 
-## Rollo, Guerrier : 12 + 6 + 2 = 20 PV.
+## Rollo, Guerrier : 12 + 6 + 2 = 20 PV ; Fougue, après Second souffle.
 static func rollo_lvl2() -> CharacterDef:
-	return _level_two(Fixtures.rollo_lvl1(), &"rollo_lvl2", 20)
+	var definition := _level_two(Fixtures.rollo_lvl1(), &"rollo_lvl2", 20)
+	# Two-Weapon Fighting, Savage Attacker, Second souffle, puis la Fougue.
+	definition.features.insert(3, Fixtures.feature(Feature.ACTION_SURGE))
+	return definition
 
 
 ## Alaina, Roublarde : 10 + 5 + 2 = 17 PV.

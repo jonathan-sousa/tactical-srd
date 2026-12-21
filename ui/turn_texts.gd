@@ -44,6 +44,8 @@ static func _name_of(action: Action) -> String:
 		id = SecondWindAction.ID
 	elif action is InnateSorceryAction:
 		id = InnateSorceryAction.ID
+	elif action is ActionSurgeAction:
+		id = ActionSurgeAction.ID
 	elif action is StandUpAction:
 		id = StandUpAction.ID
 	elif action is EscapeGrappleAction:

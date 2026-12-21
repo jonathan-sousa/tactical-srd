@@ -119,6 +119,7 @@ func _register_handlers() -> void:
 				CombatantKnockedOutEvent: _on_combatant_knocked_out,
 				AftermathStartedEvent: _on_aftermath_started,
 				EnemiesFledEvent: _on_enemies_fled,
+				ActionSurgedEvent: _on_action_surged,
 				CombatantDiedEvent: _on_combatant_died,
 				StabilizeAttemptedEvent: _on_stabilize_attempted,
 				InitiativeSwappedEvent: _on_initiative_swapped,
@@ -518,6 +519,13 @@ func _on_enemies_fled(event: EnemiesFledEvent) -> void:
 		_tokens.erase(combatant)
 		token.queue_free()
 	_initiative_bar.set_order(state.initiative)
+	view_changed.emit()
+
+
+func _on_action_surged(event: ActionSurgedEvent) -> void:
+	_log.add_line(LogTexts.action_surged_line(event))
+	_roll_card.show_roll(RollCardTexts.line_only(LogTexts.action_surged_line(event), _is_ours(event.combatant)))
+	_float(_tokens[event.combatant].position, Texts.FLOAT_SURGE, FLOAT_HEAL_COLOR)
 	view_changed.emit()
 
 
