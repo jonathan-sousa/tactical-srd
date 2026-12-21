@@ -62,6 +62,8 @@ func build_command_menu() -> void:
 	session.action_buttons.clear()
 	session.action_factories.clear()
 	session.spell_buttons.clear()
+	session.metamagic_buttons.clear()
+	session.metamagic = &""
 	clear_action_preview()
 	# Armes et options à mains nues forment un seul choix.
 	var group := ButtonGroup.new()
@@ -124,6 +126,11 @@ func build_command_menu() -> void:
 	var spells := CastSpellAction.spells_of(session.player)
 	for i in spells.size():
 		_add_spell_button(spells[i], i)
+	var metamagic := session.player.definition.feature(Feature.METAMAGIC) as MetamagicFeature
+	if metamagic != null:
+		session.command_menu.add_header(CommandMenu.Category.SPELLS, Texts.SECTION_METAMAGIC)
+		for option in metamagic.options:
+			_add_metamagic_button(option)
 
 	# Ruse : Foncer, Se désengager et Se cacher prennent l'action bonus tant
 	# qu'elle reste, puis l'action du tour.
@@ -193,6 +200,16 @@ func refresh() -> void:
 		var cost := action.cost(session.state)
 		session.command_menu.set_cost(button, cost, player_turn and _is_spent(cost))
 
+	# Métamagie : une option à la fois, oubliée hors du tour ou sans points.
+	if session.state.over or session.state.active() != session.player:
+		session.metamagic = &""
+	for option: StringName in session.metamagic_buttons:
+		var option_button := session.metamagic_buttons[option]
+		var unavailable := not Metamagic.reason(session.state, session.player, null, option).is_empty()
+		if unavailable and session.metamagic == option:
+			session.metamagic = &""
+		option_button.disabled = not player_turn or unavailable
+		option_button.set_pressed_no_signal(session.metamagic == option)
 	for spell: SpellDef in session.spell_buttons:
 		var spell_button := session.spell_buttons[spell]
 		var cast := PlayerOptions.spell_for_button(session, spell)
@@ -360,6 +377,31 @@ func _add_spell_button(spell: SpellDef, index: int) -> void:
 	else:
 		session.command_menu.add_action(button, CommandMenu.Category.SPELLS, null, "")
 	session.spell_buttons[spell] = button
+
+
+## Ligne d'une option de Métamagie dans la page Sorts : une case à cocher
+## (comme Assommer), sans touche.
+func _add_metamagic_button(option: StringName) -> void:
+	var button := CommandMenu.make_row()
+	button.toggle_mode = true
+	button.text = Texts.METAMAGIC_NAMES[option]
+	button.icon = Icons.of(option)
+	button.pressed.connect(action_flows.on_metamagic_pressed.bind(option))
+	button.mouse_entered.connect(_on_metamagic_hovered.bind(option, button))
+	button.mouse_exited.connect(func() -> void: session.action_tip.release())
+	session.command_menu.add_action(button, CommandMenu.Category.SPELLS, null, "")
+	session.metamagic_buttons[option] = button
+
+
+func _on_metamagic_hovered(option: StringName, button: Button) -> void:
+	clear_action_preview()
+	var body := HudTexts.metamagic_tooltip(session.player, option)
+	var reason := Metamagic.reason(session.state, session.player, null, option)
+	if PlayerOptions.is_player_turn(session) and not reason.is_empty():
+		body += "\n" + HudTexts.refusal(reason)
+	_show_button_tip(
+		HudTexts.action_tip_title(Texts.METAMAGIC_NAMES[option], Texts.COST_FREE, Palette.FREE), body, button
+	)
 
 
 ## Survol d'un sort : ce qu'il fait, ses emplacements, et la raison d'un

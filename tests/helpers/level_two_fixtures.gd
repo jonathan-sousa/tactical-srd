@@ -44,6 +44,7 @@ static func alaina_lvl2() -> CharacterDef:
 static func malevir_lvl2() -> CharacterDef:
 	var definition := _level_two(Fixtures.malevir_lvl1(), &"malevir_lvl2", 16)
 	definition.features.insert(2, Fixtures.feature(Feature.FONT_OF_MAGIC))
+	definition.features.insert(3, Fixtures.feature(Feature.METAMAGIC))
 	definition.spells.append(Fixtures.thunderwave())
 	return definition
 

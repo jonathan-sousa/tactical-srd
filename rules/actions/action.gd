@@ -85,6 +85,12 @@ const SURGED_ACTION_NOT_MAGIC := &"surged_action_not_magic"
 const SPELL_SLOTS_FULL := &"spell_slots_full"
 ## Source de magie : les points de sorcellerie sont au maximum de la table.
 const SORCERY_POINTS_FULL := &"sorcery_points_full"
+## Métamagie : l'option ne s'applique pas à ce sort (Sort prudent : un sort
+## de zone ; Sort accéléré : un sort d'une action).
+const METAMAGIC_UNSUITED := &"metamagic_unsuited"
+## Sort accéléré : un sort de niveau 1 ou plus a déjà été lancé ce tour-ci,
+## ou un sort accéléré interdit d'en lancer un autre.
+const QUICKENED_SPELL_LIMIT := &"quickened_spell_limit"
 
 var actor: Combatant
 ## Jouée en réaction, comme action préparée (voir ReadyAction) : elle ne

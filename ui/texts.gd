@@ -136,6 +136,10 @@ const FLOAT_EFFECT_SPELLS: Dictionary[StringName, String] = {
 }
 const FLOAT_CRITICAL := "Critique !"
 const FLOAT_SURGE := "Fougue !"
+## Sort prudent : au-dessus d'un allié épargné.
+const FLOAT_SPARED := "Épargné"
+## Visée d'un sort de zone en Sort prudent : un allié épargné.
+const AREA_SPARED := "%s : épargné (Sort prudent)"
 
 const DAMAGE_TYPES: Dictionary[DamageType.Type, String] = {
 	DamageType.Type.ACID: "d'acide",
@@ -207,6 +211,9 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.SURGED_ACTION_NOT_MAGIC: "L'action de la Fougue ne peut pas être l'action Magie.",
 	Action.SPELL_SLOTS_FULL: "Tous vos emplacements de sort sont là : dépensez-en un d'abord.",
 	Action.SORCERY_POINTS_FULL: "Vos points de sorcellerie sont déjà au maximum.",
+	Action.METAMAGIC_UNSUITED:
+	"Cette métamagie ne va pas à ce sort : Sort prudent veut un sort de zone, Sort accéléré un sort d'une action.",
+	Action.QUICKENED_SPELL_LIMIT: "Sort accéléré : pas d'autre sort de niveau 1 ou plus ce tour-ci, ni avant ni après.",
 	Action.NOT_PROFICIENT: "On n'aide qu'avec une compétence que l'on maîtrise.",
 }
 
@@ -476,6 +483,23 @@ const BUDGET_BONUS := "Bonus"
 const BUDGET_REACTION := "Réaction"
 const SECTION_WEAPONS := "Armes"
 const SECTION_ATTACK_OPTION := "Option"
+## Page Sorts : les options de Métamagie, sous les sorts.
+const SECTION_METAMAGIC := "Métamagie"
+## Options de Métamagie (MetamagicFeature), et leur bulle (`%d` : le coût).
+const METAMAGIC_NAMES: Dictionary[StringName, String] = {
+	MetamagicFeature.CAREFUL_SPELL: "Sort prudent",
+	MetamagicFeature.QUICKENED_SPELL: "Sort accéléré",
+}
+const METAMAGIC_DESCRIPTIONS: Dictionary[StringName, String] = {
+	MetamagicFeature.CAREFUL_SPELL:
+	"Pour le prochain sort de zone : vos alliés pris dans la zone (jusqu'à %d) réussissent leur sauvegarde et ne subissent rien.",
+	MetamagicFeature.QUICKENED_SPELL:
+	"Le prochain sort d'une action se lance par l'action bonus ; plus d'autre sort de niveau 1 ou plus ce tour-ci.",
+}
+## Bulle d'une option : son coût en points de sorcellerie, ce qu'il en reste.
+const METAMAGIC_COST := "Coûte %s ; il vous en reste %d."
+## Une option choisie attend son sort.
+const METAMAGIC_ARMED_HINT := "%s : choisissez le sort (cliquez de nouveau l'option pour y renoncer)."
 ## Menu de commandes : ses catégories, et le retour d'une page au menu.
 const MENU_ATTACK := "Attaquer"
 const MENU_SPELLS := "Sorts"

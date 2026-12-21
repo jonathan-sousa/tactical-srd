@@ -745,3 +745,28 @@ func test_font_of_magic_lines() -> void:
 	assert_str(FeatureLogTexts.font_of_magic_used_line(FontOfMagicUsedEvent.new(malevir, false))).is_equal(
 		"Malevir change un emplacement de sort en point de sorcellerie : 2 emplacements, 1 point."
 	)
+
+
+func test_metamagic_lines() -> void:
+	var state := Fixtures.solo_combat(
+		Fixtures.encounter(Vector2i(8, 8), Vector2i.ZERO, [Vector2i(5, 5)] as Array[Vector2i]), MALEVIR_LVL2
+	)
+	var malevir := state.combatants[0]
+	var other := state.combatants[1]
+	assert_str(HudTexts.metamagic_tooltip(malevir, MetamagicFeature.CAREFUL_SPELL)).is_equal(
+		(
+			"Pour le prochain sort de zone : vos alliés pris dans la zone (jusqu'à 2) réussissent leur"
+			+ " sauvegarde et ne subissent rien.\nCoûte 1 point de sorcellerie ; il vous en reste 2."
+		)
+	)
+	var burning_hands := load("res://data/spells/burning_hands.tres") as SpellDef
+	var nobody: Array[Combatant] = []
+	malevir.resources[Feature.FONT_OF_MAGIC] = 1
+	var careful := MetamagicUsedEvent.new(malevir, burning_hands, MetamagicFeature.CAREFUL_SPELL, nobody)
+	assert_str(FeatureLogTexts.metamagic_used_line(careful)).is_equal(
+		"Malevir lance Mains brûlantes en Sort prudent (1 point de sorcellerie, reste 1) : aucun allié dans la zone."
+	)
+	careful.protected = [malevir, other] as Array[Combatant]
+	assert_str(FeatureLogTexts.metamagic_used_line(careful)).ends_with(
+		": Malevir et %s sont épargnés." % other.display_name
+	)

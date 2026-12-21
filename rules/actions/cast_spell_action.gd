@@ -23,6 +23,10 @@
 ## sur une créature (SaveSpells), une seule cible. Un
 ## sort préparé (action Préparer) a déjà dépensé son emplacement : libéré
 ## par la réaction (`readied`), il n'en dépense pas.
+##
+## Une option de Métamagie (Metamagic) peut changer le sort : Sort prudent
+## épargne les alliés pris dans la zone, Sort accéléré le lance par
+## l'action bonus.
 class_name CastSpellAction
 extends Action
 
@@ -30,6 +34,9 @@ const ID := &"cast_spell"
 
 ## Type de l'action dans un enregistrement de combat (CombatRecord).
 const RECORD := "cast_spell"
+## Clé de Combatant.turn_uses : le tour où il a lancé un sort de niveau 1
+## ou plus (Sort accéléré, Metamagic).
+const LEVELED_SPELL := &"leveled_spell"
 
 var spell: SpellDef
 ## Une cible par fléchette, dans l'ordre ; la même autant de fois qu'on veut.
@@ -38,15 +45,23 @@ var targets: Array[Combatant] = []
 ## Direction d'un sort de zone (l'une de Area.DIRECTIONS), Vector2i.ZERO
 ## pour un autre sort.
 var direction := Vector2i.ZERO
+## Option de Métamagie (MetamagicFeature.CAREFUL_SPELL, QUICKENED_SPELL),
+## vide sans métamagie.
+var metamagic: StringName = &""
 
 
 func _init(
-	p_actor: Combatant, p_spell: SpellDef, p_targets: Array[Combatant], p_direction: Vector2i = Vector2i.ZERO
+	p_actor: Combatant,
+	p_spell: SpellDef,
+	p_targets: Array[Combatant],
+	p_direction: Vector2i = Vector2i.ZERO,
+	p_metamagic: StringName = &""
 ) -> void:
 	super(p_actor)
 	spell = p_spell
 	targets = p_targets
 	direction = p_direction
+	metamagic = p_metamagic
 
 
 ## Sorts mineurs et sorts préparés de `combatant`, dans l'ordre de sa
@@ -90,12 +105,15 @@ static func validate_target(state: CombatState, caster: Combatant, p_spell: Spel
 ## Refus de lancer `p_spell` maintenant, ou vide : un de ses sorts, un
 ## emplacement libre et aucun autre dépensé pendant ce tour (sauf sort
 ## mineur, ou lancé sans emplacement grâce à Initié à la magie), une main
-## libre pour la composante somatique. Vaut pour Lancer un sort et pour le
-## sort préparé (ReadyAction). L'action ou l'action bonus que coûte le sort
-## se vérifie à part (`_validate`).
+## libre pour la composante somatique ; après un sort accéléré, plus de
+## sort de niveau 1 ou plus ce tour-ci (Metamagic). Vaut pour Lancer un
+## sort, pour le sort préparé (ReadyAction) et pour Bouclier. L'action ou
+## l'action bonus que coûte le sort se vérifie à part (`_validate`).
 static func cast_reason(state: CombatState, caster: Combatant, p_spell: SpellDef) -> StringName:
 	if p_spell == null or not spells_of(caster).has(p_spell):
 		return INVALID_CHOICE
+	if not p_spell.is_cantrip() and caster.has_used_on_turn(MetamagicFeature.QUICKENED_SPELL, state.turn_count):
+		return QUICKENED_SPELL_LIMIT
 	if not p_spell.is_cantrip() and Features.free_cast_feature(caster, p_spell) == null:
 		if caster.uses_left(Feature.SPELLCASTING) <= 0:
 			return NO_USES_LEFT
@@ -112,6 +130,7 @@ static func cast_reason(state: CombatState, caster: Combatant, p_spell: SpellDef
 ## composante verbale fait sortir de sa cachette.
 static func begin_casting(state: CombatState, caster: Combatant, p_spell: SpellDef) -> Array[CombatEvent]:
 	if not p_spell.is_cantrip():
+		caster.turn_uses[LEVELED_SPELL] = state.turn_count
 		var free_cast := free_cast_of(caster, p_spell)
 		if free_cast != null:
 			caster.spend_use(free_cast.id)
@@ -144,6 +163,8 @@ static func cost_of(p_spell: SpellDef) -> Cost:
 
 
 func _cost(_state: CombatState) -> Cost:
+	if metamagic == MetamagicFeature.QUICKENED_SPELL:
+		return Cost.BONUS_ACTION
 	return cost_of(spell) if spell != null else Cost.ACTION
 
 
@@ -152,7 +173,14 @@ func _validate(state: CombatState) -> StringName:
 		return INVALID_CHOICE
 	if spell.casting_time == SpellDef.CastingTime.REACTION:
 		return CAST_AS_REACTION
-	if spell.casting_time == SpellDef.CastingTime.BONUS_ACTION:
+	if not metamagic.is_empty():
+		# Le sort préparé est déjà lancé : trop tard pour le changer.
+		if readied:
+			return INVALID_CHOICE
+		var metamagic_reason := Metamagic.reason(state, actor, spell, metamagic)
+		if not metamagic_reason.is_empty():
+			return metamagic_reason
+	if _cost(state) == Cost.BONUS_ACTION:
 		if state.bonus_action_used:
 			return BONUS_ACTION_ALREADY_USED
 	elif _is_action_spent(state):
@@ -183,7 +211,7 @@ func _validate(state: CombatState) -> StringName:
 
 
 func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
-	if spell.casting_time == SpellDef.CastingTime.BONUS_ACTION:
+	if _cost(state) == Cost.BONUS_ACTION:
 		state.bonus_action_used = true
 	else:
 		_spend_action(state)
@@ -195,8 +223,14 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 	else:
 		free_cast = free_cast_of(actor, spell)
 		events.append_array(begin_casting(state, actor, spell))
+	var protected: Array[Combatant] = []
+	if not metamagic.is_empty():
+		Metamagic.spend(state, actor, metamagic)
+		if metamagic == MetamagicFeature.CAREFUL_SPELL:
+			protected = Metamagic.careful_targets(state, actor, spell, direction)
+		events.append(MetamagicUsedEvent.new(actor, spell, metamagic, protected))
 	if spell.has_area():
-		events.append_array(AreaSpells.cast(state, actor, spell, direction, free_cast, dice))
+		events.append_array(AreaSpells.cast(state, actor, spell, direction, free_cast, protected, dice))
 		return events
 	if spell.is_healing():
 		events.append_array(HealingSpells.cast(state, actor, spell, targets[0], free_cast, dice))
@@ -230,17 +264,23 @@ func to_dict() -> Dictionary:
 	var entry := {"type": RECORD, "spell": str(spell.id), "targets": cells}
 	if spell.has_area():
 		entry["direction"] = RecordFields.cell_to_array(direction)
+	if not metamagic.is_empty():
+		entry["metamagic"] = str(metamagic)
 	return entry
 
 
 ## Relit un choix enregistré par `to_dict` ; `null` si l'entrée est
 ## invalide (sort que le lanceur n'a pas, case sans créature). La
 ## direction n'est écrite que pour un sort de zone (depuis la 2.0) : sans
-## elle, elle vaut Vector2i.ZERO.
+## elle, elle vaut Vector2i.ZERO. L'option de Métamagie n'est écrite que
+## si le sort en a une (depuis la 1.13) : sans elle, aucune.
 static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var spell_id: Variant = entry.get("spell")
 	var cells: Variant = entry.get("targets")
 	if typeof(spell_id) != TYPE_STRING or typeof(cells) != TYPE_ARRAY:
+		return null
+	var cast_metamagic: Variant = entry.get("metamagic", "")
+	if typeof(cast_metamagic) != TYPE_STRING:
 		return null
 	var cast_direction := Vector2i.ZERO
 	if entry.has("direction"):
@@ -260,4 +300,4 @@ static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -
 		if cast_target == null:
 			return null
 		cast_targets.append(cast_target)
-	return CastSpellAction.new(actor, found, cast_targets, cast_direction)
+	return CastSpellAction.new(actor, found, cast_targets, cast_direction, StringName(cast_metamagic))

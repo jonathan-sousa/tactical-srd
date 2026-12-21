@@ -25,6 +25,8 @@ const INDEX: Dictionary[StringName, int] = {
 	DivineSparkAction.ID: 39,
 	CreateSpellSlotAction.ID: 40,
 	ConvertSpellSlotAction.ID: 41,
+	MetamagicFeature.CAREFUL_SPELL: 42,
+	MetamagicFeature.QUICKENED_SPELL: 43,
 	SearchAction.ID: 5,
 	InteractAction.PICK_UP_ID: 6,
 	StandUpAction.ID: 7,

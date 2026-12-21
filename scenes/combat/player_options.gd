@@ -183,7 +183,7 @@ static func spell_for_button(session: CombatSession, spell: SpellDef) -> CastSpe
 	var player := session.player
 	if spell.has_area():
 		var none: Array[Combatant] = []
-		return CastSpellAction.new(player, spell, none, Area.DIRECTIONS[0])
+		return CastSpellAction.new(player, spell, none, Area.DIRECTIONS[0], session.metamagic)
 	if spell.is_healing():
 		var patient: Combatant = player
 		var candidates: Array[Combatant] = [player]
@@ -193,14 +193,14 @@ static func spell_for_button(session: CombatSession, spell: SpellDef) -> CastSpe
 				patient = combatant
 				break
 		var single: Array[Combatant] = [patient]
-		return CastSpellAction.new(player, spell, single)
+		return CastSpellAction.new(player, spell, single, Vector2i.ZERO, session.metamagic)
 	var targets: Array[Combatant] = []
 	for enemy in state.living_enemies_of(player):
 		if CastSpellAction.validate_target(state, player, spell, enemy).is_empty():
 			for i in CastSpellAction.targets_for(spell):
 				targets.append(enemy)
 			break
-	return CastSpellAction.new(player, spell, targets)
+	return CastSpellAction.new(player, spell, targets, Vector2i.ZERO, session.metamagic)
 
 
 ## Le sort visé en mode MAGIC : celui de l'emplacement, ou celui de la

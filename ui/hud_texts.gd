@@ -282,11 +282,17 @@ static func save_spell_preview(state: CombatState, caster: Combatant, spell: Spe
 
 ## Visée d'un sort de zone : qui est pris dedans, et pour chacun la chance
 ## de rater sa sauvegarde et les dégâts moyens.
-static func area_aim_lines(state: CombatState, caster: Combatant, spell: SpellDef, caught: Array[Combatant]) -> String:
+## `spared` : les alliés épargnés par Sort prudent.
+static func area_aim_lines(
+	state: CombatState, caster: Combatant, spell: SpellDef, caught: Array[Combatant], spared: Array[Combatant]
+) -> String:
 	if caught.is_empty():
 		return Texts.colored(Texts.AREA_NOBODY, Palette.MUTED)
 	var lines: PackedStringArray = []
 	for target in caught:
+		if spared.has(target):
+			lines.append(Texts.AREA_SPARED % target.short_name())
+			continue
 		var cover := AreaSpells.cover(state, caster, spell, target)
 		(
 			lines
@@ -339,6 +345,16 @@ static func death_saves_line(combatant: Combatant) -> String:
 
 static func count(value: int, noun: String) -> String:
 	return "%d %s%s" % [value, noun, "" if value <= 1 else "s"]
+
+
+## Bulle d'une option de Métamagie : ce qu'elle fait au prochain sort, son
+## coût en points de sorcellerie et ce qu'il en reste.
+static func metamagic_tooltip(combatant: Combatant, option: StringName) -> String:
+	var text: String = Texts.METAMAGIC_DESCRIPTIONS[option]
+	if option == MetamagicFeature.CAREFUL_SPELL:
+		text = text % Metamagic.careful_count(combatant)
+	var cost := count(Metamagic.cost_of(option), "point") + " de sorcellerie"
+	return "%s\n%s" % [text, Texts.METAMAGIC_COST % [cost, combatant.uses_left(Feature.FONT_OF_MAGIC)]]
 
 
 ## « Second souffle : 2 / 2 · Inspiration : oui » : chaque capacité qui

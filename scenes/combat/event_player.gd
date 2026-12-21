@@ -139,6 +139,7 @@ func _register_handlers() -> void:
 				SpellHealedEvent: _on_spell_healed,
 				DivineSparkUsedEvent: _on_divine_spark_used,
 				FontOfMagicUsedEvent: _on_font_of_magic_used,
+				MetamagicUsedEvent: _on_metamagic_used,
 				PotionDrunkEvent: _on_potion_drunk,
 				ShieldCastEvent: _on_shield_cast,
 				EffectSpellCastEvent: _on_effect_spell_cast,
@@ -436,6 +437,19 @@ func _on_font_of_magic_used(event: FontOfMagicUsedEvent) -> void:
 	_log.add_line(line)
 	_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
 	AudioManager.play(AudioManager.INSPIRATION)
+	_tokens[event.combatant].refresh()
+	view_changed.emit()
+
+
+## Métamagie : la ligne, la carte ; Sort prudent marque les alliés
+## épargnés, avant que la zone ne s'abatte.
+func _on_metamagic_used(event: MetamagicUsedEvent) -> void:
+	var line := FeatureLogTexts.metamagic_used_line(event)
+	_log.add_line(line)
+	_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
+	AudioManager.play(AudioManager.INSPIRATION)
+	for spared in event.protected:
+		_float(_tokens[spared].position, Texts.FLOAT_SPARED, FLOAT_HEAL_COLOR)
 	_tokens[event.combatant].refresh()
 	view_changed.emit()
 

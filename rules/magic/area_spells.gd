@@ -90,9 +90,17 @@ static func half(damage: int) -> int:
 
 
 ## Le sort part vers `direction` : les sauvegardes, puis les dégâts, puis
-## la poussée, et la fin du combat s'il est fini.
+## la poussée, et la fin du combat s'il est fini. Les créatures épargnées
+## par Sort prudent (`protected`, Metamagic) ne font pas de sauvegarde
+## (réussie d'office) et ne subissent rien.
 static func cast(
-	state: CombatState, caster: Combatant, spell: SpellDef, direction: Vector2i, free_cast: Feature, dice: Dice
+	state: CombatState,
+	caster: Combatant,
+	spell: SpellDef,
+	direction: Vector2i,
+	free_cast: Feature,
+	protected: Array[Combatant],
+	dice: Dice
 ) -> Array[CombatEvent]:
 	var caught := targets(state, caster, spell, direction)
 	var cast_event := AreaSpellCastEvent.new(
@@ -106,8 +114,12 @@ static func cast(
 	)
 	cast_event.free_cast = free_cast
 	var events: Array[CombatEvent] = [cast_event]
+	var exposed: Array[Combatant] = []
+	for target in caught:
+		if not protected.has(target):
+			exposed.append(target)
 	var failed: Array[Combatant] = []
-	events.append_array(_save_from(state, caster, spell, caught, failed, 0, dice))
+	events.append_array(_save_from(state, caster, spell, exposed, failed, 0, dice))
 	return events
 
 

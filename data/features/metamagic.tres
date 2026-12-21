@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MetamagicFeature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/metamagic_feature.gd" id="1_metamagic"]
+
+[resource]
+script = ExtResource("1_metamagic")
+options = Array[StringName]([&"careful_spell", &"quickened_spell"])
+id = &"metamagic"
+display_name = "Métamagie"
+description = "Sort prudent (1 point de sorcellerie) : les alliés pris dans la zone d'un sort réussissent leur sauvegarde et ne subissent rien. Sort accéléré (2 points) : un sort d'une action se lance par l'action bonus."

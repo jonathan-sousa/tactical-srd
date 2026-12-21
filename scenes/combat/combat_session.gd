@@ -53,6 +53,9 @@ var mode := TargetingMode.NONE
 var magic_spell: SpellDef
 var magic_charges: int = 0
 var magic_targets: Array[Combatant] = []
+## Option de Métamagie choisie pour le prochain sort (page Sorts), vide
+## sans : elle part avec ce sort, et s'oublie à la fin du tour.
+var metamagic: StringName = &""
 
 # --- Survol -------------------------------------------------------------------
 
@@ -105,5 +108,7 @@ var unarmed_buttons: Dictionary[StringName, Button] = {}
 var knock_out_button: Button
 ## Boutons des sorts (page Sorts).
 var spell_buttons: Dictionary[SpellDef, Button] = {}
+## Boutons des options de Métamagie (page Sorts).
+var metamagic_buttons: Dictionary[StringName, Button] = {}
 ## Pulsation du bouton Fin de tour (voir CombatHud.set_pulse).
 var pulse: Tween
