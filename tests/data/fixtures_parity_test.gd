@@ -127,6 +127,7 @@ func test_fixture_items_match_the_game_items() -> void:
 		FreeportFixtures.serpent_bite(),
 		MilosFixtures.pact_blade(),
 		MilosFixtures.hold_person(),
+		MilosFixtures.command(),
 		Fixtures.leather_armor(),
 		Fixtures.studded_leather_armor(),
 		Fixtures.wand_of_magic_missiles(),

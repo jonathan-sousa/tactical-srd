@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://data/features/pact_blade.tres" id="23_pact_blade"]
 [ext_resource type="Script" path="res://data/defs/spell_def.gd" id="30_spell"]
 [ext_resource type="Resource" path="res://data/spells/hold_person.tres" id="31_hold_person"]
+[ext_resource type="Resource" path="res://data/features/command_per_day.tres" id="24_command"]
+[ext_resource type="Resource" path="res://data/spells/command.tres" id="32_command"]
 
 [sub_resource type="Resource" id="Spellcasting"]
 script = ExtResource("21_spellcasting")
@@ -33,7 +35,7 @@ armor_class = 13
 initiative_bonus = 2
 weapons = Array[ExtResource("2_milos")]([ExtResource("3_blade")])
 monster = true
-features = Array[ExtResource("20_feature")]([SubResource("Spellcasting"), ExtResource("22_hold_person"), ExtResource("23_pact_blade")])
-spells = Array[ExtResource("30_spell")]([ExtResource("31_hold_person")])
+features = Array[ExtResource("20_feature")]([SubResource("Spellcasting"), ExtResource("22_hold_person"), ExtResource("24_command"), ExtResource("23_pact_blade")])
+spells = Array[ExtResource("30_spell")]([ExtResource("31_hold_person"), ExtResource("32_command")])
 spellcasting_ability = 4
 saving_throws = Array[int]([4])

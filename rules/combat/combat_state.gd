@@ -319,6 +319,8 @@ func _start_next_turn(dice: Dice) -> Array[CombatEvent]:
 		events.append_array(HitPoints.roll_death_save(self, active(), dice))
 	# Un combattant qui reprend connaissance voit les cachés en vue.
 	events.append_array(Stealth.reveal_exposed(self, active()))
+	# Sous le coup d'une Injonction : à plat ventre, et le tour passe.
+	events.append_array(SaveSpells.start_turn(self, active(), dice))
 	return events
 
 

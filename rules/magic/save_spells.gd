@@ -7,7 +7,11 @@
 ##   that you can see within range. The target must succeed on a Wisdom
 ##   saving throw or have the Paralyzed condition for the duration. At the
 ##   end of each of its turns, the target repeats the save, ending the
-##   spell on itself on a success. » Concentration, une minute.
+##   spell on itself on a success. » Concentration, une minute ;
+## - Injonction (SRD « Command ») : « The target must succeed on a Wisdom
+##   saving throw or follow the command on its next turn. » Seul l'ordre
+##   « Grovel » est joué : « The target has the Prone condition and then
+##   ends its turn. »
 ##
 ## La cible est une créature que le lanceur voit, à portée (et du type que
 ## le sort demande). Elle fait sa sauvegarde contre le DD des sorts du
@@ -81,19 +85,42 @@ static func _strike(
 
 
 ## Sauvegarde ratée contre un sort qui pose un effet : il dure tant que dure
-## la Concentration du lanceur. Paralysé, la cible est neutralisée : elle
-## perd sa réaction, sa Concentration, et ceux qu'elle a renvoyés ne le
-## sont plus.
+## la Concentration du lanceur, ou, sans Concentration (Injonction),
+## jusqu'à ce que la cible obéisse. Paralysé, la cible est neutralisée :
+## elle perd sa réaction, sa Concentration, et ceux qu'elle a renvoyés ne
+## le sont plus.
 static func _affect(state: CombatState, caster: Combatant, spell: SpellDef, target: Combatant) -> Array[CombatEvent]:
-	var end := Concentration.end_round(state, spell.concentration_rounds)
-	var events := Effects.apply_effect(
-		state, Effect.new(spell.save_effect, target, caster, Effect.Expiry.ROUND_REACHED, end)
-	)
+	var effect := Effect.new(spell.save_effect, target, caster, Effect.Expiry.UNTIL_REMOVED)
+	if spell.concentration_rounds > 0:
+		effect.expiry = Effect.Expiry.ROUND_REACHED
+		effect.value = Concentration.end_round(state, spell.concentration_rounds)
+	var events := Effects.apply_effect(state, effect)
 	if spell.save_effect == Effect.PARALYZED:
 		target.reaction_available = false
 		events.append_array(Concentration.lose(state, target, ConcentrationLostEvent.DOWN))
 		events.append_array(TurnUndeadAction.end_from(state, target))
 	events.append_array(state.check_end())
+	return events
+
+
+## Début du tour de `combatant` : sous le coup d'une Injonction, il se jette
+## à plat ventre et son tour finit aussitôt (les règles de fin de tour
+## s'appliquent, puis le tour passe). À terre et inconscient, il ne peut
+## plus obéir : l'ordre se perd. Sans injonction, rien.
+static func start_turn(state: CombatState, combatant: Combatant, dice: Dice) -> Array[CombatEvent]:
+	var command := Effects.effect_on(state, combatant, Effect.COMMANDED)
+	if command == null:
+		return []
+	Effects.remove(state, command)
+	if combatant.is_down():
+		return []
+	assert(state.pending == null, "Injonction : une décision attend encore au début du tour.")
+	var events: Array[CombatEvent] = [EffectEndedEvent.new(combatant, Effect.COMMANDED)]
+	if not Effects.has_effect(state, combatant, Effect.PRONE):
+		events.append_array(
+			Effects.apply_effect(state, Effect.new(Effect.PRONE, combatant, combatant, Effect.Expiry.UNTIL_REMOVED))
+		)
+	events.append_array(state.advance_turn(dice))
 	return events
 
 

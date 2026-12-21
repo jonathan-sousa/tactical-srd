@@ -109,6 +109,10 @@ const TURNED := &"turned"
 ## jusqu'à ce qu'il réussisse la sauvegarde refaite à la fin de chacun de
 ## ses tours (SaveSpells). La source est le lanceur.
 const PARALYZED := &"paralyzed"
+## Injonction, sauvegarde ratée : au début de son prochain tour, la cible
+## se jette à plat ventre (condition Prone) et son tour finit aussitôt
+## (SaveSpells.start_turn). La source est le lanceur.
+const COMMANDED := &"commanded"
 
 var id: StringName
 ## Combattant qui subit l'effet.
