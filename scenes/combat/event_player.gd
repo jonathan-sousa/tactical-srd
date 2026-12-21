@@ -140,7 +140,7 @@ func _register_handlers() -> void:
 				DivineSparkUsedEvent: _on_divine_spark_used,
 				PotionDrunkEvent: _on_potion_drunk,
 				ShieldCastEvent: _on_shield_cast,
-				BlessCastEvent: _on_bless_cast,
+				EffectSpellCastEvent: _on_effect_spell_cast,
 				SpellStabilizedEvent: _on_spell_stabilized,
 				ChargesSpentEvent: _on_charges_spent,
 				SpellSlotSpentEvent: _on_spell_slot_spent,
@@ -465,14 +465,15 @@ func _on_potion_drunk(event: PotionDrunkEvent) -> void:
 
 
 ## Bouclier : la CA monte avant que l'attaque ne se termine.
-## Bénédiction : la ligne du journal, et « Béni ! » sur chaque cible.
-func _on_bless_cast(event: BlessCastEvent) -> void:
-	var line := LogTexts.bless_cast_line(event)
+## Bénédiction, Bouclier de la foi : la ligne du journal, et l'effet (« Béni ! »,
+## « +2 CA ») sur chaque cible.
+func _on_effect_spell_cast(event: EffectSpellCastEvent) -> void:
+	var line := LogTexts.effect_spell_cast_line(event)
 	_log.add_line(line, LOG_TURN_COLOR)
 	_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
 	AudioManager.play(AudioManager.INSPIRATION)
 	for target in event.targets:
-		_float(_tokens[target].position, Texts.FLOAT_BLESSED, FLOAT_CRITICAL_COLOR)
+		_float(_tokens[target].position, Texts.FLOAT_EFFECT_SPELLS[event.spell.target_effect], FLOAT_CRITICAL_COLOR)
 		_tokens[target].refresh()
 	_tokens[event.combatant].refresh()
 	view_changed.emit()

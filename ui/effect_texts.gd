@@ -201,6 +201,13 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				"%s n'est plus béni.",
 				"+1d4 à ses jets d'attaque et de sauvegarde, tant que dure la Concentration du lanceur, une minute au plus (Bénédiction).",
 			),
+			Effect.SHIELD_OF_FAITH:
+			_entry(
+				"Bouclier de la foi",
+				"%s est protégé par le Bouclier de la foi : +2 à sa CA.",
+				"%s n'est plus protégé par le Bouclier de la foi.",
+				"+2 à sa CA, tant que dure la Concentration du lanceur, 10 minutes au plus.",
+			),
 			Effect.FRIGHTENED:
 			_entry(
 				"Effrayé",

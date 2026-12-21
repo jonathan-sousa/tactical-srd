@@ -587,20 +587,26 @@ static func blessing_text(blessing: int) -> String:
 
 ## « Thorgrim lance Bénédiction (emplacement de niveau 1) sur Thorgrim, Rollo
 ## et Alaina : +1d4 à leurs jets d'attaque et de sauvegarde, tant qu'il garde
-## sa Concentration (une minute au plus). Reste 1 emplacement. »
-static func bless_cast_line(event: BlessCastEvent) -> String:
+## sa Concentration (une minute au plus). Reste 1 emplacement. » ; Bouclier
+## de la foi : « … sur Rollo : +2 à sa CA, tant qu'il garde sa Concentration
+## (10 minutes au plus). … »
+static func effect_spell_cast_line(event: EffectSpellCastEvent) -> String:
 	var names: PackedStringArray = []
 	for target in event.targets:
 		names.append(target.display_name)
+	var their := "leurs" if names.size() > 1 else "sa" if event.spell.target_effect == Effect.SHIELD_OF_FAITH else "ses"
+	var gain := "+%s à %s jets d'attaque et de sauvegarde" % [BlessSpell.DIE, their]
+	if event.spell.target_effect == Effect.SHIELD_OF_FAITH:
+		gain = "+%d à %s CA" % [ArmorClass.SHIELD_OF_FAITH_BONUS, their]
 	return (
-		"%s lance %s (%s) sur %s : +%s à %s jets d'attaque et de sauvegarde, tant qu'il garde sa Concentration (une minute au plus). Reste %s."
+		"%s lance %s (%s) sur %s : %s, tant qu'il garde sa Concentration (%s au plus). Reste %s."
 		% [
 			event.combatant.display_name,
 			event.spell.display_name,
 			spell_slot_text(event.spell, event.free_cast),
 			join_names(names),
-			BlessSpell.DIE,
-			"leurs" if names.size() > 1 else "ses",
+			gain,
+			Texts.minutes(event.spell.concentration_rounds),
 			HudTexts.count(event.slots_left, "emplacement"),
 		]
 	)

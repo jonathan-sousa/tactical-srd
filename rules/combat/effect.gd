@@ -90,6 +90,9 @@ const FRIGHTENED := &"frightened"
 ## Bénédiction : +1d4 à ses jets d'attaque et de sauvegarde, tant que dure
 ## la Concentration de `source`, le lanceur (voir BlessSpell).
 const BLESSED := &"blessed"
+## Bouclier de la foi : +2 à la CA (ArmorClass), tant que dure la
+## Concentration de `source`, le lanceur (voir EffectSpells).
+const SHIELD_OF_FAITH := &"shield_of_faith"
 
 var id: StringName
 ## Combattant qui subit l'effet.

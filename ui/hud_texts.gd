@@ -99,6 +99,13 @@ static func spell_tooltip(state: CombatState, combatant: Combatant, spell: Spell
 		lines.append_array(_area_lines(state, combatant, spell))
 	elif spell.is_healing():
 		lines.append(_healing_line(combatant, spell))
+	elif spell.target_effect == Effect.SHIELD_OF_FAITH:
+		lines.append(
+			(
+				Texts.SHIELD_OF_FAITH_SPELL_LINE
+				% [Texts.squares(Movement.squares(spell.range_feet)), ArmorClass.SHIELD_OF_FAITH_BONUS]
+			)
+		)
 	elif spell.has_target_effect():
 		(
 			lines

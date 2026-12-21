@@ -129,7 +129,11 @@ const FLOAT_MISS := "Raté !"
 ## Sauvegarde réussie contre une zone d'effet : la moitié des dégâts.
 const FLOAT_SAVED := "Réussi !"
 const FLOAT_SHIELD := "Bouclier !"
-const FLOAT_BLESSED := "Béni !"
+## Bulle sur chaque cible d'un sort à effet (EffectSpells).
+const FLOAT_EFFECT_SPELLS: Dictionary[StringName, String] = {
+	Effect.BLESSED: "Béni !",
+	Effect.SHIELD_OF_FAITH: "+2 CA",
+}
 const FLOAT_CRITICAL := "Critique !"
 const FLOAT_SURGE := "Fougue !"
 
@@ -474,6 +478,7 @@ const SPELL_AT_WILL := "À volonté, sans emplacement de sort."
 ## Le d4 de Bénédiction, dans le détail d'un jet.
 const BLESSING := "Bénédiction"
 const TACTICAL_MIND := "Esprit tactique"
+const SHIELD_OF_FAITH_SPELL_LINE := "Une créature en vue à %s, vous compris : +%d à sa CA. Concentration, 10 minutes au plus."
 const BLESS_SPELL_LINE := "Jusqu'à %s en vue à %s, vous compris : +%s à leurs jets d'attaque et de sauvegarde. Concentration, une minute au plus."
 ## Le sort de niveau 1 d'Initié à la magie, tant que son usage reste.
 const SPELL_FREE_CAST := "%s : une fois sans emplacement (revient au repos long)."
@@ -724,6 +729,13 @@ static func effect_name(id: StringName) -> String:
 ## Nom d'une capacité dans le journal : son nom court, sinon son nom.
 static func feature_short_name(feature: Feature) -> String:
 	return feature.short_name if not feature.short_name.is_empty() else feature.display_name
+
+
+## Durée en rounds dite en minutes : « une minute », « 10 minutes ».
+@warning_ignore("integer_division")
+static func minutes(rounds: int) -> String:
+	var count := rounds / 10
+	return "une minute" if count == 1 else "%d minutes" % count
 
 
 static func squares(count: int) -> String:

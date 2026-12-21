@@ -54,9 +54,9 @@ func test_bless_blesses_up_to_three_creatures_under_concentration() -> void:
 	var concentrating := Effects.effect_on(_state, _thorgrim, Effect.CONCENTRATING)
 	assert_object(concentrating.spell).is_same(_spell())
 	assert_int(_thorgrim.uses_left(Feature.SPELLCASTING)).is_equal(1)
-	var cast := _events_of(events, BlessCastEvent)
+	var cast := _events_of(events, EffectSpellCastEvent)
 	assert_int(cast.size()).is_equal(1)
-	assert_int((cast[0] as BlessCastEvent).targets.size()).is_equal(3)
+	assert_int((cast[0] as EffectSpellCastEvent).targets.size()).is_equal(3)
 
 
 func test_targets_are_distinct_within_range_and_at_most_three() -> void:

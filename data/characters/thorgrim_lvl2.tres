@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://data/spells/sacred_flame.tres" id="34_flame"]
 [ext_resource type="Resource" path="res://data/spells/guiding_bolt.tres" id="35_bolt"]
 [ext_resource type="Resource" path="res://data/spells/bless.tres" id="36_bless"]
+[ext_resource type="Resource" path="res://data/spells/shield_of_faith.tres" id="37_faith"]
 
 [resource]
 script = ExtResource("1_thorgrim")
@@ -42,7 +43,7 @@ weapons = Array[ExtResource("2_thorgrim")]([ExtResource("3_longsword")])
 species = "Nain"
 background = "Acolyte"
 features = Array[ExtResource("20_feature")]([ExtResource("21_spellcas"), ExtResource("25_channel"), ExtResource("22_initiate"), ExtResource("23_toughness"), ExtResource("24_resilience")])
-spells = Array[ExtResource("30_spell")]([ExtResource("31_spare"), ExtResource("34_flame"), ExtResource("32_cure"), ExtResource("33_word"), ExtResource("35_bolt"), ExtResource("36_bless")])
+spells = Array[ExtResource("30_spell")]([ExtResource("31_spare"), ExtResource("34_flame"), ExtResource("32_cure"), ExtResource("33_word"), ExtResource("35_bolt"), ExtResource("36_bless"), ExtResource("37_faith")])
 spellcasting_ability = 4
 weapon_training = Array[StringName]([&"simple", &"martial"])
 skill_bonuses = Dictionary[StringName, int]({

@@ -123,6 +123,7 @@ func test_fixture_items_match_the_game_items() -> void:
 		Fixtures.sacred_flame(),
 		Fixtures.guiding_bolt(),
 		Fixtures.bless(),
+		LevelTwo.shield_of_faith(),
 	]:
 		built[_item_key(item)] = item
 	var written: Dictionary[String, Resource] = {}

@@ -77,7 +77,7 @@ static func validate_target(state: CombatState, caster: Combatant, p_spell: Spel
 	if target != null and harmful and Conditions.is_charmed_by(state, caster, target):
 		return CHARMED_BY_TARGET
 	if p_spell.has_target_effect():
-		return BlessSpell.validate_target(state, caster, p_spell, target)
+		return EffectSpells.validate_target(state, caster, p_spell, target)
 	if p_spell.has_attack_roll():
 		return SpellAttacks.validate_target(state, caster, p_spell, target)
 	if p_spell.is_healing():
@@ -202,7 +202,7 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		events.append_array(HealingSpells.cast(state, actor, spell, targets[0], free_cast, dice))
 		return events
 	if spell.has_target_effect():
-		events.append_array(BlessSpell.cast(state, actor, spell, targets, free_cast))
+		events.append_array(EffectSpells.cast(state, actor, spell, targets, free_cast))
 		return events
 	if spell.has_target_save():
 		events.append_array(SaveSpells.cast(state, actor, spell, targets[0], dice))

@@ -122,7 +122,9 @@ static func _bless_step(state: CombatState, actor: Combatant, spells: Array[Spel
 	if Effects.has_effect(state, actor, Effect.CONCENTRATING):
 		return null
 	for spell in spells:
-		if not spell.has_target_effect():
+		# Bouclier de la foi n'est pas lancé par l'IA : ses emplacements vont aux
+		# soins et à Bénédiction.
+		if spell.target_effect != Effect.BLESSED:
 			continue
 		var free := CastSpellAction.free_cast_of(actor, spell) != null
 		if not free and actor.uses_left(Feature.SPELLCASTING) <= _slot_reserve(actor):
