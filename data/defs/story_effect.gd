@@ -23,6 +23,9 @@ enum Kind {
 ## tout le groupe. Pour LEVEL_UP, le personnage qui monte de niveau (id de
 ## sa fiche actuelle).
 @export var item: ItemDef
+## Ou, pour GIVE_ITEM, le bouclier donné, que le personnage porte aussitôt
+## à la place du sien (PartyMember.shield).
+@export var armor: ArmorDef
 @export var to: StringName
 ## Sa fiche du niveau suivant, pour LEVEL_UP (SRD « Level Advancement » :
 ## une fiche par niveau et par prétiré, pas de compteur d'expérience).

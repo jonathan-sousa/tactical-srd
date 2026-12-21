@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Script" path="res://data/defs/story_condition.gd" id="7_condition"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Les squelettes ne sont plus que des tas d'os sur les dalles. Une petite salle encombrée : le trésor de la secte. Quatre coffres solides, fermés à clé, et les tentures pourpres qui couvrent les murs."
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+flag = &"treasury_cleared"
+
+[sub_resource type="Resource" id="Condition_1"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"chests_opened"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Crocheter les coffres"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_1")])
+skill = &"sleight_of_hand"
+dc = 15
+success_passage = &"chests_unlocked"
+failure_passage = &"chests_smashed"
+
+[sub_resource type="Resource" id="Condition_2"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"curtains_searched"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Regarder derrière les tentures"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_2")])
+target = &"treasury_curtains"
+
+[sub_resource type="Resource" id="Choice_3"]
+script = ExtResource("4_choice")
+text = "Retourner dans le couloir"
+target = &"north_corridor"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"treasury_room"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2"), SubResource("Choice_3")])

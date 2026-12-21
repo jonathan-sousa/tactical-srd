@@ -52,6 +52,9 @@ var held: Array[ItemDef] = []
 ## Objets de `items` (sauf ceux qui se comptent, comme les dagues) qu'il
 ## n'a plus : lâchés au sol.
 var lost: Array[StringName] = []
+## Bouclier porté : celui de sa fiche, ou un bouclier trouvé qui l'a
+## remplacé (PartyMember.shield, le bouclier +1 du trésor de la secte).
+var shield: ArmorDef
 
 # À 0 PV (SRD « Dropping to 0 Hit Points ») : un monstre meurt aussitôt, un
 # personnage perd connaissance et fait des jets contre la mort.
@@ -87,6 +90,7 @@ func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_cell: Vector2i 
 	items.assign(p_definition.weapons)
 	quantities.assign(p_definition.weapon_quantities)
 	held.assign(p_definition.starting_hands())
+	shield = p_definition.shield
 
 
 ## Hors de combat : mort, à 0 PV et inconscient, assommé ou endormi
@@ -110,8 +114,8 @@ func armor_class() -> int:
 		armor_class = definition.armor.armor_class_for(dexterity_modifier)
 	elif definition.monster:
 		armor_class = definition.armor_class
-	if definition.shield != null:
-		armor_class += definition.shield.armor_class_for(0)
+	if shield != null:
+		armor_class += shield.armor_class_for(0)
 	return armor_class
 
 
@@ -280,10 +284,10 @@ func hands_without_weapon() -> int:
 ## Mains pour tenir, agripper ou faire les gestes d'un sort : deux, moins
 ## celle du bouclier.
 func hand_count() -> int:
-	return Hands.COUNT - (1 if definition.shield != null else 0)
+	return Hands.COUNT - (1 if shield != null else 0)
 
 
 ## La main du bouclier fait-elle les gestes des sorts (symbole sacré porté
 ## sur le bouclier) ?
 func gestures_with_shield() -> bool:
-	return definition.shield != null and definition.holy_symbol_on_shield
+	return shield != null and definition.holy_symbol_on_shield

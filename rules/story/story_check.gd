@@ -27,8 +27,9 @@ static func problems(campaign: CampaignDef, definitions: Array[CharacterDef]) ->
 	var ends: Array[bool] = []
 	var index_of := {}
 	var reached := {}
+	var read := _read_names(campaign)
 	for start in _settled(StoryRun.start(campaign, definitions)):
-		index_of[_key(start)] = runs.size()
+		index_of[_key(start, read)] = runs.size()
 		runs.append(start)
 	var next := 0
 	while next < runs.size():
@@ -49,7 +50,7 @@ static func problems(campaign: CampaignDef, definitions: Array[CharacterDef]) ->
 			else:
 				following.enter(target)
 			for settled in _settled(following):
-				var key := _key(settled)
+				var key := _key(settled, read)
 				if not index_of.has(key):
 					index_of[key] = runs.size()
 					runs.append(settled)
@@ -180,16 +181,35 @@ static func _trapped(runs: Array[StoryRun], successors: Array[Array], ends: Arra
 	return found
 
 
-## Ce qui distingue deux situations : le passage, les drapeaux, les objets
-## reçus, la bourse et la défaite.
-static func _key(run: StoryRun) -> String:
+## Les drapeaux et les objets que lit une condition de choix : les seuls
+## qui changent la suite. Un drapeau qu'aucun choix ne lit (une trace pour
+## plus tard), un objet qu'aucun ne demande, ne distinguent pas deux
+## situations ; sans ce tri, chaque action facultative d'un lieu qu'on peut
+## visiter dans n'importe quel ordre doublerait l'exploration.
+static func _read_names(campaign: CampaignDef) -> Dictionary:
+	var read := {}
+	for passage in campaign.passages:
+		for choice in passage.choices:
+			for condition in choice.conditions:
+				if condition.kind == StoryCondition.Kind.ITEM_CARRIED and condition.item != null:
+					read[condition.item.id] = true
+				else:
+					read[condition.flag] = true
+	return read
+
+
+## Ce qui distingue deux situations : le passage, les drapeaux et les objets
+## reçus que lit une condition (`read`), la bourse et la défaite.
+static func _key(run: StoryRun, read: Dictionary) -> String:
 	var flag_names: Array[String] = []
 	for flag in run.flags:
-		flag_names.append(str(flag))
+		if read.has(flag):
+			flag_names.append(str(flag))
 	flag_names.sort()
 	var items: Array[String] = []
 	for member in run.party:
 		for id in member.extra_items:
-			items.append("%s:%s" % [member.id, id])
+			if read.has(id):
+				items.append("%s:%s" % [member.id, id])
 	items.sort()
 	return "%s|%s|%s|%d|%s" % [run.passage_id, ",".join(flag_names), ",".join(items), run.gold, run.defeat]

@@ -27,6 +27,9 @@ const BAD_MEMBER_FIELDS: Array[Dictionary] = [
 	{"item_charges": {"no_such_item": 3}},
 	{"item_charges": {"wand_of_magic_missiles": -1}},
 	{"item_charges": {"wand_of_magic_missiles": 2.5}},
+	{"shield": 1},
+	{"shield": "no_such_shield"},
+	{"shield": "dagger"},
 ]
 
 
@@ -145,3 +148,22 @@ func test_a_member_receives_a_found_item_once_with_all_its_charges() -> void:
 	member.receive(Fixtures.dagger())
 	assert_dict(member.extra_items).is_equal({wand.id: 1, &"dagger": 1})
 	assert_dict(member.item_charges).is_equal({wand.id: 2})
+
+
+## Un bouclier trouvé (le bouclier +1 du trésor de la secte) remplace celui
+## de la fiche : il compte dans la CA, se garde d'un combat à l'autre et
+## s'écrit dans le fichier ; sans bouclier trouvé, le fichier ne change pas.
+func test_a_found_shield_replaces_the_sheet_shield() -> void:
+	var thorgrim := Fixtures.thorgrim_lvl1()
+	var member := PartyMember.fresh(thorgrim)
+	assert_bool(member.to_dict().has("shield")).is_false()
+	member.shield = &"shield_plus_one"
+	var read := PartyMember.from_dict(member.to_dict())
+	assert_str(read.shield).is_equal("shield_plus_one")
+	var plain := Combatant.new(thorgrim, Combatant.Side.PLAYER)
+	var combatant := Combatant.new(thorgrim, Combatant.Side.PLAYER)
+	read.apply_to(combatant)
+	assert_int(combatant.armor_class()).is_equal(plain.armor_class() + 1)
+	assert_int(combatant.hand_count()).is_equal(plain.hand_count())
+	assert_str(PartyMember.of(combatant).shield).is_equal("shield_plus_one")
+	assert_str(PartyMember.of(plain).shield).is_empty()

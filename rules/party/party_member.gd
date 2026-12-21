@@ -36,6 +36,9 @@ var lethal: bool = true
 var extra_items: Dictionary[StringName, int] = {}
 ## Charges restantes des objets magiques qu'il porte (la baguette), par id.
 var item_charges: Dictionary[StringName, int] = {}
+## Bouclier trouvé qu'il porte à la place de celui de sa fiche (id d'un
+## ArmorDef) ; vide : celui de sa fiche.
+var shield: StringName = &""
 
 
 ## Personnage frais : PV et ressources de sa fiche.
@@ -69,6 +72,8 @@ static func of(combatant: Combatant) -> PartyMember:
 	for item in combatant.items:
 		if item is MagicItemDef and member.extra_items.has(item.id) and Inventory.carried(combatant, item) > 0:
 			member.item_charges[item.id] = combatant.quantity_of(item.id)
+	if combatant.shield != null and combatant.shield != combatant.definition.shield:
+		member.shield = combatant.shield.id
 	return member
 
 
@@ -178,6 +183,8 @@ func apply_to(combatant: Combatant) -> void:
 	if hit_dice >= 0:
 		combatant.hit_dice = hit_dice
 	combatant.lethal = lethal
+	if not shield.is_empty():
+		combatant.shield = DataRegistry.default().armor(shield)
 	for id in extra_items:
 		var item := DataRegistry.default().item(id)
 		if item != null:
@@ -193,7 +200,7 @@ func apply_to(combatant: Combatant) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {
+	var dict := {
 		"def_id": str(id),
 		"hp_current": hp,
 		"resources": _counts_to_dict(resources),
@@ -203,6 +210,11 @@ func to_dict() -> Dictionary:
 		"extra_items": _counts_to_dict(extra_items),
 		"item_charges": _counts_to_dict(item_charges),
 	}
+	# Écrit seulement s'il y en a un : les fichiers sans bouclier trouvé ne
+	# changent pas.
+	if not shield.is_empty():
+		dict["shield"] = str(shield)
+	return dict
 
 
 static func _counts_to_dict(counts: Dictionary[StringName, int]) -> Dictionary:
@@ -287,6 +299,11 @@ static func from_dict(raw: Variant) -> PartyMember:
 		):
 			return null
 		member.item_charges[StringName(key)] = int(left)
+	# `shield` : absent sans bouclier trouvé, et des fichiers d'avant.
+	var worn: Variant = dict.get("shield", "")
+	if typeof(worn) != TYPE_STRING or (worn != "" and DataRegistry.default().armor(StringName(worn)) == null):
+		return null
+	member.shield = StringName(worn)
 	return member
 
 

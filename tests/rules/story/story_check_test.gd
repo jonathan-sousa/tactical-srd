@@ -116,6 +116,25 @@ func test_a_handout_outside_the_campaign_is_reported() -> void:
 	assert_array(StoryCheck.problems(campaign, _definitions(campaign))).is_empty()
 
 
+## Quinze pièces à visiter dans n'importe quel ordre, qui lèvent chacune
+## un drapeau qu'aucun choix ne lit : 2^15 combinaisons de drapeaux, mais une
+## seule situation par passage, puisque ces drapeaux ne changent rien à la
+## suite.
+func test_flags_no_choice_reads_do_not_multiply_situations() -> void:
+	var hub_choices: Array[ChoiceDef] = [_go(&"end")]
+	var passages: Array[PassageDef] = []
+	for i in 15:
+		var room := _passage(StringName("room_%d" % i), [_go(&"hub")])
+		var visited := StoryEffect.new()
+		visited.flag = StringName("visited_%d" % i)
+		room.effects = [visited]
+		passages.append(room)
+		hub_choices.append(_go(room.id))
+	passages.push_front(_passage(&"hub", hub_choices))
+	passages.append(_passage(&"end", []))
+	assert_array(_problems(passages)).is_empty()
+
+
 func test_a_loop_without_exit_is_reported() -> void:
 	var problems := _problems([_passage(&"a", [_go(&"b")]), _passage(&"b", [_go(&"a")])])
 	assert_bool(problems.any(func(problem: String) -> bool: return problem.contains("Aucune fin"))).is_true()
