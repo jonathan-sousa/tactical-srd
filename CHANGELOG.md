@@ -6,7 +6,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Ajouté
 
-- La palette Couleur, désormais celle par défaut : l'écran garde ses couleurs (plus de filtre en deux tons), le décor du plateau vient de Tiny Town, de Kenney, comme aux premières versions, et les icônes des actions et des effets prennent les couleurs du 1-Bit Pack. Les palettes en deux tons (Crème, Ambre, Vert phosphore, Sépia, Papier) restent dans les options, avec leurs dessins en noir et blanc ; on passe de l'une à l'autre en plein combat. Un joueur qui avait choisi une palette la garde.
+- La palette Couleur, désormais celle par défaut : l'écran garde ses couleurs (plus de filtre en deux tons), le décor du plateau vient de Tiny Town, de Kenney, comme aux premières versions, et les icônes des actions et des effets prennent les couleurs du 1-Bit Pack. Les pions et les portraits viennent de Tiny Dungeon, de Kenney, comme aux premières versions : les héros et les gobelins retrouvent leur dessin d'origine, les Boucliers jaunes portent du jaune, Milos une robe noire, et les créatures que le pack n'a pas (l'homme-serpent, le squelette) sont des personnages recolorés. Les palettes en deux tons (Crème, Ambre, Vert phosphore, Sépia, Papier) restent dans les options, avec leurs dessins en noir et blanc ; on passe de l'une à l'autre en plein combat. Un joueur qui avait choisi une palette la garde.
 
 ### Technique
 
