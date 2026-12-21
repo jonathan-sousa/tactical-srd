@@ -6,6 +6,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Ajouté
 
+- Métamagie, l'autre capacité de niveau 2 de l'Ensorceleur, avec deux options payées en points de sorcellerie. Sort prudent (1 point) : les alliés pris dans la zone d'un sort, autant que le modificateur de Charisme de Malevir (2), réussissent leur sauvegarde et ne subissent rien. Sort accéléré (2 points) : un sort d'une action se lance par l'action bonus, mais pas d'autre sort de niveau 1 ou plus ce tour-ci. Deux cases à cocher sous les sorts : l'option cochée part avec le sort suivant ; la bulle de visée d'un sort de zone dit qui est épargné.
 - Source de magie, la capacité de niveau 2 de l'Ensorceleur : Malevir a 2 points de sorcellerie, qu'un repos long rend. Par son action bonus, 2 points font un emplacement de sort ; sans action, un emplacement redevient un point. Deux boutons dans Capacités. En mode démo, Malevir crée un emplacement quand il n'en a plus.
 - Bouclier de la foi, le cinquième sort préparé de Thorgrim au niveau 2 : par son action bonus, une créature à 60 ft gagne +2 à sa CA tant qu'il garde sa Concentration, 10 minutes au plus. Le mode démo ne le lance pas : Thorgrim garde ses emplacements pour les soins et Bénédiction.
 - Conduit divin, la capacité de niveau 2 du Clerc, et son Étincelle divine : par son action, Thorgrim rend 1d8 + 3 PV à un allié à 30 ft, ou inflige autant de dégâts radiants à un ennemi (sauvegarde de Constitution, la moitié si elle est réussie). Deux utilisations ; un repos court en rend une. Bouton dans Capacités, touche 7, puis on clique la cible. En mode démo, Thorgrim s'en sert pour relever un allié mourant quand Mot de guérison ne peut pas partir.
@@ -21,6 +22,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Technique
 
+- `Metamagic` et `MetamagicFeature` (`Feature.METAMAGIC`), `MetamagicUsedEvent` ; `CastSpellAction.metamagic`, écrite dans l'enregistrement sous la clé facultative `metamagic` (une entrée sans elle se relit sans option) ; codes de refus `METAMAGIC_UNSUITED` et `QUICKENED_SPELL_LIMIT`.
 - `CreateSpellSlotAction` et `ConvertSpellSlotAction` (enregistrées `create_spell_slot`, `convert_spell_slot`), `FontOfMagicUsedEvent`, `Feature.FONT_OF_MAGIC`, codes de refus `SPELL_SLOTS_FULL` et `SORCERY_POINTS_FULL`. Les lignes du journal des capacités de classe passent dans `FeatureLogTexts`.
 - `EffectSpells` lance les sorts qui posent un effet le temps de la Concentration (Bénédiction, Bouclier de la foi) ; `BlessCastEvent` devient `EffectSpellCastEvent`. `Effect.SHIELD_OF_FAITH`, compté par `ArmorClass.of`.
 - `DivineSparkAction` (enregistrée `divine_spark`), `DivineSparkUsedEvent`, `Feature.CHANNEL_DIVINITY` ; la visée `CombatSession.TargetingMode.DIVINE_SPARK`.

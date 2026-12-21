@@ -72,3 +72,30 @@ static func font_of_magic_used_line(event: FontOfMagicUsedEvent) -> String:
 			HudTexts.count(event.points_left, "point"),
 		]
 	)
+
+
+## « Malevir lance Mains brûlantes en Sort prudent (1 point de sorcellerie,
+## reste 1) : Rollo est épargné. » ; « Malevir lance Trait de feu en Sort
+## accéléré, par l'action bonus (2 points de sorcellerie, reste 0). »
+static func metamagic_used_line(event: MetamagicUsedEvent) -> String:
+	var cost := HudTexts.count(Metamagic.cost_of(event.option), "point") + " de sorcellerie"
+	var line := (
+		"%s lance %s en %s%s (%s, reste %d)"
+		% [
+			event.combatant.display_name,
+			event.spell.display_name,
+			Texts.METAMAGIC_NAMES[event.option],
+			", par l'action bonus" if event.option == MetamagicFeature.QUICKENED_SPELL else "",
+			cost,
+			event.points_left,
+		]
+	)
+	if event.option != MetamagicFeature.CAREFUL_SPELL:
+		return line + "."
+	if event.protected.is_empty():
+		return line + " : aucun allié dans la zone."
+	var names: PackedStringArray = []
+	for spared in event.protected:
+		names.append(spared.display_name)
+	var verb := "est épargné" if names.size() == 1 else "sont épargnés"
+	return "%s : %s %s." % [line, LogTexts.join_names(names), verb]

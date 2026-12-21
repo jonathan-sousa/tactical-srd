@@ -264,7 +264,10 @@ func _hover_area(cell: Vector2i) -> void:
 	for target in AreaSpells.targets(session.state, session.player, spell, direction):
 		if not Stealth.is_hidden_from(session.state, target, session.player):
 			caught.append(target)
-	var body := HudTexts.area_aim_lines(session.state, session.player, spell, caught)
+	var spared: Array[Combatant] = []
+	if session.metamagic == MetamagicFeature.CAREFUL_SPELL:
+		spared = Metamagic.careful_targets(session.state, session.player, spell, direction)
+	var body := HudTexts.area_aim_lines(session.state, session.player, spell, caught, spared)
 	var keep: Array[Vector2i] = [session.player.cell]
 	keep.append_array(cells)
 	session.tooltip.keep_clear = _cells_rect(keep)

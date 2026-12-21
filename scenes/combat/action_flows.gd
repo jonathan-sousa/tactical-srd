@@ -191,7 +191,7 @@ func _cast_area(cell: Vector2i) -> void:
 	if direction == Vector2i.ZERO:
 		return
 	var none: Array[Combatant] = []
-	controller.try_action(CastSpellAction.new(session.player, spell, none, direction))
+	controller.try_action(CastSpellAction.new(session.player, spell, none, direction, session.metamagic))
 
 
 ## Visée des fléchettes de Projectile magique : `spell` lancé avec un
@@ -248,7 +248,9 @@ func _aim_dart(cell: Vector2i) -> void:
 		return
 	var cast: Action
 	if session.magic_spell != null:
-		cast = CastSpellAction.new(session.player, session.magic_spell, session.magic_targets.duplicate())
+		cast = CastSpellAction.new(
+			session.player, session.magic_spell, session.magic_targets.duplicate(), Vector2i.ZERO, session.metamagic
+		)
 	else:
 		var item := MagicAction.magic_item_of(session.player)
 		cast = MagicAction.new(session.player, item, session.magic_charges, session.magic_targets.duplicate())
@@ -317,6 +319,18 @@ func _help(target: Combatant) -> void:
 
 ## Option « Assommer » de la page Attaquer : une intention, enregistrée comme
 ## un choix. Bascule l'intention du personnage (action gratuite).
+## Une option de Métamagie (page Sorts) : choisie pour le prochain sort,
+## ou oubliée si on la presse de nouveau.
+func on_metamagic_pressed(option: StringName) -> void:
+	if not PlayerOptions.is_player_turn(session):
+		return
+	stop_aiming()
+	session.metamagic = &"" if session.metamagic == option else option
+	hud.refresh()
+	if not session.metamagic.is_empty():
+		hud.set_hint(Texts.METAMAGIC_ARMED_HINT % Texts.METAMAGIC_NAMES[option])
+
+
 func on_knock_out_pressed() -> void:
 	if PlayerOptions.is_player_turn(session):
 		controller.try_action(SetLethalAction.new(session.player, not session.player.lethal))

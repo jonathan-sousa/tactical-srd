@@ -461,6 +461,10 @@ static func feature(id: StringName) -> Feature:
 		Feature.FONT_OF_MAGIC:
 			built = Feature.new()
 			built.uses = 2
+		Feature.METAMAGIC:
+			var metamagic := MetamagicFeature.new()
+			metamagic.options = [MetamagicFeature.CAREFUL_SPELL, MetamagicFeature.QUICKENED_SPELL]
+			built = metamagic
 		Feature.CHANNEL_DIVINITY:
 			built = Feature.new()
 			built.uses = 2

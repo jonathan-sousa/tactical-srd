@@ -95,6 +95,9 @@ const CHANNEL_DIVINITY := &"channel_divinity"
 ## Ensorceleur niveau 2 : les points de sorcellerie, ses utilisations ;
 ## un repos long les rend (CreateSpellSlotAction, ConvertSpellSlotAction).
 const FONT_OF_MAGIC := &"font_of_magic"
+## Ensorceleur niveau 2 : les options de Métamagie (MetamagicFeature),
+## payées en points de sorcellerie.
+const METAMAGIC := &"metamagic"
 
 ## Identifiant stable, écrit dans la sauvegarde (utilisations restantes) ; une
 ## règle qui cherche une capacité précise le nomme par les constantes ci-dessus.

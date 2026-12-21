@@ -535,6 +535,9 @@ func try_action(action: Action) -> void:
 		_combat_hud.set_hint(Texts.reason(reason), true)
 		AudioManager.play(AudioManager.REFUSED)
 		return
+	# L'option de Métamagie part avec son sort.
+	if action is CastSpellAction:
+		_session.metamagic = &""
 	_session.busy = true
 	_hover_preview.clear_hover()
 	# La fiche ouverte deviendrait périmée : on la ferme.
