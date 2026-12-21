@@ -7,6 +7,7 @@ const TestAttacks := preload("res://tests/helpers/test_attacks.gd")
 const TreasureFixtures := preload("res://tests/helpers/treasure_fixtures.gd")
 ## Capacité du jeu, pour son nom court dans le journal.
 const NIMBLE_ESCAPE := preload("res://data/features/nimble_escape.tres")
+const THORGRIM_LVL2 := preload("res://data/characters/thorgrim_lvl2.tres")
 
 
 ## Les codes déclarés par un script : ses constantes StringName, sans les
@@ -653,6 +654,50 @@ func test_potion_lines() -> void:
 		(
 			"Thorgrim fait boire une potion de soins à Guerrier : +7 PV (2d4+2 : 2 + 3 + 2), 7 PV."
 			+ " Guerrier reprend connaissance, à terre. Plus de potion."
+		)
+	)
+
+
+## Étincelle divine : sa bulle, avec les valeurs de la fiche, et ses lignes
+## du journal, soins puis dégâts. La fiche du jeu, pour le nom de sa
+## capacité.
+func test_divine_spark_lines() -> void:
+	var encounter := Fixtures.party_encounter(
+		Vector2i(8, 8), [Vector2i(0, 0), Vector2i(1, 0)] as Array[Vector2i], [Vector2i(5, 5)] as Array[Vector2i]
+	)
+	var party: Array[CharacterDef] = [THORGRIM_LVL2, Fixtures.fighter_lvl1()]
+	var state := CombatState.create_party(encounter, party)
+	var thorgrim := state.combatants[0]
+	var fighter := state.combatants[1]
+	var goblin := state.combatants[2]
+	assert_str(HudTexts.action_description(state, thorgrim, DivineSparkAction.ID)).is_equal(
+		(
+			"Conduit divin, à 30 ft (6 cases) : 1d8 + 3 PV rendus à un allié, ou autant de dégâts radiants à un"
+			+ " ennemi (sauvegarde de Constitution DD 13, la moitié si elle est réussie). 2 utilisations ; un"
+			+ " repos court en rend 1."
+		)
+	)
+	assert_str(HudTexts.action_description(state, fighter, DivineSparkAction.ID)).is_empty()
+	var roll := DiceRoll.new(DiceExpression.parse("1d8+3"), [6])
+	var healed := DivineSparkUsedEvent.new(thorgrim, fighter, roll)
+	healed.healing = true
+	healed.amount = 9
+	healed.hp_after = 9
+	assert_str(LogTexts.divine_spark_used_line(healed)).is_equal(
+		(
+			"Thorgrim lance une Étincelle divine sur Guerrier (Conduit divin) : +9 PV (1d8+3 : 6 + 3), 9 PV."
+			+ " Guerrier reprend connaissance, à terre."
+		)
+	)
+	var harmed := DivineSparkUsedEvent.new(thorgrim, goblin, roll)
+	harmed.dc = 13
+	(
+		assert_str(LogTexts.divine_spark_used_line(harmed))
+		. is_equal(
+			(
+				"Thorgrim lance une Étincelle divine sur Gobelin guerrier (Conduit divin) : 9 dégâts radiants (1d8+3 : 6 + 3),"
+				+ " sauvegarde de Constitution DD 13 pour la moitié."
+			)
 		)
 	)
 

@@ -510,3 +510,20 @@ func test_cunning_action_dashes_with_the_bonus_action_first() -> void:
 	dash.pressed.emit()
 	await _settle()
 	assert_bool(_state().action_used).is_true()
+
+
+## Étincelle divine : le bouton arme la visée, le clic sur un allié le
+## soigne.
+func test_divine_spark_heals_the_clicked_ally() -> void:
+	await _start_party([&"thorgrim_lvl2", &"rollo_lvl2"], [20, 10, 1, 5])
+	var rollo := _state().combatants[1]
+	rollo.hp = 4
+	_action_button(DivineSparkAction.ID).pressed.emit()
+	await _settle()
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.DIVINE_SPARK)
+	assert_str(_hint()).is_equal(Texts.DIVINE_SPARK_ARMED_HINT)
+	_flows().on_cell_clicked(rollo.cell)
+	await _settle()
+	assert_int(rollo.hp).is_equal(12)
+	assert_bool(_state().action_used).is_true()
+	assert_int(_state().combatants[0].uses_left(Feature.CHANNEL_DIVINITY)).is_equal(1)

@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/features/magic_initiate_cleric.tres" id="22_initiate"]
 [ext_resource type="Resource" path="res://data/features/dwarven_toughness.tres" id="23_toughness"]
 [ext_resource type="Resource" path="res://data/features/dwarven_resilience.tres" id="24_resilience"]
+[ext_resource type="Resource" path="res://data/features/channel_divinity.tres" id="25_channel"]
 [ext_resource type="Script" path="res://data/defs/spell_def.gd" id="30_spell"]
 [ext_resource type="Resource" path="res://data/spells/spare_the_dying.tres" id="31_spare"]
 [ext_resource type="Resource" path="res://data/spells/cure_wounds.tres" id="32_cure"]
@@ -40,7 +41,7 @@ initiative_bonus = -1
 weapons = Array[ExtResource("2_thorgrim")]([ExtResource("3_longsword")])
 species = "Nain"
 background = "Acolyte"
-features = Array[ExtResource("20_feature")]([ExtResource("21_spellcas"), ExtResource("22_initiate"), ExtResource("23_toughness"), ExtResource("24_resilience")])
+features = Array[ExtResource("20_feature")]([ExtResource("21_spellcas"), ExtResource("25_channel"), ExtResource("22_initiate"), ExtResource("23_toughness"), ExtResource("24_resilience")])
 spells = Array[ExtResource("30_spell")]([ExtResource("31_spare"), ExtResource("34_flame"), ExtResource("32_cure"), ExtResource("33_word"), ExtResource("35_bolt"), ExtResource("36_bless")])
 spellcasting_ability = 4
 weapon_training = Array[StringName]([&"simple", &"martial"])

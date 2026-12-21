@@ -19,6 +19,7 @@ const TARGETING_HINTS: Dictionary[CombatSession.TargetingMode, String] = {
 	CombatSession.TargetingMode.STUDY: Texts.STUDY_ARMED_HINT,
 	CombatSession.TargetingMode.INFLUENCE: Texts.INFLUENCE_ARMED_HINT,
 	CombatSession.TargetingMode.POTION: Texts.POTION_ARMED_HINT,
+	CombatSession.TargetingMode.DIVINE_SPARK: Texts.DIVINE_SPARK_ARMED_HINT,
 }
 
 # Note Godot : une variable @export d'un type de nœud se règle dans la scène
@@ -99,6 +100,11 @@ func on_action_pressed(id: StringName) -> void:
 			_aim_or_explain(
 				not drinkers.is_empty(), CombatSession.TargetingMode.POTION, PlayerOptions.potion_for_button(session)
 			)
+		return
+	if id == DivineSparkAction.ID:
+		# Soigner ou frapper : la cible se désigne toujours, même seule.
+		var probe := PlayerOptions.divine_spark_for_button(session)
+		_aim_or_explain(probe.validate(session.state).is_empty(), CombatSession.TargetingMode.DIVINE_SPARK, probe)
 		return
 	if id == HelpAction.ID:
 		# Une seule créature à aider : on l'aide. Sinon, on la désigne.
@@ -378,6 +384,13 @@ func on_cell_clicked(cell: Vector2i) -> void:
 			var potion := PotionAction.potion_of(session.player)
 			if drinker != null and potion != null:
 				controller.try_action(PotionAction.new(session.player, potion, drinker))
+			else:
+				hud.set_hint("")
+			return
+		CombatSession.TargetingMode.DIVINE_SPARK:
+			var aimed := session.state.combatant_at(cell)
+			if aimed != null:
+				controller.try_action(DivineSparkAction.new(session.player, aimed))
 			else:
 				hud.set_hint("")
 			return

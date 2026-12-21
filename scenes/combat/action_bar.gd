@@ -155,6 +155,10 @@ func build_command_menu() -> void:
 	if session.player.definition.has_feature(Feature.ACTION_SURGE):
 		session.action_factories[ActionSurgeAction.ID] = func() -> Action: return ActionSurgeAction.new(session.player)
 		_add_action_button(ActionSurgeAction.ID, CommandMenu.Category.FEATURES)
+	if session.player.definition.has_feature(Feature.CHANNEL_DIVINITY):
+		session.action_factories[DivineSparkAction.ID] = func() -> Action:
+			return PlayerOptions.divine_spark_for_button(session)
+		_add_action_button(DivineSparkAction.ID, CommandMenu.Category.FEATURES)
 	if session.player.definition.has_feature(Feature.INNATE_SORCERY):
 		session.action_factories[InnateSorceryAction.ID] = func() -> Action:
 			return InnateSorceryAction.new(session.player)

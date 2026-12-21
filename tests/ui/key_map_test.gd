@@ -1,7 +1,7 @@
 ## Touches du combat (KeyMap) : une touche par geste, pour qu'aucune n'en
 ## déclenche deux. Exceptions voulues : R, Ramasser quand c'est proposé,
-## sinon Interagir ; 7, l'action bonus de la classe (Second souffle ou
-## Sorcellerie innée : aucune fiche n'a les deux).
+## sinon Interagir ; 7, la capacité de la classe (Second souffle,
+## Sorcellerie innée ou Étincelle divine : aucune fiche n'en a deux).
 extends GdUnitTestSuite
 
 
@@ -19,7 +19,7 @@ func test_each_key_has_one_use() -> void:
 	physical.append_array([KEY_J, KEY_O, KEY_N, KEY_SPACE])
 	var logical: Array[Key] = []
 	for id: StringName in KeyMap.ACTION_KEYS:
-		if id != InnateSorceryAction.ID:
+		if id != InnateSorceryAction.ID and id != DivineSparkAction.ID:
 			logical.append(KeyMap.ACTION_KEYS[id])
 	for key in physical:
 		assert_int(physical.count(key)).override_failure_message("Touche %s prise deux fois" % key).is_equal(1)
@@ -27,6 +27,7 @@ func test_each_key_has_one_use() -> void:
 	for key in logical:
 		assert_int(logical.count(key)).override_failure_message("Touche %s prise deux fois" % key).is_equal(1)
 	assert_int(KeyMap.ACTION_KEYS[InnateSorceryAction.ID]).is_equal(KeyMap.ACTION_KEYS[SecondWindAction.ID])
+	assert_int(KeyMap.ACTION_KEYS[DivineSparkAction.ID]).is_equal(KeyMap.ACTION_KEYS[SecondWindAction.ID])
 	assert_int(KeyMap.PHYSICAL_ACTION_KEYS[InteractAction.PICK_UP_ID]).is_equal(
 		KeyMap.PHYSICAL_ACTION_KEYS[InteractAction.ID]
 	)

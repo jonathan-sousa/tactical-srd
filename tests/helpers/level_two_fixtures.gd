@@ -9,9 +9,12 @@ extends RefCounted
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
 
 
-## Thorgrim, Clerc : 10 + 5 + 1 + 1 = 17 PV ; trois emplacements de sort.
+## Thorgrim, Clerc : 10 + 5 + 1 + 1 = 17 PV ; trois emplacements de sort, et
+## le Conduit divin après l'Incantation.
 static func thorgrim_lvl2() -> CharacterDef:
-	return _level_two(Fixtures.thorgrim_lvl1(), &"thorgrim_lvl2", 17)
+	var definition := _level_two(Fixtures.thorgrim_lvl1(), &"thorgrim_lvl2", 17)
+	definition.features.insert(1, Fixtures.feature(Feature.CHANNEL_DIVINITY))
+	return definition
 
 
 ## Rollo, Guerrier : 12 + 6 + 2 = 20 PV ; Fougue et Esprit tactique, après

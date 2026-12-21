@@ -105,6 +105,7 @@ static func _decoders() -> Dictionary[String, Callable]:
 			ActionSurgeAction.RECORD: ActionSurgeAction.from_dict,
 			UseTacticalMindAction.RECORD: UseTacticalMindAction.from_dict,
 			DeclineTacticalMindAction.RECORD: DeclineTacticalMindAction.from_dict,
+			DivineSparkAction.RECORD: DivineSparkAction.from_dict,
 			ReleaseGrappleAction.RECORD: ReleaseGrappleAction.from_dict,
 			SearchAction.RECORD: SearchAction.from_dict,
 			SecondWindAction.RECORD: SecondWindAction.from_dict,

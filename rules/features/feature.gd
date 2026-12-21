@@ -89,6 +89,9 @@ const TACTICAL_MIND := &"tactical_mind"
 ## Roublard niveau 2 : Foncer, se désengager ou se cacher par une action
 ## bonus (BonusActionsFeature).
 const CUNNING_ACTION := &"cunning_action"
+## Clerc niveau 2 : deux utilisations, un repos court en rend une ; l'effet
+## Étincelle divine (DivineSparkAction).
+const CHANNEL_DIVINITY := &"channel_divinity"
 
 ## Identifiant stable, écrit dans la sauvegarde (utilisations restantes) ; une
 ## règle qui cherche une capacité précise le nomme par les constantes ci-dessus.

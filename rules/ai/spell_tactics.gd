@@ -3,7 +3,8 @@
 ## plutôt que de frapper. Des règles simples, dans l'ordre :
 ##
 ## 1. Soigner : un allié mourant à portée reçoit Mot de guérison (action
-##    bonus), à défaut Épargner les mourants, à défaut Soins.
+##    bonus), à défaut l'Étincelle divine (Conduit divin), Épargner les
+##    mourants, Soins.
 ## 2. Sorcellerie innée, par l'action bonus, dès qu'un ennemi est en vue.
 ## 2 bis. Bénédiction, sans Concentration en cours, sur lui et les alliés
 ##    les plus proches (deux au moins), en gardant l'emplacement du soigneur.
@@ -25,15 +26,22 @@ extends RefCounted
 ## Soins d'un allié mourant (règle 1), ou `null`.
 static func healing_step(state: CombatState, actor: Combatant) -> Action:
 	var spells := _healing_spells(actor)
-	if spells.is_empty():
-		return null
 	for ally in state.combatants:
 		if ally.side != actor.side or not ally.is_dying():
 			continue
+		# Mot de guérison (action bonus), puis l'Étincelle divine, qui rend plus
+		# de PV que les autres sorts sans emplacement, puis les autres sorts.
+		var options: Array[Action] = []
 		for spell in spells:
-			var action := CastSpellAction.new(actor, spell, [ally] as Array[Combatant])
-			if action.validate(state).is_empty():
-				return action
+			if spell.casting_time == SpellDef.CastingTime.BONUS_ACTION:
+				options.append(CastSpellAction.new(actor, spell, [ally] as Array[Combatant]))
+		options.append(DivineSparkAction.new(actor, ally))
+		for spell in spells:
+			if spell.casting_time != SpellDef.CastingTime.BONUS_ACTION:
+				options.append(CastSpellAction.new(actor, spell, [ally] as Array[Combatant]))
+		for option in options:
+			if option.validate(state).is_empty():
+				return option
 	return null
 
 
