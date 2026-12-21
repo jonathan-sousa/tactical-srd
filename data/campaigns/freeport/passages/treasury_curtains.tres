@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Resource" path="res://data/weapons/spear_plus_one.tres" id="9_res1"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Derrière les tentures, dans le coin sud-ouest, une vieille lance se tient debout, oubliée. Le bois est noir d'âge, mais la pointe brille comme au premier jour : une arme enchantée. Thorgrim la prend."
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+flag = &"curtains_searched"
+
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("3_effect")
+kind = 2
+item = ExtResource("9_res1")
+to = &"thorgrim_lvl2"
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"treasury_room"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"treasury_curtains"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1"), SubResource("Effect_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

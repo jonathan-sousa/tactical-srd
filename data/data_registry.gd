@@ -27,6 +27,8 @@ var _characters: Dictionary[StringName, CharacterDef] = {}
 ## Armes et objets magiques, dans une seule table : un id désigne un seul
 ## objet, quel que soit son dossier.
 var _items: Dictionary[StringName, ItemDef] = {}
+## Armures et boucliers (un bouclier trouvé se retrouve par son id).
+var _armor: Dictionary[StringName, ArmorDef] = {}
 var _encounters: Dictionary[StringName, EncounterDef] = {}
 var _glossary: Dictionary[StringName, GlossaryEntryDef] = {}
 var _errors: Array[String] = []
@@ -40,6 +42,7 @@ static func load_from(root: String = DATA_ROOT) -> DataRegistry:
 	registry._load_folder(root.path_join("weapons"), registry._items, "WeaponDef")
 	# Objets magiques : à charges (la baguette) ou à boire (la potion).
 	registry._load_folder(root.path_join("magic_items"), registry._items, "MagicItemDef", "PotionDef")
+	registry._load_folder(root.path_join("armor"), registry._armor, "ArmorDef")
 	registry._load_folder(root.path_join("encounters"), registry._encounters, "EncounterDef")
 	registry._load_folder(root.path_join("glossary"), registry._glossary, "GlossaryEntryDef")
 	registry._load_campaigns(root.path_join(CAMPAIGNS_FOLDER))
@@ -61,6 +64,11 @@ static func default() -> DataRegistry:
 
 func character(id: StringName) -> CharacterDef:
 	return _characters.get(id)
+
+
+## Armure ou bouclier.
+func armor(id: StringName) -> ArmorDef:
+	return _armor.get(id)
 
 
 ## Arme ou objet magique.

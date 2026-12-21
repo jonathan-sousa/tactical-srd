@@ -51,15 +51,19 @@ func test_the_press_gang_leads_to_egil_win_or_lose() -> void:
 
 
 ## Scène 3 : débarqués sans le sou, le groupe ne reçoit d'or que d'Egil, dix
-## pièces chacun quand il accepte. Refuser ne fait que remettre l'offre au
+## pièces chacun quand il accepte, jusqu'au butin des souterrains. Refuser ne fait que remettre l'offre au
 ## lendemain.
 func test_egil_pays_ten_gold_each_on_acceptance() -> void:
 	assert_int(_start().gold).is_equal(0)
+	var gains := {}
 	for passage in _campaign.passages:
 		for effect in passage.effects:
 			if effect.kind == StoryEffect.Kind.GAIN_GOLD:
-				assert_str(passage.id).is_equal("offer_accepted")
-				assert_int(effect.gold).is_equal(40)
+				gains[passage.id] = effect.gold
+	# Puis, dans les souterrains, le butin de la secte (scènes 14 et 15).
+	assert_dict(gains).is_equal(
+		{&"offer_accepted": 40, &"altar_looted": 110, &"chests_unlocked": 1660, &"chests_smashed": 1660}
+	)
 	var declined := _campaign.passage(&"offer_declined").choices
 	assert_int(declined.size()).is_equal(1)
 	assert_str(declined[0].target).is_equal("offer_accepted")
@@ -362,16 +366,91 @@ func test_the_crossroads_hides_a_pit_and_the_serpent_people() -> void:
 		assert_object(encounter.enemies[0].character).is_same(_registry.character(&"serpent_degenerate"))
 
 
-## Scène 17 : la grotte des dégénérés, une fois, par leur tunnel ; la suite
-## (les portes du carrefour) attend la prochaine version.
+## Scène 17 : la grotte des dégénérés, par leur tunnel ; on revient au
+## carrefour, d'où partent aussi les portes de l'est et du nord.
 func test_the_serpent_tunnel_leads_to_their_cave() -> void:
 	var run := _start()
 	run.enter(&"serpents_slain")
-	assert_array(_targets(run)).contains(["degenerate_cave"])
+	assert_array(_targets(run)).contains_exactly(["degenerate_cave", "initiation_chamber", "north_corridor"])
 	run.enter(&"degenerate_cave")
-	run.enter(&"serpents_slain")
-	assert_array(_targets(run)).not_contains(["degenerate_cave"])
-	assert_bool(_campaign.passage(&"part_three_pause").is_end()).is_true()
+	assert_array(_targets(run)).contains_exactly(["intersection"])
+	run.enter(&"intersection")
+	assert_array(_targets(run)).contains_exactly(["degenerate_cave", "initiation_chamber", "north_corridor"])
+
+
+## Scène 14 : la salle d'initiation. Examiner la table, et emporter les
+## chandeliers et les encensoirs (110 po) ; Religion DD 15 pour se rappeler
+## l'Innommable ; le gong, une fois : chacun fait une sauvegarde de Sagesse
+## DD 15, ou subit 1d6 dégâts psychiques.
+func test_the_initiation_chamber() -> void:
+	var run := _start()
+	run.enter(&"initiation_chamber")
+	assert_array(_targets(run)).contains_exactly(["initiation_table", "", "gong_struck", "intersection"])
+	var recall := run.choices()[1]
+	assert_str(recall.skill).is_equal(CharacterDef.RELIGION)
+	assert_int(recall.dc).is_equal(15)
+	assert_str(recall.success_passage).is_equal("unspeakable_recalled")
+	assert_str(recall.failure_passage).is_equal("unspeakable_forgotten")
+	run.enter(&"initiation_table")
+	assert_array(_targets(run)).contains_exactly(["altar_looted", "initiation_chamber"])
+	var gold := run.gold
+	run.enter(&"altar_looted")
+	assert_int(run.gold).is_equal(gold + 110)
+	run.enter(&"initiation_chamber")
+	assert_array(_targets(run)).contains_exactly(["", "gong_struck", "intersection"])
+	var gong := _campaign.passage(&"gong_struck").effects[1]
+	assert_int(gong.kind).is_equal(StoryEffect.Kind.SAVING_THROW)
+	assert_int(gong.ability).is_equal(Abilities.Ability.WISDOM)
+	assert_int(gong.dc).is_equal(15)
+	assert_str(gong.damage).is_equal("1d6")
+	assert_int(gong.damage_type).is_equal(DamageType.Type.PSYCHIC)
+	assert_str(gong.to).is_empty()
+	run.flags.append(&"gong_struck")
+	assert_array(_targets(run)).contains_exactly(["", "intersection"])
+
+
+## Scène 15 : le trésor et ses quatre squelettes ; puis les coffres
+## (Escamotage DD 15, sinon on les brise et la potion se perd) : 1 660 po,
+## le bouclier +1 pour Thorgrim, la potion pour Rollo ; derrière les
+## tentures, la lance +1, pour Thorgrim.
+func test_the_treasury_and_its_chests() -> void:
+	var run := _start()
+	# Le groupe passe au niveau 2 ; on saute le repos qui suit.
+	run.enter(&"part_two_end")
+	run.rest_pending = false
+	run.long_rest_pending = false
+	run.enter(&"north_corridor")
+	assert_array(_targets(run)).contains(["treasury"])
+	var fight := _campaign.passage(&"treasury")
+	assert_object(fight.encounter).is_same(_registry.encounter(&"skeleton_treasury"))
+	assert_int(fight.encounter.enemies.size()).is_equal(4)
+	assert_object(fight.encounter.enemies[0].character).is_same(_registry.character(&"skeleton"))
+	assert_str(fight.victory_passage).is_equal("treasury_room")
+	run.enter(&"treasury_room")
+	run.enter(&"north_corridor")
+	assert_array(_targets(run)).contains(["treasury_room"])
+	assert_array(_targets(run)).not_contains(["treasury"])
+	run.enter(&"treasury_room")
+	var lock := run.choices()[0]
+	assert_str(lock.skill).is_equal(CharacterDef.SLEIGHT_OF_HAND)
+	assert_int(lock.dc).is_equal(15)
+	assert_str(lock.success_passage).is_equal("chests_unlocked")
+	assert_str(lock.failure_passage).is_equal("chests_smashed")
+	var gold := run.gold
+	run.enter(&"chests_unlocked")
+	run.enter(&"treasury_curtains")
+	assert_int(run.gold).is_equal(gold + 1660)
+	var thorgrim := run.party[0]
+	assert_str(thorgrim.id).is_equal("thorgrim_lvl2")
+	assert_str(thorgrim.shield).is_equal("shield_plus_one")
+	assert_bool(thorgrim.extra_items.has(&"spear_plus_one")).is_true()
+	assert_bool(run.party[1].extra_items.has(&"potion_of_healing")).is_true()
+	run.enter(&"treasury_room")
+	assert_array(_targets(run)).contains_exactly(["north_corridor"])
+	var smashed: Array[StringName] = []
+	for effect in _campaign.passage(&"chests_smashed").effects:
+		smashed.append(effect.item.id if effect.item != null else &"")
+	assert_array(smashed).not_contains([&"potion_of_healing"])
 
 
 func _start() -> StoryRun:

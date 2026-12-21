@@ -363,7 +363,9 @@ func enter(id: StringName) -> void:
 				flags.erase(effect.flag)
 			StoryEffect.Kind.GIVE_ITEM:
 				for member in party:
-					if member.id == effect.to:
+					if member.id == effect.to and effect.armor != null:
+						member.shield = effect.armor.id
+					elif member.id == effect.to:
 						member.receive(effect.item)
 			StoryEffect.Kind.SHORT_REST:
 				rest_pending = true

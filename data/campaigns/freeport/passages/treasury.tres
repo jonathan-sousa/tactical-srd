@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Resource" path="res://data/encounters/skeleton_treasury.tres" id="6_encounter"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "La porte ouverte, ce sont d'abord des tentures pourpres, criardes, qui accrochent le regard. Puis, au milieu de la pièce, des silhouettes d'os se redressent et viennent vers vous. Des coffres, partout, mais il faudra d'abord passer à travers les morts qui marchent."
+
+[resource]
+script = ExtResource("1_passage")
+id = &"treasury"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+encounter = ExtResource("6_encounter")
+victory_passage = &"treasury_room"

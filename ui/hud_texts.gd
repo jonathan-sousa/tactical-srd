@@ -436,8 +436,8 @@ static func hands_line(state: CombatState, combatant: Combatant) -> String:
 	var names: PackedStringArray = []
 	for weapon in combatant.held:
 		names.append(weapon.display_name)
-	if combatant.definition.shield != null:
-		names.append(combatant.definition.shield.display_name)
+	if combatant.shield != null:
+		names.append(combatant.shield.display_name)
 	for target in Grappling.grappled_by(state, combatant):
 		names.append("agrippe %s" % target.display_name)
 	var free := Grappling.free_hands(state, combatant)

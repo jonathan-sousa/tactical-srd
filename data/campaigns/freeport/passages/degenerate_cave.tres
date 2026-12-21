@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
 [ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
-[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
 [ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
 
 [sub_resource type="Resource" id="Line_1"]
@@ -15,18 +14,13 @@ script = ExtResource("2_line")
 speaker = "Narrateur"
 text = "Rien ici ne vaut d'être emporté. Le bassin, lui, s'enfonce plus loin sous la ville : une autre fois, peut-être."
 
-[sub_resource type="Resource" id="Effect_1"]
-script = ExtResource("3_effect")
-flag = &"cave_seen"
-
 [sub_resource type="Resource" id="Choice_1"]
 script = ExtResource("4_choice")
 text = "Revenir au carrefour"
-target = &"serpents_slain"
+target = &"intersection"
 
 [resource]
 script = ExtResource("1_passage")
 id = &"degenerate_cave"
 lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
-effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
 choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])
