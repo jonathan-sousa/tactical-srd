@@ -166,6 +166,8 @@ func build_command_menu() -> void:
 		session.action_factories[DivineSparkAction.ID] = func() -> Action:
 			return PlayerOptions.divine_spark_for_button(session)
 		_add_action_button(DivineSparkAction.ID, CommandMenu.Category.FEATURES)
+		session.action_factories[TurnUndeadAction.ID] = func() -> Action: return TurnUndeadAction.new(session.player)
+		_add_action_button(TurnUndeadAction.ID, CommandMenu.Category.FEATURES)
 	if session.player.definition.has_feature(Feature.FONT_OF_MAGIC):
 		session.action_factories[CreateSpellSlotAction.ID] = func() -> Action:
 			return CreateSpellSlotAction.new(session.player)

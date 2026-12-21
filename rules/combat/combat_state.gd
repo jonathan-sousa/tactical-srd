@@ -252,7 +252,7 @@ func has_ally_next_to(combatant: Combatant, target: Combatant) -> bool:
 		if (
 			ally != combatant
 			and ally.side == combatant.side
-			and not ally.is_down()
+			and not Conditions.is_incapacitated(self, ally)
 			and GridPathfinder.chebyshev(ally.cell, target.cell) <= 1
 		):
 			return true

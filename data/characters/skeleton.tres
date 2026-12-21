@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/character_def.gd" id="1_skeleton"]
+[ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="2_skeleton"]
+[ext_resource type="Resource" path="res://data/weapons/shortsword.tres" id="3_sword"]
+[ext_resource type="Resource" path="res://data/weapons/shortbow.tres" id="4_bow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/skeleton.png" id="9_sprite"]
+
+[resource]
+script = ExtResource("1_skeleton")
+id = &"skeleton"
+sprite = ExtResource("9_sprite")
+display_name = "Squelette"
+creature_type = &"undead"
+dexterity = 16
+constitution = 15
+intelligence = 6
+wisdom = 8
+charisma = 5
+max_hp = 13
+armor_class = 14
+initiative_bonus = 3
+weapons = Array[ExtResource("2_skeleton")]([ExtResource("3_sword"), ExtResource("4_bow")])
+monster = true
+damage_vulnerabilities = Array[int]([1])
+damage_immunities = Array[int]([8])
+condition_immunities = Array[StringName]([&"exhaustion", &"poisoned"])

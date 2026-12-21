@@ -140,6 +140,7 @@ func _register_handlers() -> void:
 				SpellDamageRolledEvent: _on_spell_damage_rolled,
 				SpellHealedEvent: _on_spell_healed,
 				DivineSparkUsedEvent: _on_divine_spark_used,
+				TurnUndeadUsedEvent: _on_turn_undead_used,
 				FontOfMagicUsedEvent: _on_font_of_magic_used,
 				MetamagicUsedEvent: _on_metamagic_used,
 				PotionDrunkEvent: _on_potion_drunk,
@@ -304,15 +305,18 @@ func _on_items_dropped(event: ItemsDroppedEvent) -> void:
 
 ## Agripper ou Pousser : l'attaquant s'élance, la cible fait son jet. La
 ## sauvegarde de Concentration n'a que sa ligne et sa carte ; celle contre
-## une zone d'effet ou contre la condition d'une touche, sa ligne, sa carte,
-## et « Réussi ! » sur le pion.
+## une zone d'effet, Sommeil, le Renvoi ou la condition d'une touche, sa
+## ligne, sa carte, et « Réussi ! » sur le pion.
 func _on_saving_throw_rolled(event: SavingThrowRolledEvent) -> void:
 	if event.reason == Concentration.REASON:
 		_log.add_line(LogTexts.concentration_save_rolled_line(event))
 		_roll_card.show_roll(RollCardTexts.concentration(event))
 		view_changed.emit()
 		return
-	if event.reason == AreaSpells.REASON or Conditions.ON_HIT.has(event.reason):
+	if (
+		event.reason in [AreaSpells.REASON, SleepSpell.REASON, TurnUndeadAction.REASON]
+		or Conditions.ON_HIT.has(event.reason)
+	):
 		_log.add_line(LogTexts.saving_throw_rolled_line(event))
 		_roll_card.show_roll(RollCardTexts.saving_throw(event))
 		if event.success:
@@ -474,6 +478,14 @@ func _on_divine_spark_used(event: DivineSparkUsedEvent) -> void:
 	if event.woke():
 		await _tokens[event.target].rise()
 	_tokens[event.target].refresh()
+	view_changed.emit()
+
+
+## Renvoi des morts-vivants : la ligne annonce les sauvegardes, qui suivent.
+func _on_turn_undead_used(event: TurnUndeadUsedEvent) -> void:
+	var line := FeatureLogTexts.turn_undead_used_line(event)
+	_log.add_line(line)
+	_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
 	view_changed.emit()
 
 

@@ -22,6 +22,27 @@ extends RefCounted
 ## de la sauvegarde qui l'évite (SavingThrowRolledEvent.reason) : la
 ## Résistance naine et Fey Ancestry y donnent l'avantage.
 const ON_HIT: Array[StringName] = [Effect.POISONED, Effect.CHARMED, Effect.FRIGHTENED]
+## Condition Épuisement (Exhaustion), que le jeu n'inflige pas : on peut
+## seulement y être immunisé (CharacterDef.condition_immunities), ce qui
+## protège du Sommeil (SleepSpell).
+const EXHAUSTION := &"exhaustion"
+
+
+## `combatant` est-il immunisé contre la condition `condition` (un id
+## d'Effect, ou EXHAUSTION) ?
+static func is_immune(combatant: Combatant, condition: StringName) -> bool:
+	return combatant.definition.condition_immunities.has(condition)
+
+
+## Condition Neutralisé (Incapacitated) : ni action, ni action bonus, ni
+## réaction. Inconscient (`is_down`), engourdi par Sommeil, ou renvoyé par un
+## Clerc ; engourdi ou renvoyé, il peut encore se déplacer.
+static func is_incapacitated(state: CombatState, combatant: Combatant) -> bool:
+	return (
+		combatant.is_down()
+		or Effects.has_effect(state, combatant, Effect.DROWSY)
+		or Effects.has_effect(state, combatant, Effect.TURNED)
+	)
 
 
 ## Les sources de la peur de `combatant` (condition Effrayé).
@@ -78,6 +99,9 @@ static func on_hit(
 	state: CombatState, attacker: Combatant, target: Combatant, weapon: WeaponDef, dice: Dice
 ) -> Array[CombatEvent]:
 	if weapon.on_hit_condition.is_empty() or target.is_down() or target.dead:
+		return []
+	# Immunisé (le squelette contre Empoisonné) : pas même de sauvegarde.
+	if is_immune(target, weapon.on_hit_condition):
 		return []
 	var condition := weapon.on_hit_condition
 	var then := func(success: bool, _next_dice: Dice) -> Array[CombatEvent]:

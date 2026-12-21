@@ -6,6 +6,6 @@
 script = ExtResource("1_feature")
 id = &"channel_divinity"
 display_name = "Conduit divin"
-description = "l'Étincelle divine : 1d8 + Sagesse, des PV rendus à un allié ou des dégâts à un ennemi, à 9 m ; un repos court rend une utilisation."
+description = "l'Étincelle divine (1d8 + Sagesse, des PV rendus à un allié ou des dégâts à un ennemi, à 9 m) ou le Renvoi des morts-vivants (ceux qui ratent leur sauvegarde fuient, neutralisés) ; un repos court rend une utilisation."
 uses = 2
 short_rest_regain = 1

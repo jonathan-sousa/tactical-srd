@@ -84,6 +84,15 @@ func test_only_the_enemies_in_the_sphere_save() -> void:
 	assert_int(_malevir.uses_left(Feature.SPELLCASTING)).is_equal(2)
 
 
+## « Creatures that don't sleep, such as elves, or that have Immunity to the
+## Exhaustion condition automatically succeed on saves against this spell » :
+## pas de sauvegarde, et pas de cible.
+func test_a_creature_immune_to_exhaustion_is_not_a_target() -> void:
+	_goblins[0].definition.condition_immunities = [Conditions.EXHAUSTION]
+	var targets := SleepSpell.targets(_state, _malevir, _sleep().spell, POINT)
+	assert_bool(targets.has(_goblins[0])).is_false()
+
+
 ## Incapacitated : ni action ni action bonus, mais il peut se déplacer.
 func test_a_drowsy_creature_can_only_move() -> void:
 	_cast_one_drowsy()

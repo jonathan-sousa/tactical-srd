@@ -66,10 +66,12 @@ static func _apply_damage(
 	knock_out: bool,
 ) -> Array[CombatEvent]:
 	var amount := DamageDefenses.adjust(target, rolled, type)
-	# Sommeil : des dégâts le réveillent (SleepSpell), avant de le blesser.
+	# Sommeil : des dégâts le réveillent (SleepSpell), avant de le blesser ;
+	# renvoyé par un Clerc, il ne l'est plus (TurnUndeadAction).
 	var woken: Array[CombatEvent] = []
 	if amount > 0:
 		woken = SleepSpell.wake(state, target)
+		woken.append_array(TurnUndeadAction.end_on_damage(state, target))
 	var events := _take_damage(state, target, amount, type, graze, critical, knock_out)
 	var dealt := events[0] as DamageDealtEvent
 	dealt.rolled = rolled
@@ -117,6 +119,7 @@ static func _take_damage(
 		Effects.add_effect(state, Effect.new(Effect.PRONE, target, target, Effect.Expiry.UNTIL_REMOVED))
 		Effects.remove_effect(state, target, Effect.HIDDEN)
 		knocked.append(CombatantKnockedOutEvent.new(target))
+		knocked.append_array(TurnUndeadAction.end_from(state, target))
 		knocked.append_array(GroundItems.drop_held(state, target))
 		knocked.append_array(Grappling.release_grapples_of(state, target, GrappleEndedEvent.GRAPPLER_DOWN))
 		knocked.append_array(state.check_end())
@@ -138,6 +141,7 @@ static func _take_damage(
 		Effects.add_effect(state, Effect.new(Effect.PRONE, target, target, Effect.Expiry.UNTIL_REMOVED))
 		Effects.remove_effect(state, target, Effect.HIDDEN)
 		events.append(CombatantDownedEvent.new(target))
+		events.append_array(TurnUndeadAction.end_from(state, target))
 		events.append_array(GroundItems.drop_held(state, target))
 		events.append_array(Grappling.release_grapples_of(state, target, GrappleEndedEvent.GRAPPLER_DOWN))
 		events.append_array(state.check_end())
@@ -218,6 +222,8 @@ static func _die(state: CombatState, combatant: Combatant, reason: StringName) -
 	# effets sur un mort, ou qui devaient finir à son tour, n'ont plus
 	# d'objet.
 	released.append_array(Concentration.lose(state, combatant, ConcentrationLostEvent.DOWN))
+	# Un Clerc mort : ceux qu'il a renvoyés ne le sont plus.
+	released.append_array(TurnUndeadAction.end_from(state, combatant))
 	Effects.remove_all_of(state, combatant)
 	var events := released
 	events.append(CombatantDiedEvent.new(combatant, reason))

@@ -21,6 +21,24 @@ static func tactical_mind_used_line(event: TacticalMindUsedEvent) -> String:
 	return "%s : %s, +%d au test. %s" % [event.combatant.display_name, Texts.TACTICAL_MIND, event.roll, outcome]
 
 
+## « Thorgrim présente son symbole sacré (Conduit divin) : Squelette 1 et
+## Squelette 2 font une sauvegarde de Sagesse DD 13. »
+static func turn_undead_used_line(event: TurnUndeadUsedEvent) -> String:
+	var names := PackedStringArray()
+	for target in event.targets:
+		names.append(target.display_name)
+	return (
+		"%s présente son symbole sacré (%s) : %s %s une sauvegarde de Sagesse DD %d."
+		% [
+			event.combatant.display_name,
+			Texts.feature_short_name(event.combatant.definition.feature(Feature.CHANNEL_DIVINITY)),
+			LogTexts.join_names(names),
+			"fait" if names.size() == 1 else "font",
+			event.dc,
+		]
+	)
+
+
 ## « Thorgrim lance une Étincelle divine sur Rollo (Conduit divin) : +9 PV
 ## (6 + 3), 14 PV. » ; sur un ennemi : « … : 9 dégâts radiants (6 + 3),
 ## sauvegarde de Constitution DD 13 pour la moitié. »

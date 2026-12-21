@@ -49,6 +49,20 @@ static func action_description(state: CombatState, combatant: Combatant, id: Str
 					channel.short_rest_regain,
 				]
 			)
+		TurnUndeadAction.ID:
+			var channel := combatant.definition.feature(Feature.CHANNEL_DIVINITY)
+			if channel == null:
+				return ""
+			return (
+				text
+				% [
+					TurnUndeadAction.RANGE_FEET,
+					Texts.squares(TurnUndeadAction.RANGE_FEET / Movement.FEET_PER_SQUARE),
+					AreaSpells.save_dc(state, combatant),
+					channel.uses_at(combatant.definition.level),
+					channel.short_rest_regain,
+				]
+			)
 		InnateSorceryAction.ID:
 			var sorcery := combatant.definition.feature(Feature.INNATE_SORCERY)
 			if sorcery == null:
