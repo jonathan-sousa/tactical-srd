@@ -16,6 +16,9 @@ extends RefCounted
 ## Au-delà, l'exploration s'arrête et le signale : trop de drapeaux
 ## indépendants pour tout parcourir.
 const MAX_SITUATIONS := 20000
+## Marque, parmi ce que la suite lit, la bourse : un choix payant reste à
+## venir. Jamais l'id d'un drapeau ni d'un objet.
+const COST := &"@cost"
 
 
 static func problems(campaign: CampaignDef, definitions: Array[CharacterDef]) -> Array[String]:
@@ -181,26 +184,50 @@ static func _trapped(runs: Array[StoryRun], successors: Array[Array], ends: Arra
 	return found
 
 
-## Les drapeaux et les objets que lit une condition de choix : les seuls
-## qui changent la suite. Un drapeau qu'aucun choix ne lit (une trace pour
-## plus tard), un objet qu'aucun ne demande, ne distinguent pas deux
-## situations ; sans ce tri, chaque action facultative d'un lieu qu'on peut
-## visiter dans n'importe quel ordre doublerait l'exploration.
+## Pour chaque passage, ce que la suite peut encore lire : les drapeaux et
+## les objets que lit une condition de choix de ce passage ou d'un passage
+## atteignable depuis lui, et la bourse (`COST`) si un choix payant reste
+## atteignable. Le reste ne change plus la suite : un drapeau qu'aucun choix
+## ne lira (une trace pour plus tard, ou un lieu qu'on a quitté pour de bon)
+## ne distingue pas deux situations. Sans ce tri, chaque action facultative
+## d'un lieu qu'on visite dans n'importe quel ordre doublerait
+## l'exploration, jusqu'à la fin de l'histoire.
 static func _read_names(campaign: CampaignDef) -> Dictionary:
-	var read := {}
+	var live := {}
+	var next_of := {}
 	for passage in campaign.passages:
+		var read := {}
+		var targets: Array[StringName] = []
 		for choice in passage.choices:
+			targets.append_array(choice.targets())
+			if choice.cost > 0:
+				read[COST] = true
 			for condition in choice.conditions:
 				if condition.kind == StoryCondition.Kind.ITEM_CARRIED and condition.item != null:
 					read[condition.item.id] = true
 				else:
 					read[condition.flag] = true
-	return read
+		targets.append_array([passage.victory_passage, passage.defeat_passage])
+		live[passage.id] = read
+		next_of[passage.id] = targets
+	var changed := true
+	while changed:
+		changed = false
+		for id: StringName in live:
+			var read: Dictionary = live[id]
+			for target: StringName in next_of[id]:
+				for name: StringName in live.get(target, {}):
+					if not read.has(name):
+						read[name] = true
+						changed = true
+	return live
 
 
 ## Ce qui distingue deux situations : le passage, les drapeaux et les objets
-## reçus que lit une condition (`read`), la bourse et la défaite.
-static func _key(run: StoryRun, read: Dictionary) -> String:
+## reçus que la suite peut encore lire (`live`, voir `_read_names`), la
+## bourse si un choix payant reste à venir, et la défaite.
+static func _key(run: StoryRun, live: Dictionary) -> String:
+	var read: Dictionary = live.get(run.passage_id, {})
 	var flag_names: Array[String] = []
 	for flag in run.flags:
 		if read.has(flag):
@@ -212,4 +239,5 @@ static func _key(run: StoryRun, read: Dictionary) -> String:
 			if read.has(id):
 				items.append("%s:%s" % [member.id, id])
 	items.sort()
-	return "%s|%s|%s|%d|%s" % [run.passage_id, ",".join(flag_names), ",".join(items), run.gold, run.defeat]
+	var gold := run.gold if read.has(COST) else -1
+	return "%s|%s|%s|%d|%s" % [run.passage_id, ",".join(flag_names), ",".join(items), gold, run.defeat]

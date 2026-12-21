@@ -135,6 +135,29 @@ func test_flags_no_choice_reads_do_not_multiply_situations() -> void:
 	assert_array(_problems(passages)).is_empty()
 
 
+## Quinze lieux en file, chacun avec son action facultative, qu'un choix
+## lit sur place : 2^15 combinaisons de drapeaux à la fin, mais un drapeau
+## qu'aucun passage atteignable ne lira plus ne distingue plus deux
+## situations.
+func test_flags_left_behind_do_not_multiply_situations() -> void:
+	var passages: Array[PassageDef] = []
+	for i in 15:
+		var next := StringName("place_%d" % (i + 1)) if i < 14 else &"end"
+		var untouched := StoryCondition.new()
+		untouched.kind = StoryCondition.Kind.FLAG_CLEAR
+		untouched.flag = StringName("searched_%d" % i)
+		passages.append(
+			_passage(StringName("place_%d" % i), [_go(StringName("search_%d" % i), [untouched]), _go(next)])
+		)
+		var search := _passage(StringName("search_%d" % i), [_go(next)])
+		var searched := StoryEffect.new()
+		searched.flag = untouched.flag
+		search.effects = [searched]
+		passages.append(search)
+	passages.append(_passage(&"end", []))
+	assert_array(_problems(passages)).is_empty()
+
+
 func test_a_loop_without_exit_is_reported() -> void:
 	var problems := _problems([_passage(&"a", [_go(&"b")]), _passage(&"b", [_go(&"a")])])
 	assert_bool(problems.any(func(problem: String) -> bool: return problem.contains("Aucune fin"))).is_true()
