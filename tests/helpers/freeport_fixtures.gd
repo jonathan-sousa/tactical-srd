@@ -119,7 +119,7 @@ static func milos() -> CharacterDef:
 	return definition
 
 
-## Servant du temple (bloc du Cultist, arbalète légère et dague), conforme à
+## Servant du temple (bloc du Cultist, cotte d'écailles, arbalète légère et dague), conforme à
 ## data/characters/temple_servant.tres.
 static func temple_servant() -> CharacterDef:
 	var definition := CharacterDef.new()
@@ -130,7 +130,7 @@ static func temple_servant() -> CharacterDef:
 	definition.dexterity = 12
 	definition.wisdom = 11
 	definition.max_hp = 9
-	definition.armor_class = 12
+	definition.armor_class = 15
 	definition.initiative_bonus = 1
 	definition.weapons = [Fixtures.light_crossbow(), Fixtures.dagger()]
 	definition.monster = true

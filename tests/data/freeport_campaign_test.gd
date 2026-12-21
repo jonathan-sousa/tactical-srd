@@ -183,7 +183,8 @@ func test_the_bloody_vengeance_stays_a_story() -> void:
 
 
 ## Scène 9 : au coucher du soleil, les Boucliers jaunes tendent une
-## embuscade ; ils frappent pour tuer et fuient à la chute de Rittoro. Perdu,
+## embuscade (un épéiste de moins que dans l'aventure, F3.2) ; ils frappent
+## pour tuer et fuient à la chute de Rittoro. Perdu,
 ## l'histoire s'arrête (pas de passage de défaite).
 func test_the_yellow_shields_ambush_at_sunset() -> void:
 	var sunset := _campaign.passage(&"sunset")
@@ -198,7 +199,7 @@ func test_the_yellow_shields_ambush_at_sunset() -> void:
 	for placement in ambush.enemies:
 		ids.append(str(placement.character.id))
 	assert_array(ids).contains_exactly_in_any_order(
-		["rittoro", "yellow_shield", "yellow_shield", "belko", "yellow_shield_archer", "yellow_shield_archer"]
+		["rittoro", "yellow_shield", "belko", "yellow_shield_archer", "yellow_shield_archer"]
 	)
 
 
@@ -501,6 +502,11 @@ func test_the_temple_lucius_and_the_end() -> void:
 	assert_array(_targets(run)).contains(["unspeakable_temple"])
 	var temple := _campaign.passage(&"unspeakable_temple")
 	assert_str(temple.encounter.id).is_equal("serpent_temple")
+	var guards: Array[String] = []
+	for placement in temple.encounter.enemies:
+		guards.append(str(placement.character.id))
+	# Un servant de plus que dans l'aventure (F3.2, l'équilibrage).
+	assert_array(guards).contains_exactly_in_any_order(["milos", "temple_servant", "temple_servant", "temple_servant"])
 	assert_str(temple.victory_passage).is_equal("milos_unmasked")
 	assert_str(temple.defeat_passage).is_empty()
 	run.enter(&"milos_unmasked")

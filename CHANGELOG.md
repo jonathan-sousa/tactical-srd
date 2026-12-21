@@ -4,6 +4,11 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Modifié
+
+- Les Boucliers jaunes ont un épéiste de moins (celui qui coupait la retraite) : en simulation, le groupe gagnait 62 % des combats, il en gagne 77 %, et les morts sont moins nombreuses.
+- Au temple de l'Innommable, les servants de Milos portent leur cotte d'écailles (CA 15, comme dans l'aventure) et sont trois au lieu de deux : enchaîné après la partie III, le combat final était gagné plus de neuf fois sur dix en simulation, il l'est environ huit fois sur dix.
+
 ### Technique
 
 - `scripts/balance.gd` mesure la difficulté des rencontres de Freeport : chaque combat joué par l'IA des deux camps, puis la partie III enchaînée sans repos.
