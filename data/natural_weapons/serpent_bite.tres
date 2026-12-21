@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/weapon_def.gd" id="1_bite"]
+
+[resource]
+script = ExtResource("1_bite")
+id = &"serpent_bite"
+display_name = "Morsure"
+damage_dice = "1d4"
+damage_type = 8
+on_hit_condition = &"poisoned"
+on_hit_save_dc = 11
+natural = true

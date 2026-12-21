@@ -249,13 +249,15 @@ func saving_throw_bonus_parts(ability: Abilities.Ability) -> Array[BonusPart]:
 
 
 ## Armes en main au début d'un combat : `held_at_start`, sinon la première
-## arme de la fiche.
+## arme de la fiche qui se tient en main (pas une morsure).
 func starting_hands() -> Array[WeaponDef]:
 	if not held_at_start.is_empty():
 		return held_at_start
 	var first: Array[WeaponDef] = []
-	if not weapons.is_empty():
-		first.append(weapons[0])
+	for weapon in weapons:
+		if not weapon.natural:
+			first.append(weapon)
+			break
 	return first
 
 

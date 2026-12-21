@@ -72,6 +72,10 @@ func test_the_yellow_shields_match_the_game_sheets() -> void:
 	_assert_same(FreeportFixtures.belko(), _registry.character(&"belko"))
 
 
+func test_the_degenerate_serpent_person_matches_the_game_sheet() -> void:
+	_assert_same(FreeportFixtures.serpent_degenerate(), _registry.character(&"serpent_degenerate"))
+
+
 ## Chaque capacité construite dans le code a les valeurs que lisent les
 ## règles : identifiant, script, utilisations, dés.
 func test_fixture_features_match_the_game_features() -> void:
@@ -107,6 +111,7 @@ func test_fixture_items_match_the_game_items() -> void:
 		TreasureFixtures.potion_of_healing(),
 		FreeportFixtures.battleaxe(),
 		FreeportFixtures.lucius_dagger(),
+		FreeportFixtures.serpent_bite(),
 		Fixtures.leather_armor(),
 		Fixtures.studded_leather_armor(),
 		Fixtures.wand_of_magic_missiles(),
@@ -128,7 +133,13 @@ func test_fixture_items_match_the_game_items() -> void:
 	]:
 		built[_item_key(item)] = item
 	var written: Dictionary[String, Resource] = {}
-	for folder: String in ["res://data/weapons", "res://data/armor", "res://data/magic_items", "res://data/spells"]:
+	for folder: String in [
+		"res://data/weapons",
+		"res://data/natural_weapons",
+		"res://data/armor",
+		"res://data/magic_items",
+		"res://data/spells"
+	]:
 		for path in _tres_in(folder):
 			var resource := load(path)
 			written[_item_key(resource)] = resource

@@ -15,7 +15,8 @@
 ##   ne font pas partie de l'action Attaque : seule l'interaction gratuite
 ##   peut aider, et seulement pendant son propre tour.
 ## - Une créature agrippée occupe une main (« One Grapple per Hand ») ; la
-##   frappe à mains nues, elle, n'en demande aucune.
+##   frappe à mains nues, elle, n'en demande aucune, pas plus qu'une arme
+##   naturelle (WeaponDef.natural, une morsure).
 ## - Un bouclier occupe une main tout le combat : on ne l'ôte qu'avec
 ##   l'action Utiliser (« Don or Doff: Utilize Action »), ce que le jeu ne
 ##   propose pas (Combatant.hand_count).
@@ -38,7 +39,7 @@ static func for_attack(
 	busy: WeaponDef = null,
 ) -> HandsPlan:
 	var plan := HandsPlan.new()
-	if weapon.is_unarmed():
+	if weapon.is_unarmed() or weapon.natural:
 		return plan
 	# Mains disponibles pour des armes : celles qui ne tiennent pas le
 	# bouclier et n'agrippent personne.

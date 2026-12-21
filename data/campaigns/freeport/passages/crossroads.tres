@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "L'escalier débouche dans un couloir de pierre taillée, large de dix pieds, qui file vers le nord sur vingt-cinq pieds et finit en T. Des portes s'ouvrent à l'est et au nord. Rollo marche en tête."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Juste avant le carrefour, les dalles sont d'une propreté suspecte."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Sonder le sol avant d'avancer"
+skill = &"investigation"
+dc = 20
+success_passage = &"pit_found"
+failure_passage = &"pit_fall"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Avancer"
+target = &"pit_fall"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"crossroads"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2")])

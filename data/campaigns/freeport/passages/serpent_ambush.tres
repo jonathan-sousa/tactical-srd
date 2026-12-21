@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Resource" path="res://data/encounters/serpent_ambush.tres" id="6_encounter"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Vous n'avez pas fait trois pas qu'un pan du mur ouest pivote sans un bruit. Des formes sombres jaillissent du noir : des corps d'hommes, des écailles, des têtes de serpent. Elles vous attendaient."
+
+[resource]
+script = ExtResource("1_passage")
+id = &"serpent_ambush"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+encounter = ExtResource("6_encounter")
+victory_passage = &"serpents_slain"
