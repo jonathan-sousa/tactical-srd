@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/features/keen_senses.tres" id="23_senses"]
 [ext_resource type="Resource" path="res://data/features/innate_sorcery.tres" id="24_sorcery"]
 [ext_resource type="Resource" path="res://data/features/fey_ancestry.tres" id="25_fey"]
+[ext_resource type="Resource" path="res://data/features/font_of_magic.tres" id="26_font"]
 [ext_resource type="Script" path="res://data/defs/spell_def.gd" id="30_spell"]
 [ext_resource type="Resource" path="res://data/spells/fire_bolt.tres" id="31_fire_bolt"]
 [ext_resource type="Resource" path="res://data/spells/ray_of_frost.tres" id="32_ray_of_frost"]
@@ -40,7 +41,7 @@ weapon_quantities = Dictionary[StringName, int]({
 })
 species = "Elfe"
 background = "Sage"
-features = Array[ExtResource("20_feature")]([ExtResource("21_spellcas"), ExtResource("24_sorcery"), ExtResource("22_initiate"), ExtResource("23_senses"), ExtResource("25_fey")])
+features = Array[ExtResource("20_feature")]([ExtResource("21_spellcas"), ExtResource("24_sorcery"), ExtResource("26_font"), ExtResource("22_initiate"), ExtResource("23_senses"), ExtResource("25_fey")])
 spells = Array[ExtResource("30_spell")]([ExtResource("31_fire_bolt"), ExtResource("32_ray_of_frost"), ExtResource("33_shocking_grasp"), ExtResource("34_magic_missile"), ExtResource("35_burning_hands"), ExtResource("36_shield"), ExtResource("37_thunderwave")])
 spellcasting_ability = 5
 weapon_training = Array[StringName]([&"simple"])

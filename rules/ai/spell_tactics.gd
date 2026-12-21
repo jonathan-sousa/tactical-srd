@@ -5,7 +5,9 @@
 ## 1. Soigner : un allié mourant à portée reçoit Mot de guérison (action
 ##    bonus), à défaut l'Étincelle divine (Conduit divin), Épargner les
 ##    mourants, Soins.
-## 2. Sorcellerie innée, par l'action bonus, dès qu'un ennemi est en vue.
+## 2. Sans emplacement, en créer un par la Source de magie (action bonus) ;
+##    sinon la Sorcellerie innée, par l'action bonus, dès qu'un ennemi est en
+##    vue.
 ## 2 bis. Bénédiction, sans Concentration en cours, sur lui et les alliés
 ##    les plus proches (deux au moins), en gardant l'emplacement du soigneur.
 ## 3. Un sort de zone qui prend au moins deux ennemis debout et aucun allié.
@@ -45,8 +47,13 @@ static func healing_step(state: CombatState, actor: Combatant) -> Action:
 	return null
 
 
+## Source de magie, plus d'emplacement : en créer un (règle 2) ; sinon la
 ## Sorcellerie innée (règle 2), ou `null`.
 static func buff_step(state: CombatState, actor: Combatant) -> Action:
+	if actor.uses_left(Feature.SPELLCASTING) == 0:
+		var create := CreateSpellSlotAction.new(actor)
+		if create.validate(state).is_empty():
+			return create
 	if Effects.has_effect(state, actor, Effect.INNATE_SORCERY):
 		return null
 	var sorcery := InnateSorceryAction.new(actor)

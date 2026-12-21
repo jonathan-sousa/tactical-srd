@@ -138,6 +138,7 @@ func _register_handlers() -> void:
 				SpellDamageRolledEvent: _on_spell_damage_rolled,
 				SpellHealedEvent: _on_spell_healed,
 				DivineSparkUsedEvent: _on_divine_spark_used,
+				FontOfMagicUsedEvent: _on_font_of_magic_used,
 				PotionDrunkEvent: _on_potion_drunk,
 				ShieldCastEvent: _on_shield_cast,
 				EffectSpellCastEvent: _on_effect_spell_cast,
@@ -430,10 +431,19 @@ func _on_spell_healed(event: SpellHealedEvent) -> void:
 	view_changed.emit()
 
 
+func _on_font_of_magic_used(event: FontOfMagicUsedEvent) -> void:
+	var line := FeatureLogTexts.font_of_magic_used_line(event)
+	_log.add_line(line)
+	_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
+	AudioManager.play(AudioManager.INSPIRATION)
+	_tokens[event.combatant].refresh()
+	view_changed.emit()
+
+
 ## Étincelle divine : des soins, comme un sort de soins ; contre un ennemi,
 ## la ligne annonce les dégâts, que la sauvegarde puis les dégâts suivent.
 func _on_divine_spark_used(event: DivineSparkUsedEvent) -> void:
-	var line := LogTexts.divine_spark_used_line(event)
+	var line := FeatureLogTexts.divine_spark_used_line(event)
 	if not event.healing:
 		_log.add_line(line)
 		_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
@@ -546,14 +556,14 @@ func _on_enemies_fled(event: EnemiesFledEvent) -> void:
 
 
 func _on_action_surged(event: ActionSurgedEvent) -> void:
-	_log.add_line(LogTexts.action_surged_line(event))
-	_roll_card.show_roll(RollCardTexts.line_only(LogTexts.action_surged_line(event), _is_ours(event.combatant)))
+	_log.add_line(FeatureLogTexts.action_surged_line(event))
+	_roll_card.show_roll(RollCardTexts.line_only(FeatureLogTexts.action_surged_line(event), _is_ours(event.combatant)))
 	_float(_tokens[event.combatant].position, Texts.FLOAT_SURGE, FLOAT_HEAL_COLOR)
 	view_changed.emit()
 
 
 func _on_tactical_mind_used(event: TacticalMindUsedEvent) -> void:
-	_log.add_line(LogTexts.tactical_mind_used_line(event))
+	_log.add_line(FeatureLogTexts.tactical_mind_used_line(event))
 	_float(_tokens[event.combatant].position, "+%d" % event.roll, FLOAT_HEAL_COLOR)
 	view_changed.emit()
 

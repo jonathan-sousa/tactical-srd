@@ -92,6 +92,9 @@ const CUNNING_ACTION := &"cunning_action"
 ## Clerc niveau 2 : deux utilisations, un repos court en rend une ; l'effet
 ## Étincelle divine (DivineSparkAction).
 const CHANNEL_DIVINITY := &"channel_divinity"
+## Ensorceleur niveau 2 : les points de sorcellerie, ses utilisations ;
+## un repos long les rend (CreateSpellSlotAction, ConvertSpellSlotAction).
+const FONT_OF_MAGIC := &"font_of_magic"
 
 ## Identifiant stable, écrit dans la sauvegarde (utilisations restantes) ; une
 ## règle qui cherche une capacité précise le nomme par les constantes ci-dessus.

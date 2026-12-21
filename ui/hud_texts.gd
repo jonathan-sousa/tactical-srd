@@ -26,6 +26,14 @@ static func action_description(state: CombatState, combatant: Combatant, id: Str
 			if surge == null:
 				return ""
 			return text % surge.uses_at(combatant.definition.level)
+		CreateSpellSlotAction.ID, ConvertSpellSlotAction.ID:
+			var font := combatant.definition.feature(Feature.FONT_OF_MAGIC)
+			if font == null:
+				return ""
+			var points := count(combatant.uses_left(Feature.FONT_OF_MAGIC), "point")
+			if id == ConvertSpellSlotAction.ID:
+				return text % [font.uses_at(combatant.definition.level), points]
+			return text % [CreateSpellSlotAction.COST, CreateSpellSlotAction.max_slots(combatant), points]
 		DivineSparkAction.ID:
 			var channel := combatant.definition.feature(Feature.CHANNEL_DIVINITY)
 			if channel == null:

@@ -8,6 +8,7 @@ const TreasureFixtures := preload("res://tests/helpers/treasure_fixtures.gd")
 ## Capacité du jeu, pour son nom court dans le journal.
 const NIMBLE_ESCAPE := preload("res://data/features/nimble_escape.tres")
 const THORGRIM_LVL2 := preload("res://data/characters/thorgrim_lvl2.tres")
+const MALEVIR_LVL2 := preload("res://data/characters/malevir_lvl2.tres")
 
 
 ## Les codes déclarés par un script : ses constantes StringName, sans les
@@ -691,7 +692,7 @@ func test_divine_spark_lines() -> void:
 	healed.healing = true
 	healed.amount = 9
 	healed.hp_after = 9
-	assert_str(LogTexts.divine_spark_used_line(healed)).is_equal(
+	assert_str(FeatureLogTexts.divine_spark_used_line(healed)).is_equal(
 		(
 			"Thorgrim lance une Étincelle divine sur Guerrier (Conduit divin) : +9 PV (1d8+3 : 6 + 3), 9 PV."
 			+ " Guerrier reprend connaissance, à terre."
@@ -700,7 +701,7 @@ func test_divine_spark_lines() -> void:
 	var harmed := DivineSparkUsedEvent.new(thorgrim, goblin, roll)
 	harmed.dc = 13
 	(
-		assert_str(LogTexts.divine_spark_used_line(harmed))
+		assert_str(FeatureLogTexts.divine_spark_used_line(harmed))
 		. is_equal(
 			(
 				"Thorgrim lance une Étincelle divine sur Gobelin guerrier (Conduit divin) : 9 dégâts radiants (1d8+3 : 6 + 3),"
@@ -714,3 +715,33 @@ func test_divine_spark_lines() -> void:
 func test_every_skill_has_a_name() -> void:
 	for skill: StringName in CharacterDef.SKILL_ABILITIES:
 		assert_bool(Texts.SKILL_NAMES.has(skill)).override_failure_message(skill).is_true()
+
+
+func test_font_of_magic_lines() -> void:
+	var state := Fixtures.solo_combat(
+		Fixtures.encounter(Vector2i(8, 8), Vector2i.ZERO, [Vector2i(5, 5)] as Array[Vector2i]), MALEVIR_LVL2
+	)
+	var malevir := state.combatants[0]
+	assert_str(HudTexts.action_description(state, malevir, CreateSpellSlotAction.ID)).is_equal(
+		(
+			"Source de magie : 2 points de sorcellerie font un emplacement de sort de niveau 1, jusqu'à 3"
+			+ " emplacements. Reste 2 points."
+		)
+	)
+	assert_str(HudTexts.action_description(state, malevir, ConvertSpellSlotAction.ID)).is_equal(
+		(
+			"Source de magie, sans action : un emplacement de sort devient 1 point de sorcellerie, jusqu'à 2"
+			+ " points. Reste 2 points."
+		)
+	)
+	malevir.spend_use(Feature.SPELLCASTING)
+	malevir.resources[Feature.FONT_OF_MAGIC] = 0
+	malevir.resources[Feature.SPELLCASTING] = 3
+	assert_str(FeatureLogTexts.font_of_magic_used_line(FontOfMagicUsedEvent.new(malevir, true))).is_equal(
+		"Malevir crée un emplacement de sort avec 2 points de sorcellerie : 3 emplacements, 0 point."
+	)
+	malevir.resources[Feature.FONT_OF_MAGIC] = 1
+	malevir.resources[Feature.SPELLCASTING] = 2
+	assert_str(FeatureLogTexts.font_of_magic_used_line(FontOfMagicUsedEvent.new(malevir, false))).is_equal(
+		"Malevir change un emplacement de sort en point de sorcellerie : 2 emplacements, 1 point."
+	)
