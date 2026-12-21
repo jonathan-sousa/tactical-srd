@@ -6,6 +6,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Ajouté
 
+- Source de magie, la capacité de niveau 2 de l'Ensorceleur : Malevir a 2 points de sorcellerie, qu'un repos long rend. Par son action bonus, 2 points font un emplacement de sort ; sans action, un emplacement redevient un point. Deux boutons dans Capacités. En mode démo, Malevir crée un emplacement quand il n'en a plus.
 - Bouclier de la foi, le cinquième sort préparé de Thorgrim au niveau 2 : par son action bonus, une créature à 60 ft gagne +2 à sa CA tant qu'il garde sa Concentration, 10 minutes au plus. Le mode démo ne le lance pas : Thorgrim garde ses emplacements pour les soins et Bénédiction.
 - Conduit divin, la capacité de niveau 2 du Clerc, et son Étincelle divine : par son action, Thorgrim rend 1d8 + 3 PV à un allié à 30 ft, ou inflige autant de dégâts radiants à un ennemi (sauvegarde de Constitution, la moitié si elle est réussie). Deux utilisations ; un repos court en rend une. Bouton dans Capacités, touche 7, puis on clique la cible. En mode démo, Thorgrim s'en sert pour relever un allié mourant quand Mot de guérison ne peut pas partir.
 - Ruse (Cunning Action), la capacité de niveau 2 du Roublard : Alaina fonce, se désengage ou se cache par son action bonus, et garde son action. Les boutons Foncer, Se désengager et Se cacher prennent l'action bonus tant qu'elle reste, puis l'action du tour. En mode démo, elle s'en sert comme le gobelin de sa Fuite agile : se cacher avant d'attaquer, se désengager avant de reculer.
@@ -20,6 +21,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Technique
 
+- `CreateSpellSlotAction` et `ConvertSpellSlotAction` (enregistrées `create_spell_slot`, `convert_spell_slot`), `FontOfMagicUsedEvent`, `Feature.FONT_OF_MAGIC`, codes de refus `SPELL_SLOTS_FULL` et `SORCERY_POINTS_FULL`. Les lignes du journal des capacités de classe passent dans `FeatureLogTexts`.
 - `EffectSpells` lance les sorts qui posent un effet le temps de la Concentration (Bénédiction, Bouclier de la foi) ; `BlessCastEvent` devient `EffectSpellCastEvent`. `Effect.SHIELD_OF_FAITH`, compté par `ArmorClass.of`.
 - `DivineSparkAction` (enregistrée `divine_spark`), `DivineSparkUsedEvent`, `Feature.CHANNEL_DIVINITY` ; la visée `CombatSession.TargetingMode.DIVINE_SPARK`.
 - `TacticalMindFeature`, `TacticalMindWindow`, `UseTacticalMindAction` et `DeclineTacticalMindAction` (enregistrées `use_tactical_mind`, `decline_tactical_mind`), `TacticalMindUsedEvent` ; `D20Test.add_tactical_mind`, `StoryTest.Question.TACTICAL_MIND`.

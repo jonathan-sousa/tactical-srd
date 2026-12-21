@@ -205,6 +205,8 @@ const REASONS: Dictionary[StringName, String] = {
 	Action.CHARMED_BY_TARGET: "Charmé par lui : vous ne pouvez ni l'attaquer, ni le viser d'un sort.",
 	Action.ACTION_NOT_USED: "Prenez d'abord l'action du tour : la Fougue en donne une de plus.",
 	Action.SURGED_ACTION_NOT_MAGIC: "L'action de la Fougue ne peut pas être l'action Magie.",
+	Action.SPELL_SLOTS_FULL: "Tous vos emplacements de sort sont là : dépensez-en un d'abord.",
+	Action.SORCERY_POINTS_FULL: "Vos points de sorcellerie sont déjà au maximum.",
 	Action.NOT_PROFICIENT: "On n'aide qu'avec une compétence que l'on maîtrise.",
 }
 
@@ -217,6 +219,8 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	InnateSorceryAction.ID: "Sorcellerie innée",
 	ActionSurgeAction.ID: "Fougue",
 	DivineSparkAction.ID: "Étincelle divine",
+	CreateSpellSlotAction.ID: "Nouvel emplacement",
+	ConvertSpellSlotAction.ID: "Emplacement en point",
 	SearchAction.ID: "Chercher",
 	StandUpAction.ID: "Se relever",
 	HideAction.ID: "Se cacher",
@@ -244,6 +248,10 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	"Pendant une minute (10 rounds) : avantage à vos attaques de sort, +1 au DD de vos sorts (%d). %d utilisations ; un repos long les rend.",
 	ActionSurgeAction.ID:
 	"Une action de plus ce tour-ci, sauf l'action Magie. %d utilisation ; un repos court la rend.",
+	CreateSpellSlotAction.ID:
+	"Source de magie : %d points de sorcellerie font un emplacement de sort de niveau 1, jusqu'à %d emplacements. Reste %s.",
+	ConvertSpellSlotAction.ID:
+	"Source de magie, sans action : un emplacement de sort devient 1 point de sorcellerie, jusqu'à %d points. Reste %s.",
 	DivineSparkAction.ID:
 	"Conduit divin, à %d ft (%s) : %s PV rendus à un allié, ou autant de dégâts radiants à un ennemi (sauvegarde de Constitution DD %d, la moitié si elle est réussie). %d utilisations ; un repos court en rend %d.",
 	SearchAction.ID: "Perception contre la Discrétion de chaque ennemi caché : atteinte, il est trouvé.",

@@ -38,10 +38,12 @@ static func alaina_lvl2() -> CharacterDef:
 	return definition
 
 
-## Malevir, Ensorceleur : 9 + 4 + 3 = 16 PV ; trois emplacements de sort, et
-## Vague tonnante en plus de ses sorts préparés.
+## Malevir, Ensorceleur : 9 + 4 + 3 = 16 PV ; trois emplacements de sort, la
+## Source de magie après la Sorcellerie innée, et Vague tonnante en plus de
+## ses sorts préparés.
 static func malevir_lvl2() -> CharacterDef:
 	var definition := _level_two(Fixtures.malevir_lvl1(), &"malevir_lvl2", 16)
+	definition.features.insert(2, Fixtures.feature(Feature.FONT_OF_MAGIC))
 	definition.spells.append(Fixtures.thunderwave())
 	return definition
 

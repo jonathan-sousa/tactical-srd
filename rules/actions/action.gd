@@ -80,6 +80,11 @@ const CHARMED_BY_TARGET := &"charmed_by_target"
 const ACTION_NOT_USED := &"action_not_used"
 ## Fougue : l'action en plus ne peut pas être l'action Magie.
 const SURGED_ACTION_NOT_MAGIC := &"surged_action_not_magic"
+## Source de magie : tous les emplacements de sort sont là (on n'en crée
+## pas au-delà de la table).
+const SPELL_SLOTS_FULL := &"spell_slots_full"
+## Source de magie : les points de sorcellerie sont au maximum de la table.
+const SORCERY_POINTS_FULL := &"sorcery_points_full"
 
 var actor: Combatant
 ## Jouée en réaction, comme action préparée (voir ReadyAction) : elle ne

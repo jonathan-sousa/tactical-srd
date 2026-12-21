@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Feature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="1_feature"]
+
+[resource]
+script = ExtResource("1_feature")
+id = &"font_of_magic"
+display_name = "Points de sorcellerie"
+description = "Source de magie : 2 points de sorcellerie font un emplacement de sort (action bonus) ; un emplacement redevient un point (sans action). Un repos long les rend."
+uses = 2

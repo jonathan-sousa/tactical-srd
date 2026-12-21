@@ -49,6 +49,10 @@ static func _name_of(action: Action) -> String:
 		id = InnateSorceryAction.ID
 	elif action is ActionSurgeAction:
 		id = ActionSurgeAction.ID
+	elif action is CreateSpellSlotAction:
+		id = CreateSpellSlotAction.ID
+	elif action is ConvertSpellSlotAction:
+		id = ConvertSpellSlotAction.ID
 	elif action is StandUpAction:
 		id = StandUpAction.ID
 	elif action is EscapeGrappleAction:
