@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.13.0] - 2026-12-21
+
+Le bibliothécaire disparu, complet : les quatre héros passent au niveau 2 la nuit qui suit les Boucliers jaunes, avec les capacités de leur classe (Fougue et Esprit tactique, Ruse, Conduit divin, Source de magie et Métamagie) et de nouveaux sorts (Bouclier de la foi, Sommeil). La partie III les mène de la maison murée aux souterrains de la secte : le carrefour et ses hommes-serpents, la salle d'initiation, le trésor gardé par des squelettes, la bibliothèque de Milos, puis le temple de l'Innommable, où Milos les attend avec Immobilisation de personne et Injonction. L'histoire finit avec Lucius sauvé et Egil qui paie. Ni la sauvegarde (version 8) ni les enregistrements de combat (version 7) ne changent de format.
+
 ### Ajouté
 
 - Freeport, le début de la partie III : au matin qui suit la montée de niveau, deux pistes mènent à la maison murée. Au Goéland noir, on trouve Enzo (en le demandant, si Rittoro l'a nommé, ou par la Perception), on le suit ou on l'aborde, et il avoue tout ce qu'il sait. Ou l'on file Milos dans le marché (Discrétion contre sa Perception passive, puis Perception pour ne pas le perdre). À la maison, on crochète la serrure (Escamotage DD 15) ou on enfonce la porte, à grand bruit ; dans la cave, des traces (Survie DD 20) ou un loquet (Investigation DD 15) révèlent le tonneau qui cache l'escalier. Être repéré, enfoncer la porte ou éventrer les tonneaux alerte la secte, ce qui comptera au carrefour.
@@ -507,7 +511,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.12.0...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.9.0...v1.10.0
