@@ -2,7 +2,7 @@
 ## la demandent : un sort préparé (action Préparer avec Magie), gardé
 ## jusqu'au début de son prochain tour (« which you can maintain up to the
 ## start of your next turn »), et un sort à Concentration (Bénédiction,
-## SpellDef.concentration_rounds), gardé jusqu'à sa durée. Elle cesse :
+## Bouclier de la foi, SpellDef.concentration_rounds), gardé jusqu'à sa durée. Elle cesse :
 ## - « Another Concentration Effect » : en lançant un autre sort qui la
 ##   demande, ou en préparant un sort ;
 ## - « Damage. If you take damage, you must succeed on a Constitution saving
@@ -19,7 +19,7 @@ extends RefCounted
 ## Raison de la sauvegarde de Constitution (SavingThrowRolledEvent.reason).
 const REASON := &"concentration"
 ## Effets qui durent tant que dure la Concentration de leur `source`.
-const EFFECTS: Array[StringName] = [Effect.BLESSED]
+const EFFECTS: Array[StringName] = [Effect.BLESSED, Effect.SHIELD_OF_FAITH]
 const MIN_DC := 10
 const MAX_DC := 30
 

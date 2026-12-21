@@ -9,11 +9,13 @@ extends RefCounted
 const Fixtures := preload("res://tests/helpers/fixtures.gd")
 
 
-## Thorgrim, Clerc : 10 + 5 + 1 + 1 = 17 PV ; trois emplacements de sort, et
-## le Conduit divin après l'Incantation.
+## Thorgrim, Clerc : 10 + 5 + 1 + 1 = 17 PV ; trois emplacements de sort, le
+## Conduit divin après l'Incantation, et un cinquième sort préparé, Bouclier
+## de la foi.
 static func thorgrim_lvl2() -> CharacterDef:
 	var definition := _level_two(Fixtures.thorgrim_lvl1(), &"thorgrim_lvl2", 17)
 	definition.features.insert(1, Fixtures.feature(Feature.CHANNEL_DIVINITY))
+	definition.spells.append(shield_of_faith())
 	return definition
 
 
@@ -42,6 +44,23 @@ static func malevir_lvl2() -> CharacterDef:
 	var definition := _level_two(Fixtures.malevir_lvl1(), &"malevir_lvl2", 16)
 	definition.spells.append(Fixtures.thunderwave())
 	return definition
+
+
+## Bouclier de la foi : action bonus, une créature à 60 ft, +2 à la CA ;
+## Concentration, 10 minutes (100 rounds).
+static func shield_of_faith() -> SpellDef:
+	var spell := SpellDef.new()
+	spell.id = &"shield_of_faith"
+	spell.display_name = "Bouclier de la foi"
+	spell.level = 1
+	spell.casting_time = SpellDef.CastingTime.BONUS_ACTION
+	spell.range_feet = 60
+	spell.darts = 1
+	spell.darts_per_level = 0
+	spell.damage_dice = ""
+	spell.target_effect = Effect.SHIELD_OF_FAITH
+	spell.concentration_rounds = 100
+	return spell
 
 
 static func _level_two(definition: CharacterDef, id: StringName, max_hp: int) -> CharacterDef:

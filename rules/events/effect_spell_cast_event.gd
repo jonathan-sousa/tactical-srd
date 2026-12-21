@@ -1,6 +1,7 @@
-## Bénédiction est lancée : ses cibles ajoutent 1d4 à leurs jets d'attaque
-## et de sauvegarde tant que dure la Concentration du lanceur.
-class_name BlessCastEvent
+## Un sort à effet (EffectSpells : Bénédiction, Bouclier de la foi) est
+## lancé : ses cibles en ont l'effet tant que dure la Concentration du
+## lanceur.
+class_name EffectSpellCastEvent
 extends CombatEvent
 
 var combatant: Combatant

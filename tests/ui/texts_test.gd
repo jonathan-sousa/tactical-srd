@@ -591,12 +591,20 @@ func test_bless_lines() -> void:
 	var thorgrim := Combatant.new(Fixtures.thorgrim_lvl1(), Combatant.Side.PLAYER, Vector2i.ZERO)
 	var rollo := Combatant.new(Fixtures.rollo_lvl1(), Combatant.Side.PLAYER, Vector2i.ONE)
 	var targets: Array[Combatant] = [thorgrim, rollo]
-	var cast := BlessCastEvent.new(thorgrim, Fixtures.bless(), targets, 1)
+	var cast := EffectSpellCastEvent.new(thorgrim, Fixtures.bless(), targets, 1)
 	var expected := (
 		"Thorgrim lance Bénédiction (emplacement de niveau 1) sur Thorgrim et Rollo : +1d4 à leurs jets "
 		+ "d'attaque et de sauvegarde, tant qu'il garde sa Concentration (une minute au plus). Reste 1 emplacement."
 	)
-	assert_str(LogTexts.bless_cast_line(cast)).is_equal(expected)
+	assert_str(LogTexts.effect_spell_cast_line(cast)).is_equal(expected)
+	var shielded: Array[Combatant] = [rollo]
+	var shield := EffectSpellCastEvent.new(thorgrim, THORGRIM_LVL2.spells.back(), shielded, 0)
+	assert_str(LogTexts.effect_spell_cast_line(shield)).is_equal(
+		(
+			"Thorgrim lance Bouclier de la foi (emplacement de niveau 1) sur Rollo : +2 à sa CA, tant qu'il garde"
+			+ " sa Concentration (10 minutes au plus). Reste 0 emplacement."
+		)
+	)
 	(
 		assert_str(
 			LogTexts.concentration_lost_line(
