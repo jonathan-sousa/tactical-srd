@@ -46,7 +46,29 @@ static func malevir_lvl2() -> CharacterDef:
 	definition.features.insert(2, Fixtures.feature(Feature.FONT_OF_MAGIC))
 	definition.features.insert(3, Fixtures.feature(Feature.METAMAGIC))
 	definition.spells.append(Fixtures.thunderwave())
+	definition.spells.append(sleep())
 	return definition
+
+
+## Sommeil : une sphère de 5 ft de rayon à 60 ft, sauvegarde de Sagesse ;
+## Concentration, une minute (10 rounds).
+static func sleep() -> SpellDef:
+	var spell := SpellDef.new()
+	spell.id = &"sleep"
+	spell.display_name = "Sommeil"
+	spell.verbal = true
+	spell.somatic = true
+	spell.level = 1
+	spell.range_feet = 60
+	spell.darts = 0
+	spell.darts_per_level = 0
+	spell.damage_dice = ""
+	spell.area_shape = Area.Shape.SPHERE
+	spell.area_feet = 5
+	spell.save_ability = Abilities.Ability.WISDOM
+	spell.area_effect = Effect.DROWSY
+	spell.concentration_rounds = 10
+	return spell
 
 
 ## Bouclier de la foi : action bonus, une créature à 60 ft, +2 à la CA ;

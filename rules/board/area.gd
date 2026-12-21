@@ -16,13 +16,18 @@
 ##   effect » : droit devant, le lanceur est au milieu d'une face ; en
 ##   diagonale, au coin du cube.
 ##
+## - Sphère : « You select a Sphere's point of origin, and the Sphere
+##   extends outward from that point » : centrée sur une intersection de la
+##   grille (guide du MJ 2024, « Areas of Effect » sur une grille), le rayon
+##   donné ; une sphère de 5 ft de rayon prend les quatre cases autour.
+##
 ## Ces fonctions ne voient que la géométrie : la ligne de vue (un abri
 ## total arrête la zone) et les bords du plateau sont l'affaire de
 ## AreaSpells.
 class_name Area
 extends RefCounted
 
-enum Shape { CONE, CUBE }
+enum Shape { CONE, CUBE, SPHERE }
 
 ## Les huit directions, dans le sens des aiguilles d'une montre à partir de
 ## l'est (y croît vers le bas, comme à l'écran).
@@ -40,6 +45,8 @@ const DIRECTIONS: Array[Vector2i] = [
 ## Une case est dans la zone à partir de la moitié de sa surface ; la marge
 ## garde les moitiés exactes malgré les arrondis.
 const HALF_CELL := 0.5 - 0.000001
+## Côtés du polygone qui approche le cercle d'une sphère.
+const SPHERE_SIDES := 64
 
 
 ## Cases couvertes par une zone `shape` de `size_feet` qui part de `origin`
@@ -57,6 +64,23 @@ static func cells(shape: Shape, size_feet: int, origin: Vector2i, direction: Vec
 		for x in range(low.x, high.x):
 			var cell := Vector2i(x, y)
 			if cell != origin and _area(_clip_to_cell(polygon, cell)) >= HALF_CELL:
+				covered.append(cell)
+	return covered
+
+
+## Cases couvertes par une sphère de `radius_feet` de rayon centrée sur
+## l'intersection `point` (le coin haut-gauche de la case `point`).
+static func sphere_cells(radius_feet: int, point: Vector2i) -> Array[Vector2i]:
+	var radius := float(radius_feet) / Movement.FEET_PER_SQUARE
+	var polygon := PackedVector2Array()
+	for i in SPHERE_SIDES:
+		polygon.append(Vector2(point) + Vector2.from_angle(TAU * i / SPHERE_SIDES) * radius)
+	var reach := ceili(radius)
+	var covered: Array[Vector2i] = []
+	for y in range(point.y - reach, point.y + reach):
+		for x in range(point.x - reach, point.x + reach):
+			var cell := Vector2i(x, y)
+			if _area(_clip_to_cell(polygon, cell)) >= HALF_CELL:
 				covered.append(cell)
 	return covered
 

@@ -19,7 +19,7 @@ extends RefCounted
 ## Raison de la sauvegarde de Constitution (SavingThrowRolledEvent.reason).
 const REASON := &"concentration"
 ## Effets qui durent tant que dure la Concentration de leur `source`.
-const EFFECTS: Array[StringName] = [Effect.BLESSED, Effect.SHIELD_OF_FAITH]
+const EFFECTS: Array[StringName] = [Effect.BLESSED, Effect.SHIELD_OF_FAITH, Effect.DROWSY, Effect.ASLEEP]
 const MIN_DC := 10
 const MAX_DC := 30
 
@@ -89,7 +89,7 @@ static func lose(state: CombatState, combatant: Combatant, reason: StringName) -
 	var events: Array[CombatEvent] = [ConcentrationLostEvent.new(combatant, reason, concentrating.spell)]
 	for effect: Effect in state.effects.duplicate():
 		if effect.source == combatant and EFFECTS.has(effect.id):
-			state.effects.erase(effect)
+			Effects.remove(state, effect)
 			events.append(EffectEndedEvent.new(effect.target, effect.id))
 	return events
 

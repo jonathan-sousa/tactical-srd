@@ -181,6 +181,10 @@ static func magic_for_button(session: CombatSession) -> Action:
 static func spell_for_button(session: CombatSession, spell: SpellDef) -> CastSpellAction:
 	var state := session.state
 	var player := session.player
+	# Sommeil : centré sur un coin de sa case, le sort se lance toujours ;
+	# le vrai centre se choisit ensuite.
+	if spell.has_area_effect():
+		return CastSpellAction.centered_on(player, spell, player.cell, session.metamagic)
 	if spell.has_area():
 		var none: Array[Combatant] = []
 		return CastSpellAction.new(player, spell, none, Area.DIRECTIONS[0], session.metamagic)

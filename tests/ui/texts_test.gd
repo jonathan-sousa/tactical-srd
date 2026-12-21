@@ -770,3 +770,21 @@ func test_metamagic_lines() -> void:
 	assert_str(FeatureLogTexts.metamagic_used_line(careful)).ends_with(
 		": Malevir et %s sont épargnés." % other.display_name
 	)
+
+
+func test_sleep_lines() -> void:
+	var state := Fixtures.solo_combat(
+		Fixtures.encounter(Vector2i(8, 8), Vector2i.ZERO, [Vector2i(5, 5)] as Array[Vector2i]), MALEVIR_LVL2
+	)
+	var malevir := state.combatants[0]
+	var sleep := load("res://data/spells/sleep.tres") as SpellDef
+	assert_str(HudTexts.spell_tooltip(state, malevir, sleep)).contains(
+		(
+			"Sphère de 5 ft de rayon (1 case), centrée à 12 cases : les ennemis pris dedans font une sauvegarde"
+			+ " de Sagesse DD 12."
+		)
+	)
+	var goblin := state.combatants[1]
+	assert_str(LogTexts.fell_asleep_line(CombatantFellAsleepEvent.new(goblin))).is_equal(
+		"%s rate encore sa sauvegarde et s'endort : inconscient, à terre." % goblin.display_name
+	)

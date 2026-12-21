@@ -180,14 +180,21 @@ func on_spell_pressed(spell: SpellDef) -> void:
 func _start_area(spell: SpellDef) -> void:
 	session.mode = CombatSession.TargetingMode.AREA
 	session.magic_spell = spell
-	hud.set_hint(Texts.AREA_AIM_HINT % spell.display_name)
+	session.board.tracks_corners = spell.has_area_effect()
+	hud.set_hint((Texts.SPHERE_AIM_HINT if spell.has_area_effect() else Texts.AREA_AIM_HINT) % spell.display_name)
 
 
-## Lance le sort de zone vers la case cliquée ; un clic sur soi annule.
+## Lance le sort de zone vers la case cliquée (une sphère : centrée sur le
+## coin le plus proche du pointeur) ; un clic sur soi annule.
 func _cast_area(cell: Vector2i) -> void:
 	var direction := Area.direction_toward(session.player.cell, cell)
 	var spell := session.magic_spell
+	var point := session.board.corner_toward(cell)
 	stop_aiming()
+	if spell.has_area_effect():
+		if cell != session.player.cell:
+			controller.try_action(CastSpellAction.centered_on(session.player, spell, point, session.metamagic))
+		return
 	if direction == Vector2i.ZERO:
 		return
 	var none: Array[Combatant] = []
@@ -360,6 +367,7 @@ func stop_aiming() -> void:
 	session.magic_targets.clear()
 	session.board.aim_cells = []
 	session.board.area_cells = []
+	session.board.tracks_corners = false
 	hud.set_hint("")
 
 

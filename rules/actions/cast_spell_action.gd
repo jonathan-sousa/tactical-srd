@@ -18,7 +18,8 @@
 ##
 ## Cinq formes : Projectile magique (MagicMissile), une cible par
 ## fléchette ; un sort à jet d'attaque (SpellAttacks), une seule cible ; un
-## sort de zone (AreaSpells), lancé dans une direction, sans cible ; un
+## sort de zone (AreaSpells), lancé dans une direction, sans cible (ou,
+## pour Sommeil, SleepSpell, centré sur une intersection) ; un
 ## sort de soins (HealingSpells), une seule cible ; un sort à sauvegarde
 ## sur une créature (SaveSpells), une seule cible. Un
 ## sort préparé (action Préparer) a déjà dépensé son emplacement : libéré
@@ -45,6 +46,9 @@ var targets: Array[Combatant] = []
 ## Direction d'un sort de zone (l'une de Area.DIRECTIONS), Vector2i.ZERO
 ## pour un autre sort.
 var direction := Vector2i.ZERO
+## Intersection de la grille au centre d'une sphère (Sommeil, voir
+## SleepSpell), CombatState.NO_CELL pour un autre sort.
+var point := CombatState.NO_CELL
 ## Option de Métamagie (MetamagicFeature.CAREFUL_SPELL, QUICKENED_SPELL),
 ## vide sans métamagie.
 var metamagic: StringName = &""
@@ -62,6 +66,17 @@ func _init(
 	targets = p_targets
 	direction = p_direction
 	metamagic = p_metamagic
+
+
+## Lancer `p_spell`, un sort de sphère (Sommeil), centré sur
+## l'intersection `p_point`.
+static func centered_on(
+	p_actor: Combatant, p_spell: SpellDef, p_point: Vector2i, p_metamagic: StringName = &""
+) -> CastSpellAction:
+	var none: Array[Combatant] = []
+	var cast := CastSpellAction.new(p_actor, p_spell, none, Vector2i.ZERO, p_metamagic)
+	cast.point = p_point
+	return cast
 
 
 ## Sorts mineurs et sorts préparés de `combatant`, dans l'ordre de sa
@@ -201,7 +216,13 @@ func _validate(state: CombatState) -> StringName:
 				return INVALID_CHOICE
 	elif targets.size() != targets_for(spell):
 		return INVALID_CHOICE
-	if spell.has_area() != Area.DIRECTIONS.has(direction):
+	if spell.has_area_effect():
+		if direction != Vector2i.ZERO:
+			return INVALID_CHOICE
+		var point_reason := SleepSpell.validate_point(state, actor, spell, point)
+		if not point_reason.is_empty():
+			return point_reason
+	elif spell.has_area() != Area.DIRECTIONS.has(direction):
 		return INVALID_CHOICE
 	for target in targets:
 		var target_reason := validate_target(state, actor, spell, target)
@@ -229,6 +250,9 @@ func _execute(state: CombatState, dice: Dice) -> Array[CombatEvent]:
 		if metamagic == MetamagicFeature.CAREFUL_SPELL:
 			protected = Metamagic.careful_targets(state, actor, spell, direction)
 		events.append(MetamagicUsedEvent.new(actor, spell, metamagic, protected))
+	if spell.has_area_effect():
+		events.append_array(SleepSpell.cast(state, actor, spell, point, free_cast, dice))
+		return events
 	if spell.has_area():
 		events.append_array(AreaSpells.cast(state, actor, spell, direction, free_cast, protected, dice))
 		return events
@@ -262,7 +286,9 @@ func to_dict() -> Dictionary:
 	for dart_target in targets:
 		cells.append(RecordFields.cell_to_array(dart_target.cell))
 	var entry := {"type": RECORD, "spell": str(spell.id), "targets": cells}
-	if spell.has_area():
+	if spell.has_area_effect():
+		entry["point"] = RecordFields.cell_to_array(point)
+	elif spell.has_area():
 		entry["direction"] = RecordFields.cell_to_array(direction)
 	if not metamagic.is_empty():
 		entry["metamagic"] = str(metamagic)
@@ -273,7 +299,8 @@ func to_dict() -> Dictionary:
 ## invalide (sort que le lanceur n'a pas, case sans créature). La
 ## direction n'est écrite que pour un sort de zone (depuis la 2.0) : sans
 ## elle, elle vaut Vector2i.ZERO. L'option de Métamagie n'est écrite que
-## si le sort en a une (depuis la 1.13) : sans elle, aucune.
+## si le sort en a une (depuis la 1.13) : sans elle, aucune. Le centre
+## d'une sphère (Sommeil, depuis la 1.13) s'écrit sous `point`.
 static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -> Action:
 	var spell_id: Variant = entry.get("spell")
 	var cells: Variant = entry.get("targets")
@@ -288,6 +315,12 @@ static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -
 		if raw_direction == null:
 			return null
 		cast_direction = raw_direction
+	var cast_point := CombatState.NO_CELL
+	if entry.has("point"):
+		var raw_point: Variant = RecordFields.array_to_cell(entry["point"])
+		if raw_point == null:
+			return null
+		cast_point = raw_point
 	var found: SpellDef = null
 	for known in spells_of(actor):
 		if known.id == StringName(spell_id):
@@ -300,4 +333,6 @@ static func from_dict(state: CombatState, actor: Combatant, entry: Dictionary) -
 		if cast_target == null:
 			return null
 		cast_targets.append(cast_target)
-	return CastSpellAction.new(actor, found, cast_targets, cast_direction, StringName(cast_metamagic))
+	var cast := CastSpellAction.new(actor, found, cast_targets, cast_direction, StringName(cast_metamagic))
+	cast.point = cast_point
+	return cast

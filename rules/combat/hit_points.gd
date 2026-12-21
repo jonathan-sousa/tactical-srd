@@ -65,12 +65,17 @@ static func _apply_damage(
 	critical: bool,
 	knock_out: bool,
 ) -> Array[CombatEvent]:
-	var events := _take_damage(
-		state, target, DamageDefenses.adjust(target, rolled, type), type, graze, critical, knock_out
-	)
+	var amount := DamageDefenses.adjust(target, rolled, type)
+	# Sommeil : des dégâts le réveillent (SleepSpell), avant de le blesser.
+	var woken: Array[CombatEvent] = []
+	if amount > 0:
+		woken = SleepSpell.end_on_damage(state, target)
+	var events := _take_damage(state, target, amount, type, graze, critical, knock_out)
 	var dealt := events[0] as DamageDealtEvent
 	dealt.rolled = rolled
 	dealt.defense = DamageDefenses.of(target, type)
+	for i in woken.size():
+		events.insert(1 + i, woken[i])
 	return events
 
 
