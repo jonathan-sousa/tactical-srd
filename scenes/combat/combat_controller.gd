@@ -278,6 +278,7 @@ func _build_views(encounter: EncounterDef) -> void:
 	_place_board()
 	_combat_hud.apply_text_size()
 	Settings.large_text_changed.connect(func(_enabled: bool) -> void: _combat_hud.apply_text_size())
+	Settings.palette_changed.connect(_on_palette_changed)
 	for combatant in _session.state.combatants:
 		var token := TokenView.new()
 		token.setup(combatant, combatant.cell, _session.board.cell_center(combatant.cell))
@@ -605,6 +606,15 @@ func _on_monster_studied(id: StringName) -> void:
 
 
 # --- Affichage -----------------------------------------------------------------
+
+
+## Le plateau, les pions et les pastilles passent aux dessins de la palette
+## (Art) : ils dessinent en code et ne suivent pas seuls leurs images.
+func _on_palette_changed(_id: String) -> void:
+	_session.board.on_palette_changed()
+	_session.initiative_bar.on_palette_changed()
+	for token in _tokens.get_children():
+		(token as CanvasItem).queue_redraw()
 
 
 func _place_board() -> void:

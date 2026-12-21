@@ -210,6 +210,8 @@ var _hovered := CombatState.NO_CELL
 var _hovered_corner := CombatState.NO_CELL
 ## Couches de tuiles déjà créées (le sol, puis les obstacles).
 var _layer_count := 0
+## Planche des tuiles du plateau, qui suit les dessins de la palette (Art).
+var _tile_source: TileSetAtlasSource
 
 
 func setup(encounter: EncounterDef) -> void:
@@ -270,7 +272,8 @@ func _build_tiles() -> void:
 	var tile_set := TileSet.new()
 	tile_set.tile_size = Vector2i(TILE_SIZE, TILE_SIZE)
 	var source := TileSetAtlasSource.new()
-	source.texture = TILES
+	_tile_source = source
+	source.texture = Art.variant(TILES)
 	source.texture_region_size = Vector2i(TILE_SIZE, TILE_SIZE)
 	for coords: Vector2i in FLOOR_TILES + OBSTACLE_TILES + [UNDERGROWTH_TILE, WALL_H_TILE, WALL_V_TILE]:
 		source.create_tile(coords)
@@ -290,6 +293,14 @@ func _build_tiles() -> void:
 				obstacle_layer.set_cell(cell, 0, OBSTACLE_TILES[variant % OBSTACLE_TILES.size()])
 			elif low_walls.has(cell):
 				obstacle_layer.set_cell(cell, 0, _wall_tile(cell))
+
+
+## Les tuiles et les objets au sol passent aux dessins de la palette (Art).
+func on_palette_changed() -> void:
+	if _tile_source != null:
+		_tile_source.texture = Art.variant(TILES)
+	if _items_layer != null:
+		_items_layer.queue_redraw()
 
 
 ## Sol d'une case : nu huit fois sur dix, sinon de l'herbe rase, plus
@@ -467,7 +478,7 @@ func _on_items_layer_draw() -> void:
 			var at := Rect2(corner + Vector2(i * 9, 0), Vector2.ONE * ITEM_SIZE)
 			var item: ItemDef = items[i]
 			if item.ground_icon != null:
-				layer.draw_texture_rect(item.ground_icon, at, false)
+				layer.draw_texture_rect(Art.texture(item.ground_icon), at, false)
 			else:
 				# Pas d'image (l'arc) : un arc tracé.
 				var center := at.get_center()

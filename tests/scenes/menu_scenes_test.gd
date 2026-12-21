@@ -203,7 +203,7 @@ func test_options_screen_sets_the_palette() -> void:
 	var panel: Node = runner.scene().get_node("%OptionsPanel")
 	var palettes := panel.find_children("*", "OptionButton", true, false)[0] as OptionButton
 	assert_int(palettes.item_count).is_equal(Palette.SCREENS.size())
-	assert_str(palettes.get_item_text(palettes.selected)).is_equal(Texts.PALETTE_NAMES[&"cream"])
+	assert_str(palettes.get_item_text(palettes.selected)).is_equal(Texts.PALETTE_NAMES[&"color"])
 	var paper := Palette.SCREENS.keys().find(&"paper")
 	palettes.select(paper)
 	palettes.item_selected.emit(paper)

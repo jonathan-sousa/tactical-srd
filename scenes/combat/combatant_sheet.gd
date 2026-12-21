@@ -191,7 +191,9 @@ func _show_effects(state: CombatState, combatant: Combatant) -> void:
 func _show_attacks(combatant: Combatant, known: bool) -> void:
 	_clear(_attacks)
 	for weapon in combatant.weapons():
-		_attacks.add_child(_text_row(weapon.icon, HudTexts.sheet_attack(combatant, weapon, known), RIGHT_WIDTH))
+		_attacks.add_child(
+			_text_row(Art.texture(weapon.icon), HudTexts.sheet_attack(combatant, weapon, known), RIGHT_WIDTH)
+		)
 
 
 ## Une ligne de `width` px : une image de 32 px (ou rien), puis un texte lié.

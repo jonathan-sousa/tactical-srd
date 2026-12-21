@@ -20,8 +20,13 @@ func test_every_palette_has_a_name_and_two_distinct_colors() -> void:
 		assert_float(contrast).override_failure_message("Palette peu contrastée : %s" % id).is_greater(MIN_CONTRAST)
 
 
-## La première palette est celle du dessin : crème sur noir.
+## La première palette, celle par défaut, est Couleur : les tons du dessin,
+## sans filtre.
 func test_the_default_palette_is_the_drawing_one() -> void:
+	assert_str(String(Palette.SCREENS.keys()[0])).is_equal(String(Palette.COLOR))
+	assert_bool(Palette.is_color("")).is_true()
+	assert_bool(Palette.is_color("inconnue")).is_true()
+	assert_bool(Palette.is_color("cream")).is_false()
 	assert_array(Palette.screen("")).is_equal(PackedColorArray([Palette.PAPER, Palette.INK]))
 	assert_array(Palette.screen("inconnue")).is_equal(Palette.screen(""))
 	assert_array(Palette.screen("amber")).is_equal(PackedColorArray(Palette.SCREENS[&"amber"]))
@@ -30,8 +35,22 @@ func test_the_default_palette_is_the_drawing_one() -> void:
 func test_the_filter_takes_the_chosen_palette() -> void:
 	ScreenFilter.apply_palette("paper")
 	assert_array(ScreenFilter.colors()).is_equal(Palette.screen("paper"))
+	assert_bool(ScreenFilter.is_filtering()).is_true()
+	assert_bool(Art.color).is_false()
 	ScreenFilter.apply_palette("inconnue")
 	assert_array(ScreenFilter.colors()).is_equal(Palette.screen(""))
+
+
+## Couleur : pas de filtre, les dessins en couleur, et les fenêtres gardent
+## les couleurs du thème.
+func test_the_color_palette_lifts_the_filter() -> void:
+	ScreenFilter.apply_palette("color")
+	assert_bool(ScreenFilter.is_filtering()).is_false()
+	assert_bool(Art.color).is_true()
+	var source := ThemeDB.get_project_theme()
+	assert_that(ScreenFilter.window_theme.get_color(&"font_color", &"Label")).is_equal(
+		source.get_color(&"font_color", &"Label")
+	)
 
 
 ## Les fenêtres échappent au filtre : leurs couleurs sont celles de la

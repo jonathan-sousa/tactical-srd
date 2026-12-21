@@ -262,7 +262,7 @@ func _draw() -> void:
 	if combatant == null:
 		return
 	var font := ThemeDB.fallback_font
-	var sprite := combatant.definition.sprite
+	var sprite := Art.texture(combatant.definition.sprite)
 	if sprite != null:
 		_draw_footing()
 		var standing := not combatant.is_down()

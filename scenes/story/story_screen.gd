@@ -299,7 +299,7 @@ func _show_line(index: int) -> void:
 	if Autoplay.enabled:
 		Autoplay.report("%s : %s" % [line.speaker, line.text])
 	_text_label.visible_characters = 0
-	_portrait.texture = line.portrait
+	_portrait.texture = Art.texture(line.portrait)
 	_portrait.visible = line.portrait != null
 	if _cards.has(line):
 		_roll_card.show_roll(_cards[line])
