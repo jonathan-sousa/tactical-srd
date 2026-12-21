@@ -87,3 +87,21 @@ func test_direction_toward_snaps_to_the_nearest_of_eight() -> void:
 	assert_object(Area.direction_toward(ORIGIN, ORIGIN + Vector2i(-1, -3))).is_equal(Vector2i(0, -1))
 	assert_object(Area.direction_toward(ORIGIN, ORIGIN + Vector2i(-2, 2))).is_equal(Vector2i(-1, 1))
 	assert_object(Area.direction_toward(ORIGIN, ORIGIN)).is_equal(Vector2i.ZERO)
+
+
+# --- Sphère ------------------------------------------------------------------
+
+
+## Sommeil : 5 ft de rayon autour d'une intersection, les quatre cases qui
+## la touchent (chacune aux trois quarts dans le cercle).
+func test_a_five_foot_sphere_covers_the_four_cells_around_its_point() -> void:
+	var expected: Array[Vector2i] = [Vector2i(4, 4), Vector2i(5, 4), Vector2i(4, 5), Vector2i(5, 5)]
+	assert_array(_sorted(Area.sphere_cells(5, ORIGIN))).is_equal(_sorted(expected))
+
+
+## 10 ft de rayon : un carré de 4 × 4 cases sans ses coins.
+func test_a_ten_foot_sphere_leaves_out_the_corners() -> void:
+	var cells := Area.sphere_cells(10, ORIGIN)
+	assert_int(cells.size()).is_equal(12)
+	assert_bool(cells.has(Vector2i(3, 3))).is_false()
+	assert_bool(cells.has(Vector2i(3, 4))).is_true()

@@ -549,12 +549,20 @@ const SPELL_EFFECT_ON_HIT: Dictionary[StringName, String] = {
 const AREA_SHAPE_NAMES: Dictionary[Area.Shape, String] = {
 	Area.Shape.CONE: "Cône",
 	Area.Shape.CUBE: "Cube",
+	Area.Shape.SPHERE: "Sphère",
 }
 ## Bulle d'un sort de zone : elle ne trie pas.
 const AREA_ALLIES := "Touche aussi les alliés pris dans la zone."
 ## Visée d'un sort de zone.
 const AREA_AIM_HINT := "%s : pointez une direction, cliquez pour lancer (cliquez sur vous pour annuler)."
 const AREA_NOBODY := "Personne dans la zone."
+## Visée d'une sphère (Sommeil) : le coin de case le plus proche du pointeur
+## en est le centre.
+const SPHERE_AIM_HINT := "%s : pointez le centre de la sphère (un coin de case), cliquez pour lancer (cliquez sur vous pour annuler)."
+## Bulle du sort Sommeil : portée, rayon, sauvegarde et DD.
+const SLEEP_SPELL_LINE := "Sphère de %d ft de rayon (%s), centrée à %s : les ennemis pris dedans font une sauvegarde de %s DD %d. Ratée, ils sont engourdis jusqu'à la fin de leur prochain tour, puis la refont : ratée encore, ils s'endorment. Des dégâts les réveillent. Concentration, une minute au plus."
+## Visée de Sommeil : la chance de chaque ennemi de rater sa sauvegarde.
+const SLEEP_AIM_LINE := "%s : rate sa sauvegarde à %s"
 const MENU_FEATURES := "Capacités"
 const MENU_ACTIONS := "Actions"
 const MENU_BACK := "< %s"

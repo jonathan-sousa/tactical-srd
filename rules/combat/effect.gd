@@ -93,6 +93,13 @@ const BLESSED := &"blessed"
 ## Bouclier de la foi : +2 à la CA (ArmorClass), tant que dure la
 ## Concentration de `source`, le lanceur (voir EffectSpells).
 const SHIELD_OF_FAITH := &"shield_of_faith"
+## Sommeil, sauvegarde ratée (condition Incapacitated) : ni action, ni
+## action bonus, ni réaction, jusqu'à la fin de son prochain tour, où il
+## refait sa sauvegarde (SleepSpell). La source est le lanceur.
+const DROWSY := &"drowsy"
+## Sommeil, seconde sauvegarde ratée (condition Unconscious) : endormi,
+## Combatant.asleep, jusqu'à la fin du sort. La source est le lanceur.
+const ASLEEP := &"asleep"
 
 var id: StringName
 ## Combattant qui subit l'effet.

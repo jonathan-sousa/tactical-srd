@@ -125,6 +125,14 @@ func validate(state: CombatState) -> StringName:
 	# Condition Incapacitated : ni action, ni action bonus, ni réaction.
 	if actor.is_down() and not is_usable_while_incapacitated():
 		return INCAPACITATED
+	# Engourdi par Sommeil (Incapacitated, mais debout) : se déplacer reste
+	# possible.
+	if (
+		Effects.has_effect(state, actor, Effect.DROWSY)
+		and not is_usable_while_incapacitated()
+		and cost(state) != Cost.MOVEMENT
+	):
+		return INCAPACITATED
 	return _validate(state)
 
 

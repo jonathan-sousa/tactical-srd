@@ -36,7 +36,8 @@ static func reason(state: CombatState, caster: Combatant, spell: SpellDef, optio
 		return &""
 	match option:
 		MetamagicFeature.CAREFUL_SPELL:
-			if not spell.has_area():
+			# Sommeil ne vise déjà que les ennemis : rien à épargner.
+			if not spell.has_area() or spell.has_area_effect():
 				return Action.METAMAGIC_UNSUITED
 		MetamagicFeature.QUICKENED_SPELL:
 			if spell.casting_time != SpellDef.CastingTime.ACTION:

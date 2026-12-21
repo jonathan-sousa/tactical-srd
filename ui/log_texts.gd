@@ -140,6 +140,8 @@ static func saving_throw_rolled_line(event: SavingThrowRolledEvent) -> String:
 	var head := "%s tente %s %s" % [event.source.display_name, verb, event.combatant.display_name]
 	if event.reason == AreaSpells.REASON:
 		head = event.combatant.display_name
+	elif event.reason == SleepSpell.REASON:
+		head = "%s, contre Sommeil" % event.combatant.display_name
 	elif Conditions.ON_HIT.has(event.reason):
 		head = "%s, contre l'état %s" % [event.combatant.display_name, EffectTexts.of(event.reason).name]
 	if event.auto_failed:
@@ -721,6 +723,10 @@ static func recovered_line(event: CombatantRecoveredEvent) -> String:
 			"s" if event.hours > 1 else "",
 		]
 	)
+
+
+static func fell_asleep_line(event: CombatantFellAsleepEvent) -> String:
+	return "%s rate encore sa sauvegarde et s'endort : inconscient, à terre." % event.combatant.display_name
 
 
 static func knocked_out_line(event: CombatantKnockedOutEvent) -> String:

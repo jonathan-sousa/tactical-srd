@@ -103,7 +103,23 @@ static func spell_tooltip(state: CombatState, combatant: Combatant, spell: Spell
 	if spell.casting_time != SpellDef.CastingTime.ACTION:
 		kind += " · %s" % Texts.COST_NAMES[CastSpellAction.cost_of(spell)].to_lower()
 	var lines: PackedStringArray = ["%s · composantes %s" % [kind, ", ".join(components)]]
-	if spell.has_area():
+	if spell.has_area_effect():
+		(
+			lines
+			. append(
+				(
+					Texts.SLEEP_SPELL_LINE
+					% [
+						spell.area_feet,
+						Texts.squares(Movement.squares(spell.area_feet)),
+						Texts.squares(Movement.squares(spell.range_feet)),
+						Texts.SAVE_NAMES[spell.save_ability],
+						AreaSpells.save_dc(state, combatant),
+					]
+				)
+			)
+		)
+	elif spell.has_area():
 		lines.append_array(_area_lines(state, combatant, spell))
 	elif spell.is_healing():
 		lines.append(_healing_line(combatant, spell))
@@ -306,6 +322,22 @@ static func area_aim_lines(
 						roundi(AreaSpells.expected_damage(state, caster, spell, target)),
 					]
 				)
+			)
+		)
+	return "\n".join(lines)
+
+
+## Visée de Sommeil : chaque ennemi pris, et sa chance de rater sa
+## première sauvegarde.
+static func sleep_aim_lines(state: CombatState, caster: Combatant, spell: SpellDef, caught: Array[Combatant]) -> String:
+	if caught.is_empty():
+		return Texts.colored(Texts.AREA_NOBODY, Palette.MUTED)
+	var lines: PackedStringArray = []
+	for target in caught:
+		lines.append(
+			(
+				Texts.SLEEP_AIM_LINE
+				% [target.short_name(), Texts.percent(SleepSpell.fail_chance(state, caster, spell, target))]
 			)
 		)
 	return "\n".join(lines)

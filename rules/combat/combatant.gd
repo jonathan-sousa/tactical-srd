@@ -69,6 +69,9 @@ var lethal := true
 ## Assommé : à 1 PV, inconscient (condition Unconscious), sans jet contre
 ## la mort. Se réveille s'il regagne des PV (ou après un repos court).
 var knocked_out := false
+## Endormi par Sommeil (condition Unconscious) : l'effet Effect.ASLEEP le
+## tient à jour (Effects), et `is_down` le compte.
+var asleep := false
 
 
 func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_cell: Vector2i = Vector2i.ZERO) -> void:
@@ -86,10 +89,10 @@ func _init(p_definition: CharacterDef, p_side: Combatant.Side, p_cell: Vector2i 
 	held.assign(p_definition.starting_hands())
 
 
-## Hors de combat : mort, à 0 PV et inconscient, ou assommé (condition
-## Unconscious : Incapacitated, à terre, vitesse 0).
+## Hors de combat : mort, à 0 PV et inconscient, assommé ou endormi
+## (condition Unconscious : Incapacitated, à terre, vitesse 0).
 func is_down() -> bool:
-	return hp <= 0 or dead or knocked_out
+	return hp <= 0 or dead or knocked_out or asleep
 
 
 ## À 0 PV, vivant et pas stabilisé : jets contre la mort à chaque tour.

@@ -101,7 +101,12 @@ static func _healing_rank(spell: SpellDef) -> int:
 ## deux), sans allié.
 static func _area_step(state: CombatState, actor: Combatant, spells: Array[SpellDef]) -> Action:
 	for spell in spells:
-		if not spell.has_area() or not CastSpellAction.cast_reason(state, actor, spell).is_empty():
+		# Sommeil (has_area_effect) : le mode démo ne le lance pas.
+		if (
+			not spell.has_area()
+			or spell.has_area_effect()
+			or not CastSpellAction.cast_reason(state, actor, spell).is_empty()
+		):
 			continue
 		var best := Vector2i.ZERO
 		var best_count := 1

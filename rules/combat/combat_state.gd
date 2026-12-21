@@ -288,7 +288,8 @@ func advance_turn(dice: Dice = null) -> Array[CombatEvent]:
 			effect.expiry = Effect.Expiry.END_OF_SOURCE_TURN
 	# Fin du tour : un caché resté en vue est trouvé.
 	events.append_array(Stealth.reveal_exposed(self))
-	events.append_array(_start_next_turn(dice))
+	# Engourdi par Sommeil, il refait sa sauvegarde avant que le tour passe.
+	events.append_array(SleepSpell.end_turn(self, active(), _start_next_turn, dice))
 	return events
 
 

@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://data/spells/burning_hands.tres" id="35_burning_hands"]
 [ext_resource type="Resource" path="res://data/spells/shield.tres" id="36_shield"]
 [ext_resource type="Resource" path="res://data/spells/thunderwave.tres" id="37_thunderwave"]
+[ext_resource type="Resource" path="res://data/spells/sleep.tres" id="38_sleep"]
 
 [resource]
 script = ExtResource("1_malevir")
@@ -43,7 +44,7 @@ weapon_quantities = Dictionary[StringName, int]({
 species = "Elfe"
 background = "Sage"
 features = Array[ExtResource("20_feature")]([ExtResource("21_spellcas"), ExtResource("24_sorcery"), ExtResource("26_font"), ExtResource("27_metamagic"), ExtResource("22_initiate"), ExtResource("23_senses"), ExtResource("25_fey")])
-spells = Array[ExtResource("30_spell")]([ExtResource("31_fire_bolt"), ExtResource("32_ray_of_frost"), ExtResource("33_shocking_grasp"), ExtResource("34_magic_missile"), ExtResource("35_burning_hands"), ExtResource("36_shield"), ExtResource("37_thunderwave")])
+spells = Array[ExtResource("30_spell")]([ExtResource("31_fire_bolt"), ExtResource("32_ray_of_frost"), ExtResource("33_shocking_grasp"), ExtResource("34_magic_missile"), ExtResource("35_burning_hands"), ExtResource("36_shield"), ExtResource("37_thunderwave"), ExtResource("38_sleep")])
 spellcasting_ability = 5
 weapon_training = Array[StringName]([&"simple"])
 skill_bonuses = Dictionary[StringName, int]({

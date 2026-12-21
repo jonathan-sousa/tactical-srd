@@ -208,6 +208,20 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				"%s n'est plus protégé par le Bouclier de la foi.",
 				"+2 à sa CA, tant que dure la Concentration du lanceur, 10 minutes au plus.",
 			),
+			Effect.DROWSY:
+			_entry(
+				"Engourdi",
+				"%s, engourdi par Sommeil : ni action, ni réaction jusqu'à la fin de son prochain tour.",
+				"%s n'est plus engourdi.",
+				"ni action, ni action bonus, ni réaction (condition Neutralisé) ; il peut se déplacer. À la fin de son prochain tour, il refait sa sauvegarde : ratée, il s'endort (Sommeil). Des dégâts le réveillent.",
+			),
+			Effect.ASLEEP:
+			_entry(
+				"Endormi",
+				"%s s'endort.",
+				"%s se réveille.",
+				"inconscient jusqu'à la fin du sort (Sommeil) : à terre, les attaques contre lui ont l'avantage, critiques au contact. Des dégâts le réveillent.",
+			),
 			Effect.FRIGHTENED:
 			_entry(
 				"Effrayé",

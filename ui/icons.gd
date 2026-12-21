@@ -72,6 +72,8 @@ const EFFECT_INDEX: Dictionary[StringName, int] = {
 	Effect.FRIGHTENED: 18,
 	Effect.BLESSED: 19,
 	Effect.SHIELD_OF_FAITH: 20,
+	Effect.DROWSY: 21,
+	Effect.ASLEEP: 22,
 }
 
 static var _cache: Dictionary[StringName, Texture2D] = {}

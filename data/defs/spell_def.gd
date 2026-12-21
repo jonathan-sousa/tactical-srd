@@ -50,8 +50,9 @@ enum CastingTime { ACTION, BONUS_ACTION, REACTION }
 ## Effect.SHOCKED), vide s'il n'y en a pas. Sa durée est une règle de
 ## SpellAttacks.
 @export var effect_on_hit: StringName = &""
-## Zone d'effet qui part du lanceur (SRD « Areas of Effect ») : sa forme et
-## sa taille en pieds ; 0 pour un sort sans zone.
+## Zone d'effet (SRD « Areas of Effect ») : sa forme et sa taille en pieds
+## (le rayon d'une sphère) ; 0 pour un sort sans zone. Un cône et un cube
+## partent du lanceur ; une sphère est centrée sur un point à portée.
 @export var area_shape: Area.Shape = Area.Shape.CONE
 @export var area_feet: int = 0
 ## Sauvegarde des créatures dans la zone, contre le DD des sorts du lanceur
@@ -74,6 +75,9 @@ enum CastingTime { ACTION, BONUS_ACTION, REACTION }
 ## Concentration du lanceur (Bénédiction : Effect.BLESSED, voir BlessSpell) ;
 ## vide pour un autre sort. Le nombre de cibles est celui des fléchettes.
 @export var target_effect: StringName = &""
+## Effet posé par un sort de zone sur une sauvegarde ratée, à la place de
+## dégâts (Sommeil : Effect.DROWSY, voir SleepSpell) ; vide pour un autre.
+@export var area_effect: StringName = &""
 ## Durée de la Concentration en rounds (une minute : 10), 0 pour un sort
 ## sans Concentration.
 @export var concentration_rounds: int = 0
@@ -94,6 +98,11 @@ func has_attack_roll() -> bool:
 
 func has_area() -> bool:
 	return area_feet > 0
+
+
+## Un sort de zone qui endort au lieu de blesser (voir SleepSpell).
+func has_area_effect() -> bool:
+	return has_area() and not area_effect.is_empty()
 
 
 ## Une créature visée fait une sauvegarde (voir SaveSpells).

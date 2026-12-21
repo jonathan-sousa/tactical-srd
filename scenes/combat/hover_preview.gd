@@ -250,6 +250,9 @@ func _hover_healing_target(spell: SpellDef, target: Combatant) -> void:
 ## rater sa sauvegarde et ses dégâts moyens (AreaSpells).
 func _hover_area(cell: Vector2i) -> void:
 	var spell := session.magic_spell
+	if spell.has_area_effect():
+		_hover_sphere(cell)
+		return
 	hud.set_hint(Texts.AREA_AIM_HINT % spell.display_name)
 	var direction := Area.direction_toward(session.player.cell, cell)
 	if direction == Vector2i.ZERO:
@@ -268,6 +271,34 @@ func _hover_area(cell: Vector2i) -> void:
 	if session.metamagic == MetamagicFeature.CAREFUL_SPELL:
 		spared = Metamagic.careful_targets(session.state, session.player, spell, direction)
 	var body := HudTexts.area_aim_lines(session.state, session.player, spell, caught, spared)
+	var keep: Array[Vector2i] = [session.player.cell]
+	keep.append_array(cells)
+	session.tooltip.keep_clear = _cells_rect(keep)
+	session.tooltip.show_content(spell.display_name, body)
+
+
+## Visée de Sommeil : le coin le plus proche du pointeur centre la sphère ;
+## ses cases s'allument, et la bulle dit qui elle prend (ou pourquoi ce
+## centre est refusé).
+func _hover_sphere(cell: Vector2i) -> void:
+	var spell := session.magic_spell
+	hud.set_hint(Texts.SPHERE_AIM_HINT % spell.display_name)
+	if cell == session.player.cell:
+		session.board.area_cells = []
+		_set_cursor(Input.CURSOR_ARROW)
+		return
+	var point := session.board.corner_toward(cell)
+	var cells := SleepSpell.cells(session.state, spell, point)
+	session.board.area_cells = cells
+	var reason := SleepSpell.validate_point(session.state, session.player, spell, point)
+	_set_cursor(Input.CURSOR_POINTING_HAND if reason.is_empty() else Input.CURSOR_FORBIDDEN)
+	var caught: Array[Combatant] = []
+	for target in SleepSpell.targets(session.state, session.player, spell, point):
+		if not Stealth.is_hidden_from(session.state, target, session.player):
+			caught.append(target)
+	var body := HudTexts.sleep_aim_lines(session.state, session.player, spell, caught)
+	if not reason.is_empty():
+		body = HudTexts.refusal(reason)
 	var keep: Array[Vector2i] = [session.player.cell]
 	keep.append_array(cells)
 	session.tooltip.keep_clear = _cells_rect(keep)

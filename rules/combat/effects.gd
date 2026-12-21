@@ -39,6 +39,8 @@ static func add_effect(state: CombatState, effect: Effect) -> void:
 	else:
 		remove_effect(state, effect.target, effect.id)
 	state.effects.append(effect)
+	if effect.id == Effect.ASLEEP:
+		effect.target.asleep = true
 
 
 ## Effet de ce nom sur ce combattant, ou `null`.
@@ -61,6 +63,7 @@ static func has_effect_from(state: CombatState, combatant: Combatant, id: String
 static func remove_effect_from(state: CombatState, combatant: Combatant, id: StringName, source: Combatant) -> bool:
 	for i in state.effects.size():
 		if state.effects[i].target == combatant and state.effects[i].id == id and state.effects[i].source == source:
+			ended(state.effects[i])
 			state.effects.remove_at(i)
 			return true
 	return false
@@ -70,6 +73,7 @@ static func remove_effect_from(state: CombatState, combatant: Combatant, id: Str
 static func remove_effect(state: CombatState, combatant: Combatant, id: StringName) -> bool:
 	for i in state.effects.size():
 		if state.effects[i].target == combatant and state.effects[i].id == id:
+			ended(state.effects[i])
 			state.effects.remove_at(i)
 			return true
 	return false
@@ -90,6 +94,7 @@ static func expire_effects(state: CombatState, source: Combatant, expiry: Effect
 	var kept: Array[Effect] = []
 	for effect in state.effects:
 		if effect.source == source and effect.expiry == expiry:
+			ended(effect)
 			events.append(EffectEndedEvent.new(effect.target, effect.id))
 		else:
 			kept.append(effect)
@@ -104,6 +109,7 @@ static func expire_rounds(state: CombatState, source: Combatant) -> Array[Combat
 	var kept: Array[Effect] = []
 	for effect in state.effects:
 		if effect.source == source and effect.expiry == Effect.Expiry.ROUND_REACHED and state.round >= effect.value:
+			ended(effect)
 			events.append(EffectEndedEvent.new(effect.target, effect.id))
 		else:
 			kept.append(effect)
@@ -125,4 +131,19 @@ static func assist_for(state: CombatState, combatant: Combatant, skill: StringNa
 static func remove_all_of(state: CombatState, combatant: Combatant) -> void:
 	for effect: Effect in state.effects.duplicate():
 		if effect.target == combatant or effect.source == combatant:
+			ended(effect)
 			state.effects.erase(effect)
+
+
+## Retire `effect`, déjà trouvé (la Concentration retire ceux de son sort).
+static func remove(state: CombatState, effect: Effect) -> void:
+	ended(effect)
+	state.effects.erase(effect)
+
+
+## Ce qui suit la fin d'un effet, par où qu'il finisse : l'effet endormi
+## (Sommeil) tient à jour Combatant.asleep, que `is_down` lit sans l'état
+## du combat.
+static func ended(effect: Effect) -> void:
+	if effect.id == Effect.ASLEEP:
+		effect.target.asleep = false

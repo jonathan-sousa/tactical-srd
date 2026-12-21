@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/spell_def.gd" id="1_spell"]
+
+[resource]
+script = ExtResource("1_spell")
+id = &"sleep"
+display_name = "Sommeil"
+verbal = true
+somatic = true
+level = 1
+range_feet = 60
+darts = 0
+darts_per_level = 0
+damage_dice = ""
+area_shape = 2
+area_feet = 5
+save_ability = 4
+area_effect = &"drowsy"
+concentration_rounds = 10

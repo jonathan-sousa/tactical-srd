@@ -199,11 +199,15 @@ var ground_items: Dictionary[Vector2i, Array] = {}:
 		ground_items = value
 		if _items_layer != null:
 			_items_layer.queue_redraw()
+## Visée d'une sphère (Sommeil) : le survol suit aussi le coin de case le
+## plus proche du pointeur (voir `corner_toward`).
+var tracks_corners := false
 ## Calque des armes au sol, au-dessus des pions : une épée lâchée par un
 ## combattant à terre reste visible.
 var _items_layer: Node2D
 
 var _hovered := CombatState.NO_CELL
+var _hovered_corner := CombatState.NO_CELL
 ## Couches de tuiles déjà créées (le sol, puis les obstacles).
 var _layer_count := 0
 
@@ -329,6 +333,16 @@ func cell_center(cell: Vector2i) -> Vector2:
 	return Vector2(cell) * cell_size + Vector2.ONE * cell_size / 2.0
 
 
+## Intersection de la grille (le coin haut-gauche de la case de même
+## numéro) la plus proche du pointeur, s'il est sur `cell` ; sinon le coin
+## haut-gauche de `cell` (un clic simulé, sans pointeur).
+func corner_toward(cell: Vector2i) -> Vector2i:
+	var local := get_local_mouse_position() / cell_size
+	if Vector2i(local.floor()) != cell:
+		return cell
+	return Vector2i(local.round())
+
+
 func _cell_under_mouse() -> Vector2i:
 	# get_local_mouse_position() tient compte de la position du plateau et
 	# de la mise à l'échelle de la fenêtre.
@@ -343,7 +357,9 @@ func _cell_under_mouse() -> Vector2i:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var cell := _cell_under_mouse()
-		if cell != _hovered:
+		var corner := Vector2i((get_local_mouse_position() / cell_size).round())
+		if cell != _hovered or (tracks_corners and corner != _hovered_corner):
+			_hovered_corner = corner
 			_hovered = cell
 			queue_redraw()
 			cell_hovered.emit(cell)
