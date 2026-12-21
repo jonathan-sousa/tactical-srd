@@ -2,8 +2,9 @@
 ## l'arrivée sur les quais, la presse, la défaite qui mène à la cale, l'offre
 ## d'Egil, ses réponses, la Plume du Lettré, puis l'enquête (la maison de
 ## Lucius, le Bloody Vengeance, le temple) et les Boucliers jaunes. Partie
-## III : les deux pistes, la maison murée, la cave à vin, le carrefour et la
-## grotte des hommes-serpents.
+## III : les deux pistes, la maison murée, la cave à vin, le carrefour, la
+## grotte des hommes-serpents, la salle d'initiation, le trésor et la
+## bibliothèque.
 extends GdUnitTestSuite
 
 var _registry: DataRegistry
@@ -451,6 +452,34 @@ func test_the_treasury_and_its_chests() -> void:
 	for effect in _campaign.passage(&"chests_smashed").effects:
 		smashed.append(effect.item.id if effect.item != null else &"")
 	assert_array(smashed).not_contains([&"potion_of_healing"])
+
+
+## Scène 16 : la bibliothèque de Milos, une fois ; Thorgrim peut lire le
+## Livre de l'Innommable (sauvegarde de Sagesse DD 15, 2d6 dégâts
+## psychiques), et la lettre de N'Tal rejoint les aides de jeu.
+func test_the_library_and_the_letter_of_ntal() -> void:
+	var run := _start()
+	run.enter(&"part_two_end")
+	run.rest_pending = false
+	run.long_rest_pending = false
+	run.enter(&"north_corridor")
+	assert_array(_targets(run)).contains(["library"])
+	run.enter(&"library")
+	assert_array(_targets(run)).contains_exactly(["unspeakable_book", "library_desk"])
+	var book := _campaign.passage(&"unspeakable_book").effects[0]
+	assert_int(book.kind).is_equal(StoryEffect.Kind.SAVING_THROW)
+	assert_int(book.ability).is_equal(Abilities.Ability.WISDOM)
+	assert_int(book.dc).is_equal(15)
+	assert_str(book.damage).is_equal("2d6")
+	assert_int(book.damage_type).is_equal(DamageType.Type.PSYCHIC)
+	assert_str(book.to).is_equal("thorgrim_lvl2")
+	assert_str(_campaign.passage(&"unspeakable_book").choices[0].target).is_equal("library_desk")
+	run.enter(&"library_desk")
+	assert_array(run.handouts).contains([&"ntal_letter"])
+	assert_array(_targets(run)).contains_exactly(["north_corridor"])
+	run.enter(&"north_corridor")
+	assert_array(_targets(run)).contains(["library_after"])
+	assert_array(_targets(run)).not_contains(["library"])
 
 
 func _start() -> StoryRun:

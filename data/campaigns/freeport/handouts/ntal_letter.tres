@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HandoutDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/handout_def.gd" id="1_handout"]
+
+[resource]
+script = ExtResource("1_handout")
+id = &"ntal_letter"
+title = "La lettre de N'Tal"
+text = "Nos préparatifs sont presque achevés. Nous arriverons à Freeport comme prévu. Veillez à ce que tout soit prêt pour nous. La Confrérie compte sur vous.
+
+N'Tal"

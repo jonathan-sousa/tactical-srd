@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Resource" path="res://data/campaigns/freeport/handouts/ntal_letter.tres" id="9_res1"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Les autres livres ont mille ans, parfois plus, et la plupart sont écrits dans des langues mortes depuis aussi longtemps. Les rares titres lisibles invitent à passer son chemin : Le Culte du Cœur sanglant, Le Rejeton des âges, La Renaissance des Anciens. Ils vaudraient une fortune auprès des bonnes personnes ; les proposer attirerait l'attention des mauvaises."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Sur le bureau, trois lettres. Deux sont des comptes rendus sur la construction du phare de Drac. La troisième, brève, va droit au but. Elle est signée N'Tal : ce temple n'est pas le seul repaire de la secte."
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+flag = &"library_searched"
+
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("3_effect")
+kind = 8
+handout = ExtResource("9_res1")
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Retourner dans le couloir"
+target = &"north_corridor"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"library_desk"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1"), SubResource("Effect_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])
