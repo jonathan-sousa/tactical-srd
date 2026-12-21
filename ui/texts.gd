@@ -82,7 +82,7 @@ const CREDITS_ASSETS_LINES: Array[String] = [
 	"Pions et portraits : 1-Bit Doomsphere Charset, Doomland Kit et Doomhold Kit, par B77345-100 (OpenGameArt), licence CC0 ; recolorés pour ce jeu.",
 	"Décor du plateau, icônes des actions et des effets : 1-Bit Pack, par Kenney (www.kenney.nl), licence CC0.",
 	"Décor du plateau en couleur : Tiny Town, par Kenney (www.kenney.nl), licence CC0.",
-	"Armes au sol et icône du jeu : Tiny Dungeon, par Kenney (www.kenney.nl), licence CC0.",
+	"Pions et portraits en couleur, armes au sol et icône du jeu : Tiny Dungeon, par Kenney (www.kenney.nl), licence CC0.",
 	"Police des titres : Press Start 2P, © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (texte ci-dessous).",
 	"Police du texte : Silkscreen, © 2001 The Silkscreen Project Authors, SIL Open Font License 1.1 (texte ci-dessous).",
 	"Police des textes longs : Pixel Operator, par Jayvee Enaguas, licence CC0.",
