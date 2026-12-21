@@ -23,6 +23,9 @@ static func intent(action: Action) -> String:
 		return MOVE
 	if action is HelpAction:
 		return "%s %s" % [HELP, (action as HelpAction).target.short_name()]
+	if action is DivineSparkAction:
+		var spark := action as DivineSparkAction
+		return "%s sur %s" % [Texts.ACTION_NAMES[DivineSparkAction.ID], spark.target.short_name()]
 	if action is StandardAction:
 		return Texts.ACTION_NAMES[(action as StandardAction).kind]
 	if action is InteractAction:
@@ -61,4 +64,6 @@ static func intent_cells(action: Action) -> Array[Vector2i]:
 		return [(action as MoveAction).destination]
 	if action is HelpAction:
 		return [(action as HelpAction).target.cell]
+	if action is DivineSparkAction:
+		return [(action as DivineSparkAction).target.cell]
 	return []

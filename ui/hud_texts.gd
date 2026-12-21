@@ -26,6 +26,21 @@ static func action_description(state: CombatState, combatant: Combatant, id: Str
 			if surge == null:
 				return ""
 			return text % surge.uses_at(combatant.definition.level)
+		DivineSparkAction.ID:
+			var channel := combatant.definition.feature(Feature.CHANNEL_DIVINITY)
+			if channel == null:
+				return ""
+			return (
+				text
+				% [
+					DivineSparkAction.RANGE_FEET,
+					Texts.squares(DivineSparkAction.RANGE_FEET / Movement.FEET_PER_SQUARE),
+					_spaced(DivineSparkAction.expression(combatant)),
+					AreaSpells.save_dc(state, combatant),
+					channel.uses_at(combatant.definition.level),
+					channel.short_rest_regain,
+				]
+			)
 		InnateSorceryAction.ID:
 			var sorcery := combatant.definition.feature(Feature.INNATE_SORCERY)
 			if sorcery == null:

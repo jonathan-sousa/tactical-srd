@@ -137,6 +137,7 @@ func _register_handlers() -> void:
 				SaveSpellCastEvent: _on_save_spell_cast,
 				SpellDamageRolledEvent: _on_spell_damage_rolled,
 				SpellHealedEvent: _on_spell_healed,
+				DivineSparkUsedEvent: _on_divine_spark_used,
 				PotionDrunkEvent: _on_potion_drunk,
 				ShieldCastEvent: _on_shield_cast,
 				BlessCastEvent: _on_bless_cast,
@@ -419,6 +420,26 @@ func _on_combatant_healed(event: CombatantHealedEvent) -> void:
 ## créature reste à terre : son effet le dit).
 func _on_spell_healed(event: SpellHealedEvent) -> void:
 	var line := LogTexts.spell_healed_line(event)
+	_log.add_line(line, LOG_HEAL_COLOR)
+	_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
+	_float(_tokens[event.target].position, "+%d" % event.amount, FLOAT_HEAL_COLOR)
+	AudioManager.play(AudioManager.HEAL)
+	if event.woke():
+		await _tokens[event.target].rise()
+	_tokens[event.target].refresh()
+	view_changed.emit()
+
+
+## Étincelle divine : des soins, comme un sort de soins ; contre un ennemi,
+## la ligne annonce les dégâts, que la sauvegarde puis les dégâts suivent.
+func _on_divine_spark_used(event: DivineSparkUsedEvent) -> void:
+	var line := LogTexts.divine_spark_used_line(event)
+	if not event.healing:
+		_log.add_line(line)
+		_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
+		AudioManager.play(AudioManager.SWING)
+		view_changed.emit()
+		return
 	_log.add_line(line, LOG_HEAL_COLOR)
 	_roll_card.show_roll(RollCardTexts.line_only(line, _is_ours(event.combatant)))
 	_float(_tokens[event.target].position, "+%d" % event.amount, FLOAT_HEAL_COLOR)

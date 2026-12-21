@@ -6,6 +6,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Ajouté
 
+- Conduit divin, la capacité de niveau 2 du Clerc, et son Étincelle divine : par son action, Thorgrim rend 1d8 + 3 PV à un allié à 30 ft, ou inflige autant de dégâts radiants à un ennemi (sauvegarde de Constitution, la moitié si elle est réussie). Deux utilisations ; un repos court en rend une. Bouton dans Capacités, touche 7, puis on clique la cible. En mode démo, Thorgrim s'en sert pour relever un allié mourant quand Mot de guérison ne peut pas partir.
 - Ruse (Cunning Action), la capacité de niveau 2 du Roublard : Alaina fonce, se désengage ou se cache par son action bonus, et garde son action. Les boutons Foncer, Se désengager et Se cacher prennent l'action bonus tant qu'elle reste, puis l'action du tour. En mode démo, elle s'en sert comme le gobelin de sa Fuite agile : se cacher avant d'attaquer, se désengager avant de reculer.
 - Esprit tactique (Tactical Mind), l'autre capacité de niveau 2 du Guerrier : quand Rollo rate un test de caractéristique, en combat ou dans le récit, il peut y ajouter 1d10 ; une utilisation de Second souffle n'est dépensée que si le test réussit alors. « Décider pour moi » et le mode démo l'ajoutent toujours.
 - Fougue (Action Surge), la capacité de niveau 2 du Guerrier : une fois son action prise, Rollo en prend une de plus ce tour-ci, sauf l'action Magie ; un repos court la rend. Bouton dans Capacités, touche U. En mode démo, il s'en sert pour frapper encore.
@@ -18,6 +19,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ### Technique
 
+- `DivineSparkAction` (enregistrée `divine_spark`), `DivineSparkUsedEvent`, `Feature.CHANNEL_DIVINITY` ; la visée `CombatSession.TargetingMode.DIVINE_SPARK`.
 - `TacticalMindFeature`, `TacticalMindWindow`, `UseTacticalMindAction` et `DeclineTacticalMindAction` (enregistrées `use_tactical_mind`, `decline_tactical_mind`), `TacticalMindUsedEvent` ; `D20Test.add_tactical_mind`, `StoryTest.Question.TACTICAL_MIND`.
 - `ActionSurgeAction` (enregistrée `action_surge`), `ActionSurgedEvent`, `CombatState.surged`, et deux codes de refus : `ACTION_NOT_USED`, `SURGED_ACTION_NOT_MAGIC`.
 - `StoryEffect.Kind.LEVEL_UP` (avec `StoryEffect.character`, la fiche du niveau suivant) et `PartyMember.level_up` : un personnage change de fiche ; `StoryRun.definitions` suit, et `GameState.party_definitions()` rend celles de la partie, que le combat du récit reprend. Une sauvegarde relit la fiche de niveau 2 par la campagne (`CampaignDef.sheet_of`) : son format ne change pas.

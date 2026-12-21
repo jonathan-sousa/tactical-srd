@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Feature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/feature.gd" id="1_feature"]
+
+[resource]
+script = ExtResource("1_feature")
+id = &"channel_divinity"
+display_name = "Conduit divin"
+description = "l'Étincelle divine : 1d8 + Sagesse, des PV rendus à un allié ou des dégâts à un ennemi, à 9 m ; un repos court rend une utilisation."
+uses = 2
+short_rest_regain = 1

@@ -21,7 +21,7 @@ extends RefCounted
 ## - AREA : la direction d'un sort de zone (`magic_spell`), montrée par la
 ##   case survolée.
 ## NONE : un clic agit normalement (déplacement, attaque).
-enum TargetingMode { NONE, HELP, STUDY, INFLUENCE, MAGIC, READY_CELL, AREA, POTION }
+enum TargetingMode { NONE, HELP, STUDY, INFLUENCE, MAGIC, READY_CELL, AREA, POTION, DIVINE_SPARK }
 
 # --- État du combat -------------------------------------------------------------
 

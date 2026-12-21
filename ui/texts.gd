@@ -212,6 +212,7 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	SecondWindAction.ID: SECOND_WIND,
 	InnateSorceryAction.ID: "Sorcellerie innée",
 	ActionSurgeAction.ID: "Fougue",
+	DivineSparkAction.ID: "Étincelle divine",
 	SearchAction.ID: "Chercher",
 	StandUpAction.ID: "Se relever",
 	HideAction.ID: "Se cacher",
@@ -239,6 +240,8 @@ const ACTION_DESCRIPTIONS: Dictionary[StringName, String] = {
 	"Pendant une minute (10 rounds) : avantage à vos attaques de sort, +1 au DD de vos sorts (%d). %d utilisations ; un repos long les rend.",
 	ActionSurgeAction.ID:
 	"Une action de plus ce tour-ci, sauf l'action Magie. %d utilisation ; un repos court la rend.",
+	DivineSparkAction.ID:
+	"Conduit divin, à %d ft (%s) : %s PV rendus à un allié, ou autant de dégâts radiants à un ennemi (sauvegarde de Constitution DD %d, la moitié si elle est réussie). %d utilisations ; un repos court en rend %d.",
 	SearchAction.ID: "Perception contre la Discrétion de chaque ennemi caché : atteinte, il est trouvé.",
 	StandUpAction.ID: "Coûte la moitié de votre vitesse (%s).",
 	HideAction.ID: "Discrétion contre DD 15, hors de vue de tout ennemi.",
@@ -622,6 +625,7 @@ const FLOAT_SURRENDERED := "Se rend !"
 ## Fiche d'un monstre pas encore étudié : ce qui reste caché.
 const SHEET_UNKNOWN := "Inconnu : l'action Étudier (Intelligence (Arcanes) DD 10) révèle ses PV, ses attaques et ses capacités."
 const STUDY_ARMED_HINT := "Étudier : cliquez un ennemi en vue (clic ailleurs pour annuler)."
+const DIVINE_SPARK_ARMED_HINT := "Étincelle divine : cliquez un allié à soigner ou un ennemi à frapper (clic ailleurs pour annuler)."
 const POTION_ARMED_HINT := "Potion : cliquez vous-même ou une créature au contact (clic ailleurs pour annuler)."
 const PREVIEW_STUDY := "Ennemis à étudier entourés."
 

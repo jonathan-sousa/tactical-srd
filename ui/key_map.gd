@@ -5,7 +5,7 @@ class_name KeyMap
 extends RefCounted
 
 ## Touches fixes des actions : la même touche pour le même geste, quel que
-## soit le personnage (7 : l'action bonus propre à sa classe).
+## soit le personnage (7 : la capacité propre à sa classe).
 const ACTION_KEYS: Dictionary[StringName, Key] = {
 	StandardAction.DASH: KEY_1,
 	StandardAction.DISENGAGE: KEY_2,
@@ -15,6 +15,7 @@ const ACTION_KEYS: Dictionary[StringName, Key] = {
 	HelpAction.ID: KEY_6,
 	SecondWindAction.ID: KEY_7,
 	InnateSorceryAction.ID: KEY_7,
+	DivineSparkAction.ID: KEY_7,
 	# Seul le Guerrier l'a, et son 7 est Second souffle.
 	ActionSurgeAction.ID: KEY_U,
 	StandUpAction.ID: KEY_8,

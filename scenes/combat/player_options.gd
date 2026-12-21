@@ -265,6 +265,23 @@ static func study_targets(session: CombatSession) -> Array[StudyAction]:
 	return found
 
 
+## Étincelles divines possibles maintenant, une par créature à viser.
+static func divine_spark_targets(session: CombatSession) -> Array[DivineSparkAction]:
+	var found: Array[DivineSparkAction] = []
+	for combatant in session.state.combatants:
+		var spark := DivineSparkAction.new(session.player, combatant)
+		if spark.validate(session.state).is_empty():
+			found.append(spark)
+	return found
+
+
+## Pour le bouton Étincelle divine : une action valide s'il y en a, sinon
+## une action refusée avec sa raison (action prise, plus d'utilisation…).
+static func divine_spark_for_button(session: CombatSession) -> Action:
+	var sparks := divine_spark_targets(session)
+	return sparks[0] if not sparks.is_empty() else DivineSparkAction.new(session.player, null)
+
+
 ## Pour le bouton Étudier : une action valide s'il y en a, sinon une
 ## action refusée avec sa raison (action prise, tous connus…).
 static func study_for_button(session: CombatSession) -> Action:

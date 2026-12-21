@@ -802,6 +802,37 @@ static func combatant_healed_line(event: CombatantHealedEvent) -> String:
 	)
 
 
+## « Thorgrim lance une Étincelle divine sur Rollo (Conduit divin) : +9 PV
+## (6 + 3), 14 PV. » ; sur un ennemi : « … : 9 dégâts radiants (6 + 3),
+## sauvegarde de Constitution DD 13 pour la moitié. »
+static func divine_spark_used_line(event: DivineSparkUsedEvent) -> String:
+	var head := (
+		"%s lance une %s sur %s (%s)"
+		% [
+			event.combatant.display_name,
+			Texts.ACTION_NAMES[DivineSparkAction.ID],
+			event.target.display_name,
+			Texts.feature_short_name(event.combatant.definition.feature(Feature.CHANNEL_DIVINITY)),
+		]
+	)
+	if event.healing:
+		var line := "%s : +%d PV (%s), %d PV." % [head, event.amount, damage_detail(event.roll), event.hp_after]
+		if event.woke():
+			line += " %s reprend connaissance, à terre." % event.target.display_name
+		return line
+	return (
+		"%s : %d dégâts %s (%s), sauvegarde de %s DD %d pour la moitié."
+		% [
+			head,
+			maxi(0, event.roll.total),
+			Texts.damage_type(event.damage_type),
+			damage_detail(event.roll),
+			Texts.SAVE_NAMES[Abilities.Ability.CONSTITUTION],
+			event.dc,
+		]
+	)
+
+
 ## « Ensorceleur lance Bouclier (réaction, emplacement de niveau 1) : CA 16
 ## jusqu'à son prochain tour. Reste 1 emplacement. »
 static func shield_cast_line(event: ShieldCastEvent) -> String:
