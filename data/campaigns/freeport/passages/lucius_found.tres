@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Derrière l'autel, caché à la vue, un homme est ligoté. Lucius. La torture l'a laissé inconscient, le souffle court, le corps couvert de plaies. Il ne tiendra pas longtemps sans soins."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Panser ses plaies"
+skill = &"medicine"
+dc = 10
+success_passage = &"lucius_awake"
+failure_passage = &"lucius_failing"
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("4_choice")
+text = "Thorgrim prie sur lui (un sort de soins)"
+target = &"lucius_awake"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"lucius_found"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1"), SubResource("Choice_2")])

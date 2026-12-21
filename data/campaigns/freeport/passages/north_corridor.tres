@@ -55,7 +55,7 @@ target = &"library_after"
 [sub_resource type="Resource" id="Choice_5"]
 script = ExtResource("4_choice")
 text = "Ouvrir la porte double"
-target = &"part_three_pause"
+target = &"unspeakable_temple"
 
 [sub_resource type="Resource" id="Choice_6"]
 script = ExtResource("4_choice")
