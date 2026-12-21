@@ -519,7 +519,7 @@ static func feature(id: StringName) -> Feature:
 			cleric_initiate.uses = 1
 			cleric_initiate.spell = cure_wounds()
 			built = cleric_initiate
-		&"hold_person_per_day", &"pact_blade":
+		&"hold_person_per_day", &"command_per_day", &"pact_blade":
 			built = MilosFixtures.feature(id)
 		Feature.MAGIC_INITIATE_WIZARD:
 			var wizard_initiate := MagicInitiateFeature.new()

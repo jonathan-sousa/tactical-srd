@@ -1,4 +1,4 @@
-## Ce que Milos (Mort à Freeport, scène 18) apporte au moteur : son sort et sa
+## Ce que Milos (Mort à Freeport, scène 18) apporte au moteur : ses sorts et sa
 ## lame, et les capacités qui les portent, construits dans le code et
 ## conformes à leurs fiches (ce que vérifie fixtures_parity_test). Sans
 ## dépendance aux autres aides : Fixtures.feature s'en sert.
@@ -14,6 +14,11 @@ static func feature(id: StringName) -> Feature:
 			hold.uses = 1
 			hold.spell = hold_person()
 			built = hold
+		&"command_per_day":
+			var command_feature := MagicInitiateFeature.new()
+			command_feature.uses = 2
+			command_feature.spell = command()
+			built = command_feature
 		&"pact_blade":
 			var rider := WeaponRiderFeature.new()
 			rider.weapon = pact_blade()
@@ -43,6 +48,24 @@ static func hold_person() -> SpellDef:
 	spell.save_effect = Effect.PARALYZED
 	spell.target_creature_type = CharacterDef.HUMANOID
 	spell.concentration_rounds = 10
+	return spell
+
+
+## Injonction, conforme à data/spells/command.tres : niveau 1, 60 ft,
+## verbale, sauvegarde de Sagesse ou l'ordre « à plat ventre ».
+static func command() -> SpellDef:
+	var spell := SpellDef.new()
+	spell.id = &"command"
+	spell.display_name = "Injonction"
+	spell.somatic = false
+	spell.level = 1
+	spell.range_feet = 60
+	spell.darts = 1
+	spell.darts_per_level = 0
+	spell.damage_dice = ""
+	spell.targeted = true
+	spell.save_ability = Abilities.Ability.WISDOM
+	spell.save_effect = Effect.COMMANDED
 	return spell
 
 

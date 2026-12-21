@@ -236,6 +236,13 @@ static func _entries() -> Dictionary[StringName, EffectTexts]:
 				"%s n'est plus paralysé.",
 				"paralysé (Immobilisation de personne) : ni déplacement, ni action, ni réaction ; il rate ses sauvegardes de Force et de Dextérité, les attaques contre lui ont l'avantage, critiques au contact. À la fin de chacun de ses tours, il refait sa sauvegarde de Sagesse.",
 			),
+			Effect.COMMANDED:
+			_entry(
+				"Injonction",
+				"%s reçoit l'Injonction : « À plat ventre ! »",
+				"%s obéit à l'Injonction : il se jette à plat ventre, et son tour s'achève.",
+				"au début de son prochain tour, il se jette à plat ventre (à terre) et son tour s'achève aussitôt (Injonction).",
+			),
 			Effect.FRIGHTENED:
 			_entry(
 				"Effrayé",

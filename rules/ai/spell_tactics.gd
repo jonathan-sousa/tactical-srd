@@ -174,8 +174,10 @@ static func _bless_step(state: CombatState, actor: Combatant, spells: Array[Spel
 	return null
 
 
-## Règle 2 ter : un sort qui neutralise, sur l'ennemi le plus susceptible
-## de rater sa sauvegarde, qui ne l'est pas déjà.
+## Règle 2 ter : un sort qui neutralise (Immobilisation de personne, puis
+## Injonction : l'ordre des sorts de la fiche), sur l'ennemi le plus
+## susceptible de rater sa sauvegarde, qui ne l'est pas déjà et tient
+## encore debout (ni inconscient, ni paralysé).
 static func _control_step(state: CombatState, actor: Combatant, target: Combatant, spells: Array[SpellDef]) -> Action:
 	for spell in spells:
 		if spell.save_effect.is_empty():
@@ -189,7 +191,7 @@ static func _control_step(state: CombatState, actor: Combatant, target: Combatan
 		var best: Combatant = null
 		var best_chance := 0.0
 		for candidate in candidates:
-			if candidate.is_down() or Effects.has_effect(state, candidate, spell.save_effect):
+			if candidate.is_helpless() or Effects.has_effect(state, candidate, spell.save_effect):
 				continue
 			if not CastSpellAction.new(actor, spell, [candidate]).validate(state).is_empty():
 				continue

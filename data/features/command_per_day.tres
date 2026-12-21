@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MagicInitiateFeature" format=3]
+
+[ext_resource type="Script" path="res://rules/features/magic_initiate_feature.gd" id="1_feature"]
+[ext_resource type="Resource" path="res://data/spells/command.tres" id="2_spell"]
+
+[resource]
+script = ExtResource("1_feature")
+id = &"command_per_day"
+display_name = "Injonction (2/jour)"
+short_name = "Injonction"
+description = "lance Injonction deux fois par jour."
+uses = 2
+spell = ExtResource("2_spell")

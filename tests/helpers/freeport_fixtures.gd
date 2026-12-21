@@ -112,8 +112,8 @@ static func milos() -> CharacterDef:
 	spellcasting.id = Feature.SPELLCASTING
 	spellcasting.uses = 0
 	definition.features = [spellcasting]
-	definition.features.append_array(Fixtures.features([&"hold_person_per_day", &"pact_blade"]))
-	definition.spells = [MilosFixtures.hold_person()]
+	definition.features.append_array(Fixtures.features([&"hold_person_per_day", &"command_per_day", &"pact_blade"]))
+	definition.spells = [MilosFixtures.hold_person(), MilosFixtures.command()]
 	definition.spellcasting_ability = Abilities.Ability.WISDOM
 	definition.saving_throws = [Abilities.Ability.WISDOM]
 	return definition
