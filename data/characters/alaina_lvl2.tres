@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/features/sneak_attack.tres" id="22_sneak_at"]
 [ext_resource type="Resource" path="res://data/features/skilled.tres" id="23_skilled"]
 [ext_resource type="Resource" path="res://data/features/heroic_inspiration.tres" id="24_heroic_i"]
+[ext_resource type="Resource" path="res://data/features/cunning_action.tres" id="25_cunning"]
 
 [resource]
 script = ExtResource("1_alaina")
@@ -36,7 +37,7 @@ weapon_quantities = Dictionary[StringName, int]({
 held_at_start = Array[ExtResource("2_alaina")]([ExtResource("3_shortsword"), ExtResource("3_shortsword")])
 species = "Humaine"
 background = "Criminelle"
-features = Array[ExtResource("20_feature")]([ExtResource("21_alert"), ExtResource("22_sneak_at"), ExtResource("23_skilled"), ExtResource("24_heroic_i")])
+features = Array[ExtResource("20_feature")]([ExtResource("21_alert"), ExtResource("22_sneak_at"), ExtResource("25_cunning"), ExtResource("23_skilled"), ExtResource("24_heroic_i")])
 weapon_training = Array[StringName]([&"simple", &"martial_finesse_or_light"])
 weapon_masteries = Array[StringName]([&"shortsword", &"light_crossbow"])
 skill_bonuses = Dictionary[StringName, int]({

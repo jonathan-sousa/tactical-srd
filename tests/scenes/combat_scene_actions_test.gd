@@ -494,3 +494,19 @@ func test_a_ten_by_ten_room_keeps_64_px_cells() -> void:
 
 func _cost_box(button: Button) -> CostBox:
 	return button.get_node("Right/CostBox")
+
+
+## Ruse : Foncer prend l'action bonus tant qu'elle reste, puis l'action du
+## tour.
+func test_cunning_action_dashes_with_the_bonus_action_first() -> void:
+	await _start_party([&"alaina_lvl2"], [20, 1])
+	var dash := _action_button(StandardAction.DASH)
+	assert_str(_cost_box(dash).letter).is_equal(Texts.COST_LETTERS[Action.Cost.BONUS_ACTION])
+	dash.pressed.emit()
+	await _settle()
+	assert_bool(_state().bonus_action_used).is_true()
+	assert_bool(_state().action_used).is_false()
+	assert_str(_cost_box(dash).letter).is_equal(Texts.COST_LETTERS[Action.Cost.ACTION])
+	dash.pressed.emit()
+	await _settle()
+	assert_bool(_state().action_used).is_true()

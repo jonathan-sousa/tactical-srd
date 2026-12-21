@@ -466,6 +466,10 @@ static func feature(id: StringName) -> Feature:
 			var nimble_escape := BonusActionsFeature.new()
 			nimble_escape.actions = [StandardAction.DISENGAGE, HideAction.ID]
 			built = nimble_escape
+		Feature.CUNNING_ACTION:
+			var cunning_action := BonusActionsFeature.new()
+			cunning_action.actions = [StandardAction.DASH, StandardAction.DISENGAGE, HideAction.ID]
+			built = cunning_action
 		Feature.NATURALLY_STEALTHY:
 			built = NaturallyStealthyFeature.new()
 		Feature.HALFLING_LUCK:

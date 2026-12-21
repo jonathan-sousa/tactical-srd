@@ -65,8 +65,9 @@ static func attackable_cells(session: CombatSession) -> Array[Vector2i]:
 	return cells
 
 
-## Le tour est-il épuisé : action utilisée, plus de déplacement, et personne
-## à attaquer (`attackable`, voir attackable_cells) ?
+## Le tour est-il épuisé : action utilisée, plus de déplacement, personne
+## à attaquer (`attackable`, voir attackable_cells), ni Fougue pour une action
+## de plus, ni Ruse pour foncer encore ?
 static func has_nothing_left(session: CombatSession, attackable: Array[Vector2i]) -> bool:
 	return (
 		is_player_turn(session)
@@ -74,12 +75,20 @@ static func has_nothing_left(session: CombatSession, attackable: Array[Vector2i]
 		and session.state.movement_left == 0
 		and attackable.is_empty()
 		and not ActionSurgeAction.new(session.player).validate(session.state).is_empty()
+		and not StandardAction.new(session.player, StandardAction.DASH, true).validate(session.state).is_empty()
 	)
 
 
 ## L'action que propose le bouton `id` (voir CombatSession.action_factories).
 static func action_from_factory(session: CombatSession, id: StringName) -> Action:
 	return session.action_factories[id].call()
+
+
+## Une capacité (Ruse) permet-elle de prendre cette action par l'action
+## bonus, encore libre ? Le bouton la prend alors ainsi, et garde l'action
+## du tour.
+static func is_bonus_action_first(session: CombatSession, id: StringName) -> bool:
+	return not session.state.bonus_action_used and Features.allows_bonus_action(session.player, id)
 
 
 ## Gestes possibles avec le bouton Interagir : sortir un objet rangé,

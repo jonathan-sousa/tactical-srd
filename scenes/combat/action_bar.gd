@@ -125,10 +125,14 @@ func build_command_menu() -> void:
 	for i in spells.size():
 		_add_spell_button(spells[i], i)
 
+	# Ruse : Foncer, Se désengager et Se cacher prennent l'action bonus tant
+	# qu'elle reste, puis l'action du tour.
 	for kind in StandardAction.ALL:
-		session.action_factories[kind] = func() -> Action: return StandardAction.new(session.player, kind)
+		session.action_factories[kind] = func() -> Action:
+			return StandardAction.new(session.player, kind, PlayerOptions.is_bonus_action_first(session, kind))
 	session.action_factories[SearchAction.ID] = func() -> Action: return SearchAction.new(session.player)
-	session.action_factories[HideAction.ID] = func() -> Action: return HideAction.new(session.player)
+	session.action_factories[HideAction.ID] = func() -> Action:
+		return HideAction.new(session.player, PlayerOptions.is_bonus_action_first(session, HideAction.ID))
 	session.action_factories[HelpAction.ID] = func() -> Action: return PlayerOptions.help_for_button(session)
 	session.action_factories[StandUpAction.ID] = func() -> Action: return StandUpAction.new(session.player)
 	session.action_factories[InteractAction.ID] = func() -> Action: return PlayerOptions.interaction_for_button(session)
