@@ -488,7 +488,6 @@ func test_the_library_and_the_letter_of_ntal() -> void:
 	assert_array(_targets(run)).not_contains(["library"])
 
 
-
 ## Scènes 18 et 19 : la porte double mène au temple et au combat contre
 ## Milos ; vaincu, il se révèle homme-serpent. Lucius se soigne (Médecine
 ## DD 10, ou une prière de Thorgrim), Egil paie le reste (40 po chacun), et
@@ -522,6 +521,7 @@ func test_the_temple_lucius_and_the_end() -> void:
 	assert_int(run.gold).is_equal(gold + 160)
 	run.enter(&"the_end")
 	assert_bool(_campaign.passage(&"the_end").is_end()).is_true()
+
 
 func _start() -> StoryRun:
 	var definitions: Array[CharacterDef] = []
