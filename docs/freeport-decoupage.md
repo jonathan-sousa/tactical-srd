@@ -64,10 +64,10 @@ Chaque monstre part d'un bloc du SRD 5.2.1 ; les blocs d'humanoïdes y valent po
 | Rencontre | Dans le livre | Proposition (SRD 5.2.1) | XP |
 | --------- | ------------- | ----------------------- | -- |
 | La presse | 8 marins, matraques, sans armure | 7 Bandits armés d'un gourdin, et leur chef édenté en Tough ; ils frappent pour assommer | 275 |
-| Les Boucliers jaunes | 4 mercenaires, Rittoro (hache d'armes, bouclier), Belko (adepte : feu, lumière, télékinésie) | 4 Guards (bouclier ; épée courte ou arbalète), Rittoro en Tough avec hache d'armes et bouclier, Belko en lanceur de sorts mineur (bloc d'un Cultist, Trait de feu) | 225 |
+| Les Boucliers jaunes | 4 mercenaires, Rittoro (hache d'armes, bouclier), Belko (adepte : feu, lumière, télékinésie) | 3 Guards (un à l'épée courte et au bouclier, deux à l'arbalète ; un de moins que le livre, à l'équilibrage), Rittoro en Tough avec hache d'armes et bouclier, Belko en lanceur de sorts mineur (bloc d'un Cultist, Trait de feu) | 200 |
 | Les squelettes | 1 par héros | 4 Skeletons (vulnérables au contondant, immunisés au poison) | 200 |
 | Les dégénérés | Jusqu'à 5, lance, bouclier, morsure venimeuse qui rend fou | Fiche maison sur le bloc d'un Warrior Infantry : lance, bouclier, morsure (dégâts de poison, condition Empoisonné, Constitution DD 11) | 125 à 250 |
-| Le temple | Milos (adepte de niveau 4 : soin, peur, télékinésie, douleur, suggestion), 2 servants (arbalète, cotte d'écailles) | Milos sur le bloc d'un Cultist Fanatic (FP 2), sorts choisis pour rester sans Concentration ou non (voir plus bas) ; 2 Cultists armés d'arbalètes | 500 |
+| Le temple | Milos (adepte de niveau 4 : soin, peur, télékinésie, douleur, suggestion), 2 servants (arbalète, cotte d'écailles) | Milos sur le bloc d'un Cultist Fanatic (FP 2), sorts choisis pour rester sans Concentration ou non (voir plus bas) ; 3 Cultists armés d'arbalètes, en cotte d'écailles (un de plus que le livre, à l'équilibrage) | 525 |
 | Le *Bloody Vengeance* | Une douzaine d'orcs, dont le second Aggro et le capitaine Scarbelly : « définitivement une erreur » | Pas de combat : le navire reste du récit (épier, monter à bord, soudoyer, fuir) | — |
 | Enzo | Ne se bat pas | Commoner, se rend | — |
 

@@ -12,7 +12,7 @@ text = "La porte double n'est même pas verrouillée. Elle s'ouvre sur une lumi�
 [sub_resource type="Resource" id="Line_2"]
 script = ExtResource("2_line")
 speaker = "Narrateur"
-text = "Au fond, un autel de basalte noir. Derrière, un étrange symbole jaune est peint au mur, sous la statue d'une horreur à tentacules : l'Innommable lui-même. Deux silhouettes en robe guettent derrière les piliers du fond, arbalète chargée. Derrière l'autel se tient un petit homme en robe noire, capuchon rabattu."
+text = "Au fond, un autel de basalte noir. Derrière, un étrange symbole jaune est peint au mur, sous la statue d'une horreur à tentacules : l'Innommable lui-même. Trois silhouettes en robe guettent derrière les piliers, arbalète chargée. Derrière l'autel se tient un petit homme en robe noire, capuchon rabattu."
 
 [sub_resource type="Resource" id="Line_3"]
 script = ExtResource("2_line")
