@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Technique
+
+- `scripts/balance.gd` mesure la difficulté des rencontres de Freeport : chaque combat joué par l'IA des deux camps, puis la partie III enchaînée sans repos.
+
 ### Corrigé
 
 - Plus d'ennemi debout, un allié mourant : le relever par un sort de soins, une potion ou l'Étincelle divine finit maintenant le combat. Jusqu'ici, seule la stabilisation le finissait, et le groupe jouait ses tours sans fin.

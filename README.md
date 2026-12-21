@@ -197,6 +197,12 @@ godot --headless --path . -s scripts/write_dice_traces.gd
 
 puis recopier les graines dans `tests/rules/reference_combats_test.gd`.
 
+Pour régler la difficulté des rencontres de Freeport, `scripts/balance.gd` joue chacune `n` fois (IA des deux camps, prétirés du niveau où le récit les y mène), puis la partie III enchaînée sans repos, et affiche victoires, rounds, PV restants, chutes et morts :
+
+```sh
+godot --headless --path . -s scripts/balance.gd -- --n=200
+```
+
 ## Arborescence
 
 ```text
