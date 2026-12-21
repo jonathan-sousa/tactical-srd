@@ -42,3 +42,17 @@ func test_every_character_has_a_sprite() -> void:
 		assert_object(sprite).override_failure_message("Sans sprite : %s" % id).is_not_null()
 		# Pions de 32 px, affichés ×2 dans une case de 64 : le grain de la trame.
 		assert_vector(sprite.get_size()).override_failure_message(str(id)).is_equal(Vector2(32, 32))
+
+
+## Chaque dessin en couleur (Art) double un dessin 1-bit : même chemin sous
+## `assets/`, même taille, pour que ses tuiles tombent au même endroit.
+func test_each_color_drawing_doubles_a_drawing() -> void:
+	var drawings := ProjectFiles.under(Art.COLOR_ROOT.trim_suffix("/"), [".png"])
+	assert_array(drawings).is_not_empty()
+	for path in drawings:
+		var original := Art.ROOT + path.trim_prefix(Art.COLOR_ROOT)
+		assert_bool(ResourceLoader.exists(original)).override_failure_message("Sans dessin 1-bit : %s" % path).is_true()
+		var size := (load(path) as Texture2D).get_size()
+		assert_vector(size).override_failure_message("Taille différente : %s" % path).is_equal(
+			(load(original) as Texture2D).get_size()
+		)

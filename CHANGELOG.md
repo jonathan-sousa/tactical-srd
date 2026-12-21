@@ -4,6 +4,14 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Ajouté
+
+- La palette Couleur, désormais celle par défaut : l'écran garde ses couleurs (plus de filtre en deux tons), le décor du plateau vient de Tiny Town, de Kenney, comme aux premières versions, et les icônes des actions et des effets prennent les couleurs du 1-Bit Pack. Les palettes en deux tons (Crème, Ambre, Vert phosphore, Sépia, Papier) restent dans les options, avec leurs dessins en noir et blanc ; on passe de l'une à l'autre en plein combat. Un joueur qui avait choisi une palette la garde.
+
+### Technique
+
+- `Art` (`ui/art.gd`) choisit entre les deux jeux de dessins : chaque image de `assets/` peut avoir sa version en couleur au même chemin sous `assets/color/`, de même taille (vérifié par un test).
+
 ## [1.13.1] - 2026-12-21
 
 La version à jouer de bout en bout : deux combats qui pouvaient rester bloqués sont corrigés, et deux rencontres de Freeport sont réglées d'après le simulateur (`scripts/balance.gd`). Ni la sauvegarde (version 8) ni les enregistrements de combat (version 7) ne changent de format : une partie commencée en 1.13.0 se poursuit.

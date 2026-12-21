@@ -1,7 +1,8 @@
 ## Filtre 1-bit posé sur tout l'écran : l'image passe en deux couleurs, le
 ## fond et l'encre de la palette choisie (option Palette, Palette.SCREENS),
 ## et les gris deviennent une trame. Le même filtre donne leur grain aux
-## sprites, aux illustrations et à l'interface.
+## sprites, aux illustrations et à l'interface. Avec la palette Couleur (par
+## défaut), le filtre s'efface et les dessins passent en couleur (Art).
 ##
 ## Autoload (project.godot) rangé dans `ui/` et non dans `autoload/` : il
 ## appartient à la présentation, et les services globaux n'en citent rien. Il
@@ -40,6 +41,8 @@ const MARK_SIZE := 16
 var window_theme := Theme.new()
 
 var _material := ShaderMaterial.new()
+## Le rectangle qui porte le filtre, caché avec la palette Couleur.
+var _rect := ColorRect.new()
 ## Fond et encre de la palette en cours.
 var _colors := PackedColorArray()
 ## Le thème du projet tel que chargé, en clair sur sombre : la source de
@@ -53,11 +56,10 @@ func _ready() -> void:
 	_material.shader = SHADER
 	_material.set_shader_parameter(&"black_point", BLACK_POINT)
 	_material.set_shader_parameter(&"white_point", WHITE_POINT)
-	var rect := ColorRect.new()
-	rect.material = _material
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(rect)
+	_rect.material = _material
+	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_rect)
 	_source = ThemeDB.get_project_theme().duplicate(true)
 	apply_palette(Settings.palette)
 	Settings.palette_changed.connect(apply_palette)
@@ -65,24 +67,30 @@ func _ready() -> void:
 
 
 ## Prend la palette `id` (la première si `id` est inconnu) : le filtre et
-## les fenêtres passent à ses deux couleurs.
+## les fenêtres passent à ses deux couleurs. Couleur : pas de filtre, les
+## fenêtres gardent les couleurs du thème et les dessins passent en couleur.
 func apply_palette(id: String) -> void:
 	var colors := Palette.screen(id)
+	var color := Palette.is_color(id)
 	_colors = colors
+	_rect.visible = not color
+	Art.set_color(color)
 	_material.set_shader_parameter(&"dark_color", colors[0])
 	_material.set_shader_parameter(&"light_color", colors[1])
 	window_theme.clear()
 	window_theme.merge_with(_source)
-	for type in window_theme.get_type_list():
-		for name in window_theme.get_color_list(type):
-			window_theme.set_color(name, type, recolor(window_theme.get_color(name, type), colors))
-		for name in window_theme.get_stylebox_list(type):
-			var style := window_theme.get_stylebox(name, type).duplicate() as StyleBox
-			var flat := style as StyleBoxFlat
-			if flat != null:
-				flat.bg_color = recolor(flat.bg_color, colors)
-				flat.border_color = recolor(flat.border_color, colors)
-			window_theme.set_stylebox(name, type, style)
+	# Couleur : les fenêtres gardent le thème tel quel.
+	if not color:
+		for type in window_theme.get_type_list():
+			for name in window_theme.get_color_list(type):
+				window_theme.set_color(name, type, recolor(window_theme.get_color(name, type), colors))
+			for name in window_theme.get_stylebox_list(type):
+				var style := window_theme.get_stylebox(name, type).duplicate() as StyleBox
+				var flat := style as StyleBoxFlat
+				if flat != null:
+					flat.bg_color = recolor(flat.bg_color, colors)
+					flat.border_color = recolor(flat.border_color, colors)
+				window_theme.set_stylebox(name, type, style)
 	var mark := choice_mark(colors)
 	var blank := ImageTexture.create_from_image(Image.create_empty(MARK_SIZE, MARK_SIZE, false, Image.FORMAT_RGBA8))
 	for name: StringName in [&"radio_checked", &"checked"]:
@@ -132,6 +140,11 @@ static func close_mark(colors: PackedColorArray) -> ImageTexture:
 ## Fond et encre que le filtre donne en ce moment.
 func colors() -> PackedColorArray:
 	return _colors
+
+
+## Le filtre trame-t-il l'écran ? Faux avec la palette Couleur.
+func is_filtering() -> bool:
+	return _rect.visible
 
 
 ## Note Godot : chaque fenêtre (Window) est un Viewport, qui dessine dans sa

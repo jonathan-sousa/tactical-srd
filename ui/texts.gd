@@ -81,6 +81,7 @@ const CREDITS_ASSETS := "Graphismes et polices"
 const CREDITS_ASSETS_LINES: Array[String] = [
 	"Pions et portraits : 1-Bit Doomsphere Charset, Doomland Kit et Doomhold Kit, par B77345-100 (OpenGameArt), licence CC0 ; recolorés pour ce jeu.",
 	"Décor du plateau, icônes des actions et des effets : 1-Bit Pack, par Kenney (www.kenney.nl), licence CC0.",
+	"Décor du plateau en couleur : Tiny Town, par Kenney (www.kenney.nl), licence CC0.",
 	"Armes au sol et icône du jeu : Tiny Dungeon, par Kenney (www.kenney.nl), licence CC0.",
 	"Police des titres : Press Start 2P, © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1 (texte ci-dessous).",
 	"Police du texte : Silkscreen, © 2001 The Silkscreen Project Authors, SIL Open Font License 1.1 (texte ci-dessous).",
@@ -102,13 +103,14 @@ const LARGE_TEXT := "Texte agrandi"
 const PALETTE := "Palette"
 ## Noms des palettes de l'écran (Palette.SCREENS), dans le même ordre.
 const PALETTE_NAMES: Dictionary[StringName, String] = {
+	&"color": "Couleur",
 	&"cream": "Crème sur noir",
 	&"amber": "Ambre",
 	&"phosphor": "Vert phosphore",
 	&"sepia": "Sépia",
 	&"paper": "Papier",
 }
-const PALETTE_TOOLTIP := "Les deux couleurs de l'écran. Papier : de l'encre sombre sur un fond clair."
+const PALETTE_TOOLTIP := "Couleur, ou l'écran en deux tons, avec des dessins en noir et blanc. Papier : de l'encre sombre sur un fond clair."
 const COMBAT_SPEED := "Vitesse des combats"
 const COMBAT_SPEED_NAMES: Dictionary[int, String] = {
 	0: "Lente",

@@ -93,6 +93,12 @@ func _fit() -> void:
 ##
 ## Note Godot : un Control qui redéfinit _draw() se dessine lui-même (comme
 ## le plateau) ; ici, moins coûteux qu'une dizaine de nœuds par pastille.
+## Les pastilles redessinent leur sprite avec les dessins de la palette (Art).
+func on_palette_changed() -> void:
+	for child in get_children():
+		(child as CanvasItem).queue_redraw()
+
+
 class Chip:
 	extends Control
 
@@ -146,7 +152,7 @@ class Chip:
 		draw_style_box(frame, Rect2(Vector2.ZERO, size))
 		# Mort : la pastille s'éteint.
 		var fade := Color(1, 1, 1, DEAD_ALPHA) if combatant.dead else Color.WHITE
-		var sprite := combatant.definition.sprite
+		var sprite := Art.texture(combatant.definition.sprite)
 		var sprite_top := (size.y - SPRITE_SIZE) / 2.0
 		var mark := TokenView.side_mark(
 			Vector2(PADDING + SPRITE_SIZE / 2.0, sprite_top + SPRITE_SIZE - 3.0),

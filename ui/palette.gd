@@ -4,20 +4,25 @@
 class_name Palette
 extends RefCounted
 
-## Les deux tons du dessin : tout ce qui est dessiné passe par le filtre
-## 1-bit (ScreenFilter), qui ramène chaque pixel sombre au fond de la palette
-## choisie (SCREENS) et chaque pixel clair à son encre. Le jeu se dessine
-## donc toujours en clair sur sombre, quelle que soit la palette.
+## Les deux tons du dessin. Avec une palette à deux tons, tout ce qui est
+## dessiné passe par le filtre 1-bit (ScreenFilter), qui ramène chaque pixel
+## sombre au fond de la palette choisie (SCREENS) et chaque pixel clair à
+## son encre. Le jeu se dessine donc toujours en clair sur sombre, quelle que
+## soit la palette ; la palette Couleur l'affiche tel quel.
 ## Encre claire, pour le texte et les traits.
 const INK := Color(0.925, 0.894, 0.816)
 ## Fond sombre.
 const PAPER := Color(0.055, 0.051, 0.078)
 
+## La palette Couleur : pas de filtre, et les dessins en couleur (Art).
+const COLOR := &"color"
 ## Palettes de l'écran (option Palette), dans l'ordre de la liste : le fond,
-## puis l'encre. La première est celle par défaut ; Papier est son inverse,
-## de l'encre sombre sur un fond clair. Leurs noms sont dans
-## Texts.PALETTE_NAMES.
+## puis l'encre. La première, Couleur, est celle par défaut : ses deux tons
+## sont ceux du dessin, sans filtre. Les autres ramènent l'écran à deux
+## tons ; Papier est l'inverse de Crème, de l'encre sombre sur un fond
+## clair. Leurs noms sont dans Texts.PALETTE_NAMES.
 const SCREENS: Dictionary[StringName, Array] = {
+	COLOR: [PAPER, INK],
 	&"cream": [PAPER, INK],
 	&"amber": [Color(0.08, 0.04, 0.0), Color(1.0, 0.69, 0.0)],
 	&"phosphor": [Color(0.02, 0.07, 0.03), Color(0.2, 1.0, 0.4)],
@@ -58,3 +63,9 @@ const TERRAIN := Color(0.85, 0.79, 0.64)
 static func screen(id: String) -> PackedColorArray:
 	var pair: Array = SCREENS.get(StringName(id), SCREENS.values()[0])
 	return PackedColorArray(pair)
+
+
+## La palette `id` est-elle Couleur (sans filtre) ? Vrai aussi pour `id`
+## vide ou inconnu, qui prend la première.
+static func is_color(id: String) -> bool:
+	return not SCREENS.has(StringName(id)) or StringName(id) == COLOR

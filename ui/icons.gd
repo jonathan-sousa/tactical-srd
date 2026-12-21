@@ -97,7 +97,7 @@ static func of(id: StringName) -> Texture2D:
 		var atlas := AtlasTexture.new()
 		atlas.atlas = SHEET
 		atlas.region = Rect2(INDEX[id] * SIZE, 0, SIZE, SIZE)
-		_cache[id] = atlas
+		_cache[id] = Art.texture(atlas)
 	return _cache[id]
 
 
@@ -109,7 +109,7 @@ static func effect(id: StringName) -> Texture2D:
 		var atlas := AtlasTexture.new()
 		atlas.atlas = EFFECT_SHEET
 		atlas.region = Rect2(EFFECT_INDEX[id] * SIZE, 0, SIZE, SIZE)
-		_effect_cache[id] = atlas
+		_effect_cache[id] = Art.texture(atlas)
 	return _effect_cache[id]
 
 
@@ -117,5 +117,5 @@ static func effect(id: StringName) -> Texture2D:
 ## celle de l'arme. `null` s'il n'y en a pas.
 static func of_attack(weapon: WeaponDef, unarmed_mode: StringName) -> Texture2D:
 	if not weapon.is_unarmed():
-		return weapon.icon
+		return Art.texture(weapon.icon)
 	return of(unarmed_mode) if has_icon(unarmed_mode) else null

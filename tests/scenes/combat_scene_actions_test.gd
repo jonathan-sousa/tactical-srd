@@ -38,11 +38,11 @@ func test_menu_rows_show_an_icon_a_name_a_key_and_a_cost() -> void:
 	assert_bool(_cost_box(dash).spent).is_false()
 	# La ligne Attaquer montre l'arme choisie ; sa page, chaque arme.
 	var weapon: WeaponDef = _scene.session.weapon
-	assert_object(_command_menu().attack_button.icon).is_same(weapon.icon)
+	assert_object(_command_menu().attack_button.icon).is_same(Art.texture(weapon.icon))
 	assert_str(_badge(_command_menu().attack_button)).is_equal(HudTexts.weapon_button(_fighter(), weapon).to_upper())
 	var buttons: Dictionary = _scene.session.weapon_buttons
 	for each: WeaponDef in buttons:
-		assert_object((buttons[each] as Button).icon).is_same(each.icon)
+		assert_object((buttons[each] as Button).icon).is_same(Art.texture(each.icon))
 	assert_object(_action_button(ReadyAction.ID).icon).is_same(Icons.of(ReadyAction.ID))
 	# L'action dépensée (3 : Esquiver), la case des autres actions est
 	# tramée ; pas celle de l'action bonus.
@@ -172,7 +172,7 @@ func test_ready_is_chosen_in_two_steps_in_the_menu() -> void:
 	assert_int(responses.size()).is_equal(9)
 	assert_str(responses[1].text).is_equal(Texts.READY_MOVE_GROUP)
 	assert_str(responses[2].text).is_equal(Texts.READY_RESPONSE_NAMES[StandardAction.DODGE])
-	assert_object(responses[0].icon).is_same(_fighter().definition.weapons[0].icon)
+	assert_object(responses[0].icon).is_same(Art.texture(_fighter().definition.weapons[0].icon))
 	# 1 : attaquer ; étape 2 : le déclencheur.
 	_runner.simulate_key_pressed(KEY_1)
 	await _runner.simulate_frames(2)

@@ -72,7 +72,7 @@ func build_command_menu() -> void:
 	for i in weapons.size():
 		var weapon := weapons[i]
 		var button := _make_choice_button(group)
-		button.icon = weapon.icon
+		button.icon = Art.texture(weapon.icon)
 		button.pressed.connect(_on_weapon_pressed.bind(weapon))
 		button.mouse_entered.connect(_on_weapon_hovered.bind(weapon, button))
 		if i < KeyMap.WEAPON_KEYS.size():
