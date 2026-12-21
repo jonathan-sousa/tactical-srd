@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Milos ne fait pas les courses d'un prêtre du Savoir. Chez un marchand de curiosités, il achète des composantes de sort, étrange pour un homme qui se dit sans magie. Au marché aux bêtes, une chèvre noire, que son dieu n'a jamais réclamée. Puis il s'enfonce dans la foule."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Ne pas le perdre de vue"
+skill = &"perception"
+dc = 12
+success_passage = &"milos_house"
+failure_passage = &"milos_lost"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"milos_market"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

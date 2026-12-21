@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Un pavé roule sous une botte : l'homme se retourne, vous voit, et détale. Il ne court pas vite. Vous le rattrapez au coin d'une ruelle, où il se recroqueville contre un mur."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Continuer"
+target = &"enzo_confronted"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"enzo_caught"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])

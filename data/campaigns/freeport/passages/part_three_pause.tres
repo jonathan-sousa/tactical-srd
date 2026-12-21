@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Ici s'arrête, pour cette version, l'histoire du bibliothécaire disparu. La suite viendra : ce qui attend sous la maison murée."
+
+[resource]
+script = ExtResource("1_passage")
+id = &"part_three_pause"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PassageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Narrateur"
+text = "Vous guettez les portes de bronze du temple du dieu du Savoir. À la mi-journée, Milos en sort, sans sa robe de prêtre, un capuchon rabattu sur ses lunettes de corne. Il prend la direction du marché, où la foule est dense."
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("4_choice")
+text = "Le filer dans la foule"
+skill = &"stealth"
+dc = 11
+success_passage = &"milos_market"
+failure_passage = &"milos_noticed"
+
+[resource]
+script = ExtResource("1_passage")
+id = &"milos_tail"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
+choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])
