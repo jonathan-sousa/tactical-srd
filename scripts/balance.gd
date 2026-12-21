@@ -2,7 +2,7 @@
 ## `--n` fois par l'IA des deux camps (CombatSimulator, graines 1 à n),
 ## avec les prétirés du niveau où le récit les y mène, PV pleins. Puis la
 ## partie III enchaînée sans repos, comme dans le récit : PV et ressources
-## passent d'un combat au suivant.
+## passent d'un combat au suivant (ceux d'avant pour qui est resté à terre).
 ##
 ##     godot --headless --path . -s scripts/balance.gd -- --n=200
 ##
@@ -112,11 +112,12 @@ func _print_chain(chain: Array[StringName], party: Array[CharacterDef], n: int) 
 			if not sim.state.over or sim.state.winner != Combatant.Side.PLAYER:
 				break
 			won[i] += 1
+			# Comme le récit (StoryRun.finish_combat) : un survivant debout garde ses
+			# PV et ses ressources ; un personnage resté à terre, ceux d'avant.
 			var next: Array[PartyMember] = []
 			for member in state.party():
-				var kept := PartyMember.after_combat(members[next.size()], member)
-				kept.clamp_to(member.definition)
-				next.append(kept)
+				var before := members[next.size()]
+				next.append(PartyMember.after_combat(before, member) if member.hp > 0 else before)
 			members = next
 	for i in chain.size():
 		print(
