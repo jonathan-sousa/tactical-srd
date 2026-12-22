@@ -49,4 +49,4 @@ body:
     id: files
     attributes:
       label: Enregistrement ou capture
-      description: L'enregistrement du combat (`replays/last_combat.json`, voir le README, section « Rejouer un combat ») permet de reproduire exactement la partie. Glissez-le ici, avec une capture si utile.
+      description: F9 enregistre un paquet de bug (capture, sauvegarde, dernier combat) et affiche son dossier ; glissez ici ses fichiers. L'enregistrement du combat (`replays/last_combat.json`, voir le README, section « Rejouer un combat ») permet de reproduire exactement la partie.

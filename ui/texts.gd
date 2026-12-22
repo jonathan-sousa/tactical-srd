@@ -111,6 +111,8 @@ const PALETTE_NAMES: Dictionary[StringName, String] = {
 	&"paper": "Papier",
 }
 const PALETTE_TOOLTIP := "Couleur, ou l'écran en deux tons, avec des dessins en noir et blanc. Papier : de l'encre sombre sur un fond clair."
+## Avis de F9 : le paquet de bug est enregistré, dans ce dossier (BugReport).
+const BUG_REPORT_SAVED := "Rapport de bug enregistré : %s"
 const COMBAT_SPEED := "Vitesse des combats"
 const COMBAT_SPEED_NAMES: Dictionary[int, String] = {
 	0: "Lente",

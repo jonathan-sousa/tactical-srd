@@ -15,8 +15,8 @@ func test_each_key_has_one_use() -> void:
 		if id != InteractAction.PICK_UP_ID:
 			physical.append(KeyMap.PHYSICAL_ACTION_KEYS[id])
 	# Celles du reste de l'écran : J (journal), O et N (questions), Espace
-	# (Fin de tour).
-	physical.append_array([KEY_J, KEY_O, KEY_N, KEY_SPACE])
+	# (Fin de tour), F9 (rapport de bug, partout).
+	physical.append_array([KEY_J, KEY_O, KEY_N, KEY_SPACE, QaBridge.REPORT_KEY])
 	var logical: Array[Key] = []
 	for id: StringName in KeyMap.ACTION_KEYS:
 		if id != InnateSorceryAction.ID and id != DivineSparkAction.ID:

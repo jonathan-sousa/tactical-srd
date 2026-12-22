@@ -27,6 +27,7 @@ AudioManager="*res://autoload/audio_manager.gd"
 Autoplay="*res://autoload/autoplay.gd"
 ScreenFilter="*res://ui/screen_filter.gd"
 GlossaryLayer="*res://ui/glossary_layer.gd"
+QaBridge="*res://ui/qa_bridge.gd"
 
 [debug]
 

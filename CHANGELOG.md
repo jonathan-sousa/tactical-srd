@@ -4,6 +4,14 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Ajouté
+
+- F9, à tout moment, enregistre un paquet de bug (capture, sauvegarde, dernier combat, version et réglages) et affiche son dossier : de quoi reproduire ce que le joueur voyait.
+
+### Technique
+
+- Le pont des testeurs (`--qa`, `ui/qa_bridge.gd`) : le jeu exporté se joue de l'extérieur, en local, comme par un joueur (captures, textes visibles, souris, clavier), sans rien lire de son état. Le kit `qa/` (marche à suivre, client, profils de l'arbitre et du casseur) est tout ce que reçoit un agent bêta-testeur ; `docs/qa.md` dit comment le lancer et trier ses tickets.
+
 ## [1.14.0] - 2026-12-21
 
 Le retour de la couleur, demandé après les premières parties : le jeu s'affiche de nouveau en couleur par défaut, avec les dessins des premières versions, un décor par rencontre et une interface aux cadres d'or brun. Le plateau, le zoom et la mise en page ne changent pas, et les palettes en deux tons restent dans les options. Ni la sauvegarde (version 8) ni les enregistrements de combat (version 7) ne changent de format : une partie commencée en 1.13 se poursuit.
