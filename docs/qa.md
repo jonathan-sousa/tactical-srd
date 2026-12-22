@@ -22,22 +22,28 @@ Les gestes passent par `Input.parse_input_event`, comme ceux du système. Aucune
 
 ## Lancer une session
 
-1. Choisir la version : une Release, ou l'export de `main` (workflow « Release » lancé à la main, artefact `projet-phenix-<version>`).
-2. Créer une session cloud **sans le dépôt** (`create_session` sans `source_url`), avec cette mission :
+1. Choisir la version : une Release, ou l'export de `main`. Le workflow « Release » produit l'export sur chaque PR qui touche `project.godot` ou `export_presets.cfg` (artefact `projet-phenix-<version>`, `gh run download`). Le lancer à la main demande un jeton qui a le droit de lancer un workflow, ce qui n'est pas le cas de celui de l'agent.
+2. Déposer l'archive Linux dans le bucket des captures, puis en tirer un lien présigné de 7 jours : la session du testeur n'a pas de compte GitHub, et `gh` n'y marche pas.
+3. Créer une session cloud **sans le dépôt** (`create_session` sans `source_url`), avec cette mission :
 
 ```text
 Tu es bêta-testeur du jeu Projet Phénix. Récupère ton kit et lis-le en entier avant tout :
   curl -sO https://raw.githubusercontent.com/jonathan-sousa/tactical-srd/main/qa/README.md
   curl -sO https://raw.githubusercontent.com/jonathan-sousa/tactical-srd/main/qa/qa.py
   curl -sO https://raw.githubusercontent.com/jonathan-sousa/tactical-srd/main/qa/profils/<profil>.md
-Ton profil : <profil>. Le jeu : <commande de téléchargement>.
+Ton profil : <profil>. Le lien du jeu, à garder entre apostrophes : '<lien présigné>'.
 Ta mission : <ce qu'il explore : une partie de l'histoire, un écran, une rencontre>.
 Budget : environ <durée> de jeu, cinq tickets au plus. Ne clone pas le dépôt et n'en lis pas le code.
+Tes tickets vont en entier dans ton compte rendu final.
 ```
 
-3. Créer une fois les labels `qa`, `qa:arbitre` et `qa:casseur`.
+Remplacer chaque `<…>` avant l'envoi : la première mission de Q2 est partie avec son lien laissé en blanc.
+
+4. Créer une fois les labels `qa`, `qa:arbitre` et `qa:casseur`.
 
 ## Trier
+
+Le testeur écrit ses tickets dans son compte rendu (`list_events` de sa session, le message de fin). Les publier tels quels, chacun en issue avec les labels `qa`, `qa:<profil>` et `bug`, et une ligne en tête qui dit d'où il vient. Retirer d'abord ce qui ne doit pas être public (un chemin personnel, un lien présigné).
 
 Chaque nouveau ticket `qa` se rejoue avant d'être traité :
 
@@ -48,4 +54,6 @@ Chaque nouveau ticket `qa` se rejoue avant d'être traité :
   - **doublon** : lier l'original, puis fermer.
   - **écart voulu** : citer la ligne de `docs/rules-deviations.md`, puis fermer.
   - **ressenti** : le confier au commanditaire, sans trancher.
+  - **côté moteur** : le défaut vient de Godot, pas du jeu (#174 : des lignes `ERROR` de `Popup` que seul le modèle d'export *release* écrit). Pour le savoir, rejouer les mêmes gestes avec l'export puis depuis les sources : le pont est le même des deux côtés. Commenter ce qui a été comparé, puis fermer comme « non prévu », avec `wontfix`.
+- Les remarques hors profil, sans ticket, se trient de même ; celles qui se corrigent vont dans une PR qui les cite.
 - Un faux positif récurrent (une règle mal comprise, une capture mal lue) se corrige dans le kit, pour les sessions suivantes.
