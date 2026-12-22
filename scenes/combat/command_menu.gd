@@ -93,7 +93,7 @@ func _ready() -> void:
 		_make_back_button(page, _openers[category].text, show_main)
 		var list := VBoxContainer.new()
 		list.add_theme_constant_override(&"separation", 2)
-		page.add_child(list)
+		_add_scrolled(page, list)
 		page.hide()
 		_pages[category] = page
 		_lists[category] = list
@@ -101,7 +101,7 @@ func _ready() -> void:
 	_choice_back_button = _make_back_button(_choice_page, "", choice_picked.emit.bind(-1))
 	_choice_options = VBoxContainer.new()
 	_choice_options.add_theme_constant_override(&"separation", 2)
-	_choice_page.add_child(_choice_options)
+	_add_scrolled(_choice_page, _choice_options)
 	_choice_page.hide()
 
 
@@ -309,6 +309,20 @@ func _input(event: InputEvent) -> void:
 	elif is_page_open():
 		get_viewport().set_input_as_handled()
 		show_main()
+
+
+## Place `list` dans `page`, dans un défilement vertical qui prend la hauteur
+## qui reste. Note Godot : un ScrollContainer ne demande pas la hauteur de son
+## contenu ; sans lui, une longue liste (les actions du Roublard, avec Chercher
+## et Ramasser) grandissait le panneau et poussait tout l'écran vers le haut
+## (#183).
+func _add_scrolled(page: VBoxContainer, list: VBoxContainer) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	page.add_child(scroll)
 
 
 func _make_page() -> VBoxContainer:

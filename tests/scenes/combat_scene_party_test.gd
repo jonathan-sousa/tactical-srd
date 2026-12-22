@@ -290,3 +290,25 @@ func test_a_crowded_encounter_fits_the_base_width() -> void:
 	assert_float(bar.get_combined_minimum_size().x).is_less_equal(
 		(InitiativeBar.MIN_CHIP_WIDTH + separation) * chips + 100.0
 	)
+
+
+## Ticket #183 : une longue page du menu (les actions du Roublard, avec
+## Chercher et Ramasser) grandissait le panneau de gauche et poussait tout
+## l'écran vers le haut. Elle défile désormais dans son panneau.
+func test_a_long_menu_page_scrolls_inside_the_panel() -> void:
+	await _start(FIGHTER_FIRST)
+	var menu := _command_menu()
+	var row: Button = null
+	for i in 20:
+		row = Button.new()
+		row.text = "Ligne %d" % i
+		menu.add_action(row, CommandMenu.Category.ACTIONS, null, "")
+	menu.open_page(CommandMenu.Category.ACTIONS)
+	await _runner.simulate_frames(3)
+	var root := _scene.get_node("Hud/Root") as Control
+	var base_height := float(ProjectSettings.get_setting("display/window/size/viewport_height"))
+	assert_float(root.get_combined_minimum_size().y).is_less_equal(base_height)
+	assert_float((_scene.get_node("%InitiativeBar") as Control).global_position.y).is_greater_equal(0.0)
+	# La dernière ligne reste à portée : elle est dans un défilement.
+	assert_bool(menu.is_in_page(row)).is_true()
+	assert_object(row.get_parent().get_parent()).is_instanceof(ScrollContainer)
