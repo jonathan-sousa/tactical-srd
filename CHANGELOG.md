@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Corrigé
+
+- Accepter l'échange d'initiative d'Alert dans un combat nombreux (la presse) faisait disparaître le panneau de gauche, ses actions et le bouton du journal : la barre d'initiative, refaite pour le nouvel ordre, comptait un instant les anciennes pastilles avec les nouvelles, et gardait ensuite cette largeur double. Elle ne peut plus s'élargir au-delà de ce qu'elle reçoit. Trouvé par l'agent bêta-testeur casseur.
+
 ## [1.15.0] - 2026-12-22
 
 Les premiers agents bêta-testeurs : le jeu exporté se pilote de l'extérieur, et le joueur enregistre un paquet de bug par F9. Corrige ce qu'a trouvé le premier testeur, dont l'écran qui débordait à 1280 × 720 dans le combat de la presse. Ni la sauvegarde (version 8) ni les enregistrements de combat (version 7) ne changent de format.
