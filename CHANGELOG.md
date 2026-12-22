@@ -11,6 +11,8 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 ### Corrigé
 
 - À la taille de base (1280 × 720), une rencontre nombreuse (la presse : douze combattants) élargissait la barre d'initiative au-delà de l'écran : le panneau de gauche et ses questions (*Bouclier*, Savage Attacker) sortaient de l'écran, et le jeu semblait figé. Les pastilles se resserrent désormais jusqu'au sprite seul ; une pastille étroite tait le nom ou l'état qui n'y tient pas, et la bulle de survol les donne. Trouvé par le premier agent bêta-testeur.
+- Le don Alert ne propose plus d'échanger son initiative avec un allié au même total : l'échange ne faisait que choisir l'ordre de l'égalité, que le joueur choisit déjà.
+- L'enquête disait toujours Lucius disparu « depuis deux jours », même après une nuit passée à l'auberge ; elle ne compte plus les jours.
 
 ### Technique
 
