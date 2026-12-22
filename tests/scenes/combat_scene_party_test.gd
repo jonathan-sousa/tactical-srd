@@ -268,6 +268,7 @@ func test_a_crowded_encounter_fits_the_base_width() -> void:
 	_scene.party_ids = party_ids
 	_scene.dice = Dice.seeded(1)
 	_scene.enemy_action_delay = 0.0
+	_scene.end_turn_key_guard = 0.0
 	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	await _settle()

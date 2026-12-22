@@ -19,6 +19,7 @@ func _start_against_two(extra: Array) -> void:
 	_scene.party_ids = ids
 	_scene.dice = _fixed_dice([20, 1, 1] + extra)
 	_scene.enemy_action_delay = 0.0
+	_scene.end_turn_key_guard = 0.0
 	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	await _settle()
@@ -101,6 +102,7 @@ func test_ending_the_turn_while_aiming_darts_clears_them() -> void:
 	await _runner.simulate_frames(1)
 	assert_int(_scene.session.magic_targets.size()).is_equal(1)
 	_scene.enemy_action_delay = 100.0
+	_scene.end_turn_key_guard = 0.0
 	_flows().on_end_turn_pressed()
 	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.NONE)
 	assert_array(_scene.session.magic_targets).is_empty()
