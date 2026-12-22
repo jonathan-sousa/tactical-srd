@@ -287,6 +287,14 @@ godot --path . -- --replay=user://replays/last_combat.json --speed=2
 
 Le combat se rejoue sous les yeux, puis la console dit s'il aboutit au même résultat que l'enregistrement (`[démo] rejeu : conforme…`) avant de quitter. Si les règles ou l'IA ont changé depuis, le rejeu s'arrête au premier choix qui ne correspond plus et le signale. Joint à un rapport de bug, ce fichier permet de reproduire exactement la partie.
 
+## Signaler un bug
+
+F9, à tout moment, enregistre un paquet de bug dans `user://reports/<date>/` (le dossier s'affiche en haut de l'écran) : une capture, la sauvegarde, le dernier combat enregistré et une fiche (version, palette, vitesse des combats, système). Joint à un ticket, il permet de reproduire ce que le joueur voyait.
+
+## Tests par des agents
+
+Des agents bêta-testeurs jouent le jeu exporté sans en connaître le code et ouvrent des tickets (label `qa`). Ils reçoivent seulement le kit de `qa/` (sa marche à suivre, un client et leur profil : l'arbitre vérifie les règles, le casseur cherche à faire tomber le jeu). Lancé avec `-- --qa`, le jeu ouvre en local le pont des testeurs (`ui/qa_bridge.gd`) : des captures, les textes visibles, des clics et des touches, rien qui lise l'état du jeu. Lancement et tri : `docs/qa.md`.
+
 ## Enchaînement des écrans
 
 - `SceneRouter` (autoload) est le seul point d'entrée pour changer de scène, avec un fondu au noir.
