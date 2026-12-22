@@ -8,6 +8,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 - F9, à tout moment, enregistre un paquet de bug (capture, sauvegarde, dernier combat, version et réglages) et affiche son dossier : de quoi reproduire ce que le joueur voyait.
 
+### Corrigé
+
+- À la taille de base (1280 × 720), une rencontre nombreuse (la presse : douze combattants) élargissait la barre d'initiative au-delà de l'écran : le panneau de gauche et ses questions (*Bouclier*, Savage Attacker) sortaient de l'écran, et le jeu semblait figé. Les pastilles se resserrent désormais jusqu'au sprite seul ; une pastille étroite tait le nom ou l'état qui n'y tient pas, et la bulle de survol les donne. Trouvé par le premier agent bêta-testeur.
+
 ### Technique
 
 - Le pont des testeurs (`--qa`, `ui/qa_bridge.gd`) : le jeu exporté se joue de l'extérieur, en local, comme par un joueur (captures, textes visibles, souris, clavier), sans rien lire de son état. Le kit `qa/` (marche à suivre, client, profils de l'arbitre et du casseur) est tout ce que reçoit un agent bêta-testeur ; `docs/qa.md` dit comment le lancer et trier ses tickets.
