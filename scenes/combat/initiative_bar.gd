@@ -21,6 +21,9 @@ const ROUND_FONT_SIZE := 16
 var _entries: Array[InitiativeEntry] = []
 var _round_label: Label
 var _chips: Array[Chip] = []
+## Prend la place que les pastilles laissent quand elles sont à leur plus
+## large (voir _fit).
+var _filler: Control
 
 
 func _ready() -> void:
@@ -29,23 +32,33 @@ func _ready() -> void:
 	_round_label.add_theme_color_override(&"font_color", Palette.MUTED)
 	_round_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	add_child(_round_label)
+	_filler = Control.new()
+	_filler.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_filler.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_filler)
 	resized.connect(_fit)
 
 
 func set_order(entries: Array[InitiativeEntry]) -> void:
 	_entries = entries
+	# Note Godot : queue_free() ne libère le nœud qu'en fin d'image ; on le
+	# sort tout de suite de la barre, qui sinon compterait les deux jeux.
 	for chip in _chips:
+		remove_child(chip)
 		chip.queue_free()
 	_chips.clear()
 	for entry in entries:
 		var chip := Chip.new()
 		chip.combatant = entry.combatant
+		chip.custom_minimum_size = Vector2(MIN_CHIP_WIDTH, 0)
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		chip.initiative = entry.total()
 		chip.mouse_entered.connect(func() -> void: chip_hovered.emit(chip.combatant, chip.get_global_rect()))
 		chip.mouse_exited.connect(func() -> void: chip_unhovered.emit())
 		chip.right_clicked.connect(func() -> void: chip_right_clicked.emit(chip.combatant))
 		add_child(chip)
 		_chips.append(chip)
+	move_child(_filler, -1)
 	_fit()
 
 
@@ -77,15 +90,24 @@ func chip_of(combatant: Combatant) -> Chip:
 	return null
 
 
-## Largeur des pastilles : la plus grande qui les fait toutes tenir.
+## Largeur des pastilles : la plus grande qui les fait toutes tenir, sans
+## dépasser CHIP_WIDTH.
+##
+## Note Godot : un conteneur partage la place qui reste entre les enfants qui
+## demandent à s'étendre (SIZE_EXPAND_FILL), au prorata de leur
+## `size_flags_stretch_ratio`. Les pastilles demandent toutes la même part,
+## au moins MIN_CHIP_WIDTH ; le bouche-trou prend ce qui dépasserait
+## CHIP_WIDTH. La largeur minimale de la barre ne dépend donc jamais de la
+## place qu'elle reçoit : avant (#180), chaque pastille demandait une part de
+## cette place comme minimum, et une barre élargie une fois le restait.
 func _fit() -> void:
 	if _chips.is_empty():
+		_filler.size_flags_stretch_ratio = 1.0
 		return
 	var separation := float(get_theme_constant(&"separation"))
-	var room := size.x - _round_label.get_combined_minimum_size().x - separation * _chips.size()
-	var width := clampf(floorf(room / _chips.size()), MIN_CHIP_WIDTH, CHIP_WIDTH)
-	for chip in _chips:
-		chip.custom_minimum_size = Vector2(width, 0)
+	var room := size.x - _round_label.get_combined_minimum_size().x - separation * (_chips.size() + 1)
+	var spare := room - CHIP_WIDTH * _chips.size()
+	_filler.size_flags_stretch_ratio = maxf(spare / CHIP_WIDTH, 0.0)
 
 
 ## Pastille d'un combattant : sprite, nom court, score d'initiative, barre de

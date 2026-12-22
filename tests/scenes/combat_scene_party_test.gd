@@ -42,6 +42,8 @@ func test_initiative_bar_has_a_chip_per_combatant_in_turn_order() -> void:
 	var goblin_chip := bar.chip_of(_goblin())
 	assert_object(fighter_chip).is_not_null()
 	assert_int(fighter_chip.get_index()).is_less(goblin_chip.get_index())
+	# Deux combattants : les pastilles à leur plus large, pas davantage.
+	assert_float(fighter_chip.size.x).is_equal_approx(InitiativeBar.CHIP_WIDTH, 1.0)
 	assert_bool(fighter_chip.active).is_true()
 	assert_bool(goblin_chip.active).is_false()
 	assert_str(fighter_chip.status).is_equal("12 / 12")
@@ -273,3 +275,18 @@ func test_a_crowded_encounter_fits_the_base_width() -> void:
 	var root := _scene.get_node("Hud/Root") as Control
 	var base_width := float(ProjectSettings.get_setting("display/window/size/viewport_width"))
 	assert_float(root.get_combined_minimum_size().x).is_less_equal(base_width)
+	# Ticket #180 : un nouvel ordre (l'échange d'Alert) refait les pastilles.
+	# Les anciennes, encore dans la barre jusqu'à leur libération, la
+	# doublaient, et elle restait ensuite à cette largeur.
+	var bar := _initiative_bar()
+	bar.set_order(_state().initiative)
+	# Le numéro du round, douze pastilles et le bouche-trou.
+	assert_int(bar.get_child_count()).is_equal(14)
+	await _runner.simulate_frames(5)
+	assert_float(root.get_combined_minimum_size().x).is_less_equal(base_width)
+	# La largeur minimale de la barre ne dépend pas de la place reçue.
+	var chips := 12
+	var separation := float(bar.get_theme_constant(&"separation"))
+	assert_float(bar.get_combined_minimum_size().x).is_less_equal(
+		(InitiativeBar.MIN_CHIP_WIDTH + separation) * chips + 100.0
+	)
