@@ -160,3 +160,18 @@ func test_sacred_flame_aims_at_an_enemy_and_shows_the_chance_to_fail() -> void:
 	assert_int(_cleric().uses_left(Feature.SPELLCASTING)).is_equal(2)
 	assert_str(_log_text()).contains("Thorgrim lance Flamme sacrée sur Gobelin")
 	assert_str(_log_text()).contains("Flamme sacrée : 6 = 6 dégâts radiants.")
+
+
+## Ticket #182 : Bénédiction restait grisée (« Aucun ennemi à portée ») ;
+## elle vise des alliés, le lanceur compris, ennemis à portée ou non.
+func test_bless_can_be_cast_without_an_enemy_in_range() -> void:
+	await _start_with_cleric()
+	var bless: Button = null
+	for spell: SpellDef in _scene.session.spell_buttons:
+		if spell.id == &"bless":
+			bless = _scene.session.spell_buttons[spell]
+	assert_object(bless).is_not_null()
+	assert_bool(bless.disabled).is_false()
+	bless.pressed.emit()
+	await _runner.simulate_frames(2)
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.MAGIC)
