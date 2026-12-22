@@ -7,6 +7,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 ### Corrigé
 
 - Accepter l'échange d'initiative d'Alert dans un combat nombreux (la presse) faisait disparaître le panneau de gauche, ses actions et le bouton du journal : la barre d'initiative, refaite pour le nouvel ordre, comptait un instant les anciennes pastilles avec les nouvelles, et gardait ensuite cette largeur double. Elle ne peut plus s'élargir au-delà de ce qu'elle reçoit. Trouvé par l'agent bêta-testeur casseur.
+- Bénédiction restait grisée dans le menu des sorts, avec « Aucun ennemi à portée » : le jeu l'essayait sur trois fois le même ennemi, ce que le sort refuse. Elle se lance désormais dès que le lanceur a un emplacement et une main libre ; ses cibles, lui compris, se choisissent ensuite. Trouvé par l'agent bêta-testeur casseur.
 
 ## [1.15.0] - 2026-12-22
 
