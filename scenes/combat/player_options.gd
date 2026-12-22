@@ -198,6 +198,12 @@ static func spell_for_button(session: CombatSession, spell: SpellDef) -> CastSpe
 				break
 		var single: Array[Combatant] = [patient]
 		return CastSpellAction.new(player, spell, single, Vector2i.ZERO, session.metamagic)
+	# Bénédiction : le lanceur se vise toujours lui-même ; les autres cibles
+	# se choisissent ensuite (#182 : trois fois le même ennemi, refusé, la
+	# grisait).
+	if spell.has_target_effect():
+		var caster_only: Array[Combatant] = [player]
+		return CastSpellAction.new(player, spell, caster_only, Vector2i.ZERO, session.metamagic)
 	var targets: Array[Combatant] = []
 	for enemy in state.living_enemies_of(player):
 		if CastSpellAction.validate_target(state, player, spell, enemy).is_empty():

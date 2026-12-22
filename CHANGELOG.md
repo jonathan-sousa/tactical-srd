@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Corrigé
+
+- Bénédiction restait grisée dans le menu des sorts, avec « Aucun ennemi à portée » : le jeu l'essayait sur trois fois le même ennemi, ce que le sort refuse. Elle se lance désormais dès que le lanceur a un emplacement et une main libre ; ses cibles, lui compris, se choisissent ensuite. Trouvé par l'agent bêta-testeur casseur.
+
 ## [1.15.0] - 2026-12-22
 
 Les premiers agents bêta-testeurs : le jeu exporté se pilote de l'extérieur, et le joueur enregistre un paquet de bug par F9. Corrige ce qu'a trouvé le premier testeur, dont l'écran qui débordait à 1280 × 720 dans le combat de la presse. Ni la sauvegarde (version 8) ni les enregistrements de combat (version 7) ne changent de format.
