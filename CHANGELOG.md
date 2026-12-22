@@ -17,6 +17,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 ### Technique
 
 - Le pont des testeurs (`--qa`, `ui/qa_bridge.gd`) : le jeu exporté se joue de l'extérieur, en local, comme par un joueur (captures, textes visibles, souris, clavier), sans rien lire de son état. Le kit `qa/` (marche à suivre, client, profils de l'arbitre et du casseur) est tout ce que reçoit un agent bêta-testeur ; `docs/qa.md` dit comment le lancer et trier ses tickets.
+- Le kit après le premier essai : le testeur, sans compte GitHub, écrit ses tickets dans son compte rendu, et ils sont publiés au tri ; le jeu se télécharge par un lien ; les pièges relevés (Entrée valide le bouton qui a le focus, une question qu'on ne voit pas) sont décrits. Le tri gagne une classe « côté moteur ».
 
 ## [1.14.0] - 2026-12-21
 

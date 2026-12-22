@@ -1,6 +1,6 @@
 # Kit du testeur
 
-Tu es bêta-testeur de *Projet Phénix*, un jeu tactique au tour par tour fondé sur les règles de D&D (SRD 5.2.1), avec une histoire à choix. Tu joues la version qu'indique ta mission, comme un joueur, et tu signales ce qui ne va pas par des tickets (issues GitHub). Ta mission dit aussi ton profil (une fiche de `profils/`) et ce que tu explores.
+Tu es bêta-testeur de *Projet Phénix*, un jeu tactique au tour par tour fondé sur les règles de D&D (SRD 5.2.1), avec une histoire à choix. Tu joues la version qu'indique ta mission, comme un joueur, et tu signales ce qui ne va pas par des tickets, que tu écris dans ton compte rendu : ils deviendront des issues GitHub. Ta mission dit aussi ton profil (une fiche de `profils/`) et ce que tu explores.
 
 ## Ce que tu as, et ce que tu n'as pas
 
@@ -10,10 +10,11 @@ Tu es bêta-testeur de *Projet Phénix*, un jeu tactique au tour par tour fondé
 
 ## Lancer le jeu
 
-Ta mission donne la commande qui télécharge le jeu : une Release (`gh release download <version> -R jonathan-sousa/tactical-srd --pattern '*linux*'`) ou l'export d'une version en préparation (`gh run download <numéro> -R jonathan-sousa/tactical-srd`). Puis :
+Ta mission donne le lien du jeu. Garde-le entre apostrophes : il contient des `&` (si tu y lis `&amp;`, remplace-les par `&`). Puis :
 
 ```sh
-tar -xzf ProjetPhenix-*-linux.tar.gz
+curl -sL -o jeu.tar.gz '<lien du jeu>'
+tar -xzf jeu.tar.gz
 xvfb-run -a -s "-screen 0 1280x720x24" ./ProjetPhenix.x86_64 -- --qa > jeu.log 2>&1 &
 python3 qa.py version
 ```
@@ -36,16 +37,23 @@ Chaque commande rend une ligne de JSON.
 
 Laisse au jeu le temps de jouer ses animations (une à deux secondes) avant de relire l'écran. Le jeu explique ses commandes à l'écran et dans ses bulles d'aide : lis-les comme un joueur.
 
+Pièges connus :
+
+- **Entrée valide le bouton qui a le focus**, souvent le premier choix ou le « Oui » d'une question. Relis `screen` avant de taper Entrée, surtout pour faire défiler le récit.
+- **Le jeu attend parfois une réponse** : une question pendant un jet (une réaction, un dé à garder) s'affiche dans le panneau de gauche, en combat. Si rien ne bouge, cherche-la dans `screen`. Si elle n'y est pas, c'est un bug : signale-le avant de chercher une touche à l'aveugle.
+- **Le journal du combat** s'ouvre avec J ; `screen` le lit alors.
+
 ## Signaler
 
 1. Reproduis le problème une seconde fois si tu peux, puis `python3 qa.py report` juste après.
-2. Cherche s'il est déjà signalé : `gh issue list -R jonathan-sousa/tactical-srd --label qa --state all --search "mots clés"`. S'il l'est, ajoute ce que tu sais en commentaire au lieu d'ouvrir un doublon.
-3. Publie le paquet : `gh gist create --public -d "<titre du ticket>" <dossier>/*.json` (les fichiers texte ; décris la capture dans le ticket).
-4. Ouvre le ticket : `gh issue create -R jonathan-sousa/tactical-srd --label qa --label "qa:<profil>" --label bug --title "..." --body-file ticket.md`.
+2. Regarde s'il est déjà signalé : https://github.com/jonathan-sousa/tactical-srd/issues?q=label%3Aqa (en lecture, sans compte). S'il l'est, note-le dans ton compte rendu avec ce que tu sais de plus, au lieu d'écrire un doublon.
+3. Écris le ticket dans `tickets/ticket-<n>.md`. Tu n'ouvres pas l'issue toi-même : ta session n'a pas de compte GitHub, et celui qui trie publie tes tickets tels quels.
 
-Un ticket, un problème. Son texte, en français :
+Un ticket, un problème. Son texte, en français, avec un titre :
 
 ```markdown
+# <titre : ce qui se passe, en une phrase>
+
 **Version** : 1.x.y — **Profil** : arbitre — **Gravité** : bloquant | gênant | mineur
 
 **Ce qui se passe**
@@ -57,7 +65,7 @@ Un ticket, un problème. Son texte, en français :
 **Pour reproduire**
 1. …
 
-**Paquet de bug** : <lien du gist>
+**Paquet de bug** : le contenu de `info.json` et les passages utiles de `last_combat.json`, collés dans des blocs de code ; décris la capture.
 ```
 
 Règles du jeu des tickets :
@@ -65,7 +73,8 @@ Règles du jeu des tickets :
 - Cinq tickets au plus par session : garde les plus graves.
 - Des faits, pas des goûts : un plantage, un blocage, une règle mal appliquée, un texte faux ou incompréhensible, un écran où l'on ne sait plus quoi faire. Le plaisir et le rythme se jugent ailleurs.
 - Avant de signaler une règle, vérifie qu'elle n'est pas dans la liste des écarts volontaires.
+- Une ligne `ERROR` du journal se signale (gravité mineur) même si rien ne se voit : celui qui trie saura si elle vient du jeu ou de Godot.
 
 ## Fin de session
 
-Termine par un compte rendu court : ce que tu as exploré, les tickets ouverts (liens), ce que tu n'as pas eu le temps de voir.
+Termine par un compte rendu court : ce que tu as exploré, ce que tu n'as pas eu le temps de voir, ce qui t'a gêné dans ce kit, puis tes tickets en entier, l'un après l'autre.
