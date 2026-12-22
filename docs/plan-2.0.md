@@ -184,6 +184,7 @@ Publiée le 20 décembre 2026 (tag `v1.11.0`, release « Projet Phénix 1.11.0 �
   - [x] Q2 Premier essai : une session de l'arbitre sur l'export de `main` (build ce9cf14), le 22 décembre 2026, environ 80 minutes, le combat de la presse et le récit jusqu'à la cave de Lucius ; tickets montrés au commanditaire. Une vingtaine de règles vérifiées sans faute. Deux tickets, publiés par moi (la session n'avait pas accès à GitHub) : #173, confirmé, le HUD débordait à 1280 × 720 avec douze combattants et cachait les questions de réaction (corrigé par la PR #175) ; #174, des lignes `ERROR` de `Popup` dans le seul export *release*, côté moteur, fermé. Deux de ses remarques hors profil corrigées par la PR #176 (Alert à égalité, « depuis deux jours »). Les remarques sur le kit (le testeur n'a pas GitHub, Entrée répond aux questions, une ligne `ERROR` de l'export) vont en Q3.
   - [x] Q3 Le kit après le premier essai (PR #177) : les tickets écrits dans le compte rendu et publiés au tri (plus de gist : le testeur n'a pas de compte GitHub), le jeu téléchargé par un lien présigné, les pièges relevés par l'arbitre (Entrée, une question invisible, le journal), une classe « côté moteur » au tri.
   - [ ] Q4 Deuxième essai : une session du casseur, sur l'export de `main` après Q3.
+  - Version 1.15.0 préparée le 22 décembre 2026 : Q1 à Q3 et les corrections du premier essai ; son export sert à Q4. Le tag `v1.15.0` attend le go du commanditaire.
 
 ## Hors de la 2.0
 
