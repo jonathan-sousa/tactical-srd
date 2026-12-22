@@ -397,6 +397,14 @@ func test_only_alert_opens_an_initiative_decision() -> void:
 	assert_object(Features.initiative_decision(_state, _rogue)).is_null()
 
 
+## Remarque de l'agent bêta-testeur (session Q2) : échanger deux totaux
+## égaux ne change que l'ordre de l'égalité, que le joueur choisit déjà.
+func test_no_swap_with_an_ally_at_the_same_total() -> void:
+	# Guerrier 6 + 1, Roublard 2 + 5 : 7 partout.
+	_alert_fight([6, 2, 10])
+	assert_object(Features.initiative_decision(_state, _rogue)).is_null()
+
+
 func test_swapping_exchanges_the_two_initiatives() -> void:
 	_alert_fight([18, 2, 10])
 	var events := SwapInitiativeAction.new(_rogue, _fighter).execute(_state, _dice([]))

@@ -16,12 +16,18 @@ func _init(p_decider: Combatant) -> void:
 
 
 ## Fenêtre d'échange pour `owner` (AlertFeature), avec ses alliés non
-## neutralisés, ou `null` s'il n'en a aucun.
+## neutralisés, ou `null` s'il n'en a aucun. Un allié au même total n'est
+## pas proposé : l'échange ne ferait que changer l'ordre de l'égalité, que
+## le joueur choisit déjà (InitiativeTieWindow).
 static func for_owner(state: CombatState, owner: Combatant) -> InitiativeSwapWindow:
 	var window := InitiativeSwapWindow.new(owner)
+	var own_total := 0
+	for entry in state.initiative:
+		if entry.combatant == owner:
+			own_total = entry.total()
 	for other in state.initiative:
 		var ally := other.combatant
-		if ally != owner and ally.side == owner.side and not ally.is_down():
+		if ally != owner and ally.side == owner.side and not ally.is_down() and other.total() != own_total:
 			window.allies.append(ally)
 	return window if not window.allies.is_empty() else null
 

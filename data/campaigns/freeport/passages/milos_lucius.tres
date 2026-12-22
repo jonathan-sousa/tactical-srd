@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
 speaker = "Milos"
-text = "Un excellent bibliothécaire, qui a fait de mauvais choix. Il a quitté le temple quatre bonnes années, et y est revenu l'an dernier. On ne l'a pas vu depuis deux jours, et je ne sais pas où il est."
+text = "Un excellent bibliothécaire, qui a fait de mauvais choix. Il a quitté le temple quatre bonnes années, et y est revenu l'an dernier. On ne l'a pas vu depuis des jours, et je ne sais pas où il est."
 
 [sub_resource type="Resource" id="Choice_1"]
 script = ExtResource("4_choice")
