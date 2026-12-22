@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
 speaker = "Narrateur"
-text = "Lucius a disparu depuis deux jours. Sa maison, le port, le temple : par où chercher ?"
+text = "Lucius a disparu, et chaque jour compte. Sa maison, le port, le temple : par où chercher ?"
 
 [sub_resource type="Resource" id="Effect_1"]
 script = ExtResource("3_effect")
