@@ -254,3 +254,22 @@ func test_the_pace_scales_the_enemy_pause() -> void:
 	assert_float(Settings.pace()).is_equal(3.0)
 	Settings.combat_speed = Settings.CombatSpeed.FAST
 	assert_float(Settings.pace()).is_equal(1.0)
+
+
+## Ticket de la session de test Q2 : à 1280 × 720, les douze combattants de la
+## presse élargissaient la barre d'initiative au-delà de l'écran, et le HUD
+## débordait (les questions de réaction n'étaient plus visibles).
+func test_a_crowded_encounter_fits_the_base_width() -> void:
+	var party_ids: Array[StringName] = [&"thorgrim_lvl1", &"rollo_lvl1", &"alaina_lvl1", &"malevir_lvl1"]
+	_scene = auto_free(CombatScene.instantiate())
+	_scene.encounter_override = DataRegistry.load_from().encounter(&"press_gang")
+	_scene.party_ids = party_ids
+	_scene.dice = Dice.seeded(1)
+	_scene.enemy_action_delay = 0.0
+	_scene.end_delay = 0.0
+	_runner = scene_runner(_scene)
+	await _settle()
+	assert_int(_state().combatants.size()).is_equal(12)
+	var root := _scene.get_node("Hud/Root") as Control
+	var base_width := float(ProjectSettings.get_setting("display/window/size/viewport_width"))
+	assert_float(root.get_combined_minimum_size().x).is_less_equal(base_width)

@@ -12,7 +12,10 @@ signal chip_unhovered
 signal chip_right_clicked(combatant: Combatant)
 
 const CHIP_WIDTH := 168.0
-const MIN_CHIP_WIDTH := 96.0
+## La plus étroite : le sprite seul. Une rencontre nombreuse (la presse : douze
+## combattants) doit tenir dans la largeur de base de 1280 pixels ; une
+## pastille étroite tait ce qui n'y entre pas, la bulle de survol le donne.
+const MIN_CHIP_WIDTH := Chip.SPRITE_SIZE + Chip.PADDING * 2.0 + 2.0
 const ROUND_FONT_SIZE := 16
 
 var _entries: Array[InitiativeEntry] = []
@@ -111,6 +114,9 @@ class Chip:
 	const SMALL_FONT_SIZE := 8
 	const BAR_HEIGHT := 5.0
 	const PIP_SIZE := 7.0
+	## Six cases de jets contre la mort, leurs espaces et l'écart entre les
+	## réussites et les échecs.
+	const DEATH_SAVES_WIDTH := PIP_SIZE * 7.0 + 3.0 * 5.0
 	const PADDING := 5.0
 	const BACK_COLOR := Color(0.13, 0.1, 0.09)
 	## Cadre d'une pastille hors de son tour : un gris que le filtre trame.
@@ -169,38 +175,47 @@ class Chip:
 		var font := get_theme_font(&"font")
 		var left := PADDING * 2.0 + SPRITE_SIZE
 		var right := size.x - PADDING - 2.0
-		# Ligne 1 : nom, et score d'initiative à droite.
+		# Pastille étroite : le sprite seul.
+		if right - left < SMALL_FONT_SIZE:
+			return
+		# Ligne 1 : nom, et score d'initiative à droite. Le nom en grand s'il
+		# tient, sinon en petit, sinon rien (la bulle de survol le donne).
 		var score := str(initiative)
-		var score_width := font.get_string_size(score, HORIZONTAL_ALIGNMENT_LEFT, -1.0, SMALL_FONT_SIZE).x
+		var score_width := _text_width(font, score, SMALL_FONT_SIZE)
 		var name_color := Palette.GOLD if active else Palette.TEXT
 		var name := combatant.short_name()
 		var name_room := right - left - score_width - 4.0
 		var name_size := NAME_FONT_SIZE
-		if font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, name_size).x > name_room:
+		if _text_width(font, name, name_size) > name_room:
 			name_size = SMALL_FONT_SIZE
 		var baseline := PADDING + font.get_ascent(NAME_FONT_SIZE)
-		draw_string(
-			font, Vector2(left, baseline), name, HORIZONTAL_ALIGNMENT_LEFT, name_room, name_size, name_color * fade
-		)
-		draw_string(
-			font,
-			Vector2(right - score_width, baseline),
-			score,
-			HORIZONTAL_ALIGNMENT_LEFT,
-			-1.0,
-			SMALL_FONT_SIZE,
-			Palette.MUTED * fade
-		)
-		# Ligne 2 : barre de PV ; mourant, ses jets contre la mort à la place.
+		if _text_width(font, name, name_size) <= name_room:
+			draw_string(
+				font, Vector2(left, baseline), name, HORIZONTAL_ALIGNMENT_LEFT, name_room, name_size, name_color * fade
+			)
+		if score_width <= right - left:
+			draw_string(
+				font,
+				Vector2(right - score_width, baseline),
+				score,
+				HORIZONTAL_ALIGNMENT_LEFT,
+				-1.0,
+				SMALL_FONT_SIZE,
+				Palette.MUTED * fade
+			)
+		# Ligne 2 : barre de PV ; mourant, ses jets contre la mort à la place
+		# (s'ils tiennent ; sinon la barre, vide).
 		var bar := Rect2(left, baseline + 3.0, right - left, BAR_HEIGHT)
-		if combatant.is_dying():
+		if combatant.is_dying() and bar.size.x >= DEATH_SAVES_WIDTH:
 			_draw_death_saves(bar)
 		else:
 			draw_rect(bar, TokenView.HP_BACK_COLOR)
 			draw_rect(bar, TokenView.HP_COLOR * fade, false, 1.0)
-			if not combatant.dead:
+			if not combatant.dead and not combatant.is_dying():
 				draw_rect(Rect2(bar.position, Vector2(bar.size.x * hp_fraction, bar.size.y)), TokenView.HP_COLOR)
-		# Ligne 3 : état.
+		# Ligne 3 : état, s'il tient en entier (« 11 / 1 » tromperait).
+		if _text_width(font, status, SMALL_FONT_SIZE) > right - left:
+			return
 		var status_color := Palette.DANGER if alarming else Palette.MUTED
 		draw_string(
 			font,
@@ -211,6 +226,9 @@ class Chip:
 			SMALL_FONT_SIZE,
 			status_color * fade
 		)
+
+	static func _text_width(font: Font, text: String, font_size: int) -> float:
+		return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
 
 	## Trois cases de réussites, puis trois d'échecs, vides tant que le jet
 	## n'est pas acquis : une réussite remplit sa case, un échec la barre
