@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.15.0] - 2026-12-22
+
+Les premiers agents bêta-testeurs : le jeu exporté se pilote de l'extérieur, et le joueur enregistre un paquet de bug par F9. Corrige ce qu'a trouvé le premier testeur, dont l'écran qui débordait à 1280 × 720 dans le combat de la presse. Ni la sauvegarde (version 8) ni les enregistrements de combat (version 7) ne changent de format.
+
 ### Ajouté
 
 - F9, à tout moment, enregistre un paquet de bug (capture, sauvegarde, dernier combat, version et réglages) et affiche son dossier : de quoi reproduire ce que le joueur voyait.
@@ -559,7 +563,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.14.0...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.13.1...v1.14.0
 [1.13.1]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.12.0...v1.13.0
