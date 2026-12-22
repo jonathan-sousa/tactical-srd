@@ -70,6 +70,7 @@ func _start(dice: Array, enemy_delay := 0.0) -> void:
 	_scene = auto_free(CombatScene.instantiate())
 	_scene.dice = _fixed_dice(dice)
 	_scene.enemy_action_delay = enemy_delay
+	_scene.end_turn_key_guard = 0.0
 	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	if enemy_delay == 0.0:
@@ -219,6 +220,7 @@ func _start_party(party_ids: Array[StringName] = [&"fighter_lvl1", &"fighter_lvl
 	_scene.party_ids = ids
 	_scene.dice = _fixed_dice(dice)
 	_scene.enemy_action_delay = 0.0
+	_scene.end_turn_key_guard = 0.0
 	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	await _settle()

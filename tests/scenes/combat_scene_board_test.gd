@@ -246,3 +246,19 @@ func test_a_disabled_action_explains_why() -> void:
 		Texts.reason(StandardAction.new(_fighter(), StandardAction.DASH).validate(_state()))
 	)
 	assert_str(_action_tip().text()).contains(Texts.COST_ACTION)
+
+
+## Ticket #181 : l'Espace qui faisait défiler les actions adverses, ou
+## finissait le tour du héros précédent, finissait aussi le tour suivant.
+## Au début du tour d'un héros, la touche est ignorée un instant ; le bouton
+## Fin de tour répond tout de suite.
+func test_space_right_after_the_turn_starts_does_not_end_it() -> void:
+	await _start(FIGHTER_FIRST, 100.0)
+	_scene.end_turn_key_guard = 60.0
+	await _runner.simulate_frames(2)
+	_runner.simulate_key_pressed(KEY_SPACE)
+	await _runner.simulate_frames(2)
+	assert_object(_state().active()).is_same(_fighter())
+	_flows().on_end_turn_pressed()
+	await _runner.simulate_frames(2)
+	assert_object(_state().active()).is_same(_goblin())

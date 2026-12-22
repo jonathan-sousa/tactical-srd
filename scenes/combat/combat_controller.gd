@@ -29,6 +29,11 @@ signal step_continued
 
 ## Pause avant de quitter le combat, le temps de lire la dernière ligne.
 @export var end_delay := 1.5
+## Au début du tour d'un héros, la touche Fin de tour (Espace) est ignorée
+## pendant ce temps, en secondes : l'Espace qui faisait défiler les actions
+## adverses (Pas à pas) ou finissait le tour du héros précédent ne finit pas
+## aussi le sien (#181). Le bouton, lui, répond tout de suite.
+@export var end_turn_key_guard := 1.0
 
 ## Source de hasard du combat. Les tests la remplacent par des dés truqués
 ## avant d'ajouter la scène à l'arbre ; sinon `_ready` crée des dés à graine
@@ -67,6 +72,9 @@ var awaiting_step: bool:
 var _session := CombatSession.new()
 ## Pas à pas : une action adverse attend le clic ou Espace du joueur.
 var _awaiting_step := false
+## Début du tour du héros en cours (Time.get_ticks_msec), pour la garde de la
+## touche Fin de tour.
+var _player_turn_started_msec := 0
 
 ## Vrai quand le combat fait partie de l'histoire (et non lancé seul).
 var _story_mode := false
@@ -336,6 +344,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("end_turn"):
 		get_viewport().set_input_as_handled()
+		if Time.get_ticks_msec() - _player_turn_started_msec < end_turn_key_guard * 1000.0:
+			return
 		_action_flows.on_end_turn_pressed()
 
 
@@ -570,6 +580,8 @@ func _on_turn_started(event: TurnStartedEvent) -> void:
 	# Le bandeau reste pendant le tour d'un combattant de l'ordinateur.
 	var by_computer := event.combatant.side == Combatant.Side.ENEMY or Autoplay.enabled or _replay != null
 	_turn_banner.show_turn(event.combatant, by_computer)
+	if not by_computer:
+		_player_turn_started_msec = Time.get_ticks_msec()
 	if event.combatant.side == Combatant.Side.PLAYER and event.combatant != _session.player:
 		take_command(event.combatant)
 	_combat_hud.refresh()

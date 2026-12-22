@@ -59,6 +59,7 @@ func _fighter_readies(action: ReadyAction) -> void:
 	await _settle()
 	assert_bool(Effects.has_effect(_state(), _fighter(), Effect.READIED)).is_true()
 	_scene.enemy_action_delay = 100.0
+	_scene.end_turn_key_guard = 0.0
 	_flows().on_end_turn_pressed()
 	await _runner.simulate_frames(5, 20)
 	assert_object(_state().active()).is_same(_goblin())

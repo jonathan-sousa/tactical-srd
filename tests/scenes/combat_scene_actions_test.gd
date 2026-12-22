@@ -376,6 +376,7 @@ func test_demo_mode_plays_the_same_fight_as_the_simulator() -> void:
 	Autoplay.seed_value = 1
 	_scene = auto_free(CombatScene.instantiate())
 	_scene.enemy_action_delay = 0.0
+	_scene.end_turn_key_guard = 0.0
 	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	for _frame: int in 600:
@@ -396,6 +397,7 @@ func test_player_choices_are_recorded_with_the_seed() -> void:
 	_scene.seed_value = 5
 	_scene.record_path = _record_path
 	_scene.enemy_action_delay = 0.0
+	_scene.end_turn_key_guard = 0.0
 	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	await _settle()
@@ -432,6 +434,7 @@ func test_replay_mode_reproduces_the_recorded_combat() -> void:
 	Autoplay.replay = recorded
 	_scene = auto_free(CombatScene.instantiate())
 	_scene.enemy_action_delay = 0.0
+	_scene.end_turn_key_guard = 0.0
 	_scene.end_delay = 100.0
 	_runner = scene_runner(_scene)
 	for _frame: int in 900:
@@ -486,6 +489,7 @@ func test_a_ten_by_ten_room_keeps_64_px_cells() -> void:
 	_scene.party_ids = ids
 	_scene.dice = _fixed_dice([20, 1])
 	_scene.enemy_action_delay = 0.0
+	_scene.end_turn_key_guard = 0.0
 	_scene.end_delay = 0.0
 	_runner = scene_runner(_scene)
 	await _settle()
