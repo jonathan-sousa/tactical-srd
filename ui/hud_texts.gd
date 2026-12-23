@@ -709,6 +709,15 @@ static func refusal(code: StringName) -> String:
 	return Texts.colored(Texts.reason(code), Palette.DANGER)
 
 
+## Refus d'un sort ou de l'action Magie, essayés sur une cible plausible :
+## sans cible possible (INVALID_CHOICE), c'est qu'aucun ennemi n'est à portée
+## et en vue (#190 : la Magie disait « Choix impossible. »).
+static func targeted_refusal(code: StringName) -> String:
+	if code == Action.INVALID_CHOICE:
+		return Texts.colored(Texts.SPELL_NO_TARGET, Palette.DANGER)
+	return refusal(code)
+
+
 static func terrain_title(terrain: CellInfo.Terrain) -> String:
 	return Texts.colored("[b]%s[/b]" % Texts.TERRAIN_NAMES[terrain], Palette.TERRAIN)
 

@@ -793,3 +793,11 @@ func test_sleep_lines() -> void:
 		"%s secoue %s pour le tirer du sommeil." % [fighter.display_name, goblin.display_name]
 	)
 	assert_str(TurnTexts.intent(WakeAction.new(goblin, fighter))).is_equal("Réveille %s" % fighter.short_name())
+
+
+## Ticket #190 : un sort ou la Magie sans cible possible dit qu'aucun ennemi
+## n'est à portée, et non « Choix impossible. » ; les autres refus gardent
+## leur phrase.
+func test_a_targeted_refusal_without_target_names_the_missing_enemy() -> void:
+	assert_str(HudTexts.targeted_refusal(Action.INVALID_CHOICE)).contains(Texts.SPELL_NO_TARGET)
+	assert_str(HudTexts.targeted_refusal(Action.NO_USES_LEFT)).is_equal(HudTexts.refusal(Action.NO_USES_LEFT))

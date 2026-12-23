@@ -414,9 +414,7 @@ func _on_spell_hovered(spell: SpellDef, button: Button) -> void:
 	var cast := PlayerOptions.spell_for_button(session, spell)
 	var reason := cast.validate(session.state)
 	if PlayerOptions.is_player_turn(session) and not reason.is_empty():
-		# Aucune cible possible : pas d'ennemi à portée.
-		var refusal := Texts.colored(Texts.SPELL_NO_TARGET, Palette.DANGER)
-		body += "\n" + (refusal if reason == Action.INVALID_CHOICE else HudTexts.refusal(reason))
+		body += "\n" + HudTexts.targeted_refusal(reason)
 	var cost := cast.cost(session.state)
 	var title := HudTexts.action_tip_title(spell.display_name, Texts.COST_NAMES[cost], _cost_color(cost))
 	_show_button_tip(title, body, button)
@@ -474,7 +472,7 @@ func show_action_preview() -> void:
 		if not preview.is_empty():
 			lines.append(Texts.colored(preview, Palette.ALLY))
 	if not reason.is_empty():
-		lines.append(HudTexts.refusal(reason))
+		lines.append(HudTexts.targeted_refusal(reason) if id == MagicAction.ID else HudTexts.refusal(reason))
 	var cost := action.cost(session.state)
 	# Un deuxième geste avec un objet prend l'action Utiliser : on le dit.
 	var cost_name: String = Texts.COST_NAMES[cost]
