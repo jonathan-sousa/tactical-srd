@@ -10,6 +10,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 - Bénédiction restait grisée dans le menu des sorts, avec « Aucun ennemi à portée » : le jeu l'essayait sur trois fois le même ennemi, ce que le sort refuse. Elle se lance désormais dès que le lanceur a un emplacement et une main libre ; ses cibles, lui compris, se choisissent ensuite. Trouvé par l'agent bêta-testeur casseur.
 - Une page trop longue du menu de combat (les actions du Roublard, quand Chercher et Ramasser s'y ajoutent) grandissait le panneau de gauche et poussait tout l'écran vers le haut : la barre d'initiative et le bouton du journal sortaient de l'écran. La page défile désormais dans son panneau, comme les réponses d'une question. Trouvé par l'agent bêta-testeur casseur.
 - Espace finissait le tour d'un héros qui venait de commencer : l'appui qui faisait défiler les actions adverses en Pas à pas, ou qui finissait le tour du héros précédent, emportait aussi le suivant. Au début du tour d'un héros, la touche Fin de tour est ignorée pendant une seconde ; le bouton répond tout de suite. Trouvé par l'agent bêta-testeur casseur.
+- Dans la palette Papier, l'interrupteur coché du texte agrandi (Réglages) devenait une bande noire où son libellé ne se lisait plus, dès que la souris le quittait ; survolé, son libellé disparaissait aussi. Il garde désormais le fond clair des autres boutons, coché ou survolé. Remarqué par l'agent bêta-testeur casseur.
+- Au choix de l'histoire, le message du menu (« Histoire terminée… ») restait affiché par-dessus le bouton Retour. Il se cache pendant le choix. Remarqué par l'agent bêta-testeur casseur.
+- La bulle de l'action Magie ou d'un sort grisés faute de cible disait seulement « Choix impossible. » ; elle dit désormais qu'aucun ennemi n'est à portée. Remarqué par l'agent bêta-testeur casseur.
+- La bulle d'un pion revenait parfois au début du tour d'un héros, la souris posée sur un panneau : le plateau croyait la souris encore sur la dernière case survolée. Il la sait désormais partie dès qu'elle passe sur l'interface ou quitte la fenêtre. Remarqué par l'agent bêta-testeur casseur.
 
 ## [1.15.0] - 2026-12-22
 
