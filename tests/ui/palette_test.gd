@@ -116,3 +116,29 @@ func test_windows_draw_without_smoothing() -> void:
 	assert_int(picker.get_popup().canvas_item_default_texture_filter).is_equal(
 		Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	)
+
+
+## Ticket #188 : coché, un interrupteur (Texte agrandi) prenait le fond plein
+## des boutons enfoncés, avec un texte de la même encre : un bandeau sans
+## libellé, sur les palettes en deux tons. Dans chaque état, le texte se
+## détache de son fond. (Le thème source est en encre claire sur fond
+## sombre ; le filtre des deux tons n'en garde que la luminance.)
+func test_a_switch_keeps_its_label_in_every_state() -> void:
+	ScreenFilter.apply_palette("paper")
+	var switch := CheckButton.new()
+	add_child(switch)
+	var states := {
+		&"normal": &"font_color",
+		&"pressed": &"font_pressed_color",
+		&"hover": &"font_hover_color",
+		&"hover_pressed": &"font_hover_pressed_color",
+	}
+	for state: StringName in states:
+		var back := (switch.get_theme_stylebox(state) as StyleBoxFlat).bg_color
+		var text := switch.get_theme_color(states[state])
+		(
+			assert_float(absf(text.get_luminance() - back.get_luminance()))
+			. override_failure_message("Interrupteur illisible : %s" % state)
+			. is_greater(MIN_CONTRAST)
+		)
+	switch.free()
