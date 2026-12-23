@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+## [1.15.1] - 2026-12-23
+
+Corrige ce qu'a trouvé l'agent bêta-testeur casseur dans la 1.15.0 : un écran qui perdait son panneau de gauche après l'échange d'initiative d'Alert, Bénédiction toujours grisée, un menu trop long qui poussait l'écran, Espace qui finissait le tour du héros suivant, et quatre défauts d'affichage. Ni la sauvegarde (version 8) ni les enregistrements de combat (version 7) ne changent de format.
+
 ### Corrigé
 
 - Accepter l'échange d'initiative d'Alert dans un combat nombreux (la presse) faisait disparaître le panneau de gauche, ses actions et le bouton du journal : la barre d'initiative, refaite pour le nouvel ordre, comptait un instant les anciennes pastilles avec les nouvelles, et gardait ensuite cette largeur double. Elle ne peut plus s'élargir au-delà de ce qu'elle reçoit. Trouvé par l'agent bêta-testeur casseur.
@@ -14,6 +18,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 - Au choix de l'histoire, le message du menu (« Histoire terminée… ») restait affiché par-dessus le bouton Retour. Il se cache pendant le choix. Remarqué par l'agent bêta-testeur casseur.
 - La bulle de l'action Magie ou d'un sort grisés faute de cible disait seulement « Choix impossible. » ; elle dit désormais qu'aucun ennemi n'est à portée. Remarqué par l'agent bêta-testeur casseur.
 - La bulle d'un pion revenait parfois au début du tour d'un héros, la souris posée sur un panneau : le plateau croyait la souris encore sur la dernière case survolée. Il la sait désormais partie dès qu'elle passe sur l'interface ou quitte la fenêtre. Remarqué par l'agent bêta-testeur casseur.
+
+### Technique
+
+- Le kit des testeurs (`qa/`) suit la deuxième session : le testeur ne cherche plus les doublons (la page des issues lui est refusée), les défauts connus du moteur y sont dits, et le choix de l'histoire, le bouton Documents du menu Pause et une liste ouverte mal lue rejoignent les pièges.
 
 ## [1.15.0] - 2026-12-22
 
@@ -574,7 +582,8 @@ Version de qualité : le jeu se comporte exactement comme en 1.7.1 (mêmes parti
 
 - Première version jouable : écran titre, menu, intro, combat Guerrier contre Gobelin, outro, options, sauvegarde et crédits.
 
-[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.15.0...HEAD
+[Non publié]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.15.1...HEAD
+[1.15.1]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.15.0...v1.15.1
 [1.15.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.13.1...v1.14.0
 [1.13.1]: https://github.com/jonathan-sousa/tactical-srd/compare/v1.13.0...v1.13.1
