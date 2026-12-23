@@ -103,9 +103,12 @@ func _add_campaign_button(campaign: CampaignDef) -> void:
 
 
 ## Passe du menu au choix de la campagne, ou en revient.
+## Le message du bas (pourquoi Continuer est grisé, histoire terminée) ne
+## concerne que le menu : il tombait sur le bouton Retour du choix (#189).
 func _show_campaign_choice(shown: bool) -> void:
 	_buttons.visible = not shown
 	_campaign_choice.visible = shown
+	_message_label.visible = not shown
 	if shown:
 		(_campaign_buttons.get_child(0) as Button).grab_focus()
 	else:

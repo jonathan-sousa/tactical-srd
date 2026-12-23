@@ -388,7 +388,11 @@ func test_campaign_choice_goes_back_to_the_menu() -> void:
 	var scene := runner.scene()
 	var run_before := GameState.run
 	(scene.get_node("%NewGameButton") as Button).pressed.emit()
+	# Le message du bas (Continuer) ne tombe pas sur le choix (#189).
+	var message := scene.get_node("%MessageLabel") as Label
+	assert_bool(message.visible).is_false()
 	(scene.get_node("%CampaignBackButton") as Button).pressed.emit()
+	assert_bool(message.visible).is_true()
 	assert_bool((scene.get_node("%Buttons") as Control).visible).is_true()
 	assert_bool((scene.get_node("%CampaignChoice") as Control).visible).is_false()
 	assert_bool((scene.get_node("%NewGameButton") as Button).has_focus()).is_true()
