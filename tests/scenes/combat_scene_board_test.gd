@@ -262,3 +262,24 @@ func test_space_right_after_the_turn_starts_does_not_end_it() -> void:
 	_flows().on_end_turn_pressed()
 	await _runner.simulate_frames(2)
 	assert_object(_state().active()).is_same(_goblin())
+
+
+## La souris quitte le plateau pour un panneau : l'interface garde le
+## mouvement pour elle, mais la bulle se ferme quand même, et le
+## rafraîchissement du tour suivant ne la rouvre pas.
+func test_the_bubble_closes_when_the_mouse_leaves_the_board_for_a_panel() -> void:
+	await _start(FIGHTER_FIRST)
+	_put_goblin_next_to_fighter()
+	# En test, sans écran, le plateau ne lit pas la souris : on le place
+	# sur le gobelin à la main.
+	_board()._hover(_goblin().cell, _goblin().cell)
+	assert_bool(_tooltip().visible).is_true()
+	var panel: Control = _scene.get_node("Hud/Root/Layout/Middle/LeftColumn/CharacterPanel")
+	var motion := InputEventMouseMotion.new()
+	motion.position = panel.get_global_rect().get_center()
+	_scene.get_viewport().push_input(motion)
+	await _runner.simulate_frames(2)
+	assert_that(_scene.session.hovered_cell).is_equal(CombatState.NO_CELL)
+	assert_bool(_tooltip().visible).is_false()
+	_hud().refresh()
+	assert_bool(_tooltip().visible).is_false()

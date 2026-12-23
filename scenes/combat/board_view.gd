@@ -213,6 +213,9 @@ var _items_layer: Node2D
 
 var _hovered := CombatState.NO_CELL
 var _hovered_corner := CombatState.NO_CELL
+## Vrai entre l'arrivée d'un mouvement de souris et son passage au plateau :
+## si l'interface l'a gardé pour elle, la souris a quitté le plateau.
+var _motion_pending := false
 ## Couches de tuiles déjà créées (le sol, puis les obstacles).
 var _layer_count := 0
 ## Planche des tuiles du plateau, qui suit les dessins de la palette (Art).
@@ -379,13 +382,8 @@ func _cell_under_mouse() -> Vector2i:
 # contrôle d'interface (bouton, panneau) n'a déjà consommés.
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		var cell := _cell_under_mouse()
-		var corner := Vector2i((get_local_mouse_position() / cell_size).round())
-		if cell != _hovered or (tracks_corners and corner != _hovered_corner):
-			_hovered_corner = corner
-			_hovered = cell
-			queue_redraw()
-			cell_hovered.emit(cell)
+		_motion_pending = false
+		_hover(_cell_under_mouse(), Vector2i((get_local_mouse_position() / cell_size).round()))
 	elif _is_click(event, MOUSE_BUTTON_LEFT):
 		var cell := _cell_under_mouse()
 		if cell != CombatState.NO_CELL:
@@ -394,6 +392,37 @@ func _unhandled_input(event: InputEvent) -> void:
 		var cell := _cell_under_mouse()
 		if cell != CombatState.NO_CELL:
 			cell_right_clicked.emit(cell)
+
+
+# Note Godot : _input voit chaque événement avant l'interface. Un mouvement
+# que l'interface garde (la souris passe sur un panneau) n'atteint jamais
+# _unhandled_input : sans ce relais, la case survolée resterait la dernière
+# du plateau, et sa bulle reviendrait au tour suivant.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and not _motion_pending:
+		_motion_pending = true
+		_leave_if_motion_taken.call_deferred()
+
+
+# Note Godot : _notification reçoit aussi les avis de la fenêtre, dont la
+# sortie de la souris.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_MOUSE_EXIT:
+		_hover(CombatState.NO_CELL, CombatState.NO_CELL)
+
+
+func _leave_if_motion_taken() -> void:
+	if _motion_pending:
+		_motion_pending = false
+		_hover(CombatState.NO_CELL, CombatState.NO_CELL)
+
+
+func _hover(cell: Vector2i, corner: Vector2i) -> void:
+	if cell != _hovered or (tracks_corners and corner != _hovered_corner):
+		_hovered_corner = corner
+		_hovered = cell
+		queue_redraw()
+		cell_hovered.emit(cell)
 
 
 func _draw() -> void:
