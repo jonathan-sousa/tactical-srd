@@ -57,3 +57,4 @@ Chaque nouveau ticket `qa` se rejoue avant d'être traité :
   - **côté moteur** : le défaut vient de Godot, pas du jeu (#174 : des lignes `ERROR` de `Popup` que seul le modèle d'export *release* écrit). Pour le savoir, rejouer les mêmes gestes avec l'export puis depuis les sources : le pont est le même des deux côtés. Commenter ce qui a été comparé, puis fermer comme « non prévu », avec `wontfix`.
 - Les remarques hors profil, sans ticket, se trient de même ; celles qui se corrigent vont dans une PR qui les cite.
 - Un faux positif récurrent (une règle mal comprise, une capture mal lue) se corrige dans le kit, pour les sessions suivantes.
+- Le testeur ne voit pas les issues (la page lui est refusée) : les défauts connus qu'il ne doit pas signaler de nouveau, comme ceux du moteur, s'écrivent dans le kit.
