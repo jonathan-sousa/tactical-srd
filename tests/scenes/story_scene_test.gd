@@ -227,6 +227,24 @@ func test_a_test_asks_who_tries_it_with_each_chance() -> void:
 	assert_array(Array(_scene.choice_texts())).contains_exactly(["Fouiller les caisses (Perception, DD 10) (1)"])
 
 
+## Une longue liste de choix (les questions à Milos) s'arrête sous la barre
+## du haut et défile, au lieu de recouvrir l'historique.
+func test_a_long_choice_list_stays_below_the_top_bar() -> void:
+	await _open_passage(&"wand_found")
+	await _skip()
+	_scene._clear_choices()
+	for i in 12:
+		_scene._add_choice_button("Question %d ?" % (i + 1), i, func() -> void: pass)
+	_scene._open_choices(0)
+	await _runner.simulate_frames(2)
+	var panel: Control = _scene.get_node("%ChoicePanel")
+	var top_bar: Control = _scene.get_node("TopBar")
+	assert_float(panel.get_rect().position.y).is_greater_equal(top_bar.get_rect().end.y)
+	assert_float(panel.get_rect().end.y).is_less_equal((_scene.get_node("Box") as Control).get_rect().position.y)
+	var scroll: ScrollContainer = _scene.get_node("%ChoiceScroll")
+	assert_int(scroll.get_v_scroll_bar().max_value as int).is_greater(int(scroll.size.y))
+
+
 ## Échap à « Qui s'en charge ? » revient aux choix, sans ouvrir le menu Pause.
 func test_escape_leaves_who_rolls_without_pausing() -> void:
 	await _open_passage(&"after_ambush")
