@@ -175,3 +175,24 @@ func test_bless_can_be_cast_without_an_enemy_in_range() -> void:
 	bless.pressed.emit()
 	await _runner.simulate_frames(2)
 	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.MAGIC)
+
+
+## Ticket #201 : recliquer une créature déjà choisie pour Bénédiction
+## annulait tout le sort ; elle est retirée, et la visée continue.
+func test_a_second_click_on_a_blessed_creature_removes_it() -> void:
+	await _start_with_cleric()
+	for spell: SpellDef in _scene.session.spell_buttons:
+		if spell.id == &"bless":
+			_scene.session.spell_buttons[spell].pressed.emit()
+	await _runner.simulate_frames(2)
+	_flows().on_cell_clicked(_cleric().cell)
+	_flows().on_cell_clicked(_cleric().cell)
+	await _runner.simulate_frames(1)
+	assert_int(_scene.session.mode).is_equal(CombatSession.TargetingMode.MAGIC)
+	assert_array(_scene.session.magic_targets).is_empty()
+	assert_int(_cleric().uses_left(Feature.SPELLCASTING)).is_equal(2)
+	# Les deux alliés choisis, il ne reste personne : le sort part.
+	_flows().on_cell_clicked(_fighter().cell)
+	_flows().on_cell_clicked(_cleric().cell)
+	await _settle()
+	assert_int(_cleric().uses_left(Feature.SPELLCASTING)).is_equal(1)
