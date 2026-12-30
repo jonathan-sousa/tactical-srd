@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Corrigé
+
+- Dans le récit, Échap à « Qui s'en charge ? » revenait bien aux choix, mais ouvrait aussi le menu Pause ; dans l'historique, il ouvrait le menu Pause sans fermer l'historique. Échap ne fait plus que revenir en arrière, et l'historique passe devant les choix en attente. Trouvé par l'agent bêta-testeur casseur.
+
 ### Technique
 
 - uv passe en 0.14, et la CI lit sa version dans `mise.toml` : le test qui comparait les deux n'a plus d'objet.

@@ -193,6 +193,21 @@ func _process(delta: float) -> void:
 		_complete_line()
 
 
+## Échap : « Qui s'en charge ? » revient aux choix, l'historique se ferme,
+## avant le menu Pause. Note Godot : _input passe avant le menu Pause, qui
+## écoute _unhandled_input ; le bouton Retour retiré de l'écran par son propre
+## raccourci ne pouvait plus marquer la touche comme traitée.
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed(&"ui_cancel"):
+		return
+	if _choice_list.has_node(^"BackButton"):
+		get_viewport().set_input_as_handled()
+		_show_choices()
+	elif _history_panel.visible:
+		get_viewport().set_input_as_handled()
+		toggle_history()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var mouse := event as InputEventMouseButton
 	var clicked := mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT
