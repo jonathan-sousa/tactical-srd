@@ -238,10 +238,16 @@ func _magic_candidates() -> Array[Combatant]:
 
 
 ## Une fléchette de plus sur la créature de cette case ; toutes visées, le
-## sort part. Un clic sans cible possible annule.
+## sort part. Un clic sans cible possible annule. Bénédiction vise des
+## créatures différentes : recliquer une créature déjà choisie la retire.
 func _aim_dart(cell: Vector2i) -> void:
 	var target := session.state.combatant_at(cell)
 	var spell := PlayerOptions.aimed_spell(session)
+	if target != null and spell.has_target_effect() and session.magic_targets.has(target):
+		session.magic_targets.erase(target)
+		hud.set_hint(HudTexts.magic_aim_hint(spell, session.magic_targets, PlayerOptions.aimed_darts(session)))
+		session.board.aim_cells = PlayerOptions.token_cells(session, _magic_candidates())
+		return
 	if target == null or not _magic_candidates().has(target):
 		stop_aiming()
 		return
