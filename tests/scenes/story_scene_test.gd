@@ -227,6 +227,29 @@ func test_a_test_asks_who_tries_it_with_each_chance() -> void:
 	assert_array(Array(_scene.choice_texts())).contains_exactly(["Fouiller les caisses (Perception, DD 10) (1)"])
 
 
+## Échap à « Qui s'en charge ? » revient aux choix, sans ouvrir le menu Pause.
+func test_escape_leaves_who_rolls_without_pausing() -> void:
+	await _open_passage(&"after_ambush")
+	await _skip()
+	_scene.press_choice(0)
+	_runner.simulate_key_pressed(KEY_ESCAPE)
+	await _runner.await_input_processed()
+	assert_array(Array(_scene.choice_texts())).contains_exactly(["Fouiller les caisses (Perception, DD 10) (1)"])
+	assert_bool((_scene.get_node("PauseMenu") as CanvasLayer).visible).is_false()
+	assert_bool(_scene.get_tree().paused).is_false()
+
+
+## Échap ferme l'historique, sans ouvrir le menu Pause.
+func test_escape_closes_the_history_without_pausing() -> void:
+	await _open_lines()
+	_scene.toggle_history()
+	_runner.simulate_key_pressed(KEY_ESCAPE)
+	await _runner.await_input_processed()
+	assert_bool(_scene.is_history_open()).is_false()
+	assert_bool((_scene.get_node("PauseMenu") as CanvasLayer).visible).is_false()
+	assert_bool(_scene.get_tree().paused).is_false()
+
+
 ## Le Roublard fouille, aidé (12 et 3) : la carte de jet montre le test
 ## réussi, et le passage de la baguette commence.
 func test_a_test_shows_its_roll_and_plays_its_outcome() -> void:
