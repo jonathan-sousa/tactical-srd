@@ -60,9 +60,12 @@ func test_the_screen_lists_the_visible_texts() -> void:
 	var hidden := Label.new()
 	hidden.text = "Caché"
 	hidden.visible = false
+	var faded := Label.new()
+	faded.text = "Effacé"
+	faded.modulate.a = 0.0
 	var label := Label.new()
 	label.text = "Projet Phénix"
-	for child: Control in [button, hidden, label]:
+	for child: Control in [button, hidden, faded, label]:
 		box.add_child(child)
 	get_tree().root.add_child(box)
 	var items := QaBridge.visible_texts(box)

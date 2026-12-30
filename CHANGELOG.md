@@ -10,9 +10,11 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 - Les neuf questions à Milos, au temple, montaient jusqu'au bouton Historique et le recouvraient. Une longue liste de choix s'arrête désormais sous la barre du haut et défile. Trouvé par l'agent bêta-testeur casseur.
 - Pendant la visée de Bénédiction, recliquer une créature déjà choisie annulait tout le sort, sans un mot. Elle est désormais retirée des cibles, et la visée continue. Trouvé par l'agent bêta-testeur casseur.
 - Quitter un combat en cours le fait recommencer au prochain « Continuer », mais rien ne le disait. En combat, le menu Pause le dit désormais sous « Retour au menu ». Trouvé par l'agent bêta-testeur casseur.
+- « Tour de Alaina » devient « Tour d'Alaina » : la préposition s'élide devant une voyelle, dans le bandeau du tour et quelques lignes du journal. Remarqué par l'agent bêta-testeur casseur.
 
 ### Technique
 
+- Le pont des testeurs ne liste plus, dans `screen`, un texte effacé par sa transparence (la consigne « Clic ou Entrée » du récit, pendant les choix).
 - uv passe en 0.14, et la CI lit sa version dans `mise.toml` : le test qui comparait les deux n'a plus d'objet.
 
 ## [1.15.1] - 2026-12-23
