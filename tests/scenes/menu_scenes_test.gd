@@ -138,6 +138,9 @@ func test_escape_opens_and_closes_pause() -> void:
 	assert_bool(pause.visible).is_true()
 	assert_bool(story.get_tree().paused).is_true()
 
+	# Dans le récit, quitter ne fait rien recommencer : pas d'avertissement.
+	assert_object(pause.find_child("CombatRestartLabel", true, false)).is_null()
+
 	pause.close()
 	assert_bool(pause.visible).is_false()
 	assert_bool(story.get_tree().paused).is_false()

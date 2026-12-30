@@ -293,3 +293,4 @@ layout_mode = 2
 script = ExtResource("5_log")
 
 [node name="PauseMenu" parent="." instance=ExtResource("6_pause")]
+in_combat = true

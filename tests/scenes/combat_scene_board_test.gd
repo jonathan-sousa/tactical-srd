@@ -283,3 +283,13 @@ func test_the_bubble_closes_when_the_mouse_leaves_the_board_for_a_panel() -> voi
 	assert_bool(_tooltip().visible).is_false()
 	_hud().refresh()
 	assert_bool(_tooltip().visible).is_false()
+
+
+## Ticket #200 : quitter un combat le fait recommencer au prochain
+## « Continuer » ; le menu Pause le dit sous « Retour au menu ».
+func test_the_pause_menu_warns_that_leaving_restarts_the_fight() -> void:
+	await _start(FIGHTER_FIRST)
+	var pause: PauseMenu = _scene.get_node("PauseMenu")
+	var warning: Label = pause.find_child("CombatRestartLabel", true, false)
+	assert_object(warning).is_not_null()
+	assert_str(warning.text).is_equal(Texts.COMBAT_RESTARTS)

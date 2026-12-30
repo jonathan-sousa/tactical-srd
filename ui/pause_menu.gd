@@ -8,6 +8,10 @@
 class_name PauseMenu
 extends CanvasLayer
 
+## En combat : une ligne sous « Retour au menu » prévient que le combat en
+## cours recommencera au prochain « Continuer ».
+@export var in_combat := false
+
 ## Bouton et page « Commandes », créés au lancement (lecture seule, pour les
 ## tests).
 var controls_button: Button:
@@ -51,6 +55,14 @@ func _ready() -> void:
 	_resume_button.pressed.connect(close)
 	_pause_options_button.pressed.connect(_on_options_pressed)
 	_back_to_menu_button.pressed.connect(_on_menu_pressed)
+	if in_combat:
+		var warning := Label.new()
+		warning.name = "CombatRestartLabel"
+		warning.text = Texts.COMBAT_RESTARTS
+		warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		warning.theme_type_variation = &"MutedLabel"
+		_back_to_menu_button.add_sibling(warning)
 	_pause_options_panel.closed.connect(_on_options_closed)
 	# Page « Commandes » : un bouton après Options, et sa page, centrée.
 	_controls_button = Button.new()
