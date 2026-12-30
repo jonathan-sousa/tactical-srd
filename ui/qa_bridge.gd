@@ -252,7 +252,7 @@ static func visible_texts(root: Node) -> Array[Dictionary]:
 			items.append(_describe_menu(menu))
 			continue
 		var control := node as Control
-		if control == null or not control.is_visible_in_tree():
+		if control == null or not control.is_visible_in_tree() or _is_transparent(control):
 			continue
 		var item := _describe(control)
 		if item.is_empty():
@@ -269,6 +269,17 @@ static func visible_texts(root: Node) -> Array[Dictionary]:
 		item["h"] = roundi(rect.size.y)
 		items.append(item)
 	return items
+
+
+## Un texte effacé par sa transparence (la consigne « Clic ou Entrée » du
+## récit, pendant les choix) est caché pour le joueur, même visible pour Godot.
+static func _is_transparent(item: CanvasItem) -> bool:
+	var alpha := item.self_modulate.a
+	var node: Node = item
+	while node is CanvasItem:
+		alpha *= (node as CanvasItem).modulate.a
+		node = node.get_parent()
+	return alpha < 0.05
 
 
 ## Une liste déroulante ouverte : ses choix dans l'ordre, de haut en bas,
