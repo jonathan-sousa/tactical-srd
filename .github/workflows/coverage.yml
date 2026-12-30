@@ -36,14 +36,11 @@ jobs:
         id: godot
         uses: ./.github/actions/setup-godot
 
-      # hqf-godot-coverage demande Python 3.14 (son pyproject.toml).
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      # uv seulement, dans la version de mise.toml. Il télécharge lui-même le
+      # Python que demande hqf-godot-coverage (son pyproject.toml).
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
-          python-version: "3.14"
-
-      # Même version que mise.toml (vérifié par tests/tools_test.gd).
-      - name: Installation de uv
-        run: pip install "uv==0.13.12"
+          install_args: uv
 
       - name: Couverture
         env:
