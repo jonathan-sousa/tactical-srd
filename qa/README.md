@@ -19,7 +19,7 @@ xvfb-run -a -s "-screen 0 1280x720x24" ./ProjetPhenix.x86_64 -- --qa > jeu.log 2
 python3 qa.py version
 ```
 
-`--qa` ouvre le pont des testeurs : le jeu attend tes commandes en local (port 47800, `QA_PORT` pour en changer). Garde un œil sur `jeu.log` : une ligne `SCRIPT ERROR`, ou une ligne `ERROR` qui ne parle ni du son (ALSA, pilote audio, `ERR_CANT_OPEN` au démarrage) ni de la V-Sync, est un bug à signaler. Les messages sur le son et la V-Sync viennent de l'écran virtuel, pas du jeu. Les lignes `ERROR` qui parlent d'une `Popup` (une liste ou un menu qui s'ouvre) sont connues : elles viennent du moteur, pas du jeu (issue #174), ne les signale pas.
+`--qa` ouvre le pont des testeurs : le jeu attend tes commandes en local (port 47800, `QA_PORT` pour en changer). Garde un œil sur `jeu.log` : une ligne `SCRIPT ERROR`, ou une ligne `ERROR` qui ne parle ni du son (ALSA, pilote audio, `ERR_CANT_OPEN` au démarrage) ni de la V-Sync, est un bug à signaler. Les messages sur le son et la V-Sync viennent de l'écran virtuel, pas du jeu. Les lignes `ERROR` écrites à l'ouverture ou à la fermeture d'une liste ou d'un menu (elles parlent d'une `Popup`, ou de signaux `focus_entered` / `tree_exited` déjà connectés) sont connues : elles viennent du moteur, pas du jeu (issue #174), ne les signale pas.
 
 ## Jouer
 
@@ -43,7 +43,8 @@ Pièges connus :
 - **Le jeu attend parfois une réponse** : une question pendant un jet (une réaction, un dé à garder) s'affiche dans le panneau de gauche, en combat. Si rien ne bouge, cherche-la dans `screen`. Si elle n'y est pas, c'est un bug : signale-le avant de chercher une touche à l'aveugle.
 - **Le journal du combat** s'ouvre avec J ; `screen` le lit alors.
 - **« Nouvelle partie » demande d'abord quelle histoire jouer** (« Quelle histoire ? ») : « Le bibliothécaire disparu » est l'histoire de *Mort à Freeport*, « La route de Pierrefeu » la première aventure. Joue celle que dit ta mission, et la première sinon.
-- **Les boutons bougent** : le menu Pause gagne un bouton « Documents » dès que tu as trouvé un document, et les suivants descendent d'une ligne. Ne réutilise pas les coordonnées d'un écran précédent : relis `screen` avant chaque clic.
+- **Les boutons bougent** : le menu Pause gagne un bouton « Documents » dès que tu as trouvé un document, et le panneau de combat une ligne « Effets » dès qu'un effet s'applique ; les boutons suivants descendent d'autant. Ne réutilise pas les coordonnées d'un écran précédent : relis `screen` avant chaque clic.
+- **Un écran plus petit que 1280 × 720 coupe l'image** : c'est connu (#199), ne le signale pas. `screenshot` montre toujours l'image entière du jeu, pas l'écran.
 - **Une liste ouverte** (un choix dans les Réglages) se lit dans `screen`. Si une entrée y sort vide, prends une capture pour lire la liste, et note-le dans ton compte rendu.
 
 ## Signaler
