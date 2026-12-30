@@ -2,17 +2,12 @@
 
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
 [ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
-[ext_resource type="Script" path="res://data/defs/story_effect.gd" id="3_effect"]
 [ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
 speaker = "Milos"
 text = "Nous n'avons pas les moyens de lancer des recherches pour chaque bibliothécaire qui manque à son poste. Rien ne dit d'ailleurs qu'on lui ait fait du mal. Il cuve sans doute son vin quelque part."
-
-[sub_resource type="Resource" id="Effect_1"]
-script = ExtResource("3_effect")
-flag = &"asked_milos_search"
 
 [sub_resource type="Resource" id="Choice_1"]
 script = ExtResource("4_choice")
@@ -23,5 +18,4 @@ target = &"milos_questions"
 script = ExtResource("1_passage")
 id = &"milos_search"
 lines = Array[ExtResource("2_line")]([SubResource("Line_1")])
-effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
 choices = Array[ExtResource("4_choice")]([SubResource("Choice_1")])
