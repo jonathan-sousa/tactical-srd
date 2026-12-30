@@ -11,7 +11,7 @@ const UNSEEN := "Agit sans être vu"
 
 
 static func turn_title(combatant: Combatant) -> String:
-	return "Tour de %s" % combatant.short_name()
+	return "Tour %s" % Texts.of(combatant.short_name())
 
 
 ## « Attaque Guerrier (Cimeterre) », « Se déplace », « Se cacher » : ce que

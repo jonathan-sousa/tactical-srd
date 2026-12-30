@@ -29,9 +29,9 @@ static func ready_trigger_occurred_line(event: ReadyTriggerOccurredEvent) -> Str
 static func trigger_happened(plan: ReadiedPlan, enemy: Combatant) -> String:
 	match plan.trigger:
 		ReadyAction.ADJACENT:
-			return "%s arrive au contact de %s" % [enemy.display_name, plan.combatant.display_name]
+			return "%s arrive au contact %s" % [enemy.display_name, Texts.of(plan.combatant.display_name)]
 		ReadyAction.IN_RANGE:
-			return "%s entre à portée de %s" % [enemy.display_name, plan.combatant.display_name]
+			return "%s entre à portée %s" % [enemy.display_name, Texts.of(plan.combatant.display_name)]
 	return "%s apparaît : %s le voit" % [enemy.display_name, plan.combatant.display_name]
 
 
@@ -117,7 +117,7 @@ static func initiative_swapped_line(event: InitiativeSwappedEvent) -> String:
 
 
 static func turn_line(event: TurnStartedEvent) -> String:
-	return "Tour de %s" % event.combatant.display_name
+	return "Tour %s" % Texts.of(event.combatant.display_name)
 
 
 static func combatant_moved_line(event: CombatantMovedEvent) -> String:
@@ -202,7 +202,7 @@ static func grapple_ended_line(event: GrappleEndedEvent) -> String:
 		GrappleEndedEvent.GRAPPLER_DOWN:
 			return "%s, hors de combat, lâche %s." % [grappler, target]
 		GrappleEndedEvent.DISTANCE:
-			return "%s n'est plus à portée de %s : il n'est plus agrippé." % [target, grappler]
+			return "%s n'est plus à portée %s : il n'est plus agrippé." % [target, Texts.of(grappler)]
 	return ""
 
 

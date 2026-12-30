@@ -801,3 +801,11 @@ func test_sleep_lines() -> void:
 func test_a_targeted_refusal_without_target_names_the_missing_enemy() -> void:
 	assert_str(HudTexts.targeted_refusal(Action.INVALID_CHOICE)).contains(Texts.SPELL_NO_TARGET)
 	assert_str(HudTexts.targeted_refusal(Action.NO_USES_LEFT)).is_equal(HudTexts.refusal(Action.NO_USES_LEFT))
+
+
+## « Tour d'Alaina », pas « Tour de Alaina » (relevé du casseur, Q5).
+func test_de_elides_before_a_vowel() -> void:
+	assert_str(Texts.of("Alaina")).is_equal("d'Alaina")
+	assert_str(Texts.of("Élise")).is_equal("d'Élise")
+	assert_str(Texts.of("Rollo")).is_equal("de Rollo")
+	assert_str(Texts.of("")).is_equal("de ")

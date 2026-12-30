@@ -818,6 +818,12 @@ static func warning(text: String) -> String:
 	return "▼ " + text
 
 
+## « de Rollo », « d'Alaina » : la préposition, élidée devant une voyelle.
+static func of(name: String) -> String:
+	var elided := not name.is_empty() and "AEIOUYÀÂÉÈÊËÎÏÔÛÙaeiouyàâéèêëîïôûù".contains(name[0])
+	return ("d'" if elided else "de ") + name
+
+
 ## Couleur en BBCode : « [color=#ffd94d]texte[/color] ».
 static func colored(text: String, color: Color) -> String:
 	return "[color=#%s]%s[/color]" % [color.to_html(false), text]
