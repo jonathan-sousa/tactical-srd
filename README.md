@@ -75,7 +75,7 @@ Source : SRD 5.2.1. Chaque simplification est consignée, avec la règle officie
 - [Godot 4.7.2 stable](https://godotengine.org/download/archive/), version standard (pas .NET).
 - [gdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) 6.2.3, déjà inclus dans `addons/gdUnit4`.
 - Pour le lint seulement : gdtoolkit 4.5.0, installé par [mise](https://mise.jdx.dev) d'après `mise.toml` (`mise install`), ou à la main (`pip install "gdtoolkit==4.5.0"`).
-- Pour la couverture seulement : uv 0.13.12, installé par mise (`mise.toml`), qui lance [hqf-godot-coverage](https://github.com/olivierpons/hqf-godot-coverage) sans rien installer dans le projet.
+- Pour la couverture seulement : uv, installé par mise (`mise.toml`), qui lance [hqf-godot-coverage](https://github.com/olivierpons/hqf-godot-coverage) sans rien installer dans le projet.
 
 ## Ouvrir le projet
 

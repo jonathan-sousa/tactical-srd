@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 
 ## [Non publié]
 
+### Technique
+
+- uv passe en 0.14, et la CI lit sa version dans `mise.toml` : le test qui comparait les deux n'a plus d'objet.
+
 ## [1.15.1] - 2026-12-23
 
 Corrige ce qu'a trouvé l'agent bêta-testeur casseur dans la 1.15.0 : un écran qui perdait son panneau de gauche après l'échange d'initiative d'Alert, Bénédiction toujours grisée, un menu trop long qui poussait l'écran, Espace qui finissait le tour du héros suivant, et quatre défauts d'affichage. Ni la sauvegarde (version 8) ni les enregistrements de combat (version 7) ne changent de format.
