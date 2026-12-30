@@ -3,50 +3,99 @@
 [ext_resource type="Script" path="res://data/defs/passage_def.gd" id="1_passage"]
 [ext_resource type="Script" path="res://data/defs/dialogue_line.gd" id="2_line"]
 [ext_resource type="Script" path="res://data/defs/choice_def.gd" id="4_choice"]
+[ext_resource type="Script" path="res://data/defs/story_condition.gd" id="7_condition"]
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("2_line")
 speaker = "Milos"
 text = "Vos questions ?"
 
+[sub_resource type="Resource" id="Condition_1"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"asked_milos_lighthouse"
+
+[sub_resource type="Resource" id="Condition_2"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"asked_milos_lucius"
+
+[sub_resource type="Resource" id="Condition_3"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"asked_milos_strange"
+
+[sub_resource type="Resource" id="Condition_4"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"asked_milos_lucius_questions"
+
+[sub_resource type="Resource" id="Condition_5"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"asked_milos_thuron"
+
+[sub_resource type="Resource" id="Condition_6"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"asked_milos_enemies"
+
+[sub_resource type="Resource" id="Condition_7"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"asked_milos_books"
+
+[sub_resource type="Resource" id="Condition_8"]
+script = ExtResource("7_condition")
+kind = 1
+flag = &"asked_milos_search"
+
 [sub_resource type="Resource" id="Choice_1"]
 script = ExtResource("4_choice")
 text = "Qu'est-ce que le phare de Drac ?"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_1")])
 target = &"milos_lighthouse"
 
 [sub_resource type="Resource" id="Choice_2"]
 script = ExtResource("4_choice")
 text = "Que pouvez-vous nous dire de Lucius ?"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_2")])
 target = &"milos_lucius"
 
 [sub_resource type="Resource" id="Choice_3"]
 script = ExtResource("4_choice")
 text = "Lucius se conduisait-il étrangement ces derniers temps ?"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_3")])
 target = &"milos_strange"
 
 [sub_resource type="Resource" id="Choice_4"]
 script = ExtResource("4_choice")
 text = "Quelles questions posait-il ?"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_4")])
 target = &"milos_lucius_questions"
 
 [sub_resource type="Resource" id="Choice_5"]
 script = ExtResource("4_choice")
 text = "Que lui a dit le grand prêtre ?"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_5")])
 target = &"milos_thuron"
 
 [sub_resource type="Resource" id="Choice_6"]
 script = ExtResource("4_choice")
 text = "Lucius avait-il des ennemis ?"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_6")])
 target = &"milos_enemies"
 
 [sub_resource type="Resource" id="Choice_7"]
 script = ExtResource("4_choice")
 text = "Pourquoi l'a-t-on repris au temple ?"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_7")])
 target = &"milos_books"
 
 [sub_resource type="Resource" id="Choice_8"]
 script = ExtResource("4_choice")
 text = "Si Lucius a disparu, pourquoi ne le cherchez-vous pas ?"
+conditions = Array[ExtResource("7_condition")]([SubResource("Condition_8")])
 target = &"milos_search"
 
 [sub_resource type="Resource" id="Choice_9"]

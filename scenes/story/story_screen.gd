@@ -70,9 +70,11 @@ var _autoplay_wait := 0.0
 @onready var _history_panel: PanelContainer = %HistoryPanel
 @onready var _history_text_label: RichTextLabel = %HistoryTextLabel
 @onready var _choice_panel: PanelContainer = %ChoicePanel
+@onready var _choice_scroll: ScrollContainer = %ChoiceScroll
 @onready var _choice_list: VBoxContainer = %ChoiceList
 @onready var _roll_card: RollCard = %RollCard
 @onready var _box: PanelContainer = $Box
+@onready var _top_bar: HBoxContainer = $TopBar
 @onready var _purse_panel: PanelContainer = %PursePanel
 @onready var _purse_label: Label = %PurseLabel
 
@@ -503,9 +505,19 @@ func _clear_choices() -> void:
 
 
 ## Montre les boutons, centrés au-dessus de la boîte des répliques, et
-## donne le focus clavier au numéro `focused`.
+## donne le focus clavier au numéro `focused`. Une longue liste s'arrête sous
+## la barre du haut et défile.
 func _open_choices(focused: int) -> void:
 	_choice_panel.show()
+	# Note Godot : un ScrollContainer ne demande pas la hauteur de son contenu ;
+	# on la lui donne, bornée à la place entre la barre du haut et la boîte.
+	var room := (
+		_box.position.y
+		- _top_bar.get_rect().end.y
+		- CHOICES_MARGIN * 2.0
+		- _choice_panel.get_theme_stylebox(&"panel").get_minimum_size().y
+	)
+	_choice_scroll.custom_minimum_size.y = minf(_choice_list.get_combined_minimum_size().y, room)
 	# Note Godot : la taille d'un conteneur n'est connue qu'une fois rempli ;
 	# reset_size() la ramène à celle de son contenu.
 	_choice_panel.reset_size()

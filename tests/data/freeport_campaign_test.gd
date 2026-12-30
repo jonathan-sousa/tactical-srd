@@ -242,10 +242,24 @@ func test_the_party_reaches_level_two_after_the_yellow_shields() -> void:
 ## Scène 8 : Milos refuse l'accès au grand prêtre, mais répond à neuf
 ## questions (celle des livres suit celle du retour de Lucius) ; les habitués
 ## se taisent, insister fait expulser le groupe ; forcer le passage aussi.
+## Comme chez Egil, une question posée disparaît ; celle des livres, une fois
+## qu'on a demandé à les voir.
 func test_milos_answers_nine_questions() -> void:
 	var run := _start()
 	run.enter(&"milos_questions")
 	assert_int(_questions(run).size()).is_equal(8)
+	run.choose(run.choices()[0], 0, Dice.seeded(1))
+	run.choose(run.choices()[0], 0, Dice.seeded(1))
+	assert_str(run.passage_id).is_equal("milos_questions")
+	assert_int(_questions(run).size()).is_equal(7)
+	run.enter(&"milos_books")
+	run.choose(run.choices()[1], 0, Dice.seeded(1))
+	assert_int(_questions(run).size()).is_equal(7)
+	run.enter(&"milos_books")
+	run.choose(run.choices()[0], 0, Dice.seeded(1))
+	run.choose(run.choices()[0], 0, Dice.seeded(1))
+	assert_str(run.passage_id).is_equal("milos_questions")
+	assert_int(_questions(run).size()).is_equal(6)
 	assert_str(_campaign.passage(&"milos_books").choices[0].target).is_equal("milos_books_hidden")
 	assert_str(_campaign.passage(&"temple_regulars").choices[0].target).is_equal("temple_expelled")
 	for id: StringName in [&"temple_expelled", &"temple_force"]:

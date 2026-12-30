@@ -7,6 +7,7 @@ Toutes les évolutions notables du projet sont consignées ici. Le format suit [
 ### Corrigé
 
 - Dans le récit, Échap à « Qui s'en charge ? » revenait bien aux choix, mais ouvrait aussi le menu Pause ; dans l'historique, il ouvrait le menu Pause sans fermer l'historique. Échap ne fait plus que revenir en arrière, et l'historique passe devant les choix en attente. Trouvé par l'agent bêta-testeur casseur.
+- Les neuf questions à Milos, au temple, montaient jusqu'au bouton Historique et le recouvraient. Une longue liste de choix s'arrête désormais sous la barre du haut et défile. Comme chez frère Egil, une question posée à Milos disparaît ensuite (celle des livres, une fois qu'on a demandé à les voir). Trouvé par l'agent bêta-testeur casseur.
 
 ### Technique
 
